@@ -359,7 +359,11 @@ forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix`
   The exe above came from a scratch copy of the tool whose suffix is `-retire-<count>` above four names. Proposed for the tool itself
   (one line, outside this round's brief): `` (retireNames.length > 4 ? `-retire-${retireNames.length}` : ...) ``.
 
-**What holds the others (Observed in the source unless marked):**
+**What holds the others (Observed in the source unless marked):** (2026-12-23: superseded for parse_strings, vecquat, vfile, mem_time, engine_misc, input_os, pfgeom,
+registry, localize, ui_gadget and ui_window, which `--retire` now takes: section "Round 15 stage 1" of retire_b below.)
+
+*Corrected 2026-12-23:* stale for ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world, vfx, sound_lib, ds_layer, sndstream and game_sound, which retire now
+("Round 15 stage 1, retire_c" below); the other rows are the retire_a and retire_b lanes'.
 
 | Module | What holds it |
 |---|---|
@@ -434,3 +438,186 @@ None of these is blocked for good (Inferred): all but the first three need block
 | ui_widgets | 76 | 775,405 |
 | vfx_lines | 76 | 482,584,097 |
 | visibility_states | 76 | 66,489 |
+
+## Round 15 stage 1, retire_c: twelve more modules (2026-12-23)
+
+**Summary.** `--retire` also takes ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world, vfx, bitmaps, gl_backend, ds_layer, sndstream,
+sound_lib and game_sound (52 units). The exe with 92 modules retired (the 80 and these) links with unresolved 0 and multiply
+defined 0 (with the harness's hooks left out as below), and the census finds no reference body in the 52 units: 1,664 → 1,080 in the whole exe, 107,859 → 69,021
+instructions. Three scenarios play identically to the retire-80 exe. The strict sweep: 5,618 matched, 0 lost. All Observed.
+
+**What held them (Observed).** The table of 2026-12-19 above is stale for these twelve: in the retire-80 exe nothing live refers to any of
+their reference bodies except `cpp_snd_load` (called by the sound library's glue and by the sound trace's wrapper). The other holds were
+only where the blocks have to stand:
+
+| Module | Units | Blocks | What stays in the unit |
+|---|---|---|---|
+| ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world | 38 | one a unit; two in `lenele2aa` (around object_life's block) and `lpalaceint`, three in `worldmap` (around its console commands) | nothing; `worldmap`: its start-up slot |
+| vfx | 3 | one a unit | the start-up slot of `vfx_mesh` |
+| bitmaps | 3 | `bmpman` 2, `targautils` 3, the JPEG writer 1 | the start-up slot of `bmpman` |
+| gl_backend | 1 | 4, around the data and host_gl's `gr_opengl_set_pixel_format` | nothing |
+| ds_layer, sndstream | 3 | one a unit | nothing |
+| sound_lib | 2 | `snd` 3 (around object_life's and tables_game's blocks), `eax` 1 | the start-up slot of `snd` |
+| game_sound | 2 | `gamesound` 3, the emitters 8 | tables_game's pointer table (`tables_game_gs_d`) |
+
+- **Placing.** A scratch script found the runs of functions with nothing but comments and matched rename windows between them, so a block
+  never swallows a `#define` or `#undef` that later code needs. Functions nothing calls (dead in the plain build too) are in the blocks as well.
+- **`snd_load` in Rust.** `rs_sound_lib_snd_load` (`sound_lib.rs`, 0x5209c0) exists only under the cargo feature `retired_sound_lib`; the Rust's
+  own calls go to it. `cpp_snd_load` keeps its name: in the retired build it is one call to the Rust in `modern/rust_sound_lib.cpp`, for the sound
+  trace's hook. Its `File` is a 0x118-byte local built and destroyed by `rs_file_objects_File_ctor` / `_dtor`.
+- **`game_sound_gs_d`**, the C++ table of pointers to `gamesound.cpp`'s file statics, is a Rust static under `retired_game_sound` when the data comes
+  from Rust (`data_first_auto`, the default); with `--data none` it stays the C++'s.
+- **Eight wrappers of the sound trace have no caller** (Observed: grep over `game/`, `vsdk/`, `modern/`, `experimental/` and the crate):
+  `snd_set_volume_in_group`, `snd_set_group`, `snd_get_num_playing_channels`, `snd_restore_reverb`, `snd_mute_reverb`,
+  `sound_emitter_create_segment`, `sound_emitter_set_pos_vel`, `sound_emitter_set_frequency`. Their bodies are not ported: the harness lane leaves the
+  hooks out under `RUST_SOUND_LIB_RETIRED` and `RUST_GAME_SOUND_RETIRED`.
+
+**`--rust` and `--rust-check` do not change (Observed).** Each of the 52 units preprocesses to the same text before and after, under the defines of
+`--rust`, `--rust-check`, `--retire` 80, the plain build, the settled build and `--rust --data none`. The Rust and glue changes sit under the retire
+features and defines, and `modern/rust_sound_lib.cpp` preprocesses the same too. `--rust` links with unresolved 0 and multiply defined 0 (not played; `--rust-check` not linked).
+
+**Proof (Observed, 2026-12-23).** `--retire <80 + these 12>`, experimental, clang x64, commit ad0fcc2f plus an uncommitted edit of
+`modern/sound_trace.cpp` that leaves the eight hooks out (the harness lane's own change replaces it; **until it is merged this link would have 8 unresolved
+names**, Inferred: not linked that way):
+- `tools/cpp-census.mjs --rest`: in the 52 units only four functions are left, the static initialisers of the start-up slots (`worldmap`, `bmpman`, `snd`,
+  `vfx_mesh`, 5 instructions each), which are stage 2's start-up list. Live code calls no reference body of these modules.
+- In the game, one run each of the retire-80 exe (built from 075254dd) and the retire-92 exe in one folder (not `--rust`: that is the game agent's acceptance):
+
+| Scenario | Frames | State | Pictures | OpenGL and drawing calls | Sound |
+|---|---|---|---|---|---|
+| `writer-sound-masad-ds` | 4,800 | identical | 80 identical | identical | call log identical (212,402 calls); device log identical on the game thread (8,901 calls) and in the stream data |
+| `ls_iona-levels` | 6,300 | identical, with 92 script events | 87 identical | identical | not logged |
+| `game-tex-packed-load` | 1,450 | identical | 25 identical | identical | not logged |
+
+- The device log holds the packfile name, the seek offset, the format and the hash of the data of the sounds loaded (132 `mmioOpen`), so it is
+  the check of the Rust `snd_load`'s found path. Not reached: `snd_load`'s failures (a file that is not there; `load_failed` set).
+- Not run: a planted fault, the module difftests (they compile the units without the retire defines), the test saves. The 91 scenarios asked of the game agent for
+  `--retire` against `--rust` are in the round's `game/requests.md`.
+
+## Round 15, retire_a: twelve more modules (2026-12-23)
+
+**Summary (Observed).** `--retire` takes ai, ai_move, boss_ai, objects, game_misc, ca_mesh, levelrender, camera, char_harm, char_motion,
+char_records and characters. With the 80 modules of round 14 and these 12 the rehearsal exe links with unresolved 0 and multiply defined 0;
+`tools/cpp-census.mjs` finds no reference body in their 16 units (before: 477 functions, 34,443 instructions). The strict sweep: 5,618 matched,
+0 lost. Three scenarios (characters-levels, writer-cutscenes-urathmyth, phoenix-stages) played on that exe are identical to the
+settled build's golden traces in every instrument. The other scenarios are asked of the game agent.
+
+**What was in the way** (the table of 2026-12-19 above is replaced by this for these modules):
+
+| Module | What held it | What was done |
+|---|---|---|
+| ai | three windows (`reset`, `go_idle`, `path_find_new`) close before the body's brace | the blocks end after the brace |
+| boss_ai | the same (`boss_turn_rate_override`), with a second `#undef` window behind the brace | the block takes both |
+| ai_move, ca_mesh, levelrender | nothing but the blocks | blocks; levelrender's Direct3D and Glide draw lists (2 functions, 2,834 instructions) and their data stay outside them, for stage 2's stubs |
+| game_misc | whole-unit renames, with the data between the renames and the functions | blocks around the functions. `mp_level_find_boss` and `mp_level_complete_check` stay (multiplayer only): the window that gives them the public names back stays outside the block |
+| camera | the unit renames its class; `free_sequence` was live C++ | one block from the first helper to the `extern "C"` entry points; `rs_camera_free_sequence`. The constructor and the destructor are left out: `game_camera` is a Rust static with its start value and no other camera is made (the link proves it) |
+| objects | `obj::~obj` was live; the glue built `item_obj_pool` and checked its layout in C++ | `rs_obj_dtor`; the pool is built by the slot `rs_startup_item_obj_pool`; the layout check is compiled out |
+| char_harm, char_motion, char_records | three modules in one file (45 blocks); two windows close inside the function's head, with the class name's `#undef` behind the brace | blocks |
+| characters | the pool's construction, the constructor and the destructor were live C++; the glue's audit reads the pool in C++ | `rs_characters_ctor`, `rs_characters_dtor`; the slot `rs_startup_living_entity_pool`; the audit and the run-time layout check are compiled out |
+
+- **The rows are `bodiesOnly`**: no alias, no cargo feature. The Rust functions above are compiled into every Rust build and called only
+  under the retire defines.
+- **Constructors and destructors** follow object_life's device: the public C++ one stays in the glue (`Character`, `obj`) and calls the
+  Rust body; the bases, the members and the virtual table are still the compiler's. They go with the virtual tables in stage 2.
+- **Two new start-up slots**, for the startup lane's list: `rs_startup_living_entity_pool` (in living_entity.cpp's initialiser, before
+  `rs_startup_living_entity`) and `rs_startup_item_obj_pool` (rust_objects.cpp's). Each stands where the C++ loop stood; `init-order.mjs`:
+  the 87 initialisers of the 80-module and the 92-module exe run in the same order. The pool's exit destructor (`type = 0`) is no longer
+  registered, as startup.md section 4 decided for all of them.
+- **camera's shim `rs_cb_camera_seq_delete`** (`delete` of a sequence through its virtual destructor) is new in the glue of every Rust
+  build; only `rs_camera_free_sequence` calls it. No scenario can reach it: nothing in the game makes a blend, state 1 (D3401).
+- **The blocks were placed by a script** that pairs each rename window with the `#undef` window after it, follows the braces past it when the
+  function is still open, and joins neighbours with only comments between them. Each unit was then compiled both ways and the symbols
+  compared: only `cpp_*` functions and their function-local statics were lost, no other data, and no other object of the 80-module exe named one.
+
+**Census of the 92-module exe (Observed):** reference bodies 1,187 functions, 73,416 instructions (from 1,664 and 107,859); live game
+functions 94, 3,241 instructions (from 98 and 3,382). Left in the 16 units: seven initialisers (the slots), the two draw lists, the two
+multiplayer functions.
+
+**Proof (Observed, 2026-12-23, except where marked)**
+
+| Check | Result |
+|---|---|
+| `VC6_STRICT=1 vc6-sweep --check` | 5,618 matched, 0 lost |
+| `--rust` (on main c82237b8 merged) | unresolved 0, multiply defined 0 |
+| `--retire` 80 + 12, before and after that merge | unresolved 0, multiply defined 0; the census lists the same functions |
+| Difftests with the edited units and glue (13: the 12 modules and object_life) | 13: 0 differences (camera: 100,000 cases, seed 1). The camera one did not start at first, its exe was missing: the linker now writes 3.1 MB of warnings, over the 1 MB default buffer of `spawnSync` (Inferred); with a larger buffer in the tool it links and runs (Observed) |
+| Golden: characters-levels (six level changes, 914 characters made), writer-cutscenes-urathmyth (22 sequences started and ended), phoenix-stages (a boss fight to its last stage) | identical: state, screen, pictures, OpenGL, drawing, files, sound, table image, globals image, start-up lists |
+
+Not run by this lane: `--rust-check` (its sources are changed only under the retire defines, apart from new functions nothing calls there), a
+planted fault, the Vulkan renderer. The scenario list is in the round folder (`game/requests.md`).
+
+## Round 15 stage 1, retire_b: eleven more modules (2026-12-23)
+
+parse_strings, vecquat, vfile, mem_time, engine_misc, input_os, pfgeom, registry, localize, ui_gadget, ui_window: `--retire` takes them. Each has a
+`bodiesOnly` row (its own block at the end of the RETIRE table); no alias, no cargo feature. What the table of 2026-12-19 above says holds
+them is out of date for these eleven.
+
+**What held them (Observed: census of the `--retire` 80 exe, the source, the first link).**
+
+| Module | Reference bodies in the retire-80 exe (functions / instructions) | What held it | Now |
+|---|---|---|---|
+| pfgeom | 24 / 1,988 | one rename window for the whole unit | one block |
+| registry | the unit is in `modern/`, not counted by the census | static helpers without a `cpp_` name | one block; the handle table and the cached size (3 objects) stay C++ data |
+| localize | 0 | nothing: its unit is empty in every `--rust` build | the row only |
+| vecquat | 81 / 4,435 | classes renamed for the whole unit | one block per unit |
+| mem_time | 36 / 844 | data and object_life's constructors between the windows | 8 blocks in 5 units |
+| engine_misc | 62 / 5,998 | tokenizer `static`s without a window, editor_world's and object_life's windows between | 17 blocks in 10 units |
+| input_os | 64 / 2,594 | window procedure and static helpers, the console command's object between | 5 blocks in 4 units |
+| ui_gadget | 66 / 2,639 | members renamed by class, object_life's and editor_world's windows between | 9 blocks in 4 units |
+| ui_window | 38 / 2,147 | the same | 5 blocks in 2 units |
+| vfile | 129 / 5,180 | `file_delete_small_files` and `File::get_attributes` were C++ and called reference bodies | both ported (below); 6 blocks in 3 units |
+| parse_strings | 103 / 8,753 | the same as ui_gadget | 9 blocks in 3 units |
+
+- **Dead functions go too.** The blocks also take out the original's functions nothing calls (census answer "unreachable"): 145 of the 155 in these
+  units, so that 23 of the 35 units compile to nothing at all. The link is the test that nothing names them.
+  The first link named eight that other dead C++ still names, and ten stay: `String`'s constructors and destructor (6), `String::substr` and `left` (`gr_fit_string_String`,
+  gr_font.cpp), `bezier::bezier()` (ca_mesh's unit and glue) and `ui_window::find_gadget_by_name` (`ui_find_gadget_by_name`, the UI manager). They stay
+  until those callers go.
+- **vfile's two.** `rs_vfile_File_get_attributes` (called by the script editor's save) and `rs_vfile_file_delete_small_files` (by the multiplayer
+  chat only) are in vfile.rs; the glue defines the public names over them under `RUST_VFILE_RETIRED` only. Every other build keeps the C++ bodies. They have no
+  counter, so the module's list of 113 functions and its reports do not change. In the retired build the glue's other 15 forwarders of not-ported
+  members are gone (nothing calls them).
+- **What the 35 units still define in the retired build (Observed, `llvm-nm`):** four start-up slots (console, movement, os, game_input: the startup
+  lane's), the tokenizer's four `extern "C"` shims in console.cpp, the constant tables `mem_time_ft_d`, `mem_time_timer_d`, `mem_time_ts_d` (addresses of
+  data the Rust owns, handed back to it), `file_objects_textbuffer_*` (2), `registry_fake`, `registry_reg_width`, `registry_reg_height`,
+  `debug_return_zero` and `debug_noop_mp_frame` (multiplayer callers), and the dead functions above. The tables, the shims and the registry's data can go when the Rust names the data itself, which needs a cargo
+  feature per module (the rewire lane's): not done here.
+
+**The normal builds do not change (Observed).** The preprocessed text (`clang -E -P`) of the 36 changed files (35 units and vfile's glue), before and after, is byte for byte the same for
+`--rust`, `--rust-check`, the plain and the settled configuration, but for the declarations of vfile's two new exports in `modern/rust_vfile.cpp` under
+the two Rust ones. The strict sweep: 5,618 matched, 0 lost.
+The `--rust` link (Observed, 19:06): unresolved 0, multiply defined 0.
+
+**The link and the census (Observed, 18:10).** `--retire` <the 80 of round 14> + these 11 (91 modules): unresolved 0, multiply defined 0. `cpp-census`: the reference
+bodies go from 1,664 to 1,061 functions (107,859 to 73,281 instructions), the difference being exactly the 603 of the table; none is left in these units,
+and no live code calls a vfile body any more. The units' `.text` is 0 bytes but for console 261, String 460, bezier 281, window 89, three slots of 21 and the debug stubs 17.
+
+**vfile's two functions (Observed).** `tools/rust-vfile-difftest.mjs` has two new rows, C++ body against Rust: `File_get_attributes` 180 cases (five attribute
+patterns, a packfile entry, a missing file, no name), `file_delete_small_files` 3 (files of 0 to 4,000 bytes, a read-only one, a folder, a pattern without match): 0 differences in all
+6,341 compared calls, and a mutant of each caught (46 differences; 1 difference).
+
+**Four scenarios played by the lane (Observed, 18:12 to 18:25)** on the 91-module exe, every instrument on:
+- `ls_core-save-load`, `keys-bindings-mouse` and `ai_combat-summons`: identical to the golden traces (`golden-diff`: state, screen, picture, `GlTrace`, `GrTrace`, sound, files, tables, globals, start-up lists).
+- `writer-files-saveload-screens-v2` differed from golden from frame 120 of the save screen (the list of saves). Control: the golden's own settled exe and the retired exe one after the
+  other in one folder: state, picture, `GlTrace`, `GrTrace` and captures byte-identical, the screen trace the same until one run's quit came earlier (after the last frame), the sound trace different only in
+  the sound device's answers (voice numbers, `snd_is_playing`). Golden's settled exe differs from golden in that folder at the same frames too, so the cause is not the exe but the test folder (Inferred: its list of saves; golden was made in another one).
+- The Rust of ten of the modules ran in all four (at-exit counters: ui_window 1 to 3 calls only, its bitmaps' load; the others 149 to 32 million). pfgeom's glue has no counters without check mode.
+
+**Not proved here:** the other scenarios; the list below is asked of the game agent (`--retire` against `--rust` or golden, every instrument). `--retire` of these modules without the other 80 was
+compiled (all units), not linked.
+A scenario "runs the module" when its counters in the at-exit report are not zero.
+
+| Module | Scenarios |
+|---|---|
+| pfgeom, and the hot paths of the others | `walk-masad`, `levels48`, `khosani-lab` |
+| localize | `localize-levels`, `inventory-shop`, `screens-journal` |
+| vecquat | `vecquat-worldmap`, `cutscene-console` |
+| engine_misc | `writer-console-engine`, `stealth-skills` (perlin), `ai_combat-summons`, `camera-modes` |
+| input_os | `input_os-sysinfo`, `gametarget-mouse`, `keys-bindings-mouse`, `writer-3d-slew-walls-v2` |
+| mem_time | `writer-files-save-reload` (timers in a save), `undead-rider` |
+| vfile | `writer-files-save-reload` with `FileTrace`, `save_check-saves`; `editor-actions-1` in the editor's folder (Ctrl+S and Save: `script_save_files` calls `File::get_attributes`) |
+| parse_strings | `writer-statscreen` (`int_to_string_with_commas`), `characters-levels`, `evil_joseph-fight` |
+| ui_gadget | `ui_gadget-loadgame`, `writer-states-loadgame`, `writer-ui-state8-widgets-v2` |
+| ui_window | `writer-pickup-bag`, `ui_window-pickup-scroll`, `ui_window-state8-nav`, `writer-window-arrows-v2` |
+
+No scenario reaches `file_delete_small_files` (multiplayer chat): difftest only.

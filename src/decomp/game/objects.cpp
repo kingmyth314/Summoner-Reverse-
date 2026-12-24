@@ -101,6 +101,7 @@ item_obj item_obj_pool[MAX_ITEM_OBJS]; // 0x946790
 bool objects_initialized;             // 0x970809 (0x970808, after the 0x98-byte head, is not referenced)
 #endif // RUST_OBJECTS
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define living_entities_update_footsteps cpp_living_entities_update_footsteps
 #endif
@@ -145,6 +146,7 @@ void objects_init()
 #ifdef RUST_OBJECTS
 #undef objects_init
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -176,6 +178,7 @@ obj::obj(int type)
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x469b40  Confidence: exact (only the compiler's vtable store).
 obj::~obj()
 {
@@ -244,6 +247,7 @@ int obj_handle_base_next()
 #ifdef RUST_OBJECTS
 #undef obj_handle_base_next
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -273,6 +277,7 @@ void obj::deinit()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define objects_free_all_thunk cpp_objects_free_all_thunk
 #endif
@@ -366,6 +371,7 @@ bool obj::is_dead_type()
 #undef is_dead_type
 #undef obj
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -391,6 +397,7 @@ item_obj::item_obj()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define item_obj_spawn cpp_item_obj_spawn
 #endif
@@ -505,6 +512,7 @@ container *level_item_spawn(item_info *item, const vector3 *pos, const matrix *o
 #ifdef RUST_OBJECTS
 #undef level_item_spawn
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -533,6 +541,7 @@ void item_obj::deinit()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define is_gold cpp_is_gold
 #define item_obj item_obj_ob_cpp
@@ -570,6 +579,7 @@ bool item_obj::is_in_view()
 #undef is_in_view
 #undef item_obj
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -616,6 +626,7 @@ void container::deinit()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define is_in_view cpp_is_in_view
 #define container container_ob_cpp
@@ -741,6 +752,7 @@ item_obj *container::get_item(int i)
 #undef get_item
 #undef container
 #endif
+#endif // RUST_OBJECTS_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -843,6 +855,7 @@ void Character::fill_locomotion_anims()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECTS
 #define obj_from_handle cpp_obj_from_handle
 #endif
@@ -1018,3 +1031,4 @@ void objects_update_frame()
 #ifdef RUST_OBJECTS
 #undef objects_update_frame
 #endif
+#endif // RUST_OBJECTS_RETIRED

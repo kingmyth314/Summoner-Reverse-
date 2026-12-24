@@ -54,7 +54,12 @@ void vkh_ini_str(const char *section, const char *key, const char *def, char *ou
 // The line is formatted by the Rust as vk_log formats it (_snprintf into 1023 bytes); logged as vk_log logs it.
 void vkh_log_line(const char *line) { modern_log("vulkan: %s", line); }
 int vkh_host_trace_on() { return modern_host_trace_on() ? 1 : 0; }
+#ifdef RUST_HARNESS_RETIRED     // round 15: the Rust writer's own entry (repro_host/host_trace.rs)
+void rs_host_trace_line(const char *line);
+void vkh_host_trace_line(const char *line) { rs_host_trace_line(line); }
+#else
 void vkh_host_trace_line(const char *line) { modern_host_trace("%s", line); }
+#endif
 int vkh_display_exclusive() { return modern_display_exclusive() ? 1 : 0; }
 int vkh_display_map(int *cw, int *ch, double *scale, int *off_x, int *off_y, int *menu_shift)
 {

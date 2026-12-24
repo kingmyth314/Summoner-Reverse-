@@ -98,6 +98,8 @@ const MUTANTS = [
   ["vfile", "void vfile_raise_access_level()", "raised to level", "raised to lvl", "vfile_raise_access_level"],
   ["vfile", "void vfile_lower_access_level()", "lowered to level", "lowered to lvl", "vfile_lower_access_level"],
   ["vfile", "void file_find_files(", "entry.attributes |= 4;", "entry.attributes |= 8;", "file_find_files(direct)"],
+  ["vfile", "int File::get_attributes(", "attributes |= 4;", "attributes |= 8;", "File_get_attributes(direct)"],
+  ["vfile", "void file_delete_small_files(", "fd.size < 10", "fd.size < 11", "file_delete_small_files(direct)"],
   ["vfile", "bool file_exists_on_disk(", "if (_stat(path, &st) == 0)", "if (_stat(path, &st) != 0)", "file_exists_on_disk"],
   ["vfile", "bool file_delete(", "return _unlink(path) == 0;", "return _unlink(path) != 0;", "file_delete"],
   ["vfile", "bool file_chdrive(", "return true;", "return false;", "file_chdrive"],
@@ -195,7 +197,7 @@ const MUTANTS = [
   ["array", "int file_write_int16_array(", "f->write_int16(v[i]);", "f->write_int16(v[i] + 1);", "file_write_int16_array"],
   ["array", "void file_sync_int16_array(", "file_write_int16_array(f, v, count);", "file_write_int16_array(f, v, count - 1);", "file_sync_int16_array"],
 ];
-if (MUTANTS.length !== 113) { console.error(`mutant table has ${MUTANTS.length} rows, not 113`); process.exit(2); }
+if (MUTANTS.length !== 115) { console.error(`mutant table has ${MUTANTS.length} rows, not 115 (113 of round 7 and two of round 15)`); process.exit(2); }
 
 function mutate(text, defStart, find, repl) {
   const L = text.split("\n");

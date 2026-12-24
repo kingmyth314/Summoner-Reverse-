@@ -3,7 +3,7 @@
 // temporary libjpeg stub), linked against VC6's libraries into build/link/Sum-rebuilt.exe.
 //
 //   node tools/link-build.mjs [--config shipped|fixed|experimental] [--recompile] [--force] [--define NAME ...] [--out DIR]
-//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire M1,M2] [--profile-units U1,U2]]]
+//                             [--compiler clang [--arch x64 [--rust | --rust-check | --retire M1,M2|all] [--profile-units U1,U2]]]
 //
 // Objects are cached in DIR/obj and rebuilt when the source or a header it includes is newer (or with --recompile;
 // shader files need it). A build with other --define options than the last one (DIR/defines.txt) recompiles everything: a
@@ -248,26 +248,75 @@ const RETIRE = {
   // Round 14 stage 1 (2026-12-22, helper_a): the instruments' C++ writers. Each lane puts its C++ writer under #ifndef RUST_<NAME>_RETIRED
   // when it says the writer can leave the rehearsal exe; until then retiring it changes nothing.
   traces_a: { ...bodiesOnly("TRACES_A", ["modern/screen_trace.cpp", "modern/gr_trace.cpp", "modern/pix_trace.cpp"]) },
-  traces_b: { ...bodiesOnly("TRACES_B", ["modern/sound_trace.cpp", "modern/file_trace.cpp", "modern/globals_image.cpp", "modern/startup_lists.cpp", "experimental/repro.cpp"]) },
   table_image: { ...bodiesOnly("TABLE_IMAGE", ["modern/table_image.cpp"]) },
-  ds_trace: { ...bodiesOnly("DS_TRACE", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
-  gl_trace: { ...bodiesOnly("GL_TRACE", ["modern/gl_shims.cpp"]), glue: "modern/gl_shims.cpp" },
   // Round 14 stage 2 (2026-12-22, helper): the host parts (rust-build.mjs HOST_PARTS). Each lane puts its C++ (the cpp_* functions) under
   // #ifndef RUST_HOST_<PART>_RETIRED; the row's cargo feature retired_host_<part> makes its Rust call no cpp_* (notes/host-cnames.md rule 5).
   // host_jpeg also leaves libjpeg's objects out of the link (the Rust then defines the eight entry points gr.cpp calls).
   // (The units stay compiled where a lane keeps other C++ in them: ds_shims.cpp's recorder and writer, gl_shims.cpp's, gr_opengl.cpp's back end.)
-  host_ds: { ...bodiesOnly("HOST_DS", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp", feature: "retired_host_ds" },
-  host_gl: { ...bodiesOnly("HOST_GL", ["modern/gl_shims.cpp", "vsdk/gr_opengl.cpp"]), glue: "modern/gl_shims.cpp", feature: "retired_host_gl" },
-  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/rust_host_display.cpp", feature: "retired_host_display" },
-  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp", feature: "retired_host_keys" },
-  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp", feature: "retired_host_movies" },
-  host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp", feature: "retired_host_vk_device" },
-  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/rust_host_vk_draw.cpp", feature: "retired_host_vk_draw" },
-  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // no cargo feature (the lane: the glue hands the Rust the cpp_* table, NULL when retired)
-  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp", feature: "retired_host_jpeg" },
+  host_ds: { ...bodiesOnly("HOST_DS", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
+  host_gl: { ...bodiesOnly("HOST_GL", ["modern/gl_shims.cpp", "vsdk/gr_opengl.cpp"]), glue: "modern/gl_shims.cpp" },
+  host_display: { ...bodiesOnly("HOST_DISPLAY", ["modern/display.cpp", "modern/gamma.cpp", "modern/host.cpp"]), glue: "modern/rust_host_display.cpp" },
+  host_keys: { ...bodiesOnly("HOST_KEYS", ["modern/keys.cpp", "experimental/controller.cpp"]), glue: "modern/rust_host_keys.cpp" },
+  host_movies: { ...bodiesOnly("HOST_MOVIES", ["modern/bink.cpp", "vsdk/unnamed_movie_0x5172f0.cpp"]), glue: "modern/rust_movies.cpp" },
+  host_vk_device: { vk: true, ...bodiesOnly("HOST_VK_DEVICE", ["modern/vk_device.cpp", "modern/vk_post.cpp"]), glue: "modern/rust_host_vk_device.cpp" },
+  host_vk_draw: { vk: true, ...bodiesOnly("HOST_VK_DRAW", ["modern/vk_dispatch.cpp", "modern/vk_draw.cpp", "modern/vk_tcache.cpp", "modern/vk_scene_level.cpp", "modern/vk_scene_mesh.cpp"]), glue: "modern/rust_host_vk_draw.cpp" },
+  host_features: { ...bodiesOnly("HOST_FEATURES", ["experimental/autosave.cpp", "experimental/cheats.cpp", "experimental/display.cpp", "experimental/exp_config.cpp", "experimental/exp_hooks.cpp", "experimental/gameopts.cpp", "experimental/hires.cpp", "experimental/levelreverb.cpp", "experimental/widescreen.cpp"]), glue: "modern/rust_features.cpp" },   // its cargo feature guards nothing in the lane's own code (the glue hands the Rust the cpp_* table, NULL when retired)
+  host_jpeg: { ...bodiesOnly("HOST_JPEG", []), glue: "modern/rust_host_jpeg.cpp" },
   editor_world: bodiesOnly("EDITOR_WORLD", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/window.cpp"]),   // round 13 (2026-12-21)
+  // Round 15 stage 1, retire_c (2026-12-23, src/rust/notes/retire.md): the level script groups, effects, textures, OpenGL and sound.
+  // sound_lib's cargo feature makes the crate's own snd_load (rs_sound_lib_snd_load) the one the Rust calls; the harness's hooks read both features.
+  ls_iona: bodiesOnly("LS_IONA", ["game/level_script_catacombs.cpp", "game/level_script_ikaemosbottomint.cpp", "game/level_script_ikaemosext.cpp", "game/level_script_ikaemosext2.cpp", "game/level_script_ikaemosl2.cpp", "game/level_script_ikaemosu.cpp", "game/level_script_iona_ext2.cpp", "game/level_script_ionaext.cpp", "game/level_script_sewers.cpp"]),
+  ls_lenele: bodiesOnly("LS_LENELE", ["game/level_script_courtyard.cpp", "game/level_script_eleh.cpp", "game/level_script_lenele1aa.cpp", "game/level_script_lenele1ab.cpp", "game/level_script_lenele2aa.cpp", "game/level_script_lenele2ab.cpp", "game/level_script_lenele2d.cpp", "game/level_script_lenele3a.cpp", "game/level_script_lenele3d.cpp", "game/level_script_masad.cpp", "game/level_script_slums.cpp", "game/level_script_tancredhouse.cpp", "game/level_script_test.cpp"]),
+  ls_temples: bodiesOnly("LS_TEMPLES", ["game/level_script_lpalaceint.cpp", "game/level_script_lpalaceint02.cpp", "game/level_script_temple_inside.cpp", "game/level_script_templeint2.cpp"]),
+  ls_wolong: bodiesOnly("LS_WOLONG", ["game/level_script_jadetemple.cpp", "game/level_script_liangshan.cpp", "game/level_script_wolong.cpp", "game/level_script_wolong2.cpp", "game/level_script_wolong_caverns.cpp"]),
+  ls_world: bodiesOnly("LS_WORLD", ["game/level_script_khosanilab2.cpp", "game/level_script_khosanistrng.cpp", "game/level_script_rand_desert.cpp", "game/level_script_rand_forest01.cpp", "game/level_script_rand_forestnite1.cpp", "game/level_script_rand_hills01.cpp", "game/level_script_worldmap.cpp"]),
+  vfx: bodiesOnly("VFX", ["vsdk/unnamed_vfx_0x536950.cpp", "vsdk/unnamed_vfx_emitter_0x55ff00.cpp", "vsdk/unnamed_vfx_mesh_0x562a30.cpp"]),
+  bitmaps: bodiesOnly("BITMAPS", ["vsdk/bmpman.cpp", "vsdk/targautils.cpp", "vsdk/unnamed_jpeg_write_0x5565e0.cpp"]),
+  gl_backend: bodiesOnly("GL_BACKEND", ["vsdk/gr_opengl.cpp"]),
+  ds_layer: bodiesOnly("DS_LAYER", ["vsdk/unnamed_ds_0x55bf90.cpp", "vsdk/unnamed_ds3d_0x55ddb0.cpp"]),
+  sndstream: bodiesOnly("SNDSTREAM", ["vsdk/unnamed_sndstream_0x566560.cpp"]),
+  sound_lib: bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]),
+  game_sound: bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]),
+  // Round 15 stage 1, retire_a (2026-12-23; src/rust/notes/retire.md, "Round 15, retire_a").
+  ai: bodiesOnly("AI", ["game/ai.cpp"]),
+  ai_move: bodiesOnly("AI_MOVE", ["game/unnamed_ai_move_0x4b1410.cpp"]),
+  boss_ai: bodiesOnly("BOSS_AI", ["game/boss_ai.cpp"]),
+  objects: bodiesOnly("OBJECTS", ["game/objects.cpp"]),
+  game_misc: bodiesOnly("GAME_MISC", ["game/unnamed_containers_0x489730.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_effectstream_0x440400.cpp", "game/unnamed_gameseq_0x401000.cpp", "game/unnamed_handleslots_0x4a3640.cpp", "game/unnamed_level_complete_0x4b0960.cpp", "game/unnamed_lobj_raycast_0x4ae890.cpp", "game/unnamed_rand_levels_0x4ee840.cpp"]),
+  ca_mesh: bodiesOnly("CA_MESH", ["vsdk/unnamed_ca_mesh_0x50af80.cpp"]),
+  levelrender: bodiesOnly("LEVELRENDER", ["game/levelrender.cpp"]),   // the Direct3D and Glide draw lists stay in the unit (stage 2's stubs)
+  camera: bodiesOnly("CAMERA", ["game/unnamed_camera_0x4778b0.cpp"]),
+  char_harm: bodiesOnly("CHAR_HARM", ["game/living_entity.cpp"]),
+  char_motion: bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]),
+  char_records: bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]),
+  characters: bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]),
+  // Round 15 stage 1 (2026-12-23, retire_b): rows of 2026-12-19's "what holds the others" whose blocks are placed by hand (retire.md, round 15).
+  pfgeom: bodiesOnly("PFGEOM", ["game/unnamed_pfgeom_0x4a4ee0.cpp"]),
+  registry: bodiesOnly("REGISTRY", ["modern/registry.cpp"]),
+  localize: bodiesOnly("LOCALIZE", ["vsdk/unnamed_localize_0x503f60.cpp"]),
+  vecquat: bodiesOnly("VECQUAT", ["vsdk/unnamed_quaternion_0x5225b0.cpp", "vsdk/unnamed_vector_0x523f30.cpp"]),
+  mem_time: bodiesOnly("MEM_TIME", ["vsdk/debug.cpp", "vsdk/frametime.cpp", "vsdk/timer.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_debug_stubs_0x531c10.cpp"]),
+  engine_misc: bodiesOnly("ENGINE_MISC", ["vsdk/console.cpp", "vsdk/unnamed_anim_track_0x550660.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_bitarray_0x55bd80.cpp", "vsdk/unnamed_floatmath_0x542500.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_lfsr_0x559db0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/unnamed_perlin_0x546d00.cpp", "vsdk/unnamed_vif_0x5329f0.cpp"]),
+  input_os: bodiesOnly("INPUT_OS", ["game/unnamed_input_0x4343a0.cpp", "vsdk/unnamed_key_0x5093a0.cpp", "vsdk/unnamed_mouse_0x500a30.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),
+  ui_gadget: bodiesOnly("UI_GADGET", ["vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_progress_0x503dd0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp"]),
+  ui_window: bodiesOnly("UI_WINDOW", ["game/new_pickup.cpp", "vsdk/window.cpp"]),
+  vfile: bodiesOnly("VFILE", ["vsdk/unnamed_vfile_0x5128b0.cpp", "vsdk/unnamed_vfile_array_0x544e50.cpp", "vsdk/unnamed_vfile_rw_0x525720.cpp"]),
+  parse_strings: bodiesOnly("PARSE_STRINGS", ["vsdk/parse.cpp", "vsdk/plainstring.cpp", "vsdk/unnamed_string_0x5566e0.cpp"]),
+  // ---- round 15, harness (2026-12-23, src/rust/notes/harness_r15.md): the harness and the last three instruments. Each compiles its C++
+  // out whole and has a cargo feature. ds_trace needs host_ds in the list, gl_trace host_gl (an #error says so): the C++ hosts write
+  // their lines through those files. The check-mode recorders of ds_shims.cpp and gl_shims.cpp go with them.
+  harness: { ...bodiesOnly("HARNESS", ["modern/agent.cpp", "modern/repro.cpp", "modern/host_trace.cpp"]) },
+  traces_b: { ...bodiesOnly("TRACES_B", ["modern/sound_trace.cpp", "modern/file_trace.cpp", "modern/globals_image.cpp", "modern/startup_lists.cpp", "experimental/repro.cpp"]) },
+  ds_trace: { ...bodiesOnly("DS_TRACE", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
+  gl_trace: { ...bodiesOnly("GL_TRACE", ["modern/gl_shims.cpp"]), glue: "modern/rust_gl_trace.cpp" },
 };
-const retireNames = opt("--retire") ? [...new Set(opt("--retire").split(",").map((m) => m.trim()).filter(Boolean))] : [];
+// Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
+// the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
+const retireAsked = String(opt("--retire", "")).split(",").map((m) => m.trim()).filter(Boolean), retireAll = retireAsked.includes("all");
+const retireWithout = retireAsked.filter((m) => m.startsWith("-")).map((m) => m.slice(1));
+const retireVk = !!process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h"));
+const retireNames = [...new Set(retireAsked.filter((m) => !m.startsWith("-")).flatMap((m) => m === "all" ? Object.keys(RETIRE).filter((k) => !RETIRE[k].vk || retireVk) : [m]))].filter((m) => !retireWithout.includes(m));
+{ const bad = retireWithout.filter((m) => !RETIRE[m]); if (bad.length) { console.error(`--retire: unknown module -${bad.join(", -")}`); process.exit(2); } }
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
 if (args.includes("--retire") && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
 const retires = retireNames.map((m) => RETIRE[m]), retire = retires.length > 0, retireAliases = retires.flatMap((r) => r.aliases);
@@ -292,7 +341,7 @@ if (retireNames.some((m) => RETIRE[m].vk) && !vkHere) { console.error("--retire 
 if (retire) defines.push(...retires.map((r) => r.define));
 // Round 12's pilots (2026-12-20, src/rust/notes/pilots-r12.md). Cargo never sees the C++ defines, so the Rust side of each pilot is a
 // cargo feature: data_pilot only for --define RUST_DATA_PILOT (not set by --rust: the slot is not in RUST_MODULES), and
-// retired_ls_common only when --retire lists ls_common. A normal --rust build passes no feature and links the same library as before.
+// retired_ls_common only when --retire lists ls_common (since round 15 every retired module has one). A normal --rust build passes no feature and links the same library as before.
 const dataPilot = defines.includes("RUST_DATA_PILOT");
 if (dataPilot && !rust) { console.error("--define RUST_DATA_PILOT needs --rust (or --retire)"); process.exit(2); }
 // --data LIST (round 13, 2026-12-21, src/rust/notes/data-move.md): the C++ data objects of the listed unit groups come from Rust
@@ -319,9 +368,17 @@ const dataTag = dataDefault ? "" : dataNone ? "-data-none" : !dataSwitches.lengt
 // group off, compiled with -fdata-sections (one section per object, so its size and alignment are exact)
 // and -fstandalone-debug (every type described in every object). Nothing is linked.
 if (dataRef && (!rust || rustCheck || retire || flag("--data"))) { console.error("--data-ref goes with --rust alone"); process.exit(2); }
-// --retire rows with a cargo feature (ls_common since round 12, the host parts since round 14): one more tag on the cargo folder; more
-// than one such row: their number and a hash, so the folder's path stays short.
-const retireFeatures = [...(retireNames.includes("ls_common") ? ["retired_ls_common"] : []), ...retires.map((r) => r.feature).filter(Boolean)];
+// Every --retire row has a cargo feature (round 15, 2026-12-23; before: ls_common and the host parts only): retired_<name>, declared in
+// src/rust/pathfinding/Cargo.toml, under which the module's Rust binds its callbacks straight to the other modules' Rust
+// (tools/glue-rewire.mjs, src/rust/notes/round15-rewire.md). A new row needs nothing here: Cargo.toml declares the feature of every
+// module of RUST_MODULES, INSTRUMENTS and HOST_PARTS. Sorted, so the same set in another order is the same cargo build. One more tag on
+// the cargo folder; more than one: their number and a hash, so the folder's path stays short. retire.json carries them to spike-build.
+const retireFeatures = retireNames.map((m) => "retired_" + m).sort();
+{
+  const declared = new Set([...readFileSync(join(repo, "src/rust/pathfinding/Cargo.toml"), "latin1").matchAll(/^(retired_\w+)\s*=/gm)].map((m) => m[1]));
+  const missing = retireFeatures.filter((f) => !declared.has(f));
+  if (missing.length) { console.error(`--retire: no cargo feature ${missing.join(", ")} in src/rust/pathfinding/Cargo.toml`); process.exit(2); }
+}
 const retireTag = retireFeatures.length === 0 ? "" : retireFeatures.length === 1 ? "-" + retireFeatures[0] : `-retired${retireFeatures.length}-${createHash("sha1").update(retireFeatures.join(",")).digest("hex").slice(0, 6)}`;
 const rustFeatures = [...(rust ? INSTRUMENTS.map(([, f]) => f) : []), ...(rust ? hostParts.map(([, f]) => f) : []), ...(dataPilot ? ["data_pilot"] : []), ...dataSwitches.map((s) => "data_" + s), ...retireFeatures].join(",");
 // --profile-units U1,U2 (2026-12-13, round 2 of the Rust port; 64-bit clang only): the listed units (paths as in
@@ -333,7 +390,7 @@ const profileUnits = opt("--profile-units") ? opt("--profile-units").split(",").
 if (profileUnits.length && !x64) { console.error("--profile-units needs --compiler clang --arch x64"); process.exit(2); }
 const profileFlags = ["-fprofile-instr-generate", "-fcoverage-mapping"];
 // More than four retired modules: their number only (all 56 names make a file name Windows refuses; round 11).
-const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + dataTag + (dataRef ? "-dataref" : "") + (profileUnits.length ? "-prof" : "");
+const rustSuffix = (rustCheck ? "-rustcheck" : rust ? "-rust" : "") + (retire ? `-retire-${retireAll && !retireWithout.length ? "all" : retireNames.length > 4 ? `${retireNames.length}modules` : retireNames.join("-")}` : "") + (dataPilot ? "-datapilot" : "") + dataTag + (dataRef ? "-dataref" : "") + (profileUnits.length ? "-prof" : "");
 // VULKAN_SDK: see the in-source host below (the Vulkan back end, L4).
 const vulkanSdk = x64 && process.env.VULKAN_SDK && existsSync(join(process.env.VULKAN_SDK, "Include", "vulkan", "vulkan.h")) ? process.env.VULKAN_SDK : null;
 const exeName = config.name + (useClang ? "-clang" : "") + (x64 ? "-x64" : "") + rustSuffix;
@@ -563,7 +620,7 @@ for (const c of stubs) {
 if (useClang) {
   const obj = join(objDir, "clang_support.obj"), cpp = join(support, "clang_support.cpp");
   objs.push(obj);
-  if (!fresh(obj, cpp)) { const t = runClang(cpp, obj, [], []); if (t) { failed++; console.log(`compile failed: clang_support.cpp\n${t}`); } }
+  if (!fresh(obj, cpp)) { const t = runClang(cpp, obj, defines.filter((d) => d === "RUST_HARNESS_RETIRED"), []); if (t) { failed++; console.log(`compile failed: clang_support.cpp\n${t}`); } }
 }
 const stubDir = join(out, "stubs");
 mkdirSync(stubDir, { recursive: true });

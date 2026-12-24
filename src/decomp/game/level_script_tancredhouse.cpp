@@ -33,6 +33,7 @@
 #define ls_test_use cpp_ls_test_use
 #endif // RUST_LS_LENELE
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2830  Confidence: exact (VC6 byte match; the two game_stage_set calls are one call with the stage pushed
 // per branch;
 // the stage >= 6, >= 4 and < 4 branches share the "v41" / "v31" tails). level_script_table init: stage 7
@@ -92,3 +93,4 @@ char ls_test_use(const char *name)
 {
     return 0;
 }
+#endif // RUST_LS_LENELE_RETIRED

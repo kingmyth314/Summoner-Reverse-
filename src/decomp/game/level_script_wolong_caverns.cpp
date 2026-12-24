@@ -114,6 +114,7 @@ int ls_wolongcaverns_demilich_step;                  // 0x257eaf8 1 MazeEnd, 2 M
 int ls_wolongcaverns_demilich_state;                 // 0x257eafc
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f66c0  Confidence: exact. level_script_table init (stage 11; Jekhar leaves the party before stage 13).
 // The trap positions from their navpoints, the trap effects off, the two trap sounds loaded.
 void ls_wolongcaverns_init()
@@ -421,3 +422,4 @@ void ls_wolongcaverns_trap2_fire()
         }
     }
 }
+#endif // RUST_LS_WOLONG_RETIRED

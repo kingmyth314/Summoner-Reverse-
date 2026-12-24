@@ -42,6 +42,7 @@
 void lsf_lenele_flag_cart_played();
 void lsf_lenele1aa_jekhar_talk();
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4efa30  Confidence: exact (the first visit's flag test written as an early return; the >= 4 and < 4
 // branches each end in the eight _v3 script-use calls, which 8966 tail-merges: 0x4efd75 jmp 0x4efc83). level_script_table init.
 // On the first visit, once Jekhar has talked or the Ring of Darkness is in hand, Jekhar is gone and
@@ -213,3 +214,4 @@ void ls_lenele1aa_action(dialogue_action *action)
         }
     }
 }
+#endif // RUST_LS_LENELE_RETIRED

@@ -56,6 +56,7 @@ int vif_particle_half;                               // 0x2d0bf8c
 int vif_particle_used;                               // 0x2d0bf90
 #endif   // data-to-rust
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
 // bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
@@ -664,3 +665,4 @@ void reloc_ptr(void *p, char *base)
 #undef vif_curve__evaluate
 #undef reloc_ptr
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED

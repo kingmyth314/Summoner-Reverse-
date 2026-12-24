@@ -134,7 +134,9 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 extern "C" {
 // Console, files, errors, localisation.
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_process_command(int types) { process_command(types); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_print_to_console(const char *text, int flags) { print_to_console((char *)text, flags); }
 void rs_ls_common_cb_file_make_path(int path, const char *name, char *out) { file_make_path(path, name, out); }
@@ -163,10 +165,13 @@ const char *rs_ls_common_cb_get_name(Character *c) { return c->get_name(); }
 void rs_ls_common_cb_say(Character *c, const char *text, float time) { c->say(text, time); }
 bool rs_ls_common_cb_ai_is_mode(ai_state *ai, int mode, int sub) { return ai->is_mode(mode, sub); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_ai_has_goal_without_flag20(Character *c) { return c->ai.has_goal_without_flag20() == true; }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_ai_suspended(Character *c) { return c->ai_suspended(); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_ai_reset(Character *c) { c->ai.reset(); }
 int rs_ls_common_cb_ai_goal_find(Character *c, int a, int type, int b, int d, int e, vector3 *pos, int layer, int spell)
 {
@@ -188,6 +193,7 @@ int rs_ls_common_cb_ai_add_move_to_timed(Character *c, vector3 *pos, int layer, 
 int rs_ls_common_cb_ai_set_combat_mode_goal(Character *c, bool on, int prio) { return c->ai.set_combat_mode_goal(on, prio); }
 void rs_ls_common_cb_ai_goals_remove_unmarked(Character *c) { c->ai.goals_remove_unmarked(); }
 void rs_ls_common_cb_ai_go_idle(Character *c) { c->ai.go_idle(); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_ai_group_create(Character *c) { ai_group_create(c); }
 void rs_ls_common_cb_ai_group_add_member(ai_group *g, Character *c) { ai_group_add_member(g, c); }
@@ -225,7 +231,9 @@ float rs_ls_common_cb_status_value(Character *c, int s) { return c->status_value
 float rs_ls_common_cb_size_height(Character *c) { return c->size_height(); }
 #endif
 void rs_ls_common_cb_walk_to_point(Character *c, const vector3 *pos, int prio) { c->walk_to_point(*pos, prio); }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_set_state_weight(Character *c, int anim, float w) { c->instance->set_state_weight(anim, w); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_play_move(Character *c, move_info *m, float speed, bool a, bool b, bool hold)
 {
@@ -237,7 +245,9 @@ void rs_ls_common_cb_resurrect(Character *c) { c->resurrect(); }
 void rs_ls_common_cb_set_team(Character *c, int team) { c->set_team(team); }
 void rs_ls_common_cb_set_name(Character *c, const char *name) { c->set_name(name); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_ls_common_cb_get_anim_time_left(Character *c, int anim) { return c->instance->get_anim_time_left(anim); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_ls_common_cb_living_entity_create(int type, int ci, const vector3 *pos, const matrix *m, bool a, int layer,
                                                 int level, int b, bool d)
@@ -252,10 +262,12 @@ int rs_ls_common_cb_charinfo_find_by_name(const char *name) { return charinfo_fi
 move_info *rs_ls_common_cb_charinfo_find_move(char_info *info, int a, int n, bool b) { return charinfo_find_move(info, a, n, b); }
 move_info *rs_ls_common_cb_charinfo_find_move_any(char_info *info, int id, bool b) { return charinfo_find_move_any(info, id, b); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_charinfo_load_script_anim(char_info *info, const char *text, int path)
 {
     return charinfo_load_script_anim(info, text, path);
 }
+#endif
 int rs_ls_common_cb_cutscene_path_id() { return cutscene_path_id; }
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_boss_set_ride_anims(Character *c) { boss_set_ride_anims(c); }
@@ -303,9 +315,11 @@ int rs_ls_common_cb_level_script_find(const char *name) { return level_script_fi
 int rs_ls_common_cb_level_script_find_index(int level, const char *name) { return level_script_find_index(level, name); }
 int rs_ls_common_cb_level_table_find_id(int level) { return level_table_find_id(level); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_level_script_parse_table() { return level_script_parse_table(); }
 void rs_ls_common_cb_level_items_parse_table() { level_items_parse_table(); }
 void rs_ls_common_cb_level_parse_table() { level_parse_table(); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 s3d_named_path *rs_ls_common_cb_level_trigger_record_find(const char *name) { return level_trigger_record_find(name); }
 bool rs_ls_common_cb_level_marker_find(const char *name, vector3 *pos, matrix *m) { return level_marker_find(name, pos, m) == true; }
@@ -355,18 +369,24 @@ void rs_ls_common_cb_fx_attach_to_character(const char *name, int h) { fx_attach
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 float rs_ls_common_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_common_cb_conversation_is_idle() { return conversation_active.is_idle(); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_conversation_begin(const char *name, Character *c) { conversation_begin(name, c); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_set_topic_available(const char *speaker, const char *topic, bool on)
 {
     conversation_db.set_topic_available(speaker, topic, on);
 }
 void rs_ls_common_cb_savegame_two_stage_set(bool a, bool b, lobj *l) { savegame_state.two_stage_set(a, b, l); }
 void rs_ls_common_cb_savegame_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
+#endif
 bool rs_ls_common_cb_savegame_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name) ? true : false; }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_common_cb_savegame_get_visit_count(int level) { return savegame_state.get_visit_count(level); }
+#endif
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_quat_to_matrix_b(quaternion *q, matrix *m) { q->to_matrix_b(m); }
 #endif
@@ -422,8 +442,10 @@ void rs_ls_common_cb_tf_parse_matrix(TextFile *tf, matrix *m) { tf->ParseMatrix(
 bool rs_ls_common_cb_tf_skip_to(TextFile *tf, const char *a, const char *b) { return tf->SkipTo(a, b); }
 void rs_ls_common_cb_localize_remap_charset(char *text, int a) { localize_remap_charset(text, a); }
 #endif
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_ls_common_cb_level_stringpool_add(const char *text) { return level_script_stringpool.Add(text); }
 const char *rs_ls_common_cb_cutscene_stringpool_add(const char *text) { return cutscene_script_stringpool.Add(text); }
+#endif
 // GameTimer methods on a record's timer.
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }

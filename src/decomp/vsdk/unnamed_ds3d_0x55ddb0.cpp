@@ -38,6 +38,7 @@ IDirectSound3DListener *ds3d_listener;            // 0x2f8f744
 bool ds3d_initialized;                            // 0x2f8f748
 #endif   // data-to-rust
 
+#ifndef RUST_DS_LAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x55ddb0  Confidence: exact.
 int ds3d_update_buffer(int channel, float min_range, float max_range, const vector3 *pos, const vector3 *vel)
 {
@@ -136,3 +137,4 @@ int ds3d_init_listener()
     }
     return 0;
 }
+#endif // RUST_DS_LAYER_RETIRED

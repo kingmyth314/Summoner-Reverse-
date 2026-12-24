@@ -103,6 +103,7 @@ void rs_vfile_vfile_lower_access_level();
 void rs_vfile_file_find_files(file_find_list *, int, const char *, int, void *);
 bool rs_vfile_file_exists_on_disk(const char *, int);
 bool rs_vfile_file_delete(const char *, int);
+void rs_vfile_file_delete_small_files(const char *, int);
 bool rs_vfile_file_chdrive(int);
 int rs_vfile_file_chdir(const char *);
 void rs_vfile_file_set_cd_root(const char *);
@@ -138,6 +139,7 @@ int rs_vfile_File_open(File *, const char *, int, int);
 int rs_vfile_File_close(File *);
 int rs_vfile_File_get_async_status(File *);
 int rs_vfile_File_size(File *, const char *, int);
+int rs_vfile_File_get_attributes(File *, const char *, int);
 int rs_vfile_File_seek(File *, int, int);
 int rs_vfile_File_tell(File *);
 bool rs_vfile_File_eof(File *);
@@ -785,6 +787,10 @@ void vfile_w_ft_write(int slot, const void *buf, int len)
 // ---- The not-ported members (scope ledger): the C++ alone in every build ------------------------------------------------
 #define FC(p) RG_CPP_REF(File_vf_cpp, p)
 #define FRC(p) RG_CPP_REF(FileReader_vf_cpp, p)
+#ifdef RUST_VFILE_RETIRED   // link-build --retire vfile (round 15): the two of them live code still calls are Rust; the rest have no caller
+int File::get_attributes(const char *name, int path_id) { return rs_vfile_File_get_attributes(this, name, path_id); }
+void file_delete_small_files(const char *pattern, int path_id) { rs_vfile_file_delete_small_files(pattern, path_id); }
+#else
 bool File::find_on_cd(const char *name, int path_id, bool use_packfiles) { return FC(this)->find_on_cd(name, path_id, use_packfiles); }
 char *File::get_filename() { return FC(this)->get_filename(); }
 void File::set_cipher_key(unsigned int key) { FC(this)->set_cipher_key(key); }
@@ -801,6 +807,7 @@ void File::sync_bool(bool *v, int min_ver, bool def) { FC(this)->sync_bool(v, mi
 void File::sync_int8(char *v, int min_ver, char def) { FC(this)->sync_int8(v, min_ver, def); }
 void File::sync_matrix43(matrix43 *m, int min_ver, const matrix43 *def) { FC(this)->sync_matrix43(m, min_ver, def); }
 void File::sync_String(String *s, int min_ver, const char *def) { FC(this)->sync_String(s, min_ver, def); }
+#endif // RUST_VFILE_RETIRED
 
 #ifndef RUST_VFILE_CHECK
 

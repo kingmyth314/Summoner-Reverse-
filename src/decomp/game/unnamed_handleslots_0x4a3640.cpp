@@ -90,6 +90,7 @@ int handle_slot_cd78;                         // 0x245cd78
 int handle_slot_current = -1;                 // 0x59cd88 (.data)
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4a36a0  Confidence: exact. ai_set_mode: frees the slot holding the handle.
 void handle_slot_release(int handle)
 {
@@ -134,3 +135,4 @@ void handle_slots_reset()
     handle_slot_current = -1;
     strcpy(handle_slot_name_b, "");
 }
+#endif // RUST_GAME_MISC_RETIRED

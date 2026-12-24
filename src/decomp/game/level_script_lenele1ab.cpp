@@ -28,6 +28,7 @@
 
 #define LEVEL_LPALACEINT   0x18                      // "lpalaceint_mq_gave_lanterns" (0x4ef8a7)
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ef850  Confidence: exact (VC6 byte match; the three game_stage_set calls, and the two script_npc_set_disabled
 // calls, are one call each with the argument pushed per branch: tail merging; the >= 4 and < 4 branches
 // share the four "v3x" script-use calls). level_script_table init: the
@@ -89,3 +90,4 @@ void ls_lenele1ab_init()
         level_trigger_set_script_use_by_refname("v34");
     }
 }
+#endif // RUST_LS_LENELE_RETIRED

@@ -54,22 +54,28 @@ const wsys = rlibs.filter((r) => r.sys).sort((x, y) => y.t - x.t)[0];
 if (!wsys) { console.error("no windows-sys rlib under build/*/" + RUST_TARGET + "/release: build --rust first"); process.exit(2); }
 const sameBuild = wsys.dir.split(RUST_TARGET)[0];      // the rlibs of the same cargo target folder only
 const libDirs = [...new Set(rlibs.map((r) => r.dir))].filter((d) => d.startsWith(sameBuild));
-const lib = join(out, "libhost_gl.a"), rustDir = join(repo, "src", "rust", "pathfinding", "src", "host_gl");
+const rustDir = join(repo, "src", "rust", "pathfinding", "src", "host_gl");
+// Two exes since round 15 (harness_r15.md): both hosts and both GlTrace writers, and the --retire form (host_gl, gl_trace: the Rust alone).
+const buildExe = (tag, retired) => {
+const lib = join(out, `libhost_gl-${tag}.a`);
 tool(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "host_gl", "--target", RUST_TARGET, "-C", "opt-level=2",
   "-C", "panic=abort", "-C", "codegen-units=1", "--extern", `windows_sys=${wsys.p}`, ...libDirs.flatMap((d) => ["-L", `dependency=${d}`]),
-  "-o", lib, join(rustDir, "difftest_root.rs")], "rustc");
+  ...(retired ? ["--cfg", 'feature="retired_host_gl"', "--cfg", 'feature="retired_gl_trace"'] : []), "-o", lib, join(rustDir, "difftest_root.rs")], "rustc");
 
-// The 64-bit player build's flags (tools/link-build.mjs, clangFlags for x64) and defines, plus the module's (no RUST_GL_TRACE:
-// the C++ GlTrace writer alone).
+// The 64-bit player build's flags (tools/link-build.mjs, clangFlags for x64) and defines, plus the module's (since round 15 with
+// RUST_GL_TRACE: HOST_GL_TRACES picks the writers).
 const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eval-method=double", "-fno-strict-aliasing",
   "-fno-exceptions", "-fno-cxx-exceptions", "-fno-sized-deallocation", "-O2", "-std=c++14", "-w", "-Wno-c++11-narrowing", "-D_MT",
-  "-D_WIN32", "-DWIN32", ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_HOST_GL"].map((d) => `-D${d}`),
+  "-D_WIN32", "-DWIN32", ...["FIXED_BUILD", "EXPERIMENTAL_BUILD", "SHIPPED_NOCD", "REBUILT_OPENGL", "MODERN_BUILD", "RUST_HOST_GL", "RUST_GL_TRACE", ...(retired ? ["RUST_HOST_GL_RETIRED", "RUST_GL_TRACE_RETIRED"] : [])].map((d) => `-D${d}`),
   "-I", join(src, "include"), "-I", join(src, "include", "vsdk"), "-I", join(src, "vsdk")];
-const objs = [[join(src, "modern", "gl_shims.cpp"), "gl_shims.o"], [join(rustDir, "difftest.cpp"), "difftest.o"]]
+const objs = [[join(src, "modern", "gl_shims.cpp"), `gl_shims-${tag}.o`], [join(src, "modern", "rust_gl_trace.cpp"), `rust_gl_trace-${tag}.o`], [join(rustDir, "difftest.cpp"), `difftest-${tag}.o`]]
   .map(([f, o]) => (tool(join(CLANG, "clang++.exe"), [...flags, "-c", f, "-o", join(out, o)], `compile ${f}`), join(out, o)));
-const exe = join(out, "host_gl-difftest.exe");
+const exe = join(out, `host_gl-difftest-${tag}.exe`);
 tool(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-static", "-o", exe, ...objs, lib, "-lopengl32", "-lgdi32", "-luser32", "-lkernel32"], "link");
 console.log(`built ${exe}`);
+return exe;
+};
+const exe = buildExe("both", false), exeRetired = buildExe("retired", true);
 if (args.includes("--no-run")) process.exit(0);
 
 let bad = 0;
@@ -83,12 +89,12 @@ const firstDiff = (a, b) => {
 };
 const frames = opt("--frames", "300");
 // one run: [lines, trace, status, stdout]
-const run = (seed, host, fault, tag) => {
-  const o = join(out, `${tag}.txt`), t = join(out, "agent", `${tag}.gl.txt`);
-  drop(o, t);
-  const r = spawnSync(exe, [String(seed), frames, String(host), String(fault), o, `agent\\${tag}.gl.txt`], { encoding: "latin1", cwd: out });
-  const res = { lines: read(o), trace: read(t), status: r.status, say: ((r.stdout || "") + (r.stderr || "")).trim() };
-  drop(o, t);
+const run = (seed, host, fault, tag, traces = 0, x = exe) => {
+  const o = join(out, `${tag}.txt`), t = join(out, "agent", `${tag}.gl.txt`), t2 = join(out, "agent", `${tag}.gl.rs.txt`);
+  drop(o, t, t2);
+  const r = spawnSync(x, [String(seed), frames, String(host), String(fault), o, `agent\\${tag}.gl.txt`], { encoding: "latin1", cwd: out, env: { ...process.env, HOST_GL_TRACES: String(traces) } });
+  const res = { lines: read(o), trace: read(t), twin: read(t2), status: r.status, say: ((r.stdout || "") + (r.stderr || "")).trim() };
+  drop(o, t, t2);
   return res;
 };
 const stats = (b) => {
@@ -107,6 +113,16 @@ for (let s = 1; s <= seeds; s++) {
   console.log(`seed ${s}: ${stats(a.lines)}; GlTrace ${a.trace ? a.trace.length : "no"} bytes; ${a.say}`);
   console.log(`  RustHost=0 twice: ${rep ? "identical" : `NOT REPEATABLE (${firstDiff(a.lines, a2.lines)}; ${a.say} / ${a2.say})`}; ` +
     `0 against 1: frames ${same ? "identical" : `DIFFERENT (${firstDiff(a.lines, b.lines)}; ${b.say})`}, GlTrace ${tsame ? "identical" : `DIFFERENT (${firstDiff(a.trace, b.trace)})`}`);
+}
+// Round 15 (harness_r15.md): the Rust writer fed by the Rust shims (RustTraces 1, 2), and the --retire form.
+for (let s = 1; s <= Math.min(seeds, 3); s++) {
+  const a = run(s, 1, 0, "t0"), b = run(s, 1, 0, "t1", 1), c = run(s, 1, 0, "t2", 2), d = run(s, 1, 0, "tr", 1, exeRetired), h = run(s, 0, 0, "th", 2);
+  const eq = (x, y) => !!(x && y && x.equals(y));
+  const pix = (l) => l && Buffer.from(l.toString("latin1").replace(/ answers \w+/g, ""), "latin1");   // (a replay's answers are not in the retired form)
+  const checks = { "RustTraces=1 against 0": eq(a.trace, b.trace) && eq(a.lines, b.lines), "=2, the twin": eq(c.trace, c.twin) && eq(a.trace, c.trace), "=2 under RustHost=0": eq(h.trace, h.twin),
+    "retired: GlTrace": eq(a.trace, d.trace), "retired: pixels": eq(pix(a.lines), pix(d.lines)) };
+  for (const v of Object.values(checks)) if (!v) bad++;
+  console.log(`writers, seed ${s}: ${Object.entries(checks).map(([k, v]) => `${k} ${v ? "identical" : "DIFFERENT"}`).join("; ")}${eq(a.trace, d.trace) ? "" : ` (${firstDiff(a.trace, d.trace)}; ${d.say})`}`);
 }
 {
   const ref = run(1, 0, 0, "fault-ref");

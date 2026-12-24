@@ -84,6 +84,7 @@ extern GameTimer ls_jadetemple_tiger2_timer;
 GameTimer ls_jadetemple_fade_timer, ls_jadetemple_tiger2_timer;   // 0x257e9c8, 0x257e9c0
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4effe0  Confidence: exact (the two preset pairs are written as if / else with constant stores; the
 // code stores 1 or a zero register). level_script_table init.
 void ls_jadetemple_init()
@@ -381,3 +382,4 @@ void ls_jadetemple_action(dialogue_action *action)
         jt_lose_item("Gray Dragon Scale", line);
     }
 }
+#endif // RUST_LS_WOLONG_RETIRED

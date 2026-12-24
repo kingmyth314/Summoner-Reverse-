@@ -144,7 +144,7 @@ for (const p of objs) {
 }
 
 // ---- What each unit is -----------------------------------------------------------------------------------------------
-const MP = /multi|_net|pxo|lobby|gamelist|gamecreate|packet|mp_|mpmenus|mlayout|gtrack|utrack|swi_|kick|ftp|http|inet|charselect|levelselect|itemtrade|chat/i;
+const MP = /multi|_net|pxo|lobby|gamelist|gamecreate|packet|(?:^|_)mp_|mpmenus|mlayout|gtrack|utrack|swi_|kick|ftp|http|inet|charselect|levelselect|itemtrade|chat/i;
 const klass = (u) => u.startsWith("rust:") ? "rust" : /^modern_(agent|repro|.*trace|gr_hash|sound_log|table_image|globals_image|startup_lists)/.test(u) ? "harness" : !/^(game|vsdk)_/.test(u) ? "host"
   : /glide|direct3d|d3d_tcache/i.test(u) ? "Direct3D, Glide" : /script_editor|editor_dialogs/i.test(u) ? "script editor" : MP.test(u) ? "multiplayer" : "game";
 for (const n of nodes) n.klass = klass(n.unit);

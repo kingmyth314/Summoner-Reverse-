@@ -99,6 +99,7 @@ bool snd_sounds_initialized;                      // 0x2cbf481: global for the R
 static bool snd_sounds_initialized;               // 0x2cbf481 (label ours)
 #endif
 
+#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x520570  Confidence: exact (cdecl with the record pushed; sum.symbols names it snd_params_equal).
 // Exact compares of the stored parameters.
 static bool snd_params_equal(snd_sound *s, float volume, float rolloff, float min_range)
@@ -865,6 +866,7 @@ snd_sound *snd_get_sound(int handle)
         return &sounds[handle];
     return NULL;
 }
+#endif // RUST_SOUND_LIB_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -883,6 +885,7 @@ bool snd_file_exists(const char *name)
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521a30  Confidence: exact (the record copy is REP MOVSD of 16 dwords).
 int snd_get_sound_info(int handle, snd_sound *out)
 {
@@ -891,6 +894,7 @@ int snd_get_sound_info(int handle, snd_sound *out)
     *out = sounds[handle];
     return 0;
 }
+#endif // RUST_SOUND_LIB_RETIRED
 
 #ifdef RUST_SOUND_LIB
 // Left in C++ (the TextFile local): its two calls go to the public names (the Rust, or the check).
@@ -928,6 +932,7 @@ void sounds_parse_table()
 #define sounds_parse_entry sound_lib_cpp_sounds_parse_entry
 #endif
 
+#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521b10  Confidence: exact. "name" min_range volume rolloff; the group, the min_range clamp and the
 // handle are left alone (snd_init_sounds set the handle).
 void sounds_parse_entry(TextFile *tf, int index)
@@ -1031,6 +1036,7 @@ void snd_set_eax_environment(const char *name)
 {
     ds_set_eax_environment(name);
 }
+#endif // RUST_SOUND_LIB_RETIRED
 
 // ---- COMDATs at the end of the object (bodies in vsdk/snd/snd.h) -----------------------------------
 // 0x521e10 Sound__is_used = snd_sound::is_used. Confidence: exact.

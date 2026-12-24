@@ -219,6 +219,7 @@ extern "C" {
     fn vfile_w_unlink(path: *const u8) -> i32;
     fn vfile_w_rename(from: *const u8, to: *const u8) -> i32;
     fn vfile_w_set_attributes(path: *const u8, a: u32) -> i32;
+    fn vfile_w_get_attributes(path: *const u8) -> u32;
     fn vfile_w_getdrive() -> i32;
     fn vfile_w_chdrive(drive: i32) -> i32;
     fn vfile_w_chdir(path: *const u8) -> i32;
@@ -824,6 +825,30 @@ pub unsafe extern "C" fn rs_vfile_file_delete(name: *const u8, path_id: i32) -> 
     file_make_path(path_id, name, path.as_mut_ptr());
     vfile_w_set_attributes(path.as_ptr(), FILE_ATTRIBUTE_NORMAL);
     vfile_w_unlink(path.as_ptr()) == 0
+}
+
+/// file_delete_small_files (0x5137e0; round 15, retire_b): deletes the files under 10 bytes that match. Called by the
+/// multiplayer chat only. The glue defines the public name over it in a --retire vfile build; every other build keeps the
+/// C++ body. The C++'s File local, constructed and destroyed but never used, is left out. No counter: the glue's
+/// function list (F_COUNT) stays that of the 113 functions of round 7.
+#[no_mangle]
+pub unsafe extern "C" fn rs_vfile_file_delete_small_files(pattern: *const u8, path_id: i32) {
+    let mut fd: FindData = core::mem::zeroed();
+    let mut path = [0u8; 512];
+    file_make_path(path_id, pattern, path.as_mut_ptr());
+    let handle = vfile_w_findfirst(path.as_ptr(), &mut fd);
+    if handle == -1 {
+        return;
+    }
+    loop {
+        if fd.attrib & A_SUBDIR == 0 && fd.size < 10 {
+            rs_vfile_file_delete(fd.name.as_ptr(), path_id);
+        }
+        if vfile_w_findnext(handle, &mut fd) != 0 {
+            break;
+        }
+    }
+    vfile_w_findclose(handle);
 }
 
 unsafe fn file_chdrive(drive: i32) -> bool {
@@ -1506,6 +1531,29 @@ pub unsafe extern "C" fn rs_vfile_File_Delete(f: *mut File, name: *const u8, pat
     } else {
         0
     }
+}
+/// File::get_attributes (0x514bf0; round 15, retire_b): 2 read-only, 4 archive, 3 for a packfile entry. Called by the
+/// script editor only; as rs_vfile_file_delete_small_files, public in a --retire vfile build only, and not counted.
+#[no_mangle]
+pub unsafe extern "C" fn rs_vfile_File_get_attributes(f: *mut File, name: *const u8, path_id: i32) -> i32 {
+    if !name.is_null() && !file_find(f, name, path_id) {
+        return FILE_ERR_NOT_FOUND;
+    }
+    if !(*f).packentry.is_null() {
+        return 3;
+    }
+    let a = vfile_w_get_attributes((*f).full_path.as_ptr());
+    if a == 0xffff_ffff {
+        return FILE_ERR_IO;
+    }
+    let mut attributes = 0;
+    if a & A_RDONLY != 0 {
+        attributes = 2;
+    }
+    if a & A_ARCH != 0 {
+        attributes |= 4;
+    }
+    attributes
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfile_File_make_backup(f: *mut File, new_name: *const u8, name: *const u8, path_id: i32) -> i32 {

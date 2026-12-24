@@ -45,6 +45,7 @@ bool ls_ikaemostopint_boss_killed_done;              // 0x257ecfd
 bool ls_ikaemostopint_joseph_spoke;                  // 0x257ecfe
 #endif   // data-to-rust
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f9ec0  Confidence: likely (the binary keeps the constant 1 in EBX; 8966 uses immediates). level_script_table init (stage 5). Both music flags are set to 1 on every
 // entry (`mov ebx, 1` before the flag tests, stored as bl at 0x4f9f2e), so the boss music of
 // lsf_ikaemos_found_boss and the restore of lsf_ikaemos_boss_killed never run (see NOTES).
@@ -175,3 +176,4 @@ char ls_ikaemostopint_use(const char *name)
         script_party_member_say("Joseph", XSTR("I need to get the ring of stone!", 488), 5.0f);
     return 0;
 }
+#endif // RUST_LS_IONA_RETIRED

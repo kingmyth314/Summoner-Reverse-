@@ -165,12 +165,17 @@ const int render_scene_plant = 2;
 const int render_scene_plant = 0;
 #endif
 
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_process_command(int types) { process_command(types); }
 void render_scene_cb_print(const char *s) { print_to_console(s, 0); }
+#endif
 int render_scene_cb_mp_state() { return mp_netgame.state; }
 unsigned render_scene_cb_cutscene_flags() { return cutscene_data->flags; }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *render_scene_cb_cutscene_script_table() { return cutscene_script_table(); }
+#endif
 const char *render_scene_cb_level_filename() { return level_filename; }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool render_scene_cb_game_is_paused() { return game_is_paused(); }
 bool render_scene_cb_conversation_idle() { return conversation_active.is_idle(); }
 bool render_scene_cb_has_speaker(const char *name) { return conversation_db.has_speaker(name); }
@@ -185,7 +190,9 @@ float render_scene_cb_char_shown_height(Character *c) { return c->shown_height()
 int render_scene_cb_char_team(Character *c) { return c->get_team(); }
 int render_scene_cb_char_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
 void render_scene_cb_char_display_name(Character *c, char *out) { c->get_display_name(out); }
+#endif
 const char *render_scene_cb_char_model_prefix(Character *c) { return c->hero_model_prefix(); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool render_scene_cb_char_servant_disguise(Character *c) { return character_wearing_servant_disguise(c); }
 bool render_scene_cb_item_in_view(item_obj *o) { return o->is_in_view(); }
 bool render_scene_cb_container_in_view(container *o) { return o->is_in_view(); }
@@ -209,10 +216,12 @@ void render_scene_cb_vfx_setup_state(ubyte *alpha, vfx_instance *vi) { vfx_insta
 void render_scene_cb_vfx_reset_state() { vfx_render_state_reset(); }
 void render_scene_cb_vfx_render_node(vfx_instance *vi, vfx_node_ref *r, const vector3 *p, const matrix *o) { vi->render_node(r, p, o); }
 void render_scene_cb_vif_bounds(vfx_desc21c *rec, vector3 *c, float *r) { vif_record_get_bounds(rec, c, r); }
+#endif
 void render_scene_cb_vif_update(vfx_inst21c *em, vfx_desc21c *rec, const vector3 *p, const matrix *o, int unk0c)
 {
     vif_emitter_update(em, rec, 1, p, o, unk0c);
 }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_vif_draw(vfx_inst21c *em, vfx_desc21c *rec) { vif_draw_particles(em, rec); }
 void *render_scene_cb_door_from_lobj(lobj *l) { return door_from_lobj(l); }
 void render_scene_cb_raycast(int index, lobj_ray *ray, lobj_hit *hit) { lobj_raycast(index, ray, hit, 1); }
@@ -224,21 +233,27 @@ void render_scene_cb_glow_fade_out(int g, float t) { lamp_glow_fade_out(g, t); }
 void render_scene_cb_glow_fade_in(int g, float t) { lamp_glow_fade_in(g, t); }
 void render_scene_cb_glow_forget() { lamp_glow_forget(); }
 void *render_scene_cb_level_light_get(int i) { return level_light_get(i); }
+#endif
 int render_scene_cb_light_create_point(const vector3 *p, float range_near, float range_far, float intensity, float r, float g, float b)
 {
     return light_create_point(p, range_near, range_far, intensity, r, g, b, 1);
 }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_light_delete(int h) { light_delete(h); }
 void render_scene_cb_level_lights_setup() { level_lights_setup(); }
 void render_scene_cb_lights_detail(bool on) { lights_set_detail_flag(on); }
 void render_scene_cb_lights_dynamic(bool on) { lights_set_dynamic_enabled(on); }
 void render_scene_cb_lights_max(int n) { lights_set_max_per_object(n); }
+#endif
 void render_scene_cb_shadows_draw_characters(int count, levelrender_entry **list)
 {
     shadows_draw_characters(&levelrender_eye_pos, &levelrender_eye_orient, count, list);
 }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_shadows_render() { shadows_render(); }
+#endif
 void render_scene_cb_shadow_collect(lobj *l, shadow_record **recs, int *count) { shadow_collect_for_lobj(l, recs, count); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int render_scene_cb_decals_collect(lobj *l, projector_record **recs, int *count) { return decals_collect_for_lobj(l, recs, count); }
 void render_scene_cb_project_records(int index, projector_record **recs, int count) { lobj_project_records(index, recs, count); }
 void render_scene_cb_decals_draw(int index, const vector3 *verts) { decals_draw_for_lobj(index, verts); }
@@ -247,6 +262,7 @@ void render_scene_cb_decals_reset() { decals_reset(); }
 void render_scene_cb_face_marks_init() { lobj_face_marks_init(); }
 void render_scene_cb_face_marks_clear() { lobj_face_marks_clear(); }
 void render_scene_cb_snow_render() { snow_render(); }
+#endif
 // The back end by gr_screen.mode (the 64-bit build runs 0x68, the OpenGL slot, where vk_dispatch.cpp chooses).
 void render_scene_cb_draw_lobj(int mode, lobj *l, int alpha, unsigned n, attached_light **lights)
 {
@@ -262,25 +278,34 @@ void render_scene_cb_draw_lobj(int mode, lobj *l, int alpha, unsigned n, attache
         break;
     }
 }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_create_vertex_buffer() { levelrender_create_vertex_buffer(); }
 void render_scene_cb_free_vertex_buffer() { levelrender_free_d3d_vertex_buffer(); }
+#endif
 void render_scene_cb_mempool_level(bool on) { set_current_mempool(on ? &level_mempool : NULL); }
 void *render_scene_cb_new_lobj_states(int n) { return new lobj_render_state[n]; }
 void *render_scene_cb_new_lobj_glows(int n) { return new lobj_glow_ref[n]; }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_strip_ext(char *out, const char *name) { file_strip_ext(out, name); }
+#endif
 void render_scene_cb_tf_ctor(TextFile *tf) { new (tf) TextFile(); }
 void render_scene_cb_tf_dtor(TextFile *tf) { tf->~TextFile(); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int render_scene_cb_tf_open(TextFile *tf, const char *name, int path) { return tf->Open(name, path); }
 void render_scene_cb_tf_close(TextFile *tf) { tf->Close(); }
 bool render_scene_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 bool render_scene_cb_tf_peek(TextFile *tf, const char *s) { return tf->Peek(s); }
 void render_scene_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
+#endif
 void render_scene_cb_tf_string(TextFile *tf, char *out, int size) { tf->ParseString(out, size, '"', '"'); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float render_scene_cb_tf_float(TextFile *tf) { return tf->ParseFloat(); }
 void render_scene_cb_bm_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 void render_scene_cb_bm_reduce(bool on) { bm_set_reduce_textures(on); }
+#endif
 void render_scene_cb_gr_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }
 void render_scene_cb_gr_project_vertex(gr_vertex *v) { gr_project_vertex(v); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool render_scene_cb_gr_cull_sphere(const vector3 *p, float r, bool ignore_far) { return gr_cull_sphere(p, r, ignore_far); }
 bool render_scene_cb_gr_cull_box(vector3 *a, vector3 *b) { return gr_cull_bounding_box(a, b); }
 void render_scene_cb_gr_get_eye(vector3 *p, matrix *o) { gr_get_eye(p, o); }
@@ -290,22 +315,29 @@ void render_scene_cb_gr_reset_clip() { gr::reset_clip(); }
 int render_scene_cb_gr_screen_width() { return gr_screen_width(); }
 int render_scene_cb_gr_screen_height() { return gr_screen_height(); }
 void render_scene_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
+#endif
 void render_scene_cb_gr_set_tint(bool on, float r, float g, float b) { gr_set_tint(on, r, g, b); }
 void render_scene_cb_gr_set_fog(bool on, int r, int g, int b, float n, float f) { gr_set_fog(on, r, g, b, n, f); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_gr_set_far_clip(float d) { gr_set_far_clip(d); }
 float render_scene_cb_gr_scale_by_far_clip(float d) { return gr_scale_by_far_clip(d); }
 void render_scene_cb_gr_bitmap(int bm, int x, int y) { gr_bitmap(bm, x, y, gr_bitmap_wrap_mode); }
+#endif
 void render_scene_cb_gr_rect(int x, int y, int w, int h) { gr_rect(x, y, w, h, gr_rect_mode, 1.0f); }
 void render_scene_cb_gr_string(int x, int y, const char *s) { gr_string(x, y, s, -1, gr_string_mode); }
 void render_scene_cb_gr_string_size(int *w, int *h, const char *s) { gr_get_string_size(w, h, s, -1, -1); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_gr_set_texture(int bm) { gr_set_texture(bm, -1); }
 void render_scene_cb_gr_line_quad_3d(const vector3 *a, const vector3 *b, float width) { gr_line_quad_3d(a, b, width, gr_mode_line_quad); }
 void render_scene_cb_gr_start_instance(const vector3 *p, const matrix *o, int lighting) { gr_start_instance(p, o, lighting); }
 void render_scene_cb_gr_stop_instance() { gr_stop_instance(); }
 void render_scene_cb_gr_zbuffer_clear() { gr_zbuffer_clear(1); }
 void render_scene_cb_gr_poly_flush() { gr_poly_buffer_flush(); }
+#endif
 void render_scene_cb_gr_set_antialias(bool on) { gr_set_antialias(on); }
+#ifndef RUST_RENDER_SCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void render_scene_cb_gr_set_gamma(float g) { gr_set_gamma(g); }
+#endif
 } // extern "C"
 
 // ---- The public names -------------------------------------------------------------------------------------------------

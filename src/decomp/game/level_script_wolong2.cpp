@@ -69,6 +69,7 @@ extern bool ls_wolong2_alert_pending;
 bool ls_wolong2_alert_pending;                       // 0x257e9f4
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WOLONG_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f1950  Confidence: exact. Fight 1 won: the lieutenant to label 2, soldiers 2 and 3 to label 1.
 void lsf_wolong2_fight1_won()
 {
@@ -292,3 +293,4 @@ char ls_wolong2_use(const char *name)
         script_party_member_say("Joseph", XSTR("No boats are leaving Wolong now. We'll have to wait.", 563), 5.0f);
     return 0;
 }
+#endif // RUST_LS_WOLONG_RETIRED

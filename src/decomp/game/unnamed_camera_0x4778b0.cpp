@@ -211,6 +211,7 @@ void cmd_mlook_sensitivity()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- the camera -------------------------------------------------------------------------------------
+#ifndef RUST_CAMERA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // D8902: float clamps through by-value inline functions (D7500): the value stays on the FPU (`fcom`, then
 // `fstp st(0); fld c` when it is clamped), which the vsdk.h min / max macros do not give. Names ours.
 static inline float cam_max(float a, float b) { return a > b ? a : b; }
@@ -1152,3 +1153,4 @@ bool cpp_camera_cycle_mode(void *c) { return ((cpp_camera *)c)->cycle_mode(); }
 void cpp_camera_set_sequence_transform(void *c, vector3 *origin, matrix3 *orient) { ((cpp_camera *)c)->set_sequence_transform(origin, orient); }
 }
 #endif // RUST_CAMERA
+#endif // RUST_CAMERA_RETIRED

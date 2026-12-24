@@ -56,6 +56,7 @@ bool ls_rand_hills01_phoenix_killed_done;            // 0x257ed01
 bool ls_rand_hills01_found_khosani;                  // 0x257ed02 "GotoKhosani"
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fa420  Confidence: exact. level_script_table init. _v2: the Ring of Fire counts as found (stage 6).
 void ls_rand_hills01_init()
 {
@@ -157,3 +158,4 @@ void ls_rand_hills01_action(dialogue_action *action)
         ls_rand_hills01_found_khosani = true;
     }
 }
+#endif // RUST_LS_WORLD_RETIRED

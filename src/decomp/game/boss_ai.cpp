@@ -77,6 +77,7 @@ GameTimer boss_rider_sound_timer;     // 0x245c9e0
 // 0x4a04c0  Confidence: exact. init_boss_rider_sound_timer: "mov ecx, 0x245c9e0 / jmp GameTimer::GameTimer".
 // Both compiler-generated from the definition above; GameTimer has no destructor, so no atexit helper.
 
+#ifndef RUST_BOSS_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BOSS_AI
 #define boss_ai_unload cpp_boss_ai_unload
 #define ai_state ai_state_ba_cpp
@@ -687,6 +688,7 @@ float charinfo_boss_radius(char_info *info)
 #ifdef RUST_BOSS_AI
 #undef charinfo_boss_radius
 #endif
+#endif // RUST_BOSS_AI_RETIRED
 
 #ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TABLES_GAME
@@ -763,6 +765,7 @@ void boss_ai_parse_table(const char *filename, int num_stages, boss_attack table
 #endif
 #endif // RUST_TABLES_GAME_RETIRED
 
+#ifndef RUST_BOSS_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BOSS_AI
 #define boss_stage_attack_enabled_dispatch cpp_boss_stage_attack_enabled_dispatch
 #endif
@@ -1147,6 +1150,7 @@ void boss_set_foot_anims(Character *c)
 #ifdef RUST_BOSS_AI
 #undef boss_set_foot_anims
 #endif
+#endif // RUST_BOSS_AI_RETIRED
 
 // The three rider dismounts are one function in Sum.exe (0x49c610, boss_dismount): the linker folded identical
 // copies (D7603 (2)); the dispatcher has one call per case, so they are named apart here (as D7903; names ours).
@@ -1154,6 +1158,7 @@ void serpent_dismount(Character *c);
 void tiger_dismount(Character *c);
 void phoenix_dismount(Character *c);
 
+#ifndef RUST_BOSS_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BOSS_AI
 #define boss_dismount_dispatch cpp_boss_dismount_dispatch
 #endif
@@ -1947,3 +1952,4 @@ void level_page_in_characters()
 #ifdef RUST_BOSS_AI
 #undef level_page_in_characters
 #endif
+#endif // RUST_BOSS_AI_RETIRED

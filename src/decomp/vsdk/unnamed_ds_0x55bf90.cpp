@@ -90,6 +90,7 @@ bool ds_initialized;                              // 0x2f8f73c
 int ds_next_signature;                            // 0x2f8f740
 #endif   // data-to-rust
 
+#ifndef RUST_DS_LAYER_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x55bfc0  Confidence: exact (VC6 byte match, D18101: the flag test in the if-form, `if (flags & bit)
 // return true; return false;`, which 8966 turns into the dword load and `shr al, 4 / and al, 1`, as
 // game_is_paused D14500 and Player::is_leader D12400; every expression form gives the 32-bit shift).
@@ -1309,6 +1310,7 @@ void ds_set_eax_environment(const char *name)
     if (ds_eax_enabled)
         eax_set_environment_by_name(name);
 }
+#endif // RUST_DS_LAYER_RETIRED
 
 // 0x55dda0 ds_channel__ctor: ds_channel's implicit constructor (the RealtimeTimer member, 0x5019e0), a
 // COMDAT closing the object. Confidence: exact.

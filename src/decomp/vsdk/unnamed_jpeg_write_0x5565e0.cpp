@@ -18,6 +18,7 @@
 #include "engine/rust/bitmaps_rust.h"
 #endif
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BITMAPS
 #define jpeg_write_file cpp_jpeg_write_file
 #endif
@@ -56,3 +57,4 @@ void jpeg_write_file(const char *name, ubyte *rgb, int w, int h)
 #ifdef RUST_BITMAPS
 #undef jpeg_write_file
 #endif
+#endif // RUST_BITMAPS_RETIRED

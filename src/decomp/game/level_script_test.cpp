@@ -37,6 +37,7 @@ bool ls_test_saved_max_skills;                       // 0x257ed60
 bool ls_test_saved_all_summons;                      // 0x257ed61
 #endif   // data-to-rust
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fdde0  Confidence: exact (the GF_SINGLE_PLAYER test is compiled as `mov al, 1; test al, cl`, which
 // keeps the 1 in AL for the stores; the source form that gives this is a guess). level_script_table init:
 // single player only, the two console toggles are saved and set, Give_all_items is set (never read), stage 22.
@@ -69,3 +70,4 @@ void ls_test_leave()
         Max_skills = ls_test_saved_max_skills;
     }
 }
+#endif // RUST_LS_LENELE_RETIRED

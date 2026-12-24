@@ -1368,7 +1368,7 @@ extern "C" {
     fn fopen(name: *const u8, mode: *const u8) -> *mut c_void;
     fn fclose(fp: *mut c_void) -> i32;
     fn jpeg_std_error(err: *mut JpegError) -> *mut c_void;
-    fn jpeg_CreateCompress(c: *mut JpegCompress, version: i32, size: u32);
+    fn jpeg_CreateCompress(c: *mut JpegCompress, version: i32, size: usize);
     fn jpeg_destroy_compress(c: *mut JpegCompress);
     fn jpeg_finish_compress(c: *mut JpegCompress);
     fn jpeg_start_compress(c: *mut JpegCompress, write_all_tables: i32);
@@ -1392,7 +1392,7 @@ pub unsafe extern "C" fn rs_bitmaps_jpeg_write_file(name: *const u8, rgb: *mut u
     let mut cinfo: JpegCompress = core::mem::zeroed();
     let mut jerr: JpegError = core::mem::zeroed();
     cinfo.err = jpeg_std_error(&mut jerr);
-    jpeg_CreateCompress(&mut cinfo, 62, size_of::<JpegCompress>() as u32);
+    jpeg_CreateCompress(&mut cinfo, 62, size_of::<JpegCompress>());
     jpeg_stdio_dest(&mut cinfo, fp);
     cinfo.image_width = w as u32;
     cinfo.image_height = h as u32;
