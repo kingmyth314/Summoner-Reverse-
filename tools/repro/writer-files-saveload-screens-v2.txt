@@ -1,4 +1,6 @@
 # testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele's slums, lenele1b)
+# Setup: tools/savetest-setup.mjs setup before the run, restore after it (since 2026-12-23, round 15 step 0: without it the Save and Load
+# lists show the test folder's own saves, so two folders differed from frame 120 of the save screen; Observed by retire_b and golden).
 # Round-7 writer, 2026-12-16. The Save and Load screen (screen 8, game/new_saveload.cpp) through the player's own keys
 # and clicks only, for the file lanes (FileTrace: the save written by the screen) and for round 8's screen port.
 # Version 2 (20:14), after the first run (RAN 20:07, Observed: the Save screen opened by F3, row 0 selected, the
