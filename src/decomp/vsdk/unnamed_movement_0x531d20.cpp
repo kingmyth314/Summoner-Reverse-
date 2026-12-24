@@ -110,6 +110,7 @@ void cmd_movement_vel_change()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
 // bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
@@ -216,3 +217,4 @@ void smooth_approach_exp(float tau, float target, float current, float dt, float
 #undef movement_read_controls
 #undef smooth_approach_exp
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED

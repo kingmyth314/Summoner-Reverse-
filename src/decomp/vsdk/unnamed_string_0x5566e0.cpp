@@ -36,6 +36,7 @@ static int textbuffer_min_size = -1;                       // 0x5adb98 set on fi
 int *file_objects_textbuffer_min_size() { return &textbuffer_min_size; }
 const char *file_objects_textbuffer_overrun_text() { return textbuffer_overrun_text; }
 #endif
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
 // reference bodies, members of String_ps_cpp / TextBuffer_ps_cpp named cpp_<name> (operator= and operator[] keep their
 // names there), and the comparisons are in namespace ps_cpp (engine/rust/parse_strings_rust.h); the public names are
@@ -109,6 +110,7 @@ void String::free()
 #undef free
 #endif
 
+#endif // RUST_PARSE_STRINGS_RETIRED (kept: the dead gr_fit_string_String, gr_font.cpp, names them)
 // 0x5567f0  Confidence: exact.
 String::String()
 {
@@ -152,6 +154,7 @@ String::~String()
 {
     free();
 }
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 
 #ifdef RUST_PARSE_STRINGS
 #define String String_ps_cpp
@@ -229,6 +232,7 @@ void String::to_upper()
 #undef to_upper
 #endif
 
+#endif // RUST_PARSE_STRINGS_RETIRED (kept: the dead gr_fit_string_String, gr_font.cpp, names them)
 // 0x5569d0  Confidence: exact.
 String String::substr(int begin, int end) const
 {
@@ -254,6 +258,7 @@ String String::left(int n) const
         r = substr(0, n - 1);
     return r;
 }
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 
 // 0x556b40  Confidence: exact. The copy takes the terminator too, and the result's max_len is n + 1.
 String String::right(int n) const
@@ -793,6 +798,7 @@ String String::from_hex_b(int n)
     String s(tmp);
     return s;
 }
+#endif // RUST_PARSE_STRINGS_RETIRED
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS
@@ -839,6 +845,7 @@ TextBuffer::~TextBuffer()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARSE_STRINGS
 #define TextBuffer TextBuffer_ps_cpp
 #define clear cpp_clear
@@ -905,6 +912,7 @@ void TextBuffer::append(const char *s)
 #undef get_length
 #undef append
 #endif
+#endif // RUST_PARSE_STRINGS_RETIRED
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS

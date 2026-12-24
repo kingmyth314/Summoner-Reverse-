@@ -37,6 +37,7 @@ ushort wide_charmap_table[86] = {                // 0x5a783c
 };
 #endif   // data-to-rust
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported functions below are the C++
 // reference bodies, named cpp_<name> (engine/rust/parse_strings_rust.h); the public names are in
 // modern/rust_parse_strings.cpp. The two variadic functions stay C++ only.
@@ -439,3 +440,4 @@ void wide_charmap_to_string(char *dest, const ushort *src)
 #undef string_to_wide_charmap
 #undef wide_charmap_to_string
 #endif
+#endif // RUST_PARSE_STRINGS_RETIRED

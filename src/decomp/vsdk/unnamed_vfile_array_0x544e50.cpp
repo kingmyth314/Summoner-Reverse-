@@ -28,6 +28,7 @@
 #define file_sync_int16_array cpp_file_sync_int16_array
 #endif
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x544e50  Confidence: exact.
 int file_read_vector_array(File *f, vector3 *v, int count, int min_ver, const vector3 *def)
 {
@@ -134,3 +135,4 @@ void file_sync_int16_array(File *f, short *v, int count)
     else
         file_write_int16_array(f, v, count);
 }
+#endif // RUST_VFILE_RETIRED

@@ -23,6 +23,7 @@
 #include "vsdk/gr/gr_font.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_static ui_static_ug_cpp
 #define dtor cpp_dtor
@@ -54,6 +55,7 @@ int ui_static::process(int key)
         send_event(0x12, UI_USE_ID);
     return key;
 }
+#endif // RUST_UI_GADGET_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -71,6 +73,7 @@ ui_static::ui_static()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_static ui_static_ug_cpp
 #define create cpp_create
@@ -299,3 +302,4 @@ done:
     gr::reset_clip();
     ui_gadget::draw();
 }
+#endif // RUST_UI_GADGET_RETIRED

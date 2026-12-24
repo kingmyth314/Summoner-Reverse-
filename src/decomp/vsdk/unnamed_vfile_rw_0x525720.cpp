@@ -55,6 +55,7 @@ matrix file_default_matrix;                // 0x2cbf518
 matrix43 file_default_matrix43;            // 0x2cbf4e8
 #endif   // data-to-rust
 
+#ifndef RUST_VFILE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFILE
 #define File File_vf_cpp
 #endif
@@ -723,3 +724,4 @@ void File::sync_bytes(void *buf, int len, int min_ver)
     else
         write(buf, len);
 }
+#endif // RUST_VFILE_RETIRED

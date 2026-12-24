@@ -22,6 +22,7 @@
 #include "engine/rust/mem_time_rust.h"
 #endif
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x531c10  Confidence: exact (no direct caller found in the code; the signature from its body).
 int stricmp_wrapper(const char *a, const char *b)
 {
@@ -37,6 +38,7 @@ void os_stub_ret_531c30()
 void os_stub_ret_531c40()
 {
 }
+#endif // RUST_MEM_TIME_RETIRED
 
 // 0x531c50  Confidence: exact. The net rate hook (multi_process_packet, multi_send_packet...): always 0.
 int debug_return_zero(int a, const char *name, int size, unsigned char display)
@@ -49,6 +51,7 @@ void debug_noop_mp_frame()
 {
 }
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define debug_noop_frame_end cpp_debug_noop_frame_end
 #define debug_noop_cleanup cpp_debug_noop_cleanup
@@ -73,3 +76,4 @@ void debug_noop_disp_rate(int a, const char *name, unsigned char display)
 #undef debug_noop_cleanup
 #undef debug_noop_disp_rate
 #endif
+#endif // RUST_MEM_TIME_RETIRED

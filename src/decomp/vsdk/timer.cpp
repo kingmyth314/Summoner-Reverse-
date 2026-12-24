@@ -56,6 +56,7 @@ extern "C" const mem_time_timer_data mem_time_timer_d = { &timer_qpc_last, &time
                                                           &timer_lock };
 #endif
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define timer_close cpp_timer_close
 #ifdef RUST_MEM_TIME_CHECK
@@ -239,3 +240,4 @@ float timer_tsc_to_seconds(int ticks)
 {
     return (float)ticks / timer_tsc_ticks * 0.25f;
 }
+#endif // RUST_MEM_TIME_RETIRED

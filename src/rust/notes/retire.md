@@ -359,7 +359,8 @@ forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix`
   The exe above came from a scratch copy of the tool whose suffix is `-retire-<count>` above four names. Proposed for the tool itself
   (one line, outside this round's brief): `` (retireNames.length > 4 ? `-retire-${retireNames.length}` : ...) ``.
 
-**What holds the others (Observed in the source unless marked):**
+**What holds the others (Observed in the source unless marked):** (2026-12-23: superseded for parse_strings, vecquat, vfile, mem_time, engine_misc, input_os, pfgeom,
+registry, localize, ui_gadget and ui_window, which `--retire` now takes: section "Round 15 stage 1" of retire_b below.)
 
 *Corrected 2026-12-23:* stale for ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world, vfx, sound_lib, ds_layer, sndstream and game_sound, which retire now
 ("Round 15 stage 1, retire_c" below); the other rows are the retire_a and retire_b lanes'.
@@ -544,3 +545,79 @@ multiplayer functions.
 
 Not run by this lane: `--rust-check` (its sources are changed only under the retire defines, apart from new functions nothing calls there), a
 planted fault, the Vulkan renderer. The scenario list is in the round folder (`game/requests.md`).
+
+## Round 15 stage 1, retire_b: eleven more modules (2026-12-23)
+
+parse_strings, vecquat, vfile, mem_time, engine_misc, input_os, pfgeom, registry, localize, ui_gadget, ui_window: `--retire` takes them. Each has a
+`bodiesOnly` row (its own block at the end of the RETIRE table); no alias, no cargo feature. What the table of 2026-12-19 above says holds
+them is out of date for these eleven.
+
+**What held them (Observed: census of the `--retire` 80 exe, the source, the first link).**
+
+| Module | Reference bodies in the retire-80 exe (functions / instructions) | What held it | Now |
+|---|---|---|---|
+| pfgeom | 24 / 1,988 | one rename window for the whole unit | one block |
+| registry | the unit is in `modern/`, not counted by the census | static helpers without a `cpp_` name | one block; the handle table and the cached size (3 objects) stay C++ data |
+| localize | 0 | nothing: its unit is empty in every `--rust` build | the row only |
+| vecquat | 81 / 4,435 | classes renamed for the whole unit | one block per unit |
+| mem_time | 36 / 844 | data and object_life's constructors between the windows | 8 blocks in 5 units |
+| engine_misc | 62 / 5,998 | tokenizer `static`s without a window, editor_world's and object_life's windows between | 17 blocks in 10 units |
+| input_os | 64 / 2,594 | window procedure and static helpers, the console command's object between | 5 blocks in 4 units |
+| ui_gadget | 66 / 2,639 | members renamed by class, object_life's and editor_world's windows between | 9 blocks in 4 units |
+| ui_window | 38 / 2,147 | the same | 5 blocks in 2 units |
+| vfile | 129 / 5,180 | `file_delete_small_files` and `File::get_attributes` were C++ and called reference bodies | both ported (below); 6 blocks in 3 units |
+| parse_strings | 103 / 8,753 | the same as ui_gadget | 9 blocks in 3 units |
+
+- **Dead functions go too.** The blocks also take out the original's functions nothing calls (census answer "unreachable"): 145 of the 155 in these
+  units, so that 23 of the 35 units compile to nothing at all. The link is the test that nothing names them.
+  The first link named eight that other dead C++ still names, and ten stay: `String`'s constructors and destructor (6), `String::substr` and `left` (`gr_fit_string_String`,
+  gr_font.cpp), `bezier::bezier()` (ca_mesh's unit and glue) and `ui_window::find_gadget_by_name` (`ui_find_gadget_by_name`, the UI manager). They stay
+  until those callers go.
+- **vfile's two.** `rs_vfile_File_get_attributes` (called by the script editor's save) and `rs_vfile_file_delete_small_files` (by the multiplayer
+  chat only) are in vfile.rs; the glue defines the public names over them under `RUST_VFILE_RETIRED` only. Every other build keeps the C++ bodies. They have no
+  counter, so the module's list of 113 functions and its reports do not change. In the retired build the glue's other 15 forwarders of not-ported
+  members are gone (nothing calls them).
+- **What the 35 units still define in the retired build (Observed, `llvm-nm`):** four start-up slots (console, movement, os, game_input: the startup
+  lane's), the tokenizer's four `extern "C"` shims in console.cpp, the constant tables `mem_time_ft_d`, `mem_time_timer_d`, `mem_time_ts_d` (addresses of
+  data the Rust owns, handed back to it), `file_objects_textbuffer_*` (2), `registry_fake`, `registry_reg_width`, `registry_reg_height`,
+  `debug_return_zero` and `debug_noop_mp_frame` (multiplayer callers), and the dead functions above. The tables, the shims and the registry's data can go when the Rust names the data itself, which needs a cargo
+  feature per module (the rewire lane's): not done here.
+
+**The normal builds do not change (Observed).** The preprocessed text (`clang -E -P`) of the 36 changed files (35 units and vfile's glue), before and after, is byte for byte the same for
+`--rust`, `--rust-check`, the plain and the settled configuration, but for the declarations of vfile's two new exports in `modern/rust_vfile.cpp` under
+the two Rust ones. The strict sweep: 5,618 matched, 0 lost.
+The `--rust` link (Observed, 19:06): unresolved 0, multiply defined 0.
+
+**The link and the census (Observed, 18:10).** `--retire` <the 80 of round 14> + these 11 (91 modules): unresolved 0, multiply defined 0. `cpp-census`: the reference
+bodies go from 1,664 to 1,061 functions (107,859 to 73,281 instructions), the difference being exactly the 603 of the table; none is left in these units,
+and no live code calls a vfile body any more. The units' `.text` is 0 bytes but for console 261, String 460, bezier 281, window 89, three slots of 21 and the debug stubs 17.
+
+**vfile's two functions (Observed).** `tools/rust-vfile-difftest.mjs` has two new rows, C++ body against Rust: `File_get_attributes` 180 cases (five attribute
+patterns, a packfile entry, a missing file, no name), `file_delete_small_files` 3 (files of 0 to 4,000 bytes, a read-only one, a folder, a pattern without match): 0 differences in all
+6,341 compared calls, and a mutant of each caught (46 differences; 1 difference).
+
+**Four scenarios played by the lane (Observed, 18:12 to 18:25)** on the 91-module exe, every instrument on:
+- `ls_core-save-load`, `keys-bindings-mouse` and `ai_combat-summons`: identical to the golden traces (`golden-diff`: state, screen, picture, `GlTrace`, `GrTrace`, sound, files, tables, globals, start-up lists).
+- `writer-files-saveload-screens-v2` differed from golden from frame 120 of the save screen (the list of saves). Control: the golden's own settled exe and the retired exe one after the
+  other in one folder: state, picture, `GlTrace`, `GrTrace` and captures byte-identical, the screen trace the same until one run's quit came earlier (after the last frame), the sound trace different only in
+  the sound device's answers (voice numbers, `snd_is_playing`). Golden's settled exe differs from golden in that folder at the same frames too, so the cause is not the exe but the test folder (Inferred: its list of saves; golden was made in another one).
+- The Rust of ten of the modules ran in all four (at-exit counters: ui_window 1 to 3 calls only, its bitmaps' load; the others 149 to 32 million). pfgeom's glue has no counters without check mode.
+
+**Not proved here:** the other scenarios; the list below is asked of the game agent (`--retire` against `--rust` or golden, every instrument). `--retire` of these modules without the other 80 was
+compiled (all units), not linked.
+A scenario "runs the module" when its counters in the at-exit report are not zero.
+
+| Module | Scenarios |
+|---|---|
+| pfgeom, and the hot paths of the others | `walk-masad`, `levels48`, `khosani-lab` |
+| localize | `localize-levels`, `inventory-shop`, `screens-journal` |
+| vecquat | `vecquat-worldmap`, `cutscene-console` |
+| engine_misc | `writer-console-engine`, `stealth-skills` (perlin), `ai_combat-summons`, `camera-modes` |
+| input_os | `input_os-sysinfo`, `gametarget-mouse`, `keys-bindings-mouse`, `writer-3d-slew-walls-v2` |
+| mem_time | `writer-files-save-reload` (timers in a save), `undead-rider` |
+| vfile | `writer-files-save-reload` with `FileTrace`, `save_check-saves`; `editor-actions-1` in the editor's folder (Ctrl+S and Save: `script_save_files` calls `File::get_attributes`) |
+| parse_strings | `writer-statscreen` (`int_to_string_with_commas`), `characters-levels`, `evil_joseph-fight` |
+| ui_gadget | `ui_gadget-loadgame`, `writer-states-loadgame`, `writer-ui-state8-widgets-v2` |
+| ui_window | `writer-pickup-bag`, `ui_window-pickup-scroll`, `ui_window-state8-nav`, `writer-window-arrows-v2` |
+
+No scenario reaches `file_delete_small_files` (multiplayer chat): difftest only.

@@ -147,6 +147,7 @@ void mem_time_frametime_wait_us(int us) { frametime_wait_us(us); }
 // dynamic initialisers for the two definitions above (a jmp thunk into the store, VC6 $E pair).
 // Confidence: likely (order of the two .bss slots, see above).
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define frametime_initialize cpp_frametime_initialize
 #define FrameDone cpp_FrameDone
@@ -415,3 +416,4 @@ void decrease_animation_pause_counter()
 #undef increase_animation_pause_counter
 #undef decrease_animation_pause_counter
 #endif
+#endif // RUST_MEM_TIME_RETIRED

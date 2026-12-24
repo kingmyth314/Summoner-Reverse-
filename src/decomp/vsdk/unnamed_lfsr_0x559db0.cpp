@@ -21,6 +21,7 @@
 #define LFSR_MASK_B 0x40000020
 #define LFSR_MASK_C 0x10000002
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ENGINE_MISC
 // The Rust port, round 7 (src/rust/notes/engine_misc.md; not original): the functions of this window are C++ reference
 // bodies of the module engine_misc (engine/rust/engine_misc_rust.h); modern/rust_engine_misc.cpp defines the public names.
@@ -85,3 +86,4 @@ void lfsr_cipher::crypt(void *buf, int len)
 #ifdef RUST_ENGINE_MISC
 #undef lfsr_cipher
 #endif
+#endif // RUST_ENGINE_MISC_RETIRED

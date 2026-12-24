@@ -124,6 +124,7 @@ int mouse_last_z;                       // 0x257f03c
 // The window message handler (defined at its address below; registered by mouse_init).
 void mouse_msg_handler(UINT msg, WPARAM wparam, LPARAM lparam);
 
+#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_INPUT_OS
 #define mouse_update cpp_mouse_update
 #endif
@@ -649,3 +650,4 @@ void clamp_int(int *v, int lo, int hi)
         *v = hi;
 }
 #undef clamp_int
+#endif // RUST_INPUT_OS_RETIRED

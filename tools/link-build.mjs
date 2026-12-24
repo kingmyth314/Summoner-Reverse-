@@ -293,6 +293,18 @@ const RETIRE = {
   char_motion: bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]),
   char_records: bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]),
   characters: bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]),
+  // Round 15 stage 1 (2026-12-23, retire_b): rows of 2026-12-19's "what holds the others" whose blocks are placed by hand (retire.md, round 15).
+  pfgeom: bodiesOnly("PFGEOM", ["game/unnamed_pfgeom_0x4a4ee0.cpp"]),
+  registry: bodiesOnly("REGISTRY", ["modern/registry.cpp"]),
+  localize: bodiesOnly("LOCALIZE", ["vsdk/unnamed_localize_0x503f60.cpp"]),
+  vecquat: bodiesOnly("VECQUAT", ["vsdk/unnamed_quaternion_0x5225b0.cpp", "vsdk/unnamed_vector_0x523f30.cpp"]),
+  mem_time: bodiesOnly("MEM_TIME", ["vsdk/debug.cpp", "vsdk/frametime.cpp", "vsdk/timer.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_debug_stubs_0x531c10.cpp"]),
+  engine_misc: bodiesOnly("ENGINE_MISC", ["vsdk/console.cpp", "vsdk/unnamed_anim_track_0x550660.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_bitarray_0x55bd80.cpp", "vsdk/unnamed_floatmath_0x542500.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_lfsr_0x559db0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/unnamed_perlin_0x546d00.cpp", "vsdk/unnamed_vif_0x5329f0.cpp"]),
+  input_os: bodiesOnly("INPUT_OS", ["game/unnamed_input_0x4343a0.cpp", "vsdk/unnamed_key_0x5093a0.cpp", "vsdk/unnamed_mouse_0x500a30.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),
+  ui_gadget: bodiesOnly("UI_GADGET", ["vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_progress_0x503dd0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp"]),
+  ui_window: bodiesOnly("UI_WINDOW", ["game/new_pickup.cpp", "vsdk/window.cpp"]),
+  vfile: bodiesOnly("VFILE", ["vsdk/unnamed_vfile_0x5128b0.cpp", "vsdk/unnamed_vfile_array_0x544e50.cpp", "vsdk/unnamed_vfile_rw_0x525720.cpp"]),
+  parse_strings: bodiesOnly("PARSE_STRINGS", ["vsdk/parse.cpp", "vsdk/plainstring.cpp", "vsdk/unnamed_string_0x5566e0.cpp"]),
 };
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
 // the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
