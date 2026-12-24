@@ -391,6 +391,9 @@ experimental build also the `// EXPERIMENTAL_BUILD: <feature> <Key>` ones; Summo
 | `--recompile` | compile every unit again (objects are cached in `build/link/obj` by date; until 2026-11-03 a header change needed this, now a unit counts with every header it includes, directly or through other headers, found next to the including file or in the decomp include folders; the FSR shader headers still need it; **Observed** 2026-11-03: touching `new_buysell.h` recompiled exactly the 7 units that include it) |
 | `--out DIR` | output folder (default `build/link`) |
 
+`tools/retire-aliases-screens.mjs` (round 15 stage 2, 2026-12-23) is data, not a command: `screenAliases`, the linker alias rows (public C++ name = Rust export)
+of 16 screen, console and editor modules whose glue file is empty in the `--retire` build. link-build imports it into its RETIRE table.
+
 `src/link` holds what Sum.exe takes from outside its own code: the three DirectX 7 GUIDs (from the DX7 SDK's
 dxguid.lib; VC6's is older), stub sources whose only use is an import library with the right names for
 binkw32.dll (decorated stdcall names) and EAX.DLL (ordinal 5), and a no-op libjpeg stub. Sum.exe links libjpeg 6b
