@@ -195,3 +195,52 @@ pub unsafe extern "C" fn automap_cb_xstr(a0: i32) -> *mut u8 {
     extern "C" { static mut localize_strings: u8; }
     ((((&raw const localize_strings as i64) + ((a0 as u32 as i64) as i32 as i64) * 8) as *const i64).read()) as *mut u8
 }
+
+// ---- By hand (round 15 stage 2, 2026-12-23) ----
+
+use core::ffi::c_char;
+
+/// `const int *automap_cb_level_layer_maps() { return level_layer_maps; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_level_layer_maps() -> *const i32 {
+    extern "C" { static level_info: u8; }
+    (&raw const level_info).add(0x90) as *const i32
+}
+
+/// `const int *automap_cb_level_layer_automap_index() { return level_layer_automap_index; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_level_layer_automap_index() -> *const i32 {
+    extern "C" { static level_info: u8; }
+    (&raw const level_info).add(0xb8) as *const i32
+}
+
+/// `void automap_cb_empty_frame_hook() { empty_frame_hook_40acc0(); }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_empty_frame_hook() {
+    extern "C" { #[link_name = "_Z23empty_frame_hook_40acc0v"] fn empty_frame_hook_40acc0(); }
+    empty_frame_hook_40acc0()
+}
+
+/// `int automap_cb_sprintf_s(char *out, const char *f, const char *a) { return sprintf(out, f, a); }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_sprintf_s(out: *mut c_char, f: *const c_char, a: *const c_char) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a)
+}
+
+/// `int automap_cb_sprintf_ss(char *out, const char *f, const char *a, const char *b) { return sprintf(out, f, a, b); }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_sprintf_ss(out: *mut c_char, f: *const c_char, a: *const c_char, b: *const c_char) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a, b)
+}
+
+/// `int automap_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_sprintf_ii(out: *mut c_char, f: *const c_char, a: i32, b: i32) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a, b)
+}
+
+/// `void automap_cb_puts(const char *s) { puts(s); }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_puts(s: *const c_char) {
+    crate::glue::cfmt::puts(s);
+}

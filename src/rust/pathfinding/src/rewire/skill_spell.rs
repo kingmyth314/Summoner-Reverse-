@@ -204,3 +204,83 @@ pub unsafe extern "C" fn skill_spell_cb_party_cycle(a0: i32) {
     extern "C" { fn rs_ui_core_party_cycle(a0: i32) -> i32; }
     rs_ui_core_party_cycle(a0);
 }
+
+// ---- By hand (round 15 stage 2, 2026-12-23) ----
+
+use core::ffi::c_char;
+/// `const int skill_spell_plant_state = 0;` (the planted faults are scratch builds of the C++ glue only)
+#[no_mangle]
+pub static skill_spell_plant_state: i32 = 0;
+/// `const int skill_spell_plant_draw = 0;`
+#[no_mangle]
+pub static skill_spell_plant_draw: i32 = 0;
+
+/// `int skill_spell_cb_sprintf_d(char *out, int v) { return sprintf(out, "%d", v); }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_sprintf_d(out: *mut c_char, v: i32) -> i32 {
+    crate::glue::cfmt::sprintf!(out, c"%d".as_ptr(), v)
+}
+
+/// `ui_choice_popup_show(title, x, y, num, items, a, (int)(intptr_t)values, (int)(intptr_t)enabled);`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_ui_choice_popup_show(title: *const c_char, x: i32, y: i32, num: i32, items: *mut *mut c_char, a: i32,
+                                                             values: *mut i32, enabled: *mut bool) {
+    extern "C" {
+        fn rs_ui_core_ui_choice_popup_show(title: *const c_char, x: i32, y: i32, num: i32, items: *mut *mut c_char, a: i32, b: i32, c: i32);
+    }
+    rs_ui_core_ui_choice_popup_show(title, x, y, num, items, a, values as isize as i32, enabled as isize as i32)
+}
+
+/// `bool skill_spell_cb_cooldown_elapsed(void *p, int skill) { return ((Player *)p)->skill_cooldown[skill].elapsed(); }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_cooldown_elapsed(p: *mut u8, skill: i32) -> bool {
+    extern "C" { fn rs_mem_time_gt_elapsed(t: *const i32) -> bool; }
+    rs_mem_time_gt_elapsed((p.add(0x40) as *const i32).offset(skill as isize))
+}
+
+/// `void skill_spell_cb_container_clear_lock(void *box) { ((container *)box)->lock = 0.0f; }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_container_clear_lock(b: *mut u8) {
+    *(b.add(0x134) as *mut f32) = 0.0;
+}
+
+/// `void skill_spell_cb_printf_pick(double skill, double lock) { printf("Pick skill %f, container %f\n", skill, lock); }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_printf_pick(skill: f64, lock: f64) {
+    crate::glue::cfmt::printf!(c"Pick skill %f, container %f\n".as_ptr(), skill, lock);
+}
+
+/// `void skill_spell_cb_printf_pick_success() { printf("Pick success!\n"); }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_printf_pick_success() {
+    crate::glue::cfmt::printf!(c"Pick success!\n".as_ptr());
+}
+
+/// `void skill_spell_cb_item_clear_unidentified(void *item) { ((item_info *)item)->type->flags &= ~1; }` (a 16-bit field)
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_item_clear_unidentified(item: *mut u8) {
+    let ty = *(item.add(8) as *const *mut u8);
+    *(ty.add(0x98) as *mut u16) &= !1;
+}
+
+/// `const skill_progression *p = &party_leader->progression[i]; *skill = p->skill; *level = p->level;`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_leader_progression(i: i32, skill: *mut i32, level: *mut i32) {
+    extern "C" { static party_leader: *const u8; }
+    let p = (*(party_leader.add(0x38) as *const *const i32)).offset(i as isize * 3);
+    *skill = *p;
+    *level = *p.add(1);
+}
+
+/// `void skill_spell_cb_combat_set_38(void *c, int skill) { C(c)->combat.set_38(skill); }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_combat_set_38(c: *mut u8, skill: i32) {
+    extern "C" { fn rs_combat_set_38(m: *mut u8, skill: i32); }
+    rs_combat_set_38(c.add(0x5a8), skill)
+}
+
+/// `void skill_spell_cb_ai_flags_or(void *c, unsigned bits) { C(c)->ai.flags |= bits; }`
+#[no_mangle]
+pub unsafe extern "C" fn skill_spell_cb_ai_flags_or(c: *mut u8, bits: u32) {
+    *(c.add(0x3a0) as *mut u32) |= bits;
+}

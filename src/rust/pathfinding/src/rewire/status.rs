@@ -201,3 +201,89 @@ pub unsafe extern "C" fn status_cb_gr_set_alpha_test(a0: bool) {
     extern "C" { fn rs_gr2d_set_alpha_test(a0: u8); }
     rs_gr2d_set_alpha_test(a0 as u8)
 }
+
+// ---- By hand (round 15 stage 2, 2026-12-23) ----
+
+use core::ffi::c_char;
+extern "C" {
+    fn rs_status_confirm_skills_cb(button: i32);
+    fn rs_status_confirm_skills_b_cb(button: i32);
+    fn rs_status_confirm_skills_b_cb2(button: i32);
+}
+/// `void (*const status_cb_ptr_confirm_skills_cb)(int) = status_confirm_skills_cb;`
+#[no_mangle]
+pub static status_cb_ptr_confirm_skills_cb: unsafe extern "C" fn(i32) = rs_status_confirm_skills_cb;
+/// `void (*const status_cb_ptr_confirm_skills_b_cb)(int) = status_confirm_skills_b_cb;`
+#[no_mangle]
+pub static status_cb_ptr_confirm_skills_b_cb: unsafe extern "C" fn(i32) = rs_status_confirm_skills_b_cb;
+/// `void (*const status_cb_ptr_confirm_skills_b_cb2)(int) = status_confirm_skills_b_cb2;`
+#[no_mangle]
+pub static status_cb_ptr_confirm_skills_b_cb2: unsafe extern "C" fn(i32) = rs_status_confirm_skills_b_cb2;
+
+/// `*level = ((Player *)p)->progression[i].level; *skill = ((Player *)p)->progression[i].skill;` ({ int skill, level, x; } each)
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_player_progression(p: *mut u8, i: i32, level: *mut i32, skill: *mut i32) {
+    *level = *(*(p.add(0x38) as *const *const i32)).offset(i as isize * 3 + 1);
+    *skill = *(*(p.add(0x38) as *const *const i32)).offset(i as isize * 3);
+}
+
+/// `void status_cb_new_icam_load(void *table, const char *filename) { new_icam_load(table, filename); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_new_icam_load(table: *mut u8, filename: *const c_char) {
+    extern "C" { fn rs_path_assets_new_icam_load(table: *mut u8, name: *const c_char); }
+    rs_path_assets_new_icam_load(table, filename)
+}
+
+/// `void status_cb_ui_screen_stop_player() { ui_screen_stop_player(); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_ui_screen_stop_player() {
+    extern "C" { #[link_name = "_Z21ui_screen_stop_playerv"] fn ui_screen_stop_player(); }
+    ui_screen_stop_player()
+}
+
+/// `void status_cb_mp_send_character_skills(void *c) { mp_send_character_skills(C(c)); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_mp_send_character_skills(c: *mut u8) {
+    extern "C" { #[link_name = "_Z24mp_send_character_skillsP9Character"] fn mp_send_character_skills(c: *mut u8); }
+    mp_send_character_skills(c)
+}
+
+/// `int status_cb_sprintf_i(char *out, const char *f, int a) { return sprintf(out, f, a); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_sprintf_i(out: *mut c_char, f: *const c_char, a: i32) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a)
+}
+
+/// `int status_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_sprintf_ii(out: *mut c_char, f: *const c_char, a: i32, b: i32) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a, b)
+}
+
+/// `void status_cb_light_init(gr_light_desc *light) { new (light) gr_light_desc(); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_light_init(light: *mut u8) {
+    extern "C" { #[link_name = "_ZN13gr_light_descC1Ev"] fn gr_light_desc(p: *mut u8); }
+    gr_light_desc(light)
+}
+
+/// `const char *status_cb_hero_model_prefix(void *c) { return CHAR_M(C(c))->hero_model_prefix(); }` (the public name widens the Rust's int)
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_hero_model_prefix(c: *mut u8) -> *const c_char {
+    extern "C" { fn rs_char_records_model_prefix(c: *mut u8) -> i32; }
+    rs_char_records_model_prefix(c) as isize as *const c_char
+}
+
+/// `float status_cb_get_protection(void *c) { return COMBAT_M(C(c))->get_protection(); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_get_protection(c: *mut u8) -> f32 {
+    extern "C" { fn rs_combat_get_protection(m: *mut u8) -> f32; }
+    rs_combat_get_protection(c.add(0x5a8))
+}
+
+/// `void status_cb_strcat(char *dst, const char *src) { strcat(dst, src); }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_strcat(dst: *mut c_char, src: *const c_char) {
+    extern "C" { fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char; }
+    strcat(dst, src);
+}
