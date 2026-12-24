@@ -447,12 +447,19 @@ impl Spec {
                 (_, _, false) => if upper { b"NAN(SNAN)" } else { b"nan(snan)" },
                 _ => if upper { b"NAN" } else { b"nan" },
             };
-            // The C runtime puts the point that # asks for behind the text's first character, a minus included.
+            // The C runtime puts the point that # asks for behind the text's first character, a minus included; with %a a
+            // minus also brings the 0x.
             let dot = self.alt && self.prec == Some(0) && conv | 32 != b'g';
-            let (l, z, r) = self.pads(sign.len() + s.len() + dot as usize, false);
+            let hex: &[u8] = match conv {
+                b'a' if dot && x.is_sign_negative() => b"0x",
+                b'A' if dot && x.is_sign_negative() => b"0X",
+                _ => b"",
+            };
+            let (l, z, r) = self.pads(sign.len() + s.len() + dot as usize + hex.len(), false);
             o.fill(b' ', l + z);
             o.put(sign);
             let first = if dot && !x.is_sign_negative() { 1 } else { 0 };
+            o.put(hex);
             o.put(&s[..first]);
             if dot {
                 o.put(b".");
@@ -539,7 +546,12 @@ impl Spec {
         let prec = self.prec.unwrap_or(13);
         if prec < 13 {
             let sh = 52 - 4 * prec as u32;
-            m = (m + (1u64 << (sh - 1))) >> sh << sh;
+            let (half, rest) = (1u64 << (sh - 1), m & ((1 << sh) - 1));
+            m >>= sh;
+            if rest > half || rest == half && m & 1 == 1 {
+                m += 1;
+            }
+            m <<= sh;
         }
         let set: &[u8; 16] = if upper { b"0123456789ABCDEF" } else { b"0123456789abcdef" };
         let mut t = [0u8; 13];

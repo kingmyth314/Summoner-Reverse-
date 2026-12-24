@@ -139,8 +139,12 @@ impl Test {
                     v.push(Arg { bits: (self.r.below(40) as i64 - 12) as u64, num: true });
                     i += 1;
                 }
+                let digits = i;
                 while at(i).is_ascii_digit() {
                     i += 1;
+                }
+                if (4..10).contains(&(i - digits)) {
+                    return None; // longer than the test's buffers
                 }
             }
             while at(i) == b'I' && size(at(i + 1)) {
@@ -403,6 +407,9 @@ fn main() {
                 let tail: Vec<u8> = (0..len).map(|_| { let c = set[(k % set.len() as u64) as usize]; k /= set.len() as u64; c }).collect();
                 one(&mut t, &tail);
             }
+        }
+        for tail in [&b"2147483648d"[..], b"99999999999d", b".2147483648f", b"5.99999999999s", b"99999999999>"] {
+            one(&mut t, tail);
         }
         for _ in 0..rounds / 4 {
             let n = 5 + t.r.below(4);
