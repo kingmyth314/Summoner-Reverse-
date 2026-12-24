@@ -1,18 +1,12 @@
-//! The inversion spike (round 5 of the Rust port, 2026-12-15; src/rust/notes/spike.md): the Summoner exe built by
-//! cargo. The Rust side owns the C entry point `main`, which the MinGW C runtime's start-up code calls (after it ran
-//! the C++ static constructors); it calls the C++ game's `WinMain` (game/summoner.cpp), linked in as a static library
-//! that tools/spike-build.mjs makes from tools/link-build.mjs's objects. The ported modules come from the pathfinding
-//! crate, an rlib here.
-//!
-//! `no_std` and `no_main` because the pathfinding crate defines the `#[panic_handler]` and `rust_eh_personality` a
-//! `no_std` static library needs; a `std` exe brings its own and the two clash. A `std` entry needs those two items
-//! behind a feature of the pathfinding crate (the notes).
+//! Summoner's entry point (since 2026-12-24 the whole exe is Rust; before, round 5's inversion spike, src/rust/notes/spike.md). The C runtime's
+//! start-up code calls `main`, which calls the game's `WinMain` (main_loop) as the original's runtime did.
+//! `no_std` and `no_main`: the pathfinding crate has its own panic handler and allocators.
 
-#![cfg_attr(not(feature = "std"), no_std)]
+#![no_std]
 #![no_main]
 #![windows_subsystem = "windows"]
 
-// Linked for its #[no_mangle] functions, which only the C++ calls.
+// The game.
 extern crate pathfinding;
 
 use core::ffi::c_void;
@@ -23,7 +17,7 @@ use windows_sys::Win32::System::Threading::{GetStartupInfoA, STARTF_USESHOWWINDO
 const SW_SHOWDEFAULT: i32 = 10;
 
 extern "system" {
-    // game/summoner.cpp, 0x43e5e0: int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int).
+    // The game's (main_loop; Sum.exe 0x43e5e0): int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int).
     fn WinMain(instance: *mut c_void, prev: *mut c_void, cmd_line: *const u8, show: i32) -> i32;
 }
 

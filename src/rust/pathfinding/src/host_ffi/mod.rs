@@ -7,7 +7,7 @@
 pub mod ffmpeg;
 pub mod vk_pilot;
 pub mod vk_shaders;
-#[cfg(not(any(test, feature = "std_host")))]
+#[cfg(not(test))]
 mod c_alloc;
 #[cfg(test)]
 mod layout;

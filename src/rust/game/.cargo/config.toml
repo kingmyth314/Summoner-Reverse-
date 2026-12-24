@@ -1,0 +1,3 @@
+# A plain `cargo build --release` here makes the game. The linker (x86_64-w64-mingw32-clang, llvm-mingw's bin) must be on PATH.
+[build]
+target = "x86_64-pc-windows-gnullvm"

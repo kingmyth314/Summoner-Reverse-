@@ -12,7 +12,7 @@
 //! (tools/pfgeom-difftest.mjs) builds without it, because the search refers to C++ globals and shims that test does
 //! not link.
 
-#![cfg_attr(not(any(test, feature = "std_host")), no_std)]
+#![cfg_attr(not(test), no_std)]
 
 // The shared helpers of every module (2026-12-13): the aligned counters (rs_counters!) and the rounding helpers.
 // First, so its macro is visible in the modules below.
@@ -164,7 +164,7 @@ pub mod host_display;
 pub mod table_image;
 
 // Not with std_host: a std exe (the spike, src/rust/game --features std) brings its own panic handler.
-#[cfg(not(any(test, feature = "std_host")))]
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     // Nothing in this crate panics on its own (no bounds-checked indexing, no unwrap); an integer division by zero
@@ -181,7 +181,7 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 /// handler of a crash and when a longjmp unwinds (the console's error jump), and the compiler gives it to some of our own
 /// functions. It returned nothing, so Windows read a leftover register as its answer and the process died without a crash report
 /// (round 15 fault F1: `gamestage` without an argument in the --retire build). 1 = ExceptionContinueSearch: nothing to do here.
-#[cfg(not(any(test, feature = "std_host")))]
+#[cfg(not(test))]
 #[no_mangle]
 pub extern "C" fn rust_eh_personality() -> i32 {
     1

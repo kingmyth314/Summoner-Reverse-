@@ -3,10 +3,10 @@ name = "pathfinding"
 version = "0.2.0"
 edition = "2021"
 publish = false
-description = "Summoner's pathfinding in Rust behind a C ABI: the geometry unit (the pilot) and the search unit (docs/future/rust-port.md)"
+description = "The game: every module of Summoner ported to Rust (docs/future/rust-port.md)"
 
 [lib]
-crate-type = ["staticlib", "rlib"]   # rlib: the spike exe (src/rust/game, notes/spike.md)
+crate-type = ["rlib"]
 doctest = false
 path = "src/lib.rs"
 
@@ -17,214 +17,12 @@ path = "src/lib.rs"
 # the gamma ramp, XInput's types, keys, windows, threads, the loader, the clock, files, the exception handler, COM's uninit); no
 # download (the same 0.61.2 source). src/host_ffi/win32_check.rs names every Win32 function the C++ host calls, so a missing one fails cargo test.
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Graphics_OpenGL", "Win32_Media", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Diagnostics_Debug", "Win32_System_IO", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Performance", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_WindowsProgramming", "Win32_UI_ColorSystem", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Input_XboxController", "Win32_UI_WindowsAndMessaging"] }
-# Round 14 (2026-12-22, owner's yes to the download): the Vulkan structs and function types, for the stage 2 Vulkan lanes only
-# (feature host_vulkan). No loader (default features off: no libloading, no std): the C++ loads vulkan-1.dll itself and the Rust
+# Round 14 (2026-12-22, owner's yes to the download): the Vulkan structs and function types, for the Vulkan renderer. No loader (default features off: no libloading, no std): the C++ loads vulkan-1.dll itself and the Rust
 # does the same through vkGetInstanceProcAddr (notes/host-crates.md).
-ash = { version = "=0.38.0", default-features = false, optional = true }
+ash = { version = "=0.38.0", default-features = false }
 
-[features]
-default = ["search"]
-# The second module (game/pathfinding.cpp). Off only for the pilot's differential test (tools/pfgeom-difftest.mjs),
-# which does not link the C++ globals and shims the search refers to.
-search = []
-# The spike exe with std (src/rust/game --features std, notes/spike.md): leaves out the panic handler and
-# rust_eh_personality, which std then provides. Never for link-build's static library.
-std_host = []
-# Experiments only (tools/pfgeom-difftest.mjs --features ...): the "obvious" port's arithmetic in the geometry unit,
-# to measure what the differential test catches. Never for the game.
-naive_f32 = []
-naive_int = []
-# Round 12's pilots (2026-12-20, notes/pilots-r12.md). link-build sets them; a normal --rust build never does:
-# data_pilot for --define RUST_DATA_PILOT (game/new_journal.cpp's data defined in Rust); retired_ls_common when --retire
-# lists ls_common (its Rust calls the other modules' Rust directly instead of through the C++ glue).
-data_pilot = []
-retired_ls_common = []
-# Round 13 (2026-12-21, notes/data-move.md): the game's data objects, one feature per unit group and kind; link-build sets them for
-# --data LIST. "data" only compiles src/data/ (implied by each). A normal build sets none.
-data = []
-# Round 14 (2026-12-22, notes/host-crates.md): the ash crate's Vulkan types, for the stage 2 Vulkan lanes (vk_a, vk_b) and the layout
-# check (tools/host-layout-check.mjs). A normal --rust build sets it only once those lanes are in.
-host_vulkan = ["dep:ash"]
-data_first_auto = ["data"]
-data_first_hand = ["data"]
-data_bosses_auto = ["data"]
-data_bosses_hand = ["data"]
-data_levels_auto = ["data"]
-data_levels_hand = ["data"]
-data_ai_auto = ["data"]
-data_ai_hand = ["data"]
-data_screens_auto = ["data"]
-data_screens_hand = ["data"]
-data_scene_auto = ["data"]
-data_scene_hand = ["data"]
-data_party_auto = ["data"]
-data_party_hand = ["data"]
-data_ui_auto = ["data"]
-data_ui_hand = ["data"]
-data_gr_auto = ["data"]
-data_gr_hand = ["data"]
-data_anim_auto = ["data"]
-data_anim_hand = ["data"]
-data_engine_auto = ["data"]
-data_engine_hand = ["data"]
-data_editor_auto = ["data"]
-data_editor_hand = ["data"]
-# Round 14 stage 1 (2026-12-22, notes/round14-plan.md): the instruments (trace and image writers), one feature per lane, each with
-# the C++ define RUST_<NAME> (tools/rust-build.mjs INSTRUMENTS); link-build sets them with --rust, --rust-check and --retire.
-traces_a = ["search"]
-traces_b = ["search"]
-table_image = ["search"]
-ds_trace = ["search"]
-gl_trace = ["search"]
-# Round 15 stage 1 (2026-12-23, notes/harness_r15.md): repro.cpp's rand, clock, alloc note and planted crash, and HostTrace.
-repro_host = ["search"]
-# Round 14 stage 2 (2026-12-22, notes/round14-plan.md "Stage 2"): the host parts, one feature per lane, each with the C++ define
-# RUST_<NAME> (tools/rust-build.mjs HOST_PARTS); link-build sets them with --rust, --rust-check and --retire. The two Vulkan parts
-# (ash and the C-heap allocator, host_vulkan) only in builds with the Vulkan SDK, as the C++ renderer. ds and gl build on their
-# stage 1 trace writers.
-host_ds = ["search", "ds_trace"]
-host_gl = ["search", "gl_trace"]
-host_display = ["search"]
-host_keys = ["search"]
-host_movies = ["search"]
-host_vk_device = ["search", "host_vulkan"]
-host_vk_draw = ["search", "host_vulkan"]
-host_features = ["search"]
-host_jpeg = ["search"]
-# --retire host_<part> (rule 5 of notes/host-cnames.md): the C++ host part is not in the exe, so its Rust calls no cpp_* function
-# (host_features needs none: its glue hands the Rust the cpp_* table, NULL when retired).
-retired_host_ds = ["host_ds"]
-retired_host_gl = ["host_gl"]
-retired_host_display = ["host_display"]
-retired_host_keys = ["host_keys"]
-retired_host_movies = ["host_movies"]
-retired_host_vk_device = ["host_vk_device"]
-retired_host_vk_draw = ["host_vk_draw"]
-retired_host_jpeg = ["host_jpeg"]
-# Round 15 (2026-12-23, notes/round15-rewire.md): one feature per module link-build's --retire can take; link-build passes retired_<m> for
-# every module it retires (retire.json: spike-build too), a normal --rust build none. Under it the module's callbacks bind straight to the
-# other modules' Rust exports (tools/glue-rewire.mjs). Declared for every module, with or without a RETIRE row yet, so a retire lane
-# only adds its row.
-retired_pfgeom = []
-retired_pathfinding = []
-retired_combat = []
-retired_ghost_rider = []
-retired_camera = []
-retired_matrix = []
-retired_khosani_lab = []
-retired_localize = []
-retired_party_inventory = []
-retired_ai_think = []
-retired_gametarget = []
-retired_phoenix = []
-retired_ai = []
-retired_ai_combat = []
-retired_ai_move = []
-retired_boss_ai = []
-retired_serpent = []
-retired_tiger = []
-retired_small_bosses = []
-retired_player = []
-retired_items = []
-retired_vecquat = []
-retired_character_instance = []
-retired_objects = []
-retired_ai_groups = []
-retired_characters = []
-retired_avoidance = []
-retired_goals_doors = []
-retired_spells = []
-retired_gameplay = []
-retired_pyrul_machival = []
-retired_late_bosses = []
-retired_tentacle = []
-retired_evil_joseph = []
-retired_skeleton = []
-retired_cutscene = []
-retired_characterinfo = []
-retired_visibility_states = []
-retired_conversation = []
-retired_fx = []
-retired_effect_mem = []
-retired_vfx = []
-retired_parse_strings = []
-retired_ca_mesh = []
-retired_mainmenu = []
-retired_registry = []
-retired_ls_core = []
-retired_ls_lenele = []
-retired_ls_world = []
-retired_ls_iona = []
-retired_ls_wolong = []
-retired_ls_temples = []
-retired_ui_screens = []
-retired_game_misc = []
-retired_engine_misc = []
-retired_vfile = []
-retired_files = []
-retired_mem_time = []
-retired_input_os = []
-retired_ui_gadget = []
-retired_ui_widgets = []
-retired_ui_window = []
-retired_ui_core = []
-retired_hud = []
-retired_dialogue = []
-retired_inventory = []
-retired_shops = []
-retired_status = []
-retired_skill_spell = []
-retired_saveload = []
-retired_options = []
-retired_automap = []
-retired_side_screens = []
-retired_sound_lib = []
-retired_ds_layer = []
-retired_sndstream = []
-retired_game_sound = []
-retired_render_scene = []
-retired_scene_effects = []
-retired_level_load = []
-retired_lights = []
-retired_gr3d = []
-retired_gr2d = []
-retired_vfx_lines = []
-retired_gl_backend = []
-retired_bitmaps = []
-retired_levelrender = []
-retired_char_harm = []
-retired_char_motion = []
-retired_char_records = []
-retired_allocators = []
-retired_file_objects = []
-retired_tables_game = []
-retired_tables_levels = []
-retired_path_assets = []
-retired_object_life = []
-retired_main_loop = []
-retired_console_saves = []
-retired_listbox = []
-retired_editor_files = []
-retired_editor_windows = []
-retired_editor_world = []
-retired_traces_a = ["traces_a"]
-retired_table_image = ["table_image"]
-retired_host_features = ["host_features"]
-# Round 15 (harness): --retire harness, traces_b, ds_trace, gl_trace: no C++ instrument, no check-mode recorder (notes/harness_r15.md).
-retired_harness = ["repro_host"]
-retired_traces_b = ["traces_b"]
-retired_ds_trace = ["retired_host_ds"]
-retired_gl_trace = ["retired_host_gl"]
-# Round 15 (2026-12-23, notes/mp_shared.md): --retire mp_stub and --retire gr_stub: the multiplayer units' and the Direct3D and Glide
-# units' C++ is not in the exe; the Rust gives the names the rest still refers to (placeholders).
-retired_mp_stub = ["search"]
-retired_gr_stub = ["search"]
-# Round 15 stage 2 (2026-12-23, notes/startup.md and data-move.md): --retire startup (the ordered start-up list instead of the C++ initialiser
-# slots) and --retire data (the game units' last C++ data objects). Both need every data group (link-build's default).
-retired_startup = ["search"]
-retired_data = ["search"]
-
-# host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
+# Until round 16 (2026-12-24) this crate had about 190 features: which modules' C++ was left out, which data and which host part was Rust.
+# All of them had one answer in the game without C++ and are gone; the crate as it stood beside the C++ is at the tag cpp-reference-2026-12-23.
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(host_keys_difftest)"] }
 
