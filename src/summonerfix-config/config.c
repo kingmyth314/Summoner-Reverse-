@@ -821,7 +821,7 @@ static void OpenPadWindow(void)
     ShowWindow(g_padWnd, SW_SHOW);
 }
 
-// The "Rebuilt exe features" window: the switches only the rebuilt fixed and experimental exes (Sum-fixed*.exe, Sum-exp*.exe)
+// The "Rebuilt exe features" window: the switches only the rebuilt exes (Sum-fixed*.exe, Sum-exp*.exe, Summoner-x64.exe)
 // read; autosave only the experimental ones
 // ([Experimental] Autosave..., FrameRateCap, HiResInterface, VSync, LevelReverb; [Debug] ExperimentalLog; docs/experimental-build.md). Saved with its own Save button.
 typedef struct { const char *section, *iniKey, *label; int def, lo, hi; } ExpNumber;
@@ -886,7 +886,7 @@ static LRESULT CALLBACK ExpWndProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
     switch (msg) {
     case WM_CREATE: {
-        Label(w, "Read only by the rebuilt fixed and experimental exes (Sum-fixed*.exe, Sum-exp*.exe), at start.", 10, 10, EXP_WND_W - 20);
+        Label(w, "Read at start, only by the rebuilt exes (Sum-fixed*.exe, Sum-exp*.exe, Summoner-x64.exe).", 10, 10, EXP_WND_W - 20);
         Label(w, "The original Sum.exe with SummonerFix ignores them. Every feature is off by default.", 10, 26, EXP_WND_W - 20);
         int y = 52;
         for (int i = 0; i < EXP_CHECK_COUNT; i++, y += 24) {
@@ -1428,7 +1428,7 @@ static LRESULT CALLBACK DispWndProc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         int sw, sh;
         DisplayDesktopSize(&sw, &sh);
         char line[160];
-        snprintf(line, sizeof line, "Your screen: %d x %d. Changes apply the next time the game starts (every Sum*.exe).", sw, sh);
+        snprintf(line, sizeof line, "Your screen: %d x %d. Changes apply the next time the game starts (all versions).", sw, sh);
         Label(w, line, 10, 10, DISP_WND_W - 20);
         Label(w, "Renderer:", 10, 40, 130);
         HWND r = DispCombo(w, ID_DISPRENDER, 150, 37, 390);

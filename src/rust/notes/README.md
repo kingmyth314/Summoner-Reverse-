@@ -1,5 +1,8 @@
 # Notes of the parallel Rust round 1 (2026-12-13)
 
+**Since 2026-12-24 (round 16) the Rust is the 64-bit game and no longer runs beside the C++.** These notes are kept as the record of the port: what they say about glue, check mode,
+`--rust`, `--retire`, difftests and fault keys describes the state at the tag `rust-beside-cpp-2026-12-24`. How to build and test today: `AGENTS.md`; the removed tools: `docs/future/rust-port-tools.md`.
+
 One file per module (`<module>.md`), written by the module's agent: the pre-port check (docs/future/rust-port.md,
 "Before porting a module"), the function ledger, the check results, the times. The lead folds them into
 docs/future/rust-port.md after the merge.

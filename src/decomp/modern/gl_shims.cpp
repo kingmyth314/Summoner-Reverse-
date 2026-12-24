@@ -809,25 +809,22 @@ extern "C" void gl_trace_frame(void)
     glt_frame_reset();
 }
 
-// Before the call: what it contributes; in a replay the call is not made. Under RUST_GL_TRACE the Rust writer's export
-// for the same call follows the C++ record.
-#define GLT_RS(rs)
-#define GLT_BODY(record, rs, ret) \
+// Before the call: what it contributes; in a replay the call is not made.
+#define GLT_BODY(record, ret) \
     if (gls_active) { \
         if (gls_active < 0) \
             gls_init(); \
         if (gls_active > 0) { \
             gls_enter(); \
             record; \
-            GLT_RS(rs) \
             if (gls_m == 2) \
                 return ret; \
         } \
     }
-#define GLT(record, rs) GLT_BODY(record, rs, )
+#define GLT(record) GLT_BODY(record, )
 #else   // not FIXED_BUILD: the shims only pass the calls on
-#define GLT_BODY(record, rs, ret)
-#define GLT(record, rs)
+#define GLT_BODY(record, ret)
+#define GLT(record)
 extern "C" {
 void gl_trace_frame(void) {}
 int gl_shim_mode(void) { return 0; }
@@ -877,7 +874,7 @@ static inline void call_glClear(GLbitfield mask) { gl_shim_clears++; glClear(mas
 #define GL_SHIM_DEFINE(name, params, args) \
     extern "C" void gl_shim_##name params \
     { \
-        GLT(glt_##name args, rs_gl_trace_##name args) \
+        GLT(glt_##name args) \
         name args; \
     }
 GL_SHIM_VOID_ENTRIES(GL_SHIM_DEFINE)

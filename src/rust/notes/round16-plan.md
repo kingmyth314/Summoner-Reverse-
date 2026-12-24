@@ -26,3 +26,14 @@ Order matters in one place: step 4 removes the check mode, so whatever still nee
 After the switch: SummonerFix into the game's code, the script editor for players.
 
 ## Log
+
+- **Steps 1, 3 and 4 done** (commits 6103bbd4 to c1ef3dd5). After each one the exe's functions were compared with the previous exe's; what differed was replayed.
+- **A leftover found late:** 43 branches of the features module still asked for the C++ side (a switch fixed to 1). Taken out; the instructions are the same but for three
+  functions where the compiler wrote a comparison another way.
+- **Step 2:** the three `items-popup` parts and `inventory-popup-scroll` (new) recorded twice with the settled exe, equal, stored in the golden set. The five gamma and
+  options scenarios wait for the block on the owner's desktop. `mainmenu-screen` differs from golden on purpose (the new message box), so its golden stays the C++'s.
+- **Normal play** checked without any `Fixed*` key: real clock, real save dates, autosave label. The first try wrote no autosave because the folder held 33 saves (the game's own limit is 32).
+- **Saves with the original:** 33 exchanges. The original's load list puts the newest file first, and `repro.sav` carries a date in the future: a run with `Sum-orig.exe` loads
+  whatever the last `repro-run` left there. The exchange script happens to leave the right file; a repeat outside it must put the save into `repro.sav` too.
+- **The table image's known class** (`pf_grid` rows without cells, door padding) is checked field by field now, with the row's `num_cells` read on both sides (a planted value is
+  reported). A table that did not change is not repeated in the dump, so its last dump counts.

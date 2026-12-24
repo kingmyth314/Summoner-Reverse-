@@ -13,7 +13,7 @@
 // rust-beside-cpp-2026-12-24 has the --rust, --rust-check and --retire options that built the two side by side). Needs VC6_DIR (the VC98 folder of Visual C++ 6.0 SP5).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
-import { join, resolve, dirname, basename } from "node:path";
+import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeX64AddrTable } from "./addr-table.mjs";
 
