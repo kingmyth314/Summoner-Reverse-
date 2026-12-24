@@ -110,6 +110,7 @@ static unsigned int num_feedback_sounds;              // 0x943898
 int num_music_tracks;                                 // 0x94389c
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAME_SOUND
 #define sound_ref_load cpp_sound_ref_load
 #endif
@@ -198,6 +199,7 @@ int surface_play_sound(int surface, int kind, const vector3 *pos)
 #ifdef RUST_GAME_SOUND
 #undef surface_play_sound
 #endif
+#endif // RUST_GAME_SOUND_RETIRED
 
 #ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TABLES_GAME
@@ -242,6 +244,7 @@ void surfaces_parse_table(const char *level_name)
 #endif
 #endif // RUST_TABLES_GAME_RETIRED
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAME_SOUND
 #define lobj_face_get_surface cpp_lobj_face_get_surface
 #endif
@@ -352,6 +355,7 @@ void music_set_volume(float volume)
 #ifdef RUST_GAME_SOUND
 #undef music_set_volume
 #endif
+#endif // RUST_GAME_SOUND_RETIRED
 
 #ifndef RUST_TABLES_GAME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_TABLES_GAME
@@ -442,6 +446,7 @@ void music_feedback_parse_tables()
 #define SET_SURFACE_SOUND(a, b, sound) \
     (surface_sound_table[a][b] = (sound), surface_sound_table[b][a] = (sound))
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAME_SOUND
 #define surface_sound_table_reset cpp_surface_sound_table_reset
 #endif
@@ -536,8 +541,9 @@ void feedback_play(int species, int event, const vector3 *pos)
 #ifdef RUST_GAME_SOUND
 #undef feedback_play
 #endif
+#endif // RUST_GAME_SOUND_RETIRED
 
-#ifdef RUST_GAME_SOUND
+#if defined(RUST_GAME_SOUND) && !(defined(RUST_GAME_SOUND_RETIRED) && defined(RUST_DATA_FIRST_AUTO))   // else the Rust's own
 // The file statics for the Rust (engine/rust/game_sound_rust.h).
 extern "C" const game_sound_data game_sound_gs_d = {
     &surface_default, surface_types, &num_surface_types, feedback_sounds,

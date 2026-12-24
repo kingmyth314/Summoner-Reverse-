@@ -82,6 +82,7 @@ bool ls_templeint_play_urathmyth2d;                  // 0x257ea75
 bool ls_templeint_eavesdrop_pending;                 // 0x257ea76
 #endif   // data-to-rust
 
+#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5e90  Confidence: exact (the music presets as if / else with the door call after it: the binary has
 // the door call at the end of both paths). level_script_table init. templeint_v2: stage 8, the way back to
 // lenele1c closed, Jekhar and Rosalind out of the party, Eavesdropping pending. The first visit: stage 0
@@ -289,3 +290,4 @@ char ls_templeint_use(const char *name)
         script_party_member_say("Joseph", XSTR("We're supposed to wait for Yago.", 558), 5.0f);
     return 0;
 }
+#endif // RUST_LS_TEMPLES_RETIRED

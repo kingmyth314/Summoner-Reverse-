@@ -60,6 +60,7 @@ int sound_emitters_num_playing;                         // 0x2f0b168
 bool sound_emitters_enabled;                            // 0x2f0b16c
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5461a0  Confidence: exact. No caller other than sound_emitters_close.
 void sound_emitters_delete_all()
 {
@@ -330,6 +331,7 @@ int sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b, 
     e->flags |= SOUND_EMITTER_SEGMENT;
     return emitter;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 
 #ifdef RUST_GAME_SOUND
 #ifdef SOUND_TRACE_WRAPPED
@@ -337,6 +339,7 @@ int sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b, 
 #endif
 #define sound_create_emitter gs_cpp_sound_create_emitter
 #endif
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5466f0  Confidence: exact. The message is formatted but never printed. The new emitter goes to the
 // end of the list.
 int sound_create_emitter(int sound, int update_ms, int delay_ms)
@@ -372,6 +375,7 @@ int sound_create_emitter(int sound, int update_ms, int delay_ms)
     sound_emitter_list_head.prev = e;
     return emitter;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 #ifdef RUST_GAME_SOUND
 #undef sound_create_emitter
 #ifdef SOUND_TRACE_WRAPPED
@@ -385,6 +389,7 @@ int sound_create_emitter(int sound, int update_ms, int delay_ms)
 #endif
 #define sound_emitter_delete gs_cpp_sound_emitter_delete
 #endif
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5467c0  Confidence: exact (VC6 8966 byte match, w1 / D11001: the unlink written through the element's own
 // fields, not prev / next locals). No range check of the index.
 int sound_emitter_delete(int emitter, int fade)
@@ -403,6 +408,7 @@ int sound_emitter_delete(int emitter, int fade)
     }
     return 0;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 #ifdef RUST_GAME_SOUND
 #undef sound_emitter_delete
 #ifdef SOUND_TRACE_WRAPPED
@@ -410,6 +416,7 @@ int sound_emitter_delete(int emitter, int fade)
 #endif
 #endif
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546840  Confidence: exact (VC6 byte match, match14; was exact). No caller.
 void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, const vector3 *vel, float scale)
 {
@@ -424,6 +431,7 @@ void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, 
         e->seg_b = *b;
     sound_emitter_update_position(emitter, &e->seg_a, vel, scale);
 }
+#endif // RUST_GAME_SOUND_RETIRED
 
 #ifdef RUST_GAME_SOUND
 #ifdef SOUND_TRACE_WRAPPED
@@ -431,6 +439,7 @@ void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, 
 #endif
 #define sound_emitter_update_position gs_cpp_sound_emitter_update_position
 #endif
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x5468c0  Confidence: exact (VC6 byte match, match14; was likely) (the repeat-delay condition is one expression here; the 3D branch is dead).
 // Once per update interval: stores the position and velocity; a sound that finished waits for the repeat
 // delay, otherwise the volume, pan and Doppler frequency follow the listener.
@@ -495,6 +504,7 @@ void sound_emitter_update_position(int emitter, const vector3 *pos, const vector
     }
     e->last_pos = e->pos;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 #ifdef RUST_GAME_SOUND
 #undef sound_emitter_update_position
 #ifdef SOUND_TRACE_WRAPPED
@@ -508,6 +518,7 @@ void sound_emitter_update_position(int emitter, const vector3 *pos, const vector
 #endif
 #define sound_emitter_pause gs_cpp_sound_emitter_pause
 #endif
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546b20  Confidence: exact.
 void sound_emitter_pause(int emitter)
 {
@@ -519,6 +530,7 @@ void sound_emitter_pause(int emitter)
         sound_emitter_stop(emitter, 0);
     }
 }
+#endif // RUST_GAME_SOUND_RETIRED
 #ifdef RUST_GAME_SOUND
 #undef sound_emitter_pause
 #ifdef SOUND_TRACE_WRAPPED
@@ -532,6 +544,7 @@ void sound_emitter_pause(int emitter)
 #endif
 #define sound_emitter_unpause gs_cpp_sound_emitter_unpause
 #endif
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546b80  Confidence: exact.
 void sound_emitter_unpause(int emitter)
 {
@@ -540,6 +553,7 @@ void sound_emitter_unpause(int emitter)
     if (sound_emitters[emitter].flags & SOUND_EMITTER_USED)
         sound_emitters[emitter].flags &= ~SOUND_EMITTER_PAUSED;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 #ifdef RUST_GAME_SOUND
 #undef sound_emitter_unpause
 #ifdef SOUND_TRACE_WRAPPED
@@ -547,6 +561,7 @@ void sound_emitter_unpause(int emitter)
 #endif
 #endif
 
+#ifndef RUST_GAME_SOUND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x546bc0  Confidence: exact. No caller.
 void sound_emitter_set_frequency(int emitter, int freq)
 {
@@ -561,6 +576,7 @@ int sound_emitter_get_frequency(int emitter)
         return sound_emitters[emitter].frequency;
     return 11025;
 }
+#endif // RUST_GAME_SOUND_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD

@@ -61,6 +61,7 @@ const char *eax_environment_names[EAX_NUM_ENVIRONMENTS] = {   // 0x5a8960
 };
 #endif   // data-to-rust
 
+#ifndef RUST_SOUND_LIB_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x521e40  Confidence: exact (the result as SETGE / DEC).
 int eax_set_decay_time(float t)
 {
@@ -288,3 +289,4 @@ void eax_set_listener_props(EAXLISTENERPROPERTIES *props)
         eax_property_set->Set(DSPROPSETID_EAX20_ListenerProperties, DSPROPERTY_EAXLISTENER_ALLPARAMETERS,
                               NULL, 0, props, sizeof(*props));
 }
+#endif // RUST_SOUND_LIB_RETIRED

@@ -46,6 +46,7 @@ bool ls_rand_forestnite1_ghost_intro_done;           // 0x257ea64
 bool ls_rand_forestnite1_ghost_killed_done;          // 0x257ea65
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5670  Confidence: exact (the two flags are stored from AL on both paths, ls_rand_forest01_init's
 // same statements as immediates; which source form gives which is not known, D5302). level_script_table
 // init (stage 4 on the _v2 script).
@@ -123,3 +124,4 @@ void ls_rand_forestnite1_ghost_escape_cs_end()
         level_script_event_active = false;
     }
 }
+#endif // RUST_LS_WORLD_RETIRED

@@ -361,6 +361,9 @@ forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix`
 
 **What holds the others (Observed in the source unless marked):**
 
+*Corrected 2026-12-23:* stale for ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world, vfx, sound_lib, ds_layer, sndstream and game_sound, which retire now
+("Round 15 stage 1, retire_c" below); the other rows are the retire_a and retire_b lanes'.
+
 | Module | What holds it |
 |---|---|
 | camera | live code calls three of its C++ bodies: the constructor, the destructor and `free_sequence` (round 7 says why) |
@@ -434,3 +437,58 @@ None of these is blocked for good (Inferred): all but the first three need block
 | ui_widgets | 76 | 775,405 |
 | vfx_lines | 76 | 482,584,097 |
 | visibility_states | 76 | 66,489 |
+
+## Round 15 stage 1, retire_c: twelve more modules (2026-12-23)
+
+**Summary.** `--retire` also takes ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world, vfx, bitmaps, gl_backend, ds_layer, sndstream,
+sound_lib and game_sound (52 units). The exe with 92 modules retired (the 80 and these) links with unresolved 0 and multiply
+defined 0 (with the harness's hooks left out as below), and the census finds no reference body in the 52 units: 1,664 → 1,080 in the whole exe, 107,859 → 69,021
+instructions. Three scenarios play identically to the retire-80 exe. The strict sweep: 5,618 matched, 0 lost. All Observed.
+
+**What held them (Observed).** The table of 2026-12-19 above is stale for these twelve: in the retire-80 exe nothing live refers to any of
+their reference bodies except `cpp_snd_load` (called by the sound library's glue and by the sound trace's wrapper). The other holds were
+only where the blocks have to stand:
+
+| Module | Units | Blocks | What stays in the unit |
+|---|---|---|---|
+| ls_iona, ls_lenele, ls_temples, ls_wolong, ls_world | 38 | one a unit; two in `lenele2aa` (around object_life's block) and `lpalaceint`, three in `worldmap` (around its console commands) | nothing; `worldmap`: its start-up slot |
+| vfx | 3 | one a unit | the start-up slot of `vfx_mesh` |
+| bitmaps | 3 | `bmpman` 2, `targautils` 3, the JPEG writer 1 | the start-up slot of `bmpman` |
+| gl_backend | 1 | 4, around the data and host_gl's `gr_opengl_set_pixel_format` | nothing |
+| ds_layer, sndstream | 3 | one a unit | nothing |
+| sound_lib | 2 | `snd` 3 (around object_life's and tables_game's blocks), `eax` 1 | the start-up slot of `snd` |
+| game_sound | 2 | `gamesound` 3, the emitters 8 | tables_game's pointer table (`tables_game_gs_d`) |
+
+- **Placing.** A scratch script found the runs of functions with nothing but comments and matched rename windows between them, so a block
+  never swallows a `#define` or `#undef` that later code needs. Functions nothing calls (dead in the plain build too) are in the blocks as well.
+- **`snd_load` in Rust.** `rs_sound_lib_snd_load` (`sound_lib.rs`, 0x5209c0) exists only under the cargo feature `retired_sound_lib`; the Rust's
+  own calls go to it. `cpp_snd_load` keeps its name: in the retired build it is one call to the Rust in `modern/rust_sound_lib.cpp`, for the sound
+  trace's hook. Its `File` is a 0x118-byte local built and destroyed by `rs_file_objects_File_ctor` / `_dtor`.
+- **`game_sound_gs_d`**, the C++ table of pointers to `gamesound.cpp`'s file statics, is a Rust static under `retired_game_sound` when the data comes
+  from Rust (`data_first_auto`, the default); with `--data none` it stays the C++'s.
+- **Eight wrappers of the sound trace have no caller** (Observed: grep over `game/`, `vsdk/`, `modern/`, `experimental/` and the crate):
+  `snd_set_volume_in_group`, `snd_set_group`, `snd_get_num_playing_channels`, `snd_restore_reverb`, `snd_mute_reverb`,
+  `sound_emitter_create_segment`, `sound_emitter_set_pos_vel`, `sound_emitter_set_frequency`. Their bodies are not ported: the harness lane leaves the
+  hooks out under `RUST_SOUND_LIB_RETIRED` and `RUST_GAME_SOUND_RETIRED`.
+
+**`--rust` and `--rust-check` do not change (Observed).** Each of the 52 units preprocesses to the same text before and after, under the defines of
+`--rust`, `--rust-check`, `--retire` 80, the plain build, the settled build and `--rust --data none`. The Rust and glue changes sit under the retire
+features and defines, and `modern/rust_sound_lib.cpp` preprocesses the same too. `--rust` links with unresolved 0 and multiply defined 0 (not played; `--rust-check` not linked).
+
+**Proof (Observed, 2026-12-23).** `--retire <80 + these 12>`, experimental, clang x64, commit ad0fcc2f plus an uncommitted edit of
+`modern/sound_trace.cpp` that leaves the eight hooks out (the harness lane's own change replaces it; **until it is merged this link would have 8 unresolved
+names**, Inferred: not linked that way):
+- `tools/cpp-census.mjs --rest`: in the 52 units only four functions are left, the static initialisers of the start-up slots (`worldmap`, `bmpman`, `snd`,
+  `vfx_mesh`, 5 instructions each), which are stage 2's start-up list. Live code calls no reference body of these modules.
+- In the game, one run each of the retire-80 exe (built from 075254dd) and the retire-92 exe in one folder (not `--rust`: that is the game agent's acceptance):
+
+| Scenario | Frames | State | Pictures | OpenGL and drawing calls | Sound |
+|---|---|---|---|---|---|
+| `writer-sound-masad-ds` | 4,800 | identical | 80 identical | identical | call log identical (212,402 calls); device log identical on the game thread (8,901 calls) and in the stream data |
+| `ls_iona-levels` | 6,300 | identical, with 92 script events | 87 identical | identical | not logged |
+| `game-tex-packed-load` | 1,450 | identical | 25 identical | identical | not logged |
+
+- The device log holds the packfile name, the seek offset, the format and the hash of the data of the sounds loaded (132 `mmioOpen`), so it is
+  the check of the Rust `snd_load`'s found path. Not reached: `snd_load`'s failures (a file that is not there; `load_failed` set).
+- Not run: a planted fault, the module difftests (they compile the units without the retire defines), the test saves. The 91 scenarios asked of the game agent for
+  `--retire` against `--rust` are in the round's `game/requests.md`.

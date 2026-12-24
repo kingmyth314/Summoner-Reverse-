@@ -86,6 +86,7 @@ extern console_command ccmd_load_mipmaps;
 console_command ccmd_load_mipmaps("load_mipmaps", "Toggles Load_mipmaps", cmd_load_mipmaps);   // 0x25c3048
 #endif   // data-to-rust
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BITMAPS
 #define cmd_load_mipmaps cpp_cmd_load_mipmaps
 #endif
@@ -115,6 +116,7 @@ void cmd_load_mipmaps()
 #ifdef RUST_BITMAPS
 #undef cmd_load_mipmaps
 #endif
+#endif // RUST_BITMAPS_RETIRED
 
 // ---- the name pool ---------------------------------------------------------------------------------------
 // 0x501c10 init_bm_name_pool (call 0x501c20, jmp 0x501c40; initialiser table 0x5887d8): compiler-generated.
@@ -139,6 +141,7 @@ console_command ccmd_change_texture_res("change_texture_res",
 STARTUP_SLOT(bmpman)
 #endif
 
+#ifndef RUST_BITMAPS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_BITMAPS
 #define cmd_change_texture_res cpp_cmd_change_texture_res
 #endif
@@ -1590,3 +1593,4 @@ int imin(int a, int b)
 #ifdef RUST_BITMAPS
 #undef imin
 #endif
+#endif // RUST_BITMAPS_RETIRED

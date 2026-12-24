@@ -186,6 +186,38 @@ mod imp {
 
     rs_counters!(rs_game_sound_counters, GameSoundCounters, C_COUNT);
 
+    // --retire game_sound (round 15, src/rust/notes/retire.md): gamesound.cpp's pointer table, here, where the data is.
+    #[cfg(all(feature = "retired_game_sound", feature = "data_first_auto"))]
+    extern "C" {
+        static mut surface_default: i32;
+        #[link_name = "game_gamesound$_ZL13surface_types"]
+        static mut gs_surface_types: u8;
+        #[link_name = "game_gamesound$_ZL17num_surface_types"]
+        static mut gs_num_surface_types: i32;
+        #[link_name = "game_gamesound$_ZL15feedback_sounds"]
+        static mut gs_feedback_sounds: i32;
+        #[link_name = "game_gamesound$_ZL20feedback_first_sound"]
+        static mut gs_feedback_first_sound: u8;
+        #[link_name = "game_gamesound$_ZL20feedback_sound_count"]
+        static mut gs_feedback_sound_count: u8;
+        #[link_name = "game_gamesound$_ZL15feedback_chance"]
+        static mut gs_feedback_chance: u8;
+    }
+    #[cfg(all(feature = "retired_game_sound", feature = "data_first_auto"))]
+    unsafe impl Sync for GsData {}
+    #[cfg(all(feature = "retired_game_sound", feature = "data_first_auto"))]
+    static game_sound_gs_d: GsData = unsafe {
+        GsData {
+            surface_default: addr_of_mut!(surface_default),
+            surface_types: addr_of_mut!(gs_surface_types).cast(),
+            num_surface_types: addr_of_mut!(gs_num_surface_types),
+            feedback_sounds: addr_of_mut!(gs_feedback_sounds),
+            feedback_first_sound: addr_of_mut!(gs_feedback_first_sound),
+            feedback_sound_count: addr_of_mut!(gs_feedback_sound_count),
+            feedback_chance: addr_of_mut!(gs_feedback_chance),
+        }
+    };
+
     /// The planted fault of the acceptance run (the glue sets it under --define GS_PLANT_FAULT; notes).
     #[no_mangle]
     pub static mut rs_game_sound_fault: i32 = 0;
@@ -203,6 +235,7 @@ mod imp {
         static mut surface_sound_table: [[i32; 17]; 17];
         static mut music_tracks: [MusicTrack; 64];
         static mut num_music_tracks: i32;
+        #[cfg(not(all(feature = "retired_game_sound", feature = "data_first_auto")))]
         static game_sound_gs_d: GsData;
 
         // The out-calls (recorded / replayed in check mode).

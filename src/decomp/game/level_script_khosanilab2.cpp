@@ -43,6 +43,7 @@ bool ls_khosanilab2_pyrulstart_done;                 // 0x257e9f8 the Pyrul musi
 bool ls_khosanilab2_trapped_pyrul_done;              // 0x257e9f9 the lab music is back
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f2250  Confidence: exact. level_script_table init (stage 17): gate A open, gate B shut, Pyrul out of
 // combat until his intro ends.
 void ls_khosanilab2_init()
@@ -107,3 +108,4 @@ void ls_khosanilab2_pyrul_death_cs_end()
     pyrul_combat_enabled = false;
     level_script_event_active = false;
 }
+#endif // RUST_LS_WORLD_RETIRED

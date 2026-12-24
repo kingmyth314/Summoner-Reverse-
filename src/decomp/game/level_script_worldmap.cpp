@@ -116,6 +116,7 @@ extern GameTimer ls_worldmap1_encounter_timer;
 GameTimer ls_worldmap1_encounter_timer;                      // 0x257ed08
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fb510  Confidence: exact (VC6 byte match, match24; was likely) (the discarded first game_stage_get call). level_script_table init.
 void ls_worldmap1_init()
 {
@@ -908,6 +909,7 @@ void ls_worldmap1_leave()
         }
     }
 }
+#endif // RUST_LS_WORLD_RETIRED
 
 #ifdef RUST_LS_WORLD
 #undef cmd_iw
@@ -923,11 +925,13 @@ console_command ccmd_iw("iw", "reinits worldmap", cmd_iw);   // 0x257ed50
 #ifdef RUST_LS_WORLD
 #define cmd_iw cpp_cmd_iw
 #endif
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fd5f0  Confidence: exact (a tail jump).
 void cmd_iw()
 {
     ls_worldmap1_init();
 }
+#endif // RUST_LS_WORLD_RETIRED
 
 #ifdef RUST_LS_WORLD
 #undef cmd_random_encounters
@@ -948,6 +952,7 @@ STARTUP_SLOT(ls_worldmap)
 #ifdef RUST_LS_WORLD
 #define cmd_random_encounters cpp_cmd_random_encounters
 #endif
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fd630  Confidence: exact. The bool toggle pattern (as cmd_Preparse_scripts).
 void cmd_random_encounters()
 {
@@ -970,3 +975,4 @@ void cmd_random_encounters()
         print_to_console(string_buffer, 0);
     }
 }
+#endif // RUST_LS_WORLD_RETIRED

@@ -83,6 +83,7 @@ int ls_sewerboss_avoid_spline;                       // 0x257e9a0
 int ls_sewer_arrival;                                // 0x257e9a4
 #endif   // data-to-rust
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ed7e0  Confidence: exact (each stage branch writes the whole v11-v52 list, which 8966 tail-merges with the stack pops; the first visit: the _stricmp against level_prev_filename "lenele1d" is
 // called and its result tested (0x4ed88b), then both ways call game_stage_set(0); written as an if / else
 // with equal bodies that the compiler merged). level_script_table init. The gate and wheel triggers by game
@@ -522,3 +523,4 @@ void ls_sewer_action(dialogue_action *action)
     if (!_stricmp(action->name, "CervalHostile"))
         script_npc_goto_label("Cerval", 1);
 }
+#endif // RUST_LS_IONA_RETIRED

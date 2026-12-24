@@ -36,6 +36,7 @@
 void lsf_lenele2aa_flag_victim_dead();
 void lsf_lenele2aa_flag_vengence_done();
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f12c0  Confidence: exact. level_script_table init (stage 8). The bridge (lenele1b) and the gate
 // (lenele2d) are closed; Rosalind and Jekhar leave the party.
 void ls_lenele2aa_init()
@@ -74,6 +75,7 @@ void lsf_lenele2aa_flag_vengence_done()
         conversation_db.set_topic_available("Lord of Logaros", "\"You have been avenged!\"", true);
     }
 }
+#endif // RUST_LS_LENELE_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -90,6 +92,7 @@ void empty_function()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f13f0  Confidence: exact. level_script_table action.
 void ls_lenele2aa_action(dialogue_action *action)
 {
@@ -108,3 +111,4 @@ char ls_lenele2aa_use(const char *name)
         script_party_member_say("Joseph", XSTR("Too many soldiers guard the gate. We can't go that way.", 502), 5.0f);
     return 0;
 }
+#endif // RUST_LS_LENELE_RETIRED

@@ -43,6 +43,7 @@ void lsf_lenele_slums_flag_prost1_speaks();
 void lsf_lenele_slums_flag_prost2_speaks();
 void lsf_lenele_slums_flag_ken_speaks();
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fad90  Confidence: exact (8966: the stage tests as one if / else if / else chain with the v31-v33 calls in both lower arms, D12400). level_script_table init. Coming up from the sewer opens the grate for good;
 // the exits v11-v33 by stage as in the other Lenele quarters; from stage 1 Starvus the Skulk offers
 // Tancred's key while the party does not hold it.
@@ -230,3 +231,4 @@ void ls_lenele1b_action(dialogue_action *action)
         }
     }
 }
+#endif // RUST_LS_LENELE_RETIRED
