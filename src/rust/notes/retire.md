@@ -621,3 +621,9 @@ A scenario "runs the module" when its counters in the at-exit report are not zer
 | ui_window | `writer-pickup-bag`, `ui_window-pickup-scroll`, `ui_window-state8-nav`, `writer-window-arrows-v2` |
 
 No scenario reaches `file_delete_small_files` (multiplayer chat): difftest only.
+
+## Round 15 stage 2: `main_loop`, `startup`, `data` (2026-12-23 to 24)
+
+Two new rows in `--retire`, and `main_loop` whole: no start-up slot (`startup`; needs `main_loop`, whose Rust `WinMain` runs the list), no glue and no C++ `WinMain` (`main_loop`),
+the last data objects (`data`). `startup` and `data` need every data group. What was done and checked: [startup.md](startup.md) section 7, [main_loop.md](main_loop.md), [data-move.md](data-move.md);
+what the cargo exe still takes: [spike.md](spike.md).
