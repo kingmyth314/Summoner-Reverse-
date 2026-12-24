@@ -74,6 +74,9 @@ The unrewired `--retire all` exe ("base") against the rewired one ("rew"), both 
 - **Planted faults:** `mouse_is_down` bound to `mouse_was_pressed` (same ABI, links cleanly) is reported by `--verify` (1 wrong, exit 1) and differs in the
   game in both option scenarios (state, screen, OpenGL, gr, sound and files or pictures). An offset changed in a generated function
   (0x348 to 0x344 in `rewire/hud.rs`) is reported by `--verify` too (not played).
+- **After the merge of main b612cf92** (same day): both links unresolved 0, `--verify` 399 right, census class D 5,446 again. Five scenarios
+  (writer-options-mainmenu, tiger-fight, writer-hud-buttons, writer-lights-fire, writer-ls-lenele1aa) played with this link-build exe and with the
+  cargo-built exe (`spike-build --from` the same folder, which passes the 82 features): both identical to "base" in every trace.
 
 ## 5. The plan for all modules and stage 2's lanes
 
@@ -87,11 +90,11 @@ Plan files are made anew by each lane from the current `--rust` build (30 second
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | scripts | 17 | 662 | 118 | 9 | 157 | 0 | 0 | 20 | 211 | 1791 | 132 |
 | render | 18 | 252 | 18 | 13 | 6 | 0 | 0 | 34 | 156 | 2077 | 92 |
-| screens | 23 | 1006 | 53 | 18 | 170 | 71 | 0 | 28 | 217 | 1943 | 149 |
+| screens | 23 | 1005 | 53 | 18 | 170 | 71 | 0 | 29 | 217 | 1943 | 149 |
 | characters | 17 | 655 | 112 | 25 | 37 | 0 | 59 | 20 | 190 | 1587 | 0 |
 | world | 23 | 1203 | 97 | 21 | 42 | 0 | 0 | 50 | 210 | 1665 | 26 |
-| system | 23 | 346 | 22 | 11 | 23 | 318 | 1 | 227 | 278 | 1800 | 0 |
-| all | 121 | 4124 | 420 | 97 | 435 | 389 | 60 | 379 | 1262 | 10863 | 399 |
+| system | 23 | 346 | 22 | 11 | 23 | 318 | 0 | 228 | 278 | 1800 | 0 |
+| all | 121 | 4123 | 420 | 97 | 435 | 389 | 59 | 381 | 1262 | 10863 | 399 |
 <!-- /lanes -->
 
 - The rows of `bind`, `adjust` and `abi` cost a lane almost nothing: apply, link, `--verify`, `--abi-check`, play. `field` rows must be read against the C++ line above
@@ -145,7 +148,7 @@ Plan files are made anew by each lane from the current `--rust` build (30 second
 | render | vecquat | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
 | render | host_jpeg | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 1 | 1 | 0 |
 | screens | ui_core | 78 | 0 | 0 | 34 | 0 | 0 | 0 | 24 | 418 | 0 |
-| screens | host_features | 24 | 1 | 0 | 23 | 0 | 0 | 9 | 20 | 309 | 0 |
+| screens | host_features | 23 | 1 | 0 | 23 | 0 | 0 | 10 | 20 | 309 | 0 |
 | screens | hud | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 16 | 159 | 126 |
 | screens | registry | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 3 | 156 | 0 |
 | screens | console_saves | 43 | 2 | 0 | 8 | 0 | 0 | 0 | 12 | 153 | 0 |
@@ -224,7 +227,7 @@ Plan files are made anew by each lane from the current `--rust` build (30 second
 | system | startup | 2 | 0 | 0 | 0 | 143 | 0 | 0 | 28 | 37 | 0 |
 | system | traces_a | 2 | 0 | 0 | 0 | 0 | 0 | 3 | 5 | 32 | 0 |
 | system | game_sound | 9 | 0 | 0 | 3 | 0 | 0 | 21 | 6 | 30 | 0 |
-| system | traces_b | 5 | 0 | 0 | 0 | 0 | 1 | 5 | 3 | 17 | 0 |
+| system | traces_b | 5 | 0 | 0 | 0 | 0 | 0 | 6 | 3 | 17 | 0 |
 | system | table_image | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 2 | 11 | 0 |
 | system | ds_layer | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 9 | 0 |
 | system | file_objects | 17 | 0 | 0 | 0 | 0 | 0 | 1 | 5 | 7 | 0 |
