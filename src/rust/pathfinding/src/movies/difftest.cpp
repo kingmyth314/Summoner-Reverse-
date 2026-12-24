@@ -224,6 +224,9 @@ int main(int argc, char **argv)
     std::string lc = slurp(d + "\\log-cpp.txt"), lr = slurp(d + "\\log-rust.txt");
     for (size_t k; (k = lr.find("movietrace-rust.txt")) != std::string::npos;)   // the one intended difference: the file names
         lr.replace(k, 19, "movietrace-cpp.txt");
+    for (std::string *s : {&lc, &lr})   // the wall time of a playback is real time (0.57 s against 0.56 s, 2026-12-23)
+        for (size_t k = 0; (k = s->find(", wall ", k)) != std::string::npos; k += 7)
+            s->erase(k + 7, s->find(' ', k + 7) - (k + 7));
     if (lc != lr) {
         printf("DIFF the logs (sizes %zu / %zu)\n", lc.size(), lr.size());
         g_diffs++;

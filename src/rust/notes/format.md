@@ -80,3 +80,17 @@ Not changed:
   (`rust_combat.cpp`), "%d items picked up" (`rust_ui_window.cpp`), and the debug lines printed by about 20 callbacks. `sprintf!` and `printf!` replace them one for one.
 - Small formatters of rounds 14 and earlier (`traces_a/out.rs`, `traces_b/fmt.rs`, `host_display/cfmt.rs`): already Rust, each with its own
   difftest. They could become calls of this one.
+
+## Results (Observed 2026-12-23)
+
+- **`rust-format-difftest`**, 1,000,000 rounds with each of two seeds: 0 differences. Per run about 974,000 formats of the grammar (every one of
+  up to four characters after the `%`), 1,000,000 each of floats, integers, text, `atof`, `atoi`, `strtol`, `strtoul` and `sscanf`, 750,000 of
+  `_snprintf` and of `snprintf`, and each of the 1,041 formats above 1,000 times. All 35 mutants caught. One of them first changed nothing (it
+  set a bit that is always set) and was replaced by one in the last of the 1,074 decimals.
+- **The modules' own difftests** (35, and `harness_r15`, `traces_b` and table_image's unit tests): 0 differences. The movies test failed twice on
+  the wall time of a playback in the log (0.57 s against 0.56 s, real time and no formatting); it now leaves that number out.
+- **Builds**, on main 9393cf7b with this lane: `--rust` and `--retire all` unresolved 0, multiply defined 0, align-check 0 misaligned. `--rust-check`:
+  unresolved 0 before that merge, not linked again after it.
+- **In the game**, one run: `writer-status-pages` on `--rust`, `RustHarness=2`: the screen texts with their draws, OpenGL, picture, file and state
+  traces identical to the golden set's (without the `R` lines, which the golden run did not write), and the state trace's Rust twin identical to
+  the C++'s. The wider list (saves, config files, console, conversations, the editor) is asked of the game agent.

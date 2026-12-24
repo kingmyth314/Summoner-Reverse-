@@ -79,7 +79,7 @@ unsafe fn ff() -> &'static Ff {
     &*(addr_of_mut!(FF) as *const Ff)
 }
 
-/// One log line: formatted by the C runtime's sprintf (the C++'s modern_log formats with _vsnprintf: the same bytes).
+/// One log line: formatted by cfmt.rs (the C++'s modern_log formats with _vsnprintf: the same bytes).
 macro_rules! log {
     ($fmt:literal $(, $a:expr)*) => {{
         let mut line = [0u8; 2048];

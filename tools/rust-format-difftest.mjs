@@ -80,7 +80,7 @@ const mutants = [
   ["star-then-digits", "if (*f).is_ascii_digit() {\n                match number(&mut f) {\n                    Some(p)", "if s.prec == Some(0) \u0026\u0026 (*f).is_ascii_digit() {\n                match number(\u0026mut f) {\n                    Some(p)"],
   ["truncated-result", "!buf.is_null() && n > cap { -1 }", "!buf.is_null() && n >= cap { -1 }"],
   ["truncated-end", "if !buf.is_null() && b.n < cap {", "if !buf.is_null() {"],
-  ["small-digits", "let sh = (-e2).min(9);", "let sh = (-e2).min(9); if e2 < -700 { g[b - 1] |= 1; }"],
+  ["small-digits", "let sh = (-e2).min(9);", "let sh = (-e2).min(9); if e2 > -10 && b > unit + 100 { g[b - 1] ^= 1; }"],
   ["hex-tie", "rest > half || rest == half && m & 1 == 1", "rest >= half"],
   ["hex-read", "(more || q & 1 == 1)", "q & 1 == 1"],
   ["hex-denormal", "let low = (1 - T::BIAS - top).max(0);", "let low = (2 - T::BIAS - top).max(0);"],

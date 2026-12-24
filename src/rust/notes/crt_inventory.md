@@ -39,8 +39,8 @@ Windows, not to our build: a Windows update can change them without a rebuild.
 
 | Functions | Files, calls | State |
 |---|---|---|
-| `sprintf` 23, about 250; `printf` 14, 46; `fprintf` 2, 8; `_snprintf` 2, 6; `vsprintf` 1, 1 | | Rust (`glue::cfmt`), except table_image's `_snprintf` (after harness) |
-| `sscanf` 5, 7; `atof` 8, 31; `atoi` 13, 70; `strtol` 3, 3; `strtoul` 1, 20 | | Rust, except harness, traces_b and table_image (after harness) |
+| `sprintf` 23, about 250; `printf` 14, 46; `fprintf` 2, 8; `_snprintf` 2, 6; `vsprintf` 1, 1 | | Rust (`glue::cfmt`); only table_image's unit tests still call `_snprintf` |
+| `sscanf` 5, 7; `atof` 8, 31; `atoi` 13, 70; `strtol` 3, 3; `strtoul` 1, 20 | | Rust; only table_image's unit tests still call `sscanf` |
 | `puts` 1, 5 | avoidance | easy: `printf!` with a newline |
 
 ## Text and memory
