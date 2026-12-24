@@ -140,7 +140,7 @@ multiply defined 0):
 `ls_core-save-load` (saves), `writer-ls-ionaext-lift` (the lift), `writer-ls-masad-newgame` (a new game), `writer-ls-grassland-korel`,
 `writer-saveload-mainmenu-v2`: state, picture, OpenGL calls, renderer calls, files, tables, screen and sound all equal. **One real difference was
 found and fixed:** the start-up list lacked `-fb2`, `-vertexfog`, `-rz` and the console command `whee`, which the Direct3D and Glide units
-register; `startup/gr_stub.rs` now does, from slots at the units' own places. No placeholder was reached in the five runs (no log line).
+register; `startup/gr_stub.rs` now does, from slots at the units' own places. The objects and commands carry the C++ names, because the start-up list and the globals image compare by name. No placeholder was reached in the five runs (no log line).
 
 **The console commands** (`tools/repro/mp_shared-console.txt`): the golden settled exe and the `--retire` 82 exe are identical in state (1,200
 frames), pictures and files, and wrote the same `.mlo` byte for byte. **`load_mlayout` of a file that exists crashes the game**, in the settled
@@ -157,4 +157,9 @@ left as it is.
 trace-only and covered by the difftest.
 
 **Planted faults** (`[Debug] RustMpSharedFault`): 1 the game list's scroll bar bitmap is not loaded; 2 multi.cfg is not looked for; 3 `save_mlayout`
-leaves out the horses (type 9).
+leaves out the horses (type 9). Caught in the game on the `--rust` exe (Observed 2026-12-23): 2 by the file trace, 3 by the file trace and the
+`.mlo` itself. **1 is not seen by the file trace, the renderer trace or the pictures** (the screen is never drawn in a single-player game); the
+globals image (`--globalsimage`) shows it: `gamelist_scrollbar_bm` and its two sizes. A check of the start-up loads needs that instrument.
+
+**The difftest** (Observed 2026-12-23, `tools/rust-mp_shared-difftest.mjs`): 280,000 cases over the 14 functions, 0 differences; the data of `mp_stub`
+against the C++ tables, 0 differences; all 14 mutants caught.
