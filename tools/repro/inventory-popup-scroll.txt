@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock; no fight), round 16, 2026-12-24: the item popup's scroll bar, which no scenario had reached: every
+# item text shown before fitted on its page of 13 lines. Item type 185 has 17 lines (a probe of all 358 types, 2026-12-24; seven others have 14 or more).
+# The inventory screen (I); the popup opened by the harness (callt 418920 = item_info_popup_open_type, as the shop's Info button does); then the player's own clicks:
+# the down arrow twice, held for 70 frames (auto-repeat, to the last line), the up arrow, the bar dragged down and up, the wheel's page keys are in inventory-more; the close button.
+# Capture pixels of the 2560x1440 test window (cx = 160 + 0.9375 gx, cy = 0.9375 gy): down (739, 562), up (739, 322), bar (738, 420), close (999, 157).
+atframe 120
+postkey I
+atframe 240
+callt 418920 185
+atframe 300
+peek 5c1520
+capture ips-open
+atframe 340
+click 739 562
+atframe 400
+click 739 562
+atframe 460
+peek 5c1568
+capture ips-down
+atframe 500
+click 739 562 70
+atframe 620
+peek 5c1568
+capture ips-end
+atframe 660
+click 739 322
+atframe 720
+peek 5c1568
+atframe 760
+drag 738 420 738 360
+atframe 860
+peek 5c1568
+capture ips-dragup
+atframe 900
+drag 738 400 738 470
+atframe 1000
+peek 5c1568
+capture ips-dragdown
+atframe 1040
+click 999 157
+atframe 1120
+info
+capture ips-closed
+atframe 1200

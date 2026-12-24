@@ -7,7 +7,7 @@ nav_order: 1.5
 {: .no_toc }
 
 How to get from a fresh clone of this repository to each result it claims: the byte-matching proof, the 32-bit
-fixed and experimental builds, the 64-bit player build, and the test harness. Each recipe ends with what you
+fixed and experimental builds, the 64-bit game, and the test harness. Each recipe ends with what you
 should see. Checked from a fresh clone on 2026-10-26 (**Observed**): the sweep gave 5,613 matches and the 64-bit
 player build linked with nothing unresolved. Where things stand now: [Current state](status.md).
 
@@ -23,9 +23,10 @@ Nothing below is in the repository: no game files, compilers or third-party DLLs
 | **Summoner** PC, v1.40 (sold in digital stores) | `Sum.exe` 1,785,856 bytes; this project's copy has SHA-256 `f22c84a17ae4023a9113a68c76647feee41044ecde56ffb358744db47f8bf9d3`, which carries a no-CD edit in `cd_find_drive` / `cd_set_root` ([decompilation plan](decomp-plan.md)) | the install copied (or hard-linked) to `Summoner\` inside the repository (git-ignored) | everything |
 | **Node.js** | 26 (24 until 2026-12-22) | on `PATH` | every tool in `tools/` |
 | **Visual C++ 6.0 + Service Pack 5** | `c2.dll` 12.00.8966 | anywhere outside the repository; `VC6_DIR` = its `VC98` folder | the byte match, the 32-bit VC6 builds; also the VC6 headers and libraries the 32-bit clang build links against ([Setup](setup.md), [Sources](reference/sources.md)) |
-| **llvm-mingw** (UCRT, x86_64 host) | 20260908 (clang 23.1.1); LLVM 16 or later needed (`-ffp-eval-method`) | `CLANG_DIR` = its `bin` folder | the clang builds, 32 and 64-bit; SummonerFix |
-| **FFmpeg**, LGPL shared build | n9.0 (BtbN) | `FFMPEG_DIR` = the extracted folder (headers in `include\`); its five DLLs beside the 64-bit exe | movies in the 64-bit build (without it they are skipped) |
-| **Vulkan SDK** (LunarG, optional) | 1.4.363.0 | its installer sets `VULKAN_SDK` | the Vulkan renderer in the 64-bit build (without it, `Renderer=Vulkan` falls back to OpenGL) |
+| **llvm-mingw** (UCRT, x86_64 host) | 20260908 (clang 23.1.1); LLVM 16 or later needed (`-ffp-eval-method`) | `CLANG_DIR` = its `bin` folder | the 64-bit game (its linker), the clang builds, SummonerFix |
+| **Rust** (rustup, stable) | 1.100.1, target `x86_64-pc-windows-gnullvm` | on `PATH` | the 64-bit game |
+| **FFmpeg**, LGPL shared build | n9.0 (BtbN) | `FFMPEG_DIR` = the extracted folder (headers in `include\`); its five DLLs beside the 64-bit exe | movies in the 64-bit C++ builds (without it they are skipped); the Rust game needs none |
+| **Vulkan SDK** (LunarG, optional) | 1.4.363.0 | its installer sets `VULKAN_SDK` | the Vulkan renderer in the 64-bit C++ builds (without it, `Renderer=Vulkan` falls back to OpenGL); the Rust game has its shaders compiled in |
 | libjpeg 6b source (optional) | `jpegsrc.v6b.tar.gz` | `third_party\jpeg6b\jpeg-6b` | JPEG screenshots in the rebuilt exes (without it a stub is linked and says so) |
 
 The downloads, with URLs and checksums, are in [Sources](reference/sources.md). The analysis tools (REA, Ghidra,
@@ -56,7 +57,29 @@ folder with SummonerFix's `dinput.dll` ([SummonerFix](summonerfix/index.md), bui
 `tools/build-summonerfix.ps1`). What each configuration changes: [builds](builds.md),
 [fixed build](fixed-build.md), [experimental build](experimental-build.md).
 
-## Step 3: build and install the 64-bit player build
+## Step 3: build and install the 64-bit game (Rust)
+
+```powershell
+$env:CLANG_DIR = 'C:\path\to\llvm-mingw\bin'
+rustup target add x86_64-pc-windows-gnullvm
+node tools/rust-game.mjs
+```
+
+Output: `build\rust\Summoner-x64.exe`, one file that needs no other DLL and no SummonerFix. **Install** it into a Summoner folder, beside
+`Sum.exe`, with:
+
+| File | From |
+|---|---|
+| `Summoner-x64.exe` | `build\rust` |
+| `summonerfix.ini` | `src/summonerfix/summonerfix.ini` is the template: the game reads its settings from it, not from the registry |
+| `SummonerFixConfig.exe` (optional) | `tools/build-summonerfix.ps1`; edits the ini, `F10` opens it in game |
+
+Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
+it found. Multiplayer is not part of this game (owner, 2026-12-24): the menu entry shows a message. `Renderer=Direct3D` and `Glide` start OpenGL.
+
+## Step 3b: the 64-bit C++ build
+
+The build the Rust game was made from, kept as its reference.
 
 ```powershell
 $env:CLANG_DIR = 'C:\path\to\llvm-mingw\bin'

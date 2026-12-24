@@ -16,7 +16,10 @@ It has five parts *(the line said three until 2026-12-21)*:
   a **64-bit exe that needs no SummonerFix**. Built from the experimental configuration it is the player build, with
   the Bink movies through FFmpeg and SummonerFix's display, key bindings, brightness and widescreen in its own
   source. It plays every level as the original does, and its saves match the original's within float rounding.
-- **A Rust port** of the 64-bit game (since 2026-12-12; the owner's goal is the whole game in Rust, with no C++ left). Rounds 1 to 13 (2026-12-13 to 22) put 103 modules, the game's and the engine's data and the test harness in Rust, 4,899 functions by the rounds' own counts (their sum, not a new count). In round 13's batch the `--rust`, `--rust-check` and rehearsal (`--retire`, 68 modules) builds played all 416 non-editor scenarios as the C++ reference does, apart from known classes, and the 14 editor scenarios wrote byte-identical files (**Observed**). Round 14 (2026-12-22 to 23) put the host in Rust: sound, OpenGL, display and brightness, keys and the controller, the movies, the Vulkan renderer, the experimental features and the JPEG writer; in its batch the `--rust`, `--rust-check` and rehearsal (`--retire`, 80 modules) builds played all 421 scenarios as the C++ reference does in every repeatable trace, apart from known classes and two `--rust-check`-only differences (**Observed**). Every module's C++ stays as the reference until one final switch (owner, 2026-12-17). **Round 15 (2026-12-23 to 24)** made the first exe with none of the game's C++ in it; it played all 461 recorded scenarios with no fault found in it, at the C++ build's speed (**Observed**). It passed its test on the owner's desktop too (screen modes, brightness, movies with sound). The switch remains. See [the full port](docs/future/rust-full-port.md) and [the rounds](docs/future/rust-port.md).
+- **The 64-bit game in Rust** (2026-12-12 to 2026-12-24, 16 rounds): the whole game, its engine and the layer around Windows, rewritten in Rust with no
+  C++ in the exe. It needs no SummonerFix and no extra DLLs, renders with OpenGL or Vulkan, plays the Bink movies with its own decoder, and has the bug fixes and features of the
+  experimental build. Multiplayer is not part of it: the menu says so. The C++ builds all stay ([the port, round by round](docs/future/rust-port.md),
+  [current state](docs/status.md)).
 
 **You need your own copy of Summoner** (it is still sold in digital stores). This repository contains no game files.
 
@@ -49,9 +52,8 @@ documentation and the decompilation notes are also a working log, so they mentio
   feature the original game gets from SummonerFix, checked by comparing SummonerFix's logs for both exes (2026-10-24):
   any game resolution, the widescreen interface in its own source, the game options
   ([Experimental build](docs/experimental-build.md)).
-- **The Rust build:** `node tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust` needs a Rust
-  toolchain as well (rustup, stable, `x86_64-pc-windows-gnullvm`, linked with llvm-mingw's clang); see
-  [the Rust port](docs/future/rust-port.md) and `AGENTS.md`.
+- **The 64-bit game (Rust):** `node tools/rust-game.mjs` builds `build/rust/Summoner-x64.exe`. It needs Rust (rustup, stable, target
+  `x86_64-pc-windows-gnullvm`) and llvm-mingw for the linker (`CLANG_DIR`); see [Reproduce and play](docs/quickstart.md).
 - **Test saves:** `testsaves/` holds saves made for testing from a new game in agent mode: 19 placed just before
   the boss fights (22 since 2026-11-08), with gear and levels for each, and 43 that follow the main story in order (44 since 2026-11-08), plus `spots/`, from Masad to the last
   fight. They load in the original exe and the rebuilt ones ([testsaves/README.md](testsaves/README.md)).
@@ -64,9 +66,9 @@ documentation and the decompilation notes are also a working log, so they mentio
   function with your `Sum.exe`; `tools/link-build.mjs` links the standalone executable (it also needs libjpeg 6b
   from the IJG source in `third_party/`). See [Setup](docs/setup.md) and [Tools](docs/tools.md).
 - **The clang and 64-bit builds:** `--compiler clang` (llvm-mingw, `CLANG_DIR`) builds the same configurations with
-  clang; `--arch x64` makes the 64-bit exe, and `--config experimental --compiler clang --arch x64` the player build
+  clang; `--arch x64` makes a 64-bit C++ exe; `--config experimental --compiler clang --arch x64` was the player build until the Rust game replaced it
   (FFmpeg's headers through `FFMPEG_DIR`, its DLLs beside the exe). See [Reproduce and play](docs/quickstart.md).
-- The scripts in `tools/` run with Node.js 24 from the repository folder. Before a push, `node tools/docs-check.mjs`
+- The scripts in `tools/` run with Node.js 26 from the repository folder. Before a push, `node tools/docs-check.mjs`
   checks the documentation's links and front matter.
 
 ## Findings so far
@@ -109,7 +111,7 @@ docs/            GitHub Pages site (Markdown, Jekyll "Just the Docs" theme)
 AGENTS.md        The repository in brief for AI agents: commands, invariants, pitfalls
 src/decomp/      The C++ decompilation of Sum.exe (game/, vsdk/, include/; see its NOTICE.md); experimental/ holds
                  the experimental build's features, modern/ the clang builds' in-source host
-src/rust/        The Rust port: the cargo crate (pathfinding/, all ported modules), the bin crate game/, notes/
+src/rust/        The 64-bit game in Rust: the crate with every module (pathfinding/), the exe (game/), notes/
 src/link/        Import stubs and small C files the standalone link needs (no original code)
 src/saveeditor/  SummonerSaveEditor.exe and the saveedit command-line tool (C)
 src/summonerfix/ SummonerFix source (C, built with LLVM-MinGW)

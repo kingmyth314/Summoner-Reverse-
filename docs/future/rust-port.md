@@ -1342,7 +1342,7 @@ The other two agents:
 |---|---|
 | Builds, merged tree | `--rust`, `--rust-check`, plain x64, the 32-bit clang build, `--config fixed`: unresolved 0, multiply defined 0 (the 32-bit clang build needed two fixes in `modern/screen_trace.cpp`, below); cargo test 154 passed |
 | Strict sweep | `VC6_STRICT=1 check.mjs`: 5,618 matched, 0 lost |
-| Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](../tools.md#round-5-added-2026-12-15)) |
+| Difftests | 0 differences in all ten new ones on the merged tree; each porter's mutants were all caught (434; [tools](rust-port-tools.md#round-5-added-2026-12-15)) |
 | 109 scenarios, plain against `--rust` and `--rust-check` | 101 identical in every frame of both pairs; `items-popup` crashes every build (rounds 3-4 too; *corrected 2026-12-16* from 102, which counted it); 7 differ, the same way in both pairs (below). Not run: `ai_think-stealth`, `writer-gameplay-character`, `avoidance-console`, `player-console` (they crash or stop on plain, rounds 3-4) |
 | Check mode in the scenarios | 0 differences, about 1,602 million compared calls in all. Round 5: parse_strings 104.5 million, conversation 39.2 million, effect_mem 34.0 million, vfx 27.0 million, fx 16.2 million, ca_mesh 14.9 million, characterinfo 5.6 million, mainmenu 32,000, registry 4,200, visibility_states 111 |
 | Merged plain against the plain before the round | 64 different, 22 identical, 23 without an old trace (counted 2026-12-16), as expected from the rounding fixes that change plain (D27216-D27227, D27228, D27231; Inferred). No run with the fixed units reverted was made this time, so it is not shown that the fixes cause every difference; that run is round 6's step 0. *Done 2026-12-16 (Observed):* with D27213-D27232 reverted (the units, vfx.h and vk_scene_mesh.cpp back at 3dfb832), 59 of the 64 are identical to the old plain in every frame; the other five are the four Phoenix scenarios (frame 4, the never-written quaternion) and gametarget-mouse (frame 1,981, the never-written side.y), whose stack garbage depends on the build (Inferred). So the rounding fixes cause every other difference |
@@ -1390,7 +1390,7 @@ The other two agents:
     type and the link failed without it.
   - `link-build`'s PE-header step could fail with EBUSY and leave the 64-bit exe large-address aware, which crashes
     once the heap goes above 4 GB. The link now clears both flags itself, and the step retries and ends the build if a
-    flag is still set ([tools](../tools.md#round-5-added-2026-12-15)).
+    flag is still set ([tools](rust-port-tools.md#round-5-added-2026-12-15)).
 - **A lead error, corrected:** the first scenario run had no `[Debug] ExperimentalLog=1` in the test ini, so check
   mode wrote no report lines and the "differs" column was empty. The run was stopped after 12 scenarios and restarted
   with the key set for the length of the run. The ini was restored afterwards and checked against its original.

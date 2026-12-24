@@ -14,7 +14,7 @@ produced with [REA](https://github.com/morluto/rea) and Ghidra 12.1.4.
 - [Reproduce and play](quickstart.md) - what to supply, and the commands from a fresh clone to each result: the
   byte-match check, the 32-bit builds, the 64-bit player build, the tests, each with what you should see.
 - [Current state](status.md) - every build and part in one table: what passes, what is open.
-- [The Rust port](future/rust-full-port.md) - the whole 64-bit game is being rewritten in Rust (since 2026-12-12; rounds 1 to 12 done, round 13 under way); the per-round log is [here](future/rust-port.md).
+- [The Rust port](future/rust-port.md) - the 64-bit game rewritten in Rust, round by round (2026-12-12 to 2026-12-24); [the plan](future/rust-full-port.md).
 - For AI agents: [`AGENTS.md`](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/AGENTS.md) at the
   repository root, the same facts in a compact form with the commands, invariants and pitfalls.
 - [Tooling setup](setup.md) - the analysis environment (REA, Ghidra, x64dbg), needed only to repeat the reverse
