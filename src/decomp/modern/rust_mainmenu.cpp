@@ -20,6 +20,7 @@
 // No function of the unit draws a random number. Differences go to experimental.log ("rust mainmenu: <name>
 // differs ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_MAINMENU
+#ifndef RUST_MAINMENU_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/mainmenu.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <string.h>
 #include "vsdk/gr/gr.h"
@@ -301,4 +302,5 @@ int mainmenu_frame(int key)
 
 #endif // RUST_MAINMENU_CHECK
 
+#endif // RUST_MAINMENU_RETIRED
 #endif // RUST_MAINMENU

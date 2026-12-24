@@ -30,6 +30,7 @@
 // a compared call. Differences go to experimental.log ("rust shops: <name> differs ..."), with counters every 5 s and
 // at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_SHOPS
+#ifndef RUST_SHOPS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/shops.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -648,4 +649,5 @@ void items_reset_paging()
 
 #endif // RUST_SHOPS_CHECK
 
+#endif // RUST_SHOPS_RETIRED
 #endif // RUST_SHOPS

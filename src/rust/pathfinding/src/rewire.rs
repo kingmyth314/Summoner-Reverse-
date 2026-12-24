@@ -163,3 +163,7 @@ pub mod shops;
 pub mod ui_core;
 #[cfg(feature = "retired_ui_screens")]
 pub mod ui_screens;
+#[cfg(feature = "retired_registry")]
+pub mod registry;
+#[cfg(feature = "retired_editor_files")]
+pub mod editor_files;

@@ -23,6 +23,7 @@
 // No function of the units draws a random number. Differences go to experimental.log ("rust inventory: <name>
 // differs ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_INVENTORY
+#ifndef RUST_INVENTORY_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/inventory.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <new>
 #include <stdio.h>
@@ -861,4 +862,5 @@ CMP_R(bool, RS_INV_ITEM_INFO_POPUP_IS_ACTIVE, item_info_popup_is_active, item_in
 
 #endif // RUST_INVENTORY_CHECK
 
+#endif // RUST_INVENTORY_RETIRED
 #endif // RUST_INVENTORY

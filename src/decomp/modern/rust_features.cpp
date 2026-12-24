@@ -12,6 +12,7 @@
 // writes), the game's values it reads through C++ types (classes, structures whose layout is the C++'s), and the lists of
 // exp_frame_end / exp_level_loaded (experimental/exp_module_hooks.h, the same inline functions the C++ hooks call).
 #ifdef RUST_HOST_FEATURES
+#ifndef RUST_HOST_FEATURES_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/host_features.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <windows.h>
 #include <stdio.h>
@@ -380,4 +381,5 @@ void exp_log(const char *fmt, ...)
     va_end(ap);
 }
 
+#endif // RUST_HOST_FEATURES_RETIRED
 #endif // RUST_HOST_FEATURES

@@ -32,6 +32,7 @@
 // lists passive skills as active rows: a state fault) and --define SKILL_SPELL_PLANT_DRAW (skills_draw_list draws the
 // rows 2 pixels to the right: a draw fault). The Rust reads the two constants below.
 #ifdef RUST_SKILL_SPELL
+#ifndef RUST_SKILL_SPELL_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/skill_spell.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -716,4 +717,5 @@ TRACE_V(CHARACTER_CAST_AT_POINT, character_cast_at_point, (int spell, vector3 *p
 
 #endif // RUST_SKILL_SPELL_CHECK
 
+#endif // RUST_SKILL_SPELL_RETIRED
 #endif // RUST_SKILL_SPELL

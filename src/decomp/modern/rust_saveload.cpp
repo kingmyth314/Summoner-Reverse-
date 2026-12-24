@@ -37,6 +37,7 @@
 // first frame into the Rust's rs_saveload_fault (1 a state fault, 2 a draw fault: saveload.rs; 0 or absent in every
 // normal run) and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_SAVELOAD
+#ifndef RUST_SAVELOAD_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/saveload.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -602,4 +603,5 @@ void saveload_update_buttons()
 
 #endif // RUST_SAVELOAD_CHECK
 
+#endif // RUST_SAVELOAD_RETIRED
 #endif // RUST_SAVELOAD

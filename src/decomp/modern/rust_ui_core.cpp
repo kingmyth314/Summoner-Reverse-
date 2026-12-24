@@ -19,6 +19,7 @@
 // No function of the units draws a random number. Differences go to experimental.log ("rust ui_core: <name> differs
 // ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_UI_CORE
+#ifndef RUST_UI_CORE_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/ui_core.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #ifndef FIXED_BUILD
 #error "rust_ui_core.cpp: RUST_UI_CORE is built only in the 64-bit player build (FIXED_BUILD)"
@@ -1123,4 +1124,5 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 
 #endif // RUST_UI_CORE_CHECK
 
+#endif // RUST_UI_CORE_RETIRED
 #endif // RUST_UI_CORE

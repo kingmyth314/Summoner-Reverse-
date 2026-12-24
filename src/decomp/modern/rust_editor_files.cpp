@@ -24,6 +24,7 @@
 // rs_editor_files_fault (1: "+Actionx:" in script_write_objects, 2: no "#Doors" line; 0 or absent in every normal run) and logs
 // "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_EDITOR_FILES
+#ifndef RUST_EDITOR_FILES_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/editor_files.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stddef.h>
 #include <string.h>
@@ -304,4 +305,5 @@ void script_action_format(char *name, char *args, script_action *a, Character *c
 
 #endif // RUST_EDITOR_FILES_CHECK
 
+#endif // RUST_EDITOR_FILES_RETIRED
 #endif // RUST_EDITOR_FILES

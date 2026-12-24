@@ -30,6 +30,7 @@
 // first frame into the Rust's rs_side_screens_fault (1-8, side_screens.rs; 0 or absent in every normal run) and logs
 // "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_SIDE_SCREENS
+#ifndef RUST_SIDE_SCREENS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/side_screens.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -958,4 +959,5 @@ void credits_get_line_size(int *w, int *h, char *s)
 
 #endif // RUST_SIDE_SCREENS_CHECK
 
+#endif // RUST_SIDE_SCREENS_RETIRED
 #endif // RUST_SIDE_SCREENS

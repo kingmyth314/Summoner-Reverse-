@@ -60,7 +60,7 @@ static bool cmdline_params_initialized;         // 0x2dc7050
 // The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
 extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
 #endif
-#ifdef RUST_CONSOLE_SAVES
+#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
 // The Rust port, round 12 (module console_saves: the constructor and destructor): the head and the flag for the Rust
 // (console_saves.rs). Functions, so they answer during the static initialisers too. Not original code.
 extern "C" CmdLineParam *console_saves_cmdline_head() { return &cmdline_params; }

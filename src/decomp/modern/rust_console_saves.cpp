@@ -20,6 +20,7 @@
 // No function here draws a random number. Differences go to experimental.log ("rust console_saves: <name> differs ..."),
 // with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_CONSOLE_SAVES
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/console_saves.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -567,4 +568,5 @@ void saveload_delete_save(int button) { RG_TRACE_ONLY(&M, CS_SAVELOAD_DELETE_SAV
 int automap_labels_save() { RG_TRACE_ONLY(&M, CS_AUTOMAP_LABELS_SAVE, cpp_automap_labels_save()); }
 #endif
 
+#endif // RUST_CONSOLE_SAVES_RETIRED
 #endif // RUST_CONSOLE_SAVES

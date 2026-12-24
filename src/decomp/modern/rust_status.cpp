@@ -31,6 +31,7 @@
 // run) and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ (plain, settled, and the check
 // build's compared C++ side) has no fault.
 #ifdef RUST_STATUS
+#ifndef RUST_STATUS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/status.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -653,4 +654,5 @@ void status_handle_skill_buttons()
 
 #endif // RUST_STATUS_CHECK
 
+#endif // RUST_STATUS_RETIRED
 #endif // RUST_STATUS

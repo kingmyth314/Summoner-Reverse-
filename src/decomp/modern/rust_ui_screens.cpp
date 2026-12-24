@@ -22,6 +22,7 @@
 // No function of the units draws a random number. Differences go to experimental.log ("rust ui_screens: <name>
 // differs ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_UI_SCREENS
+#ifndef RUST_UI_SCREENS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/ui_screens.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -422,4 +423,5 @@ void help_next_page()
 
 #endif // RUST_UI_SCREENS_CHECK
 
+#endif // RUST_UI_SCREENS_RETIRED
 #endif // RUST_UI_SCREENS

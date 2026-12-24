@@ -733,7 +733,8 @@ void console_set_font(int font)
 #undef console_set_font
 
 // The Rust port, round 7 (not original): the addresses of the tokenizer's file statics, for the module engine_misc's
-// glue and Rust (engine/rust/engine_misc_rust.h). The data stays this unit's.
+// glue and Rust (engine/rust/engine_misc_rust.h). The data stays this unit's. Retired (round 15): src/rewire/console_saves.rs.
+#ifndef RUST_CONSOLE_SAVES_RETIRED
 extern "C" void engine_misc_console_statics(engine_misc_console_vars *v)
 {
     v->command_line_cursor = &command_line_cursor;
@@ -746,9 +747,10 @@ extern "C" void engine_misc_console_statics(engine_misc_console_vars *v)
     v->char_types_initialized = &char_types_initialized;
     v->console_font = &console_font;
 }
+#endif // RUST_CONSOLE_SAVES_RETIRED
 #endif
 
-#ifdef RUST_CONSOLE_SAVES
+#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
 // The Rust port, round 12 (src/rust/notes/console_saves.md; not original): the module console_saves's Rust parses the
 // arguments itself (process_command, execute_command_line); the tokenizer and its statics stay here. This hands the
 // glue the statics' addresses and the error jump buffer, and the tokenizer's get_token (engine_misc's public one with

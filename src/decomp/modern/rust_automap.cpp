@@ -26,6 +26,7 @@
 // frame into the Rust's rs_automap_fault (1 / 3 state faults, 2 / 4 draw faults: automap.rs; 0 or absent in every
 // normal run) and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_AUTOMAP
+#ifndef RUST_AUTOMAP_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/automap.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -826,4 +827,5 @@ int automap_labels_reset_default()
 
 #endif // RUST_AUTOMAP_CHECK
 
+#endif // RUST_AUTOMAP_RETIRED
 #endif // RUST_AUTOMAP

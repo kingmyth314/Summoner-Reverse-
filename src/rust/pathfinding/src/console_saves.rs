@@ -233,7 +233,7 @@ fn w(x: f32) -> f64 {
 /// reports the error and jumps back into execute_command_line (the glue's setjmp).
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
-    count(F_PROCESS_COMMAND);
+    count(F_PROCESS_COMMAND); #[cfg(feature = "retired_console_saves")] { ARG_ERROR = false; }
     let v = cv();
     console_saves_get_token();
     rest_of_command_line = *v.command_line_cursor;
@@ -347,7 +347,7 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
             sprintf!(sb(), c"Error: '%s' invalid type\n".as_ptr(), na());
             pr(sb());
         }
-        console_saves_cb_error_jump();
+        #[cfg(not(feature = "retired_console_saves"))] console_saves_cb_error_jump(); #[cfg(feature = "retired_console_saves")] { ARG_ERROR = true; }
     }
 }
 
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
             }
 
             if let Some(f) = (*Console_commands[i as usize]).callback {
-                f();
+                f(); #[cfg(feature = "retired_console_saves")] if rs_console_saves_arg_error() { ARG_ERROR = false; return -1; }
             } else {
                 // The C++ calls through a null pointer (no registered command has one).
                 core::hint::black_box(0);
@@ -468,7 +468,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
 pub unsafe extern "C" fn rs_console_saves_cmd_script() {
     count(F_CMD_SCRIPT);
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command(ARG_STRING as c_int);
+        console_saves_cb_process_command(ARG_STRING as c_int); console_stop!();
         if strlen(na()) != 0 {
             console_saves_cb_load_script(na());
         } else {
@@ -487,7 +487,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_script() {
 /// The bool command macro: help, then status.
 unsafe fn bool_command(var: *mut u8, name: &core::ffi::CStr, var_name: &core::ffi::CStr) {
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int);
+        console_saves_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             *var = 1;
         } else if arg_type & ARG_FALSE != 0 {
@@ -511,7 +511,7 @@ unsafe fn bool_command(var: *mut u8, name: &core::ffi::CStr, var_name: &core::ff
 /// The float command macro of 3D (help, then status "%s is %f").
 unsafe fn float_command(var: *mut f32, name: &core::ffi::CStr, var_name: &core::ffi::CStr) {
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command(ARG_FLOAT as c_int);
+        console_saves_cb_process_command(ARG_FLOAT as c_int); console_stop!();
         *var = command_argument_float;
     }
     if doing_help_for_comand != 0 {
@@ -527,7 +527,7 @@ unsafe fn float_command(var: *mut f32, name: &core::ffi::CStr, var_name: &core::
 /// The hand-written float commands: status ("<fmt>" with the value), then the help line.
 unsafe fn scaler_command(var: *mut f32, status_fmt: &core::ffi::CStr, help: &core::ffi::CStr) {
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command(ARG_FLOAT as c_int);
+        console_saves_cb_process_command(ARG_FLOAT as c_int); console_stop!();
         *var = command_argument_float;
     }
     if checking_status_for_command != 0 {
@@ -597,7 +597,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_mlook_sensitivity() {
 pub unsafe extern "C" fn rs_console_saves_cmd_ai_frame_update_rate() {
     count(F_CMD_AI_FRAME_UPDATE_RATE);
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command(ARG_INT as c_int);
+        console_saves_cb_process_command(ARG_INT as c_int); console_stop!();
         if command_argument_int >= 1 && command_argument_int <= 30 {
             ai_frame_update_rate = command_argument_int;
         } else {
@@ -625,7 +625,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_attack_point() {
         pr(c"Error: No study object selected\n".as_ptr());
         return;
     }
-    console_saves_cb_process_command(ARG_INT as c_int);
+    console_saves_cb_process_command(ARG_INT as c_int); console_stop!();
     if command_argument_int < 0 || command_argument_int > console_saves_cb_num_target_points(c) {
         Ai_attack_point = -1;
     } else {
@@ -637,7 +637,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_attack_point() {
 pub unsafe extern "C" fn rs_console_saves_cmd_offense_point() {
     count(F_CMD_OFFENSE_POINT);
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command(ARG_INT as c_int);
+        console_saves_cb_process_command(ARG_INT as c_int); console_stop!();
         Ai_offense_point = command_argument_int;
     }
 }
@@ -652,7 +652,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_ai_state() {
             pr(c"Error: No study object selected\n".as_ptr());
             return;
         }
-        console_saves_cb_process_command(ARG_STRING as c_int);
+        console_saves_cb_process_command(ARG_STRING as c_int); console_stop!();
         let mut i = 0usize;
         while i < NUM_AI_STATES {
             if core::ptr::eq(ai_state_names[i], na() as *const c_char) {
@@ -682,7 +682,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_ai_state() {
 pub unsafe extern "C" fn rs_console_saves_cmd_zoom_limit() {
     count(F_CMD_ZOOM_LIMIT);
     if calling_a_command_function != 0 {
-        console_saves_cb_process_command((ARG_TRUE | ARG_FALSE) as c_int);
+        console_saves_cb_process_command((ARG_TRUE | ARG_FALSE) as c_int); console_stop!();
         camera_zoom_max = 1.0;
         if arg_type & ARG_TRUE == 0 {
             camera_zoom_max = 1000.0;
@@ -711,7 +711,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_play_cutscene() {
         let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
         let f = fs.as_mut_ptr();
         file_objects_File_ctor(f);
-        console_saves_cb_process_command(ARG_STRING as c_int);
+        console_saves_cb_process_command(ARG_STRING as c_int); console_stop!();
         console_saves_cb_cutscene_play(na());
         file_objects_File_dtor(f);
     }
@@ -727,7 +727,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_play_and_load_cutscene() {
         let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
         let f = fs.as_mut_ptr();
         file_objects_File_ctor(f);
-        console_saves_cb_process_command(ARG_STRING as c_int);
+        console_saves_cb_process_command(ARG_STRING as c_int); console_stop!();
         console_saves_cb_cutscene_change_level_for(na());
         file_objects_File_dtor(f);
     }
@@ -871,13 +871,13 @@ const _: () = assert!(core::mem::size_of::<automap_label>() == 0x30);
 
 extern "C" {
     // helper_a's frame objects (module file_objects).
-    fn file_objects_File_ctor(p: *mut FileStore);
-    fn file_objects_File_dtor(p: *mut FileStore);
-    fn file_objects_TextFile_ctor(p: *mut TextFileStore);
-    fn file_objects_TextFile_dtor(p: *mut TextFileStore);
+    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_File_ctor")] fn file_objects_File_ctor(p: *mut FileStore);
+    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_File_dtor")] fn file_objects_File_dtor(p: *mut FileStore);
+    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_ctor")] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
+    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_dtor")] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
     #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_Open")] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
     #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextBuffer_ctor")] fn file_objects_TextBuffer_ctor(p: *mut TextBufferStore, buf: *mut c_char, size: c_int, max_lines: c_int);
-    fn file_objects_TextBuffer_dtor(p: *mut TextBufferStore);
+    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextBuffer_dtor")] fn file_objects_TextBuffer_dtor(p: *mut TextBufferStore);
 
     // The members of File, TextFile, TextBuffer and savegame the functions call (shims).
     #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_open")] fn console_saves_cb_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
@@ -1462,4 +1462,16 @@ pub unsafe extern "C" fn rs_console_saves_savegame_ctor(this: *mut savegame_head
         (*l).num_bits = 0;
         (*l).num_ints = 0;
     }
+}
+
+// ---- The retired build's error exit (round 15 stage 2, 2026-12-23; notes/console_saves.md) ----------------------------------------------
+// No longjmp over Rust frames: process_command marks the error and returns, the command that called it returns at once (console_stop! of
+// glue.rs, on the line of every call), and ecl_run answers -1 where the C++ came back through its setjmp.
+#[cfg(feature = "retired_console_saves")]
+static mut ARG_ERROR: bool = false;
+/// Whether the last process_command refused its argument.
+#[cfg(feature = "retired_console_saves")]
+#[inline(always)]
+pub unsafe fn rs_console_saves_arg_error() -> bool {
+    ARG_ERROR
 }

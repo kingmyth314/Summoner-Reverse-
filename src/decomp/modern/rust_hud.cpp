@@ -24,6 +24,7 @@
 // No function of the unit draws a random number. Differences go to experimental.log ("rust hud: <name> differs ..."),
 // with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_HUD
+#ifndef RUST_HUD_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/hud.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -897,4 +898,5 @@ void hud_dead_clear_popups()
 
 #endif // RUST_HUD_CHECK
 
+#endif // RUST_HUD_RETIRED
 #endif // RUST_HUD
