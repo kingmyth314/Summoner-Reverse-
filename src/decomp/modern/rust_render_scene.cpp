@@ -15,7 +15,7 @@
 //   calls to the unit's other functions are compared as outermost calls.
 // No function of the unit draws a random number itself. Differences go to experimental.log ("rust render_scene: <name>
 // differs ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
-#ifdef RUST_RENDER_SCENE
+#if defined(RUST_RENDER_SCENE) && !defined(RUST_RENDER_SCENE_RETIRED)
 
 #include <stdio.h>
 #include <stdlib.h>

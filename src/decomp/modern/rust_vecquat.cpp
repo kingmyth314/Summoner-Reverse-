@@ -30,7 +30,7 @@
 //
 // The counters, the report, the depth guard and the difference text are the shared ones (engine/rust/rust_glue.h).
 // The snapshot is this file's own, on the stack (rg_snapshot is a 64 KB static and not per thread).
-#ifdef RUST_VECQUAT
+#if defined(RUST_VECQUAT) && !defined(RUST_VECQUAT_RETIRED)
 
 #include <string.h>
 #include <stdio.h>

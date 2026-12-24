@@ -35,7 +35,7 @@
 //
 // The counters, the report, the depth guard and the difference text are the shared ones (engine/rust/rust_glue.h,
 // 2026-12-13); the module record is thread_local, so each thread has its own depth guard, as before.
-#ifdef RUST_MATRIX
+#if defined(RUST_MATRIX) && !defined(RUST_MATRIX_RETIRED)
 
 #include <string.h>
 #include <stdio.h>

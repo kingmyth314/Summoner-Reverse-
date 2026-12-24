@@ -22,7 +22,7 @@
 // Not covered by the snapshot (Inferred from the code): a bound emitter's or mesh's character_instance bone cache,
 // which compute_bone_matrix fills on the first side (both sides get the same matrix; the cache ends as after the C++
 // alone). find_tag's ">>> FAILED TO GET TAG" line is printed by the C++ side only (the Rust side runs quiet).
-#ifdef RUST_VFX
+#if defined(RUST_VFX) && !defined(RUST_VFX_RETIRED)
 
 #include <string.h>
 #include <stdio.h>

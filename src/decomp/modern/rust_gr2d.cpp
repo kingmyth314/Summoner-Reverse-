@@ -22,7 +22,7 @@
 //
 // The planted faults (acceptance only): [Debug] RustGr2dFault = 1, 2 or 3 (gr2d.rs, rs_gr2d_fault), read at gr_init (the
 // gamma table and the fonts are made before the first frame) and logged at the first frame.
-#ifdef RUST_GR2D
+#if defined(RUST_GR2D) && !defined(RUST_GR2D_RETIRED)
 
 #include <stdio.h>
 #include <stdlib.h>
