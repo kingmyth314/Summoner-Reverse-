@@ -647,3 +647,8 @@ tentacle, pyrul_machival, phoenix, tiger, serpent, small_bosses, ghost_rider, go
   planted faults (an offset, an argument) were both reported.
 - The tentacle log's callback was variadic. Rust only ever calls it with the format `"%s"` and one text of at most 1,023 bytes, so it is a
   function of two pointers that writes the text.
+- **Builds and play** (**Observed**): the `--rust` exe is byte for byte the exe of the round's base in every section. The `--retire all` exe links with
+  unresolved 0 and multiply defined 0, `align-check` finds 0 misaligned operands, and 22 scenarios through these modules (the bosses, doors, the
+  mouse, load game, level_load's console commands, shadows, AI groups, a save and a load) equal the golden traces. One of them, `phoenix-stages`,
+  had one cell of one picture different at the first run, with the same OpenGL calls, and none at the second. A planted fault (the Tiger Rider's
+  busy test reading 8 bytes too low, patched into a copy of the exe) differs from frame 5279 of `tiger-fight` on.
