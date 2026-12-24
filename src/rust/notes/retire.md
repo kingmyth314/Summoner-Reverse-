@@ -481,7 +481,7 @@ multiplayer functions.
 | `VC6_STRICT=1 vc6-sweep --check` | 5,618 matched, 0 lost |
 | `--rust` (on main c82237b8 merged) | unresolved 0, multiply defined 0 |
 | `--retire` 80 + 12, before and after that merge | unresolved 0, multiply defined 0; the census lists the same functions |
-| Difftests with the edited units and glue (13: the 12 modules and object_life) | 12: 0 differences. The camera one did not start: its exe was not written (its rerun is queued) |
+| Difftests with the edited units and glue (13: the 12 modules and object_life) | 13: 0 differences (camera: 100,000 cases, seed 1). The camera one did not start at first, its exe was missing: the linker now writes 3.1 MB of warnings, over the 1 MB default buffer of `spawnSync` (Inferred); with a larger buffer in the tool it links and runs (Observed) |
 | Golden: characters-levels (six level changes, 914 characters made), writer-cutscenes-urathmyth (22 sequences started and ended), phoenix-stages (a boss fight to its last stage) | identical: state, screen, pictures, OpenGL, drawing, files, sound, table image, globals image, start-up lists |
 
 Not run by this lane: `--rust-check` (its sources are changed only under the retire defines, apart from new functions nothing calls there), a
