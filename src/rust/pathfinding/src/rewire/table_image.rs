@@ -4,6 +4,8 @@ use core::ffi::{c_char, c_int};
 #[path = "tables_table_image.rs"]
 mod tables; // rs_ti_globals, rs_ti_global_sizes, rs_ti_global_count
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     fn rs_table_image_level(ok: c_int);
     fn rs_host_display_host() -> c_int;
 }
@@ -20,5 +22,5 @@ pub unsafe extern "C" fn ti_rs_host() -> c_int {
 /// `modern_log("%s", s);`
 #[no_mangle]
 pub unsafe extern "C" fn ti_rs_log(s: *const c_char) {
-    super::host_display::log_text(s)
+    modern_log(c"%s".as_ptr(), s)
 }

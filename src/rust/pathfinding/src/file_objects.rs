@@ -114,7 +114,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_vfile_File_close")] fn file_objects_cb_File_close(f: *mut File) -> c_int;
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_allocators_allocate_in_commonblock")] fn file_objects_cb_allocate_in_commonblock(size: c_int) -> *mut c_void;
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_allocators_deallocate_from_commonblock")] fn file_objects_cb_deallocate_from_commonblock(p: *mut c_void);
-    fn file_objects_cb_table_open(name: *const c_char, buf: *const c_char, size: c_int);
+    #[cfg_attr(feature = "retired_file_objects", link_name = "rs_tb_ft_table_open")] fn file_objects_cb_table_open(name: *const c_char, buf: *const c_char, size: c_int);
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_files_crc_init")] fn file_objects_cb_crc_init(c: *mut c_uint);
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_files_crc_update")] fn file_objects_cb_crc_update(c: *mut c_uint, buf: *const c_void, len: c_int) -> c_uint;
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_files_sp_init")] fn file_objects_cb_StringPool_Init(p: *mut StringPool, pool: *mut c_char, max_length: c_int, allocated: bool);
@@ -122,9 +122,9 @@ extern "C" {
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_files_sp_release")] fn file_objects_cb_StringPool_Release(p: *mut StringPool);
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_parse_strings_TextBuffer_clear")] fn file_objects_cb_TextBuffer_clear(t: *mut TextBuffer);
     #[cfg_attr(feature = "retired_file_objects", link_name = "rs_parse_strings_TextBuffer_append")] fn file_objects_cb_TextBuffer_append(t: *mut TextBuffer, s: *const c_char);
-    fn file_objects_cb_new_array(size: usize) -> *mut c_char;
-    fn file_objects_cb_delete(p: *mut c_void);
-    fn file_objects_cb_fclose(fp: *mut c_void) -> c_int;
+    #[cfg_attr(feature = "retired_file_objects", link_name = "_Znay")] fn file_objects_cb_new_array(size: usize) -> *mut c_char;
+    #[cfg_attr(feature = "retired_file_objects", link_name = "rs_allocators_delete")] fn file_objects_cb_delete(p: *mut c_void);
+    #[cfg_attr(feature = "retired_file_objects", link_name = "fclose")] fn file_objects_cb_fclose(fp: *mut c_void) -> c_int;
     fn file_objects_textbuffer_min_size_ptr() -> *mut c_int;
     fn file_objects_textbuffer_overrun_text_ptr() -> *const c_char;
     // parse.cpp's data (plain C++ globals: not mangled).

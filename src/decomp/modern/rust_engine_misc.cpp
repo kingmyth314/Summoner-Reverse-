@@ -7,7 +7,7 @@
 //   then the C++ on the snapshot's restored state, compares, and returns the C++'s result (rust_glue.h).
 // - The shims engine_misc_cb_* the Rust calls for other units' C++.
 // - EM_SHIMS_ONLY (the difftest): only the shims.
-#ifdef RUST_ENGINE_MISC
+#if defined(RUST_ENGINE_MISC) && !defined(RUST_ENGINE_MISC_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <new>
 #include "vsdk/math/vector.h"

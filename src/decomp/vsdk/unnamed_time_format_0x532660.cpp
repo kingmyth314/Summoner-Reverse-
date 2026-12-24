@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifndef RUST_MEM_TIME_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md): no caller
 void time_format_hms(int seconds, char *buf);
 
 // 0x532660  Confidence: exact (seconds and minutes from one int; the hours test is `> 0` twice and `!= 0` once in the code; the temporary
@@ -50,3 +51,4 @@ void time_format_hms(int seconds, char *buf)
     sprintf(part, "%d", secs);
     strcat(buf, part);
 }
+#endif // RUST_MEM_TIME_RETIRED

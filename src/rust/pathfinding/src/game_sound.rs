@@ -263,8 +263,8 @@ mod imp {
         #[cfg_attr(feature = "retired_game_sound", link_name = "_Z22sound_emitter_calc_panPK7vector3S1_")] fn game_sound_w_sound_emitter_calc_pan(a: *const Vec3, b: *const Vec3) -> f32;
         #[cfg_attr(feature = "retired_game_sound", link_name = "_Z26sound_emitter_calc_doppleriPK7vector3S1_")] fn game_sound_w_sound_emitter_calc_doppler(freq: i32, pos: *const Vec3, vel: *const Vec3) -> i32;
         #[cfg_attr(feature = "retired_game_sound", link_name = "_Z34sound_emitter_calc_doppler_segmentiPK7vector3S1_S1_")] fn game_sound_w_sound_emitter_calc_doppler_segment(freq: i32, a: *const Vec3, b: *const Vec3, vel: *const Vec3) -> i32;
-        fn game_sound_w_ds_get_channel(sig: i32) -> i32;
-        fn game_sound_w_ds3d_update_buffer(channel: i32, min_range: f32, max_range: f32, pos: *const Vec3, vel: *const Vec3) -> i32;
+        #[cfg_attr(feature = "retired_game_sound", link_name = "rs_ds_layer_ds_get_channel")] fn game_sound_w_ds_get_channel(sig: i32) -> i32;
+        #[cfg_attr(feature = "retired_game_sound", link_name = "rs_ds_layer_ds3d_update_buffer")] fn game_sound_w_ds3d_update_buffer(channel: i32, min_range: f32, max_range: f32, pos: *const Vec3, vel: *const Vec3) -> i32;
 
         // The plain helpers (called for real on both sides of a check).
         #[cfg_attr(feature = "retired_game_sound", link_name = "rs_mem_time_rt_SetTimeout")] fn game_sound_c_rt_set_timeout(timer: *mut i32, ms: i32);
@@ -276,7 +276,7 @@ mod imp {
         #[cfg_attr(feature = "retired_game_sound", link_name = "rs_characterinfo_species_is_hero")] fn game_sound_c_species_is_hero(species: i32) -> i32;
         #[cfg_attr(feature = "retired_game_sound", link_name = "rs_engine_misc_frand")] fn game_sound_c_frand() -> f32;
         #[cfg_attr(feature = "retired_game_sound", link_name = "rand")] fn game_sound_c_rand() -> i32;
-        fn game_sound_c_stricmp(a: *const c_char, b: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_game_sound", link_name = "_stricmp")] fn game_sound_c_stricmp(a: *const c_char, b: *const c_char) -> i32;
         fn game_sound_c_text_no_buffer(name: *const c_char);
         fn game_sound_c_text_no_emitter_file(name: *const c_char);
         fn game_sound_c_lobj_faces(lobj_index: i32) -> *const LobjFace;

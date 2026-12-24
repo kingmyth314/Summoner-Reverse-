@@ -251,14 +251,14 @@ extern "C" {
     pub fn dh_gamma_ramp() -> *const c_int;
     pub fn dh_vk_active() -> c_int;
     pub fn dh_vk_window_active(active: c_int);
-    pub fn dh_keys_speed_active() -> f32;
+    #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_keys_speed_active")] pub fn dh_keys_speed_active() -> f32;
     pub fn dh_keys_speed_badge() -> c_int;
     pub fn dh_host_trace_on() -> c_int;
     /// modern_host_trace("%s", line).
-    pub fn dh_host_trace(line: *const c_char);
+    #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_trace_line")] pub fn dh_host_trace(line: *const c_char);
     #[cfg_attr(feature = "retired_host_display", link_name = "_Z22modern_host_trace_initv")] pub fn dh_host_trace_init();
-    pub fn dh_globals_image_winmain();
-    pub fn dh_startup_lists_winmain();
+    #[cfg_attr(feature = "retired_host_display", link_name = "_Z28modern_globals_image_winmainv")] pub fn dh_globals_image_winmain();
+    #[cfg_attr(feature = "retired_host_display", link_name = "rs_tb_startup_lists")] pub fn dh_startup_lists_winmain();
     /// [Debug] PixTrace's OpenGL reading, when it wants this frame (modern/pix_trace.cpp).
     pub fn dh_pix_trace_gl(w: c_int, h: c_int);
 }

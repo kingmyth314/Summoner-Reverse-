@@ -309,9 +309,9 @@ extern "C" {
 
     // the world outside the two units (modern/rust_ds_layer.cpp: recorded / replayed in check mode)
     fn ds_layer_w_load_dsound() -> *mut c_void;
-    fn ds_layer_w_free_library(h: *mut c_void);
-    fn ds_layer_w_malloc(n: usize) -> *mut c_void;
-    fn ds_layer_w_free(p: *mut c_void);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "FreeLibrary")] fn ds_layer_w_free_library(h: *mut c_void);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "malloc")] fn ds_layer_w_malloc(n: usize) -> *mut c_void;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "free")] fn ds_layer_w_free(p: *mut c_void);
     #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_open")] fn ds_layer_w_wav_open(path: *const u8, offset: i32, out: *mut *mut c_void, fmt: *mut *mut WaveFormatEx,
                            pcm: *mut *mut WaveFormatEx, riff: *mut Mmckinfo) -> i32;
     #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_descend_data")] fn ds_layer_w_wav_descend_data(h: *mut *mut c_void, data: *mut Mmckinfo, riff: *mut Mmckinfo) -> i32;

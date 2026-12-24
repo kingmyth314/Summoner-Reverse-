@@ -368,6 +368,7 @@ int LineFile::write(const char *s)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x5588d0  Confidence: exact.
 int LineFile_printf(LineFile *f, const char *fmt, ...)
 {
@@ -378,6 +379,7 @@ int LineFile_printf(LineFile *f, const char *fmt, ...)
     vsprintf(tmp, fmt, args);
     return f->write(tmp);
 }
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
@@ -401,6 +403,7 @@ LineFile *LineFile_open(const char *name, int size)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x558960  Confidence: exact.
 LineFile *LineFile_create(const char *name, bool append, int size)
 {
@@ -422,6 +425,7 @@ int LineFile::putc(char c)
         return fwrite(LineFile_eol, strlen(LineFile_eol), 1, fp) != 1;
     return fputc(c, fp) == EOF;
 }
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

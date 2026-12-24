@@ -34,6 +34,8 @@ pub static mut exp_repro_tick_hook: Option<unsafe extern "C" fn(c_int)> = None;
 pub static mut exp_repro_epoch_hook: Option<unsafe extern "C" fn()> = None;
 
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     static file_slots: u8; // vsdk/unnamed_vfile_0x5128b0.cpp: file_slot file_slots[FILE_MAX_OPEN]
     fn rs_tb_rp_game_seed(drive: c_int, cpp: c_int) -> c_int;
     fn rs_tb_rp_clock_on(drive: c_int, cpp: c_int) -> c_int;
@@ -150,7 +152,7 @@ pub unsafe extern "C" fn tb_exp_log(s: *const c_char) {
 /// `modern_log("%s", s);`
 #[no_mangle]
 pub unsafe extern "C" fn tb_log(s: *const c_char) {
-    super::host_display::log_text(s)
+    modern_log(c"%s".as_ptr(), s)
 }
 /// `return modern_host() ? 1 : 0;`
 #[no_mangle]

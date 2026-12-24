@@ -15,7 +15,7 @@
 // modern_log stays variadic C++ here (stable Rust cannot define a C variadic function): the message is formatted once with
 // _vsnprintf, then the Rust (or, under RustHost=0, the C++ log through "%s") stamps and writes it. The result is the same line:
 // a message longer than the C++'s 1,008 bytes is a time stamp alone in both (the C++'s _vsnprintf returns -1 there).
-#ifdef RUST_HOST_DISPLAY
+#if defined(RUST_HOST_DISPLAY) && !defined(RUST_HOST_DISPLAY_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

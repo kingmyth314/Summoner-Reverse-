@@ -543,6 +543,14 @@ node tools/glue-collapse.mjs build/link-exp-clang-x64-rust-retire-56modules ls_c
 Checked (Observed, 2026-12-20): `ls_common`, 108 of 167 callbacks collapsed; the rehearsal exe links with unresolved 0, the census
 shows them gone, and 4 level-script scenarios play identically to the settled build.
 
+## `tools/retired-tables.mjs` (round 15)
+
+Added 2026-12-23 (round 15 stage 2). `node tools/retired-tables.mjs OBJDIR [--check]` reads the tables the C++ compiler computed for the Rust
+(field offsets, sizes, addresses of globals) out of the objects of a finished 64-bit `--rust` build (`<out>/obj`) and writes them as Rust statics,
+`src/rust/pathfinding/src/rewire/tables_<module>.rs`, which the retired build links instead. `--check` writes nothing and says which files differ:
+run it after a structure of the game changed. The alias rows of the same modules are data, `tools/retire-aliases-system.mjs`, read by
+`link-build.mjs --retire`. Both are explained in `src/rust/notes/s2_system.md`.
+
 ## `tools/glue-rewire.mjs` (round 15)
 
 Added 2026-12-23 (design `src/rust/notes/round15-rewire-design.md`, results `src/rust/notes/round15-rewire.md`). `glue-collapse.mjs`

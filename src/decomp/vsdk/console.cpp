@@ -729,7 +729,7 @@ void console_set_font(int font)
     console_font = font;
 }
 #endif // RUST_ENGINE_MISC_RETIRED
-#ifdef RUST_ENGINE_MISC
+#if defined(RUST_ENGINE_MISC) && !defined(RUST_ENGINE_MISC_RETIRED)
 #undef console_set_font
 
 // The Rust port, round 7 (not original): the addresses of the tokenizer's file statics, for the module engine_misc's

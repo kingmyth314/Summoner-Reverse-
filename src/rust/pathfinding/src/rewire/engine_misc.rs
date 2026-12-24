@@ -113,3 +113,42 @@ pub unsafe extern "C" fn anim_track_get_scale(out: *mut c_void, t: *mut c_void, 
 pub unsafe extern "C" fn seg2d_intersect(a: *const u64, b: *const u64, c: u64, d: u64) -> bool {
     rs_engine_misc_seg2d_intersect(a, b, &c, &d)
 }
+
+// ---- vsdk/console.cpp and vsdk/unnamed_bezier_0x558a30.cpp ----------------------------------------------------------------------
+extern "C" {
+    #[link_name = "vsdk_console$_ZL19command_line_cursor"]
+    static mut con_command_line_cursor: *const u8;
+    #[link_name = "vsdk_console$_ZL5token"]
+    static mut con_token: u8;
+    #[link_name = "vsdk_console$_ZL15token_write_ptr"]
+    static mut con_token_write_ptr: *mut u8;
+    #[link_name = "vsdk_console$_ZL10token_type"]
+    static mut con_token_type: i32;
+    #[link_name = "vsdk_console$_ZL10char_types"]
+    static mut con_char_types: i32;
+    #[link_name = "vsdk_console$_ZL12current_char"]
+    static mut con_current_char: u8;
+    #[link_name = "vsdk_console$_ZL15lowercase_token"]
+    static mut con_lowercase_token: u8;
+    #[link_name = "vsdk_console$_ZL22char_types_initialized"]
+    static mut con_char_types_initialized: bool;
+    static mut console_font: i32;
+    static vector3_zero: [f32; 3];
+}
+/// `v->command_line_cursor = &command_line_cursor; v->token = token; v->token_write_ptr = &token_write_ptr; v->token_type = &token_type;
+/// v->char_types = char_types; v->current_char = &current_char; v->lowercase_token = lowercase_token;
+/// v->char_types_initialized = &char_types_initialized; v->console_font = &console_font;`
+#[no_mangle]
+pub unsafe extern "C" fn engine_misc_console_statics(v: *mut crate::engine_misc::console::ConsoleVars) {
+    *v = crate::engine_misc::console::ConsoleVars {
+        command_line_cursor: &raw mut con_command_line_cursor,
+        token: &raw mut con_token,
+        token_write_ptr: &raw mut con_token_write_ptr,
+        token_type: &raw mut con_token_type,
+        char_types: &raw mut con_char_types,
+        current_char: &raw mut con_current_char,
+        lowercase_token: &raw mut con_lowercase_token,
+        char_types_initialized: &raw mut con_char_types_initialized,
+        console_font: &raw mut console_font,
+    };
+}

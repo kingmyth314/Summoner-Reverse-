@@ -23,6 +23,8 @@ use core::ptr::null_mut;
 #[path = "tables_host_movies.rs"]
 mod tables; // mv_consts, mv_d3d_codes
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     static gr_screen: u8; // mode +0xc
     static gameseq_state_cur: c_int;
     fn rs_bitmaps_create(format: c_int, w: c_int, h: c_int, data: *mut u8, palette: *mut u8, a6: c_int) -> c_int;
@@ -57,7 +59,7 @@ pub unsafe extern "C" fn mv_gameseq_state() -> c_int {
 /// `modern_log("%s", s);`
 #[no_mangle]
 pub unsafe extern "C" fn mv_log(s: *const c_char) {
-    super::host_display::log_text(s)
+    modern_log(c"%s".as_ptr(), s)
 }
 /// `GrLfbInfo_t info; info.size = sizeof(info); if (!glide_grLfbLock(GR_LFB_WRITE_ONLY, GR_BUFFER_BACKBUFFER, 0, GR_ORIGIN_UPPER_LEFT,
 /// FXFALSE, &info)) return 0; *pitch = info.strideInBytes; *dest = info.lfbPtr; return 1;`
@@ -117,4 +119,28 @@ pub unsafe extern "C" fn mv_d3d_desc(dest: *mut *mut c_void, pitch: *mut c_int, 
         *pf.add(i) = d.add(at).cast::<u32>().read();
     }
     *pf.add(4) = 0x40;
+}
+
+// ---- vsdk/unnamed_movie_0x5172f0.cpp's accessors ----------------------------------------------------------------------------------
+extern "C" {
+    static mut movie_bink_handle: *mut c_void;
+    #[link_name = "vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_pixels"]
+    static mut movie_gl_pixels: *mut u8;
+    #[link_name = "vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_bitmap"]
+    static mut movie_gl_bitmap: c_int;
+}
+/// `return (void **)&movie_bink_handle;`
+#[no_mangle]
+pub unsafe extern "C" fn mv_bink_handle_ptr() -> *mut *mut c_void {
+    &raw mut movie_bink_handle
+}
+/// `return &movie_gl_pixels;`
+#[no_mangle]
+pub unsafe extern "C" fn mv_gl_pixels_ptr() -> *mut *mut u8 {
+    &raw mut movie_gl_pixels
+}
+/// `return &movie_gl_bitmap;`
+#[no_mangle]
+pub unsafe extern "C" fn mv_gl_bitmap_ptr() -> *mut c_int {
+    &raw mut movie_gl_bitmap
 }

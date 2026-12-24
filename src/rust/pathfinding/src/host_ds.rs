@@ -73,7 +73,7 @@ extern "C" {
 // callback passed through as a pointer.
 extern "system" {
     fn DirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
-    fn EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
+    #[cfg_attr(feature = "retired_host_ds", link_name = "DirectSoundCreate")] fn EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
     fn CoUninitialize();
     fn acmGetVersion() -> u32;
     fn acmDriverEnum(f: *const c_void, instance: usize, flags: u32) -> MMRESULT;

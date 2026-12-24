@@ -10,7 +10,7 @@
 //
 // This file gives the Rust: the layout table (the C++'s offsetof / sizeof and the data's addresses, in the order of
 // traces_b/layout.rs), the host's settings and log, and the game functions it calls by their C++ names.
-#ifdef RUST_TRACES_B
+#if defined(RUST_TRACES_B) && !defined(RUST_TRACES_B_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <tlhelp32.h>

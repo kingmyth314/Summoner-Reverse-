@@ -30,7 +30,7 @@ extern int textbuffer_min_size __asm__("vsdk_unnamed_string_0x5566e0$_ZL19textbu
 static int textbuffer_min_size = -1;                       // 0x5adb98 set on first use: strlen + 2
 #endif   // data-to-rust
 
-#ifdef RUST_FILE_OBJECTS
+#if defined(RUST_FILE_OBJECTS) && !defined(RUST_FILE_OBJECTS_RETIRED)
 #include "engine/rust/file_objects_rust.h"   // round 12, file_objects: the reference windows below
 // The Rust TextBuffer constructor reaches the two statics above through these (not original code).
 int *file_objects_textbuffer_min_size() { return &textbuffer_min_size; }

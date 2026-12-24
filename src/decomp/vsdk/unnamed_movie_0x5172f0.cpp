@@ -73,7 +73,7 @@ extern HBINK movie_bink_handle;
 HBINK movie_bink_handle;                             // 0x26b63e4
 #endif   // data-to-rust
 
-#ifdef RUST_HOST_MOVIES
+#if defined(RUST_HOST_MOVIES) && !defined(RUST_HOST_MOVIES_RETIRED)
 // The Rust host's view of this unit's data (movie_gl_pixels and movie_gl_bitmap are file statics).
 extern "C" void **mv_bink_handle_ptr() { return (void **)&movie_bink_handle; }
 #endif
@@ -102,7 +102,7 @@ extern int movie_gl_bitmap __asm__("vsdk_unnamed_movie_0x5172f0$_ZL15movie_gl_bi
 static unsigned char *movie_gl_pixels;
 static int movie_gl_bitmap = -1;
 #endif   // data-to-rust
-#ifdef RUST_HOST_MOVIES
+#if defined(RUST_HOST_MOVIES) && !defined(RUST_HOST_MOVIES_RETIRED)
 extern "C" unsigned char **mv_gl_pixels_ptr() { return &movie_gl_pixels; }
 extern "C" int *mv_gl_bitmap_ptr() { return &movie_gl_bitmap; }
 #endif

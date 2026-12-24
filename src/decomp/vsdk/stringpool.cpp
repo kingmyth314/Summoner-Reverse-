@@ -122,6 +122,7 @@ int StringPool::GetLength()
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x544c20  Confidence: exact.
 int StringPool::GetRemaining()
 {
@@ -133,6 +134,7 @@ char *StringPool::GetBuffer()
 {
     return pool;
 }
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

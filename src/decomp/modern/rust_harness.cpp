@@ -19,7 +19,7 @@
 // The data stays C++'s: the Rust reads it through rs_harness_fields[] (include/engine/rust/harness_rust.h) and calls
 // the game through the harness_* shims below. Numbers are formatted in Rust (cfmt.rs, since
 // round 15), byte for byte as the C runtime calls the C++ makes (tools/rust-format-difftest.mjs).
-#ifdef RUST_HARNESS
+#if defined(RUST_HARNESS) && !defined(RUST_HARNESS_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

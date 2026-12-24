@@ -169,7 +169,7 @@ static inline void exp_module_frames()
 #ifdef RUST_LS_TEMPLES
     rust_ls_temples_frame();
 #endif
-#ifdef RUST_HARNESS
+#if defined(RUST_HARNESS) && !defined(RUST_HARNESS_RETIRED)
     rust_harness_frame();
 #endif
 #ifdef RUST_UI_SCREENS
@@ -178,19 +178,19 @@ static inline void exp_module_frames()
 #ifdef RUST_GAME_MISC
     rust_game_misc_frame();
 #endif
-#ifdef RUST_ENGINE_MISC
+#if defined(RUST_ENGINE_MISC) && !defined(RUST_ENGINE_MISC_RETIRED)
     rust_engine_misc_frame();
 #endif
-#ifdef RUST_VFILE
+#if defined(RUST_VFILE) && !defined(RUST_VFILE_RETIRED)
     rust_vfile_frame();
 #endif
-#ifdef RUST_FILES
+#if defined(RUST_FILES) && !defined(RUST_FILES_RETIRED)
     rust_files_frame();
 #endif
 #if defined(RUST_MEM_TIME) && !defined(RUST_MEM_TIME_RETIRED)
     rust_mem_time_frame();
 #endif
-#ifdef RUST_INPUT_OS
+#if defined(RUST_INPUT_OS) && !defined(RUST_INPUT_OS_RETIRED)
     rust_input_os_frame();
 #endif
 #ifdef RUST_UI_GADGET
@@ -235,16 +235,16 @@ static inline void exp_module_frames()
 #ifdef RUST_SIDE_SCREENS
     rust_side_screens_frame();
 #endif
-#ifdef RUST_SOUND_LIB
+#if defined(RUST_SOUND_LIB) && !defined(RUST_SOUND_LIB_RETIRED)
     rust_sound_lib_frame();
 #endif
-#ifdef RUST_DS_LAYER
+#if defined(RUST_DS_LAYER) && !defined(RUST_DS_LAYER_RETIRED)
     rust_ds_layer_frame();
 #endif
-#ifdef RUST_SNDSTREAM
+#if defined(RUST_SNDSTREAM) && !defined(RUST_SNDSTREAM_RETIRED)
     rust_sndstream_frame();
 #endif
-#ifdef RUST_GAME_SOUND
+#if defined(RUST_GAME_SOUND) && !defined(RUST_GAME_SOUND_RETIRED)
     rust_game_sound_frame();
 #endif
 #ifdef RUST_RENDER_SCENE
@@ -289,7 +289,7 @@ static inline void exp_module_frames()
 #if defined(RUST_ALLOCATORS) && !defined(RUST_ALLOCATORS_RETIRED)
     rust_allocators_frame();
 #endif
-#ifdef RUST_FILE_OBJECTS
+#if defined(RUST_FILE_OBJECTS) && !defined(RUST_FILE_OBJECTS_RETIRED)
     rust_file_objects_frame();
 #endif
 #ifdef RUST_TABLES_GAME
@@ -508,7 +508,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_LS_TEMPLES
     rust_ls_temples_level_loaded();
 #endif
-#ifdef RUST_HARNESS
+#if defined(RUST_HARNESS) && !defined(RUST_HARNESS_RETIRED)
     rust_harness_level_loaded();
 #endif
 #ifdef RUST_UI_SCREENS
@@ -517,19 +517,19 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_GAME_MISC
     rust_game_misc_level_loaded();
 #endif
-#ifdef RUST_ENGINE_MISC
+#if defined(RUST_ENGINE_MISC) && !defined(RUST_ENGINE_MISC_RETIRED)
     rust_engine_misc_level_loaded();
 #endif
-#ifdef RUST_VFILE
+#if defined(RUST_VFILE) && !defined(RUST_VFILE_RETIRED)
     rust_vfile_level_loaded();
 #endif
-#ifdef RUST_FILES
+#if defined(RUST_FILES) && !defined(RUST_FILES_RETIRED)
     rust_files_level_loaded();
 #endif
 #if defined(RUST_MEM_TIME) && !defined(RUST_MEM_TIME_RETIRED)
     rust_mem_time_level_loaded();
 #endif
-#ifdef RUST_INPUT_OS
+#if defined(RUST_INPUT_OS) && !defined(RUST_INPUT_OS_RETIRED)
     rust_input_os_level_loaded();
 #endif
 #ifdef RUST_UI_GADGET
@@ -574,16 +574,16 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_SIDE_SCREENS
     rust_side_screens_level_loaded();
 #endif
-#ifdef RUST_SOUND_LIB
+#if defined(RUST_SOUND_LIB) && !defined(RUST_SOUND_LIB_RETIRED)
     rust_sound_lib_level_loaded();
 #endif
-#ifdef RUST_DS_LAYER
+#if defined(RUST_DS_LAYER) && !defined(RUST_DS_LAYER_RETIRED)
     rust_ds_layer_level_loaded();
 #endif
-#ifdef RUST_SNDSTREAM
+#if defined(RUST_SNDSTREAM) && !defined(RUST_SNDSTREAM_RETIRED)
     rust_sndstream_level_loaded();
 #endif
-#ifdef RUST_GAME_SOUND
+#if defined(RUST_GAME_SOUND) && !defined(RUST_GAME_SOUND_RETIRED)
     rust_game_sound_level_loaded();
 #endif
 #ifdef RUST_RENDER_SCENE
@@ -628,7 +628,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_ALLOCATORS) && !defined(RUST_ALLOCATORS_RETIRED)
     rust_allocators_level_loaded();
 #endif
-#ifdef RUST_FILE_OBJECTS
+#if defined(RUST_FILE_OBJECTS) && !defined(RUST_FILE_OBJECTS_RETIRED)
     rust_file_objects_level_loaded();
 #endif
 #ifdef RUST_TABLES_GAME

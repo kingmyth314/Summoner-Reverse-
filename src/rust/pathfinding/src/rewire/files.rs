@@ -80,3 +80,21 @@ pub unsafe extern "C" fn files_w_printf(f: *const c_char, args: ...) -> c_int {
     text[1023] = 0;
     printf(c"%s".as_ptr(), text.as_ptr())
 }
+
+// ---- vsdk/unnamed_build_stamp_0x52f450.cpp's data ---------------------------------------------------------------------------------
+/// `int build_stamp_checksum = 0x01010101;` (0x5a9604)
+#[no_mangle]
+pub static mut build_stamp_checksum: i32 = 0x01010101;
+/// `long build_stamp_expiry = 0x02020202;` (0x5a9608)
+#[no_mangle]
+pub static mut build_stamp_expiry: i32 = 0x02020202;
+/// `char build_stamp_name[72] = "Read the Foundation Novels from Asimov.  I liked them.";` (0x5a960c)
+#[no_mangle]
+pub static mut build_stamp_name: [u8; 72] = {
+    let (s, mut o, mut i) = (b"Read the Foundation Novels from Asimov.  I liked them.", [0; 72], 0);
+    while i < s.len() {
+        o[i] = s[i];
+        i += 1;
+    }
+    o
+};

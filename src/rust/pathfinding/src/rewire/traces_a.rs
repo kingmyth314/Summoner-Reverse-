@@ -25,6 +25,8 @@ pub static mut st_snap_state_cur: c_int = 0;
 pub static mut st_snap_state_pending: bool = false;
 
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     static gameseq_state_cur: c_int;
     static gameseq_state_pending: u8;
     static credits_timer: c_int; // RealtimeTimer: its value
@@ -70,7 +72,7 @@ pub unsafe extern "C" fn ta_host() -> c_int {
 /// `modern_log("%s", line);` (cut at 2,047 bytes, as modern_log's buffer)
 #[no_mangle]
 pub unsafe extern "C" fn ta_log(line: *const c_char) {
-    super::host_display::log_text(line)
+    modern_log(c"%s".as_ptr(), line)
 }
 /// `return gl_shim_mode();`: 0 when there are no C++ shims to replay (modern/gl_shims.cpp, RUST_GL_TRACE_RETIRED)
 #[no_mangle]

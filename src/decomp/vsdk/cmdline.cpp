@@ -56,7 +56,7 @@ extern bool cmdline_params_initialized __asm__("vsdk_cmdline$_ZL26cmdline_params
 #else
 static bool cmdline_params_initialized;         // 0x2dc7050
 #endif   // data-to-rust
-#ifdef RUST_FILES
+#if defined(RUST_FILES) && !defined(RUST_FILES_RETIRED)
 // The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
 extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
 #endif
@@ -277,12 +277,14 @@ void cmdline_check_unknown(char *cmd_line)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x53e3c0  Confidence: exact. No reference in the image (dead code).
 void cmdline_reparse(char *cmd_line, bool check_unknown)
 {
     cmdline_free();
     cmdline_parse(cmd_line, check_unknown, false);
 }
+#endif // RUST_FILES_RETIRED
 
 // (round 12, console_saves: the reference bodies of the constructor and destructor become CmdLineParam_cs_cpp's; the
 // class name is renamed for the definitions' heads only, as the bodies declare CmdLineParam pointers)
@@ -392,6 +394,7 @@ int CmdLineParam::get_arg_int()
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x53e4c0  Confidence: exact (VC6 byte match, match11; was likely) (float or double return: both leave atof's ST0 untouched).
 // No reference in the image.
 float CmdLineParam::get_arg_float()
@@ -418,3 +421,4 @@ char *cmdline_get_unclaimed_arg(int n)
     }
     return NULL;
 }
+#endif // RUST_FILES_RETIRED

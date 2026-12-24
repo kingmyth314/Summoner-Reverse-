@@ -32,13 +32,6 @@ pub unsafe extern "C" fn modern_log(fmt: *const c_char, args: ...) {
     msg[if r < 0 { 2047 } else { r as usize }] = 0;
     rs_host_display_log(msg.as_ptr())
 }
-/// `modern_log("%s", s)`, which every instrument's log callback is: the text, cut at 2,047 bytes.
-pub(super) unsafe fn log_text(s: *const c_char) {
-    let mut msg = [0 as c_char; 2048];
-    crate::glue::cfmt::snprintf_ms!(msg.as_mut_ptr(), 2047, c"%s".as_ptr(), s);
-    msg[2047] = 0;
-    rs_host_display_log(msg.as_ptr())
-}
 
 /// `return rs_host_display_host() != 0;`
 #[export_name = "_Z11modern_hostv"]

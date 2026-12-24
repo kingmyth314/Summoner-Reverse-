@@ -61,9 +61,9 @@ extern "system" {
 // The glue (modern/rust_traces_b.cpp).
 extern "C" {
     pub fn tb_host() -> c_int;
-    pub fn tb_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    pub fn tb_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    pub fn tb_dir() -> *const c_char;
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_host_display_ini_int")] pub fn tb_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_host_display_ini_str")] pub fn tb_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_host_display_dir")] pub fn tb_dir() -> *const c_char;
     /// modern_log("%s", s).
     pub fn tb_log(s: *const c_char);
     /// exp_log("%s", s).

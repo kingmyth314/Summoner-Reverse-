@@ -6,6 +6,8 @@ use core::ffi::{c_char, c_int};
 #[path = "tables_host_keys.rs"]
 mod tables;
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     fn rs_host_keys_mouse_button(button: c_int, down: c_int);
     fn rs_host_keys_agent_speed(on: c_int);
     fn rs_host_keys_speed_badge() -> c_int;
@@ -35,7 +37,7 @@ pub unsafe extern "C" fn modern_keys_speed_badge() -> bool {
 /// `modern_log("%s", s);`
 #[no_mangle]
 pub unsafe extern "C" fn host_keys_c_log(s: *const c_char) {
-    super::host_display::log_text(s)
+    modern_log(c"%s".as_ptr(), s)
 }
 /// `exp_log("%s", s);`
 #[no_mangle]

@@ -56,6 +56,8 @@ struct ReproRand {
     log_n: c_int,
 }
 extern "C" {
+    #[link_name = "_Z10modern_logPKcz"]
+    fn modern_log(fmt: *const c_char, ...);
     static mut savegame_state: u8;
     static mut pickup_container: *mut u8;
     fn rs_harness_repro_init(side: c_int);
@@ -90,7 +92,7 @@ pub unsafe extern "C" fn modern_repro_init() {
 /// `modern_log("%s", s);`
 #[no_mangle]
 pub unsafe extern "C" fn harness_log(s: *const c_char) {
-    super::super::host_display::log_text(s)
+    modern_log(c"%s".as_ptr(), s)
 }
 /// `return modern_host();`
 #[no_mangle]

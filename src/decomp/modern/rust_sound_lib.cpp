@@ -28,7 +28,7 @@
 // and replayed like the rest) and snd_file_exists (a read: runs on both sides). EAX's COM calls are not recorded: an
 // EAX function that would make one (EAX on) runs the C++ alone and is counted (no EAX device in the test folders).
 // eax_save_props / eax_get_listener_props always run the C++ alone (a file is written; the Get is unconditional).
-#ifdef RUST_SOUND_LIB
+#if defined(RUST_SOUND_LIB) && !defined(RUST_SOUND_LIB_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

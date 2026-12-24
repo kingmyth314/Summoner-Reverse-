@@ -8,7 +8,7 @@
 //
 // This file gives the Rust: the host's settings and log, and the game functions movie_play / movie_blit_frame call,
 // by their C++ names (thin calls: every decision is the Rust's).
-#ifdef RUST_HOST_MOVIES
+#if defined(RUST_HOST_MOVIES) && !defined(RUST_HOST_MOVIES_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <new>

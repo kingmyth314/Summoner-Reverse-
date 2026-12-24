@@ -10,7 +10,7 @@
 // The Rust reads the game's data through rs_ti_globals[], the addresses of TI_GLOBALS (include/engine/rust/
 // table_image_rust.h) in that order: the linker resolves each name to whichever side defines it. rs_ti_global_sizes[]
 // lets the Rust check that the schema it was generated with (table_image/schema.rs) has this build's sizes.
-#ifdef RUST_TABLE_IMAGE
+#if defined(RUST_TABLE_IMAGE) && !defined(RUST_TABLE_IMAGE_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>
