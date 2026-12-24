@@ -100,21 +100,26 @@ date, AllocTrace (90 KB) and the filled blocks, HostTrace (50 KB, other threads'
 The three twins of side 2 are byte-identical. Six faults caught: `RustHarnessFault` 1 to 5 and `RustDsTraceFault=4`. Two mistakes of the
 test itself, found on the way: a file of the driver's hid `hosttrace.txt` from the comparison (now an error), and the handle fault was read too late.
 
-**Other difftests on this code (Observed 2026-12-23):** `rust-host_ds-difftest`, `rust-ds_trace-difftest` and `rust-gl_trace-difftest` all passed.
+**Other difftests on this code (Observed 2026-12-23):** `rust-host_ds-difftest`, `rust-ds_trace-difftest`,
+`rust-gl_trace-difftest` and `rust-host_gl-difftest` (6 seeds; the writers under `RustTraces` 0, 1, 2 and the retired form identical, pixels too; 3 faults) all passed.
 
-**Links (Observed 2026-12-23):** `--retire` with 83 modules (round 14's 80, `traces_b` among them, and `harness`, `ds_trace`, `gl_trace`) and
-`--rust-check`: unresolved 0, multiply defined 0. In the retired exe no code is left of `agent`, `repro`, `host_trace`, `sound_trace`,
-`ds_shims`, `gl_shims` and `rust_gl_trace`. RUST_PENDING
+**Links (Observed 2026-12-23):** `--retire` with 83 modules (round 14's 80, `traces_b` among them, and `harness`, `ds_trace`, `gl_trace`),
+`--rust` and `--rust-check`: unresolved 0, multiply defined 0. In the retired exe no code is left of `agent`, `repro`, `host_trace`, `sound_trace`,
+`ds_shims`, `gl_shims` and `rust_gl_trace`.
 
 **In the game (Observed 2026-12-23):**
 
 | Exe, settings | Scenario | Result |
 |---|---|---|
 | retired, `RustTraces=1` | `writer-sound-masad-ds` against golden | state, OpenGL, picture and file traces identical; SoundTrace's 212,402 calls identical by `sound-trace-diff` (raw bytes differ in the real-time channel numbers); DsTrace identical without results; HostTrace the same but for golden's line of a lost focus |
+| `--rust`, both keys 0, then 1, then 2 | `writer-sound-masad-ds` | state, OpenGL, picture and file traces identical among the three and with the retired exe; AllocTrace identical and the 212,402 sound calls identical between 0 and 1; the seven twins of 2 (the state trace's too) byte-identical |
 | `--rust-check`, both harnesses, `RustTraces=2` | `writer-sound-masad-ds`, `writer-files-save-reload`, the Save screen opened | the twins of SoundTrace, DsTrace, HostTrace, AllocTrace, GlTrace and FileTrace byte-identical; up to 214,525 `rand` calls compared in a run, 0 differences; the clock compared twice (Save screen with setup-future3), 0 differences |
 
 The clock is read only when the Save screen has room for its "<New Savegame>" row: with 32 saves in `savetest\` it is never called, and
 `clock compared 0` then means not tested, not equal.
+
+The `--rust-check` exe's own FileTrace shows some tables read twice, and its GlTrace has 5 calls fewer in frame 1, than `--rust`. The GlTrace is
+identical to that of the check exe linked on 2026-12-22, before this lane: a property of the check build, not of the writers.
 
 **Faults planted in the game (same exe, each run's other twins identical):** 1 (`srand`, under `RustHarness=1`) changed the state trace from frame 1; 3, 5, 6 and `RustDsTraceFault=4` each made exactly its own twin differ (AllocTrace, SoundTrace, GlTrace, DsTrace); 4 logged
 `clock differs` for both reads. Fault 2 (HostTrace's frame) did **not** show in the game: every
