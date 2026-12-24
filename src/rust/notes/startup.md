@@ -248,3 +248,23 @@ the 32-bit and `--retire` builds.
 - **No exit destructor** is registered (section 4: none is seen by a player or a file).
 - **Checking the order:** `init-order.mjs OLD NEW` reads the table `rs_startup_order` from the exe and compares it with the slots of the old one;
   `init-trace.mjs` puts breakpoints on the table's functions and ends at `rs_host_display_init`, WinMain's next call.
+
+### Checks of the retired build (Observed, 2026-12-23)
+
+The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The build that was played also had seven tables of `files` and `mem_time` in Rust, which
+this lane then left to those modules.
+
+| Check | Result |
+|---|---|
+| link | unresolved 0, multiply defined 0; `align-check` 0 misaligned of 21,023 |
+| `init-order.mjs` against the retired exe before the change | the 67 start-up functions in the same order |
+| `init-trace.mjs --main`, both exes | `main` after the 5 initialisers left (four of other lanes' glue, libc++'s), `WinMain`, then the 67 in the predicted order |
+| `--rust` against the base's exe | every section byte for byte the same; strict sweep 0 lost |
+| `golden-diff`, start-up lists included: `mainmenu-screen`, `writer-r9-help-credits`, `writer-dialogue-wolong-v3`, `writer-fxs-palace-lamps`, `writer-console-frame`, `ui_core-options` | 6 of 6 OK on link-build's exe, 6 of 6 on the cargo exe |
+| `writer-load-hops`, link-build's exe (without HostTrace) | all as golden but the table image: `pf_grid` (known) and 5 doors of KhosaniLab. The base's retired exe differs from golden at the same 5 doors, so the change is not the cause; why was not looked at (**Unknown**) |
+| planted fault: `[Debug] RustBitmapsFault=1` and `RustGr2dFault=1`, which the new `bm_init` and `gr_init` bodies read | caught (picture, `GlTrace`, `GrTrace`, captures) |
+| `[Debug] PlantCrash=200`, both exes | the report is written to `errorlog.txt`, the process ends by itself within 16 s, no box |
+| 26 of main_loop's hand-written callbacks against the C++ object of the base, stubbed callees, random arguments (s2_scripts' harness, not in the repository) | equal in 1,538 calls; a planted wrong index caught. For eight of them the C++ callee behind the callback was written again for the stub, so those show less |
+
+**Not checked:** the Win32 bodies (log file, clock, `CreateProcess`) but through the planted crash; `launch_updater` was not run. `glue-rewire --verify` calls 28 bindings of
+main_loop.rs and startup*.rs wrong: their names (`_Z...`) are defined only under a `retired_` feature or in C++, and the tool looks in an IR without either. The link resolves them.
