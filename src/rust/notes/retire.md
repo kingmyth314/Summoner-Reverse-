@@ -359,7 +359,8 @@ forwarders (one jump each). 53 modules have such a row; `khosani_lab`, `phoenix`
   The exe above came from a scratch copy of the tool whose suffix is `-retire-<count>` above four names. Proposed for the tool itself
   (one line, outside this round's brief): `` (retireNames.length > 4 ? `-retire-${retireNames.length}` : ...) ``.
 
-**What holds the others (Observed in the source unless marked):**
+**What holds the others (Observed in the source unless marked):** (2026-12-23: superseded for parse_strings, vecquat, vfile, mem_time, engine_misc, input_os, pfgeom,
+registry, localize, ui_gadget and ui_window, which `--retire` now takes: section "Round 15 stage 1" of retire_b below.)
 
 | Module | What holds it |
 |---|---|
@@ -475,7 +476,7 @@ them is out of date for these eleven.
 **The normal builds do not change (Observed).** The preprocessed text (`clang -E -P`) of the 36 changed files (35 units and vfile's glue), before and after, is byte for byte the same for
 `--rust`, `--rust-check`, the plain and the settled configuration, but for the declarations of vfile's two new exports in `modern/rust_vfile.cpp` under
 the two Rust ones. The strict sweep: 5,618 matched, 0 lost.
-The `--rust` link of this commit: queued.
+The `--rust` link (Observed, 19:06): unresolved 0, multiply defined 0.
 
 **The link and the census (Observed, 18:10).** `--retire` <the 80 of round 14> + these 11 (91 modules): unresolved 0, multiply defined 0. `cpp-census`: the reference
 bodies go from 1,664 to 1,061 functions (107,859 to 73,281 instructions), the difference being exactly the 603 of the table; none is left in these units,
@@ -483,7 +484,7 @@ and no live code calls a vfile body any more. The units' `.text` is 0 bytes but 
 
 **vfile's two functions (Observed).** `tools/rust-vfile-difftest.mjs` has two new rows, C++ body against Rust: `File_get_attributes` 180 cases (five attribute
 patterns, a packfile entry, a missing file, no name), `file_delete_small_files` 3 (files of 0 to 4,000 bytes, a read-only one, a folder, a pattern without match): 0 differences in all
-6,341 compared calls, and a mutant of the first caught (46 differences).
+6,341 compared calls, and a mutant of each caught (46 differences; 1 difference).
 
 **Four scenarios played by the lane (Observed, 18:12 to 18:25)** on the 91-module exe, every instrument on:
 - `ls_core-save-load`, `keys-bindings-mouse` and `ai_combat-summons`: identical to the golden traces (`golden-diff`: state, screen, picture, `GlTrace`, `GrTrace`, sound, files, tables, globals, start-up lists).
