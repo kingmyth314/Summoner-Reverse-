@@ -189,3 +189,14 @@ constructor buffers show the constructors write the same bytes as the references
   by `--rust` loaded by settled and Sum-orig.exe; the two planted faults (`[Debug] RustConsoleSavesFault=1|2`).
 - At the merge: `vsdk/console.h` and `vsdk/os/cmdline.h` gained a protected empty default constructor under
   `RUST_CONSOLE_SAVES` (allowed by the lead, 2026-12-20); `--retire console_saves` is a bodiesOnly row.
+
+## Round 15 stage 2 (2026-12-23): the error exit without a longjmp
+
+- In the retired build (`retired_console_saves`) `modern/rust_console_saves.cpp` is empty and `execute_command_line` is Rust
+  (`rewire/console_saves.rs`). A longjmp over Rust frames is undefined behaviour there, so there is none: `process_command` sets
+  `ARG_ERROR` where the C++ jumped and returns; the command that called it returns at once (`glue.rs`, `console_stop!();`, one after
+  each `process_command` call, 66 sites in all modules); `rs_console_saves_ecl_run` then answers -1, as the setjmp branch did.
+- `console_stop!()` is empty in every other build, so `--rust` and `--rust-check` keep the C runtime's setjmp and longjmp.
+- **A new console command must have `console_stop!();` after each `process_command` call.** Without it the command goes on with an
+  argument it did not get, where the original left the command.
+- `console_error_jmp` stays as data (never written in the retired build): the globals image names it.
