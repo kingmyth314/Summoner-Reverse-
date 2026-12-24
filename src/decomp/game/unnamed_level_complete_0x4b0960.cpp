@@ -53,6 +53,7 @@ int  mp_level_index;                                 // 0x247e834
 Character *mp_level_boss;                            // 0x247e838
 #endif   // data-to-rust
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4b0960  Confidence: exact.
 void mp_send_level_complete(int level)
 {
@@ -137,10 +138,12 @@ void mp_mark_difficulty_complete(int difficulty)
         mp_send_difficulty_complete(difficulty);
 }
 
+#endif // RUST_GAME_MISC_RETIRED
 #ifdef RUST_GAME_MISC
 #undef mp_mark_level_complete
 #undef mp_mark_difficulty_complete
 #endif
+
 // 0x4b0b50  Confidence: exact (VC6 byte match, m-1019 w3; was likely; jump table 0x4b10e4 over the 26 level_table indices; each boss case has
 // its own living-list loop with an inline strcmp, the found case is tail-merged). The levels without a
 // boss are completed at once.
@@ -266,6 +269,7 @@ void mp_level_complete_check()
         mp_mark_difficulty_complete(mp_game_difficulty);
 }
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GAME_MISC
 #define mp_mark_level_complete cpp_mp_mark_level_complete
 #define mp_mark_difficulty_complete cpp_mp_mark_difficulty_complete
@@ -332,3 +336,4 @@ void mp_handle_combat_sequence(ubyte *data, void *from)
     if (MP_IS_HOST())
         mp_forward_cur_packet_buffered(from);
 }
+#endif // RUST_GAME_MISC_RETIRED

@@ -252,6 +252,7 @@ void cmd_slowdown_scaler()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- ai_state --------------------------------------------------------------------------------------
+#ifndef RUST_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI
 #define call_for_help cpp_call_for_help
 #define ai_state ai_state_ai_cpp
@@ -288,6 +289,7 @@ void ai_state::call_for_help()
 #undef call_for_help
 #undef ai_state
 #endif
+#endif // RUST_AI_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -311,6 +313,7 @@ ai_state::~ai_state()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI
 #define init cpp_init
 #define ai_state ai_state_ai_cpp
@@ -995,6 +998,7 @@ bool ai_state::is_mode(int m, int sub)
 #undef is_mode
 #undef ai_state
 #endif
+#endif // RUST_AI_RETIRED
 
 // 0x473230 init_ccmd_attack_point_thunk (jmp, static initialiser entry 224). Confidence: exact.
 // 0x473240 init_ccmd_attack_point (console_command constructor). Confidence: exact.
@@ -1057,6 +1061,7 @@ void cmd_offense_point()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI
 #define set_mode cpp_set_mode
 #define ai_state ai_state_ai_cpp
@@ -2159,6 +2164,7 @@ int ai_state::load(const ubyte *in)
 #undef load
 #undef ai_state
 #endif
+#endif // RUST_AI_RETIRED
 
 // ---- global ------------------------------------------------------------------------------------------
 // Registered with atexit by ai_global_init; empty, folded into empty_function (0x4f13e0). Name ours.
@@ -2166,6 +2172,7 @@ static void ai_global_close()
 {
 }
 
+#ifndef RUST_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI
 #define ai_global_init cpp_ai_global_init
 #endif
@@ -2267,6 +2274,7 @@ void ai_do_frame()
 #ifdef RUST_AI
 #undef ai_do_frame
 #endif
+#endif // RUST_AI_RETIRED
 
 // 0x474ce0 init_ccmd_ai_state_thunk (jmp, static initialiser entry 226). Confidence: exact.
 // 0x474cf0 init_ccmd_ai_state (console_command constructor). Confidence: exact.
@@ -2400,6 +2408,7 @@ void cmd_ai_wander()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- small mode helpers ------------------------------------------------------------------------------
+#ifndef RUST_AI_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI
 #define enter_combat cpp_enter_combat
 #define ai_state ai_state_ai_cpp
@@ -2563,3 +2572,4 @@ int cast_effect_track_count()
 #ifdef RUST_AI
 #undef cast_effect_track_count
 #endif
+#endif // RUST_AI_RETIRED

@@ -862,4 +862,7 @@ mod game {
     pub unsafe extern "C" fn rs_objects_update_frame() {
         update_frame();
     }
+    /// obj::~obj 0x469b40: empty. Called only from the glue under link-build --retire objects (round 15, 2026-12-23).
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_obj_dtor(_o: *mut u8) {}
 }

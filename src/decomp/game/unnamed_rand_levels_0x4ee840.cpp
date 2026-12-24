@@ -46,6 +46,7 @@
 #define LEVEL_LENELE1D   7                           // "unhide_zane" (0x4eecc8)
 #define LEVEL_LENELE1AA  0x23                        // "unhide_korel" (0x4eec34)
 
+#ifndef RUST_GAME_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ee840  Confidence: exact. level_script_table init of Rand-Iceland01 and Rand-IcelandNite01.
 void ls_rand_iceland01_init()
 {
@@ -192,3 +193,4 @@ void ls_rand_hillsnite01_init()
 {
     level_music = music_find_by_name("rand-hills01");
 }
+#endif // RUST_GAME_MISC_RETIRED

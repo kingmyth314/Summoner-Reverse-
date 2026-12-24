@@ -280,6 +280,19 @@ const RETIRE = {
   sndstream: bodiesOnly("SNDSTREAM", ["vsdk/unnamed_sndstream_0x566560.cpp"]),
   sound_lib: bodiesOnly("SOUND_LIB", ["vsdk/unnamed_snd_0x5204c0.cpp", "vsdk/unnamed_eax_0x521e40.cpp"]),
   game_sound: bodiesOnly("GAME_SOUND", ["game/gamesound.cpp", "vsdk/unnamed_sound_emitter_0x546150.cpp"]),
+  // Round 15 stage 1, retire_a (2026-12-23; src/rust/notes/retire.md, "Round 15, retire_a").
+  ai: bodiesOnly("AI", ["game/ai.cpp"]),
+  ai_move: bodiesOnly("AI_MOVE", ["game/unnamed_ai_move_0x4b1410.cpp"]),
+  boss_ai: bodiesOnly("BOSS_AI", ["game/boss_ai.cpp"]),
+  objects: bodiesOnly("OBJECTS", ["game/objects.cpp"]),
+  game_misc: bodiesOnly("GAME_MISC", ["game/unnamed_containers_0x489730.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_effectstream_0x440400.cpp", "game/unnamed_gameseq_0x401000.cpp", "game/unnamed_handleslots_0x4a3640.cpp", "game/unnamed_level_complete_0x4b0960.cpp", "game/unnamed_lobj_raycast_0x4ae890.cpp", "game/unnamed_rand_levels_0x4ee840.cpp"]),
+  ca_mesh: bodiesOnly("CA_MESH", ["vsdk/unnamed_ca_mesh_0x50af80.cpp"]),
+  levelrender: bodiesOnly("LEVELRENDER", ["game/levelrender.cpp"]),   // the Direct3D and Glide draw lists stay in the unit (stage 2's stubs)
+  camera: bodiesOnly("CAMERA", ["game/unnamed_camera_0x4778b0.cpp"]),
+  char_harm: bodiesOnly("CHAR_HARM", ["game/living_entity.cpp"]),
+  char_motion: bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]),
+  char_records: bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]),
+  characters: bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]),
 };
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
 // the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).

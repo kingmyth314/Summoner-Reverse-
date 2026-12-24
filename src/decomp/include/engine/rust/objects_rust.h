@@ -128,6 +128,7 @@ void rs_objects_do_frame();
 void rs_objects_delete_marked();
 void rs_living_entities_move_all();
 void rs_objects_update_frame();
+void rs_obj_dtor(obj *self_);   // obj::~obj (0x469b40, empty); called only under RUST_OBJECTS_RETIRED
 
 // One counter per function in the order above, then the events (objects.rs).
 #define RS_OB_FUNCS 27

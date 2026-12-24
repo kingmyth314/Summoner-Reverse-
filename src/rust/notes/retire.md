@@ -492,3 +492,55 @@ names**, Inferred: not linked that way):
   the check of the Rust `snd_load`'s found path. Not reached: `snd_load`'s failures (a file that is not there; `load_failed` set).
 - Not run: a planted fault, the module difftests (they compile the units without the retire defines), the test saves. The 91 scenarios asked of the game agent for
   `--retire` against `--rust` are in the round's `game/requests.md`.
+
+## Round 15, retire_a: twelve more modules (2026-12-23)
+
+**Summary (Observed).** `--retire` takes ai, ai_move, boss_ai, objects, game_misc, ca_mesh, levelrender, camera, char_harm, char_motion,
+char_records and characters. With the 80 modules of round 14 and these 12 the rehearsal exe links with unresolved 0 and multiply defined 0;
+`tools/cpp-census.mjs` finds no reference body in their 16 units (before: 477 functions, 34,443 instructions). The strict sweep: 5,618 matched,
+0 lost. Three scenarios (characters-levels, writer-cutscenes-urathmyth, phoenix-stages) played on that exe are identical to the
+settled build's golden traces in every instrument. The other scenarios are asked of the game agent.
+
+**What was in the way** (the table of 2026-12-19 above is replaced by this for these modules):
+
+| Module | What held it | What was done |
+|---|---|---|
+| ai | three windows (`reset`, `go_idle`, `path_find_new`) close before the body's brace | the blocks end after the brace |
+| boss_ai | the same (`boss_turn_rate_override`), with a second `#undef` window behind the brace | the block takes both |
+| ai_move, ca_mesh, levelrender | nothing but the blocks | blocks; levelrender's Direct3D and Glide draw lists (2 functions, 2,834 instructions) and their data stay outside them, for stage 2's stubs |
+| game_misc | whole-unit renames, with the data between the renames and the functions | blocks around the functions. `mp_level_find_boss` and `mp_level_complete_check` stay (multiplayer only): the window that gives them the public names back stays outside the block |
+| camera | the unit renames its class; `free_sequence` was live C++ | one block from the first helper to the `extern "C"` entry points; `rs_camera_free_sequence`. The constructor and the destructor are left out: `game_camera` is a Rust static with its start value and no other camera is made (the link proves it) |
+| objects | `obj::~obj` was live; the glue built `item_obj_pool` and checked its layout in C++ | `rs_obj_dtor`; the pool is built by the slot `rs_startup_item_obj_pool`; the layout check is compiled out |
+| char_harm, char_motion, char_records | three modules in one file (45 blocks); two windows close inside the function's head, with the class name's `#undef` behind the brace | blocks |
+| characters | the pool's construction, the constructor and the destructor were live C++; the glue's audit reads the pool in C++ | `rs_characters_ctor`, `rs_characters_dtor`; the slot `rs_startup_living_entity_pool`; the audit and the run-time layout check are compiled out |
+
+- **The rows are `bodiesOnly`**: no alias, no cargo feature. The Rust functions above are compiled into every Rust build and called only
+  under the retire defines.
+- **Constructors and destructors** follow object_life's device: the public C++ one stays in the glue (`Character`, `obj`) and calls the
+  Rust body; the bases, the members and the virtual table are still the compiler's. They go with the virtual tables in stage 2.
+- **Two new start-up slots**, for the startup lane's list: `rs_startup_living_entity_pool` (in living_entity.cpp's initialiser, before
+  `rs_startup_living_entity`) and `rs_startup_item_obj_pool` (rust_objects.cpp's). Each stands where the C++ loop stood; `init-order.mjs`:
+  the 87 initialisers of the 80-module and the 92-module exe run in the same order. The pool's exit destructor (`type = 0`) is no longer
+  registered, as startup.md section 4 decided for all of them.
+- **camera's shim `rs_cb_camera_seq_delete`** (`delete` of a sequence through its virtual destructor) is new in the glue of every Rust
+  build; only `rs_camera_free_sequence` calls it. No scenario can reach it: nothing in the game makes a blend, state 1 (D3401).
+- **The blocks were placed by a script** that pairs each rename window with the `#undef` window after it, follows the braces past it when the
+  function is still open, and joins neighbours with only comments between them. Each unit was then compiled both ways and the symbols
+  compared: only `cpp_*` functions and their function-local statics were lost, no other data, and no other object of the 80-module exe named one.
+
+**Census of the 92-module exe (Observed):** reference bodies 1,187 functions, 73,416 instructions (from 1,664 and 107,859); live game
+functions 94, 3,241 instructions (from 98 and 3,382). Left in the 16 units: seven initialisers (the slots), the two draw lists, the two
+multiplayer functions.
+
+**Proof (Observed, 2026-12-23, except where marked)**
+
+| Check | Result |
+|---|---|
+| `VC6_STRICT=1 vc6-sweep --check` | 5,618 matched, 0 lost |
+| `--rust` (on main c82237b8 merged) | unresolved 0, multiply defined 0 |
+| `--retire` 80 + 12, before and after that merge | unresolved 0, multiply defined 0; the census lists the same functions |
+| Difftests with the edited units and glue (13: the 12 modules and object_life) | 13: 0 differences (camera: 100,000 cases, seed 1). The camera one did not start at first, its exe was missing: the linker now writes 3.1 MB of warnings, over the 1 MB default buffer of `spawnSync` (Inferred); with a larger buffer in the tool it links and runs (Observed) |
+| Golden: characters-levels (six level changes, 914 characters made), writer-cutscenes-urathmyth (22 sequences started and ended), phoenix-stages (a boss fight to its last stage) | identical: state, screen, pictures, OpenGL, drawing, files, sound, table image, globals image, start-up lists |
+
+Not run by this lane: `--rust-check` (its sources are changed only under the retire defines, apart from new functions nothing calls there), a
+planted fault, the Vulkan renderer. The scenario list is in the round folder (`game/requests.md`).

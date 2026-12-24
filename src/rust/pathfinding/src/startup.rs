@@ -33,6 +33,7 @@ extern "C" {
     // for data_b and data_c
     pub fn startup_c_container(p: *mut c_void);
     pub fn startup_c_character(p: *mut c_void);
+    pub fn startup_c_item_obj(p: *mut c_void);
     pub fn startup_c_obj(p: *mut c_void, type_: c_int);
     pub fn startup_c_cutscene(p: *mut c_void);
     pub fn startup_c_effect_object(p: *mut c_void);

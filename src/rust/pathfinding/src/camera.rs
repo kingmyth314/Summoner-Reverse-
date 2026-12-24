@@ -26,7 +26,7 @@
 //! of the unit go through `extern "C"` shims `rs_cb_camera_*` in src/decomp/modern/rust_camera.cpp: the matrix and
 //! vector members (by their C names, so they reach whichever side the matrix module links), the level-object ray
 //! test, the fog presets, the timers, the object and character fields, the sequences, the input; and
-//! camera::free_sequence, which stays C++.
+//! camera::free_sequence, which stays C++ (its Rust, rs_camera_free_sequence, runs only under link-build --retire camera).
 //!
 //! The camera is reached through raw pointers only (never `&mut`): C++ code called from here (the blend sequence's
 //! advance) reads the camera through its own pointer.
@@ -255,6 +255,7 @@ extern "C" {
     fn rs_cb_camera_blend_time_left(s: *mut c_void) -> f32;
     fn rs_cb_camera_blend_advance(s: *mut c_void, dt: f32);
     fn rs_cb_camera_free_sequence(c: *mut camera);
+    fn rs_cb_camera_seq_delete(s: *mut c_void);
 }
 
 // ---- Counters -----------------------------------------------------------------------------------------------------
@@ -1115,7 +1116,26 @@ pub unsafe fn pop_state(c: *mut camera) {
     }
 }
 
-/// 0x4797f0 camera::end_sequence (free_sequence stays C++).
+/// 0x479440 camera::free_sequence (round 15, 2026-12-23): a blend (state 1) is deleted through its virtual destructor, a shot (state 0)
+/// only dropped. Called only from the glue under link-build --retire camera; without it the C++ body runs.
+#[cfg(not(test))]
+#[no_mangle]
+pub unsafe extern "C" fn rs_camera_free_sequence(c: *mut camera) {
+    let seq = (*c).sequence;
+    if seq.is_null() {
+        return;
+    }
+    match rs_cb_camera_seq_get_state(seq) {
+        1 => {
+            rs_cb_camera_seq_delete(seq);
+            (*c).sequence = null_mut();
+        }
+        0 => (*c).sequence = null_mut(),
+        _ => {}
+    }
+}
+
+/// 0x4797f0 camera::end_sequence (free_sequence through the glue: the C++'s, or rs_camera_free_sequence under --retire camera).
 pub unsafe fn end_sequence(c: *mut camera, restore: bool) {
     count(F_END_SEQUENCE);
     rs_cb_camera_free_sequence(c);

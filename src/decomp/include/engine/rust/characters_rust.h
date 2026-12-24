@@ -36,6 +36,9 @@ int rs_characters_first_free();
 int rs_characters_pick_name(const char *info_name, const Character *skip, char *out, int cap);
 int rs_characters_layout(long long *out, int cap);
 int rs_characters_audit(long long *out);
+// Character::Character's and ~Character's bodies (0x44e060, 0x44e150); called only under RUST_CHARACTERS_RETIRED.
+void rs_characters_ctor(Character *self_);
+void rs_characters_dtor(Character *self_);
 
 // The glue's shims, called by the Rust.
 void rs_cb_characters_init(Character *c, int type, int info_index, const vector3 *pos, const matrix *orient, bool a,
