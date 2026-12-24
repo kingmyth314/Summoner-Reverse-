@@ -127,7 +127,7 @@ extern "C" {
     #[link_name = "vsdk_console$_ZL10char_types"]
     static mut con_char_types: i32;
     #[link_name = "vsdk_console$_ZL12current_char"]
-    static mut con_current_char: u8;
+    static mut con_current_char: i8;
     #[link_name = "vsdk_console$_ZL15lowercase_token"]
     static mut con_lowercase_token: u8;
     #[link_name = "vsdk_console$_ZL22char_types_initialized"]
