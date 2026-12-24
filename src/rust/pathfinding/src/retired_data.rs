@@ -5,7 +5,8 @@
 //!
 //! Most are tables of pointers that once told the Rust where the C++'s file statics lie. The Rust owns those since round 13, so each
 //! entry here is that object's own symbol. The entries were written from the relocations of the C++ object files, not by hand
-//! (offsets into a structure are the machine code's).
+//! (offsets into a structure are the machine code's). The tables of cmdline, frametime, timer and
+//! timestamp and the build stamp belong to their modules: rewire/ under retired_files and retired_mem_time.
 #![allow(non_upper_case_globals, non_snake_case, dead_code)]
 use crate::data::{Al16, S};
 use core::ffi::{c_char, c_int, c_void};
@@ -187,120 +188,13 @@ pub mod tables_game_gs {
     });
 }
 
-/// vsdk/frametime.cpp's `mem_time_ft_d`.
-#[cfg(feature = "retired_data")]
-#[rustfmt::skip]
-pub mod mem_time_ft {
-    use super::*;
-    use crate::mem_time::FtData;
-    extern "C" {
-        static mut actual_frametime: u8;
-        static mut reported_frametime: u8;
-        static mut fps: u8;
-        static mut frametime_divisor: u8;
-        static mut min_reported_frametime: u8;
-        static mut max_reported_frametime: u8;
-        #[link_name = "vsdk_frametime$_ZL23frametime_history_index"] static mut frametime_history_index: u8;
-        #[link_name = "vsdk_frametime$_ZL17frametime_history"] static mut frametime_history: u8;
-        #[link_name = "vsdk_frametime$_ZL19frametime_saved_min"] static mut frametime_saved_min: u8;
-        #[link_name = "vsdk_frametime$_ZL19frametime_saved_max"] static mut frametime_saved_max: u8;
-        #[link_name = "vsdk_frametime$_ZL15frames_rendered"] static mut frames_rendered: u8;
-        static mut milliseconds_unpaused: u8;
-        #[link_name = "vsdk_frametime$_ZL18previous_done_time"] static mut previous_done_time: u8;
-        #[link_name = "vsdk_frametime$_ZL23total_history_frametime"] static mut total_history_frametime: u8;
-        #[link_name = "vsdk_frametime$_ZL21Frametime_initialized"] static mut Frametime_initialized: u8;
-        #[link_name = "vsdk_frametime$_ZL16Frametime_paused"] static mut Frametime_paused: u8;
-        #[link_name = "vsdk_frametime$_ZL22Animation_timer_paused"] static mut Animation_timer_paused: u8;
-        #[link_name = "vsdk_frametime$_ZL18frametime_ms_carry"] static mut frametime_ms_carry: u8;
-        static mut exp_repro_virtual: u8;
-        static mut exp_repro_dt: u8;
-        static mut exp_display_exact_ms: u8;
-    }
-    #[no_mangle]
-    pub static mem_time_ft_d: S<FtData> = S(FtData {
-        actual: &raw mut actual_frametime as _,
-        reported: &raw mut reported_frametime as _,
-        fps: &raw mut fps as _,
-        divisor: &raw mut frametime_divisor as _,
-        min: &raw mut min_reported_frametime as _,
-        max: &raw mut max_reported_frametime as _,
-        history_index: &raw mut frametime_history_index as _,
-        history: &raw mut frametime_history as _,
-        saved_min: &raw mut frametime_saved_min as _,
-        saved_max: &raw mut frametime_saved_max as _,
-        frames_rendered: &raw mut frames_rendered as _,
-        ms_unpaused: &raw mut milliseconds_unpaused as _,
-        previous_done_time: &raw mut previous_done_time as _,
-        total_history: &raw mut total_history_frametime as _,
-        initialized: &raw mut Frametime_initialized as _,
-        paused: &raw mut Frametime_paused as _,
-        anim_paused: &raw mut Animation_timer_paused as _,
-        ms_carry: &raw mut frametime_ms_carry as _,
-        repro_virtual: &raw mut exp_repro_virtual as _,
-        repro_dt: &raw mut exp_repro_dt as _,
-        display_exact_ms: &raw mut exp_display_exact_ms as _,
-    });
-}
-
-/// vsdk/timer.cpp's `mem_time_timer_d`.
-#[cfg(feature = "retired_data")]
-#[rustfmt::skip]
-pub mod mem_time_timer {
-    use super::*;
-    use crate::mem_time::TimerData;
-    extern "C" {
-        static mut timer_qpc_last: u8;
-        static mut timer_tsc_ticks: u8;
-        static mut timer_qpc_base: u8;
-        static mut timer_initialized: u8;
-        static mut timer_qpc_freq_low32: u8;
-        #[link_name = "vsdk_timer$_ZL15timer_qpc_shift"] static mut timer_qpc_shift: u8;
-        static mut timer_lock: u8;
-    }
-    #[no_mangle]
-    pub static mem_time_timer_d: S<TimerData> = S(TimerData {
-        qpc_last: &raw mut timer_qpc_last as _,
-        tsc_ticks: &raw mut timer_tsc_ticks as _,
-        qpc_base: &raw mut timer_qpc_base as _,
-        initialized: &raw mut timer_initialized as _,
-        freq_low32: &raw mut timer_qpc_freq_low32 as _,
-        qpc_shift: &raw mut timer_qpc_shift as _,
-        lock: &raw mut timer_lock as _,
-    });
-}
-
-/// vsdk/timestamp.cpp's `mem_time_ts_d`.
-#[cfg(feature = "retired_data")]
-#[rustfmt::skip]
-pub mod mem_time_ts {
-    use super::*;
-    use crate::mem_time::TsData;
-    extern "C" {
-        static mut Timestamp_ticker: u8;
-        static mut Timestamp_realtime_ticker: u8;
-        #[link_name = "vsdk_timestamp$_ZL16Timestamp_paused"] static mut Timestamp_paused: u8;
-    }
-    #[no_mangle]
-    pub static mem_time_ts_d: S<TsData> = S(TsData {
-        ticker: &raw mut Timestamp_ticker as _,
-        realtime: &raw mut Timestamp_realtime_ticker as _,
-        paused: &raw mut Timestamp_paused as _,
-    });
-}
-
 /// The single objects.
 #[cfg(feature = "retired_data")]
 pub mod single {
     use super::*;
     extern "C" {
-        #[link_name = "vsdk_cmdline$_ZL14cmdline_params"]
-        static mut cmdline_params: u8;
         static credits_text_width: c_int;
     }
-
-    /// vsdk/cmdline.cpp: `extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;`
-    #[no_mangle]
-    pub static files_cmdline_head: S<*mut c_void> = S(&raw mut cmdline_params as _);
 
     /// game/new_credits.cpp: `extern "C" const int *const tables_game_credits_text_width = credits_text_width;`
     #[no_mangle]
@@ -321,25 +215,6 @@ pub mod single {
     /// 0x248b008
     #[no_mangle]
     pub static mut lamp_glow_count: c_int = 0;
-
-    /// 0x5a9604 (vsdk/unnamed_build_stamp_0x52f450.cpp): the placeholders of the retail exe.
-    #[no_mangle]
-    pub static mut build_stamp_checksum: c_int = 0x0101_0101;
-    /// 0x5a9608
-    #[no_mangle]
-    pub static mut build_stamp_expiry: c_int = 0x0202_0202;
-    /// 0x5a960c: 72 bytes, the rest zero.
-    #[no_mangle]
-    pub static mut build_stamp_name: Al16<[u8; 72]> = {
-        let text = b"Read the Foundation Novels from Asimov.  I liked them.";
-        let mut a = [0u8; 72];
-        let mut i = 0;
-        while i < text.len() {
-            a[i] = text[i];
-            i += 1;
-        }
-        Al16(a)
-    };
 
     /// src/link/x64_stubs.c: EAX.DLL ordinal 5 has no 64-bit DLL; plain DirectSound instead, so the game finds no EAX property set.
     #[no_mangle]

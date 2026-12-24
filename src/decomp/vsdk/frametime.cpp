@@ -122,13 +122,11 @@ static void frametime_wait_us(int us)
 // stays here; the Rust reaches it through this table. frametime_wait_us stays C++ (the Rust calls it as a world call
 // through the wrapper below). Under RUST_MEM_TIME_CHECK the windows' world calls go to the glue's recorders.
 #include "engine/rust/mem_time_rust.h"
-#ifndef RUST_DATA_RETIRED   // link-build --retire data: src/rust/pathfinding/src/retired_data.rs
 extern "C" const mem_time_ft_data mem_time_ft_d = {
     &actual_frametime, &reported_frametime, &fps, &frametime_divisor, &min_reported_frametime, &max_reported_frametime,
     &frametime_history_index, frametime_history, &frametime_saved_min, &frametime_saved_max, &frames_rendered,
     &milliseconds_unpaused, &previous_done_time, &total_history_frametime, &Frametime_initialized, &Frametime_paused,
     &Animation_timer_paused, &frametime_ms_carry, &exp_repro_virtual, &exp_repro_dt, &exp_display_exact_ms };
-#endif
 // Round 12 (module main_loop, src/rust/notes/main_loop.md): with RUST_MAIN_LOOP the wrapper is the C++ reference
 // cpp_mem_time_frametime_wait_us and modern/rust_main_loop.cpp defines the public name (the Rust's frametime_wait_us).
 // The static frametime_wait_us above stays the reference body under its own name (internal; FrameDone's C++ reference
