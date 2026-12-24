@@ -128,8 +128,9 @@ if (cmd === "start") {
     const handle = /26B63E4:((?: [0-9A-F]{2})+)/i.exec(out);
     const movie = !!handle && !/^( 00)+$/.test(handle[1]);
     menu = /state=1\b/.test(out) && !!handle && !movie;
-    // Esc only while a movie is open: on the main menu itself Esc quits the game.
-    if (!menu) await run(movie ? "key Esc; wait 500" : "wait 500").catch(() => {});
+    // Esc only while a movie is open: on the main menu itself Esc quits the game. AGENT_NO_MOVIE_ESC=1 (round 15, 2026-12-23):
+    // no Esc at all, the intro movies play to their end (an Esc sent as a movie ends reaches the main menu and quits the game).
+    if (!menu) await run(movie && !process.env.AGENT_NO_MOVIE_ESC ? "key Esc; wait 500" : "wait 500").catch(() => {});
   }
   console.log(menu ? "agent ready" : "agent ready (main menu not seen)");
 } else if (cmd === "run") {
