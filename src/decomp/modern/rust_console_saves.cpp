@@ -20,6 +20,7 @@
 // No function here draws a random number. Differences go to experimental.log ("rust console_saves: <name> differs ..."),
 // with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_CONSOLE_SAVES
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/console_saves.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -108,15 +109,19 @@ __attribute__((noreturn)) void console_saves_cb_error_jump()
 void console_saves_cb_load_script(const char *name) { load_script(name); }
 void *console_saves_cb_living_from_handle(int h) { return living_from_handle(h); }
 #endif
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_num_target_points(void *c) { return ((Character *)c)->info->num_target_points; }
+#endif
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_set_mode(void *c, int mode, int sub) { return ((Character *)c)->ai.set_mode(mode, sub); }
 void console_saves_cb_cutscene_play(const char *name) { cutscene_play(name); }
 void console_saves_cb_cutscene_change_level_for(const char *name) { cutscene_change_level_for(name); }
 char *console_saves_cb_file_get_full_dir(int path_id, char *out) { return file_get_full_dir(path_id, out); }
 #endif
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *console_saves_cb_level_filename() { return level_filename; }
 const char *console_saves_cb_level_script_name() { return level_script_name; }
+#endif
 // levelchars' date line: time, localtime, asctime in the C++'s order.
 const char *console_saves_cb_date_text()
 {
@@ -124,9 +129,11 @@ const char *console_saves_cb_date_text()
     struct tm *tm = localtime(&t);
     return asctime(tm);
 }
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *console_saves_cb_living_head() { return &living_list; }
 void *console_saves_cb_living_next(void *c) { return ((Character *)c)->live_next; }
 int console_saves_cb_char_species(void *c) { return ((Character *)c)->info->species; }
+#endif
 int console_saves_cb_species_entry(int i, const char **name)
 {
     *name = species_table[i].name;
@@ -403,8 +410,10 @@ void console_saves_cb_ui_message_box_show(const char *t, const char *x, int a, i
 }
 void console_saves_cb_saveload_refresh(bool m) { saveload_refresh(m); }
 #endif
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *console_saves_cb_xstr(int id) { return localize_strings[id]; }
 const char *console_saves_cb_level_script_name_buf() { return level_script_name; }
+#endif
 }
 
 #ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
@@ -559,4 +568,5 @@ void saveload_delete_save(int button) { RG_TRACE_ONLY(&M, CS_SAVELOAD_DELETE_SAV
 int automap_labels_save() { RG_TRACE_ONLY(&M, CS_AUTOMAP_LABELS_SAVE, cpp_automap_labels_save()); }
 #endif
 
+#endif // RUST_CONSOLE_SAVES_RETIRED
 #endif // RUST_CONSOLE_SAVES

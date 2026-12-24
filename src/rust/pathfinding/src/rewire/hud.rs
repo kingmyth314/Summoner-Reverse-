@@ -336,3 +336,191 @@ pub unsafe extern "C" fn hud_cb_party_toggle_hold() {
     extern "C" { fn rs_gameplay_party_toggle_hold() -> i32; }
     rs_gameplay_party_toggle_hold();
 }
+
+// ---- By hand (round 15 stage 2, 2026-12-23) ----
+
+use core::ffi::{c_char, c_void};
+extern "C" {
+    fn rs_hud_level_exit_step_back_thunk(button: i32);
+    fn rs_hud_confirm_level_exit_cb(button: i32);
+    fn rs_hud_key_h_cb(button: i32);
+    fn rs_hud_confirm_quit_cb(button: i32);
+}
+/// `const int rs_hud_plant = 0;` (the planted faults are scratch builds of the C++ glue only)
+#[no_mangle]
+pub static rs_hud_plant: i32 = 0;
+/// `void (*const hud_cb_ptr_level_exit_step_back_thunk)(int) = hud_level_exit_step_back_thunk;`
+#[no_mangle]
+pub static hud_cb_ptr_level_exit_step_back_thunk: unsafe extern "C" fn(i32) = rs_hud_level_exit_step_back_thunk;
+/// `void (*const hud_cb_ptr_confirm_level_exit_cb)(int) = hud_confirm_level_exit_cb;`
+#[no_mangle]
+pub static hud_cb_ptr_confirm_level_exit_cb: unsafe extern "C" fn(i32) = rs_hud_confirm_level_exit_cb;
+/// `void (*const hud_cb_ptr_key_h_cb)(int) = hud_key_h_cb;`
+#[no_mangle]
+pub static hud_cb_ptr_key_h_cb: unsafe extern "C" fn(i32) = rs_hud_key_h_cb;
+/// `void (*const hud_cb_ptr_confirm_quit_cb)(int) = hud_confirm_quit_cb;`
+#[no_mangle]
+pub static hud_cb_ptr_confirm_quit_cb: unsafe extern "C" fn(i32) = rs_hud_confirm_quit_cb;
+
+/// hud_cb_char_step_back (cur_character is read again for every line, as the C++):
+/// `cur_character->last_pos = level_exit_return_pos; cur_character->pos = level_exit_return_pos; CHAR_HM(cur_character)->set_6ac(0);
+/// CHAR_HM(cur_character)->set_locomotion_speed(0); CHARINST_HM(cur_character)->clear_action_anims(); CHARINST_HM(cur_character)->clear_state_anims();
+/// CHAR_HM(cur_character)->update_locomotion_anim(); AI_HM(cur_character)->goals_clear(); AI_HM(cur_character)->go_idle();`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_char_step_back() {
+    extern "C" {
+        static mut cur_character: *mut u8;
+        static mut level_exit_return_pos: [f32; 3];
+        fn rs_char_motion_set_6ac(c: *mut u8, v: f32);
+        fn rs_char_motion_set_locomotion_speed(c: *mut u8, v: f32);
+        fn rs_ci_clear_action_anims(ci: *mut u8);
+        fn rs_ci_clear_state_anims(ci: *mut u8);
+        fn rs_char_motion_update_locomotion_anim(c: *mut u8);
+        fn rs_goals_doors_goals_clear(ai: *mut u8);
+        fn rs_ai_go_idle(ai: *mut u8);
+    }
+    *(cur_character.add(0x28) as *mut [f32; 3]) = level_exit_return_pos;
+    *(cur_character.add(0x1c) as *mut [f32; 3]) = level_exit_return_pos;
+    rs_char_motion_set_6ac(cur_character, 0.0);
+    rs_char_motion_set_locomotion_speed(cur_character, 0.0);
+    rs_ci_clear_action_anims(*(cur_character.add(0x328) as *const *mut u8));
+    rs_ci_clear_state_anims(*(cur_character.add(0x328) as *const *mut u8));
+    rs_char_motion_update_locomotion_anim(cur_character);
+    rs_goals_doors_goals_clear(cur_character.add(0x348));
+    rs_ai_go_idle(cur_character.add(0x348));
+}
+
+/// `void hud_cb_mp_remove_player(void *mp, int reason) { mp_remove_player((mp_player *)mp, reason); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_mp_remove_player(mp: *mut u8, reason: i32) {
+    extern "C" { #[link_name = "_Z16mp_remove_playerP9mp_playeri"] fn mp_remove_player(mp: *mut u8, reason: i32); }
+    mp_remove_player(mp, reason)
+}
+
+/// `void hud_cb_mp_respawn_and_notify(int id) { mp_respawn_and_notify(id); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_mp_respawn_and_notify(id: i32) {
+    extern "C" { #[link_name = "_Z21mp_respawn_and_notifyi"] fn mp_respawn_and_notify(id: i32); }
+    mp_respawn_and_notify(id)
+}
+
+/// `void hud_cb_mp_player_disconnected(int reason, bool quit) { mp_player_disconnected(reason, quit); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_mp_player_disconnected(reason: i32, quit: bool) {
+    extern "C" { #[link_name = "_Z22mp_player_disconnectedib"] fn mp_player_disconnected(reason: i32, quit: bool); }
+    mp_player_disconnected(reason, quit)
+}
+
+/// `return SAVEGAME_HM->hot_button_get(kind, id, member, slot);`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_hot_button_get(kind: *mut i32, id: *mut i32, member: i32, slot: i32) -> bool {
+    extern "C" { static mut savegame_state: u8; fn rs_ls_core_hot_button_get(s: *mut u8, kind: *mut i32, id: *mut i32, member: i32, slot: i32) -> bool; }
+    rs_ls_core_hot_button_get(&raw mut savegame_state, kind, id, member, slot)
+}
+
+/// `void hud_cb_hot_button_set(int kind, int id, int member, int slot) { SAVEGAME_HM->hot_button_set(kind, id, member, slot); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_hot_button_set(kind: i32, id: i32, member: i32, slot: i32) {
+    extern "C" { static mut savegame_state: u8; fn rs_ls_core_hot_button_set(s: *mut u8, kind: i32, id: i32, member: i32, slot: i32); }
+    rs_ls_core_hot_button_set(&raw mut savegame_state, kind, id, member, slot)
+}
+
+/// `ai_service_req req; req.type = type; ai_service_request(&req);` (three ints; the C++ leaves the other two unwritten)
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_ai_service_request(ty: i32) {
+    extern "C" { fn rs_goals_doors_ai_service_request(req: *const i32); }
+    let req = [ty, 0, 0];
+    rs_goals_doors_ai_service_request(req.as_ptr())
+}
+
+/// `int hud_cb_sprintf_s(char *out, const char *f, const char *s) { return sprintf(out, f, s); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_sprintf_s(out: *mut c_char, f: *const c_char, s: *const c_char) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, s)
+}
+
+/// `int hud_cb_sprintf_sis(char *out, const char *f, const char *a, int i, const char *b) { return sprintf(out, f, a, i, b); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_sprintf_sis(out: *mut c_char, f: *const c_char, a: *const c_char, i: i32, b: *const c_char) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, a, i, b)
+}
+
+/// `return sprintf(out, f, s, a, b, c, d);`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_sprintf_s4i(out: *mut c_char, f: *const c_char, s: *const c_char, a: i32, b: i32, c: i32, d: i32) -> i32 {
+    crate::glue::cfmt::sprintf!(out, f, s, a, b, c, d)
+}
+
+/// `int hud_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_stricmp(a: *const c_char, b: *const c_char) -> i32 {
+    extern "C" { fn _stricmp(a: *const c_char, b: *const c_char) -> i32; }
+    _stricmp(a, b)
+}
+
+/// `return SAVEGAME_HM->read_info(name, level_file, level_name, a, b, desc, 0) != 0;`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_savegame_read_info(name: *const c_char, level_file: *mut c_char, level_name: *mut c_char, a: *mut i32, b: *mut f32,
+                                                   desc: *mut c_char) -> bool {
+    extern "C" {
+        static mut savegame_state: u8;
+        fn rs_console_saves_savegame_read_info(sg: *mut u8, filename: *const c_char, level_name: *mut c_char, script_name: *mut c_char,
+                                               unk_a8: *mut i32, level_time: *mut f32, description: *mut c_char, version: *mut i32) -> i32;
+    }
+    rs_console_saves_savegame_read_info(&raw mut savegame_state, name, level_file, level_name, a, b, desc, core::ptr::null_mut()) != 0
+}
+
+/// hud_cb_quicksave_count_files: `file_find_files(&files, path_savegame, "*.sav", 0, 0); count = 0; for (e = files.next; e != &files; e = e->next) count++;
+/// while (files.next != &files) { files.prev = files.next; files.next = files.prev->next; delete files.prev; }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_quicksave_count_files() -> i32 {
+    /// file_find_node (vsdk/vfile/file.h), 0x48 bytes.
+    #[repr(C)]
+    struct Node {
+        next: *mut Node,
+        prev: *mut Node,
+        rest: [u64; 7],
+    }
+    const _: () = assert!(core::mem::size_of::<Node>() == 0x48);
+    extern "C" {
+        static path_savegame: i32;
+        fn rs_vfile_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32, cb: *const c_void);
+        fn rs_allocators_delete(p: *mut c_void);
+    }
+    let mut store = core::mem::MaybeUninit::<Node>::uninit();
+    let files = store.as_mut_ptr();
+    rs_vfile_file_find_files(files as *mut c_void, path_savegame, c"*.sav".as_ptr(), 0, core::ptr::null());
+    let mut count = 0;
+    let mut e = (*files).next;
+    while e != files {
+        count += 1;
+        e = (*e).next;
+    }
+    while (*files).next != files {
+        (*files).prev = (*files).next;
+        (*files).next = (*(*files).prev).next;
+        rs_allocators_delete((*files).prev as *mut c_void);
+    }
+    count
+}
+
+/// `return SAVEGAME_HM->write(name, n, desc) != 0;`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_savegame_write(name: *const c_char, n: i32, desc: *const c_char) -> bool {
+    extern "C" { static mut savegame_state: u8; fn rs_console_saves_savegame_write(sg: *mut u8, filename: *const c_char, unk: i32, description: *const c_char) -> i32; }
+    rs_console_saves_savegame_write(&raw mut savegame_state, name, n, desc) != 0
+}
+
+/// `bool hud_cb_camera_high_view_suppressed() { return game_camera.high_view_suppressed != 0; }`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_camera_high_view_suppressed() -> bool {
+    extern "C" { static game_camera: u8; }
+    *(&raw const game_camera).add(8) != 0
+}
+
+/// `Color k(r, g, b, a); memcpy(c, &k, sizeof k);`
+#[no_mangle]
+pub unsafe extern "C" fn hud_cb_color_ctor(c: *mut u8, r: i32, g: i32, b: i32, a: i32) {
+    extern "C" { fn rs_object_life_color_ctor(c: *mut u8, r: i32, g: i32, b: i32, a: i32); }
+    rs_object_life_color_ctor(c, r, g, b, a)
+}

@@ -51,10 +51,12 @@
 #define fake registry_fake
 #define reg_width registry_reg_width
 #define reg_height registry_reg_height
+#ifndef RUST_REGISTRY_RETIRED   // round 15 stage 2: src/rewire/registry.rs
 extern "C" {
 registry_fake_key registry_fake[MAX_FAKE];
 int registry_reg_width, registry_reg_height;
 }
+#endif
 #else
 static struct {
     bool used;

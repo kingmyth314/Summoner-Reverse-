@@ -15,6 +15,7 @@
 // The planted faults (acceptance only): the glue reads [Debug] RustEditorWindowsFault at the first frame into the
 // Rust's rs_editor_windows_fault (editor_windows.rs; 0 or absent in every normal run) and logs "PLANTED FAULT".
 #ifdef RUST_EDITOR_WINDOWS
+#ifndef RUST_EDITOR_WINDOWS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/editor_windows.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stddef.h>
 #include "engine/rust/editor_windows_rust.h"
@@ -251,4 +252,5 @@ void script_editor_fill_action_lists()
     EW_RUN(EW_FILL_ACTION_LISTS, rs_editor_windows_fill_action_lists(), cpp_script_editor_fill_action_lists());
 }
 
+#endif // RUST_EDITOR_WINDOWS_RETIRED
 #endif // RUST_EDITOR_WINDOWS

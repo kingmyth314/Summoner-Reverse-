@@ -22,6 +22,7 @@
 // No function of the units draws a random number. Differences go to experimental.log ("rust ui_screens: <name>
 // differs ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_UI_SCREENS
+#ifndef RUST_UI_SCREENS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/ui_screens.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -152,9 +153,11 @@ void ui_screens_cb_level_format_display_name(char *out, int level) { level_forma
 int ui_screens_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 int ui_screens_cb_sprintf_str(char *out, const char *fmt, const char *s) { return sprintf(out, fmt, s); }
 int ui_screens_cb_sprintf_2i(char *out, const char *fmt, int a, int b) { return sprintf(out, fmt, a, b); }
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned ui_screens_cb_cur_character_flags() { return cur_character->flags; }
 int ui_screens_cb_local_player_handle() { return mp_local_player->object->handle; }
 unsigned ui_screens_cb_mp_player_flags(void *p) { return ((mp_player *)p)->flags; }
+#endif
 #ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_screens_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 #endif
@@ -420,4 +423,5 @@ void help_next_page()
 
 #endif // RUST_UI_SCREENS_CHECK
 
+#endif // RUST_UI_SCREENS_RETIRED
 #endif // RUST_UI_SCREENS

@@ -155,3 +155,15 @@ pub mod vfile;
 pub mod vfx_lines;
 #[cfg(feature = "retired_visibility_states")]
 pub mod visibility_states;
+#[cfg(feature = "retired_mainmenu")]
+pub mod mainmenu;
+#[cfg(feature = "retired_shops")]
+pub mod shops;
+#[cfg(feature = "retired_ui_core")]
+pub mod ui_core;
+#[cfg(feature = "retired_ui_screens")]
+pub mod ui_screens;
+#[cfg(feature = "retired_registry")]
+pub mod registry;
+#[cfg(feature = "retired_editor_files")]
+pub mod editor_files;

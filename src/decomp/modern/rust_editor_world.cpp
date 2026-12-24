@@ -15,6 +15,7 @@
 // Differences go to experimental.log ("rust editor_world: <name> differs ..."), with counters every 5 s and at exit
 // ([Debug] ExperimentalLog=1). [Debug] RustEditorWorldFault=N plants a fault (editor_world.rs).
 #ifdef RUST_EDITOR_WORLD
+#ifndef RUST_EDITOR_WORLD_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/editor_world.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include "engine/rust/editor_world_rust.h"
 #include <stddef.h>
@@ -463,4 +464,5 @@ bool ui_window::is_shown()
 }
 #endif // RUST_EDITOR_WORLD_CHECK
 
+#endif // RUST_EDITOR_WORLD_RETIRED
 #endif // RUST_EDITOR_WORLD

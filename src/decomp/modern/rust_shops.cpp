@@ -30,6 +30,7 @@
 // a compared call. Differences go to experimental.log ("rust shops: <name> differs ..."), with counters every 5 s and
 // at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_SHOPS
+#ifndef RUST_SHOPS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/shops.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -163,6 +164,7 @@ void shops_cb_interface_set_screen(int id, void *arg) { interface_set_screen(id,
 void shops_cb_interface_close_screen() { interface_close_screen(); }
 void shops_cb_statscreen_refresh_anim(void *c) { statscreen_refresh_anim((Character *)c); }
 #endif
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int shops_cb_char_type(void *c) { return ((Character *)c)->type; }
 unsigned shops_cb_char_flags(void *c) { return ((Character *)c)->flags; }
 void *shops_cb_char_live_next(void *c) { return ((Character *)c)->live_next; }
@@ -171,6 +173,7 @@ int shops_cb_char_species(void *c) { return ((Character *)c)->info->species; }
 int shops_cb_char_handle(void *c) { return ((Character *)c)->handle; }
 void *shops_cb_player_next(void *p) { return ((Player *)p)->next; }
 int shops_cb_player_handle(void *p) { return ((Player *)p)->handle; }
+#endif
 #ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 shopkeeper *shops_cb_level_shopkeeper_find(const char *name) { return level_shopkeeper_find(name); }
 bool shops_cb_item_type_is_identified(ItemType *t) { return item_type_is_identified(t); }
@@ -252,8 +255,10 @@ void shops_cb_light_desc_construct(void *light) { new (light) gr_light_desc(); }
 #ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *shops_cb_vim_load(const char *name, int arg) { return vim_load(name, arg); }
 #endif
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int shops_cb_vim_num_textures(vim *v) { return v->num_textures; }
 int shops_cb_vim_texture(vim *v, int i) { return v->textures[i]; }
+#endif
 #ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int shops_cb_vim_find_tag(vim *v, const char *name) { return vim_find_tag(v, name); }
 void shops_cb_gr_page_in(int bm, int flags) { gr_page_in(bm, flags); }
@@ -644,4 +649,5 @@ void items_reset_paging()
 
 #endif // RUST_SHOPS_CHECK
 
+#endif // RUST_SHOPS_RETIRED
 #endif // RUST_SHOPS

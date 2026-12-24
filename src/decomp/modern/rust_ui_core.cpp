@@ -19,6 +19,7 @@
 // No function of the units draws a random number. Differences go to experimental.log ("rust ui_core: <name> differs
 // ..."), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_UI_CORE
+#ifndef RUST_UI_CORE_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/ui_core.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #ifndef FIXED_BUILD
 #error "rust_ui_core.cpp: RUST_UI_CORE is built only in the 64-bit player build (FIXED_BUILD)"
@@ -254,6 +255,7 @@ void ui_core_cb_gr_reset_clip() { gr::reset_clip(); }
 #include "experimental/ui_shift.h"
 
 extern "C" {
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_party_list() { return &party_list; }
 void *ui_core_cb_living_list() { return &living_list; }
 void *ui_core_cb_party_leader() { return party_leader; }
@@ -264,22 +266,28 @@ int ui_core_cb_mp_local_player_handle() { return mp_local_player->object->handle
 int ui_core_cb_cutscene_data_flags() { return cutscene_data->flags; }
 int ui_core_cb_texture_quality() { return Summoner_options.texture_quality; }
 float ui_core_cb_camera_fov() { return camera_fov; }
+#endif
 void ui_core_cb_set_camera_fov(float fov) { camera_fov = fov; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *ui_core_cb_item_type_name(int i) { return item_types[i].name; }
 const char *ui_core_cb_charinfo_name(int i) { return char_infos[i].name; }
+#endif
 int ui_core_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_matrix_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
 #endif
 void ui_core_cb_matrix_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
 
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_char_handle(Character *c) { return c->handle; }
 unsigned ui_core_cb_char_flags(Character *c) { return c->flags; }
 int ui_core_cb_char_type(Character *c) { return c->type; }
 void *ui_core_cb_char_live_next(Character *c) { return c->live_next; }
+#endif
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_char_is_main_hero(Character *c) { return c->is_main_hero(); }
 #endif
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_char_anim_statscreen(Character *c) { return c->anim_statscreen; }
 int ui_core_cb_char_loco_anim(Character *c, int i) { return c->loco_anims[i]; }
 void *ui_core_cb_char_equipment(Character *c, int i) { return c->equipment[i]; }
@@ -289,9 +297,12 @@ unsigned ui_core_cb_info_flags(char_info *info) { return info->flags; }
 int ui_core_cb_info_size(char_info *info) { return info->size; }
 float *ui_core_cb_char_pos(Character *c) { return &c->pos.x; }
 void *ui_core_cb_char_instance(Character *c) { return c->instance; }
+#endif
 void ui_core_cb_char_set_instance(Character *c, character_instance *ci) { c->instance = ci; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int *ui_core_cb_char_vim_textures(Character *c) { return c->instance->character->mesh->vim->textures; }
 int ui_core_cb_char_vim_num_textures(Character *c) { return c->instance->character->mesh->vim->num_textures; }
+#endif
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_char_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 int *ui_core_cb_charinfo_get_multi_appearance(char_info *info) { return (int *)charinfo_get_multi_appearance(info); }
@@ -308,10 +319,12 @@ void ui_core_cb_ci_process(character_instance *ci, float t, bool b, int i) { ci-
 void *ui_core_cb_player_from_handle(int h) { return player_from_handle(h); }
 void *ui_core_cb_living_from_handle(int h) { return living_from_handle(h); }
 #endif
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_player_next(Player *p) { return p->next; }
 void *ui_core_cb_player_prev(Player *p) { return p->prev; }
 int ui_core_cb_player_handle(Player *p) { return p->handle; }
 void *ui_core_cb_player_mp_owner(Player *p) { return p->mp_owner; }
+#endif
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_party_select_member(Player *p) { party_select_member(p); }
 #endif
@@ -320,11 +333,15 @@ void ui_core_cb_party_select_member(Player *p) { party_select_member(p); }
 void *ui_core_cb_vfx_load(const char *name, int a) { return vfx_load(name, a); }
 void ui_core_cb_vfx_instance_free(vfx_instance *v) { vfx_instance_free(v); }
 #endif
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_vfx_lights(vfx_instance *v) { return v->lights; }
+#endif
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_effect_get_base(int id) { return effect_get_base(id); }
 #endif
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *ui_core_cb_base_light_tracks(vfx_base *base) { return base->light_tracks; }
+#endif
 void ui_core_cb_light_pos(vfx_light_desc *l, float *out) { out[0] = l->pos.x; out[1] = l->pos.y; out[2] = l->pos.z; }
 #ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_light_sample(vfx_light_desc *l, char *track, float t) { l->sample(track, t); }
@@ -336,7 +353,9 @@ void ui_core_cb_light_fields(vfx_light_desc *l, int *range, int *r, int *g, int 
     *g = l->g;
     *b = l->b;
 }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_light_next(vfx_light_desc *l) { return l->next; }
+#endif
 int ui_core_cb_light_create_point(float *pos, float a, float range, float c, float r, float g, float b, int d)
 {
     return light_create_point((vector3 *)pos, a, range, c, r, g, b, d);
@@ -1105,4 +1124,5 @@ void ui_apply_pulse_rgb(float *r, float *g, float *b, float offset)
 
 #endif // RUST_UI_CORE_CHECK
 
+#endif // RUST_UI_CORE_RETIRED
 #endif // RUST_UI_CORE

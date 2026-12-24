@@ -32,6 +32,7 @@
 // lists passive skills as active rows: a state fault) and --define SKILL_SPELL_PLANT_DRAW (skills_draw_list draws the
 // rows 2 pixels to the right: a draw fault). The Rust reads the two constants below.
 #ifdef RUST_SKILL_SPELL
+#ifndef RUST_SKILL_SPELL_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/skill_spell.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -264,7 +265,9 @@ int skill_spell_cb_ui_choice_popup_frame(int key) { return ui_choice_popup_frame
 void skill_spell_cb_ui_choice_popup_draw() { ui_choice_popup_draw(); }
 int skill_spell_cb_party_count_active() { return party_count_active(); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_party_cycle(int dir) { party_cycle(dir); }
+#endif
 #ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_hud_drag_icon_begin(int x, int y, int w, int h, int kind, int id) { hud_drag_icon_begin(x, y, w, h, kind, id); }
 int skill_spell_cb_skill_find_by_display_name(const char *name) { return skill_find_by_display_name(name); }
@@ -283,17 +286,23 @@ void skill_spell_cb_world_pick_set_skill_filter(int skill) { world_pick_set_skil
 void skill_spell_cb_world_pick_clear_filter() { world_pick_clear_filter(); }
 void *skill_spell_cb_door_from_lobj(void *l) { return door_from_lobj((lobj *)l); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float skill_spell_cb_door_lock(void *door) { return ((door_info *)door)->lock; }
 const char *skill_spell_cb_lobj_name(void *l) { return ((lobj *)l)->name; }
+#endif
 #ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_two_stage_get(bool *open, bool *locked, void *l) { savegame_state.two_stage_get(open, locked, (lobj *)l); }
 void skill_spell_cb_two_stage_set(bool open, bool locked, void *l) { savegame_state.two_stage_set(open, locked, (lobj *)l); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_level_script_use(const char *name) { level_script_use(name); }
+#endif
 #ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_feedback_play(int species, int event, const float *pos) { feedback_play(species, event, (const vector3 *)pos); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float skill_spell_cb_container_lock(void *box) { return ((container *)box)->lock; }
+#endif
 void skill_spell_cb_container_clear_lock(void *box) { ((container *)box)->lock = 0.0f; }
 void skill_spell_cb_printf_pick(double skill, double lock) { printf("Pick skill %f, container %f\n", skill, lock); }
 void skill_spell_cb_printf_pick_success() { printf("Pick success!\n"); }
@@ -301,10 +310,14 @@ void skill_spell_cb_printf_pick_success() { printf("Pick success!\n"); }
 void skill_spell_cb_hud_show_message(const char *text) { hud_show_message(text); }
 void skill_spell_cb_object_open_pickup(void *box) { object_open_pickup((obj *)box); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int skill_spell_cb_item_value(void *item) { return ((item_info *)item)->type->value; }
+#endif
 void skill_spell_cb_item_clear_unidentified(void *item) { ((item_info *)item)->type->flags &= ~1; }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *skill_spell_cb_summon_player_mp_owner() { return summon_player->mp_owner; }
 int skill_spell_cb_leader_num_progression() { return party_leader->num_progression; }
+#endif
 void skill_spell_cb_leader_progression(int i, int *skill, int *level)
 {
     const skill_progression *p = &party_leader->progression[i];
@@ -314,6 +327,7 @@ void skill_spell_cb_leader_progression(int i, int *skill, int *level)
 #ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float skill_spell_cb_char_get_skill(void *c, int skill) { return C(c)->get_skill(skill); }
 #endif
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned skill_spell_cb_char_flags(void *c) { return C(c)->flags; }
 int skill_spell_cb_char_ap(void *c) { return C(c)->ap; }
 int skill_spell_cb_char_level(void *c) { return C(c)->level; }
@@ -325,6 +339,7 @@ int skill_spell_cb_char_obj_type(void *c) { return C(c)->type; }
 float *skill_spell_cb_char_pos(void *c) { return (float *)&C(c)->pos; }
 void *skill_spell_cb_char_weapon(void *c) { return C(c)->equipment[5]; }
 int skill_spell_cb_item_weapon_class(void *item) { return ((item_info *)item)->type->weapon_class; }
+#endif
 #ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool skill_spell_cb_ai_is_mode(void *c, int mode, int sub) { return C(c)->ai.is_mode(mode, sub); }
 bool skill_spell_cb_ai_is_casting(void *c) { return C(c)->ai.is_casting(); }
@@ -702,4 +717,5 @@ TRACE_V(CHARACTER_CAST_AT_POINT, character_cast_at_point, (int spell, vector3 *p
 
 #endif // RUST_SKILL_SPELL_CHECK
 
+#endif // RUST_SKILL_SPELL_RETIRED
 #endif // RUST_SKILL_SPELL

@@ -23,6 +23,7 @@
 #include "engine/rust/registry_rust.h"
 
 #ifdef REGISTRY_WRAPPED
+#ifndef RUST_REGISTRY_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/registry.rs, the alias rows in tools/retire-aliases-screens.mjs)
 #include "experimental/experimental.h"
 #include "../../summonerfix/screensize.h"
 #ifdef RUST_REGISTRY
@@ -664,4 +665,5 @@ extern "C" void registry_rec(int, int, const void *, const char *, const char *,
 #endif // RUST_REGISTRY_CHECK
 
 #endif // RUST_REGISTRY
+#endif // RUST_REGISTRY_RETIRED
 #endif // REGISTRY_WRAPPED

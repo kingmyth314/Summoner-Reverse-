@@ -142,10 +142,10 @@ static inline void exp_module_frames()
 #ifdef RUST_CA_MESH
     rust_ca_mesh_frame();
 #endif
-#ifdef RUST_MAINMENU
+#if defined(RUST_MAINMENU) && !defined(RUST_MAINMENU_RETIRED)
     rust_mainmenu_frame();
 #endif
-#ifdef RUST_REGISTRY
+#if defined(RUST_REGISTRY) && !defined(RUST_REGISTRY_RETIRED)
     rust_registry_frame();
 #endif
 #ifdef RUST_LS_CORE
@@ -172,7 +172,7 @@ static inline void exp_module_frames()
 #ifdef RUST_HARNESS
     rust_harness_frame();
 #endif
-#ifdef RUST_UI_SCREENS
+#if defined(RUST_UI_SCREENS) && !defined(RUST_UI_SCREENS_RETIRED)
     rust_ui_screens_frame();
 #endif
 #ifdef RUST_GAME_MISC
@@ -202,37 +202,37 @@ static inline void exp_module_frames()
 #ifdef RUST_UI_WINDOW
     rust_ui_window_frame();
 #endif
-#ifdef RUST_UI_CORE
+#if defined(RUST_UI_CORE) && !defined(RUST_UI_CORE_RETIRED)
     rust_ui_core_frame();
 #endif
-#ifdef RUST_HUD
+#if defined(RUST_HUD) && !defined(RUST_HUD_RETIRED)
     rust_hud_frame();
 #endif
 #ifdef RUST_DIALOGUE
     rust_dialogue_frame();
 #endif
-#ifdef RUST_INVENTORY
+#if defined(RUST_INVENTORY) && !defined(RUST_INVENTORY_RETIRED)
     rust_inventory_frame();
 #endif
-#ifdef RUST_SHOPS
+#if defined(RUST_SHOPS) && !defined(RUST_SHOPS_RETIRED)
     rust_shops_frame();
 #endif
-#ifdef RUST_STATUS
+#if defined(RUST_STATUS) && !defined(RUST_STATUS_RETIRED)
     rust_status_frame();
 #endif
-#ifdef RUST_SKILL_SPELL
+#if defined(RUST_SKILL_SPELL) && !defined(RUST_SKILL_SPELL_RETIRED)
     rust_skill_spell_frame();
 #endif
-#ifdef RUST_SAVELOAD
+#if defined(RUST_SAVELOAD) && !defined(RUST_SAVELOAD_RETIRED)
     rust_saveload_frame();
 #endif
-#ifdef RUST_OPTIONS
+#if defined(RUST_OPTIONS) && !defined(RUST_OPTIONS_RETIRED)
     rust_options_frame();
 #endif
-#ifdef RUST_AUTOMAP
+#if defined(RUST_AUTOMAP) && !defined(RUST_AUTOMAP_RETIRED)
     rust_automap_frame();
 #endif
-#ifdef RUST_SIDE_SCREENS
+#if defined(RUST_SIDE_SCREENS) && !defined(RUST_SIDE_SCREENS_RETIRED)
     rust_side_screens_frame();
 #endif
 #ifdef RUST_SOUND_LIB
@@ -307,7 +307,7 @@ static inline void exp_module_frames()
 #ifdef RUST_MAIN_LOOP
     rust_main_loop_frame();
 #endif
-#ifdef RUST_CONSOLE_SAVES
+#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
     rust_console_saves_frame();
 #endif
 #ifdef RUST_DATA_PILOT
@@ -319,13 +319,13 @@ static inline void exp_module_frames()
 #ifdef RUST_LISTBOX
     rust_listbox_frame();
 #endif
-#ifdef RUST_EDITOR_FILES
+#if defined(RUST_EDITOR_FILES) && !defined(RUST_EDITOR_FILES_RETIRED)
     rust_editor_files_frame();
 #endif
-#ifdef RUST_EDITOR_WINDOWS
+#if defined(RUST_EDITOR_WINDOWS) && !defined(RUST_EDITOR_WINDOWS_RETIRED)
     rust_editor_windows_frame();
 #endif
-#ifdef RUST_EDITOR_WORLD
+#if defined(RUST_EDITOR_WORLD) && !defined(RUST_EDITOR_WORLD_RETIRED)
     rust_editor_world_frame();
 #endif
 }
@@ -481,10 +481,10 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_CA_MESH
     rust_ca_mesh_level_loaded();
 #endif
-#ifdef RUST_MAINMENU
+#if defined(RUST_MAINMENU) && !defined(RUST_MAINMENU_RETIRED)
     rust_mainmenu_level_loaded();
 #endif
-#ifdef RUST_REGISTRY
+#if defined(RUST_REGISTRY) && !defined(RUST_REGISTRY_RETIRED)
     rust_registry_level_loaded();
 #endif
 #ifdef RUST_LS_CORE
@@ -511,7 +511,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_HARNESS
     rust_harness_level_loaded();
 #endif
-#ifdef RUST_UI_SCREENS
+#if defined(RUST_UI_SCREENS) && !defined(RUST_UI_SCREENS_RETIRED)
     rust_ui_screens_level_loaded();
 #endif
 #ifdef RUST_GAME_MISC
@@ -541,37 +541,37 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_UI_WINDOW
     rust_ui_window_level_loaded();
 #endif
-#ifdef RUST_UI_CORE
+#if defined(RUST_UI_CORE) && !defined(RUST_UI_CORE_RETIRED)
     rust_ui_core_level_loaded();
 #endif
-#ifdef RUST_HUD
+#if defined(RUST_HUD) && !defined(RUST_HUD_RETIRED)
     rust_hud_level_loaded();
 #endif
 #ifdef RUST_DIALOGUE
     rust_dialogue_level_loaded();
 #endif
-#ifdef RUST_INVENTORY
+#if defined(RUST_INVENTORY) && !defined(RUST_INVENTORY_RETIRED)
     rust_inventory_level_loaded();
 #endif
-#ifdef RUST_SHOPS
+#if defined(RUST_SHOPS) && !defined(RUST_SHOPS_RETIRED)
     rust_shops_level_loaded();
 #endif
-#ifdef RUST_STATUS
+#if defined(RUST_STATUS) && !defined(RUST_STATUS_RETIRED)
     rust_status_level_loaded();
 #endif
-#ifdef RUST_SKILL_SPELL
+#if defined(RUST_SKILL_SPELL) && !defined(RUST_SKILL_SPELL_RETIRED)
     rust_skill_spell_level_loaded();
 #endif
-#ifdef RUST_SAVELOAD
+#if defined(RUST_SAVELOAD) && !defined(RUST_SAVELOAD_RETIRED)
     rust_saveload_level_loaded();
 #endif
-#ifdef RUST_OPTIONS
+#if defined(RUST_OPTIONS) && !defined(RUST_OPTIONS_RETIRED)
     rust_options_level_loaded();
 #endif
-#ifdef RUST_AUTOMAP
+#if defined(RUST_AUTOMAP) && !defined(RUST_AUTOMAP_RETIRED)
     rust_automap_level_loaded();
 #endif
-#ifdef RUST_SIDE_SCREENS
+#if defined(RUST_SIDE_SCREENS) && !defined(RUST_SIDE_SCREENS_RETIRED)
     rust_side_screens_level_loaded();
 #endif
 #ifdef RUST_SOUND_LIB
@@ -646,7 +646,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_MAIN_LOOP
     rust_main_loop_level_loaded();
 #endif
-#ifdef RUST_CONSOLE_SAVES
+#if defined(RUST_CONSOLE_SAVES) && !defined(RUST_CONSOLE_SAVES_RETIRED)
     rust_console_saves_level_loaded();
 #endif
 #ifdef RUST_DATA_PILOT
@@ -658,13 +658,13 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_LISTBOX
     rust_listbox_level_loaded();
 #endif
-#ifdef RUST_EDITOR_FILES
+#if defined(RUST_EDITOR_FILES) && !defined(RUST_EDITOR_FILES_RETIRED)
     rust_editor_files_level_loaded();
 #endif
-#ifdef RUST_EDITOR_WINDOWS
+#if defined(RUST_EDITOR_WINDOWS) && !defined(RUST_EDITOR_WINDOWS_RETIRED)
     rust_editor_windows_level_loaded();
 #endif
-#ifdef RUST_EDITOR_WORLD
+#if defined(RUST_EDITOR_WORLD) && !defined(RUST_EDITOR_WORLD_RETIRED)
     rust_editor_world_level_loaded();
 #endif
 }

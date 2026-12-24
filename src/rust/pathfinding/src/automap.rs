@@ -1527,7 +1527,7 @@ unsafe fn mouse_in_panel(x: i32, y: i32) -> bool {
 unsafe fn bool_command(v: *mut u8, cmd: *const c_char, var: *const c_char) {
     let buf = addr_of_mut!(string_buffer) as *mut c_char;
     if calling_a_command_function != 0 {
-        automap_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32);
+        automap_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             *v = 1;
         } else if arg_type & ARG_FALSE != 0 {

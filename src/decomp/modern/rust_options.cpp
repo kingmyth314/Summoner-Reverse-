@@ -27,6 +27,7 @@
 // and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ (plain, settled, and the check build's
 // compared C++ side) has no fault.
 #ifdef RUST_OPTIONS
+#ifndef RUST_OPTIONS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/options.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -162,7 +163,9 @@ bool options_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button)
 bool options_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 bool options_cb_ui_choice_popup_is_active() { return ui_choice_popup_is_active(); }
 #endif
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned int *options_cb_pxo_cfg_flags_ptr() { return &pxo_cfg_flags; }
+#endif
 
 // The world: in dry mode (the Rust side of a comparison) recorded only.
 #define DRY(...)                                                                                                       \
@@ -493,4 +496,5 @@ int options_handle_click(int key)
 
 #endif // RUST_OPTIONS_CHECK
 
+#endif // RUST_OPTIONS_RETIRED
 #endif // RUST_OPTIONS

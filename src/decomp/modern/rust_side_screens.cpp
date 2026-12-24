@@ -30,6 +30,7 @@
 // first frame into the Rust's rs_side_screens_fault (1-8, side_screens.rs; 0 or absent in every normal run) and logs
 // "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_SIDE_SCREENS
+#ifndef RUST_SIDE_SCREENS_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/side_screens.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -240,6 +241,7 @@ extern "C" {
 // Accessors.
 void *side_screens_cb_quest_at(int i) { return &quest_table[i]; }
 int side_screens_cb_quest_index(void *q) { return (int)(Q(q) - quest_table); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned char side_screens_cb_quest_side(void *q) { return Q(q)->side_quest; }
 const char *side_screens_cb_quest_name(void *q) { return Q(q)->name; }
 const char *side_screens_cb_quest_step_text(void *q, int step) { return Q(q)->steps[step].text; }
@@ -250,23 +252,30 @@ void *side_screens_cb_char_weapon(void *c) { return C(c)->equipment[5]; }
 unsigned side_screens_cb_char_info_flags(void *c) { return C(c)->info->flags; }
 int side_screens_cb_weapon_damage(void *w) { return (unsigned short)((item_info *)w)->type->damage; }
 int side_screens_cb_info_damage(void *c) { return (unsigned short)C(c)->info->damage; }
+#endif
 void side_screens_cb_info_resistance(void *c, int *out) { memcpy(out, &C(c)->info->resistance, sizeof(resistance_set)); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char **side_screens_cb_damage_type_name_slot(int i) { return damage_type_loc_names[i]; }
 char **side_screens_cb_resistance_level_name_slot(int r) { return resistance_level_names[r]; }
 void *side_screens_cb_char_live_next(void *c) { return C(c)->live_next; }
 void *side_screens_cb_living_inactive_head() { return &living_list_inactive; }
 void *side_screens_cb_party_head() { return &party_list; }
 void *side_screens_cb_player_next(void *p) { return ((Player *)p)->next; }
+#endif
 int side_screens_cb_player_species(void *p) { return living_from_handle(((Player *)p)->handle)->info->species; }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float side_screens_cb_level_session_time() { return level_session_time; }
 const char *side_screens_cb_level_script_name() { return level_script_name; }
 unsigned side_screens_cb_mempool_offset() { return level_mempool.offset; }
+#endif
 void side_screens_cb_mempool_set_offset(unsigned off) { level_mempool.offset = off; }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int side_screens_cb_console_calling() { return calling_a_command_function; }
 int side_screens_cb_console_help() { return doing_help_for_comand; }
 int side_screens_cb_console_status() { return checking_status_for_command; }
 unsigned side_screens_cb_arg_type() { return arg_type; }
 char *side_screens_cb_string_buffer() { return string_buffer; }
+#endif
 
 // Calls.
 #ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
@@ -358,7 +367,9 @@ bool side_screens_cb_script_object_is_type5(int obj) { return script_object_is_t
 bool side_screens_cb_script_npc_near_player(const char *name, float dist) { return script_npc_near_player(name, dist); }
 int side_screens_cb_lobj_find_by_name(const char *name) { return lobj_find_by_name(name); }
 #endif
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *side_screens_cb_lobj_at(int i) { return &lobjs[i]; }
+#endif
 #ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *side_screens_cb_door_from_lobj(void *l) { return door_from_lobj((lobj *)l); }
 void side_screens_cb_two_stage_get(bool *open, bool *locked, void *l) { savegame_state.two_stage_get(open, locked, (lobj *)l); }
@@ -948,4 +959,5 @@ void credits_get_line_size(int *w, int *h, char *s)
 
 #endif // RUST_SIDE_SCREENS_CHECK
 
+#endif // RUST_SIDE_SCREENS_RETIRED
 #endif // RUST_SIDE_SCREENS

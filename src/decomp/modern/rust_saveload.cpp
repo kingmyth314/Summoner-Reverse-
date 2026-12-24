@@ -37,6 +37,7 @@
 // first frame into the Rust's rs_saveload_fault (1 a state fault, 2 a draw fault: saveload.rs; 0 or absent in every
 // normal run) and logs "PLANTED FAULT". Set it only through a scenario's #ini line. The C++ has no fault.
 #ifdef RUST_SAVELOAD
+#ifndef RUST_SAVELOAD_RETIRED   // round 15 stage 2 (2026-12-23): retired, the Rust has all of it (src/rewire/saveload.rs, the alias rows in tools/retire-aliases-screens.mjs)
 
 #include <stdio.h>
 #include <string.h>
@@ -208,8 +209,10 @@ void saveload_cb_set_pending_load(const char *filename, int slot) { savegame_sta
 int saveload_cb_level_script_find(const char *name) { return level_script_find(name); }
 int saveload_cb_level_script_find_index(int level, const char *script) { return level_script_find_index(level, script); }
 #endif
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *saveload_cb_level_script_name(int level) { return level_script_table[level].name; }
 void *saveload_cb_conversation_save_entry(int index) { return conversation_save_table[index]; }
+#endif
 #ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_game_change_level(const char *filename, void *arg) { game_change_level(filename, arg); }
 #endif
@@ -289,7 +292,9 @@ int saveload_cb_gr_split_str(int *lengths, int *starts, const char *s, int max_w
     return gr_split_str(lengths, starts, s, max_w, max_lines, ignore, font);
 }
 #endif
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float saveload_cb_camera_fov() { return camera_fov; }
+#endif
 void *saveload_cb_camera_view_orient() { return &camera_view_orient; }
 void *saveload_cb_camera_view_pos() { return &camera_view_pos; }
 #ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
@@ -598,4 +603,5 @@ void saveload_update_buttons()
 
 #endif // RUST_SAVELOAD_CHECK
 
+#endif // RUST_SAVELOAD_RETIRED
 #endif // RUST_SAVELOAD

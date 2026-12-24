@@ -1748,7 +1748,7 @@ pub unsafe extern "C" fn rs_side_screens_assess_mouse_in_panel(x: i32, y: i32) -
 pub unsafe extern "C" fn rs_side_screens_cmd_Ignore_tutorial() {
     count(C_CMD_IGNORE_TUTORIAL);
     if side_screens_cb_console_calling() != 0 {
-        side_screens_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32);
+        side_screens_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32); console_stop!();
         let t = side_screens_cb_arg_type();
         if t & ARG_TRUE != 0 {
             Ignore_tutorial = true;

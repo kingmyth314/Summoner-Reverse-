@@ -2298,7 +2298,7 @@ pub unsafe extern "C" fn rs_editor_world_cmd_render_s3d_navpoints() {
     count(EW_CMD_RENDER_S3D_NAVPOINTS);
     let sb = addr_of_mut!(string_buffer) as *mut c_char;
     if calling_a_command_function != 0 {
-        process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32);
+        process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             Render_s3d_navpoints = true;
         } else if arg_type & ARG_FALSE != 0 {
