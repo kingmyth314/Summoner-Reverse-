@@ -188,9 +188,6 @@ extern "C" {
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn tolower(c: c_int) -> c_int;
     fn toupper(c: c_int) -> c_int;
-    fn atof(s: *const c_char) -> f64;
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn printf(fmt: *const c_char, ...) -> c_int;
 
     // modern/rust_parse_strings.cpp (the difftest has its own).
     fn parse_strings_new_chars(n: c_int) -> *mut c_char;
@@ -207,6 +204,7 @@ extern "C" {
     static mut file_blast_buffer: *mut c_char;
     static mut file_blast_filename: [c_char; 0x30];
 }
+use crate::glue::cfmt::{atof, printf, sprintf};
 
 const PARSE_CPP: *const c_char = c"D:\\projects\\Summoner\\pccode\\vsdk\\parse\\parse.cpp".as_ptr();
 const HEX_DIGITS: *const c_char = c"0123456789abcdefABCDEF".as_ptr();
@@ -320,7 +318,7 @@ pub unsafe extern "C" fn rs_parse_strings_int_to_string_with_commas(dest: *mut c
     count(F_INT_TO_STRING_WITH_COMMAS);
     let mut buf = [0 as c_char; 32];
     let b = buf.as_mut_ptr();
-    sprintf(b, c"%d".as_ptr(), value);
+    sprintf!(b, c"%d".as_ptr(), value);
     let len = slen(b);
     let neg = (value < 0) as i32;
     let commas = (len - neg - 1) / 3;
@@ -433,7 +431,7 @@ pub unsafe extern "C" fn rs_parse_strings_strupr(s: *mut c_char) -> *mut c_char 
 pub unsafe extern "C" fn rs_parse_strings_int_to_string(dest: *mut c_char, _size: c_int, value: c_int) -> *mut c_char {
     count(F_INT_TO_STRING);
     let mut buf = [0 as c_char; 32];
-    sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), value);
+    sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), value);
     strcpy(dest, buf.as_ptr());
     dest
 }
@@ -442,7 +440,7 @@ pub unsafe extern "C" fn rs_parse_strings_int_to_string(dest: *mut c_char, _size
 pub unsafe extern "C" fn rs_parse_strings_int_to_hex_string(dest: *mut c_char, _size: c_int, value: c_int) -> *mut c_char {
     count(F_INT_TO_HEX_STRING);
     let mut buf = [0 as c_char; 32];
-    sprintf(buf.as_mut_ptr(), c"0x%x".as_ptr(), value);
+    sprintf!(buf.as_mut_ptr(), c"0x%x".as_ptr(), value);
     strcpy(dest, buf.as_ptr());
     dest
 }
@@ -451,7 +449,7 @@ pub unsafe extern "C" fn rs_parse_strings_int_to_hex_string(dest: *mut c_char, _
 pub unsafe extern "C" fn rs_parse_strings_float_to_string(dest: *mut c_char, _size: c_int, value: f32, precision: c_int) -> *mut c_char {
     count(F_FLOAT_TO_STRING);
     let mut buf = [0 as c_char; 32];
-    sprintf(buf.as_mut_ptr(), c"%.*f".as_ptr(), precision, value as f64);
+    sprintf!(buf.as_mut_ptr(), c"%.*f".as_ptr(), precision, value as f64);
     strcpy(dest, buf.as_ptr());
     dest
 }
@@ -462,14 +460,14 @@ pub unsafe extern "C" fn rs_parse_strings_byte_count_to_string(dest: *mut c_char
     let mut buf = [0 as c_char; 64];
     let b = buf.as_mut_ptr();
     if bytes < 999 {
-        sprintf(b, c"%d bytes".as_ptr(), bytes);
+        sprintf!(b, c"%d bytes".as_ptr(), bytes);
     } else {
         // D27232: the unrounded kB value (a double in the 64-bit build, the x87 register in the original).
         let kb: f64 = bytes as f64 / 1024.0;
         if kb < 999.99f32 as f64 {
-            sprintf(b, c"%.2f KB".as_ptr(), kb);
+            sprintf!(b, c"%.2f KB".as_ptr(), kb);
         } else {
-            sprintf(b, c"%.2f MB".as_ptr(), kb / 1024.0);
+            sprintf!(b, c"%.2f MB".as_ptr(), kb / 1024.0);
         }
     }
     strcpy(dest, b);
@@ -480,7 +478,7 @@ pub unsafe extern "C" fn rs_parse_strings_byte_count_to_string(dest: *mut c_char
 pub unsafe extern "C" fn rs_parse_strings_vector3_to_string_buf(dest: *mut c_char, _size: c_int, v: *const Vector3, precision: c_int) -> *mut c_char {
     count(F_VECTOR3_TO_STRING_BUF);
     let mut buf = [0 as c_char; 256];
-    sprintf(buf.as_mut_ptr(), c"< %.*f, %.*f, %.*f >".as_ptr(), precision, (*v).x as f64, precision, (*v).y as f64, precision,
+    sprintf!(buf.as_mut_ptr(), c"< %.*f, %.*f, %.*f >".as_ptr(), precision, (*v).x as f64, precision, (*v).y as f64, precision,
         (*v).z as f64);
     strcpy(dest, buf.as_ptr());
     dest
@@ -491,7 +489,7 @@ pub unsafe extern "C" fn rs_parse_strings_ptr_to_hex_string(dest: *mut c_char, _
     count(F_PTR_TO_HEX_STRING);
     let mut buf = [0 as c_char; 32];
     // (unsigned int)value: the low 32 bits of the pointer in the 64-bit build.
-    sprintf(buf.as_mut_ptr(), c"0x%x".as_ptr(), value as usize as u32);
+    sprintf!(buf.as_mut_ptr(), c"0x%x".as_ptr(), value as usize as u32);
     strcpy(dest, buf.as_ptr());
     dest
 }
@@ -1148,7 +1146,7 @@ unsafe fn tf_error(t: *mut TextFile, expected: *const c_char) -> ! {
         i += 1;
     }
     prior[i as usize] = 0;
-    sprintf(msg.as_mut_ptr(),
+    sprintf!(msg.as_mut_ptr(),
         c"Parsing file \"%s\", at line #%d\nExpected %s but found this text:\n\n[%s]\n\nPrior text was this:\n\n[%s]\n".as_ptr(),
         (*t).filename.as_ptr(), (*t).line, expected, found.as_ptr(), prior.as_ptr());
     vsdk_error(582, msg.as_ptr())
@@ -1165,7 +1163,7 @@ unsafe fn tf_accept(t: *mut TextFile, str: *const c_char) -> bool {
 unsafe fn tf_expect(t: *mut TextFile, str: *const c_char) {
     let mut buf = [0 as c_char; 256];
     if !tf_accept(t, str) {
-        sprintf(buf.as_mut_ptr(), c"\"%s\"".as_ptr(), str);
+        sprintf!(buf.as_mut_ptr(), c"\"%s\"".as_ptr(), str);
         tf_error(t, buf.as_ptr());
     }
 }
@@ -1337,7 +1335,7 @@ unsafe fn tf_parse_string(t: *mut TextFile, dest: *mut c_char, size: i32, open_q
     let mut error = [0 as c_char; 256];
     let len = tf_open_delimited(t, open_quote, close_quote);
     if len >= size {
-        sprintf(error.as_mut_ptr(), c"Not enough storage provided (%d) for parsed C string (len=%d)".as_ptr(), size, len);
+        sprintf!(error.as_mut_ptr(), c"Not enough storage provided (%d) for parsed C string (len=%d)".as_ptr(), size, len);
         vsdk_error(1171, error.as_ptr());
     }
     strncpy(dest, (*t).cursor, len as usize);
@@ -1352,7 +1350,7 @@ unsafe fn tf_parse_multiline(t: *mut TextFile, out: *mut PsString, terminator: *
     if !tf_skip_to(t, terminator, null()) {
         (*t).line = pline;
         (*t).cursor = pcursor;
-        sprintf(error.as_mut_ptr(), c"multiline terminator \"%s\"".as_ptr(), terminator);
+        sprintf!(error.as_mut_ptr(), c"multiline terminator \"%s\"".as_ptr(), terminator);
         tf_error(t, error.as_ptr());
     }
     let start = pcursor;
@@ -1801,7 +1799,7 @@ pub unsafe extern "C" fn rs_parse_strings_bool_to_cstr(dest: *mut c_char, _size:
 pub unsafe extern "C" fn rs_parse_strings_vector3_to_cstr(dest: *mut c_char, _size: c_int, v: *const Vector3, precision: c_int) {
     count(F_VECTOR3_TO_CSTR);
     let mut buf = [0 as c_char; 64];
-    sprintf(buf.as_mut_ptr(), c"< %.*f, %.*f, %.*f >".as_ptr(), precision, (*v).x as f64, precision, (*v).y as f64, precision,
+    sprintf!(buf.as_mut_ptr(), c"< %.*f, %.*f, %.*f >".as_ptr(), precision, (*v).x as f64, precision, (*v).y as f64, precision,
         (*v).z as f64);
     strcpy(dest, buf.as_ptr());
 }
@@ -1810,7 +1808,7 @@ pub unsafe extern "C" fn rs_parse_strings_matrix3_to_cstr(dest: *mut c_char, _si
     count(F_MATRIX3_TO_CSTR);
     let mut buf = [0 as c_char; 512];
     let m = &*m;
-    sprintf(buf.as_mut_ptr(),
+    sprintf!(buf.as_mut_ptr(),
         c"\n\t[ < %.*f, %.*f, %.*f >\n\t  < %.*f, %.*f, %.*f >\n\t  < %.*f, %.*f, %.*f > ]".as_ptr(),
         p, m.rvec.x as f64, p, m.rvec.y as f64, p, m.rvec.z as f64,
         p, m.uvec.x as f64, p, m.uvec.y as f64, p, m.uvec.z as f64,
@@ -1876,7 +1874,7 @@ pub unsafe extern "C" fn rs_parse_strings_file_blast_into_buffer(buf: *mut c_cha
     file_blast_size = size;
     strcpy(fname, name);
     if parse_strings_packfile_read_whole_file(buf, size, name) == 0 {
-        printf(c"************************************************ ERROR BLASTING FILE INTO BUFFER!\n".as_ptr());
+        printf!(c"************************************************ ERROR BLASTING FILE INTO BUFFER!\n".as_ptr());
         file_blast_size = -1;
         file_blast_buffer = null_mut();
         strcpy(fname, c"".as_ptr());

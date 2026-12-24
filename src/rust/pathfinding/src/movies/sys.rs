@@ -23,9 +23,8 @@ extern "C" {
     pub fn fread(p: *mut c_void, size: usize, n: usize, f: *mut File) -> usize;
     pub fn fclose(f: *mut File) -> c_int;
     pub fn memset(p: *mut c_void, c: c_int, n: usize) -> *mut c_void;
-    /// The C runtime's own formatting, so every line and log line is the C++'s bytes (%.2f included).
-    pub fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
 }
+pub(crate) use crate::glue::cfmt::sprintf;
 
 pub type HMODULE = *mut c_void;
 pub type HWAVEOUT = *mut c_void;

@@ -128,7 +128,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_navpoint(np: P, tf: P) {
         NAVPOINT_TYPE_LEVEL | NAVPOINT_TYPE_CUTSCENE => {
             let (ray, hit) = ground_ray(np);
             if hit.num_hits == 0 {
-                sprintf(
+                sprintf!(
                     buf.as_mut_ptr(),
                     c"Couldn't collide navpoint %s with the ground -- chances are that\nit is below ground or above a mesh not in a $layer set.".as_ptr(),
                     at(np, NP_NAME),
@@ -312,7 +312,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
             rs_ls_common_cb_tf_parse_string(tf, propname.as_mut_ptr(), 0x20);
             prop = rs_ls_common_cb_item_type_find(propname.as_ptr());
             if prop < 0 {
-                sprintf(lsg!(string_buffer) as *mut c_char, c"Unable to find prop %s for character %s\n".as_ptr(), propname.as_ptr(), name.as_ptr());
+                sprintf!(lsg!(string_buffer) as *mut c_char, c"Unable to find prop %s for character %s\n".as_ptr(), propname.as_ptr(), name.as_ptr());
             }
         }
         rs_ls_common_cb_tf_expect(tf, c"$Start position:".as_ptr());
@@ -359,7 +359,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
                 script_object_count += 1;
             } else {
                 wr::<i32>(c, CH_CUTSCENE_OBJECT, cutscene_script_object_count);
-                printf(c"Assigning %s curscent script %d\n".as_ptr(), at(c, CH_NAME), cutscene_script_object_count);
+                printf!(c"Assigning %s curscent script %d\n".as_ptr(), at(c, CH_NAME), cutscene_script_object_count);
                 so = elem(lsg!(cutscene_script_objects), cutscene_script_object_count as i64, SO_SIZE);
                 wr::<i32>(so, SO_END_MODE, 2);
                 cutscene_script_object_count += 1;
@@ -497,7 +497,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_common_script_object_copy_from_template(tmpl: P, c: P) {
     cnt(C_SCRIPT_OBJECT_COPY_FROM_TEMPLATE);
-    printf(c"Copying data from %s\n".as_ptr(), rp(ch_info(tmpl), CI_NAME));
+    printf!(c"Copying data from %s\n".as_ptr(), rp(ch_info(tmpl), CI_NAME));
     if ch_flags(tmpl) & 0x2000000 != 0 {
         wr::<u32>(c, CH_FLAGS, ch_flags(c) | 0x2000000);
     } else {
@@ -1044,7 +1044,7 @@ pub unsafe extern "C" fn rs_ls_common_script_entry_start(so: P, c: P) {
         } else {
             strcpy(name.as_mut_ptr(), rs_ls_common_cb_xstr(352));
         }
-        sprintf(
+        sprintf!(
             msg.as_mut_ptr(),
             c"Unable to start script entry %d for %s.  Try again in 5 seconds\n".as_ptr(),
             rd::<i32>(so, SO_CUR_ACTION),

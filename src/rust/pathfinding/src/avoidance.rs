@@ -448,9 +448,6 @@ mod game {
         static mut string_buffer: [c_char; 1];
 
         // The C runtime.
-        fn printf(fmt: *const c_char, ...) -> c_int;
-        fn puts(s: *const c_char) -> c_int;
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
         fn strcat(dst: *mut c_char, src: *const c_char) -> *mut c_char;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
         fn qsort(base: *mut c_void, n: usize, size: usize, cmp: unsafe extern "C" fn(*const c_void, *const c_void) -> c_int);
@@ -478,6 +475,7 @@ mod game {
         fn avoidance_cb_process_command(arg_types: c_int);
         fn avoidance_cb_print_to_console(text: *const c_char, flags: c_int);
     }
+    use crate::glue::cfmt::{printf, puts, sprintf};
 
     // ---- Helpers ------------------------------------------------------------------------------------------------
 
@@ -660,9 +658,9 @@ mod game {
         }
         if checking_status_for_command != 0 {
             let sb = addr_of_mut!(string_buffer) as *mut c_char;
-            sprintf(sb, c"enable: %d".as_ptr(), avoidance_enabled);
+            sprintf!(sb, c"enable: %d".as_ptr(), avoidance_enabled);
             avoidance_cb_print_to_console(sb, 0);
-            sprintf(sb, c"no_remove: %d".as_ptr(), avoidance_no_remove);
+            sprintf!(sb, c"no_remove: %d".as_ptr(), avoidance_no_remove);
             avoidance_cb_print_to_console(sb, 0);
             if avoidance_area_type != 0 {
                 con(c"type: prohibit rect");
@@ -2032,7 +2030,7 @@ mod game {
                     *(addr_of_mut!(avoid_backup_segs) as *mut *mut pf_edge).wrapping_offset(avoid_backup_seg_count as isize) = (*s).wall;
                     avoid_backup_seg_count += 1;
                 } else {
-                    printf(c"ran out of backup segs".as_ptr());
+                    printf!(c"ran out of backup segs".as_ptr());
                 }
             }
             let ca = corner(sl, (*s).a as i32);

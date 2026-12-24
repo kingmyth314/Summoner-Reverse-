@@ -100,7 +100,7 @@ FO_VARIADIC_JMP(void TextBuffer_printf(TextBuffer *tb, const char *fmt, ...), rs
 ```rust
 pub unsafe extern "C" fn rs_file_objects_TextBuffer_printf(tb: *mut TextBuffer, fmt: *const c_char, args: ...) {
     let mut tmp = [0 as c_char; 1024];
-    file_objects_cb_vsprintf(tmp.as_mut_ptr(), fmt, args);        // VaList passes on as the C va_list
+    crate::glue::cfmt::vsprintf(tmp.as_mut_ptr(), fmt, args);     // the VaList read in Rust (until 2026-12-23 it passed on as the C va_list)
     file_objects_cb_TextBuffer_append(tb, tmp.as_ptr());
 }
 ```

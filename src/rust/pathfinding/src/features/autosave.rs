@@ -150,10 +150,10 @@ unsafe fn write(why: *const c_char) -> bool {
 
     let (slot, exists) = pick_slot(&mut count);
     if !exists && count >= AUTOSAVE_MAX_SAVES {
-        exp_log(cs!("autosave: skipped (%s): %d savegames, the Load screen shows no more"), why, count);
+        exp_log!(cs!("autosave: skipped (%s): %d savegames, the Load screen shows no more"), why, count);
         return false;
     }
-    sprintf(filename.as_mut_ptr(), cs!("autosave%d.sav"), slot);
+    sprintf!(filename.as_mut_ptr(), cs!("autosave%d.sav"), slot);
 
     level_format_display_name(level_name.as_mut_ptr(), ft_cur_level_index());
     let mut now: i64 = 0;
@@ -162,10 +162,10 @@ unsafe fn write(why: *const c_char) -> bool {
     clock[0] = 0;
     if !t.is_null() {
         let (hour, pm) = pure::autosave_hour((*t).tm_hour);
-        sprintf(clock.as_mut_ptr(), cs!("%d:%02d %s"), hour, (*t).tm_min, if pm { cs!("pm") } else { cs!("am") });
+        sprintf!(clock.as_mut_ptr(), cs!("%d:%02d %s"), hour, (*t).tm_min, if pm { cs!("pm") } else { cs!("am") });
     }
     let shown = if fault() == 2 { slot + 1 } else { slot }; // planted fault 2: the description's number one higher
-    _snprintf(description.as_mut_ptr(), 256 - 1, cs!("Autosave %d - %s - %s"), shown, level_name.as_ptr(), clock.as_ptr());
+    snprintf_ms!(description.as_mut_ptr(), 256 - 1, cs!("Autosave %d - %s - %s"), shown, level_name.as_ptr(), clock.as_ptr());
     description[256 - 1] = 0;
 
     // As quicksave (0x40e7c0): the thumbnail, the conversation state, then the file.
@@ -173,11 +173,11 @@ unsafe fn write(why: *const c_char) -> bool {
     ft_game_flags_or(k(K_GF_NO_FLIP) as c_int); // this frame has the thumbnail in its corner: do not show it
     ft_conversation_save_state();
     if ft_savegame_write(filename.as_ptr(), description.as_ptr()) == 0 {
-        exp_log(cs!("autosave: FAILED to write %s (%s)"), filename.as_ptr(), why);
+        exp_log!(cs!("autosave: FAILED to write %s (%s)"), filename.as_ptr(), why);
         hud_show_message(cs!("Autosave failed."));
         return false;
     }
-    exp_log(cs!("autosave: wrote %s (%s, %s, level %d %s, game time %.0f s, %d savegames): \"%s\""), filename.as_ptr(), why,
+    exp_log!(cs!("autosave: wrote %s (%s, %s, level %d %s, game time %.0f s, %d savegames): \"%s\""), filename.as_ptr(), why,
             if exists { cs!("replaced the oldest") } else { cs!("new slot") }, ft_cur_level_index(), ft_level_filename(),
             ft_level_time() as f64, if exists { count } else { count + 1 }, description.as_ptr());
     if ft_hud_message_free() != 0 {
@@ -197,7 +197,7 @@ pub unsafe fn init() {
     LEVEL_PENDING = false;
     LEVEL_SETTLE = 0.0;
     LAST_SKIP = 0;
-    exp_log(cs!("autosave: %s, every %d min of play (0 = never), on level change %d, %d slots"),
+    exp_log!(cs!("autosave: %s, every %d min of play (0 = never), on level change %d, %d slots"),
             if ON { cs!("on") } else { cs!("off") }, minutes, ON_LEVEL as c_int, SLOTS);
 }
 
@@ -223,7 +223,7 @@ pub unsafe fn frame() {
     let b = blocked();
     if b != 0 {
         if b != LAST_SKIP {
-            exp_log(cs!("autosave: waiting (%s): %s"), why, REASONS[b - 1].as_ptr() as *const c_char);
+            exp_log!(cs!("autosave: waiting (%s): %s"), why, REASONS[b - 1].as_ptr() as *const c_char);
         }
         LAST_SKIP = b;
         return;
@@ -250,7 +250,7 @@ pub unsafe fn level_loaded(ok: bool) {
     if ft_savegame_pending_load() != 0 {
         // A savegame is being loaded: the player's own save point, so no autosave, and the timer starts over.
         PLAY_TIME = 0.0;
-        exp_log(cs!("autosave: level %d (%s) loaded from a savegame: no autosave, timer reset"), ft_cur_level_index(),
+        exp_log!(cs!("autosave: level %d (%s) loaded from a savegame: no autosave, timer reset"), ft_cur_level_index(),
                 ft_level_filename());
         return;
     }
@@ -258,7 +258,7 @@ pub unsafe fn level_loaded(ok: bool) {
         return;
     }
     LEVEL_PENDING = true;
-    exp_log(cs!("autosave: level %d (%s) loaded: autosave after %.0f s in play"), ft_cur_level_index(), ft_level_filename(),
+    exp_log!(cs!("autosave: level %d (%s) loaded: autosave after %.0f s in play"), ft_cur_level_index(), ft_level_filename(),
             AUTOSAVE_SETTLE_SECONDS as f64);
 }
 

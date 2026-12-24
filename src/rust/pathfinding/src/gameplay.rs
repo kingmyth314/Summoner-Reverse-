@@ -324,7 +324,6 @@ mod game {
         static mut identity_matrix: [u8; 0];
 
         // the C runtime
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
         fn strcat(dst: *mut c_char, src: *const c_char) -> *mut c_char;
         fn strlen(s: *const c_char) -> usize;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -483,6 +482,7 @@ mod game {
         fn rs_gameplay_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
         fn rs_gameplay_cb_frand() -> f32;
     }
+    use crate::glue::cfmt::sprintf;
 
     // ---- Small helpers ----
     #[inline(always)]
@@ -536,12 +536,12 @@ mod game {
             }
         }
         if doing_help_for_comand != 0 {
-            sprintf(sb(), cs(b"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n\0"), cs(cmd), cs(name));
+            sprintf!(sb(), cs(b"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n\0"), cs(cmd), cs(name));
             rs_gameplay_cb_print_to_console(sb(), 0);
         }
         if checking_status_for_command != 0 {
             let v = if *var != 0 { cs(b"TRUE\0") } else { cs(b"FALSE\0") };
-            sprintf(sb(), cs(b"%s is %s\n\0"), cs(cmd), v);
+            sprintf!(sb(), cs(b"%s is %s\n\0"), cs(cmd), v);
             rs_gameplay_cb_print_to_console(sb(), 0);
         }
     }
@@ -633,9 +633,9 @@ mod game {
         loading_screen_draw(level_load_num_steps, 0);
         let ms = rs_gameplay_cb_timer_get(1000).wrapping_sub(loading_screen_start_time);
         let real_count = rs_gameplay_cb_progress_set_callback(false, -1, false);
-        sprintf(sb(), cs(b"========== ENDING LOAD OF %s =======\n\0"), level_filename());
-        sprintf(sb(), cs(b"Real count = %d Estimated count = %d\n\0"), real_count, level_load_num_steps);
-        sprintf(sb(), cs(b"Time took: %d\n\0"), ms);
+        sprintf!(sb(), cs(b"========== ENDING LOAD OF %s =======\n\0"), level_filename());
+        sprintf!(sb(), cs(b"Real count = %d Estimated count = %d\n\0"), real_count, level_load_num_steps);
+        sprintf!(sb(), cs(b"Time took: %d\n\0"), ms);
         loading_screen_active = 0;
         loading_screen_bm = -1;
     }
@@ -953,7 +953,7 @@ mod game {
         let lg = addr_of_mut!(level_layer_ground) as *mut *mut u8;
         for i in 0..20i32 {
             *lg.add(i as usize) = null_mut();
-            sprintf(name.as_mut_ptr(), cs(b"$layer%02d\0"), i + 1);
+            sprintf!(name.as_mut_ptr(), cs(b"$layer%02d\0"), i + 1);
             let mut j: i32 = 0;
             while j < rd::<i32>(s3d(), S3D_NUM_VIS) {
                 let rec = rd::<*mut u8>(s3d(), S3D_VIS).wrapping_offset(j as isize * VIS_SIZE as isize);
@@ -1371,7 +1371,7 @@ mod game {
             }
             let index = rs_gameplay_cb_charinfo_find_by_name(name.as_ptr());
             if index == -1 {
-                sprintf(sb(), cs(b"Unable to find character %s in character table\n\0"), name.as_ptr());
+                sprintf!(sb(), cs(b"Unable to find character %s in character table\n\0"), name.as_ptr());
                 rs_gameplay_cb_print_to_console(sb(), 0);
                 return;
             }
@@ -1404,7 +1404,7 @@ mod game {
             }
         }
         if checking_status_for_command != 0 {
-            sprintf(sb(), cs(b"Main character: %s\n\0"), rs_gameplay_cb_main_character_name());
+            sprintf!(sb(), cs(b"Main character: %s\n\0"), rs_gameplay_cb_main_character_name());
             rs_gameplay_cb_print_to_console(sb(), 0);
         }
         if doing_help_for_comand != 0 {
@@ -1479,7 +1479,7 @@ mod game {
         }
         rs_gameplay_cb_party_sort_by_species();
         let fmt = rs_gameplay_cb_xstr_joined();
-        sprintf(text.as_mut_ptr(), fmt, rs_gameplay_cb_get_name(c));
+        sprintf!(text.as_mut_ptr(), fmt, rs_gameplay_cb_get_name(c));
         rs_gameplay_cb_hud_show_message(text.as_ptr());
         c
     }
@@ -1545,7 +1545,7 @@ mod game {
         rs_gameplay_cb_gr_set_color(0, 255, 0, 128);
         rs_gameplay_cb_gr_string(GR_CENTER_X, 20, cs(b"Summoner Help\0"), font_bones_small);
         let y = rs_gameplay_cb_gr_get_font_height(font_bones_small).wrapping_add(line_h).wrapping_add(20);
-        sprintf(sb(), cs(b"Page %d of %d\0"), state_help_page.wrapping_add(1), NUM_HELP_PAGES);
+        sprintf!(sb(), cs(b"Page %d of %d\0"), state_help_page.wrapping_add(1), NUM_HELP_PAGES);
         rs_gameplay_cb_gr_string(GR_CENTER_X, y, sb(), font_main);
         // The table's index is not bounded, as in the C++.
         let f = (addr_of!(help_page_draw_funcs) as *const Option<unsafe extern "C" fn(c_int)>)

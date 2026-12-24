@@ -149,6 +149,7 @@ the rand and script-call logs.
 (`vsnprintf`, the family of repro.cpp's `fprintf`), with the same format strings, so `%.9g`, `%.2f`, `%p`, `%I64X`
 and the truncation return values are the CRT's. The trace file is the CRT's `FILE` (`fopen("w")`, text mode, 1 MB
 `setvbuf`, never closed), as in the C++. A Rust float formatter that matches the CRT on ties is left for later.
+(Corrected 2026-12-23, round 15: that formatter is `cfmt.rs`, [format.md](format.md); both shims are gone.)
 
 **Calls out** go through `harness_*` shims (member functions: `savegame::read_info / set_flag / get_flag /
 set_pending_load`, `Character::add_hp / add_xp`, `ai_state::knock_down_local`, `obj::is_living`; header inlines:

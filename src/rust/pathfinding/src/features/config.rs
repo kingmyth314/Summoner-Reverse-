@@ -86,7 +86,7 @@ pub unsafe extern "C" fn rs_ft_log_line(line: *const c_char) {
     }
     let f = fopen(&raw const LOG_PATH as *const c_char, cs!("a"));
     if !f.is_null() {
-        fprintf(f, cs!("%lu %s\n"), GetTickCount(), line);
+        fprintf!(f, cs!("%lu %s\n"), GetTickCount(), line);
         fclose(f);
     }
 }

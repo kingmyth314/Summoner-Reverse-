@@ -472,7 +472,7 @@ unsafe fn vk_post_badge(cmd: vk::CommandBuffer, factor: f32, step: BadgeStep) {
         return;
     }
     let mut text = [0 as c_char; 32];
-    vkh_fmt(text.as_mut_ptr(), 32, c"FAST x%g".as_ptr(), factor as f64);
+    crate::glue::cfmt::snprintf_ms!(text.as_mut_ptr(), 32, c"FAST x%g".as_ptr(), factor as f64);
     text[31] = 0;
     // modern_speed_badge's box: 18 game pixels high text, 6 of padding, 12 from the picture's top-left corner.
     let fh = (18.0 * scale + 0.5) as i32;

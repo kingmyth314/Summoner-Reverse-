@@ -32,7 +32,6 @@ pub struct File {
     _opaque: [u8; 0],
 }
 extern "C" {
-    fn _snprintf(buf: *mut c_char, n: usize, fmt: *const c_char, ...) -> c_int;
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut File;
     fn fclose(f: *mut File) -> c_int;
     fn fwrite(p: *const c_void, size: usize, n: usize, f: *mut File) -> usize;
@@ -159,11 +158,11 @@ impl<const N: usize> Buf<N> {
             self.push(d[k]);
         }
     }
-    /// "%.9g" / "%.17g" by the C runtime's _snprintf (the C++'s own formatter)
+    /// "%.9g" / "%.17g" as the C runtime's _snprintf, the C++'s formatter
     fn g(&mut self, v: f64, double: bool) {
         let mut t = [0u8; 48];
         let n = unsafe {
-            _snprintf(t.as_mut_ptr() as *mut c_char, t.len(), if double { cs!("%.17g") } else { cs!("%.9g") }, v)
+            crate::glue::cfmt::snprintf_ms!(t.as_mut_ptr() as *mut c_char, t.len(), if double { cs!("%.17g") } else { cs!("%.9g") }, v)
         };
         let n = if n < 0 { 0 } else { n as usize };
         self.s(&t[..n.min(t.len())]);
@@ -2562,6 +2561,7 @@ mod tests {
     extern "C" {
         fn strstr(h: *const c_char, n: *const c_char) -> *const c_char;
         fn sscanf(s: *const c_char, fmt: *const c_char, ...) -> c_int;
+        fn _snprintf(buf: *mut c_char, n: usize, fmt: *const c_char, ...) -> c_int;
     }
     struct Rng(u64);
     impl Rng {

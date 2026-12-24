@@ -50,11 +50,6 @@ pub struct File {
 }
 
 extern "C" {
-    pub fn atoi(s: *const c_char) -> c_int;
-    pub fn atof(s: *const c_char) -> f64;
-    pub fn strtoul(s: *const c_char, end: *mut *mut c_char, base: c_int) -> u32;
-    #[link_name = "strtol"]
-    fn strtol_raw(s: *const u8, end: *mut *mut u8, base: i32) -> i32;
     pub fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     pub fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     pub fn strlen(s: *const c_char) -> usize;
@@ -74,12 +69,13 @@ extern "C" {
     pub fn setvbuf(f: *mut File, buf: *mut c_char, mode: c_int, size: usize) -> c_int;
 }
 
+// Reading and formatting numbers: Rust since round 15 (cfmt.rs). `snprintf_ms!` is the `_vsnprintf` of agent.cpp's out and
+// repro.cpp's dline and dump_floats; `snprintf!` the `vsnprintf` family of repro.cpp's `fprintf`.
+pub use crate::glue::cfmt::{atof, atoi, strtol, strtoul};
+pub(crate) use crate::glue::cfmt::{snprintf, snprintf_ms};
+
 // The glue's shims (modern/rust_harness.cpp).
 extern "C" {
-    /// `_vsnprintf` (agent.cpp's out, repro.cpp's dline and dump_floats).
-    pub fn harness_fmt_ms(buf: *mut c_char, cap: usize, fmt: *const c_char, ...) -> c_int;
-    /// `vsnprintf`, the family of repro.cpp's `fprintf`.
-    pub fn harness_fmt_c99(buf: *mut c_char, cap: usize, fmt: *const c_char, ...) -> c_int;
     pub fn harness_log(s: *const c_char);
     pub fn harness_host() -> c_int;
     pub fn harness_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
@@ -178,14 +174,10 @@ pub unsafe fn log_bytes(b: &[u8]) {
 macro_rules! hlog {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 1024];
-        $crate::harness::sys::harness_fmt_ms(b.as_mut_ptr(), 1023, $crate::harness::sys::cs!($fmt) $(, $a)*);
+        $crate::harness::sys::snprintf_ms!(b.as_mut_ptr(), 1023, $crate::harness::sys::cs!($fmt) $(, $a)*);
         b[1023] = 0;
         $crate::harness::sys::harness_log(b.as_ptr());
     }};
 }
 pub(crate) use hlog;
 
-/// strtol (declared with localize.rs's signature, to keep one declaration shape in the crate).
-pub unsafe fn strtol(s: *const c_char, _end: *mut *mut c_char, base: c_int) -> i32 {
-    strtol_raw(s as *const u8, core::ptr::null_mut(), base)
-}

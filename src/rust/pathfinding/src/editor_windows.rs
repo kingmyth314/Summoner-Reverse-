@@ -416,9 +416,6 @@ extern "C" {
     fn level_item_spawn(item: P, pos: P, orient: P, count: i32, index: i32, unk: i32);
 
     // the C runtime
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn atof(s: *const c_char) -> f64;
-    fn atoi(s: *const c_char) -> c_int;
     fn strlen(s: *const c_char) -> usize;
     fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
@@ -428,6 +425,7 @@ extern "C" {
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
 }
+use crate::glue::cfmt::{atof, atoi, sprintf};
 
 #[inline(always)]
 unsafe fn ui_element_set_visible(this: P, show: bool) {
@@ -1152,7 +1150,7 @@ unsafe fn number_box_event(g: P, next: P, event: i32, clamp: bool, min: f32) -> 
                 v = min;
             }
             let mut buf = [0 as c_char; 0x20];
-            sprintf(buf.as_mut_ptr(), c"%.1f".as_ptr(), v as f64);
+            sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), v as f64);
             ui_inputbox_set_text(g, buf.as_ptr());
             true
         }
@@ -1313,7 +1311,7 @@ pub unsafe extern "C" fn rs_editor_windows_ambient_ok(event: i32, value: i32) ->
         return false;
     }
     let mut name = [0 as c_char; 0x100];
-    sprintf(name.as_mut_ptr(), c"ambient\\%s".as_ptr(), ui_inputbox_get_text(g!(script_editor_ambient_name_inputbox)));
+    sprintf!(name.as_mut_ptr(), c"ambient\\%s".as_ptr(), ui_inputbox_get_text(g!(script_editor_ambient_name_inputbox)));
     let min_range = atof(ui_inputbox_get_text(g!(script_editor_ambient_min_range_inputbox))) as f32;
     let volume = atof(ui_inputbox_get_text(g!(script_editor_ambient_volume_inputbox))) as f32;
     let rolloff = atof(ui_inputbox_get_text(g!(script_editor_ambient_rolloff_inputbox))) as f32;
@@ -1485,7 +1483,7 @@ pub unsafe extern "C" fn rs_editor_windows_door_lock_value_cb(event: i32, value:
     match event {
         4 => {
             let mut buf = [0 as c_char; 0x20];
-            sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), atoi(ui_inputbox_get_text(g)));
+            sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), atoi(ui_inputbox_get_text(g)));
             ui_inputbox_set_text(g, buf.as_ptr());
             true
         }
@@ -1546,7 +1544,7 @@ pub unsafe extern "C" fn rs_editor_windows_door_skill_cb(event: i32, value: i32)
                 n = 1000;
             }
             let mut buf = [0 as c_char; 0x20];
-            sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), n);
+            sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), n);
             ui_inputbox_set_text(b, buf.as_ptr());
             true
         }
@@ -1758,7 +1756,7 @@ pub unsafe extern "C" fn rs_editor_windows_creature_level_cb(event: i32, value: 
                 level = 0;
             }
             let mut buf = [0 as c_char; 0x20];
-            sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), level);
+            sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), level);
             ui_inputbox_set_text(b, buf.as_ptr());
             true
         }
@@ -1892,7 +1890,7 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_count_cb(event: i32, value
     match event {
         4 => {
             let mut buf = [0 as c_char; 0x20];
-            sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), atoi(ui_inputbox_get_text(b)));
+            sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), atoi(ui_inputbox_get_text(b)));
             ui_inputbox_set_text(b, buf.as_ptr());
             true
         }
@@ -1972,12 +1970,12 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_ok(event: i32, value: i32)
                 let level = at(g!(level_script_table), (gi(g!(cur_level_index)) as isize as usize).wrapping_mul(LS_SIZE));
                 let level_name = rd::<*const c_char>(level, LS_NAME);
                 let name = at(li, LI_NAME) as *mut c_char;
-                sprintf(name, c"%s-000".as_ptr(), level_name);
+                sprintf!(name, c"%s-000".as_ptr(), level_name);
                 loop {
                     let mut found = false;
                     for i in 0..gi(g!(level_item_count)) {
                         if strcmp(name, at(items, i as usize * LI_SIZE) as *const c_char) == 0 {
-                            sprintf(name, c"%s-%.3d".as_ptr(), level_name, i + 1);
+                            sprintf!(name, c"%s-%.3d".as_ptr(), level_name, i + 1);
                             found = true;
                             break;
                         }
@@ -2044,12 +2042,12 @@ pub unsafe extern "C" fn rs_editor_windows_show_creature_info(c: P) {
     let mut buf = [0 as c_char; 64];
     let sel = sel_object();
     if rd::<u32>(sel, CH_FLAGS) & 0x400000 != 0 {
-        sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i16>(sel_object(), CH_LEVEL) as c_int);
+        sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i16>(sel_object(), CH_LEVEL) as c_int);
     } else {
-        sprintf(buf.as_mut_ptr(), c"0".as_ptr());
+        sprintf!(buf.as_mut_ptr(), c"0".as_ptr());
     }
     ui_inputbox_set_text(g!(script_editor_creature_level_inputbox), buf.as_ptr());
-    sprintf(buf.as_mut_ptr(), c"(default level = %d)".as_ptr(), rd::<i32>(rd::<P>(sel_object(), CH_INFO), CI_LEVEL));
+    sprintf!(buf.as_mut_ptr(), c"(default level = %d)".as_ptr(), rd::<i32>(rd::<P>(sel_object(), CH_INFO), CI_LEVEL));
     ui_static_set_text(g!(script_editor_creature_info_label), buf.as_ptr());
 }
 
@@ -2066,7 +2064,7 @@ pub unsafe extern "C" fn rs_editor_windows_show_level_item(np: P) {
                                       rd::<*const c_char>(rd::<P>(li, LI_TYPE), IT_NAME) as *mut c_char, true);
         // The C++'s buffer is 8 bytes (a count of 8 digits or more writes past it); this one has room.
         let mut buf = [0 as c_char; 16];
-        sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i32>(li, LI_COUNT));
+        sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i32>(li, LI_COUNT));
         ui_inputbox_set_text(g!(script_editor_level_item_count_inputbox), buf.as_ptr());
     } else {
         ui_inputbox_set_text(g!(script_editor_level_item_name_inputbox), c"".as_ptr());
@@ -2121,7 +2119,7 @@ pub unsafe extern "C" fn rs_editor_windows_list_ambient_sounds(np: P) {
         (g!(script_editor_ambient_rolloff_inputbox), rolloff),
         (g!(script_editor_ambient_loop_delay_inputbox), delay),
     ] {
-        sprintf(buf.as_mut_ptr(), c"%.1f".as_ptr(), v as f64);
+        sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), v as f64);
         ui_inputbox_set_text(b, buf.as_ptr());
     }
 
@@ -2199,7 +2197,7 @@ pub unsafe extern "C" fn rs_editor_windows_list_door_sounds(l: P) {
         }
         let mut buf = [0 as c_char; 8];
         for (b, k) in [(boxes[0], 1usize), (boxes[1], 0), (boxes[2], 2)] {
-            sprintf(buf.as_mut_ptr(), c"%.1f".as_ptr(), rd::<u8>(r, SR_PARAMS + k) as u64);
+            sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), rd::<u8>(r, SR_PARAMS + k) as u64);
             ui_inputbox_set_text(b, buf.as_ptr());
         }
     };
@@ -2233,7 +2231,7 @@ pub unsafe extern "C" fn rs_editor_windows_list_door_sounds(l: P) {
     if rd::<u32>(d, DI_STATE) & 8 != 0 {
         let mut num = [0 as c_char; 16];
         ui_checkbox_set_checked(g!(script_editor_door_locked_checkbox), true);
-        sprintf(num.as_mut_ptr(), c"%d".as_ptr(), crate::glue::cvtt(rd::<f32>(d, DI_LOCK) as f64 * 100.0f32 as f64));
+        sprintf!(num.as_mut_ptr(), c"%d".as_ptr(), crate::glue::cvtt(rd::<f32>(d, DI_LOCK) as f64 * 100.0f32 as f64));
         ui_inputbox_set_text(skill, num.as_ptr());
         ui_element_set_visible(skill, true);
         ui_element_set_visible(key_box, true);
@@ -2277,7 +2275,7 @@ pub unsafe extern "C" fn rs_editor_windows_show_door_lock(l: P) {
         ui_element_set_visible(list, true);
         ui_element_set_visible(value, true);
         let mut buf = [0 as c_char; 16];
-        sprintf(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i32>(rec, LC_GOLD));
+        sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i32>(rec, LC_GOLD));
         ui_inputbox_set_text(value, buf.as_ptr());
     } else {
         ui_checkbox_set_checked(g!(script_editor_door_lock_give_checkbox), false);
@@ -2337,7 +2335,7 @@ pub unsafe extern "C" fn rs_editor_windows_fill_action_list() {
     for i in 0..rd::<i32>(so, SO_NUM_ACTIONS) {
         sh::script_action_format(name.as_mut_ptr(), args.as_mut_ptr(), at(so, SO_ACTIONS + i as usize * SA_SIZE),
                                  sel_object());
-        sprintf(sb, c"%s %s".as_ptr(), name.as_ptr(), args.as_ptr());
+        sprintf!(sb, c"%s %s".as_ptr(), name.as_ptr(), args.as_ptr());
         let e = add_entry(list, sb);
         wr::<i32>(e, LE_DATA, i);
         sh::ui_listbox_entry_set_font(e, font_small_v());

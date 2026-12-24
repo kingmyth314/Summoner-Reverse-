@@ -26,12 +26,12 @@ unsafe fn bool_command(var: *mut u8, cmd: *const c_char, name: *const c_char) {
         }
     }
     if doing_help_for_comand != 0 {
-        sprintf(sb(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(), cmd, name);
+        sprintf!(sb(), c"Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n".as_ptr(), cmd, name);
         rs_ls_common_cb_print_to_console(sb(), 0);
     }
     if checking_status_for_command != 0 {
         let v = if *var != 0 { c"TRUE".as_ptr() } else { c"FALSE".as_ptr() };
-        sprintf(sb(), c"%s is %s\n".as_ptr(), cmd, v);
+        sprintf!(sb(), c"%s is %s\n".as_ptr(), cmd, v);
         rs_ls_common_cb_print_to_console(sb(), 0);
     }
 }
@@ -56,12 +56,12 @@ pub unsafe extern "C" fn rs_ls_common_cmd_eax_save_props() {
     let mut path = [0 as c_char; 256];
     if calling_a_command_function != 0 {
         let lf = li(LIB_FILENAME) as *const c_char;
-        sprintf(name.as_mut_ptr(), c"%s.eax".as_ptr(), lf);
+        sprintf!(name.as_mut_ptr(), c"%s.eax".as_ptr(), lf);
         rs_ls_common_cb_file_make_path(path_internal_copy, name.as_ptr(), path.as_mut_ptr());
         if rs_ls_common_cb_eax_save_props(path.as_ptr()) {
-            sprintf(msg.as_mut_ptr(), c"EAX props for %s saved\n".as_ptr(), lf);
+            sprintf!(msg.as_mut_ptr(), c"EAX props for %s saved\n".as_ptr(), lf);
         } else {
-            sprintf(msg.as_mut_ptr(), c"Failed to save EAX props for %s\n".as_ptr(), lf);
+            sprintf!(msg.as_mut_ptr(), c"Failed to save EAX props for %s\n".as_ptr(), lf);
         }
         rs_ls_common_cb_print_to_console(msg.as_ptr(), 0);
     }
@@ -210,20 +210,20 @@ pub unsafe extern "C" fn rs_ls_common_level_find_player_starts() {
         *ep = 1;
     }
     for i in 0..4i32 {
-        sprintf(name.as_mut_ptr(), c"$player%d-%02d".as_ptr(), *ep, i + 1);
+        sprintf!(name.as_mut_ptr(), c"$player%d-%02d".as_ptr(), *ep, i + 1);
         *starts.add(i as usize) = rs_ls_common_navpoint_find(name.as_ptr());
     }
     if !(*starts).is_null() {
         return;
     }
     for i in 0..4i32 {
-        sprintf(name.as_mut_ptr(), c"$player%02d".as_ptr(), i + 1);
+        sprintf!(name.as_mut_ptr(), c"$player%02d".as_ptr(), i + 1);
         *starts.add(i as usize) = rs_ls_common_navpoint_find(name.as_ptr());
     }
     // level_player_starts[4]: the 8 bytes after the array (entry_point and the next int), as the 64-bit build reads.
     cnt(C_EV_PLAYER_STARTS_4);
     if rd::<P>(li(LIB_PLAYER_STARTS), 4 * 8).is_null() {
-        sprintf(sb(), c"Unable to locate player starts for level %s\n\nFind Allender.".as_ptr(), li(LIB_FILENAME));
+        sprintf!(sb(), c"Unable to locate player starts for level %s\n\nFind Allender.".as_ptr(), li(LIB_FILENAME));
         rs_ls_common_cb_vsdk_error(0, 1462, sb());
     }
 }
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_ambient(tf: P) {
         if !rs_ls_common_cb_tf_read_line(tf, line.as_mut_ptr(), 0x80) {
             continue;
         }
-        if strlen(line.as_ptr()) != 0 && sscanf(line.as_ptr(), c"%f".as_ptr(), &mut delay as *mut f32) != 1 {
+        if strlen(line.as_ptr()) != 0 && sscanf!(line.as_ptr(), c"%f".as_ptr(), &mut delay as *mut f32) != 1 {
             continue;
         }
         if rs_ls_common_navpoint_get_position(name.as_ptr(), &mut pos, &mut orient)
@@ -423,7 +423,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_ambient(tf: P) {
                 rs_ls_common_level_ambient_add(handle, &pos, cvtt(delay as f64 * 1000.0));
             }
         } else {
-            sprintf(sb(), c"Ambient sound navpoint not found: %s\n".as_ptr(), name.as_ptr());
+            sprintf!(sb(), c"Ambient sound navpoint not found: %s\n".as_ptr(), name.as_ptr());
         }
     }
 }
@@ -494,7 +494,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_trigger(tf: P) {
                 let path = rs_ls_common_cb_level_trigger_record_find(buf.as_ptr());
                 wr::<P>(t, LT_PATH, path);
                 if path.is_null() {
-                    sprintf(sb(), c"Couldn't find level trigger: %s\n".as_ptr(), at(t, LT_NAME));
+                    sprintf!(sb(), c"Couldn't find level trigger: %s\n".as_ptr(), at(t, LT_NAME));
                     level_trigger_count -= 1;
                 } else {
                     t = t.wrapping_add(LT_SIZE);
@@ -506,7 +506,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_trigger(tf: P) {
                 let nav = rs_ls_common_navpoint_find(buf.as_ptr());
                 wr::<P>(t, LT_PATH, nav);
                 if nav.is_null() {
-                    sprintf(sb(), c"Couldn't find level trigger: %s\n".as_ptr(), at(t, LT_NAME));
+                    sprintf!(sb(), c"Couldn't find level trigger: %s\n".as_ptr(), at(t, LT_NAME));
                     rs_ls_common_cb_tf_expect(tf, c"+Radius:".as_ptr());
                     wr::<f32>(t, LT_RADIUS, rs_ls_common_cb_tf_parse_float(tf));
                     level_trigger_count -= 1;
@@ -546,7 +546,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_shopkeeper(tf: P) {
                 c = rp(c, CH_LIVE_NEXT);
             }
             if c == ls {
-                sprintf(sb(), c"Unable to locate character %s for shopkeeper support".as_ptr(), name.as_ptr());
+                sprintf!(sb(), c"Unable to locate character %s for shopkeeper support".as_ptr(), name.as_ptr());
                 wr::<*const c_char>(s, SK_NAME, c"".as_ptr());
             }
         } else {
@@ -588,7 +588,7 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_shopkeeper(tf: P) {
                         i += 1;
                     }
                 } else if ty == -1 {
-                    sprintf(sb(), c"Unable to locate item %s in any table file.\n".as_ptr(), item.as_ptr());
+                    sprintf!(sb(), c"Unable to locate item %s in any table file.\n".as_ptr(), item.as_ptr());
                     continue;
                 } else {
                     let list = rp(s, SK_BUY);
@@ -907,7 +907,7 @@ pub unsafe extern "C" fn rs_ls_common_level_trigger_set_script_use(name: *const 
         i += 1;
     }
     if !found {
-        printf(c"Loadarea or table file trigger missing!\n".as_ptr());
+        printf!(c"Loadarea or table file trigger missing!\n".as_ptr());
     }
 }
 
@@ -922,7 +922,7 @@ unsafe fn trigger_by_refname(ref_name: *const c_char, set: bool) {
         }
         i += 1;
     }
-    printf(c"Loadarea or table file trigger missing!\n".as_ptr());
+    printf!(c"Loadarea or table file trigger missing!\n".as_ptr());
 }
 
 #[no_mangle]
@@ -975,7 +975,7 @@ pub unsafe extern "C" fn rs_ls_common_level_trigger_trip(o: P, out_id: *mut c_in
         if tripped {
             *out_id = rd::<i32>(t, LT_ID);
             *out_index = rd::<i32>(t, LT_INDEX);
-            sprintf(sb(), c"Tripped trigger:  %s\n".as_ptr(), at(t, LT_NAME));
+            sprintf!(sb(), c"Tripped trigger:  %s\n".as_ptr(), at(t, LT_NAME));
             if rd::<u32>(t, LT_FLAGS) & LEVEL_TRIGGER_ON != 0 {
                 wr::<u32>(t, LT_FLAGS, rd::<u32>(t, LT_FLAGS) | LEVEL_TRIGGER_TRIPPED);
             }
@@ -1402,7 +1402,7 @@ pub unsafe extern "C" fn rs_ls_common_script_check_navpoint(index: c_int, navpoi
             return true;
         }
     } else {
-        printf(c"WARNING: Script trying to check navpoint that doesn't exist!\n".as_ptr());
+        printf!(c"WARNING: Script trying to check navpoint that doesn't exist!\n".as_ptr());
     }
     false
 }
@@ -1646,7 +1646,7 @@ pub unsafe extern "C" fn rs_ls_common_script_party_acquire_item(name: *const c_c
     let mut text = [0 as c_char; 256];
     rs_ls_common_cb_party_inventory_add_by_name(name, count, -1, 1);
     let fmt = rs_ls_common_cb_xstr(569);
-    sprintf(text.as_mut_ptr(), fmt, rs_ls_common_cb_localize_item_name(name));
+    sprintf!(text.as_mut_ptr(), fmt, rs_ls_common_cb_localize_item_name(name));
     rs_ls_common_cb_hud_show_message(text.as_ptr());
 }
 
@@ -1663,7 +1663,7 @@ pub unsafe extern "C" fn rs_ls_common_script_party_gain_xp(xp: c_int) {
         }
         p = rp(p, PL_NEXT);
     }
-    sprintf(text.as_mut_ptr(), rs_ls_common_cb_xstr(570), xp);
+    sprintf!(text.as_mut_ptr(), rs_ls_common_cb_xstr(570), xp);
     rs_ls_common_cb_hud_show_message(text.as_ptr());
 }
 
@@ -1781,7 +1781,7 @@ pub unsafe extern "C" fn rs_ls_common_script_alloc_avoid_spline(handle: c_int, t
     cnt(C_SCRIPT_ALLOC_AVOID_SPLINE);
     let slot = rs_ls_common_script_avoid_spline_find_free();
     if slot == -1 {
-        printf(c"Ran out of level_script_avoid_spline slots\n".as_ptr());
+        printf!(c"Ran out of level_script_avoid_spline slots\n".as_ptr());
         return;
     }
     let c = rs_ls_common_cb_living_from_handle(handle);

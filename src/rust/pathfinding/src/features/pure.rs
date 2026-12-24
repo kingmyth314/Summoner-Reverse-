@@ -166,17 +166,17 @@ pub fn add_f(a: f32, b: f32) -> f32 {
 }
 
 extern "C" {
-    fn sscanf(s: *const c_char, fmt: *const c_char, ...) -> c_int;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
 }
+use crate::glue::cfmt::sscanf;
 
 /// The slot of a file named exactly "autosave<n>.sav" (any case) with 1 <= n <= slots, else 0.
 pub unsafe fn autosave_name_slot(name: *const c_char, slots: c_int) -> c_int {
     let mut n: c_int = 0;
     let mut tail = [0 as c_char; 8];
     if _strnicmp(name, b"autosave\0".as_ptr() as *const c_char, 8) == 0
-        && sscanf(name.add(8), b"%d%7s\0".as_ptr() as *const c_char, &mut n as *mut c_int, tail.as_mut_ptr()) == 2
+        && sscanf!(name.add(8), b"%d%7s\0".as_ptr() as *const c_char, &mut n as *mut c_int, tail.as_mut_ptr()) == 2
         && _stricmp(tail.as_ptr(), b".sav\0".as_ptr() as *const c_char) == 0
         && n >= 1
         && n <= slots
@@ -228,7 +228,7 @@ pub fn reverb_flags(file_flags: u32) -> u32 {
 /// The 14 values of a <level>.eax text in eax_load_props's order, through the C runtime's sscanf as the C++. Returns how many it read.
 pub unsafe fn reverb_parse(text: *const c_char, v: *mut [u32; 14]) -> c_int {
     let p = v as *mut u32;
-    sscanf(text, b"%d %d %f %f %f %d %f %d %f %d %f %f %f %d\0".as_ptr() as *const c_char, p, p.add(1), p.add(2), p.add(3), p.add(4),
+    sscanf!(text, b"%d %d %f %f %f %d %f %d %f %d %f %f %f %d\0".as_ptr() as *const c_char, p, p.add(1), p.add(2), p.add(3), p.add(4),
            p.add(5), p.add(6), p.add(7), p.add(8), p.add(9), p.add(10), p.add(11), p.add(12), p.add(13))
 }
 

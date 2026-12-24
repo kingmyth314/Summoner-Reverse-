@@ -42,7 +42,7 @@ unsafe fn get_shift() -> c_int {
         SHIFT_Y = y;
         CENTER_MENUS = ini_int(cs!("Display"), cs!("CenterMenus"), 1);
         PANELS_OVER_WORLD = ini_int(cs!("Display"), cs!("SidePanelsOverWorld"), 1);
-        exp_log(cs!("widescreen: %dx%d, interface shift %d, %d"), w, h, SHIFT, SHIFT_Y);
+        exp_log!(cs!("widescreen: %dx%d, interface shift %d, %d"), w, h, SHIFT, SHIFT_Y);
     }
     SHIFT
 }

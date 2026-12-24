@@ -100,7 +100,8 @@ for (const [name, from, to] of list) {
   const f = join(out, "mutant_pure.rs");
   writeFileSync(f, text.replace(from, to));
   const root = join(out, "mutant_root.rs");
-  writeFileSync(root, readFileSync(join(dir, "difftest_root.rs"), "utf8").replace('#[path = "pure.rs"]', `#[path = "${f.replace(/\\/g, "/")}"]`));
+  writeFileSync(root, readFileSync(join(dir, "difftest_root.rs"), "utf8").replace('#[path = "pure.rs"]', `#[path = "${f.replace(/\\/g, "/")}"]`)
+    .replace('"../glue.rs"', `"${join(dir, "..", "glue.rs").replace(/\\/g, "/")}"`));
   const { total } = run(build(root, "-mutant"), 200000);
   if (!total) missed++;
   console.log(`mutant ${name}: ${total} differences -> ${total ? "caught" : "NOT CAUGHT"}`);

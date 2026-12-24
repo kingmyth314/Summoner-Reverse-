@@ -27,24 +27,24 @@ pub unsafe extern "C" fn exp_game_options_init() {
     let mut v = gameopts_float(cs!("CameraZoomMax"));
     if pure::gameopts_zoom_ok(v) {
         ft_set_camera_zoom_max(v);
-        exp_log(cs!("game options: camera zoom-out limit %.2f"), v as f64);
+        exp_log!(cs!("game options: camera zoom-out limit %.2f"), v as f64);
     }
     if ini_int(cs!("Game"), cs!("SkipIntroMovies"), 0) != 0 {
         ft_skip_intro_movies();
-        exp_log(cs!("game options: opening movies skipped"));
+        exp_log!(cs!("game options: opening movies skipped"));
     }
     v = gameopts_float(cs!("InteractRange"));
     if v > 0.0 {
         exp_interact_range = v;
-        exp_log(cs!("game options: interaction range %.2f"), v as f64);
+        exp_log!(cs!("game options: interaction range %.2f"), v as f64);
     }
     v = gameopts_float(cs!("ContainerRange"));
     if v > 0.0 {
         exp_container_range_sq = pure::gameopts_range_sq(v);
-        exp_log(cs!("game options: container range %.2f"), v as f64);
+        exp_log!(cs!("game options: container range %.2f"), v as f64);
     }
     if ft_resolution_height() > 1024 {
         ft_set_print_screen_targa();
-        exp_log(cs!("game options: Print Screen as Targa (height above 1024, C290)"));
+        exp_log!(cs!("game options: Print Screen as Targa (height above 1024, C290)"));
     }
 }

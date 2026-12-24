@@ -270,8 +270,6 @@ extern "C" {
     pub(crate) fn pow(x: f64, y: f64) -> f64;
     pub(crate) fn floor(x: f64) -> f64;
     pub(crate) fn rand() -> i32;
-    pub(crate) fn printf(fmt: *const c_char, ...) -> c_int;
-    pub(crate) fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
     pub(crate) fn memcpy(d: *mut c_void, s: *const c_void, n: usize) -> *mut c_void;
     pub(crate) fn strlen(s: *const c_char) -> usize;
     pub(crate) fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char;
@@ -319,6 +317,7 @@ extern "C" {
     pub(crate) fn engine_misc_cb_execute_command_line(line: *const u8) -> i32;
     pub(crate) fn engine_misc_cb_string_buffer() -> *mut u8;
 }
+pub(crate) use crate::glue::cfmt::{printf, sprintf};
 
 #[allow(unused_imports)]
 use offset_of as _offset_of_used;

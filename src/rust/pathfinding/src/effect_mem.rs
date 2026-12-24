@@ -182,7 +182,6 @@ extern "C" {
     fn rs_effect_mem_cb_base_read(index: u32, nodes: *mut c_int, table_size: *mut c_int, size: *mut c_int, version: *mut c_int);
 
     // The C runtime.
-    fn printf(fmt: *const c_char, ...) -> c_int;
     fn strrchr(s: *const c_char, c: c_int) -> *mut c_char;
     fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -194,6 +193,7 @@ extern "C" {
     fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     fn _strlwr(s: *mut c_char) -> *mut c_char;
 }
+use crate::glue::cfmt::printf;
 
 macro_rules! cs {
     ($s:expr) => {
@@ -454,7 +454,7 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
     if rs_effect_mem_cb_queue_contains(p32((*b).name) as *const c_char) != 0 {
         return 0;
     }
-    printf(cs!("*************** ADD STREAMING EFFECT *****************\n"));
+    printf!(cs!("*************** ADD STREAMING EFFECT *****************\n"));
     let (mut num_nodes, mut table_size, mut size, mut version): (c_int, c_int, c_int, c_int) = (0, 0, 0, 0);
     rs_effect_mem_cb_base_read(index as u32, &mut num_nodes, &mut table_size, &mut size, &mut version);
 
@@ -472,7 +472,7 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
         }
     }
     if !pool.is_null() {
-        printf(cs!("Going into pool %s\n"), (*pool).name.as_ptr());
+        printf!(cs!("Going into pool %s\n"), (*pool).name.as_ptr());
     }
 
     (*b).bits &= !B_LEVEL;
@@ -485,9 +485,9 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
     (*b).data = 0;
 
     if pool == addr_of_mut!(effects_mempool) {
-        printf(cs!("AS 0\n"));
+        printf!(cs!("AS 0\n"));
         if cat((*b).bits) == CAT_PRELOAD {
-            printf(cs!("AS 1\n"));
+            printf!(cs!("AS 1\n"));
             (*b).data = t32(mem_buffer());
             if total > EFFECTS_PRELOAD_SIZE {
                 loop {
@@ -502,34 +502,34 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
             (*b).bits &= !B_CUTSCENE;
             if total <= BIG_SLOT_SIZE as u32 && cat((*b).bits) != CAT_CUTSCENE {
                 if total > STREAM_SLOT_SIZE as u32 {
-                    printf(cs!("AS 4 (%x)\n"), t32(b as *const u8));
+                    printf!(cs!("AS 4 (%x)\n"), t32(b as *const u8));
                     let slot = rs_effect_mem_effects_alloc_stream_slot(index);
                     if slot >= 0 {
                         (*b).data = t32(rs_effect_mem_effects_preload_slot_ptr(slot) as *const u8);
                         (*b).bits |= B_BIG;
                     } else {
-                        printf(cs!("AS 4b\n"));
+                        printf!(cs!("AS 4b\n"));
                     }
                 } else {
-                    printf(cs!("AS 5\n"));
+                    printf!(cs!("AS 5\n"));
                     let slot = rs_effect_mem_effects_find_stream_slot(index);
                     if slot >= 0 {
-                        printf(cs!("AS 6 (%x)\n"), t32(b as *const u8));
+                        printf!(cs!("AS 6 (%x)\n"), t32(b as *const u8));
                         (*b).data = t32(rs_effect_mem_effects_stream_slot_ptr(slot) as *const u8);
                         (*b).bits &= !B_BIG;
                     } else {
                         let slot = rs_effect_mem_effects_alloc_stream_slot(index);
                         if slot >= 0 {
-                            printf(cs!("AS 7 (%x)\n"), t32(b as *const u8));
+                            printf!(cs!("AS 7 (%x)\n"), t32(b as *const u8));
                             (*b).data = t32(rs_effect_mem_effects_preload_slot_ptr(slot) as *const u8);
                             (*b).bits |= B_BIG;
                         } else {
-                            printf(cs!("AS AIEEEEEEEEEEE\n"));
+                            printf!(cs!("AS AIEEEEEEEEEEE\n"));
                         }
                     }
                 }
             } else {
-                printf(cs!("AS 2\n"));
+                printf!(cs!("AS 2\n"));
                 if cat((*b).bits) == CAT_CUTSCENE {
                     (*b).bits &= !B_BIG;
                     if effects_preload_count != 0 {
@@ -555,7 +555,7 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
                     }
                     effects_preload_count = effects_preload_count.wrapping_add(1);
                 } else {
-                    printf(cs!("AS 3\n"));
+                    printf!(cs!("AS 3\n"));
                     return -1;
                 }
             }
@@ -567,7 +567,7 @@ pub unsafe extern "C" fn rs_effect_mem_rfx_preload(index: c_int) -> c_int {
         effects_mempool.size = 0;
         effects_mempool.offset = 0;
     } else {
-        printf(cs!("AS 9\n"));
+        printf!(cs!("AS 9\n"));
         (*b).bits = ((*b).bits & !B_BIG) | B_CUTSCENE;
     }
 

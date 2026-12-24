@@ -601,9 +601,6 @@ extern "C" {
 
 // ---- The C runtime (called directly, as the C++ does) ----
 extern "C" {
-    pub fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    pub fn printf(fmt: *const c_char, ...) -> c_int;
-    pub fn sscanf(s: *const c_char, fmt: *const c_char, ...) -> c_int;
     pub fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     pub fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     pub fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -613,6 +610,7 @@ extern "C" {
     pub fn strncat(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
     pub fn strlen(s: *const c_char) -> usize;
 }
+pub(crate) use crate::glue::cfmt::{printf, sprintf, sscanf};
 
 // ---- The shims (modern/rust_ls_common.cpp; one per call the C++ bodies make into other code) ----
 extern "C" {

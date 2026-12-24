@@ -362,9 +362,6 @@ mod game {
         fn tables_levels_cb_cutscene_parse_visset(e: P, tf: *mut TextFileStore) -> c_int;
 
         // the C runtime
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-        fn sscanf(s: *const c_char, fmt: *const c_char, ...) -> c_int;
-        fn atoi(s: *const c_char) -> c_int;
         fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -416,6 +413,7 @@ mod game {
         static mut automap_corners_found: c_int;
         static automap_label_type_names: [*const c_char; 2];
     }
+    use crate::glue::cfmt::{atoi, sprintf, sscanf};
 
     // ---- helpers --------------------------------------------------------------------------------------------------
     #[inline(always)]
@@ -514,7 +512,7 @@ mod game {
         if file_objects_TextFile_Open(tf, cs(b"automap_labels.tbl\0"), PATH_ANY) != 0 {
             return;
         }
-        sprintf(buf.as_mut_ptr(), cs(b"#Script: \"%s\"\0"), level_script_name());
+        sprintf!(buf.as_mut_ptr(), cs(b"#Script: \"%s\"\0"), level_script_name());
         if tables_levels_cb_tf_skip_past(tf, buf.as_ptr(), cs(b"#End\0")) {
             while tables_levels_cb_tf_accept(tf, cs(b"$Label:\0")) {
                 let index = tables_levels_cb_automap_label_alloc();
@@ -611,7 +609,7 @@ mod game {
                     count(C_EV_READLINE_FAIL);
                 }
                 // "%hd": the short's low 16 bits of the number read (MODERN_BUILD's form of the original's "%d")
-                let n = sscanf(ln.as_ptr(), cs(b"%d %hd\0"), &mut shot_num as *mut c_int, &mut length as *mut i16);
+                let n = sscanf!(ln.as_ptr(), cs(b"%d %hd\0"), &mut shot_num as *mut c_int, &mut length as *mut i16);
                 if n > 0 {
                     let k = rd::<i16>(ent, CE_NUM_SHOT_EFFECTS);
                     over(k >= CE_MAX_SHOT_EFFECTS || k < 0);
@@ -715,7 +713,7 @@ mod game {
         let mut filename = [0 as c_char; 256];
         let mut name = [0 as c_char; 128];
         let mut seen = [0u8; 256];
-        sprintf(filename.as_mut_ptr(), cs(b"%s_script.tbl\0"), script_name);
+        sprintf!(filename.as_mut_ptr(), cs(b"%s_script.tbl\0"), script_name);
         if file_objects_TextFile_Open(tf, filename.as_ptr(), path_scripts) != 0 {
             *is_town = false;
             *num_characters = 0;
@@ -771,7 +769,7 @@ mod game {
         }
         tables_levels_cb_tf_expect(tf, cs(b"#Level Items\0"));
         let lname = rd::<*const c_char>(ls_entry(cur_level_index), LS_NAME);
-        sprintf(buf.as_mut_ptr(), cs(b"#Level: \"%s\"\0"), lname);
+        sprintf!(buf.as_mut_ptr(), cs(b"#Level: \"%s\"\0"), lname);
         if tables_levels_cb_tf_skip_past(tf, buf.as_ptr(), cs(b"#End\0")) {
             level_item_count = 0;
             while tables_levels_cb_tf_accept(tf, cs(b"$Name:\0")) {
@@ -1023,7 +1021,7 @@ mod game {
             let mut eax_name = [0 as c_char; 0x40];
             let mut eax_path = [0 as c_char; 0x180];
             tables_levels_cb_snd_set_eax_environment(cs(b"generic\0"));
-            sprintf(eax_name.as_mut_ptr(), cs(b"%s.eax\0"), level_filename());
+            sprintf!(eax_name.as_mut_ptr(), cs(b"%s.eax\0"), level_filename());
             tables_levels_cb_file_make_path(path_internal_copy, eax_name.as_ptr(), eax_path.as_mut_ptr());
             // FIXED_BUILD: K261 LevelReverb: without a loose file, the level's own .eax from the packfiles.
             if tables_levels_cb_eax_load_props(eax_path.as_ptr()) == 0 && tables_levels_cb_fixed_build() {
@@ -1379,7 +1377,7 @@ mod game {
         let mut i = 0;
         while i < NUM_LEVEL_SCRIPTS {
             let mut layers = 0;
-            sprintf(buf.as_mut_ptr(), cs(b"%s.tbl\0"), rd::<*const c_char>(ls_entry(i), LS_NAME));
+            sprintf!(buf.as_mut_ptr(), cs(b"%s.tbl\0"), rd::<*const c_char>(ls_entry(i), LS_NAME));
             if file_objects_TextFile_Open(tf, buf.as_ptr(), path_tables_levels) == 0 {
                 tables_levels_cb_tf_skip_past(tf, cs(b"#Automap\0"), core::ptr::null());
                 loop {

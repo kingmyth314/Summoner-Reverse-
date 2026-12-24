@@ -417,7 +417,7 @@ unsafe fn open_config_app() {
         return;
     }
     let mut exe = [0u8; MAX_PATH];
-    host_keys_c_fmt(exe.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\SummonerFixConfig.exe"), host_keys_c_dir());
+    crate::glue::cfmt::snprintf_ms!(exe.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\SummonerFixConfig.exe"), host_keys_c_dir());
     exe[MAX_PATH - 1] = 0;
     let mut si: STARTUPINFOA = core::mem::zeroed();
     si.cb = core::mem::size_of::<STARTUPINFOA>() as u32;

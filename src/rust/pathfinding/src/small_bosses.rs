@@ -429,7 +429,6 @@ mod game {
         static mut command_argument_int: i32;
 
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
-        fn atoi(s: *const c_char) -> i32;
 
         fn rs_cb_sb_living_from_handle(h: i32) -> *mut Character;
         fn rs_cb_sb_process_command(types: i32);
@@ -485,6 +484,7 @@ mod game {
         fn rs_cb_sb_navpoint_find(name: *const c_char) -> *mut u8;
         fn rs_cb_sb_bm_release(bm: i32);
     }
+    use crate::glue::cfmt::atoi;
 
     unsafe fn living_from_handle(h: i32) -> *mut Character {
         rs_cb_sb_living_from_handle(h)

@@ -249,8 +249,6 @@ mod game {
         fn strncat(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
         fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
         fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-        fn printf(fmt: *const c_char, ...) -> c_int;
 
         // The shims (modern/rust_items.cpp).
         fn rs_cb_it_pool_init(buffer: *mut c_void, size: c_int);
@@ -274,6 +272,7 @@ mod game {
         fn rs_cb_it_item_page_out_all(slot: c_int);
         fn rs_cb_it_find_player_slot(c: *mut u8, slot1: *mut c_int, slot2: *mut c_int);
     }
+    use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small readers --------------------------------------------------------------------------------------------
 
@@ -663,15 +662,15 @@ mod game {
     /// One summoning ring's block of ring_format_info (the seven rings differ only in the names and the test).
     unsafe fn ring_block(text: *mut c_char, num: *mut c_char, xp: *const c_char, first: usize, second: usize,
                          flag_test: bool) {
-        sprintf(text, c"%s".as_ptr(), xstr(281));
+        sprintf!(text, c"%s".as_ptr(), xstr(281));
         strcat(ring(), text);
         strcat(ring(), xstr(276));
         rs_cb_it_int_to_string_with_commas(num, 0x7f, rs_cb_it_savegame_get_int(4, xp));
         strcat(ring(), num);
         strcat(ring(), c"\n".as_ptr());
-        sprintf(text, c"%s".as_ptr(), xstr(282));
+        sprintf!(text, c"%s".as_ptr(), xstr(282));
         strcat(ring(), text);
-        sprintf(text, c"%s".as_ptr(), xstr(first));
+        sprintf!(text, c"%s".as_ptr(), xstr(first));
         strcat(ring(), text);
         let higher = if flag_test {
             rs_cb_it_savegame_get_flag(0x22, c"got_laharah_spirit".as_ptr()) != 0
@@ -679,7 +678,7 @@ mod game {
             rs_cb_it_savegame_get_int(4, xp) >= 60000
         };
         if higher {
-            sprintf(text, c"%s".as_ptr(), xstr(second));
+            sprintf!(text, c"%s".as_ptr(), xstr(second));
             strcat(ring(), text);
         }
     }
@@ -733,26 +732,26 @@ mod game {
             1 => {
                 let mut num = [0 as c_char; 0x80];
                 value_line(num.as_mut_ptr(), t);
-                sprintf(tx, xstr(280), maths::round_scaled(rd(t, IT_PROTECTION), 100.0));
+                sprintf!(tx, xstr(280), maths::round_scaled(rd(t, IT_PROTECTION), 100.0));
                 strcat(ring(), tx);
                 let s: f32 = rd(t, IT_ARMOUR_SPEED);
                 if s != 0.0 {
-                    sprintf(tx, xstr(278), 1.0f64 / s as f64);
+                    sprintf!(tx, xstr(278), 1.0f64 / s as f64);
                 } else {
-                    sprintf(tx, c"%s".as_ptr(), xstr(279));
+                    sprintf!(tx, c"%s".as_ptr(), xstr(279));
                 }
                 strcat(ring(), tx);
             }
             0 => {
                 let mut num = [0 as c_char; 0x80];
                 value_line(num.as_mut_ptr(), t);
-                sprintf(tx, xstr(277), rd::<u16>(t, IT_DAMAGE) as c_int);
+                sprintf!(tx, xstr(277), rd::<u16>(t, IT_DAMAGE) as c_int);
                 strcat(ring(), tx);
                 let s: f32 = rd(t, IT_SPEED);
                 if s != 0.0 {
-                    sprintf(tx, xstr(278), 1.0f64 / s as f64);
+                    sprintf!(tx, xstr(278), 1.0f64 / s as f64);
                 } else {
-                    sprintf(tx, c"%s".as_ptr(), xstr(279));
+                    sprintf!(tx, c"%s".as_ptr(), xstr(279));
                 }
                 strcat(ring(), tx);
             }
@@ -774,9 +773,9 @@ mod game {
                 let slot = rd::<*mut *mut c_char>(addr_of_mut!(skill_table) as *mut u8,
                                                   (skill as isize * SKILL_INFO_SIZE as isize) as usize);
                 if (*m).value >= 0.0 {
-                    sprintf(tx, c"%s: +%d\n".as_ptr(), loc(slot), maths::round10((*m).value));
+                    sprintf!(tx, c"%s: +%d\n".as_ptr(), loc(slot), maths::round10((*m).value));
                 } else {
-                    sprintf(tx, c"%s: -%d\n".as_ptr(), loc(slot), maths::round10_neg((*m).value));
+                    sprintf!(tx, c"%s: -%d\n".as_ptr(), loc(slot), maths::round10_neg((*m).value));
                 }
                 strcat(ring(), tx);
             }
@@ -794,7 +793,7 @@ mod game {
                     fmt = xstr(300);
                 }
                 let slot = *(addr_of!(damage_type_loc_names) as *const *mut *mut c_char).offset((*m).id as isize);
-                sprintf(tx, fmt, loc(slot), n);
+                sprintf!(tx, fmt, loc(slot), n);
                 strcat(ring(), tx);
             }
         }
@@ -803,9 +802,9 @@ mod game {
             if !m.is_null() {
                 let slot = *(addr_of!(ring_stat_names) as *const *mut *mut c_char).offset((*m).stat as isize);
                 if (*m).value >= 0 {
-                    sprintf(tx, c"%s: +%d\n".as_ptr(), loc(slot), (*m).value);
+                    sprintf!(tx, c"%s: +%d\n".as_ptr(), loc(slot), (*m).value);
                 } else {
-                    sprintf(tx, c"%s: -%d\n".as_ptr(), loc(slot), (*m).value.wrapping_neg());
+                    sprintf!(tx, c"%s: -%d\n".as_ptr(), loc(slot), (*m).value.wrapping_neg());
                 }
                 strcat(ring(), tx);
             }
@@ -845,7 +844,7 @@ mod game {
         if !ce.is_null() {
             let fmt = xstr(303);
             let slot = *(addr_of!(spell_display_names) as *const *mut *mut c_char).offset((*ce).spell as isize);
-            sprintf(tx, fmt, loc(slot), (*item).charges, (*ce).max_charges);
+            sprintf!(tx, fmt, loc(slot), (*item).charges, (*ce).max_charges);
             append_split(tx, &widths, false);
         }
 
@@ -860,7 +859,7 @@ mod game {
             if !te.is_null() {
                 let fmt = xstr(304);
                 let slot = *(addr_of!(spell_display_names) as *const *mut *mut c_char).offset(*te as isize);
-                sprintf(tx, fmt, loc(slot));
+                sprintf!(tx, fmt, loc(slot));
                 strcat(ring(), tx);
             }
         }
@@ -871,7 +870,7 @@ mod game {
                 let w: f32 = rd(t, IT_ARMOUR_WEIGHT);
                 if w > 0.0 {
                     let mut req = [0 as c_char; 0x100];
-                    sprintf(req.as_mut_ptr(), xstr(312), maths::round_scaled(w, 10.0));
+                    sprintf!(req.as_mut_ptr(), xstr(312), maths::round_scaled(w, 10.0));
                     append_split(req.as_ptr(), &widths, true);
                 }
             }
@@ -900,7 +899,7 @@ mod game {
                     } else {
                         strcat(rq, xstr(310));
                     }
-                    sprintf(tx, xstr(311), maths::round_scaled(w, 10.0));
+                    sprintf!(tx, xstr(311), maths::round_scaled(w, 10.0));
                     strcat(rq, tx);
                     has = true;
                 }
@@ -970,7 +969,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_items_level_load() {
         count(C_LEVEL_LOAD);
-        printf(c"============================== ITEM LEVEL LOAD!\n".as_ptr());
+        printf!(c"============================== ITEM LEVEL LOAD!\n".as_ptr());
         rs_cb_it_items_reset_paging();
         const NEEDED: [(&core::ffi::CStr, c_int, &core::ffi::CStr, c_int, &core::ffi::CStr); 3] = [
             (c"Backpack", 2340, c"Cannot find backpack!", 2343, c"Cannot page backpack!"),
@@ -1055,7 +1054,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_items_level_unload() {
         count(C_LEVEL_UNLOAD);
-        printf(c"============================== ITEM LEVEL UNLOAD!\n".as_ptr());
+        printf!(c"============================== ITEM LEVEL UNLOAD!\n".as_ptr());
         for i in 0..MAX_ITEM_PAGE_SLOTS {
             rs_cb_it_item_page_out_all(i);
         }

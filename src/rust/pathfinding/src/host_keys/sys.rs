@@ -97,9 +97,7 @@ extern "system" {
     pub fn SetForegroundWindow(w: HWND) -> i32;
 }
 
-extern "C" {
-    pub fn atof(s: *const c_char) -> f64;
-}
+pub(crate) use crate::glue::cfmt::atof;
 
 /// The game's globals the keys host reads and writes (rust_host_keys.cpp fills it; the C++ names, whoever defines them).
 #[repr(C)]
@@ -121,8 +119,6 @@ pub type MsgHandler = extern "C" fn(u32, usize, isize);
 
 // The glue (modern/rust_host_keys.cpp; the difftest's driver defines the same names).
 extern "C" {
-    /// `_vsnprintf(buf, cap, fmt, ...)`, the formatter of modern_log and exp_log.
-    pub fn host_keys_c_fmt(buf: *mut c_char, cap: usize, fmt: *const c_char, ...) -> c_int;
     /// `modern_log("%s", s)`.
     pub fn host_keys_c_log(s: *const c_char);
     /// `exp_log("%s", s)`.
@@ -159,12 +155,12 @@ macro_rules! cs {
 }
 pub(crate) use cs;
 
-/// `modern_log(fmt, ...)`: formatted by the glue's `_vsnprintf` into 1024 bytes (modern_log's own room is 1024 less its
+/// `modern_log(fmt, ...)`: formatted by glue::cfmt's _snprintf into 1024 bytes (modern_log's own room is 1024 less its
 /// time stamp, so a line that long is cut there in both hosts), then logged with "%s".
 macro_rules! klog {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 1024];
-        $crate::host_keys::sys::host_keys_c_fmt(b.as_mut_ptr(), 1023, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
+        $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
         b[1023] = 0;
         $crate::host_keys::sys::host_keys_c_log(b.as_ptr());
     }};
@@ -175,7 +171,7 @@ pub(crate) use klog;
 macro_rules! xlog {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 1024];
-        $crate::host_keys::sys::host_keys_c_fmt(b.as_mut_ptr(), 1023, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
+        $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 1023, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
         b[1023] = 0;
         $crate::host_keys::sys::host_keys_c_exp_log(b.as_ptr());
     }};
@@ -186,7 +182,7 @@ pub(crate) use xlog;
 macro_rules! ktrace {
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 512];
-        $crate::host_keys::sys::host_keys_c_fmt(b.as_mut_ptr(), 511, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
+        $crate::glue::cfmt::snprintf_ms!(b.as_mut_ptr(), 511, $crate::host_keys::sys::cs!($fmt) $(, $a)*);
         b[511] = 0;
         $crate::host_keys::sys::host_keys_c_trace(b.as_ptr());
     }};

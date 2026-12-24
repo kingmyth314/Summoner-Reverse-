@@ -2,7 +2,7 @@
 //! commands, writes agent\result.txt atomically; ready.txt says it listens), the commands, and frame mode (a script
 //! handed to the game thread and run at GameTick's frame boundaries, with "atframe" / "waitframes" and the commands
 //! that wait on the wall clock turned into frame steps). The same result lines, byte for byte: every line is formatted
-//! by the same C runtime call as the C++ (`_vsnprintf`, through the glue's harness_fmt_ms).
+//! as the C++'s `_vsnprintf` does (cfmt.rs).
 //!
 //! Game calls go through the glue's harness_* shims; the call commands (call0, calli, callt, callstr, savenow and the
 //! test helpers) call Sum.exe addresses through the address table, as the C++ does.
@@ -28,7 +28,7 @@ macro_rules! out {
             if OUT_LEN + 3 <= OUT_SIZE {
                 let room = OUT_SIZE - OUT_LEN - 2;
                 let p = OUT.as_mut_ptr().add(OUT_LEN) as *mut c_char;
-                let mut n = harness_fmt_ms(p, room, cs!($fmt) $(, $a)*) as isize;
+                let mut n = snprintf_ms!(p, room, cs!($fmt) $(, $a)*) as isize;
                 if n < 0 || n as usize >= room {
                     n = memchr_len(p as *const u8, room) as isize;
                 }
@@ -52,7 +52,7 @@ unsafe fn memchr_len(p: *const u8, room: usize) -> usize {
 }
 
 unsafe fn path_of(dst: &mut [u8; MAX_PATH], name: *const c_char) {
-    harness_fmt_ms(dst.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), AGENT_DIR.as_ptr(), name);
+    snprintf_ms!(dst.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), AGENT_DIR.as_ptr(), name);
     dst[MAX_PATH - 1] = 0;
 }
 
@@ -904,7 +904,7 @@ pub unsafe fn run_line(line: *mut u8) {
     } else if (is(cs!("capture")) || is(cs!("capturefull"))) && argc >= 2 {
         let mut path = [0u8; MAX_PATH];
         let mut file = [0u8; MAX_PATH];
-        harness_fmt_ms(file.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s.bmp"), a(1));
+        snprintf_ms!(file.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s.bmp"), a(1));
         file[MAX_PATH - 1] = 0;
         path_of(&mut path, file.as_ptr() as *const c_char);
         harness_request_capture(path.as_ptr() as *const c_char, is(cs!("capturefull")) as c_int);
@@ -950,9 +950,9 @@ pub unsafe fn run_line(line: *mut u8) {
         }
         let mut line = [0u8; 3 * 256 + 32];
         let cap = line.len();
-        let mut len = harness_fmt_ms(line.as_mut_ptr() as *mut c_char, cap, cs!("%06X:"), va) as isize;
+        let mut len = snprintf_ms!(line.as_mut_ptr() as *mut c_char, cap, cs!("%06X:"), va) as isize;
         for i in 0..n as usize {
-            len += harness_fmt_ms(line.as_mut_ptr().offset(len) as *mut c_char, cap - len as usize, cs!(" %02X"),
+            len += snprintf_ms!(line.as_mut_ptr().offset(len) as *mut c_char, cap - len as usize, cs!(" %02X"),
                                   *p.add(i) as c_int) as isize;
         }
         out!("%s", line.as_ptr());
@@ -1277,7 +1277,7 @@ unsafe fn items(r: f32) {
             let item = if it.is_null() { core::ptr::null_mut() } else { rp(it, IO_ITEM) };
             let ity = if item.is_null() { core::ptr::null_mut() } else { rp(item, II_TYPE) };
             let nm = if ity.is_null() { core::ptr::null() } else { rs(ity, IT_NAME) };
-            len += harness_fmt_ms(names.as_mut_ptr().offset(len) as *mut c_char, (400 - len - 1) as usize,
+            len += snprintf_ms!(names.as_mut_ptr().offset(len) as *mut c_char, (400 - len - 1) as usize,
                                   cs!("%s%s x%d"), if i != 0 { cs!(", ") } else { cs!("") },
                                   if nm.is_null() { cs!("?") } else { nm }, if it.is_null() { 0 } else { ri(it, IO_COUNT) })
                 as isize;
@@ -1471,7 +1471,7 @@ macro_rules! emit {
     ($l:expr, $fmt:literal $(, $a:expr)* $(,)?) => {{
         let l: &mut Lines = $l;
         let room = FRAME_SIZE - l.len - 2;
-        let n = harness_fmt_ms(l.b.as_mut_ptr().add(l.len) as *mut c_char, room, cs!($fmt) $(, $a)*);
+        let n = snprintf_ms!(l.b.as_mut_ptr().add(l.len) as *mut c_char, room, cs!($fmt) $(, $a)*);
         if n > 0 {
             l.len += n as usize;
         }
@@ -1728,7 +1728,7 @@ pub unsafe fn init() {
     if harness_host() == 0 || harness_ini_int(cs!("Debug"), cs!("Agent"), 0) == 0 {
         return;
     }
-    harness_fmt_ms(AGENT_DIR.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\agent"), harness_dir());
+    snprintf_ms!(AGENT_DIR.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\agent"), harness_dir());
     CreateDirectoryA(AGENT_DIR.as_ptr() as *const c_char, core::ptr::null_mut());
     let mut ready = [0u8; MAX_PATH];
     path_of(&mut ready, cs!("ready.txt"));

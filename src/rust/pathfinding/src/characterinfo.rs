@@ -549,9 +549,6 @@ mod game {
         fn tolower(c: c_int) -> c_int;
         fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
         fn strtok(s: *mut c_char, delim: *const c_char) -> *mut c_char;
-        fn atoi(s: *const c_char) -> c_int;
-        fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-        fn printf(fmt: *const c_char, ...) -> c_int;
 
         // the shims (modern/rust_characterinfo.cpp)
         fn rs_characterinfo_cb_error(line: c_int, msg: *const c_char) -> !;
@@ -609,6 +606,7 @@ mod game {
         /// The public characterinfo_parse_table (the glue's frame: File + TextFile, then the body).
         fn rs_characterinfo_cb_parse_table(filename: *const c_char) -> *mut u8;
     }
+    use crate::glue::cfmt::{atoi, printf, sprintf};
 
     #[inline(always)]
     unsafe fn error(line: c_int, msg: *const c_char) -> ! {
@@ -792,7 +790,7 @@ mod game {
         for i in 0..NUM_SPECIES_TABLE {
             let s = (addr_of!(species_table) as *const u8).add(i * SP_SIZE);
             if rd::<u8>(s, SP_LOAD) == 1 {
-                sprintf(filename.as_mut_ptr(), c!("%s.tbl"), rd::<*const c_char>(s, SP_NAME));
+                sprintf!(filename.as_mut_ptr(), c!("%s.tbl"), rd::<*const c_char>(s, SP_NAME));
                 let mut p = filename.as_mut_ptr();
                 while *p != 0 {
                     *p = tolower(*p as c_int) as c_char;
@@ -841,7 +839,7 @@ mod game {
         count(F_PARSE_TABLE);
         if rs_characterinfo_cb_tf_open(tf, filename) != 0 {
             let mut msg = [0 as c_char; 0x100];
-            sprintf(msg.as_mut_ptr(), c!("Couldn't open %s for parsing"), filename);
+            sprintf!(msg.as_mut_ptr(), c!("Couldn't open %s for parsing"), filename);
             error(0x661, msg.as_ptr());
         }
         tf_expect(tf, c!("#Character Info"));
@@ -990,7 +988,7 @@ mod game {
             let n = rd::<i16>(info, ci::NUM_DEFAULT_WEAPONS) as isize;
             if rd::<i16>(info, (ci::DEFAULT_WEAPONS as isize + n * 2) as usize) == -1 {
                 let mut msg = [0 as c_char; 0x100];
-                sprintf(msg.as_mut_ptr(), c!("Unable to locate default weapon %s for character %s"), name.as_ptr(),
+                sprintf!(msg.as_mut_ptr(), c!("Unable to locate default weapon %s for character %s"), name.as_ptr(),
                         rd::<*const c_char>(info, ci::NAME));
                 error(0x703, msg.as_ptr());
             }
@@ -1126,9 +1124,9 @@ mod game {
             if tf_accept(tf, c!("+Anim Folder:")) {
                 let mut folder = [0 as c_char; 0x104];
                 rs_characterinfo_cb_tf_parse_string(tf, folder.as_mut_ptr(), 0x104);
-                sprintf(path.as_mut_ptr(), c!("data%cca%c%s"), b'\\' as c_int, b'\\' as c_int, folder.as_ptr());
+                sprintf!(path.as_mut_ptr(), c!("data%cca%c%s"), b'\\' as c_int, b'\\' as c_int, folder.as_ptr());
             } else {
-                sprintf(path.as_mut_ptr(), c!("data%cca%c%s"), b'\\' as c_int, b'\\' as c_int,
+                sprintf!(path.as_mut_ptr(), c!("data%cca%c%s"), b'\\' as c_int, b'\\' as c_int,
                         rd::<*const c_char>(info, ci::NAME));
             }
             wr::<i32>(info, ci::ANIM_FOLDER, rs_characterinfo_cb_file_add_path(path.as_ptr(), c!(".mvf")));
@@ -1325,7 +1323,7 @@ mod game {
         rs_characterinfo_cb_tf_parse_string(tf, name.as_mut_ptr(), 0x80);
         if strchr(name.as_ptr(), b'\\' as c_int).is_null() {
             let base = if folder.is_null() { rd::<*const c_char>(info, ci::NAME) } else { folder };
-            sprintf(path.as_mut_ptr(), c!("%s%c%s"), base, b'\\' as c_int, name.as_ptr());
+            sprintf!(path.as_mut_ptr(), c!("%s%c%s"), base, b'\\' as c_int, name.as_ptr());
             wr(r, SR_NAME, rs_characterinfo_cb_pool_add_unique(path.as_ptr()));
         } else {
             wr(r, SR_NAME, rs_characterinfo_cb_pool_add_unique(name.as_ptr()));
@@ -1351,7 +1349,7 @@ mod game {
         }
         if i == NUM_SPECIES_TABLE {
             let mut msg = [0 as c_char; 0x100];
-            sprintf(msg.as_mut_ptr(),
+            sprintf!(msg.as_mut_ptr(),
                     c!("Character type %s doesn't have a species type. Please add one to CharacterInfo.cpp.\n"),
                     rd::<*const c_char>(info, ci::NAME));
             error(0x60b, msg.as_ptr());
@@ -2013,7 +2011,7 @@ mod game {
     pub unsafe extern "C" fn rs_characterinfo_chain_config_set(species: c_int, slot: c_int, skill: c_int) {
         count(F_CHAIN_CONFIG_SET);
         let mut name = [0 as c_char; 0x14];
-        sprintf(name.as_mut_ptr(), c!("chainconfig%d%d"), species, slot);
+        sprintf!(name.as_mut_ptr(), c!("chainconfig%d%d"), species, slot);
         rs_characterinfo_cb_savegame_set_int(4, name.as_ptr(), skill);
     }
 
@@ -2021,7 +2019,7 @@ mod game {
     pub unsafe extern "C" fn rs_characterinfo_chain_config_get(species: c_int, slot: c_int) -> c_int {
         count(F_CHAIN_CONFIG_GET);
         let mut name = [0 as c_char; 0x14];
-        sprintf(name.as_mut_ptr(), c!("chainconfig%d%d"), species, slot);
+        sprintf!(name.as_mut_ptr(), c!("chainconfig%d%d"), species, slot);
         let mut skill = rs_characterinfo_cb_savegame_get_int(4, name.as_ptr());
         if skill == 0 {
             rs_characterinfo_chain_config_reset_defaults();
@@ -2034,7 +2032,7 @@ mod game {
     pub unsafe extern "C" fn rs_characterinfo_chain_points_set(species: c_int, slot: c_int, points: c_int) {
         count(F_CHAIN_POINTS_SET);
         let mut name = [0 as c_char; 0x14];
-        sprintf(name.as_mut_ptr(), c!("chainpts%d%d"), species, slot);
+        sprintf!(name.as_mut_ptr(), c!("chainpts%d%d"), species, slot);
         rs_characterinfo_cb_savegame_set_int(4, name.as_ptr(), points);
     }
 
@@ -2042,7 +2040,7 @@ mod game {
     pub unsafe extern "C" fn rs_characterinfo_chain_points_get(species: c_int, slot: c_int) -> c_int {
         count(F_CHAIN_POINTS_GET);
         let mut name = [0 as c_char; 0x14];
-        sprintf(name.as_mut_ptr(), c!("chainpts%d%d"), species, slot);
+        sprintf!(name.as_mut_ptr(), c!("chainpts%d%d"), species, slot);
         rs_characterinfo_cb_savegame_get_int(4, name.as_ptr())
     }
 
@@ -2160,7 +2158,7 @@ mod game {
                 let mut who = [0 as c_char; 0x40];
                 let mut msg = [0 as c_char; 0x50];
                 rs_characterinfo_cb_get_display_name(c, who.as_mut_ptr());
-                sprintf(msg.as_mut_ptr(), xstr(212), who.as_ptr(),
+                sprintf!(msg.as_mut_ptr(), xstr(212), who.as_ptr(),
                         rs_characterinfo_cb_localize_or_invalid(rd(e, CH_NAME)));
                 let mut ok: [*mut c_char; 1] = [xstr(213)];
                 rs_characterinfo_cb_message_box(xstr(214), msg.as_ptr(), ok.as_mut_ptr());
@@ -2344,7 +2342,7 @@ mod game {
             return;
         }
         if (game_flags & 2) == 0 && on_masad_v1() && rd::<i32>(info, ci::SPECIES) != 0 {
-            printf(c!("Trying to load animations for a non joseph character in masad!\n"));
+            printf!(c!("Trying to load animations for a non joseph character in masad!\n"));
             return;
         }
         let pool: *mut u8 = match rd::<i32>(info, ci::SPECIES) {
@@ -2368,7 +2366,7 @@ mod game {
                 addr_of_mut!(flece_anim_mempool)
             }
             _ => {
-                printf(c!("What the heehaw -- we have %s in the level\n"), rd::<*const c_char>(info, ci::NAME));
+                printf!(c!("What the heehaw -- we have %s in the level\n"), rd::<*const c_char>(info, ci::NAME));
                 addr_of_mut!(level_mempool)
             }
         };
@@ -2392,10 +2390,10 @@ mod game {
         rs_characterinfo_cb_set_current_mempool(addr_of_mut!(player_instance_mempool));
         let sb = addr_of_mut!(string_buffer) as *mut c_char;
         match rd::<i32>(info, ci::SPECIES) {
-            0 => { sprintf(sb, c!("Usage in Joseph's pool is %d\n"), rd::<u32>(addr_of_mut!(joseph_anim_mempool), MP_OFFSET)); }
-            1 => { sprintf(sb, c!("Usage in Jekhar's pool is %d\n"), rd::<u32>(addr_of_mut!(jekhar_anim_mempool), MP_OFFSET)); }
-            3 => { sprintf(sb, c!("Usage in Rosalind's pool is %d\n"), rd::<u32>(addr_of_mut!(rosalind_anim_mempool), MP_OFFSET)); }
-            2 => { sprintf(sb, c!("Usage in Flece's pool is %d\n"), rd::<u32>(addr_of_mut!(flece_anim_mempool), MP_OFFSET)); }
+            0 => { sprintf!(sb, c!("Usage in Joseph's pool is %d\n"), rd::<u32>(addr_of_mut!(joseph_anim_mempool), MP_OFFSET)); }
+            1 => { sprintf!(sb, c!("Usage in Jekhar's pool is %d\n"), rd::<u32>(addr_of_mut!(jekhar_anim_mempool), MP_OFFSET)); }
+            3 => { sprintf!(sb, c!("Usage in Rosalind's pool is %d\n"), rd::<u32>(addr_of_mut!(rosalind_anim_mempool), MP_OFFSET)); }
+            2 => { sprintf!(sb, c!("Usage in Flece's pool is %d\n"), rd::<u32>(addr_of_mut!(flece_anim_mempool), MP_OFFSET)); }
             _ => {}
         }
         wr::<u32>(info, ci::ANIM_CLASS, mask);
@@ -2449,7 +2447,7 @@ mod game {
         let mut hash = [0 as c_char; 0x20];
         strncpy(name.as_mut_ptr(), ca as *const c_char, 4);
         name[4] = 0;
-        sprintf(hash.as_mut_ptr(), c!("%d"), rs_characterinfo_str_hash_nocase_rol6(ca as *const c_char));
+        sprintf!(hash.as_mut_ptr(), c!("%d"), rs_characterinfo_str_hash_nocase_rol6(ca as *const c_char));
         let len = strlen(hash.as_ptr());
         if len < 4 {
             count(E_SHORT_HASH);
@@ -2581,7 +2579,7 @@ mod game {
             let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
             if !c.is_null() {
                 if (game_flags & 2) == 0 && on_masad_v1() && rd::<i32>(rd::<*mut u8>(c, CH_INFO), ci::SPECIES) != 0 {
-                    printf(c!("Cannot load any non joseph characters in masad!!\n"));
+                    printf!(c!("Cannot load any non joseph characters in masad!!\n"));
                 } else {
                     wr::<*mut u8>(c, CH_INSTANCE, rs_characterinfo_cb_create_character_instance(rd(c, CH_INFO), 0));
                     if (game_flags & 2) != 0 {
@@ -2599,7 +2597,7 @@ mod game {
                 let c = rs_characterinfo_cb_living_from_handle(rd(p, PL_HANDLE));
                 if !c.is_null() {
                     if on_masad_v1() && rd::<i32>(rd::<*mut u8>(c, CH_INFO), ci::SPECIES) != 0 {
-                        printf(c!("Cannot load any non joseph characters in masad!!\n"));
+                        printf!(c!("Cannot load any non joseph characters in masad!!\n"));
                     } else {
                         rs_characterinfo_charinfo_unload_anims(rd(c, CH_INFO));
                         wr::<*mut u8>(c, CH_INSTANCE, rs_characterinfo_cb_create_character_instance(rd(c, CH_INFO), 0));
@@ -2655,12 +2653,12 @@ mod game {
             let id: i32 = rd(m, mv::ID);
             if heavy == 0 {
                 if id == 0x9e {
-                    printf(c!("Loading light armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
+                    printf!(c!("Loading light armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
                     rs_characterinfo_charinfo_load_move_anim(info, ca, m, true, rd(info, ci::ANIM_FOLDER), false);
                     break;
                 }
             } else if id == 0x9f {
-                printf(c!("Loading heavy armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
+                printf!(c!("Loading heavy armor version for %s\n"), rd::<*const c_char>(info, ci::NAME));
                 rs_characterinfo_charinfo_load_move_anim(info, ca, m, true, rd(info, ci::ANIM_FOLDER), false);
                 break;
             }
@@ -2686,7 +2684,7 @@ mod game {
             wr::<i32>(c, CH_ANIM_STATSCREEN, -1);
             return;
         }
-        printf(c!("Unloading stat screen animation for %s\n"), rd::<*const c_char>(info, ci::NAME));
+        printf!(c!("Unloading stat screen animation for %s\n"), rd::<*const c_char>(info, ci::NAME));
         let mut m = rs_characterinfo_charinfo_find_move(info, MOVE_TYPE_STATE as c_int, 0x9e, true);
         if m.is_null() {
             m = rs_characterinfo_charinfo_find_move(info, MOVE_TYPE_STATE as c_int, 0x9f, true);
@@ -2718,11 +2716,11 @@ mod game {
         }
         let buf = addr_of_mut!(string_buffer) as *mut c_char;
         if doing_help_for_comand != 0 {
-            sprintf(buf, c!("Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n"), name, name);
+            sprintf!(buf, c!("Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n"), name, name);
             rs_characterinfo_cb_print_to_console(buf);
         }
         if checking_status_for_command != 0 {
-            sprintf(buf, c!("%s is %s\n"), name, if *var != 0 { c!("TRUE") } else { c!("FALSE") });
+            sprintf!(buf, c!("%s is %s\n"), name, if *var != 0 { c!("TRUE") } else { c!("FALSE") });
             rs_characterinfo_cb_print_to_console(buf);
         }
     }
@@ -2741,7 +2739,6 @@ mod game {
 
     #[allow(dead_code)]
     unsafe fn unused() {
-        let _ = printf;
         let _ = stricmp_lit;
     }
 }

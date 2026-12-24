@@ -28,16 +28,6 @@ static_assert(offsetof(vk_context, gpu_props) == 16 && offsetof(vk_context, mem_
               offsetof(vk_context, messenger) == 1656 && offsetof(vk_context, validation_errors) == 1668 &&
               sizeof(vk_context) == 1672, "vk_context");
 
-// vk_log's formatting for the Rust's lines (MS _vsnprintf, as vk_log): the Rust passes its buffer and 1023.
-extern "C" int vkh_fmt(char *buf, size_t cap, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = _vsnprintf(buf, cap, fmt, ap);
-    va_end(ap);
-    return n;
-}
-
 void vk_log(const char *fmt, ...)
 {
     char buf[1024];

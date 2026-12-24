@@ -409,7 +409,6 @@ extern "C" {
     static mut ui_current_gadget: *mut c_void;
 
     // The C runtime.
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
     fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
     fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char;
@@ -419,7 +418,6 @@ extern "C" {
     fn strstr(s: *const c_char, t: *const c_char) -> *mut c_char;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
-    fn atoi(s: *const c_char) -> c_int;
     fn qsort(base: *mut c_void, n: usize, size: usize, cmp: unsafe extern "C" fn(*const c_void, *const c_void) -> c_int);
 
     // The glue's shims (modern/rust_editor_files.cpp): the deletes whose destructors are inline in the C++ unit.
@@ -427,6 +425,7 @@ extern "C" {
     fn editor_files_cb_delete_static(s: *mut c_void);
     fn editor_files_cb_delete_button(b: *mut c_void);
 }
+use crate::glue::cfmt::{atoi, sprintf};
 
 // The public C++ names (mangled).
 extern "C" {
@@ -1049,43 +1048,43 @@ pub unsafe extern "C" fn rs_editor_files_script_action_format(name: *mut c_char,
     let nav_name = || at::<c_char>(a_nav(a), NP_NAME);
     match ty {
         A_WALK_TO | A_RUN_TO | A_MOVE_THROUGH | A_TELEPORT_TO => {
-            sprintf(b, cs(c"\"%s\""), nav_name());
+            sprintf!(b, cs(c"\"%s\""), nav_name());
         }
         A_WAIT_AT | A_TRIGGER_NAV => {
-            sprintf(b, cs(c"\"%s\" %d"), nav_name(), arg0c);
+            sprintf!(b, cs(c"\"%s\" %d"), nav_name(), arg0c);
         }
         A_DO_STATE => {
-            sprintf(b, cs(c"\"%s\""), *locomotion_anim_names.as_ptr().offset(arg0c as isize));
+            sprintf!(b, cs(c"\"%s\""), *locomotion_anim_names.as_ptr().offset(arg0c as isize));
         }
         A_PLAY_ACTION | A_DIE => {
             let m = charinfo_find_move_any(ch_info(c), arg0c, true);
             if !m.is_null() {
-                sprintf(b, cs(c"%d"), rd::<c_int>(m, MI_ID));
+                sprintf!(b, cs(c"%d"), rd::<c_int>(m, MI_ID));
             } else {
                 strcpy(b, cs(c"-1"));
             }
         }
         A_PLAY_MVF | A_PLAY_EFFECT => {
-            sprintf(b, cs(c"\"%s\""), a_text(a));
+            sprintf!(b, cs(c"\"%s\""), a_text(a));
         }
         A_SAY => {
-            sprintf(b, cs(c"\"%s\" %d"), a_text(a), arg0c);
+            sprintf!(b, cs(c"\"%s\" %d"), a_text(a), arg0c);
         }
         A_TURN_HOSTILE | A_LABEL | A_GOTO | A_NO_BLOCK | A_TRIGGER | A_TRIGGER_VISIT | A_SHOW_HIDE | A_SYNCH | A_COMBAT_MODE
         | A_GUARD_SPLINE | A_ONE_HAND => {
-            sprintf(b, cs(c"%d"), arg0c);
+            sprintf!(b, cs(c"%d"), arg0c);
         }
         A_SYNCH_TELEPORT => {
-            sprintf(b, cs(c"%d \"%s\""), arg0c, nav_name());
+            sprintf!(b, cs(c"%d \"%s\""), arg0c, nav_name());
         }
         A_WANDER => {
-            sprintf(b, cs(c"\"%s\" %d"), nav_name(), arg0c);
+            sprintf!(b, cs(c"\"%s\" %d"), nav_name(), arg0c);
             if rd::<u8>(a, SA_FLAG14) == 0 {
                 strcat(b, cs(c" run"));
             }
         }
         A_WANDER_FOR => {
-            sprintf(b, cs(c"\"%s\" %d %d"), nav_name(), arg0c, rd::<c_int>(a, SA_ARG10));
+            sprintf!(b, cs(c"\"%s\" %d %d"), nav_name(), arg0c, rd::<c_int>(a, SA_ARG10));
             if rd::<u8>(a, SA_FLAG14) == 0 {
                 strcat(b, cs(c" run"));
             }
@@ -1094,17 +1093,17 @@ pub unsafe extern "C" fn rs_editor_files_script_action_format(name: *mut c_char,
             buf[0] = 0;
         }
         A_PASS_GO => {
-            sprintf(b, cs(c"\"%s\""), a_text(a));
+            sprintf!(b, cs(c"\"%s\""), a_text(a));
         }
         A_FOLLOW => {
-            sprintf(b, cs(c"\"%s\" %d"), a_text(a), arg0c);
+            sprintf!(b, cs(c"\"%s\" %d"), a_text(a), arg0c);
         }
         A_REPLACE_WEAPON | A_REPLACE_ARMOR => {
             if arg0c < 0 {
-                sprintf(b, cs(c"\"(none)\""));
+                sprintf!(b, cs(c"\"(none)\""));
             } else {
                 let it = (g!(item_types) as *mut u8).offset(IT_SIZE as isize * arg0c as isize) as *mut c_void;
-                sprintf(b, cs(c"\"%s\""), rd::<*mut c_char>(it, IT_NAME));
+                sprintf!(b, cs(c"\"%s\""), rd::<*mut c_char>(it, IT_NAME));
             }
         }
         _ => {
@@ -1619,7 +1618,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_action_window_cb(event: c
 /// The selected action's list line, formatted again (SE_UPDATE_ACTION_LINE).
 unsafe fn update_action_line(a: *mut c_void, name: *mut c_char, args: *mut c_char) {
     sh::script_action_format(name, args, a, sel_object());
-    sprintf(sb(), cs(c"%s %s"), name, args);
+    sprintf!(sb(), cs(c"%s %s"), name, args);
     le_set_text_virtual(script_editor_cur_action, sb());
 }
 
@@ -1926,7 +1925,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     let level = ui_checkbox_is_checked(g!(script_editor_save_level_radio));
     strcpy(filename.as_mut_ptr(), ui_inputbox_get_text(g!(script_editor_save_filename_inputbox)));
     if level {
-        sprintf(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
+        sprintf!(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
     }
     if File_find(script_file, filename.as_ptr(), path_scripts) && (File_get_attributes(script_file, core::ptr::null(), PATH_ANY) & 2) != 0 {
         return done(1);
@@ -1953,7 +1952,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
         if script_ambients_dirty {
             let mut i = 0;
             loop {
-                sprintf(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
+                sprintf!(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
                 i += 1;
                 if !File_find(temp, temp_name.as_ptr(), path_tables_levels) {
                     break;
@@ -1968,7 +1967,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
         if script_level_items_dirty {
             let mut i = 0;
             loop {
-                sprintf(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
+                sprintf!(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
                 i += 1;
                 if !File_find(temp, temp_name.as_ptr(), path_tables) {
                     break;
@@ -1998,7 +1997,7 @@ unsafe fn is_serpent_part(c: *mut c_void) -> bool {
 /// times the float constant 1/255, in double: -ffp-eval-method=double).
 unsafe fn door_sound_line(buf: *mut c_char, fmt: *const c_char, sr: *mut c_void) {
     let p = at::<u8>(sr, SR_PARAMS);
-    sprintf(buf, fmt, rd::<*mut c_char>(sr, SR_NAME), *p.add(1) as f32 as f64,
+    sprintf!(buf, fmt, rd::<*mut c_char>(sr, SR_NAME), *p.add(1) as f32 as f64,
             (*p.add(0) as c_int as f64) * ((1.0f32 / 255.0f32) as f64), *p.add(2) as f32 as f64);
 }
 
@@ -2031,7 +2030,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
         return err;
     }
     if !level {
-        sprintf(b, cs(c"$Level: \"%s\""), level_filename_p());
+        sprintf!(b, cs(c"$Level: \"%s\""), level_filename_p());
         File_write_line(f, b, -1);
         File_write_line(f, core::ptr::null(), -1);
     } else if level_is_town {
@@ -2079,7 +2078,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
                 continue;
             }
             let d = door_from_lobj(l);
-            sprintf(b, cs(c"$Door: \"%s\""), rd::<*mut c_char>(l, LOBJ_NAME));
+            sprintf!(b, cs(c"$Door: \"%s\""), rd::<*mut c_char>(l, LOBJ_NAME));
             File_write_line(f, b, -1);
             if !rd::<*mut c_char>(d, DI_OPEN_SOUND + SR_NAME).is_null() {
                 door_sound_line(b, cs(c"+Open sound: \"%s\" %.1f %.1f %.1f"), at::<u8>(d, DI_OPEN_SOUND) as *mut c_void);
@@ -2090,11 +2089,11 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
                 File_write_line(f, b, -1);
             }
             if rd::<u32>(d, DI_STATE) & 8 != 0 {
-                sprintf(b, cs(c"+Locked: %.2f"), rd::<f32>(d, DI_LOCK) as f64);
+                sprintf!(b, cs(c"+Locked: %.2f"), rd::<f32>(d, DI_LOCK) as f64);
                 File_write_line(f, b, -1);
                 let key = rd::<u32>(d, DI_KEY) as usize as *mut c_void;
                 if !key.is_null() {
-                    sprintf(b, cs(c"+Key: \"%s\""), rd::<*mut c_char>(key, IT_NAME));
+                    sprintf!(b, cs(c"+Key: \"%s\""), rd::<*mut c_char>(key, IT_NAME));
                     File_write_line(f, b, -1);
                 }
             }
@@ -2110,14 +2109,14 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
                 i += 1;
                 continue;
             }
-            sprintf(b, cs(c"$Name: \"%s\""), rd::<*mut c_char>(o, LOBJ_NAME));
+            sprintf!(b, cs(c"$Name: \"%s\""), rd::<*mut c_char>(o, LOBJ_NAME));
             File_write_line(f, b, -1);
             if rd::<c_int>(e, LC_GOLD) > 0 {
-                sprintf(b, cs(c"+Give: %d"), rd::<c_int>(e, LC_GOLD));
+                sprintf!(b, cs(c"+Give: %d"), rd::<c_int>(e, LC_GOLD));
                 File_write_line(f, b, -1);
             }
             if strlen(at::<c_char>(e, LC_NAME)) != 0 {
-                sprintf(b, cs(c"+Messagebox: \"%s\""), at::<c_char>(e, LC_NAME));
+                sprintf!(b, cs(c"+Messagebox: \"%s\""), at::<c_char>(e, LC_NAME));
                 File_write_line(f, b, -1);
             }
             File_write_line(f, core::ptr::null(), -1);
@@ -2161,7 +2160,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
             while i < cnt {
                 if i > 0 && strcmp(*names.add(i as usize), *names.add(i as usize - 1)) == 0 {
                     dups += 1;
-                    sprintf(sb(), cs(c"%s\t*** DUPLICATE NAME ***"), *names.add(i as usize));
+                    sprintf!(sb(), cs(c"%s\t*** DUPLICATE NAME ***"), *names.add(i as usize));
                     File_write_line(f, sb(), -1);
                 } else {
                     File_write_line(f, *names.add(i as usize), -1);
@@ -2169,7 +2168,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
                 i += 1;
             }
             File_write_line(f, core::ptr::null(), -1);
-            sprintf(sb(), cs(c"Total duplicate names found: %d"), dups);
+            sprintf!(sb(), cs(c"Total duplicate names found: %d"), dups);
             File_write_line(f, sb(), -1);
             File_write_line(f, cs(c"*/"), -1);
             File_write_line(f, core::ptr::null(), -1);
@@ -2196,24 +2195,24 @@ pub unsafe extern "C" fn rs_editor_files_script_write_navpoint(f: *mut c_void, n
     if strlen(at::<c_char>(np, NP_NAME)) == 0 {
         return;
     }
-    sprintf(sb(), cs(c"$Name:\t\"%s\""), at::<c_char>(np, NP_NAME));
+    sprintf!(sb(), cs(c"$Name:\t\"%s\""), at::<c_char>(np, NP_NAME));
     File_write_line(f, sb(), -1);
-    sprintf(sb(), cs(c"$Type:\t\"%s\""), *script_navpoint_type_names.as_ptr().offset(rd::<c_int>(np, NP_TYPE) as isize));
+    sprintf!(sb(), cs(c"$Type:\t\"%s\""), *script_navpoint_type_names.as_ptr().offset(rd::<c_int>(np, NP_TYPE) as isize));
     File_write_line(f, sb(), -1);
     if rd::<c_int>(np, NP_LAYER) >= 0 {
-        sprintf(sb(), cs(c"+Plane:\t%d"), rd::<c_int>(np, NP_LAYER));
+        sprintf!(sb(), cs(c"+Plane:\t%d"), rd::<c_int>(np, NP_LAYER));
         File_write_line(f, sb(), -1);
     }
     let pos = [rd::<f32>(np, NP_POS) + 0.0f32, rd::<f32>(np, NP_POS + 4) + 0.0f32, rd::<f32>(np, NP_POS + 8) + 0.0f32];
     vector3_to_cstr(buf.as_mut_ptr(), 0x100, pos.as_ptr() as *const c_void, 2);
-    sprintf(sb(), cs(c"$Position:\t%s"), buf.as_ptr());
+    sprintf!(sb(), cs(c"$Position:\t%s"), buf.as_ptr());
     File_write_line(f, sb(), -1);
     matrix_set_from_angles(orient.as_mut_ptr() as *mut c_void, 0.0, 0.0, rd::<f32>(np, NP_HEADING));
     for v in orient.iter_mut() {
         *v += 0.0f32;
     }
     matrix3_to_cstr(buf.as_mut_ptr(), 0x100, orient.as_ptr() as *const c_void, 6);
-    sprintf(sb(), cs(c"$Orientation:\t%s"), buf.as_ptr());
+    sprintf!(sb(), cs(c"$Orientation:\t%s"), buf.as_ptr());
     File_write_line(f, sb(), -1);
 }
 
@@ -2261,9 +2260,9 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
     }
     let np_type = rd::<c_int>(np, NP_TYPE);
     if (level && np_type == NAVPOINT_TYPE_LEVEL) || (!level && np_type == NAVPOINT_TYPE_CUTSCENE) {
-        sprintf(sb(), cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
+        sprintf!(sb(), cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
         File_write_line(f, sb(), -1);
-        sprintf(sb(), cs(c"$Character:\t\t\t\"%s\""), rd::<*mut c_char>(ch_info(c), CI_NAME));
+        sprintf!(sb(), cs(c"$Character:\t\t\t\"%s\""), rd::<*mut c_char>(ch_info(c), CI_NAME));
         File_write_line(f, sb(), -1);
         match rd::<c_int>(c, CH_TYPE) {
             5 | 6 => File_write_line(f, cs(c"+Monster"), -1),
@@ -2275,33 +2274,33 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
         }
         if !so.is_null() {
             if rd::<u8>(so, SO_HIDDEN) != 0 {
-                sprintf(sb(), cs(c"+Hidden"));
+                sprintf!(sb(), cs(c"+Hidden"));
                 File_write_line(f, sb(), -1);
             }
             if rd::<c_int>(so, SO_TRIGGER_LEVEL) != -1 {
-                sprintf(sb(), cs(c"+Trigger: \"%s\" \"%s\"\n"), level_script_table_name(rd::<c_int>(so, SO_TRIGGER_LEVEL)),
+                sprintf!(sb(), cs(c"+Trigger: \"%s\" \"%s\"\n"), level_script_table_name(rd::<c_int>(so, SO_TRIGGER_LEVEL)),
                         at::<c_char>(so, SO_TRIGGER));
                 File_write_line(f, sb(), -1);
             }
         }
         if Character_get_team(c) != rd::<c_int>(ch_info(c), CI_TEAM) {
-            sprintf(sb(), cs(c"+Team:\t\"%s\""), *team_names.as_ptr().offset(Character_get_team(c) as isize));
+            sprintf!(sb(), cs(c"+Team:\t\"%s\""), *team_names.as_ptr().offset(Character_get_team(c) as isize));
             File_write_line(f, sb(), -1);
         }
         if rd::<c_int>(c, CH_TYPE) != 7 && rd::<u32>(c, CH_FLAGS) & 0x400000 != 0 {
-            sprintf(sb(), cs(c"+Level:\t%d"), rd::<i16>(c, CH_LEVEL) as c_int);
+            sprintf!(sb(), cs(c"+Level:\t%d"), rd::<i16>(c, CH_LEVEL) as c_int);
             File_write_line(f, sb(), -1);
         }
-        sprintf(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
+        sprintf!(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
         File_write_line(f, sb(), -1);
     } else if !level && np_type == NAVPOINT_TYPE_LEVEL {
         if so.is_null() {
             return false;
         }
-        sprintf(sb(), cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
+        sprintf!(sb(), cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
         File_write_line(f, sb(), -1);
         File_write_line(f, cs(c"+No create"), -1);
-        sprintf(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
+        sprintf!(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
         File_write_line(f, sb(), -1);
     }
     if so.is_null() {
@@ -2318,7 +2317,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
                 pending = false;
             }
         } else if pending {
-            sprintf(msg.as_mut_ptr(),
+            sprintf!(msg.as_mut_ptr(),
                     cs(c"Script for %s contains walk/run through commands that don't terminate with a walk/run to command."),
                     Character_get_name(c));
             sh::editor_dialog_show(400, cs(c"Warning!") as *mut c_char, msg.as_mut_ptr(), EDITOR_DIALOG_OK, core::ptr::null(),
@@ -2331,7 +2330,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
     i = 0;
     while i < rd::<c_int>(so, SO_NUM_ACTIONS) {
         sh::script_action_format(name.as_mut_ptr(), args.as_mut_ptr(), action(so, i), c);
-        sprintf(sb(), fmt, name.as_ptr());
+        sprintf!(sb(), fmt, name.as_ptr());
         if strlen(args.as_ptr()) != 0 {
             strcat(sb(), cs(c"\t"));
             strcat(sb(), args.as_ptr());
@@ -2396,7 +2395,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const 
         let s = (g!(sounds) as *mut u8).offset(SND_SIZE as isize * sh::sound_emitter_get_sound(rd::<c_int>(la, LA_EMITTER)) as isize) as *mut c_void;
         let (min_range, volume, rolloff) = (rd::<f32>(s, SND_MIN_RANGE) as f64, rd::<f32>(s, SND_VOLUME) as f64, rd::<f32>(s, SND_ROLLOFF) as f64);
         let delay = (sh::sound_emitter_get_repeat_delay(rd::<c_int>(la, LA_EMITTER)) as f64) * (0.001f32 as f64);
-        sprintf(l, cs(c"$Ambient: \"%s\"\t\"%s\"\t%0.1f\t%0.1f\t%0.1f\t%0.1f"), at::<c_char>(np, NP_NAME), at::<c_char>(s, SND_NAME),
+        sprintf!(l, cs(c"$Ambient: \"%s\"\t\"%s\"\t%0.1f\t%0.1f\t%0.1f\t%0.1f"), at::<c_char>(np, NP_NAME), at::<c_char>(s, SND_NAME),
                 min_range, volume, rolloff, delay);
         File_write_line(out, l, -1);
         i += 1;
@@ -2443,7 +2442,7 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
 
     TextFile_Open(tf, cs(c"level_items.tbl"), path_tables);
     File_open(out, temp, 0x80000002u32 as c_int, path_tables);
-    sprintf(level_line.as_mut_ptr(), cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
+    sprintf!(level_line.as_mut_ptr(), cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
     let at_end: bool;
     let mut found_section = false;
     loop {
@@ -2451,7 +2450,7 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
         if strncmp(l, cs(c"#End"), 4) == 0 {
             File_write_line(out, cs(c"// -----------------------------------------------------------------------------"), -1);
             File_write_line(out, cs(c"//"), -1);
-            sprintf(l, cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
+            sprintf!(l, cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
             File_write_line(out, l, -1);
             File_write_line(out, core::ptr::null(), -1);
             break;
@@ -2470,35 +2469,35 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
             TextFile_ParseString(tf, script.as_mut_ptr(), 0x40, q, q);
             let keep = _stricmp(script.as_ptr(), level_script_name_p()) != 0;
             if keep {
-                sprintf(l, cs(c"$Name: \"%s\""), name.as_ptr());
+                sprintf!(l, cs(c"$Name: \"%s\""), name.as_ptr());
                 File_write_line(out, l, -1);
-                sprintf(l, cs(c"$Script: \"%s\""), script.as_ptr());
+                sprintf!(l, cs(c"$Script: \"%s\""), script.as_ptr());
                 File_write_line(out, l, -1);
             }
             TextFile_Expect(tf, cs(c"$Item:"));
             TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
             if keep {
-                sprintf(l, cs(c"$Item: \"%s\""), buf.as_ptr());
+                sprintf!(l, cs(c"$Item: \"%s\""), buf.as_ptr());
                 File_write_line(out, l, -1);
             }
             TextFile_Expect(tf, cs(c"$Navpoint:"));
             TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
             if keep {
-                sprintf(l, cs(c"$Navpoint: \"%s\""), buf.as_ptr());
+                sprintf!(l, cs(c"$Navpoint: \"%s\""), buf.as_ptr());
                 File_write_line(out, l, -1);
             }
             if TextFile_Peek(tf, cs(c"+Count:")) {
                 TextFile_Expect(tf, cs(c"+Count:"));
                 let count_v = TextFile_ParseInt(tf);
                 if keep {
-                    sprintf(l, cs(c"+Count: %d"), count_v);
+                    sprintf!(l, cs(c"+Count: %d"), count_v);
                     File_write_line(out, l, -1);
                 }
             }
             if TextFile_Peek(tf, cs(c"+Event:")) {
                 TextFile_Expect(tf, cs(c"+Event:"));
                 TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
-                sprintf(l, cs(c"+Event: \"%s\" \""), buf.as_ptr());
+                sprintf!(l, cs(c"+Event: \"%s\" \""), buf.as_ptr());
                 TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
                 strcat(l, buf.as_ptr());
                 strcat(l, cs(c"\""));
@@ -2523,20 +2522,20 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
             i += 1;
             continue;
         }
-        sprintf(l, cs(c"$Name: \"%s\""), at::<c_char>(li, LI_NAME));
+        sprintf!(l, cs(c"$Name: \"%s\""), at::<c_char>(li, LI_NAME));
         File_write_line(out, l, -1);
-        sprintf(l, cs(c"$Script: \"%s\""), at::<c_char>(li, LI_SCRIPT));
+        sprintf!(l, cs(c"$Script: \"%s\""), at::<c_char>(li, LI_SCRIPT));
         File_write_line(out, l, -1);
-        sprintf(l, cs(c"$Item: \"%s\""), rd::<*mut c_char>(rd::<*mut c_void>(li, LI_TYPE), IT_NAME));
+        sprintf!(l, cs(c"$Item: \"%s\""), rd::<*mut c_char>(rd::<*mut c_void>(li, LI_TYPE), IT_NAME));
         File_write_line(out, l, -1);
-        sprintf(l, cs(c"$Navpoint: \"%s\""), at::<c_char>(rd::<*mut c_void>(li, LI_NAVPOINT), NP_NAME));
+        sprintf!(l, cs(c"$Navpoint: \"%s\""), at::<c_char>(rd::<*mut c_void>(li, LI_NAVPOINT), NP_NAME));
         File_write_line(out, l, -1);
         if rd::<c_int>(li, LI_COUNT) > 1 {
-            sprintf(l, cs(c"+Count: %d"), rd::<c_int>(li, LI_COUNT));
+            sprintf!(l, cs(c"+Count: %d"), rd::<c_int>(li, LI_COUNT));
             File_write_line(out, l, -1);
         }
         if rd::<c_int>(li, LI_FLAG_LEVEL) != -1 {
-            sprintf(l, cs(c"+Event: \"%s\" \"%s\""), level_script_table_name(rd::<c_int>(li, LI_FLAG_LEVEL)), at::<c_char>(li, LI_FLAG));
+            sprintf!(l, cs(c"+Event: \"%s\" \"%s\""), level_script_table_name(rd::<c_int>(li, LI_FLAG_LEVEL)), at::<c_char>(li, LI_FLAG));
             File_write_line(out, l, -1);
         }
         File_write_line(out, core::ptr::null(), -1);
@@ -2567,7 +2566,7 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
 
 /// The save error box (SE_SAVE_ERROR).
 unsafe fn save_error(msg: *mut c_char, fmt: *const c_char, arg: *const c_char) {
-    sprintf(msg, fmt, arg);
+    sprintf!(msg, fmt, arg);
     sh::editor_dialog_show(400, cs(c"Error!") as *mut c_char, msg, EDITOR_DIALOG_OK, core::ptr::null(), core::ptr::null(),
                            core::ptr::null(), 0xb);
 }
@@ -2581,13 +2580,13 @@ pub unsafe extern "C" fn rs_editor_files_script_save(result: c_int) {
     let mut table_name = [0 as c_char; 0x100];
     let m = msg.as_mut_ptr();
     strcpy(filename.as_mut_ptr(), ui_inputbox_get_text(g!(script_editor_save_filename_inputbox)));
-    sprintf(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
+    sprintf!(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
     let ro = cs(c"Unable to save because the script file \"%s\" is read-only. Make sure you have the file checked out.");
     let ro_t = cs(c"Unable to save because the table file \"%s\" is read-only. Make sure you have the file checked out.");
     let werr = cs(c"Error occurred while writing \"%s\".");
     match result {
         0 => {
-            sprintf(m, cs(c"Script \"%s\" saved."), filename.as_ptr());
+            sprintf!(m, cs(c"Script \"%s\" saved."), filename.as_ptr());
             sh::script_editor_set_status(m);
             ui_element_set_disabled(g!(script_editor_save_window), true);
             return;
@@ -2600,7 +2599,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save(result: c_int) {
         6 => return save_error(m, werr, cs(c"level_items.tbl")),
         _ => {}
     }
-    sprintf(m, cs(c"Unknown error occurred... Don't panic -- get Niq!"));
+    sprintf!(m, cs(c"Unknown error occurred... Don't panic -- get Niq!"));
     sh::editor_dialog_show(400, cs(c"Error!") as *mut c_char, m, EDITOR_DIALOG_OK, core::ptr::null(), core::ptr::null(),
                            core::ptr::null(), 0xb);
 }

@@ -14,6 +14,11 @@
 //!   docs/future/rust-port.md, "The floating point"): x86's truncating conversion, floor / ceil to int, SSE2's sqrt.
 //!   The widening `w` stays in each module, because each module's negative control switches its precision.
 
+/// The C runtime's formatting and number reading in Rust (round 15): `crate::glue::cfmt`. Named here, by path, so that
+/// every stand-alone difftest root that includes the helpers has it.
+#[path = "cfmt.rs"]
+pub mod cfmt;
+
 /// A module's counters: `rs_counters!(rs_<module>_counters, <Type>, N)` defines the 16-byte aligned
 /// `#[repr(C)] struct <Type>([u64; N])`, the `#[no_mangle]` static the C++ declares as
 /// `extern "C" unsigned long long rs_<module>_counters[N]`, and `count(i)`, one add to slot i (an `unsafe fn`;

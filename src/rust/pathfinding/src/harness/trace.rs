@@ -75,7 +75,7 @@ macro_rules! dput {
         let d: &mut $crate::harness::trace::DLine = $d;
         if !d.full() {
             let room = d.room();
-            let k = $crate::harness::sys::harness_fmt_ms(d.ptr(), room, $crate::harness::sys::cs!($fmt) $(, $a)*);
+            let k = $crate::harness::sys::snprintf_ms!(d.ptr(), room, $crate::harness::sys::cs!($fmt) $(, $a)*);
             d.after(k);
         }
     }};
@@ -148,7 +148,7 @@ impl DLine {
 macro_rules! fpr {
     ($f:expr, $fmt:literal $(, $a:expr)* $(,)?) => {{
         let mut b = [0 as core::ffi::c_char; 4096];
-        let k = $crate::harness::sys::harness_fmt_c99(b.as_mut_ptr(), 4096, $crate::harness::sys::cs!($fmt) $(, $a)*);
+        let k = $crate::harness::sys::snprintf!(b.as_mut_ptr(), 4096, $crate::harness::sys::cs!($fmt) $(, $a)*);
         if k >= 0 && (k as usize) < 4096 {
             $crate::harness::sys::fputs(b.as_ptr(), $f);
         }
@@ -734,7 +734,7 @@ unsafe fn dump_floats(dst: &mut [u8], v: *const f32, count: usize) {
     dst[0] = 0;
     let mut i = 0;
     while i < count && len < n {
-        let k = harness_fmt_ms(dst.as_mut_ptr().add(len) as *mut c_char, n - len, cs!(" %.9g"), *v.add(i) as f64);
+        let k = snprintf_ms!(dst.as_mut_ptr().add(len) as *mut c_char, n - len, cs!(" %.9g"), *v.add(i) as f64);
         len = len.wrapping_add(k as isize as usize);
         i += 1;
     }
@@ -2244,14 +2244,14 @@ pub unsafe fn init(dual: bool) -> bool {
     harness_ini_str(cs!("Debug"), cs!("StateTraceFile"), cs!("agent\\statetrace.txt"), name.as_mut_ptr(),
                     MAX_PATH as c_int);
     if dual {
-        harness_fmt_ms(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s.rs"), harness_dir(), name.as_ptr());
+        snprintf_ms!(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s.rs"), harness_dir(), name.as_ptr());
     } else {
-        harness_fmt_ms(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), harness_dir(), name.as_ptr());
+        snprintf_ms!(t.path.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\%s"), harness_dir(), name.as_ptr());
     }
     t.path[MAX_PATH - 1] = 0;
     if t.on {
         let mut dir = [0 as c_char; MAX_PATH];
-        harness_fmt_ms(dir.as_mut_ptr(), MAX_PATH, cs!("%s\\agent"), harness_dir());
+        snprintf_ms!(dir.as_mut_ptr(), MAX_PATH, cs!("%s\\agent"), harness_dir());
         dir[MAX_PATH - 1] = 0;
         CreateDirectoryA(dir.as_ptr(), core::ptr::null_mut());
         hlog!("repro: StateTrace to %s (dump every %d frames, and %d-%d)", t.path.as_ptr(), t.every, t.from, t.to);

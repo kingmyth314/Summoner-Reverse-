@@ -252,8 +252,6 @@ extern "C" {
     fn file_objects_File_dtor(p: *mut FileStore);
 
     // The C runtime
-    fn sprintf(buf: *mut c_char, fmt: *const c_char, ...) -> c_int;
-    fn printf(fmt: *const c_char, ...) -> c_int;
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn strstr(a: *const c_char, b: *const c_char) -> *mut c_char;
     fn strcpy(a: *mut c_char, b: *const c_char) -> *mut c_char;
@@ -466,6 +464,7 @@ extern "C" {
     fn rs_main_loop_cb_log_close(h: *mut c_void);
     fn rs_main_loop_cb_system_time(ft: *mut u64);
 }
+use crate::glue::cfmt::{printf, sprintf};
 
 #[inline(always)]
 unsafe fn d() -> &'static MainLoopData {
@@ -502,12 +501,12 @@ pub unsafe extern "C" fn rs_main_loop_cmd_gamma() {
         (*opts()).gamma_correction = *d.command_argument_float;
     }
     if *d.doing_help_for_comand != 0 {
-        sprintf(d.string_buffer, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), cs!("gamma"),
+        sprintf!(d.string_buffer, cs!("Usage: %s [float]\nSets %s to the specified value.\n"), cs!("gamma"),
                 cs!("Summoner_options.gamma_correction"));
         rs_main_loop_cb_print_to_console(d.string_buffer, 0);
     }
     if *d.checking_status_for_command != 0 {
-        sprintf(d.string_buffer, cs!("%s is %f\n"), cs!("gamma"), (*opts()).gamma_correction as f64);
+        sprintf!(d.string_buffer, cs!("%s is %f\n"), cs!("gamma"), (*opts()).gamma_correction as f64);
         rs_main_loop_cb_print_to_console(d.string_buffer, 0);
     }
 }
@@ -526,7 +525,7 @@ pub unsafe extern "C" fn rs_main_loop_cmd_play_sound() {
         rs_main_loop_cb_file_change_ext(name.as_mut_ptr(), d.next_arg, cs!(".wav"));
         if !rs_main_loop_cb_file_find(f, name.as_ptr(), PATH_ANY) {
             let mut msg = [0 as c_char; 256];
-            sprintf(msg.as_mut_ptr(), cs!("Unable to locate sound %s\n"), name.as_ptr());
+            sprintf!(msg.as_mut_ptr(), cs!("Unable to locate sound %s\n"), name.as_ptr());
             rs_main_loop_cb_print_to_console(msg.as_ptr(), 0);
             *d.doing_help_for_comand = 1;
         } else {
@@ -681,7 +680,7 @@ unsafe fn load_settings() {
     let mut renderer = GR_OPENGL; // REBUILT_OPENGL
     rs_main_loop_cb_os_registry_read_dword(null(), cs!("Selected Video Card"), &mut card, u32::MAX);
     if card as i32 != -1 {
-        sprintf(card_key.as_mut_ptr(), cs!("Video Card %d"), card as i32);
+        sprintf!(card_key.as_mut_ptr(), cs!("Video Card %d"), card as i32);
         rs_main_loop_cb_os_registry_read_string(null(), card_key.as_ptr(), card_name.as_mut_ptr(), cs!("None"));
         if _stricmp(card_name.as_ptr(), cs!("None")) != 0 {
             if !strstr(card_name.as_ptr(), cs!("3DFX")).is_null() {
@@ -845,7 +844,7 @@ unsafe fn game_init() {
     rs_main_loop_cb_savegame_alloc();
     rs_main_loop_cb_pxo_read_config_thunk();
     let t = rs_main_loop_cb_timer_get(1000).wrapping_sub(start);
-    printf(cs!("SYSTEM INIT TIME : %.2f\n"), t as f64 * (0.001f32 as f64));
+    printf!(cs!("SYSTEM INIT TIME : %.2f\n"), t as f64 * (0.001f32 as f64));
 
     rs_main_loop_cb_gameseq_init();
     rs_main_loop_cb_gameseq_set_state(1);
@@ -1173,7 +1172,7 @@ unsafe fn game_render_frame() {
         }
         let fog_near = rs_main_loop_cb_fog_get_near_current();
         let fog_far = rs_main_loop_cb_fog_get_far_current();
-        sprintf(text.as_mut_ptr(), cs!("Fog_near = %.2f, Fog_far = %.2f"), fog_near as f64, fog_far as f64);
+        sprintf!(text.as_mut_ptr(), cs!("Fog_near = %.2f, Fog_far = %.2f"), fog_near as f64, fog_far as f64);
         rs_main_loop_cb_gr_set_color(250, 190, 190, 255);
         rs_main_loop_cb_gr_string(10, 50, text.as_ptr(), *d.font_small);
     } else {
