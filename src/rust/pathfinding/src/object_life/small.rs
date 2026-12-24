@@ -86,8 +86,8 @@ extern "C" {
     fn object_life_cb_screenshot_error();
     #[link_name = "rs_bitmaps_tga_rle_encode_row"] fn object_life_cb_tga_rle_encode_row(dst: *mut u8, src: *mut u8, dst_bpp: i32, src_bpp: i32, row_bytes: i32) -> i32;
     #[link_name = "rs_bitmaps_jpeg_write_file"] fn object_life_cb_jpeg_write_file(name: *const i8, rgb: *mut u8, w: i32, h: i32);
-    fn file_objects_File_ctor(p: *mut u8);
-    fn file_objects_File_dtor(p: *mut u8);
+    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut u8);
+    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut u8);
     #[link_name = "rs_vfile_File_open"] fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32;
     #[link_name = "rs_vfile_File_write_uint8"] fn object_life_cb_file_write_uint8(f: *mut u8, v: u8);
     #[link_name = "rs_vfile_File_write_uint16"] fn object_life_cb_file_write_uint16(f: *mut u8, v: u16);

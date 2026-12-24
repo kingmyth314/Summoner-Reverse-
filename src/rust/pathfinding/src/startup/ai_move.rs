@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_Turn_anims: ConsoleCommand;
     static mut ccmd_turn_scaler: ConsoleCommand;
-    #[link_name = "_Z14cmd_Turn_animsv"]
+    #[link_name = "rs_console_saves_cmd_Turn_anims"]
     fn cmd_Turn_anims();
-    #[link_name = "_Z15cmd_turn_scalerv"]
+    #[link_name = "rs_console_saves_cmd_turn_scaler"]
     fn cmd_turn_scaler();
 }
 

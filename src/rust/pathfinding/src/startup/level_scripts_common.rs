@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_do_frame_callback: ConsoleCommand;
     static mut ccmd_eax_save_props: ConsoleCommand;
     static mut ccmd_No_cutscenes: ConsoleCommand;
-    #[link_name = "_Z16cmd_dont_load_fxv"]
+    #[link_name = "rs_ls_common_cmd_dont_load_fx"]
     fn cmd_dont_load_fx();
-    #[link_name = "_Z21cmd_do_frame_callbackv"]
+    #[link_name = "rs_ls_common_cmd_do_frame_callback"]
     fn cmd_do_frame_callback();
-    #[link_name = "_Z18cmd_eax_save_propsv"]
+    #[link_name = "rs_ls_common_cmd_eax_save_props"]
     fn cmd_eax_save_props();
-    #[link_name = "_Z16cmd_No_cutscenesv"]
+    #[link_name = "rs_ls_common_cmd_No_cutscenes"]
     fn cmd_No_cutscenes();
 }
 

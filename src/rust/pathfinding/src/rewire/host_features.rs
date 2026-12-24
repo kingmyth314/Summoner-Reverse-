@@ -481,9 +481,9 @@ pub unsafe extern "C" fn ft_module_level_loaded(_ok: c_int) {}
 pub unsafe extern "C" fn ft_instrument_frames() {
     extern "C" {
         #[link_name = "_Z25modern_screen_trace_framev"] fn modern_screen_trace_frame();
-        #[link_name = "_Z23modern_file_trace_framev"] fn modern_file_trace_frame();
+        #[link_name = "rs_tb_ft_frame"] fn modern_file_trace_frame();
         #[link_name = "_Z26modern_globals_image_framev"] fn modern_globals_image_frame();
-        #[link_name = "_Z24modern_table_image_framev"] fn modern_table_image_frame();
+        #[link_name = "rs_table_image_frame"] fn modern_table_image_frame();
         #[link_name = "_Z21modern_gr_trace_framev"] fn modern_gr_trace_frame();
         #[link_name = "_Z24modern_sound_trace_framev"] fn modern_sound_trace_frame();
     }

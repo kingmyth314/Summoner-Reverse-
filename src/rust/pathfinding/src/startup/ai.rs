@@ -10,19 +10,19 @@ extern "C" {
     static mut ccmd_ai_state: ConsoleCommand;
     static mut ccmd_pause_ai: ConsoleCommand;
     static mut ccmd_ai_wander: ConsoleCommand;
-    #[link_name = "_Z24cmd_ai_frame_update_ratev"]
+    #[link_name = "rs_console_saves_cmd_ai_frame_update_rate"]
     fn cmd_ai_frame_update_rate();
-    #[link_name = "_Z19cmd_slowdown_scalerv"]
+    #[link_name = "rs_console_saves_cmd_slowdown_scaler"]
     fn cmd_slowdown_scaler();
-    #[link_name = "_Z16cmd_attack_pointv"]
+    #[link_name = "rs_console_saves_cmd_attack_point"]
     fn cmd_attack_point();
-    #[link_name = "_Z17cmd_offense_pointv"]
+    #[link_name = "rs_console_saves_cmd_offense_point"]
     fn cmd_offense_point();
-    #[link_name = "_Z12cmd_ai_statev"]
+    #[link_name = "rs_console_saves_cmd_ai_state"]
     fn cmd_ai_state();
-    #[link_name = "_Z12cmd_pause_aiv"]
+    #[link_name = "rs_console_saves_cmd_pause_ai"]
     fn cmd_pause_ai();
-    #[link_name = "_Z13cmd_ai_wanderv"]
+    #[link_name = "rs_console_saves_cmd_ai_wander"]
     fn cmd_ai_wander();
 }
 

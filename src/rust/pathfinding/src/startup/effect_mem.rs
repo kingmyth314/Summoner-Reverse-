@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_show_effect_mem: ConsoleCommand;
-    #[link_name = "_Z19cmd_show_effect_memv"]
+    #[link_name = "rs_effect_mem_cmd_show_effect_mem"]
     fn cmd_show_effect_mem();
 }
 

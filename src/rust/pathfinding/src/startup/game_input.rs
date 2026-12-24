@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_slew: ConsoleCommand;
-    #[link_name = "_Z8cmd_slewv"]
+    #[link_name = "rs_input_os_cmd_slew"]
     fn cmd_slew();
 }
 

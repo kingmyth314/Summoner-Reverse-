@@ -6,13 +6,13 @@ extern "C" {
     static mut ccmd_Quick_combo: ConsoleCommand;
     static mut ccmd_charinfo: ConsoleCommand;
     static mut ccmd_levelchars: ConsoleCommand;
-    #[link_name = "_Z15cmd_All_summonsv"]
+    #[link_name = "rs_characterinfo_cmd_All_summons"]
     fn cmd_All_summons();
-    #[link_name = "_Z15cmd_Quick_combov"]
+    #[link_name = "rs_characterinfo_cmd_Quick_combo"]
     fn cmd_Quick_combo();
-    #[link_name = "_Z14empty_functionv"]
+    #[link_name = "rs_object_life_empty_function"]
     fn empty_function();
-    #[link_name = "_Z14cmd_levelcharsv"]
+    #[link_name = "rs_console_saves_cmd_levelchars"]
     fn cmd_levelchars();
 }
 

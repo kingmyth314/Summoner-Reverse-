@@ -10,21 +10,21 @@ extern "C" {
     static mut ccmd_set_fog: ConsoleCommand;
     static mut ccmd_Cull_ground: ConsoleCommand;
     static mut ccmd_Cull_ground_too: ConsoleCommand;
-    #[link_name = "_Z12cmd_lod_distv"]
+    #[link_name = "rs_render_scene_cmd_lod_dist"]
     fn cmd_lod_dist();
-    #[link_name = "_Z17cmd_main_lod_distv"]
+    #[link_name = "rs_render_scene_cmd_main_lod_dist"]
     fn cmd_main_lod_dist();
-    #[link_name = "_Z16cmd_render_levelv"]
+    #[link_name = "rs_render_scene_cmd_render_level"]
     fn cmd_render_level();
-    #[link_name = "_Z21cmd_render_charactersv"]
+    #[link_name = "rs_render_scene_cmd_render_characters"]
     fn cmd_render_characters();
-    #[link_name = "_Z18cmd_render_effectsv"]
+    #[link_name = "rs_render_scene_cmd_render_effects"]
     fn cmd_render_effects();
-    #[link_name = "_Z11cmd_set_fogv"]
+    #[link_name = "rs_render_scene_cmd_set_fog"]
     fn cmd_set_fog();
-    #[link_name = "_Z15cmd_Cull_groundv"]
+    #[link_name = "rs_render_scene_cmd_Cull_ground"]
     fn cmd_Cull_ground();
-    #[link_name = "_Z19cmd_Cull_ground_toov"]
+    #[link_name = "rs_render_scene_cmd_Cull_ground_too"]
     fn cmd_Cull_ground_too();
 }
 

@@ -6,11 +6,11 @@
 use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024, Al2048, Al4096, S};
 
 extern "C" {
-    #[link_name = "_Z28tutorial_cond_basic_controlsv"] fn x_tutorial_cond_basic_controls();
-    #[link_name = "_Z26tutorial_cond_combat_part1v"] fn x_tutorial_cond_combat_part1();
-    #[link_name = "_Z26tutorial_cond_combat_part2v"] fn x_tutorial_cond_combat_part2();
-    #[link_name = "_Z25tutorial_cond_sewer_flecev"] fn x_tutorial_cond_sewer_flece();
-    #[link_name = "_Z18tutorial_cond_ringv"] fn x_tutorial_cond_ring();
+    #[link_name = "rs_side_screens_tutorial_cond_basic_controls"] fn x_tutorial_cond_basic_controls();
+    #[link_name = "rs_side_screens_tutorial_cond_combat_part1"] fn x_tutorial_cond_combat_part1();
+    #[link_name = "rs_side_screens_tutorial_cond_combat_part2"] fn x_tutorial_cond_combat_part2();
+    #[link_name = "rs_side_screens_tutorial_cond_sewer_flece"] fn x_tutorial_cond_sewer_flece();
+    #[link_name = "rs_side_screens_tutorial_cond_ring"] fn x_tutorial_cond_ring();
 }
 
 extern "C" {

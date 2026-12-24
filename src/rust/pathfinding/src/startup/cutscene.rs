@@ -4,16 +4,16 @@
 use super::*;
 
 extern "C" {
-    #[link_name = "_ZN8cutsceneC1Ev"] fn startup_c_cutscene(p: *mut core::ffi::c_void);
+    #[link_name = "rs_ctor_cutscene"] fn startup_c_cutscene(p: *mut core::ffi::c_void);
     static mut the_cutscene: [u8; 6112];
     static mut ccmd_play_cutscene: ConsoleCommand;
     static mut ccmd_play_and_load_cutscene: ConsoleCommand;
     static mut ccmd_stop_cutscene: ConsoleCommand;
-    #[link_name = "_Z17cmd_play_cutscenev"]
+    #[link_name = "rs_console_saves_cmd_play_cutscene"]
     fn cmd_play_cutscene();
-    #[link_name = "_Z26cmd_play_and_load_cutscenev"]
+    #[link_name = "rs_console_saves_cmd_play_and_load_cutscene"]
     fn cmd_play_and_load_cutscene();
-    #[link_name = "_Z17cmd_stop_cutscenev"]
+    #[link_name = "rs_cutscene_cmd_stop_cutscene"]
     fn cmd_stop_cutscene();
 }
 

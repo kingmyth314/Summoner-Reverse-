@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_tiger_unlink: ConsoleCommand;
     static mut ccmd_tiger_combat: ConsoleCommand;
     static mut ccmd_tiger_solo: ConsoleCommand;
-    #[link_name = "_Z15cmd_tiger_stagev"]
+    #[link_name = "rs_cmd_tiger_stage"]
     fn cmd_tiger_stage();
-    #[link_name = "_Z16cmd_tiger_unlinkv"]
+    #[link_name = "rs_cmd_tiger_unlink"]
     fn cmd_tiger_unlink();
-    #[link_name = "_Z16cmd_tiger_combatv"]
+    #[link_name = "rs_cmd_tiger_combat"]
     fn cmd_tiger_combat();
-    #[link_name = "_Z14cmd_tiger_solov"]
+    #[link_name = "rs_cmd_tiger_solo"]
     fn cmd_tiger_solo();
 }
 

@@ -4,9 +4,9 @@ use super::*;
 extern "C" {
     static mut ccmd_load_mipmaps: ConsoleCommand;
     static mut ccmd_change_texture_res: ConsoleCommand;
-    #[link_name = "_Z16cmd_load_mipmapsv"]
+    #[link_name = "rs_bitmaps_cmd_load_mipmaps"]
     fn cmd_load_mipmaps();
-    #[link_name = "_Z22cmd_change_texture_resv"]
+    #[link_name = "rs_bitmaps_cmd_change_texture_res"]
     fn cmd_change_texture_res();
 }
 

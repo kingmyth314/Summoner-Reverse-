@@ -116,11 +116,11 @@ extern "C" {
     static mut doing_help_for_comand: i32;
     static mut checking_status_for_command: i32;
 
-    fn file_objects_File_ctor(p: *mut FileStore);
-    fn file_objects_File_dtor(p: *mut FileStore);
-    fn file_objects_TextFile_ctor(p: *mut TextFileStore);
-    fn file_objects_TextFile_dtor(p: *mut TextFileStore);
-    fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
+    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut FileStore);
+    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut FileStore);
+    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
+    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
+    #[link_name = "rs_file_objects_TextFile_Open"] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
 
     // The glue's shims (modern/rust_mp_shared.cpp).
     #[link_name = "rs_ui_core_ui_get_scale"] fn mp_shared_cb_ui_get_scale() -> f32;

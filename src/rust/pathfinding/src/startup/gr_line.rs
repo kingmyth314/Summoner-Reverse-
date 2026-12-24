@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_use_buffered_alpha_polys: ConsoleCommand;
-    #[link_name = "_Z28cmd_use_buffered_alpha_polysv"]
+    #[link_name = "rs_vfx_lines_cmd_buffered"]
     fn cmd_use_buffered_alpha_polys();
 }
 

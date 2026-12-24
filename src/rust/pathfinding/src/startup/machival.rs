@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_machival_combat: ConsoleCommand;
-    #[link_name = "_Z19cmd_machival_combatv"]
+    #[link_name = "rs_pyrul_machival_cmd_machival_combat"]
     fn cmd_machival_combat();
 }
 

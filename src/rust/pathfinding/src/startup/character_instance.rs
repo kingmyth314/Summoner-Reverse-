@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_high_lod: ConsoleCommand;
-    #[link_name = "_Z12cmd_high_lodv"]
+    #[link_name = "rs_console_saves_cmd_high_lod"]
     fn cmd_high_lod();
 }
 

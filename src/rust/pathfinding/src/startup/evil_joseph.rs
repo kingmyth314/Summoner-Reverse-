@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_darkjo_combat: ConsoleCommand;
-    #[link_name = "_Z17cmd_darkjo_combatv"]
+    #[link_name = "rs_evil_joseph_cmd_darkjo_combat"]
     fn cmd_darkjo_combat();
 }
 

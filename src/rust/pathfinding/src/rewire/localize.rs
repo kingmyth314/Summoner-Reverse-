@@ -16,8 +16,8 @@ static mut TF_STORE: TfStore = TfStore([[0; TEXTFILE / 8]; 2]);
 static mut TF_USED: [bool; 2] = [false; 2];
 
 extern "C" {
-    fn file_objects_TextFile_ctor(p: *mut c_void);
-    fn file_objects_TextFile_dtor(p: *mut c_void);
+    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut c_void);
+    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut c_void);
     fn rs_file_objects_TextFile_Open(t: *mut c_void, name: *const u8, path_id: c_int) -> c_int;
     fn rs_parse_strings_Close(t: *mut c_void);
     fn rs_parse_strings_SkipTo(t: *mut c_void, s: *const u8, stop: *const u8) -> bool;

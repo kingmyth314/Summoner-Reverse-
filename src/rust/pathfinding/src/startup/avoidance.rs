@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_avoidance: ConsoleCommand;
-    #[link_name = "_Z13cmd_avoidancev"]
+    #[link_name = "rs_avoidance_cmd_avoidance"]
     fn cmd_avoidance();
 }
 

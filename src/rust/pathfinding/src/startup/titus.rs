@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_titus_stage: ConsoleCommand;
     static mut ccmd_titus_combat: ConsoleCommand;
-    #[link_name = "_Z15cmd_titus_stagev"]
+    #[link_name = "rs_late_bosses_cmd_titus_stage"]
     fn cmd_titus_stage();
-    #[link_name = "_Z16cmd_titus_combatv"]
+    #[link_name = "rs_late_bosses_cmd_titus_combat"]
     fn cmd_titus_combat();
 }
 

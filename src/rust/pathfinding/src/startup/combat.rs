@@ -5,11 +5,11 @@ extern "C" {
     static mut ccmd_bloodspots: ConsoleCommand;
     static mut ccmd_death: ConsoleCommand;
     static mut ccmd_Super_power: ConsoleCommand;
-    #[link_name = "_Z14cmd_bloodspotsv"]
+    #[link_name = "rs_console_saves_cmd_bloodspots"]
     fn cmd_bloodspots();
-    #[link_name = "_Z9cmd_deathv"]
+    #[link_name = "rs_console_saves_cmd_death"]
     fn cmd_death();
-    #[link_name = "_Z15cmd_Super_powerv"]
+    #[link_name = "rs_console_saves_cmd_Super_power"]
     fn cmd_Super_power();
 }
 

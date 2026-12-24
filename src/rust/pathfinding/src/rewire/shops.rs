@@ -112,7 +112,7 @@ pub unsafe extern "C" fn shops_cb_gr_offset_set(x: i32, y: i32) {
 /// `void shops_cb_light_desc_construct(void *light) { new (light) gr_light_desc(); }`
 #[no_mangle]
 pub unsafe extern "C" fn shops_cb_light_desc_construct(light: *mut u8) {
-    extern "C" { #[link_name = "_ZN13gr_light_descC1Ev"] fn gr_light_desc(p: *mut u8); }
+    extern "C" { #[link_name = "rs_object_life_gr_light_desc_ctor"] fn gr_light_desc(p: *mut u8); }
     gr_light_desc(light)
 }
 

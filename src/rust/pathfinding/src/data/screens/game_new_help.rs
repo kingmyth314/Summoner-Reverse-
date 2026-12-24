@@ -6,10 +6,10 @@ use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024,
 
 extern "C" {
     #[link_name = "localize_strings"] static x_localize_strings: u8;
-    #[link_name = "_Z20help_draw_page_mousev"] fn x__Z20help_draw_page_mousev();
-    #[link_name = "_Z24help_draw_page_keyboard1v"] fn x__Z24help_draw_page_keyboard1v();
-    #[link_name = "_Z24help_draw_page_keyboard2v"] fn x__Z24help_draw_page_keyboard2v();
-    #[link_name = "_Z22help_draw_page_automapv"] fn x__Z22help_draw_page_automapv();
+    #[link_name = "rs_ui_screens_help_draw_page_mouse"] fn x__Z20help_draw_page_mousev();
+    #[link_name = "rs_ui_screens_help_draw_page_keyboard1"] fn x__Z24help_draw_page_keyboard1v();
+    #[link_name = "rs_ui_screens_help_draw_page_keyboard2"] fn x__Z24help_draw_page_keyboard2v();
+    #[link_name = "rs_ui_screens_help_draw_page_automap"] fn x__Z22help_draw_page_automapv();
 }
 
 #[repr(C)]

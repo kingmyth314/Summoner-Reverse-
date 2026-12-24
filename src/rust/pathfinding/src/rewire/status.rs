@@ -263,7 +263,7 @@ pub unsafe extern "C" fn status_cb_sprintf_ii(out: *mut c_char, f: *const c_char
 /// `void status_cb_light_init(gr_light_desc *light) { new (light) gr_light_desc(); }`
 #[no_mangle]
 pub unsafe extern "C" fn status_cb_light_init(light: *mut u8) {
-    extern "C" { #[link_name = "_ZN13gr_light_descC1Ev"] fn gr_light_desc(p: *mut u8); }
+    extern "C" { #[link_name = "rs_object_life_gr_light_desc_ctor"] fn gr_light_desc(p: *mut u8); }
     gr_light_desc(light)
 }
 

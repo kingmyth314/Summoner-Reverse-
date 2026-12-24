@@ -4,9 +4,9 @@ use super::*;
 extern "C" {
     static mut ccmd_snow: ConsoleCommand;
     static mut ccmd_snow_render: ConsoleCommand;
-    #[link_name = "_Z8cmd_snowv"]
+    #[link_name = "rs_scene_effects_cmd_snow"]
     fn cmd_snow();
-    #[link_name = "_Z15cmd_snow_renderv"]
+    #[link_name = "rs_scene_effects_cmd_snow_render"]
     fn cmd_snow_render();
 }
 

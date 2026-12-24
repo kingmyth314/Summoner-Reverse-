@@ -275,7 +275,7 @@ pub unsafe extern "C" fn vfx_cb_dump_mesh_frames_command(which: i32) -> i32 {
         static arg_type: u32;
         static Dump_mesh_frames: u8;
         static mut string_buffer: [c_char; 0];
-        #[link_name = "_Z15process_commandi"] fn process_command(mask: c_int);
+        #[link_name = "rs_console_saves_process_command"] fn process_command(mask: c_int);
         fn rs_engine_misc_print_to_console(text: *const c_char, flags: i32);
     }
     let buffer: *mut c_char = (&raw mut string_buffer).cast();

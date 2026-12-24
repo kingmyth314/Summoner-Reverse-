@@ -5,7 +5,7 @@ use super::*;
 extern "C" {
     static mut spell_string_pool: [u64; 3];
     static mut ccmd_summon: ConsoleCommand;
-    #[link_name = "_Z10cmd_summonv"]
+    #[link_name = "rs_spells_cmd_summon"]
     fn cmd_summon();
 }
 

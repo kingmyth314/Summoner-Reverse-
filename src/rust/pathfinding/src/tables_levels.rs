@@ -281,12 +281,12 @@ mod game {
 
     extern "C" {
         // helper_a's frame objects (device 1); the cutscene pool through NoRlsAllocPool's members (this glue)
-        fn file_objects_TextFile_ctor(p: *mut TextFileStore);
-        fn file_objects_TextFile_dtor(p: *mut TextFileStore);
+        #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
+        #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
         #[link_name = "rs_file_objects_TextFile_Open"] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
         #[link_name = "rs_file_objects_TextFile_Checksum"] fn file_objects_TextFile_Checksum(p: *mut TextFileStore) -> u32;
-        fn file_objects_File_ctor(p: *mut FileStore);
-        fn file_objects_File_dtor(p: *mut FileStore);
+        #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut FileStore);
+        #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut FileStore);
         #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn tables_levels_cb_pool_init(p: P, buf: *mut c_void, size: c_int);
         #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn tables_levels_cb_pool_alloc(p: P, size: c_int) -> *mut c_void;
 

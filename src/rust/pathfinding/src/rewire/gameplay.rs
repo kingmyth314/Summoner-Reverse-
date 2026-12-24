@@ -175,8 +175,8 @@ pub unsafe extern "C" fn rs_gameplay_cb_ui_bitmap_scaled(a0: i32, a1: i32, a2: i
 /// `void rs_gameplay_cb_ui_poll_and_process_help(bool flag) { ui_poll_and_process(state_help_key_handler, flag); }`: argument 1 = &_Z22state_help_key_handleri; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_gameplay_cb_ui_poll_and_process_help(a0: bool) {
-    extern "C" { static mut _Z22state_help_key_handleri: u8; fn rs_level_load_ui_poll_and_process(a0: *mut u8, a1: bool) -> i32; }
-    rs_level_load_ui_poll_and_process(&raw mut _Z22state_help_key_handleri, a0);
+    extern "C" { #[link_name = "rs_gameplay_state_help_key_handler"] fn _Z22state_help_key_handleri(key: i32); fn rs_level_load_ui_poll_and_process(a0: *mut u8, a1: bool) -> i32; }
+    rs_level_load_ui_poll_and_process(_Z22state_help_key_handleri as *const () as *mut u8, a0);
 }
 
 // ---- Round 15 stage 2 (2026-12-23): the callbacks that do something themselves. With them modern/rust_gameplay.cpp is empty under

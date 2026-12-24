@@ -5,11 +5,11 @@ extern "C" {
     static mut ccmd_zoom_limit: ConsoleCommand;
     static mut ccmd_geom_avoid: ConsoleCommand;
     static mut ccmd_mlook_sensitivity: ConsoleCommand;
-    #[link_name = "_Z14cmd_zoom_limitv"]
+    #[link_name = "rs_console_saves_cmd_zoom_limit"]
     fn cmd_zoom_limit();
-    #[link_name = "_Z14cmd_geom_avoidv"]
+    #[link_name = "rs_console_saves_cmd_geom_avoid"]
     fn cmd_geom_avoid();
-    #[link_name = "_Z21cmd_mlook_sensitivityv"]
+    #[link_name = "rs_console_saves_cmd_mlook_sensitivity"]
     fn cmd_mlook_sensitivity();
 }
 

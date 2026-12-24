@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_phoenix_unlink: ConsoleCommand;
     static mut ccmd_phoenix_solo: ConsoleCommand;
     static mut ccmd_phoenix_combat: ConsoleCommand;
-    #[link_name = "_Z17cmd_phoenix_stagev"]
+    #[link_name = "rs_cmd_phoenix_stage"]
     fn cmd_phoenix_stage();
-    #[link_name = "_Z18cmd_phoenix_unlinkv"]
+    #[link_name = "rs_cmd_phoenix_unlink"]
     fn cmd_phoenix_unlink();
-    #[link_name = "_Z16cmd_phoenix_solov"]
+    #[link_name = "rs_cmd_phoenix_solo"]
     fn cmd_phoenix_solo();
-    #[link_name = "_Z18cmd_phoenix_combatv"]
+    #[link_name = "rs_cmd_phoenix_combat"]
     fn cmd_phoenix_combat();
 }
 

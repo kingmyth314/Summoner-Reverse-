@@ -17,11 +17,11 @@ extern "C" {
     static mut ccmd_gamma: ConsoleCommand;
     static mut ccmd_play_sound: ConsoleCommand;
     static mut ccmd_stop_sound: ConsoleCommand;
-    #[link_name = "_Z9cmd_gammav"]
+    #[link_name = "rs_main_loop_cmd_gamma"]
     fn cmd_gamma();
-    #[link_name = "_Z14cmd_play_soundv"]
+    #[link_name = "rs_main_loop_cmd_play_sound"]
     fn cmd_play_sound();
-    #[link_name = "_Z14cmd_stop_soundv"]
+    #[link_name = "rs_main_loop_cmd_stop_sound"]
     fn cmd_stop_sound();
 }
 

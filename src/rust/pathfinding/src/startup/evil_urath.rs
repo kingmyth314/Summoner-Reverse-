@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_urath_combat: ConsoleCommand;
-    #[link_name = "_Z16cmd_urath_combatv"]
+    #[link_name = "rs_late_bosses_cmd_urath_combat"]
     fn cmd_urath_combat();
 }
 

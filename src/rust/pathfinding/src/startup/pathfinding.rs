@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_precalc_vis_method: ConsoleCommand;
-    #[link_name = "_Z22cmd_precalc_vis_methodv"]
+    #[link_name = "rs_console_saves_cmd_precalc_vis_method"]
     fn cmd_precalc_vis_method();
 }
 

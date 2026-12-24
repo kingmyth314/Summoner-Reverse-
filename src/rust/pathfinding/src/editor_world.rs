@@ -439,7 +439,7 @@ extern "C" {
     #[link_name = "rs_ui_window_get_flags"] fn ui_window_get_flags(w: *mut u8) -> i32;
     #[link_name = "rs_ui_widgets_el_is_shown"] fn ui_element_is_shown(e: *mut u8) -> bool;
     #[link_name = "rs_ui_widgets_el_set_hidden"] fn ui_element_set_hidden(e: *mut u8, hide: bool);
-    #[link_name = "_ZN10ui_element11set_visibleEb"]
+    #[link_name = "rs_ui_widgets_el_set_visible"]
     fn ui_element_set_visible(e: *mut u8, show: bool);
     #[link_name = "rs_ui_widgets_el_set_enabled"] fn ui_element_set_enabled(e: *mut u8, enabled: bool);
     #[link_name = "rs_ui_gadget_is_disabled"] fn ui_gadget_is_disabled(g: *mut u8) -> bool;

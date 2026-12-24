@@ -10,19 +10,19 @@ extern "C" {
     static mut ccmd_door_open: ConsoleCommand;
     static mut ccmd_door_close: ConsoleCommand;
     static mut ccmd_door_toggle: ConsoleCommand;
-    #[link_name = "_Z20cmd_Preparse_scriptsv"]
+    #[link_name = "rs_ls_core_cmd_preparse_scripts"]
     fn cmd_Preparse_scripts();
-    #[link_name = "_Z13cmd_gamestagev"]
+    #[link_name = "rs_ls_core_cmd_gamestage"]
     fn cmd_gamestage();
-    #[link_name = "_Z12cmd_savegamev"]
+    #[link_name = "rs_ls_core_cmd_savegame"]
     fn cmd_savegame();
-    #[link_name = "_Z12cmd_loadgamev"]
+    #[link_name = "rs_ls_core_cmd_loadgame"]
     fn cmd_loadgame();
-    #[link_name = "_Z13cmd_door_openv"]
+    #[link_name = "rs_ls_core_cmd_door_open"]
     fn cmd_door_open();
-    #[link_name = "_Z14cmd_door_closev"]
+    #[link_name = "rs_ls_core_cmd_door_close"]
     fn cmd_door_close();
-    #[link_name = "_Z15cmd_door_togglev"]
+    #[link_name = "rs_ls_core_cmd_door_toggle"]
     fn cmd_door_toggle();
 }
 

@@ -8,13 +8,13 @@ extern "C" {
     static mut ccmd_gr_show_stats: ConsoleCommand;
     static mut ccmd_antialiasing: ConsoleCommand;
     static mut ccmd_antialiasing_help: [c_char; 8];
-    #[link_name = "_Z13cmd_level_fogv"]
+    #[link_name = "rs_gr2d_cmd_level_fog"]
     fn cmd_level_fog();
-    #[link_name = "_Z13cmd_alpha_fogv"]
+    #[link_name = "rs_gr2d_cmd_alpha_fog"]
     fn cmd_alpha_fog();
-    #[link_name = "_Z17cmd_gr_show_statsv"]
+    #[link_name = "rs_gr2d_cmd_gr_show_stats"]
     fn cmd_gr_show_stats();
-    #[link_name = "_Z16cmd_antialiasingv"]
+    #[link_name = "rs_gr2d_cmd_antialiasing"]
     fn cmd_antialiasing();
 }
 

@@ -6,13 +6,13 @@ extern "C" {
     static mut ccmd_far_max: ConsoleCommand;
     static mut ccmd_zmult: ConsoleCommand;
     static mut ccmd_zmax: ConsoleCommand;
-    #[link_name = "_Z11cmd_far_minv"]
+    #[link_name = "rs_console_saves_cmd_far_min"]
     fn cmd_far_min();
-    #[link_name = "_Z11cmd_far_maxv"]
+    #[link_name = "rs_console_saves_cmd_far_max"]
     fn cmd_far_max();
-    #[link_name = "_Z9cmd_zmultv"]
+    #[link_name = "rs_console_saves_cmd_zmult"]
     fn cmd_zmult();
-    #[link_name = "_Z8cmd_zmaxv"]
+    #[link_name = "rs_console_saves_cmd_zmax"]
     fn cmd_zmax();
 }
 

@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_show_coordinates: ConsoleCommand;
     static mut ccmd_reset_map_labels: ConsoleCommand;
     static mut ccmd_map_mask: ConsoleCommand;
-    #[link_name = "_Z12cmd_map_gridv"]
+    #[link_name = "rs_automap_cmd_map_grid"]
     fn cmd_map_grid();
-    #[link_name = "_Z20cmd_show_coordinatesv"]
+    #[link_name = "rs_automap_cmd_show_coordinates"]
     fn cmd_show_coordinates();
-    #[link_name = "_Z20cmd_reset_map_labelsv"]
+    #[link_name = "rs_automap_cmd_reset_map_labels"]
     fn cmd_reset_map_labels();
-    #[link_name = "_Z12cmd_map_maskv"]
+    #[link_name = "rs_automap_cmd_map_mask"]
     fn cmd_map_mask();
 }
 

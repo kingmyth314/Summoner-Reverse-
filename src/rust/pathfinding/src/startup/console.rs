@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_print_to_file: ConsoleCommand;
     static mut ccmd_script: ConsoleCommand;
-    #[link_name = "_Z17cmd_print_to_filev"]
+    #[link_name = "rs_console_saves_cmd_print_to_file"]
     fn cmd_print_to_file();
-    #[link_name = "_Z10cmd_scriptv"]
+    #[link_name = "rs_console_saves_cmd_script"]
     fn cmd_script();
 }
 

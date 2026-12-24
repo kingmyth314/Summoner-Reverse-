@@ -5,7 +5,7 @@
 use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024, Al2048, Al4096, S};
 
 extern "C" {
-    #[link_name = "_Z25help_controls_window_drawi"] fn x__Z25help_controls_window_drawi();
+    #[link_name = "rs_gameplay_help_controls_window_draw"] fn x__Z25help_controls_window_drawi();
 }
 
 #[repr(C)]

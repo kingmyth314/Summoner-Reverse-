@@ -5,11 +5,11 @@ extern "C" {
     static mut ccmd_time_mult: ConsoleCommand;
     static mut ccmd_space_mult: ConsoleCommand;
     static mut ccmd_small_mesh_threshold: ConsoleCommand;
-    #[link_name = "_Z13cmd_time_multv"]
+    #[link_name = "rs_levelrender_cmd_time_mult"]
     fn cmd_time_mult();
-    #[link_name = "_Z14cmd_space_multv"]
+    #[link_name = "rs_levelrender_cmd_space_mult"]
     fn cmd_space_mult();
-    #[link_name = "_Z24cmd_small_mesh_thresholdv"]
+    #[link_name = "rs_levelrender_cmd_small_mesh_threshold"]
     fn cmd_small_mesh_threshold();
 }
 

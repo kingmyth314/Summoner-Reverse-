@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_iw: ConsoleCommand;
     static mut ccmd_random_encounters: ConsoleCommand;
-    #[link_name = "_Z6cmd_iwv"]
+    #[link_name = "rs_ls_world_cmd_iw"]
     fn cmd_iw();
-    #[link_name = "_Z21cmd_random_encountersv"]
+    #[link_name = "rs_ls_world_cmd_random_encounters"]
     fn cmd_random_encounters();
 }
 

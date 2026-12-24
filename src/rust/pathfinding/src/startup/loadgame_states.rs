@@ -11,7 +11,7 @@ extern "C" {
     static mut loadgame_load_button: UiButton;
     static mut loadgame_cancel_button: UiButton;
     static mut ccmd_us_open_demo: ConsoleCommand;
-    #[link_name = "_Z16cmd_us_open_demov"]
+    #[link_name = "rs_visibility_states_cmd_us_open_demo"]
     fn cmd_us_open_demo();
 }
 

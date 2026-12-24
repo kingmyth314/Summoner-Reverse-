@@ -7,11 +7,11 @@ extern "C" {
     static mut ccmd_dialogue_make_topic_available: ConsoleCommand;
     static mut ccmd_dialogue_make_topic_unavailable: ConsoleCommand;
     static mut ccmd_dcamera: ConsoleCommand;
-    #[link_name = "_Z33cmd_dialogue_make_topic_availablev"]
+    #[link_name = "rs_conversation_cmd_dialogue_make_topic_available"]
     fn cmd_dialogue_make_topic_available();
-    #[link_name = "_Z35cmd_dialogue_make_topic_unavailablev"]
+    #[link_name = "rs_conversation_cmd_dialogue_make_topic_unavailable"]
     fn cmd_dialogue_make_topic_unavailable();
-    #[link_name = "_Z11cmd_dcamerav"]
+    #[link_name = "rs_conversation_cmd_dcamera"]
     fn cmd_dcamera();
 }
 

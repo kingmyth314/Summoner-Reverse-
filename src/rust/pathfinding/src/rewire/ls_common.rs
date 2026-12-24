@@ -257,8 +257,8 @@ pub unsafe extern "C" fn rs_ls_common_cb_num_doors() -> i32 {
 /// `void (*rs_ls_common_cb_script_cutscene_done_ptr())() { return script_cutscene_done; }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_common_cb_script_cutscene_done_ptr() -> *mut u8 {
-    extern "C" { static mut _Z20script_cutscene_donev: u8; }
-    (&raw const _Z20script_cutscene_donev as i64) as *mut u8
+    extern "C" { #[link_name = "rs_ls_common_script_cutscene_done"] fn _Z20script_cutscene_donev(); }
+    _Z20script_cutscene_donev as *const () as *mut u8
 }
 
 /// `const char *rs_ls_common_cb_xstr(int id) { return XSTR("", id); }`

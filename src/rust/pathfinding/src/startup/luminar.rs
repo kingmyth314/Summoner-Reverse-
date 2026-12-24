@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_stage: ConsoleCommand;
-    #[link_name = "_Z9cmd_stagev"]
+    #[link_name = "rs_late_bosses_cmd_stage"]
     fn cmd_stage();
 }
 

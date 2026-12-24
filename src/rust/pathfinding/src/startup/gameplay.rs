@@ -6,9 +6,9 @@ use super::*;
 extern "C" {
     static mut loading_bar_corners: [i32; 8];
     static mut gameplay_help_window: [u8; 1384];
-    #[link_name = "_Z15gr_screen_widthv"]
+    #[link_name = "rs_gr2d_screen_width"]
     fn gr_screen_width() -> i32;
-    #[link_name = "_Z16gr_screen_heightv"]
+    #[link_name = "rs_gr2d_screen_height"]
     fn gr_screen_height() -> i32;
     static mut ccmd_full_party: ConsoleCommand;
     static mut ccmd_dump_sound_usage: ConsoleCommand;
@@ -19,23 +19,23 @@ extern "C" {
     static mut ccmd_flece: ConsoleCommand;
     static mut ccmd_jekhar: ConsoleCommand;
     static mut ccmd_rosalind: ConsoleCommand;
-    #[link_name = "_Z14cmd_full_partyv"]
+    #[link_name = "rs_gameplay_cmd_full_party"]
     fn cmd_full_party();
-    #[link_name = "_Z20cmd_dump_sound_usagev"]
+    #[link_name = "rs_gameplay_cmd_dump_sound_usage"]
     fn cmd_dump_sound_usage();
-    #[link_name = "_Z10cmd_add_xpv"]
+    #[link_name = "rs_gameplay_cmd_add_xp"]
     fn cmd_add_xp();
-    #[link_name = "_Z18cmd_Give_all_itemsv"]
+    #[link_name = "rs_gameplay_cmd_give_all_items"]
     fn cmd_Give_all_items();
-    #[link_name = "_Z23cmd_render_3d_obstaclesv"]
+    #[link_name = "rs_gameplay_cmd_render_3d_obstacles"]
     fn cmd_render_3d_obstacles();
-    #[link_name = "_Z13cmd_characterv"]
+    #[link_name = "rs_gameplay_cmd_character"]
     fn cmd_character();
-    #[link_name = "_Z9cmd_flecev"]
+    #[link_name = "rs_gameplay_cmd_flece"]
     fn cmd_flece();
-    #[link_name = "_Z10cmd_jekharv"]
+    #[link_name = "rs_gameplay_cmd_jekhar"]
     fn cmd_jekhar();
-    #[link_name = "_Z12cmd_rosalindv"]
+    #[link_name = "rs_gameplay_cmd_rosalind"]
     fn cmd_rosalind();
 }
 

@@ -325,7 +325,7 @@ extern "C" {
                           label_x: i32, label_y: i32, font: i32, checked: bool, id: i32, owned: bool);
     #[link_name = "rs_ui_widgets_cb_set_checked"] fn ui_checkbox_set_checked(this: P, checked: bool);
     #[link_name = "rs_ui_widgets_cb_is_checked"] fn ui_checkbox_is_checked_raw(this: P) -> u8;
-    #[link_name = "_ZN10ui_element11set_visibleEb"]
+    #[link_name = "rs_ui_widgets_el_set_visible"]
     fn ui_element_set_visible_raw(this: P, show: u8);
     // the others
     #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn norls_alloc_pool_init(this: P, buffer: P, size: i32);
@@ -357,10 +357,10 @@ extern "C" {
     #[link_name = "rs_ls_core_level_item_remove"] fn savegame_level_item_remove(this: P, name: *const c_char) -> c_int;
     #[link_name = "rs_item_type_find"] fn item_type_find(name: *const c_char) -> i32;
     #[link_name = "rs_ls_common_lc_entry_clear"] fn lc_entry_clear(l: P);
-    #[link_name = "_Z21navpoint_get_positionPKcP7vector3P6matrix"]
+    #[link_name = "rs_ls_common_navpoint_get_position"]
     fn navpoint_get_position(name: *const c_char, pos: P, orient: P);
     #[link_name = "rs_item_create_by_name"] fn item_create_by_name(name: *const c_char) -> P;
-    #[link_name = "_Z16level_item_spawnP9item_infoPK7vector3PK6matrixiii"]
+    #[link_name = "rs_level_item_spawn"]
     fn level_item_spawn(item: P, pos: P, orient: P, count: i32, index: i32, unk: i32);
 
     // the C runtime

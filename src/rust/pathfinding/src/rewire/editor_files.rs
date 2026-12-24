@@ -4,11 +4,11 @@
 #![allow(clippy::missing_safety_doc)]
 
 extern "C" {
-    #[link_name = "_ZN9ui_windowD1Ev"]
+    #[link_name = "rs_dtor_ui_window"]
     fn ui_window_dtor(p: *mut u8);
-    #[link_name = "_ZN9ui_gadgetD1Ev"]
+    #[link_name = "rs_dtor_ui_gadget"]
     fn ui_gadget_dtor(p: *mut u8);
-    #[link_name = "_ZN15ui_state_bitmapD1Ev"]
+    #[link_name = "rs_object_life_ui_state_bitmap_dtor"]
     fn ui_state_bitmap_dtor(p: *mut u8);
     fn rs_allocators_delete(p: *mut u8);
 }

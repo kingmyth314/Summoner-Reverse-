@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_max_skills: ConsoleCommand;
-    #[link_name = "_Z14cmd_max_skillsv"]
+    #[link_name = "rs_cmd_max_skills"]
     fn cmd_max_skills();
 }
 

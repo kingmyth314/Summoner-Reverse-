@@ -36,7 +36,7 @@ pub unsafe extern "C" fn rs_tables_game_cb_new_chars(n: usize) -> *mut u8 {
 /// `snd_init_sounds();` (by its C++ name: the sound library's own entry, which records the main thread first).
 #[no_mangle]
 pub unsafe extern "C" fn rs_tables_game_cb_snd_init_sounds() {
-    extern "C" { #[link_name = "_Z15snd_init_soundsv"] fn snd_init_sounds(); }
+    extern "C" { #[link_name = "rs_sound_lib_snd_init_sounds"] fn snd_init_sounds(); }
     snd_init_sounds()
 }
 

@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_add_gold: ConsoleCommand;
-    #[link_name = "_Z12cmd_add_goldv"]
+    #[link_name = "rs_cmd_add_gold"]
     fn cmd_add_gold();
 }
 

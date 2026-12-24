@@ -205,12 +205,12 @@ unsafe fn fld<T>(base: *mut c_void, off: usize) -> *mut T { (base as *mut u8).ad
 // ---- calls out of the module ----------------------------------------------------------------------------------------
 extern "C" {
     // helper_a's frame objects
-    fn file_objects_File_ctor(p: *mut File);
-    fn file_objects_File_dtor(p: *mut File);
-    fn file_objects_TextFile_ctor(p: *mut TextFile);
-    fn file_objects_TextFile_dtor(p: *mut TextFile);
+    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut File);
+    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut File);
+    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut TextFile);
+    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut TextFile);
     #[link_name = "rs_file_objects_TextFile_Open"] fn file_objects_TextFile_Open(p: *mut TextFile, name: *const c_char, path_id: c_int) -> c_int;
-    fn file_objects_FileReader_ctor(p: *mut FileReader);
+    #[link_name = "rs_file_objects_FileReader_ctor"] fn file_objects_FileReader_ctor(p: *mut FileReader);
 
     // File's members (vfile's public C++ names, through the glue)
     #[link_name = "rs_vfile_File_open"] fn path_assets_File_open(f: *mut File, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;

@@ -7,15 +7,15 @@ extern "C" {
     static mut ccmd_targa: ConsoleCommand;
     static mut ccmd_net_stats: ConsoleCommand;
     static mut ccmd_gr_info: ConsoleCommand;
-    #[link_name = "_Z18cmd_show_frameratev"]
+    #[link_name = "rs_level_load_cmd_show_framerate"]
     fn cmd_show_framerate();
-    #[link_name = "_Z17cmd_show_hud_infov"]
+    #[link_name = "rs_level_load_cmd_show_hud_info"]
     fn cmd_show_hud_info();
-    #[link_name = "_Z9cmd_targav"]
+    #[link_name = "rs_level_load_cmd_targa"]
     fn cmd_targa();
-    #[link_name = "_Z13cmd_net_statsv"]
+    #[link_name = "rs_level_load_cmd_net_stats"]
     fn cmd_net_stats();
-    #[link_name = "_Z11cmd_gr_infov"]
+    #[link_name = "rs_level_load_cmd_gr_info"]
     fn cmd_gr_info();
 }
 

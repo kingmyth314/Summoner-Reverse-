@@ -7,15 +7,15 @@ extern "C" {
     static mut ccmd_p3d_files: ConsoleCommand;
     static mut ccmd_lmap_reset: ConsoleCommand;
     static mut ccmd_lmap_off: ConsoleCommand;
-    #[link_name = "_Z23cmd_test_meshes_on_loadv"]
+    #[link_name = "rs_level_load_cmd_test_meshes_on_load"]
     fn cmd_test_meshes_on_load();
-    #[link_name = "_Z18cmd_load_lightmapsv"]
+    #[link_name = "rs_level_load_cmd_load_lightmaps"]
     fn cmd_load_lightmaps();
-    #[link_name = "_Z13cmd_p3d_filesv"]
+    #[link_name = "rs_level_load_cmd_p3d_files"]
     fn cmd_p3d_files();
-    #[link_name = "_Z23ccmd_lmap_reset_handlerv"]
+    #[link_name = "rs_level_load_lmap_reset_handler"]
     fn ccmd_lmap_reset_handler();
-    #[link_name = "_Z21ccmd_lmap_off_handlerv"]
+    #[link_name = "rs_level_load_lmap_off_handler"]
     fn ccmd_lmap_off_handler();
 }
 

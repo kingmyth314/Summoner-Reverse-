@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_tentacles: ConsoleCommand;
     static mut ccmd_tentacle_test: ConsoleCommand;
-    #[link_name = "_Z13cmd_tentaclesv"]
+    #[link_name = "rs_tentacle_cmd_tentacles"]
     fn cmd_tentacles();
-    #[link_name = "_Z17cmd_tentacle_testv"]
+    #[link_name = "rs_tentacle_cmd_tentacle_test"]
     fn cmd_tentacle_test();
 }
 

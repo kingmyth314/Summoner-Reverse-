@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_serpent_unlink: ConsoleCommand;
     static mut ccmd_serpent_solo: ConsoleCommand;
     static mut ccmd_serpent_combat: ConsoleCommand;
-    #[link_name = "_Z17cmd_serpent_stagev"]
+    #[link_name = "rs_cmd_serpent_stage"]
     fn cmd_serpent_stage();
-    #[link_name = "_Z18cmd_serpent_unlinkv"]
+    #[link_name = "rs_cmd_serpent_unlink"]
     fn cmd_serpent_unlink();
-    #[link_name = "_Z16cmd_serpent_solov"]
+    #[link_name = "rs_cmd_serpent_solo"]
     fn cmd_serpent_solo();
-    #[link_name = "_Z18cmd_serpent_combatv"]
+    #[link_name = "rs_cmd_serpent_combat"]
     fn cmd_serpent_combat();
 }
 

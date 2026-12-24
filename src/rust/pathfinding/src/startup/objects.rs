@@ -3,7 +3,7 @@
 use core::ffi::c_void;
 
 extern "C" {
-    #[link_name = "_ZN3objC1Ei"] fn startup_c_obj(p: *mut c_void, type_: i32);
+    #[link_name = "rs_ctor_obj_int"] fn startup_c_obj(p: *mut c_void, type_: i32);
     static mut obj_active_list: [u8; 168];
 }
 

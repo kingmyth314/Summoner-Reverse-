@@ -4,7 +4,7 @@
 use super::*;
 
 extern "C" {
-    #[link_name = "_ZN9CharacterC1Ev"] fn startup_c_character(p: *mut core::ffi::c_void);
+    #[link_name = "rs_ctor_Character"] fn startup_c_character(p: *mut core::ffi::c_void);
     static mut living_list: [u8; 2088];
     static mut living_list_inactive: [u8; 2088];
     static mut ccmd_immortal: ConsoleCommand;
@@ -13,17 +13,17 @@ extern "C" {
     static mut ccmd_kill_summon: ConsoleCommand;
     static mut ccmd_no_resist: ConsoleCommand;
     static mut ccmd_Spell_ap: ConsoleCommand;
-    #[link_name = "_Z12cmd_immortalv"]
+    #[link_name = "rs_char_harm_cmd_immortal"]
     fn cmd_immortal();
-    #[link_name = "_Z10cmd_healthv"]
+    #[link_name = "rs_char_harm_cmd_health"]
     fn cmd_health();
-    #[link_name = "_Z15cmd_chance_goldv"]
+    #[link_name = "rs_char_records_cmd_chance_gold"]
     fn cmd_chance_gold();
-    #[link_name = "_Z15cmd_kill_summonv"]
+    #[link_name = "rs_char_harm_cmd_kill_summon"]
     fn cmd_kill_summon();
-    #[link_name = "_Z13cmd_no_resistv"]
+    #[link_name = "rs_char_harm_cmd_no_resist"]
     fn cmd_no_resist();
-    #[link_name = "_Z12cmd_Spell_apv"]
+    #[link_name = "rs_char_harm_cmd_Spell_ap"]
     fn cmd_Spell_ap();
 }
 

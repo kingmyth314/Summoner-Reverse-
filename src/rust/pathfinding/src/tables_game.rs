@@ -1846,12 +1846,12 @@ struct PosStore([u8; 0x10]);
 struct PoolBuffer([u8; POOL64_2000 as usize]);
 
 extern "C" {
-    fn file_objects_TextFile_ctor(p: *mut c_void);
-    fn file_objects_TextFile_dtor(p: *mut c_void);
-    fn file_objects_File_ctor(p: *mut c_void);
-    fn file_objects_File_dtor(p: *mut c_void);
-    fn allocators_NoRlsAllocPool_ctor(p: *mut c_void);
-    fn allocators_NoRlsAllocPool_dtor(p: *mut c_void);
+    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut c_void);
+    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut c_void);
+    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut c_void);
+    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut c_void);
+    #[link_name = "rs_allocators_NoRlsAllocPool_ctor"] fn allocators_NoRlsAllocPool_ctor(p: *mut c_void);
+    #[link_name = "rs_allocators_NoRlsAllocPool_dtor"] fn allocators_NoRlsAllocPool_dtor(p: *mut c_void);
 }
 
 macro_rules! slot {

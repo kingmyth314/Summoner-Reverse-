@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_pyrul_stage: ConsoleCommand;
     static mut ccmd_pyrul_combat: ConsoleCommand;
-    #[link_name = "_Z15cmd_pyrul_stagev"]
+    #[link_name = "rs_pyrul_machival_cmd_pyrul_stage"]
     fn cmd_pyrul_stage();
-    #[link_name = "_Z16cmd_pyrul_combatv"]
+    #[link_name = "rs_pyrul_machival_cmd_pyrul_combat"]
     fn cmd_pyrul_combat();
 }
 

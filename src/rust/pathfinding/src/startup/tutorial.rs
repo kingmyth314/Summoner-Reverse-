@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_Ignore_tutorial: ConsoleCommand;
-    #[link_name = "_Z19cmd_Ignore_tutorialv"]
+    #[link_name = "rs_side_screens_cmd_Ignore_tutorial"]
     fn cmd_Ignore_tutorial();
 }
 

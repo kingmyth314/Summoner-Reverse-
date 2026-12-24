@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_show_ui: ConsoleCommand;
-    #[link_name = "_Z11cmd_show_uiv"]
+    #[link_name = "rs_ui_core_cmd_show_ui"]
     fn cmd_show_ui();
 }
 

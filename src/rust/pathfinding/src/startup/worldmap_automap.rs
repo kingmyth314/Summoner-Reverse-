@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_save_map_labels: ConsoleCommand;
-    #[link_name = "_Z19cmd_save_map_labelsv"]
+    #[link_name = "rs_automap_cmd_save_map_labels"]
     fn cmd_save_map_labels();
 }
 

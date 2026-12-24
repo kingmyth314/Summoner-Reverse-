@@ -97,9 +97,9 @@ extern "C" {
     #[link_name = "rs_ls_core_savegame_location_allowed"] pub fn savegame_location_allowed() -> c_int;
     #[link_name = "rs_ls_core_level_format_display_name"] pub fn level_format_display_name(out: *mut c_char, level: c_int);
     #[link_name = "rs_saveload_capture_thumbnail"] pub fn saveload_capture_thumbnail();
-    #[link_name = "_Z19exp_controller_initv"]
+    #[link_name = "rs_host_keys_controller_init"]
     pub fn exp_controller_init();
-    #[link_name = "_Z20exp_controller_framev"]
+    #[link_name = "rs_host_keys_controller_frame"]
     pub fn exp_controller_frame();
 
     /// The screen trace's recorder of the interface's draws (modern/rust_traces_a.cpp); NULL unless [Debug] ScreenTraceDraws.

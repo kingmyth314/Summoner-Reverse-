@@ -15,28 +15,28 @@ use core::ffi::{c_char, c_int, c_void};
 extern "C" {
     #[link_name = "rs_console_saves_console_command_ctor"] pub fn startup_c_console_command(p: *mut c_void, name: *const c_char, help: *const c_char, func: unsafe extern "C" fn());
     #[link_name = "rs_console_saves_cmdlineparam_ctor"] pub fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
-    #[link_name = "_ZN9ui_windowC1Ev"] pub fn startup_c_ui_window(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_window"] pub fn startup_c_ui_window(p: *mut c_void);
     // stage 2 (2026-12-21)
-    #[link_name = "_ZN9ui_buttonC1Ev"] pub fn startup_c_ui_button(p: *mut c_void);
-    #[link_name = "_ZN11ui_inputboxC1Ev"] pub fn startup_c_ui_inputbox(p: *mut c_void);
-    #[link_name = "_ZN12ui_containerC1Ev"] pub fn startup_c_ui_container(p: *mut c_void);
-    #[link_name = "_ZN10ui_listboxC1Ev"] pub fn startup_c_ui_listbox(p: *mut c_void);
-    #[link_name = "_ZN9ui_staticC1Ev"] pub fn startup_c_ui_static(p: *mut c_void);
-    #[link_name = "_ZN11ui_checkboxC1Ev"] pub fn startup_c_ui_checkbox(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_button"] pub fn startup_c_ui_button(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_inputbox"] pub fn startup_c_ui_inputbox(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_container"] pub fn startup_c_ui_container(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_listbox"] pub fn startup_c_ui_listbox(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_static"] pub fn startup_c_ui_static(p: *mut c_void);
+    #[link_name = "rs_ctor_ui_checkbox"] pub fn startup_c_ui_checkbox(p: *mut c_void);
     pub fn startup_c_ui_radio_button(p: *mut c_void);
     #[link_name = "rs_allocators_NoRlsAllocPool_ctor"] pub fn startup_c_norlsallocpool(p: *mut c_void);
     #[link_name = "rs_file_objects_StringPool_ctor_size"] pub fn startup_c_string_pool_size(p: *mut c_void, max_length: c_int);
-    #[link_name = "_ZN12dialogue_boxC1Ev"] pub fn startup_c_dialogue_box(p: *mut c_void);
-    #[link_name = "_ZN19dialogue_topic_listC1Ev"] pub fn startup_c_dialogue_topic_list(p: *mut c_void);
-    #[link_name = "_ZN12conversationC1Ev"] pub fn startup_c_conversation(p: *mut c_void);
-    #[link_name = "_ZN23conversation_controllerC1Ev"] pub fn startup_c_conversation_controller(p: *mut c_void);
+    #[link_name = "rs_ctor_dialogue_box"] pub fn startup_c_dialogue_box(p: *mut c_void);
+    #[link_name = "rs_ctor_dialogue_topic_list"] pub fn startup_c_dialogue_topic_list(p: *mut c_void);
+    #[link_name = "rs_ctor_conversation"] pub fn startup_c_conversation(p: *mut c_void);
+    #[link_name = "rs_ctor_conversation_controller"] pub fn startup_c_conversation_controller(p: *mut c_void);
     // for data_b and data_c
-    #[link_name = "_ZN9containerC1Ev"] pub fn startup_c_container(p: *mut c_void);
-    #[link_name = "_ZN9CharacterC1Ev"] pub fn startup_c_character(p: *mut c_void);
-    #[link_name = "_ZN8item_objC1Ev"] pub fn startup_c_item_obj(p: *mut c_void);
-    #[link_name = "_ZN3objC1Ei"] pub fn startup_c_obj(p: *mut c_void, type_: c_int);
-    #[link_name = "_ZN8cutsceneC1Ev"] pub fn startup_c_cutscene(p: *mut c_void);
-    #[link_name = "_ZN13effect_objectC1Ev"] pub fn startup_c_effect_object(p: *mut c_void);
+    #[link_name = "rs_ctor_container"] pub fn startup_c_container(p: *mut c_void);
+    #[link_name = "rs_ctor_Character"] pub fn startup_c_character(p: *mut c_void);
+    #[link_name = "rs_ctor_item_obj"] pub fn startup_c_item_obj(p: *mut c_void);
+    #[link_name = "rs_ctor_obj_int"] pub fn startup_c_obj(p: *mut c_void, type_: c_int);
+    #[link_name = "rs_ctor_cutscene"] pub fn startup_c_cutscene(p: *mut c_void);
+    #[link_name = "rs_ctor_effect_object"] pub fn startup_c_effect_object(p: *mut c_void);
 }
 
 /// The objects as bytes: only their addresses and sizes are used here (x64 sizes; modern/rust_startup.cpp asserts them).

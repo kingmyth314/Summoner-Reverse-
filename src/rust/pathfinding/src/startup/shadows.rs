@@ -8,7 +8,7 @@ extern "C" {
     static mut shadow_exp_245cdcc: f32;
     fn exp(x: f64) -> f64;
     static mut ccmd_obstacle_height_offset: ConsoleCommand;
-    #[link_name = "_Z26cmd_obstacle_height_offsetv"]
+    #[link_name = "rs_scene_effects_cmd_obstacle_height_offset"]
     fn cmd_obstacle_height_offset();
 }
 

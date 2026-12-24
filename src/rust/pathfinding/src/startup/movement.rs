@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_movement_vel_change: ConsoleCommand;
-    #[link_name = "_Z23cmd_movement_vel_changev"]
+    #[link_name = "rs_console_saves_cmd_movement_vel_change"]
     fn cmd_movement_vel_change();
 }
 

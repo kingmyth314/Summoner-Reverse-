@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_dump_mesh_frames: ConsoleCommand;
-    #[link_name = "_Z20cmd_dump_mesh_framesv"]
+    #[link_name = "rs_vfx_cmd_dump_mesh_frames"]
     fn cmd_dump_mesh_frames();
 }
 

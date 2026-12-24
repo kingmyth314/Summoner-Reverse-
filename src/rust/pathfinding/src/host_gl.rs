@@ -49,13 +49,13 @@ extern "C" {
     static mut gl_pixel_format: i32;
 
     // modern/display.cpp, by their C++ symbols (the display lane keeps them).
-    #[link_name = "_Z18modern_gl_viewportiiii"]
+    #[link_name = "rs_host_display_gl_viewport"]
     fn modern_gl_viewport(x: c_int, y: c_int, w: c_int, h: c_int);
-    #[link_name = "_Z21modern_gl_read_pixelsiiiijjPv"]
+    #[link_name = "rs_host_display_gl_read_pixels"]
     fn modern_gl_read_pixels(x: c_int, y: c_int, w: c_int, h: c_int, format: u32, type_: u32, data: *mut c_void);
 }
 extern "system" {
-    #[link_name = "_Z26modern_choose_pixel_formatP5HDC__PK24tagPIXELFORMATDESCRIPTOR"]
+    #[link_name = "rs_host_display_choose_pixel_format"]
     fn modern_choose_pixel_format(dc: HDC, pfd: *const gl::PIXELFORMATDESCRIPTOR) -> c_int;
 }
 

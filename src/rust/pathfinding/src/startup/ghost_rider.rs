@@ -7,13 +7,13 @@ extern "C" {
     static mut ccmd_ghost_unlink: ConsoleCommand;
     static mut ccmd_ghost_combat: ConsoleCommand;
     static mut ccmd_ghost_solo: ConsoleCommand;
-    #[link_name = "_Z15cmd_ghost_stagev"]
+    #[link_name = "rs_cmd_ghost_stage"]
     fn cmd_ghost_stage();
-    #[link_name = "_Z16cmd_ghost_unlinkv"]
+    #[link_name = "rs_cmd_ghost_unlink"]
     fn cmd_ghost_unlink();
-    #[link_name = "_Z16cmd_ghost_combatv"]
+    #[link_name = "rs_cmd_ghost_combat"]
     fn cmd_ghost_combat();
-    #[link_name = "_Z14cmd_ghost_solov"]
+    #[link_name = "rs_cmd_ghost_solo"]
     fn cmd_ghost_solo();
 }
 

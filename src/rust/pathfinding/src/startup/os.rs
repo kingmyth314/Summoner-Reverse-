@@ -3,7 +3,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_sysinfo: ConsoleCommand;
-    #[link_name = "_Z11cmd_sysinfov"]
+    #[link_name = "rs_console_saves_cmd_sysinfo"]
     fn cmd_sysinfo();
 }
 

@@ -5,9 +5,9 @@ use super::*;
 extern "C" {
     static mut ccmd_gs_stage: ConsoleCommand;
     static mut ccmd_gsal_combat: ConsoleCommand;
-    #[link_name = "_Z12cmd_gs_stagev"]
+    #[link_name = "rs_cmd_gs_stage"]
     fn cmd_gs_stage();
-    #[link_name = "_Z15cmd_gsal_combatv"]
+    #[link_name = "rs_cmd_gsal_combat"]
     fn cmd_gsal_combat();
 }
 

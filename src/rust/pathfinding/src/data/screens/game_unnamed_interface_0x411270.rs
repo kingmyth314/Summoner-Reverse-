@@ -5,10 +5,10 @@
 use super::super::{Al2, Al4, Al8, Al16, Al32, Al64, Al128, Al256, Al512, Al1024, Al2048, Al4096, S};
 
 extern "C" {
-    #[link_name = "_Z31inventory_refresh_for_characterv"] fn x__Z31inventory_refresh_for_characterv();
-    #[link_name = "_Z28status_refresh_for_characterv"] fn x__Z28status_refresh_for_characterv();
-    #[link_name = "_Z28spells_refresh_for_characterv"] fn x__Z28spells_refresh_for_characterv();
-    #[link_name = "_Z28skills_refresh_for_characterv"] fn x__Z28skills_refresh_for_characterv();
+    #[link_name = "rs_inventory_refresh_for_character"] fn x__Z31inventory_refresh_for_characterv();
+    #[link_name = "rs_status_refresh_for_character"] fn x__Z28status_refresh_for_characterv();
+    #[link_name = "rs_skill_spell_spells_refresh_for_character"] fn x__Z28spells_refresh_for_characterv();
+    #[link_name = "rs_skill_spell_skills_refresh_for_character"] fn x__Z28skills_refresh_for_characterv();
 }
 
 #[repr(C)]

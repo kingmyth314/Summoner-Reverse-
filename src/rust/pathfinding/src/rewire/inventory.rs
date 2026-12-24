@@ -60,7 +60,7 @@ pub unsafe extern "C" fn inventory_cb_sprintf_d(out: *mut c_char, v: i32) -> i32
 /// `void inventory_cb_light_construct(void *light) { new (light) gr_light_desc(); }`
 #[no_mangle]
 pub unsafe extern "C" fn inventory_cb_light_construct(light: *mut u8) {
-    extern "C" { #[link_name = "_ZN13gr_light_descC1Ev"] fn gr_light_desc(p: *mut u8); }
+    extern "C" { #[link_name = "rs_object_life_gr_light_desc_ctor"] fn gr_light_desc(p: *mut u8); }
     gr_light_desc(light)
 }
 

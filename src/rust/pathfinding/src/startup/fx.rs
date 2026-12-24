@@ -3,7 +3,7 @@
 use core::ffi::c_void;
 
 extern "C" {
-    #[link_name = "_ZN13effect_objectC1Ev"] fn startup_c_effect_object(p: *mut c_void);
+    #[link_name = "rs_ctor_effect_object"] fn startup_c_effect_object(p: *mut c_void);
     static mut fx_active_list: [u8; 304];
     static mut fx_pool: [[u8; 304]; 48];
 }

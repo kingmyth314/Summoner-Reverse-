@@ -4,7 +4,7 @@ use super::*;
 
 extern "C" {
     static mut ccmd_party_controller_check: ConsoleCommand;
-    #[link_name = "_Z26cmd_party_controller_checkv"]
+    #[link_name = "rs_cmd_party_controller_check"]
     fn cmd_party_controller_check();
 }
 

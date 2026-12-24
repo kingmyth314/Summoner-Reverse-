@@ -223,7 +223,7 @@ pub unsafe extern "C" fn level_load_r_format_fps(buf: *mut c_char) {
 /// `void level_load_r_geom_block_ctor(s3d_geom_block *p) { ::new ((void *)p) s3d_geom_block; }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_r_geom_block_ctor(p: *mut u8) {
-    extern "C" { #[link_name = "_ZN14s3d_geom_blockC1Ev"] fn target(p: *mut u8); }
+    extern "C" { #[link_name = "rs_object_life_s3d_geom_block_ctor"] fn target(p: *mut u8); }
     target(p)
 }
 
@@ -237,7 +237,7 @@ pub unsafe extern "C" fn level_load_r_gr_mode() -> i32 {
 /// `void level_load_r_lobj_ctor(lobj *p) { ::new ((void *)p) lobj; }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_r_lobj_ctor(p: *mut u8) {
-    extern "C" { #[link_name = "_ZN4lobjC1Ev"] fn target(p: *mut u8); }
+    extern "C" { #[link_name = "rs_object_life_lobj_ctor"] fn target(p: *mut u8); }
     target(p)
 }
 

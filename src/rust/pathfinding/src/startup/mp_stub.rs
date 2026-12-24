@@ -5,13 +5,13 @@ use super::*;
 
 // The C++ names, for the objects and the commands: the console calls the forwarders, and the images and lists compare by name.
 extern "C" {
-    #[link_name = "_Z16cmd_load_mlayoutv"]
+    #[link_name = "rs_mp_shared_cmd_load_mlayout"]
     fn cmd_load_mlayout();
-    #[link_name = "_Z16cmd_save_mlayoutv"]
+    #[link_name = "rs_mp_shared_cmd_save_mlayout"]
     fn cmd_save_mlayout();
-    #[link_name = "_Z20cmd_all_multi_levelsv"]
+    #[link_name = "rs_mp_shared_cmd_all_multi_levels"]
     fn cmd_all_multi_levels();
-    #[link_name = "_Z19cmd_Multi_path_typev"]
+    #[link_name = "rs_mp_shared_cmd_Multi_path_type"]
     fn cmd_Multi_path_type();
 }
 

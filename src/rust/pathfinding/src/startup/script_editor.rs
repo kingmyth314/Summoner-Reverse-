@@ -150,9 +150,9 @@ extern "C" {
     static mut script_editor_alloc_pool: NoRlsAllocPool;
     static mut ccmd_remove_nav: ConsoleCommand;
     static mut ccmd_render_s3d_navpoints: ConsoleCommand;
-    #[link_name = "_Z14cmd_remove_navv"]
+    #[link_name = "rs_editor_files_cmd_remove_nav"]
     fn cmd_remove_nav();
-    #[link_name = "_Z24cmd_render_s3d_navpointsv"]
+    #[link_name = "rs_editor_world_cmd_render_s3d_navpoints"]
     fn cmd_render_s3d_navpoints();
 }
 
