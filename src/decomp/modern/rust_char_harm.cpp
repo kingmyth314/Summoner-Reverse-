@@ -22,7 +22,7 @@
 //
 // [Debug] RustCharHarmFault=1|2 (the Rust side only, both builds) plants a fault for the acceptance: 1 a status lasts twice
 // as long, 2 the elemental resistance is a little (1/1024) too high.
-#ifdef RUST_CHAR_HARM
+#if defined(RUST_CHAR_HARM) && !defined(RUST_CHAR_HARM_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/char_harm.rs)
 
 #include "engine/rust/char_harm_rust.h"
 

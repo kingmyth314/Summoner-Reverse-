@@ -16,7 +16,7 @@
 //     call is made twice. Both end states are compared, and the C++'s stays;
 //   - 4 are trace-only (the C++ alone): init, deinit and load_state build and take down the object, its instance, its
 //     AI, its items, lights and effects through calls no record can answer; cmd_chance_gold reads the console's parser.
-#ifdef RUST_CHAR_RECORDS
+#if defined(RUST_CHAR_RECORDS) && !defined(RUST_CHAR_RECORDS_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/char_records.rs)
 
 #include "engine/rust/char_records_rust.h"
 #include <math.h>
@@ -854,3 +854,11 @@ void cmd_chance_gold() { RG_TRACE_ONLY(&M, CR_CMD_CHANCE_GOLD, cpp_cmd_chance_go
 
 #endif // RUST_CHAR_RECORDS_CHECK
 #endif // RUST_CHAR_RECORDS
+
+// Character::deinit is where clang emits Character's virtual table; when object_life is retired too, the table is Rust's (rewire/object_life).
+#if defined(RUST_CHAR_RECORDS_RETIRED) && !defined(RUST_OBJECT_LIFE_RETIRED)
+#include "engine/objects/objects.h"
+#include "engine/objects/living_entity.h"
+extern "C" void rs_char_records_deinit(Character *c);
+void Character::deinit() { rs_char_records_deinit(this); }
+#endif

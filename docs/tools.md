@@ -555,6 +555,11 @@ stay linkable as linker aliases onto the Rust exports. The rows stand in this ta
 Rust export takes the arguments in another order. The linker gets all aliases in a response file, `retire-args.rsp` in the output folder: a
 Windows command line holds 32,767 characters.
 
+## `tools/retire-aliases-characters.mjs` (round 15)
+
+Added 2026-12-23. No program: a table `link-build.mjs` imports. In a `--retire` build it makes the public C++ names of 14 modules aliases of
+their Rust exports (`src/rust/notes/stage2-characters.md`).
+
 ## `tools/glue-rewire.mjs` (round 15)
 
 Added 2026-12-23 (design `src/rust/notes/round15-rewire-design.md`, results `src/rust/notes/round15-rewire.md`). `glue-collapse.mjs`

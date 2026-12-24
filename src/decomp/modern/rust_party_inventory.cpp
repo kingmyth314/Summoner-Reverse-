@@ -20,7 +20,7 @@
 //     for equipment_clear / equipment_free the ten slots. The rest only read. None of these calls another round-2
 //     module (they call items.cpp's item_free, item_create, item_type_find, item_type_is_stackable and the C runtime's
 //     qsort), so no other module's code runs inside this snapshot.
-#ifdef RUST_PARTY_INVENTORY
+#if defined(RUST_PARTY_INVENTORY) && !defined(RUST_PARTY_INVENTORY_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/party_inventory.rs)
 
 #include <string.h>
 #include <stdio.h>

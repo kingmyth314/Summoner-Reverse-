@@ -26,7 +26,7 @@
 //     sides start from a zeroed buffer. Its 0x65 case recurses into a temporary of its frame and copies it whole (stack
 //     contents in bit 0, in slots 10-11 for mode 10, in every slot when the inner call returns early), so slots 10-11
 //     are not compared for mode 10, no slot for spell 0x65 with mode -1, and bit 0 never.
-#ifdef RUST_SPELLS
+#if defined(RUST_SPELLS) && !defined(RUST_SPELLS_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/spells.rs)
 
 #include <string.h>
 #include <stdio.h>

@@ -22,7 +22,7 @@
 //     the rand state (fx_find_spawn_point). The callees inside a snapshot only read: obj_from_handle,
 //     living_from_handle, effect_get_base, effect_is_cutscene_base, vfx_instance::get_time_left, _stricmp, the empty
 //     hooks, pf_cells_along_segment (which writes the two pf_grid_cell globals, in the snapshot), seg2d_intersect.
-#ifdef RUST_FX
+#if defined(RUST_FX) && !defined(RUST_FX_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/fx.rs)
 
 #include <string.h>
 #include <stdio.h>

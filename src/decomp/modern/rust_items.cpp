@@ -20,7 +20,7 @@
 //     skill_equip_mod, player_from_handle, Player::skill_unlocked, savegame::get_flag: reads), savegame::get_int /
 //     get_flag, name_hash_nocase, int_to_string_with_commas (into the function's own stack buffer), gr_split_str (into
 //     its own arrays). None draws a random number or writes global state.
-#ifdef RUST_ITEMS
+#if defined(RUST_ITEMS) && !defined(RUST_ITEMS_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/items.rs)
 
 #include <string.h>
 #include <stdio.h>

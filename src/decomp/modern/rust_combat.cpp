@@ -27,7 +27,7 @@
 //
 // The shims rsc_* are the C++ the Rust calls: Character and AI members, spells, effects, sounds, the boss hooks, the
 // matrix and vector units, rand.
-#ifdef RUST_COMBAT
+#if defined(RUST_COMBAT) && !defined(RUST_COMBAT_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/combat.rs)
 
 #include <stdio.h>
 #include <stdlib.h>

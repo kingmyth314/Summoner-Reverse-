@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { cargoBuildRust, INSTRUMENTS, HOST_PARTS } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
 import { parseData, SWITCHES } from "./data-groups.mjs";
+import { CHARACTER_ALIASES } from "./retire-aliases-characters.mjs";
 import { createHash } from "node:crypto";
 import { screenAliases } from "./retire-aliases-screens.mjs";
 
@@ -88,9 +89,9 @@ const RETIRE = {
   ai_think: { ...bodiesOnly("AI_THINK", ["game/unnamed_ai_think_0x4b5140.cpp"]), aliases: aliasFile("ai_think") },
   automap: { ...bodiesOnly("AUTOMAP", ["game/new_automap.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp"]), aliases: screenAliases.automap },
   avoidance: { ...bodiesOnly("AVOIDANCE", ["game/unnamed_avoidance_0x4a6710.cpp"]), aliases: aliasFile("avoidance") },
-  characterinfo: bodiesOnly("CHARACTERINFO", ["game/characterinfo.cpp"]),
-  character_instance: bodiesOnly("CHARACTER_INSTANCE", ["vsdk/character_instance.cpp"]),
-  combat: bodiesOnly("COMBAT", ["game/combat.cpp"]),
+  characterinfo: { ...bodiesOnly("CHARACTERINFO", ["game/characterinfo.cpp"]), aliases: CHARACTER_ALIASES.characterinfo },
+  character_instance: { ...bodiesOnly("CHARACTER_INSTANCE", ["vsdk/character_instance.cpp"]), aliases: CHARACTER_ALIASES.character_instance },
+  combat: { ...bodiesOnly("COMBAT", ["game/combat.cpp"]), aliases: CHARACTER_ALIASES.combat },
   conversation: bodiesOnly("CONVERSATION", ["game/conversation.cpp", "game/conversationctl.cpp"]),
   cutscene: bodiesOnly("CUTSCENE", ["game/unnamed_cutscene_0x434900.cpp"]),
   dialogue: bodiesOnly("DIALOGUE", ["game/new_dialogue.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp"]),
@@ -106,8 +107,8 @@ const RETIRE = {
   ] },
   evil_joseph: bodiesOnly("EVIL_JOSEPH", ["game/unnamed_cutscene_camera_0x493e50.cpp", "game/unnamed_evil_joseph_0x4c3470.cpp"]),
   files: bodiesOnly("FILES", ["game/summoner_cd.cpp", "vsdk/cmdline.cpp", "vsdk/file_packfile.cpp", "vsdk/registry.cpp", "vsdk/stringpool.cpp", "vsdk/unnamed_build_stamp_0x52f450.cpp", "vsdk/unnamed_crc32_0x5520d0.cpp", "vsdk/unnamed_linefile_0x558340.cpp"]),
-  fx: bodiesOnly("FX", ["game/unnamed_fx_0x489c40.cpp"]),
-  gameplay: bodiesOnly("GAMEPLAY", ["game/gameplay.cpp", "game/unnamed_experience_0x489930.cpp"]),
+  fx: { ...bodiesOnly("FX", ["game/unnamed_fx_0x489c40.cpp"]), aliases: CHARACTER_ALIASES.fx },
+  gameplay: { ...bodiesOnly("GAMEPLAY", ["game/gameplay.cpp", "game/unnamed_experience_0x489930.cpp"]), aliases: CHARACTER_ALIASES.gameplay },
   gametarget: { ...bodiesOnly("GAMETARGET", ["game/gametarget.cpp"]), aliases: aliasFile("gametarget") },
   goals_doors: { ...bodiesOnly("GOALS_DOORS", ["game/unnamed_goals_doors_0x475180.cpp"]), aliases: aliasFile("goals_doors") },
   gr2d: { ...bodiesOnly("GR2D", ["vsdk/gr.cpp", "vsdk/gr_font.cpp"]), aliases: [
@@ -159,7 +160,7 @@ const RETIRE = {
   ] },
   hud: { ...bodiesOnly("HUD", ["game/new_hud.cpp"]), aliases: screenAliases.hud },
   inventory: { ...bodiesOnly("INVENTORY", ["game/new_inventory.cpp", "game/unnamed_item_info_popup_0x418580.cpp"]), aliases: screenAliases.inventory },
-  items: bodiesOnly("ITEMS", ["game/items.cpp"]),
+  items: { ...bodiesOnly("ITEMS", ["game/items.cpp"]), aliases: CHARACTER_ALIASES.items },
   late_bosses: { ...bodiesOnly("LATE_BOSSES", ["game/unnamed_evil_urath_0x4c4170.cpp", "game/unnamed_luminar_0x4c8d10.cpp", "game/unnamed_titus_0x4c20e0.cpp"]), aliases: aliasFile("late_bosses") },
   level_load: { ...bodiesOnly("LEVEL_LOAD", ["game/s3d.cpp", "game/unnamed_alt_textures_0x4aac10.cpp", "game/unnamed_frame_0x4323e0.cpp"]), aliases: aliasFile("level_load") },
   lights: { ...bodiesOnly("LIGHTS", ["vsdk/unnamed_attached_lights_0x51fb10.cpp", "vsdk/unnamed_ca_render_0x520420.cpp", "vsdk/unnamed_lights_0x51e070.cpp"]), aliases: [
@@ -183,9 +184,9 @@ const RETIRE = {
     ["matrix::set_from_forward", "_ZN6matrix16set_from_forwardERK7vector3", "rs_matrix_set_from_forward"],
   ] },
   options: { ...bodiesOnly("OPTIONS", ["game/new_options.cpp"]), aliases: screenAliases.options },
-  party_inventory: bodiesOnly("PARTY_INVENTORY", ["game/unnamed_party_inventory_0x46b460.cpp"]),
+  party_inventory: { ...bodiesOnly("PARTY_INVENTORY", ["game/unnamed_party_inventory_0x46b460.cpp"]), aliases: CHARACTER_ALIASES.party_inventory },
   pathfinding: { ...bodiesOnly("PATHFINDING", ["game/pathfinding.cpp"]), aliases: aliasFile("pathfinding") },
-  player: bodiesOnly("PLAYER", ["game/player.cpp"]),
+  player: { ...bodiesOnly("PLAYER", ["game/player.cpp"]), aliases: CHARACTER_ALIASES.player },
   pyrul_machival: { ...bodiesOnly("PYRUL_MACHIVAL", ["game/unnamed_machival_0x4c0c40.cpp", "game/unnamed_pyrul_0x4b87c0.cpp"]), aliases: aliasFile("pyrul_machival") },
   render_scene: { ...bodiesOnly("RENDER_SCENE", ["game/unnamed_render_scene_0x481680.cpp"]), aliases: [
     ["cmd_lod_dist", "_Z12cmd_lod_distv", "rs_render_scene_cmd_lod_dist"],
@@ -205,10 +206,10 @@ const RETIRE = {
   serpent: { ...bodiesOnly("SERPENT", ["game/unnamed_serpent_0x495290.cpp"]), aliases: aliasFile("serpent") },
   shops: { ...bodiesOnly("SHOPS", ["game/item_paging.cpp", "game/new_buysell.cpp"]), aliases: screenAliases.shops },
   side_screens: { ...bodiesOnly("SIDE_SCREENS", ["game/new_assess.cpp", "game/new_credits.cpp", "game/new_journal.cpp", "game/new_tutorial.cpp"]), aliases: screenAliases.side_screens },
-  skeleton: bodiesOnly("SKELETON", ["vsdk/character.cpp", "vsdk/skeleton.cpp"]),
+  skeleton: { ...bodiesOnly("SKELETON", ["vsdk/character.cpp", "vsdk/skeleton.cpp"]), aliases: CHARACTER_ALIASES.skeleton },
   skill_spell: { ...bodiesOnly("SKILL_SPELL", ["game/new_skill.cpp", "game/new_spell.cpp"]), aliases: screenAliases.skill_spell },
   small_bosses: { ...bodiesOnly("SMALL_BOSSES", ["game/unnamed_giant_salamanka_0x4c8030.cpp", "game/unnamed_murod_0x4c5140.cpp", "game/unnamed_murod_oni_0x4c5c20.cpp"]), aliases: aliasFile("small_bosses") },
-  spells: bodiesOnly("SPELLS", ["game/spells.cpp"]),
+  spells: { ...bodiesOnly("SPELLS", ["game/spells.cpp"]), aliases: CHARACTER_ALIASES.spells },
   status: { ...bodiesOnly("STATUS", ["game/new_status.cpp"]), aliases: screenAliases.status },
   tentacle: { ...bodiesOnly("TENTACLE", ["game/unnamed_tentacle_beast_0x4c6480.cpp"]), aliases: aliasFile("tentacle") },
   tiger: { ...bodiesOnly("TIGER", ["game/unnamed_tiger_0x499e50.cpp"]), aliases: aliasFile("tiger") },
@@ -430,10 +431,10 @@ const RETIRE = {
     ["cmd_small_mesh_threshold", "_Z24cmd_small_mesh_thresholdv", "rs_levelrender_cmd_small_mesh_threshold"],
     ["levelrender_draw_list_opengl_gl", "_Z31levelrender_draw_list_opengl_glP4lobjijPP14attached_light", "rs_levelrender_draw_list_opengl"],
   ] },   // the Direct3D and Glide draw lists stay in the unit; gr_stub takes them out
-  camera: bodiesOnly("CAMERA", ["game/unnamed_camera_0x4778b0.cpp"]),
-  char_harm: bodiesOnly("CHAR_HARM", ["game/living_entity.cpp"]),
-  char_motion: bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]),
-  char_records: bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]),
+  camera: { ...bodiesOnly("CAMERA", ["game/unnamed_camera_0x4778b0.cpp"]), aliases: CHARACTER_ALIASES.camera },
+  char_harm: { ...bodiesOnly("CHAR_HARM", ["game/living_entity.cpp"]), aliases: CHARACTER_ALIASES.char_harm },
+  char_motion: { ...bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]), aliases: CHARACTER_ALIASES.char_motion },
+  char_records: { ...bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]), aliases: CHARACTER_ALIASES.char_records },
   characters: bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]),
   // Round 15 stage 1 (2026-12-23, retire_b): rows of 2026-12-19's "what holds the others" whose blocks are placed by hand (retire.md, round 15).
   pfgeom: { ...bodiesOnly("PFGEOM", ["game/unnamed_pfgeom_0x4a4ee0.cpp"]), aliases: aliasFile("pfgeom") },

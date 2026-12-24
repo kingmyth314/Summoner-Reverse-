@@ -25,7 +25,7 @@
 // its own comparisons) compares its first 2,000 outermost calls, then one in [Debug] RustSkeletonRootVelocityEvery
 // (default 64); every other compared function every [Debug] RustSkeletonCheckEvery-th call (default 1). Read at the first
 // frame. No ported function draws random numbers.
-#ifdef RUST_SKELETON
+#if defined(RUST_SKELETON) && !defined(RUST_SKELETON_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/skeleton.rs)
 
 #include <string.h>
 #include <stdio.h>

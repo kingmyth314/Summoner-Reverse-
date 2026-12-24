@@ -232,8 +232,8 @@ extern "C" {
     #[cfg_attr(feature = "retired_camera", link_name = "rs_vq_v3_unrotate")] fn rs_cb_camera_vector3_unrotate(v: *mut cam_vector3, m: *const cam_matrix);
     #[cfg_attr(feature = "retired_camera", link_name = "rs_vq_distance")] fn rs_cb_camera_distance(a: *const cam_vector3, b: *const cam_vector3) -> f32;
     #[cfg_attr(feature = "retired_camera", link_name = "rs_vq_distance_squared")] fn rs_cb_camera_distance_squared(a: *const cam_vector3, b: *const cam_vector3) -> f32;
-    fn rs_cb_camera_matrix_copy(out: *mut cam_matrix, m: *const cam_matrix);
-    fn rs_cb_camera_matrix_from_angles(out: *mut cam_matrix, p: f32, b: f32, h: f32);
+    #[cfg_attr(feature = "retired_camera", link_name = "rs_object_life_matrix_ctor_copy")] fn rs_cb_camera_matrix_copy(out: *mut cam_matrix, m: *const cam_matrix);
+    #[cfg_attr(feature = "retired_camera", link_name = "rs_object_life_matrix_ctor_angles")] fn rs_cb_camera_matrix_from_angles(out: *mut cam_matrix, p: f32, b: f32, h: f32);
     fn rs_cb_camera_matrix_mul(out: *mut cam_matrix, a: *const cam_matrix, b: *const cam_matrix);
     #[cfg_attr(feature = "retired_camera", link_name = "rs_matrix_set_from_forward")] fn rs_cb_camera_matrix_set_from_forward(m: *mut cam_matrix, fwd: *const cam_vector3);
     #[cfg_attr(feature = "retired_camera", link_name = "rs_matrix_set_from_forward_up")] fn rs_cb_camera_matrix_set_from_forward_up(m: *mut cam_matrix, fwd: *const cam_vector3, up: *const cam_vector3);
@@ -254,7 +254,7 @@ extern "C" {
     fn rs_cb_camera_shot_fov(s: *mut c_void) -> f32;
     #[cfg_attr(feature = "retired_camera", link_name = "rs_evil_joseph_cam_time_left")] fn rs_cb_camera_blend_time_left(s: *mut c_void) -> f32;
     #[cfg_attr(feature = "retired_camera", link_name = "rs_evil_joseph_cam_advance")] fn rs_cb_camera_blend_advance(s: *mut c_void, dt: f32);
-    fn rs_cb_camera_free_sequence(c: *mut camera);
+    #[cfg_attr(feature = "retired_camera", link_name = "rs_camera_free_sequence")] fn rs_cb_camera_free_sequence(c: *mut camera);
     fn rs_cb_camera_seq_delete(s: *mut c_void);
 }
 

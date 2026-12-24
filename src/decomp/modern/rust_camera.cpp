@@ -48,7 +48,7 @@
 // (nested calls included: the Rust's internal calls count there), C++ calls (outermost entries of the public names:
 // the C++ bodies call each other directly, so the internal functions show 0 there), differences. A function nobody
 // called gets a NOT CALLED line per side.
-#ifdef RUST_CAMERA
+#if defined(RUST_CAMERA) && !defined(RUST_CAMERA_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/camera.rs)
 
 #include <string.h>
 #include <stdio.h>

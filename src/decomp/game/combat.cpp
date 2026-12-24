@@ -187,6 +187,7 @@ void cmd_death()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x463540  Confidence: exact (VC6 8966 byte match with both net handles in locals before the send, m1019). Sends the exchange to the other machines:
 // the attacking side's handles first. D22505: state_arg is a bool (resolve_exchange passes its bool
 // argument as a dword without masking it; send_net passes it on unchanged).
@@ -662,6 +663,8 @@ bool living_combat_resolve_hit_vs(living_combat *c, living_combat *opp)
     return r;
 }
 
+#endif // RUST_COMBAT_RETIRED
+
 // 0x464010 init_ccmd_Super_power_thunk (jmp). Confidence: exact.
 // 0x464020 init_ccmd_Super_power (console_command constructor). Confidence: exact.
 #ifdef RUST_DATA_PARTY_HAND   // data-to-rust
@@ -708,6 +711,7 @@ void cmd_Super_power()
 #endif
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
+#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x464100  Confidence: exact (byte-indexed jump table 0x4645a0 for 0xa..0x55; the shared status block
 // is written twice as in the binary; the clamps at 0 as `0.0f > x`, dodge reduced in place, D13103). The defender (this) rolls parry (skill 9) and dodge (skill 0xb)
 // against the attacker's hit value; simulate = 1 only counts the hits and never parries.
@@ -2197,6 +2201,8 @@ void living_combat::flinch_if_idle(int variant)
         play_flinch(variant);
 }
 
+#endif // RUST_COMBAT_RETIRED
+
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
 #include "engine/rust/object_life_ref.h"
@@ -2221,6 +2227,7 @@ living_combat::living_combat()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x4681d0  Confidence: exact.
 void living_combat::set_owner(Character *c)
 {
@@ -2525,6 +2532,8 @@ void living_combat::blood_splot_place(int size, float grey)
     decal_place(bm, &pos, &u, &v, 2000, true, *(int *)&grey, 0.25f);
 }
 
+#endif // RUST_COMBAT_RETIRED
+
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
 // The Rust port, round 12 (not original): an operator cannot be renamed by a macro, so the reference body sits in a
@@ -2542,6 +2551,7 @@ vector3 operator*(float s, const vector3 &v)
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_COMBAT_RETIRED   // link-build --retire: the reference bodies (src/rust/notes/retire.md)
 // 0x468ac0  Confidence: exact (the colour bytes are read as `mov eax, [mem]; and eax, 0xff`, i.e.
 // ubyte locals). Blood splots for skins 1-2 (flesh): one sized by the damage for small characters,
 // one of each size up to it for large ones. The rand() call's result is not used (literal).
@@ -2609,3 +2619,4 @@ void living_combat::set_40(int n)
 #endif
     hits = n;
 }
+#endif // RUST_COMBAT_RETIRED

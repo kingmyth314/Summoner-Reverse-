@@ -30,7 +30,7 @@
 //     build). The other six only read. The external calls of the compared functions are lookups (living_from_handle,
 //     obj_from_handle, savegame::get_flag, skill_is_summon) and GameTimer::SetTimeout, which writes only its timer: no
 //     other module's code that writes runs inside this snapshot.
-#ifdef RUST_PLAYER
+#if defined(RUST_PLAYER) && !defined(RUST_PLAYER_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/player.rs)
 
 #include <string.h>
 #include <stdio.h>

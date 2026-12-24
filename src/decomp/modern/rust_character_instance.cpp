@@ -24,7 +24,7 @@
 // No ported function draws random numbers; the shims below write only their out-parameters (or print / report), so a
 // comparison changes nothing outside the snapshot. The counters, the report, the depth guard and the difference text
 // are the shared ones (engine/rust/rust_glue.h).
-#ifdef RUST_CHARACTER_INSTANCE
+#if defined(RUST_CHARACTER_INSTANCE) && !defined(RUST_CHARACTER_INSTANCE_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/character_instance.rs)
 
 #include <string.h>
 #include <stdio.h>
