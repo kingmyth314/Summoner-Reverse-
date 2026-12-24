@@ -226,4 +226,5 @@ Under `RUST_MAIN_LOOP_RETIRED` `modern/rust_main_loop.cpp` compiles to nothing.
 - The callbacks: 14 declarations in `main_loop.rs` bind to the target's export; the rest are bodies in `src/rewire/main_loop.rs`, each under its C++ line.
 - `main_loop_d` (85 addresses) is `retired_data.rs`'s, written from the relocations of the C++ object file.
 - Gone with the glue: the check mode, the counters and the at-exit report. Also not carried over: `SUMMONER_LOCALIZE_DUMP`, a test aid of localize's glue that GameInit's call passed through.
+  Correction, 2026-12-24 (after the merge): the dump is carried over, by localize's own Rust (`rewire/localize.rs`).
 - `mem_time_frametime_wait_us`, the crash filter and the report (`wsprintfA`, `wvsprintfA`) were Rust already; the filter is set through `SetUnhandledExceptionFilter` directly.

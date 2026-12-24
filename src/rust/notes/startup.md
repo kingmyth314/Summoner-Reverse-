@@ -251,12 +251,14 @@ the 32-bit and `--retire` builds.
 
 ### Checks of the retired build (Observed, 2026-12-23)
 
-The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The build that was played also had eight objects of `files`, `mem_time` and `tables_game` in Rust, which
-this lane then left to those modules.
+The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The first build also had eight objects of `files`, `mem_time` and `tables_game` in Rust, which
+this lane then left to those modules; the six scenarios and the planted crash ran on that one. The final build repeated the link, order and trace checks, three of the scenarios
+(`writer-r9-help-credits`, `writer-dialogue-wolong-v3`, `writer-fxs-palace-lamps`) on link-build's exe and the first of them on the cargo exe: all OK. `golden-diff` never judges `DsTrace`
+(its golden is unpaced), so the sound device's calls are not proved by these runs.
 
 | Check | Result |
 |---|---|
-| link | unresolved 0, multiply defined 0; `align-check` 0 misaligned of 21,023 |
+| link | unresolved 0, multiply defined 0; `align-check` 0 misaligned of 21,017 |
 | `init-order.mjs` against the retired exe before the change | the 67 start-up functions in the same order |
 | `init-trace.mjs --main`, both exes | `main` after the 5 initialisers left (four of other lanes' glue, libc++'s), `WinMain`, then the 67 in the predicted order |
 | `--rust` against the base's exe | every section byte for byte the same; strict sweep 0 lost |
