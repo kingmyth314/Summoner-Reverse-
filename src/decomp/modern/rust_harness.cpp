@@ -17,9 +17,8 @@
 // Under RUST_HARNESS_RETIRED (link-build --retire harness) there is no C++ harness: always 1.
 //
 // The data stays C++'s: the Rust reads it through rs_harness_fields[] (include/engine/rust/harness_rust.h) and calls
-// the game through the harness_* shims below. Formatting goes through the same C runtime calls the C++ makes
-// (harness_fmt_ms = _vsnprintf, as agent.cpp's out / repro.cpp's dline; harness_fmt_c99 = vsnprintf, the family of
-// repro.cpp's fprintf), so every byte of the result file and the trace is formatted by the same code.
+// the game through the harness_* shims below. Numbers are formatted in Rust (cfmt.rs, since
+// round 15), byte for byte as the C runtime calls the C++ makes (tools/rust-format-difftest.mjs).
 #ifdef RUST_HARNESS
 
 #include <windows.h>
@@ -206,22 +205,6 @@ void rust_harness_level_loaded() {}
 
 // ---- the shims (the Rust's calls out; C++ names, member functions, header inlines) ----
 extern "C" {
-int harness_fmt_ms(char *buf, size_t cap, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = _vsnprintf(buf, cap, fmt, ap);
-    va_end(ap);
-    return n;
-}
-int harness_fmt_c99(char *buf, size_t cap, const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(buf, cap, fmt, ap);
-    va_end(ap);
-    return n;
-}
 void harness_log(const char *s) { modern_log("%s", s); }
 int harness_host() { return modern_host(); }
 int harness_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }

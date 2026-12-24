@@ -362,7 +362,8 @@ any 64-bit argument of its dump (none does in the 76 types), the Rust takes 0 an
 
 Line by line as the C++: the walkers, the 71 tables with their skip lists, the ranges, the address table (`.addr`, sorted with the C
 runtime's `qsort` so equal keys end in the same order), the gamesound statics by their COFF symbols, the file (the C runtime's `fopen` in
-text mode, as the C++). Numbers are formatted in Rust, floats (`%.9g`, `%.17g`) by the C runtime's `_snprintf` (the C++'s own formatter).
+text mode, as the C++). Numbers are formatted in Rust, floats (`%.9g`, `%.17g`) by the C runtime's `_snprintf` (the C++'s own formatter;
+since round 15, 2026-12-23, by [cfmt.rs](format.md), and only the unit tests still call the C function).
 The fault handler `veh` is registered from Rust (`AddVectoredExceptionHandler`, `extern "system"`); like the C++ one it logs the table,
 record, field and address and lets the game crash (`EXCEPTION_CONTINUE_SEARCH`). Under `RustTraces=2` both are registered; each logs only
 while its own writer walks.

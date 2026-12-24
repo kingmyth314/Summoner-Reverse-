@@ -12,6 +12,8 @@ pub struct File {
     _opaque: [u8; 0],
 }
 
+pub use crate::glue::cfmt::{atof, atoi};
+
 extern "C" {
     pub fn fopen(name: *const c_char, mode: *const c_char) -> *mut File;
     pub fn fclose(f: *mut File) -> c_int;
@@ -24,8 +26,6 @@ extern "C" {
     pub fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     pub fn strlen(s: *const c_char) -> usize;
     pub fn strchr(s: *const c_char, c: c_int) -> *mut c_char;
-    pub fn atoi(s: *const c_char) -> c_int;
-    pub fn atof(s: *const c_char) -> f64;
 }
 
 #[repr(C)]

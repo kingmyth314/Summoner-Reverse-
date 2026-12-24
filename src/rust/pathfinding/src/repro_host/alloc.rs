@@ -14,14 +14,14 @@ use core::sync::atomic::{AtomicI32, AtomicU64, Ordering};
 
 const MAX_PATH: usize = 260;
 
+use crate::glue::cfmt::{atoi, strtol};
+
 extern "C" {
     static exp_repro_epochs: c_int;
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
     fn fwrite(p: *const c_void, size: usize, n: usize, f: *mut c_void) -> usize;
     fn fflush(f: *mut c_void) -> c_int;
     fn setvbuf(f: *mut c_void, buf: *mut c_char, mode: c_int, size: usize) -> c_int;
-    fn atoi(s: *const c_char) -> c_int;
-    fn strtol(s: *const c_char, end: *mut *mut c_char, base: c_int) -> i32;
 }
 #[link(name = "kernel32")]
 extern "system" {

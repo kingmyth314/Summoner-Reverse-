@@ -14,6 +14,7 @@ config files, the screen and the traces, so its bytes must not change. The whole
 |---|---|---|
 | `sprintf!`, `vsprintf` | `sprintf`, `vsprintf` | no limit, as C |
 | `snprintf_ms!` | `_snprintf`, `_vsnprintf` | writes at most n bytes; **no terminator** when the text has n bytes or more; -1 when it has more than n; the length when the buffer is NULL |
+| `snprintf!` | `snprintf`, `vsnprintf` | C99's: always terminated, the whole text's length (the harness's trace lines) |
 | `printf!`, `fprintf!`, `puts` | the same | text up to 1 KB is one `fwrite`; the FILE stays the C runtime's |
 | `sscanf!` | `sscanf` | `%d %i %u %o %x` (`h hh l ll I64`), `%f %e %g` (`l`), `%s`, a width, plain characters. Any other conversion ends the reading |
 | `atof`, `atoi`, `strtol`, `strtoul` | the same | with infinity, NaN and hexadecimal texts |
@@ -31,7 +32,8 @@ with variadic arguments (`console_printf`, `TextBuffer_printf`).
 - Every digit is exact, however many are asked for.
 - `%a` ends in a one-digit exponent (`p+0`); `%e` has two digits, three from 100 on.
 - `inf`, `nan`, `nan(ind)` (the negative NaN that arithmetic makes, printed `-nan(ind)`), `nan(snan)`; never padded with zeros.
-  With `#` and precision 0 a point lands behind the first character (`i.nf`): kept.
+  With `#` and precision 0 a point lands behind the first character (`i.nf`, `-.inf`; `%#.0a` gives `-0x.inf`), and after a minus `0` then pads
+  with zeros (`-000.inf`): kept.
 - `%p` is 16 capital digits whatever the flags; `%s` of NULL is `(null)`, cut by the precision; `0` pads text with zeros too.
 - **An unknown conversion is not an error**: the `%` and its flags vanish and the character is printed (`%y` gives `y`, `%5%` gives `%`),
   a `%` at the end of the format prints nothing. Digits after a `*` replace it (`%*5d`).
@@ -64,14 +66,15 @@ three languages. The game's own text uses `%d`, `%s`, `%c`, `%3.2f` and `%.f`. A
 ## The swap
 
 314 calls in 42 files, by script, then each file type-checked alone and in the crate. An audit counted the arguments of all 526 formatting
-calls against their literal formats: no mismatch. Changed by hand:
+calls against their literal formats: no mismatch. The harness's files followed the same day, after
+the harness lane's merge (`harness/`, `repro_host/alloc.rs`, `traces_b/sys.rs`, `table_image.rs`): `harness_fmt_ms` became `snprintf_ms!`,
+`harness_fmt_c99` became `snprintf!`, and both shims are gone. Changed by hand:
 - `host_keys_c_fmt`, `vkh_fmt` and `file_objects_cb_vsprintf`: the C++ shims are gone, the Rust formats.
 - `exp_log`, `modern_log`, `vk_log`, `rs_tentacle_cb_log`, `files_w_printf`: variadic C++ functions that other C++ still calls. The Rust
   now formats its text (cut at the same 1,023 bytes) and passes it with `"%s"`, so no Rust call hands a C function anything to format.
 - Four difftests: three crate roots got the helpers; main_loop's, which replaces `printf` to log it, replaces `fwrite` the same way.
 
 Not changed:
-- The harness's files (`harness/`, `traces_a`, `traces_b`, `table_image`), which wait for the harness lane.
 - `wsprintfA` and `wvsprintfA` in main_loop's crash report: Windows' own functions (`user32.dll`), not the C runtime's.
 - **Text that C++ glue formats for a Rust module** (stage 2, with the glue): among them "%s gained level %d!" (`rust_char_records.cpp`), "Stole %d gold!"
   (`rust_combat.cpp`), "%d items picked up" (`rust_ui_window.cpp`), and the debug lines printed by about 20 callbacks. `sprintf!` and `printf!` replace them one for one.
