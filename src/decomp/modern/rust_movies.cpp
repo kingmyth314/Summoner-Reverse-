@@ -58,19 +58,25 @@ extern const int mv_consts[] = {
 };
 static_assert(sizeof(File) <= 0x10000 && alignof(File) <= 16, "movies.rs keeps the File in a 64 KiB, 16-aligned buffer");
 
+#ifndef RUST_HOST_MOVIES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *mv_main_wnd() { return os_get_main_wnd(); }
 void mv_make_movie_path(const char *filename, char *out) { file_make_path(path_movies, filename, out); }
+#endif
 void mv_file_construct(void *p) { new (p) File(); }
 void mv_file_destruct(void *p) { ((File *)p)->~File(); }
+#ifndef RUST_HOST_MOVIES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void mv_reset_clip() { gr::reset_clip(); }
 void mv_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void mv_clear() { gr_clear(); }
 void mv_flip() { gr_flip(); }
 void mv_os_poll() { os_poll(); }
 int mv_key_inkey() { return key_inkey(); }
+#endif
 int mv_gr_mode() { return gr_screen.mode; }
+#ifndef RUST_HOST_MOVIES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int mv_screen_width() { return gr_screen_width(); }
 int mv_screen_height() { return gr_screen_height(); }
+#endif
 int mv_gameseq_state() { return gameseq_state_cur; }
 
 // Glide: grLfbLock (write only, back buffer, 565, upper left, no pixel pipeline) and its unlock.
@@ -114,9 +120,11 @@ void mv_d3d_desc(void **dest, int *pitch, unsigned *pf)
 unsigned char *mv_new_pixels(size_t n) { return new unsigned char[n]; }
 void mv_delete_pixels(unsigned char *p) { delete[] p; }
 int mv_bm_create(int format, int w, int h, unsigned char *pixels) { return bm_create(format, w, h, pixels, NULL, -1); }
+#ifndef RUST_HOST_MOVIES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void mv_bm_release(int bm) { bm_release(bm); }
 void mv_mark_texture_dirty(int bm) { gr_mark_texture_dirty(bm); }
 void mv_gr_bitmap_ui(int bm, int x, int y) { gr_bitmap(bm, x, y, gr_mode_ui_bitmap); }
+#endif
 #else
 unsigned char **mv_gl_pixels_ptr() { return NULL; }
 int *mv_gl_bitmap_ptr() { return NULL; }

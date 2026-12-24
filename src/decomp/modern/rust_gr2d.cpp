@@ -232,6 +232,7 @@ void gr2d_w_tmapper(int nv, gr_vertex **verts, gr::Mode mode)
 
 extern "C" {
 // OpenGL's slot.
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_gl_init(HWND hwnd) { gr_opengl_init(hwnd); }
 void gr2d_cb_gl_close() { gr_opengl_close(); }
 void gr2d_cb_gl_flip() { gr_opengl_flip(); }
@@ -244,7 +245,9 @@ void gr2d_cb_gl_mark_texture_dirty(int bm) { gr2d_w_mark_texture_dirty(bm); }
 void gr2d_cb_gl_tcache_flush() { gr2d_w_tcache_flush(); }
 void gr2d_cb_gl_tcache_free(int bm) { gr2d_w_tcache_free(bm); }
 void gr2d_cb_gl_set_fog(int set_range) { gr2d_w_set_fog(set_range); }
+#endif
 void gr2d_cb_gl_set_antialias(bool on) { gr2d_w_set_antialias(on); }
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_gl_bitmap(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, unsigned mode)
 {
     gr2d_w_bitmap(bm, x, y, w, h, sx, sy, sw, sh, mode_of(mode));
@@ -255,6 +258,7 @@ int gr2d_cb_gl_read_backbuffer(int x, int y, int w, int h, void *buf)
 {
     return gr_opengl_read_backbuffer(x, y, w, h, (ubyte *)buf);
 }
+#endif
 
 // The other modes' branches of gr.cpp's switches (an unknown mode: nothing).
 #define OTHER(d3d, glide)                                                                                              \
@@ -316,17 +320,25 @@ int gr2d_cb_other_get_video_memory_mb()
 }
 
 // Other C++.
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
+#endif
 int gr2d_cb_bm_create(int format, int w, int h, ushort *bits) { return bm_create(format, w, h, bits, NULL, -1); }
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_poly_buffer_flush() { gr_poly_buffer_flush(); }
 float gr2d_cb_scale_by_far_clip(float f) { return gr_scale_by_far_clip(f); }
+#endif
 bool gr2d_cb_font_read_file(const char *name, Font *f) { return gr_font_read_file(name, f); }
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_font_hires(Font *f) { exp_font_hires(f); }
+#endif
 ushort *gr2d_cb_new_u16(int n) { return new ushort[n]; }
 int *gr2d_cb_new_int(int n) { return new int[n]; }
+#ifndef RUST_GR2D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void gr2d_cb_delete(void *p) { operator delete(p); }
 void gr2d_cb_process_command(int arg_types) { process_command(arg_types); }
 void gr2d_cb_print_to_console(const char *text) { print_to_console(text, 0); }
+#endif
 void gr2d_cb_cmd_help_float(const char *cmd, const char *var)
 {
     sprintf(string_buffer, "Usage: %s [float]\nSets %s to the specified value.\n", cmd, var);

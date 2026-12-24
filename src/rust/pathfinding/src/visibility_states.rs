@@ -362,73 +362,73 @@ mod game {
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
 
         // ---- The shims (modern/rust_visibility_states.cpp) ----
-        fn rs_visibility_states_cb_read_tsc() -> i32;
-        fn rs_visibility_states_cb_timer_get(scale: i32) -> i32;
-        fn rs_visibility_states_cb_seg2d_segment_intersect(a: *const seg2d, b: *const seg2d, out: *mut vector2) -> i32;
-        fn rs_visibility_states_cb_seg2d_point_left_of(p: *const vector2, s: *const seg2d, flags: i32) -> bool;
-        fn rs_visibility_states_cb_debug_error(file: *const c_char, line: i32, msg: *const c_char);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_mem_time_read_tsc")] fn rs_visibility_states_cb_read_tsc() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_mem_time_timer_get")] fn rs_visibility_states_cb_timer_get(scale: i32) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_seg2d_segment_intersect")] fn rs_visibility_states_cb_seg2d_segment_intersect(a: *const seg2d, b: *const seg2d, out: *mut vector2) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_seg2d_point_left_of")] fn rs_visibility_states_cb_seg2d_point_left_of(p: *const vector2, s: *const seg2d, flags: i32) -> bool;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_mem_time_DebugError")] fn rs_visibility_states_cb_debug_error(file: *const c_char, line: i32, msg: *const c_char);
         fn rs_visibility_states_cb_sprintf_i(fmt: *const c_char, v: i32);
         fn rs_visibility_states_cb_sprintf_d(fmt: *const c_char, v: f64);
         fn rs_visibility_states_cb_sprintf_ss(fmt: *const c_char, a: *const c_char, b: *const c_char);
 
         fn rs_visibility_states_cb_globals() -> *const vs_globals;
-        fn rs_visibility_states_cb_level_script_find(name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ls_core_level_script_find")] fn rs_visibility_states_cb_level_script_find(name: *const c_char) -> i32;
         fn rs_visibility_states_cb_level_script_table_name(i: i32) -> *const c_char;
         fn rs_visibility_states_cb_pending_load_length() -> i32;
-        fn rs_visibility_states_cb_gameseq_set_state(state: i32);
-        fn rs_visibility_states_cb_gameseq_get_state() -> i32;
-        fn rs_visibility_states_cb_gameseq_get_prev_state() -> i32;
-        fn rs_visibility_states_cb_process_command(arg_types: i32);
-        fn rs_visibility_states_cb_print_to_console(text: *const c_char, flags: i32);
-        fn rs_visibility_states_cb_cursor_set_type(bm: i32);
-        fn rs_visibility_states_cb_input_flush();
-        fn rs_visibility_states_cb_interface_set_screen(id: i32, arg: *mut c_void);
-        fn rs_visibility_states_cb_interface_frame(key: i32) -> i32;
-        fn rs_visibility_states_cb_interface_draw();
-        fn rs_visibility_states_cb_poll_input_events() -> i32;
-        fn rs_visibility_states_cb_build_stamp_check() -> i32;
-        fn rs_visibility_states_cb_build_stamp_get_name(out: *mut c_char, size: i32);
-        fn rs_visibility_states_cb_gr_clear();
-        fn rs_visibility_states_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_game_misc_gameseq_set_state")] fn rs_visibility_states_cb_gameseq_set_state(state: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_game_misc_gameseq_get_state")] fn rs_visibility_states_cb_gameseq_get_state() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_game_misc_gameseq_get_prev_state")] fn rs_visibility_states_cb_gameseq_get_prev_state() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_console_saves_process_command")] fn rs_visibility_states_cb_process_command(arg_types: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_engine_misc_print_to_console")] fn rs_visibility_states_cb_print_to_console(text: *const c_char, flags: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_level_load_cursor_set_type")] fn rs_visibility_states_cb_cursor_set_type(bm: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_level_load_input_flush")] fn rs_visibility_states_cb_input_flush();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_core_interface_set_screen")] fn rs_visibility_states_cb_interface_set_screen(id: i32, arg: *mut c_void);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_core_interface_frame")] fn rs_visibility_states_cb_interface_frame(key: i32) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_core_interface_draw")] fn rs_visibility_states_cb_interface_draw();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_level_load_PollInputEvents")] fn rs_visibility_states_cb_poll_input_events() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_files_build_stamp_check")] fn rs_visibility_states_cb_build_stamp_check() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_files_build_stamp_get_name")] fn rs_visibility_states_cb_build_stamp_get_name(out: *mut c_char, size: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gr2d_clear")] fn rs_visibility_states_cb_gr_clear();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gr2d_set_color")] fn rs_visibility_states_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
         fn rs_visibility_states_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32);
-        fn rs_visibility_states_cb_gr_flip();
-        fn rs_visibility_states_cb_key_inkey() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gr2d_flip")] fn rs_visibility_states_cb_gr_flip();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_input_os_key_inkey")] fn rs_visibility_states_cb_key_inkey() -> i32;
         fn rs_visibility_states_cb_exit(code: i32);
-        fn rs_visibility_states_cb_music_find_by_name(name: *const c_char) -> i32;
-        fn rs_visibility_states_cb_music_play(index: i32, looping: bool);
-        fn rs_visibility_states_cb_objects_reset();
-        fn rs_visibility_states_cb_party_inventory_reset();
-        fn rs_visibility_states_cb_items_reset_for_new_game();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_game_sound_music_find_by_name")] fn rs_visibility_states_cb_music_find_by_name(name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_game_sound_music_play")] fn rs_visibility_states_cb_music_play(index: i32, looping: bool);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_objects_reset")] fn rs_visibility_states_cb_objects_reset();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_party_inventory_reset")] fn rs_visibility_states_cb_party_inventory_reset();
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gameplay_items_reset_for_new_game")] fn rs_visibility_states_cb_items_reset_for_new_game();
         fn rs_visibility_states_cb_gr_set_vsync(on: bool);
-        fn rs_visibility_states_cb_gr_screen_width() -> i32;
-        fn rs_visibility_states_cb_gr_screen_height() -> i32;
-        fn rs_visibility_states_cb_ui_process(key: i32, clear_clicks: bool) -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gr2d_screen_width")] fn rs_visibility_states_cb_gr_screen_width() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_gr2d_screen_height")] fn rs_visibility_states_cb_gr_screen_height() -> i32;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_widgets_ui_process")] fn rs_visibility_states_cb_ui_process(key: i32, clear_clicks: bool) -> i32;
         fn rs_visibility_states_cb_ui_draw();
         // The load-game screen's objects and their members.
         fn rs_visibility_states_cb_object(which: i32) -> *mut c_void;
-        fn rs_visibility_states_cb_window_init(w: *mut c_void, x: i32, y: i32, wd: i32, h: i32, id: i32, flags: i32);
-        fn rs_visibility_states_cb_window_dtor(w: *mut c_void);
-        fn rs_visibility_states_cb_button_create(b: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_window_init")] fn rs_visibility_states_cb_window_init(w: *mut c_void, x: i32, y: i32, wd: i32, h: i32, id: i32, flags: i32);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_window_dtor")] fn rs_visibility_states_cb_window_dtor(w: *mut c_void);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_gadget_button_create")] fn rs_visibility_states_cb_button_create(b: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
                                                  flags: i32, owned: bool);
-        fn rs_visibility_states_cb_button_set_text(b: *mut c_void, text: *const c_char);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_gadget_button_set_text")] fn rs_visibility_states_cb_button_set_text(b: *mut c_void, text: *const c_char);
         fn rs_visibility_states_cb_button_set_font(b: *mut c_void, font: i32);
-        fn rs_visibility_states_cb_button_press(b: *mut c_void);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_gadget_button_press")] fn rs_visibility_states_cb_button_press(b: *mut c_void);
         fn rs_visibility_states_cb_set_callback(gadget: *mut c_void, which: i32);
-        fn rs_visibility_states_cb_listbox_create(l: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32,
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_create")] fn rs_visibility_states_cb_listbox_create(l: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32,
                                                   cw: i32, ch: i32, id: i32, flags: i32, owned: bool);
         fn rs_visibility_states_cb_listbox_set_margins(l: *mut c_void, margin: i32, v_margin: i32);
-        fn rs_visibility_states_cb_set_focus(g: *mut c_void);
-        fn rs_visibility_states_cb_listbox_add_entry(l: *mut c_void, text: *const c_char, font: i32, indent: i32,
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_gadget_set_focus")] fn rs_visibility_states_cb_set_focus(g: *mut c_void);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_add_entry")] fn rs_visibility_states_cb_listbox_add_entry(l: *mut c_void, text: *const c_char, font: i32, indent: i32,
                                                      wrap_indent: i32, spacing: i32) -> *mut c_void;
-        fn rs_visibility_states_cb_listbox_select_entry(l: *mut c_void, e: *mut c_void, scroll: bool);
-        fn rs_visibility_states_cb_listbox_select_by_text(l: *mut c_void, text: *const c_char, scroll: bool) -> bool;
-        fn rs_visibility_states_cb_listbox_find_by_text(l: *mut c_void, text: *const c_char) -> *mut c_void;
-        fn rs_visibility_states_cb_listbox_get_selected(l: *mut c_void) -> *mut c_void;
-        fn rs_visibility_states_cb_listbox_clear(l: *mut c_void);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_select_entry")] fn rs_visibility_states_cb_listbox_select_entry(l: *mut c_void, e: *mut c_void, scroll: bool);
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_select_by_text")] fn rs_visibility_states_cb_listbox_select_by_text(l: *mut c_void, text: *const c_char, scroll: bool) -> bool;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_find_by_text")] fn rs_visibility_states_cb_listbox_find_by_text(l: *mut c_void, text: *const c_char) -> *mut c_void;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_get_selected")] fn rs_visibility_states_cb_listbox_get_selected(l: *mut c_void) -> *mut c_void;
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_listbox_clear")] fn rs_visibility_states_cb_listbox_clear(l: *mut c_void);
         fn rs_visibility_states_cb_entry_text(e: *mut c_void) -> *const c_char;
-        fn rs_visibility_states_cb_static_create(s: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_ui_gadget_static_create")] fn rs_visibility_states_cb_static_create(s: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
                                                  owned: bool);
-        fn rs_visibility_states_cb_file_find_files(list: *mut file_find_list, path_id: i32, pattern: *const c_char,
+        #[cfg_attr(feature = "retired_visibility_states", link_name = "rs_vfile_file_find_files")] fn rs_visibility_states_cb_file_find_files(list: *mut file_find_list, path_id: i32, pattern: *const c_char,
                                                    flags: i32, callback: *mut c_void);
         fn rs_visibility_states_cb_file_node_name(node: *mut file_find_list) -> *const c_char;
         fn rs_visibility_states_cb_file_node_delete(node: *mut file_find_list);

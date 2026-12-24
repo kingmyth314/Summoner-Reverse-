@@ -167,6 +167,7 @@ extern void (*const saveload_cb_ptr_delete_save)(int);
 void (*const saveload_cb_ptr_confirm_overwrite_cb)(int) = saveload_confirm_overwrite_cb;
 void (*const saveload_cb_ptr_delete_save)(int) = saveload_delete_save;
 
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float saveload_cb_ui_get_scale() { return ui_get_scale(); }
 int saveload_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void saveload_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
@@ -178,11 +179,13 @@ bool saveload_cb_game_is_paused() { return game_is_paused(); }
 void saveload_cb_game_pause(int a, int b) { game_pause(a, b); }
 void saveload_cb_game_unpause() { game_unpause(); }
 int saveload_cb_savegame_location_allowed() { return savegame_location_allowed(); }
+#endif
 void saveload_cb_file_find_files(file_find_node *list, int path_id, const char *pattern, int flags)
 {
     file_find_files(list, path_id, pattern, flags, 0);
 }
 void saveload_cb_delete_node(file_find_node *node) { delete node; }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool saveload_cb_exp_autosave_enabled()
 {
 #ifdef EXPERIMENTAL_BUILD
@@ -191,6 +194,7 @@ bool saveload_cb_exp_autosave_enabled()
     return false;
 #endif
 }
+#endif
 int saveload_cb_strnicmp(const char *a, const char *b, int n) { return _strnicmp(a, b, n); }
 int saveload_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 int saveload_cb_read_info(const char *filename, char *level_name, char *script_name, int *unk_a8, float *level_time,
@@ -198,13 +202,17 @@ int saveload_cb_read_info(const char *filename, char *level_name, char *script_n
 {
     return savegame_state.read_info(filename, level_name, script_name, unk_a8, level_time, description, version);
 }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int saveload_cb_read_thumbnail_file(const char *filename, int unk) { return savegame_state.read_thumbnail_file(filename, unk); }
 void saveload_cb_set_pending_load(const char *filename, int slot) { savegame_state.set_pending_load(filename, slot); }
 int saveload_cb_level_script_find(const char *name) { return level_script_find(name); }
 int saveload_cb_level_script_find_index(int level, const char *script) { return level_script_find_index(level, script); }
+#endif
 const char *saveload_cb_level_script_name(int level) { return level_script_table[level].name; }
 void *saveload_cb_conversation_save_entry(int index) { return conversation_save_table[index]; }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_game_change_level(const char *filename, void *arg) { game_change_level(filename, arg); }
+#endif
 void saveload_cb_exp_repro_epoch()
 {
 #ifdef FIXED_BUILD
@@ -225,6 +233,7 @@ struct tm *saveload_cb_localtime(const long long *t)
     time_t v = (time_t)*t;
     return localtime(&v);
 }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool saveload_cb_ui_message_box_is_active() { return ui_message_box_is_active(); }
 void saveload_cb_ui_message_box_show(const char *title, const char *text, int x, int y, int num_buttons, char **buttons,
                                      void (*callback)(int), int flags)
@@ -240,19 +249,23 @@ bool saveload_cb_mouse_was_double_clicked(int button) { return mouse_was_double_
 bool saveload_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 void saveload_cb_mouse_get_delta(int *dx, int *dy, int *dz) { mouse_get_delta(dx, dy, dz); }
 int saveload_cb_key_to_ascii(int key) { return key_to_ascii(key); }
+#endif
 void saveload_cb_timer_invalidate(int t) { timer_of(t)->invalidate(); }
 void saveload_cb_timer_set_timeout(int t, int ms) { timer_of(t)->SetTimeout(ms); }
 bool saveload_cb_timer_valid(int t) { return timer_of(t)->valid(); }
 bool saveload_cb_timer_elapsed(int t) { return timer_of(t)->elapsed(); }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int saveload_cb_game_play_sound(int handle, float volume, float pan, int unused, int group)
 {
     return game_play_sound(handle, volume, pan, unused, group);
 }
 char *saveload_cb_localize_string_or_invalid(char **p) { return localize_string_or_invalid(p); }
+#endif
 int saveload_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }
 int saveload_cb_sprintf_iis(char *out, const char *f, int a, int b, const char *s) { return sprintf(out, f, a, b, s); }
 int saveload_cb_sprintf_sii(char *out, const char *f, const char *s, int a, int b) { return sprintf(out, f, s, a, b); }
 int saveload_cb_sprintf_s(char *out, const char *f, const char *s) { return sprintf(out, f, s); }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *saveload_cb_gr_string_truncate_ellipsis(char *dest, const char *s, int max_w, int font)
 {
     return gr_string_truncate_ellipsis(dest, s, max_w, font);
@@ -261,8 +274,10 @@ void saveload_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b
 void saveload_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 int saveload_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 void saveload_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
+#endif
 // The widescreen wrappers under FIXED_BUILD (ui_shift.h, included last): ui_gr_string, ui_gr_bitmap_stretched, as the
 // unit's own calls.
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
 void saveload_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 void saveload_cb_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, unsigned mode)
@@ -273,9 +288,11 @@ int saveload_cb_gr_split_str(int *lengths, int *starts, const char *s, int max_w
 {
     return gr_split_str(lengths, starts, s, max_w, max_lines, ignore, font);
 }
+#endif
 float saveload_cb_camera_fov() { return camera_fov; }
 void *saveload_cb_camera_view_orient() { return &camera_view_orient; }
 void *saveload_cb_camera_view_pos() { return &camera_view_pos; }
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_gr_setup_3d(void *orient, void *pos, float fov, bool zbuffer, int a5)
 {
     gr_setup_3d((matrix *)orient, (vector3 *)pos, fov, zbuffer, a5);
@@ -284,6 +301,7 @@ void saveload_cb_gr_clear() { gr_clear(); }
 void saveload_cb_levelrender_render_scene() { levelrender_render_scene(); }
 int saveload_cb_gr_read_backbuffer(int x, int y, int w, int h, void *buf) { return gr_read_backbuffer(x, y, w, h, buf); }
 void saveload_cb_gr_mark_texture_dirty(int bm) { gr_mark_texture_dirty(bm); }
+#endif
 }
 
 // The thumbnail capture's clip: unshifted, as the unit's FIXED_BUILD block before saveload_capture_thumbnail does
@@ -295,8 +313,10 @@ void saveload_cb_gr_mark_texture_dirty(int bm) { gr_mark_texture_dirty(bm); }
 #define gr__set_clip gr::set_clip
 #endif
 extern "C" {
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_gr_get_clip_plain(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
 void saveload_cb_gr_set_clip_plain(int x, int y, int w, int h) { gr__set_clip(x, y, w, h); }
+#endif
 }
 #ifdef FIXED_BUILD
 #undef gr__set_clip

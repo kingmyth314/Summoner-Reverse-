@@ -66,6 +66,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_ITEMS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_it_pool_init(void *buffer, int size) { items_alloc_pool.Init(buffer, size); }
 void rs_cb_it_pool_reset() { items_alloc_pool.Reset(); }
 void rs_cb_it_materials_parse_table() { materials_parse_table(); }
@@ -88,6 +89,7 @@ void rs_cb_it_items_reset_paging() { items_reset_paging(); }
 int rs_cb_it_item_page_in(int type, int slot, int unused) { return item_page_in(type, slot, unused); }
 void rs_cb_it_item_page_out_all(int slot) { item_page_out_all(slot); }
 void rs_cb_it_find_player_slot(Character *c, int *slot1, int *slot2) { item_paging_find_player_slot(c, slot1, slot2); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

@@ -145,29 +145,29 @@ extern "C" {
     // The glue's shims (modern/rust_mainmenu.cpp).
     static rs_mainmenu_cb_network_cb: extern "C" fn(i32);
     static rs_mainmenu_cb_network_cb2: extern "C" fn(i32);
-    fn rs_mainmenu_cb_ui_get_scale() -> f32;
-    fn rs_mainmenu_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
-    fn rs_mainmenu_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_core_ui_get_scale")] fn rs_mainmenu_cb_ui_get_scale() -> f32;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_bitmaps_load")] fn rs_mainmenu_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_bitmaps_get_dimensions")] fn rs_mainmenu_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     fn rs_mainmenu_cb_movie_play(name: *const c_char);
-    fn rs_mainmenu_cb_snd_is_eax_enabled() -> bool;
-    fn rs_mainmenu_cb_music_find_by_name(name: *const c_char) -> i32;
-    fn rs_mainmenu_cb_music_play(index: i32, looping: bool);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "_Z18snd_is_eax_enabledv")] fn rs_mainmenu_cb_snd_is_eax_enabled() -> bool;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_game_sound_music_find_by_name")] fn rs_mainmenu_cb_music_find_by_name(name: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_game_sound_music_play")] fn rs_mainmenu_cb_music_play(index: i32, looping: bool);
     fn rs_mainmenu_cb_empty_frame_hook();
-    fn rs_mainmenu_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
-    fn rs_mainmenu_cb_mouse_was_pressed(button: i32) -> bool;
-    fn rs_mainmenu_cb_mouse_is_down(button: i32) -> bool;
-    fn rs_mainmenu_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
-    fn rs_mainmenu_cb_open_saveload_screen();
-    fn rs_mainmenu_cb_hud_key_help();
-    fn rs_mainmenu_cb_goto_credits();
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_core_point_in_rect")] fn rs_mainmenu_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_input_os_mouse_was_pressed")] fn rs_mainmenu_cb_mouse_was_pressed(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_input_os_mouse_is_down")] fn rs_mainmenu_cb_mouse_is_down(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_game_sound_game_play_sound")] fn rs_mainmenu_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_screens_open_saveload_screen")] fn rs_mainmenu_cb_open_saveload_screen();
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_hud_key_help")] fn rs_mainmenu_cb_hud_key_help();
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ls_temples_goto_credits")] fn rs_mainmenu_cb_goto_credits();
     fn rs_mainmenu_cb_level_name(index: i32) -> *const c_char;
-    fn rs_mainmenu_cb_game_change_level(name: *const c_char, arg: *mut c_void);
-    fn rs_mainmenu_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_visibility_states_game_change_level")] fn rs_mainmenu_cb_game_change_level(name: *const c_char, arg: *mut c_void);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_core_ui_message_box_show")] fn rs_mainmenu_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
                                           buttons: *mut *mut c_char, callback: extern "C" fn(i32), flags: i32);
-    fn rs_mainmenu_cb_gameseq_set_state(state: i32);
-    fn rs_mainmenu_cb_interface_set_screen(id: i32, arg: *mut c_void);
-    fn rs_mainmenu_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    fn rs_mainmenu_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_game_misc_gameseq_set_state")] fn rs_mainmenu_cb_gameseq_set_state(state: i32);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_core_interface_set_screen")] fn rs_mainmenu_cb_interface_set_screen(id: i32, arg: *mut c_void);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_gr2d_set_color")] fn rs_mainmenu_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[cfg_attr(feature = "retired_mainmenu", link_name = "rs_ui_core_ui_bitmap_scaled")] fn rs_mainmenu_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
 }
 
 #[inline(always)]

@@ -110,21 +110,28 @@ const vector3 *rs_cb_camera_obj_pos(obj *o) { return &o->pos; }
 const vector3 *rs_cb_camera_obj_centre_offset(obj *o) { return &o->centre_offset; }
 float rs_cb_camera_obj_bound_radius(obj *o) { return o->bound_radius; }
 const matrix3 *rs_cb_camera_obj_orient(obj *o) { return &o->orient; }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_camera_obj_is_living(obj *o) { return o->is_living(); }
+#endif
 float rs_cb_camera_char_forward_speed(Character *c) { return c->forward_speed; }
 int rs_cb_camera_char_ai_target(Character *c) { return c->ai.target; }
 int rs_cb_camera_char_type(Character *c) { return c->type; }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_camera_char_is_enemy(Character *c, Character *other) { return c->is_enemy(other); }
 Character *rs_cb_camera_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 Character *rs_cb_camera_living_list() { return &living_list; }
 Character *rs_cb_camera_live_next(Character *c) { return c->live_next; }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_camera_vector3_is_zero(const vector3 *v) { return v->is_zero(); }
 void rs_cb_camera_vector3_unrotate(vector3 *v, const matrix3 *m) { v->unrotate(*m); }
 float rs_cb_camera_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
 float rs_cb_camera_distance_squared(const vector3 *a, const vector3 *b) { return distance_squared(a, b); }
+#endif
 void rs_cb_camera_matrix_copy(matrix3 *out, const matrix3 *m) { new (out) matrix(*m); }
 void rs_cb_camera_matrix_from_angles(matrix3 *out, float p, float b, float h) { new (out) matrix(p, b, h); }
 void rs_cb_camera_matrix_mul(matrix3 *out, const matrix3 *a, const matrix3 *b) { *out = *a * *b; }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_camera_matrix_set_from_forward(matrix3 *m, const vector3 *fwd) { m->set_from_forward(*fwd); }
 void rs_cb_camera_matrix_set_from_forward_up(matrix3 *m, const vector3 *fwd, const vector3 *up) { m->set_from_forward_up(*fwd, *up); }
 void rs_cb_camera_matrix_orthogonalize(matrix3 *m) { m->orthogonalize(); }
@@ -159,16 +166,21 @@ void rs_cb_camera_movement_read_controls(vector3 *pos, matrix3 *orient, float dt
     movement_read_controls(pos, orient, dt);
 }
 int rs_cb_camera_seq_get_state(camera_sequence *s) { return s->get_state(); }
+#endif
 vector3 *rs_cb_camera_seq_get_pos(camera_sequence *s) { return s->get_pos(); }
 matrix3 *rs_cb_camera_seq_get_orient(camera_sequence *s) { return s->get_orient(); }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_camera_shot_sample(cutscene_camera_sequence *s)
 {
     if (!cam_sample_noop)
         s->sample();
 }
+#endif
 float rs_cb_camera_shot_fov(cutscene_camera_sequence *s) { return s->fov; }
+#ifndef RUST_CAMERA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_cb_camera_blend_time_left(camera_blend_sequence *s) { return s->time_left(); }
 void rs_cb_camera_blend_advance(camera_blend_sequence *s, float dt) { s->advance(dt); }
+#endif
 void rs_cb_camera_seq_delete(camera_sequence *s) { delete s; }
 void rs_cb_camera_free_sequence(camera *c)
 {

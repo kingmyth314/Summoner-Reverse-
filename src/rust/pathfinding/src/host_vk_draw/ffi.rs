@@ -221,78 +221,78 @@ extern "C" {
     pub fn modern_ini_str(section: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: i32);
     #[link_name = "_Z10modern_logPKcz"]
     pub fn modern_log(fmt: *const c_char, ...);
-    #[link_name = "_Z17bm_get_dimensionsiPiS_"]
-    pub fn bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    #[link_name = "_Z7bm_lockiPPhS0_"]
-    pub fn bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
-    #[link_name = "_Z9bm_unlocki"]
-    pub fn bm_unlock(bm: i32);
-    #[link_name = "_Z18bm_get_mipmap_infoiPiS_S_S_"]
-    pub fn bm_get_mipmap_info(bm: i32, w: *mut i32, h: *mut i32, num_pixels: *mut i32, levels: *mut i32);
-    #[link_name = "_Z18bm_bytes_per_pixeli"]
-    pub fn bm_bytes_per_pixel(format: i32) -> i32;
-    #[link_name = "_Z20bm_get_current_framei"]
-    pub fn bm_get_current_frame(bm: i32) -> i32;
-    #[link_name = "_Z19get_current_mempoolv"]
-    pub fn get_current_mempool() -> *mut c_void;
-    #[link_name = "_Z19set_current_mempoolP7Mempool"]
-    pub fn set_current_mempool(pool: *mut c_void);
-    #[link_name = "_Z22os_registry_read_dwordPKcS0_Pmm"]
-    pub fn os_registry_read_dword(subkey: *const c_char, name: *const c_char, out: *mut u32, def: u32) -> i32;
-    #[link_name = "_Z16gl_build_mipmapsiiiiPhS_"]
-    pub fn gl_build_mipmaps(format: i32, levels: i32, w: i32, h: i32, src: *mut u8, dst: *mut u8) -> *mut u8;
-    #[link_name = "_Z25gl_convert_a8_to_rgba8888iiiiPhS_"]
-    pub fn gl_convert_a8_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z24gl_convert_888_to_rgb888iiiiPhS_"]
-    pub fn gl_convert_888_to_rgb888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z27gl_convert_4444_to_rgba8888iiiiPhS_"]
-    pub fn gl_convert_4444_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z27gl_convert_1555_to_rgba8888iiiiPhS_"]
-    pub fn gl_convert_1555_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z24gl_convert_565_to_rgb888iiiiPhS_"]
-    pub fn gl_convert_565_to_rgb888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z27gl_convert_8888_to_rgba8888iiiiPhS_"]
-    pub fn gl_convert_8888_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
-    #[link_name = "_Z23gr_opengl_apply_tint_glPh"]
-    pub fn gr_opengl_apply_tint_gl(rgb: *mut u8);
-    #[link_name = "_Z20gr_scale_by_far_clipf"]
-    pub fn gr_scale_by_far_clip(f: f32) -> f32;
-    #[link_name = "_Z22gr_check_normal_facingPK7vector3S1_"]
-    pub fn gr_check_normal_facing(normal: *const V3, point: *const V3) -> bool;
-    #[link_name = "_ZN7vector36rotateERK6matrix"]
-    pub fn vector3_rotate(this: *mut V3, m: *const Mat);
-    #[link_name = "_ZN7vector38unrotateERK6matrix"]
-    pub fn vector3_unrotate(this: *mut V3, m: *const Mat);
-    #[link_name = "_ZN7vector39normalizeEv"]
-    pub fn vector3_normalize(this: *mut V3);
-    #[link_name = "_Z21levelrender_wave_lobjP4lobjP7vector3"]
-    pub fn levelrender_wave_lobj(l: *const Lobj, out: *mut V3);
-    #[link_name = "_Z28levelrender_sum_point_lightsP7vector3PKS_S2_iPP8gr_light"]
-    pub fn levelrender_sum_point_lights(out: *mut V3, pos: *const V3, normal: *const V3, count: i32, lights: *mut *mut c_void) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z17bm_get_dimensionsiPiS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_get_dimensions")] pub fn bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z7bm_lockiPPhS0_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_lock")] pub fn bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z9bm_unlocki")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_unlock")] pub fn bm_unlock(bm: i32);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z18bm_get_mipmap_infoiPiS_S_S_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_get_mipmap_info")] pub fn bm_get_mipmap_info(bm: i32, w: *mut i32, h: *mut i32, num_pixels: *mut i32, levels: *mut i32);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z18bm_bytes_per_pixeli")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_bytes_per_pixel")] pub fn bm_bytes_per_pixel(format: i32) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z20bm_get_current_framei")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_get_current_frame")] pub fn bm_get_current_frame(bm: i32) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z19get_current_mempoolv")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_allocators_get_current_mempool")] pub fn get_current_mempool() -> *mut c_void;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z19set_current_mempoolP7Mempool")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_allocators_set_current_mempool")] pub fn set_current_mempool(pool: *mut c_void);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z22os_registry_read_dwordPKcS0_Pmm")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_files_reg_read_dword")] pub fn os_registry_read_dword(subkey: *const c_char, name: *const c_char, out: *mut u32, def: u32) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z16gl_build_mipmapsiiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_build_mipmaps")] pub fn gl_build_mipmaps(format: i32, levels: i32, w: i32, h: i32, src: *mut u8, dst: *mut u8) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z25gl_convert_a8_to_rgba8888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_a8_to_rgba8888")] pub fn gl_convert_a8_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z24gl_convert_888_to_rgb888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_888_to_rgb888")] pub fn gl_convert_888_to_rgb888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z27gl_convert_4444_to_rgba8888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_4444_to_rgba8888")] pub fn gl_convert_4444_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z27gl_convert_1555_to_rgba8888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_1555_to_rgba8888")] pub fn gl_convert_1555_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z24gl_convert_565_to_rgb888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_565_to_rgb888")] pub fn gl_convert_565_to_rgb888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z27gl_convert_8888_to_rgba8888iiiiPhS_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_8888_to_rgba8888")] pub fn gl_convert_8888_to_rgba8888(th: i32, tw: i32, h: i32, w: i32, src: *mut u8, dst: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z23gr_opengl_apply_tint_glPh")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gl_backend_apply_tint")] pub fn gr_opengl_apply_tint_gl(rgb: *mut u8);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z20gr_scale_by_far_clipf")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gr3d_scale_by_far_clip")] pub fn gr_scale_by_far_clip(f: f32) -> f32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z22gr_check_normal_facingPK7vector3S1_")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gr3d_check_normal_facing")] pub fn gr_check_normal_facing(normal: *const V3, point: *const V3) -> bool;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_ZN7vector36rotateERK6matrix")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_vq_v3_rotate")] pub fn vector3_rotate(this: *mut V3, m: *const Mat);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_ZN7vector38unrotateERK6matrix")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_vq_v3_unrotate")] pub fn vector3_unrotate(this: *mut V3, m: *const Mat);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_ZN7vector39normalizeEv")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_vq_v3_normalize")] pub fn vector3_normalize(this: *mut V3);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z21levelrender_wave_lobjP4lobjP7vector3")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_levelrender_wave_lobj")] pub fn levelrender_wave_lobj(l: *const Lobj, out: *mut V3);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z28levelrender_sum_point_lightsP7vector3PKS_S2_iPP8gr_light")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_levelrender_sum_point_lights")] pub fn levelrender_sum_point_lights(out: *mut V3, pos: *const V3, normal: *const V3, count: i32, lights: *mut *mut c_void) -> i32;
     #[link_name = "_Z30levelrender_face_vertex_colorsP4lobjP8s3d_faceiPfPhP7vector3PiS6_i"]
     pub fn levelrender_face_vertex_colors(
         l: *const Lobj, face: *const Face, unused: i32, lightmap_uv: *mut f32, codes: *mut u8, verts: *mut V3, n: *mut i32,
         colors: *mut V3, lit: i32,
     ) -> *mut *mut GrVertex;
-    #[link_name = "_Z17gr_start_instancePK7vector3PK6matrixi"]
-    pub fn gr_start_instance(pos: *const V3, orient: *const Mat, lighting: i32);
-    #[link_name = "_Z16gr_stop_instancev"]
-    pub fn gr_stop_instance();
-    #[link_name = "_Z21lights_select_nearestiPK7vector3f"]
-    pub fn lights_select_nearest(a: i32, pos: *const V3, radius: f32) -> i32;
-    #[link_name = "_Z26lights_transform_selectionv"]
-    pub fn lights_transform_selection();
-    #[link_name = "_Z20lights_pop_selectionv"]
-    pub fn lights_pop_selection();
-    #[link_name = "_Z21lights_shade_verticesPhS_S_PK7vector3S2_bbi"]
-    pub fn lights_shade_vertices(r: *mut u8, g: *mut u8, b: *mut u8, pos: *const V3, n: *const V3, a: bool, b2: bool, c: i32);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z17gr_start_instancePK7vector3PK6matrixi")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gr3d_start_instance")] pub fn gr_start_instance(pos: *const V3, orient: *const Mat, lighting: i32);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z16gr_stop_instancev")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_gr3d_stop_instance")] pub fn gr_stop_instance();
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z21lights_select_nearestiPK7vector3f")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_lights_select_nearest")] pub fn lights_select_nearest(a: i32, pos: *const V3, radius: f32) -> i32;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z26lights_transform_selectionv")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_lights_transform_selection")] pub fn lights_transform_selection();
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z20lights_pop_selectionv")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_lights_pop_selection")] pub fn lights_pop_selection();
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z21lights_shade_verticesPhS_S_PK7vector3S2_bbi")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_lights_shade_vertices")] pub fn lights_shade_vertices(r: *mut u8, g: *mut u8, b: *mut u8, pos: *const V3, n: *const V3, a: bool, b2: bool, c: i32);
     /// The game's operator new[] / delete[] (they allocate from the current memory pool): for the C++'s two new[] of the lane.
-    #[link_name = "_Znay"]
-    pub fn operator_new_array(n: u64) -> *mut c_void;
-    #[link_name = "_ZdaPv"]
-    pub fn operator_delete_array(p: *mut c_void);
-    #[link_name = "_Z24ca_render_morph_verticesP11vim_submesh"]
-    pub fn ca_render_morph_vertices(sm: *mut Submesh);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Znay")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_allocators_new")] pub fn operator_new_array(n: u64) -> *mut c_void;
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_ZdaPv")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_allocators_delete_array")] pub fn operator_delete_array(p: *mut c_void);
+    #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z24ca_render_morph_verticesP11vim_submesh")]
+    #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_ca_mesh_morph_vertices")] pub fn ca_render_morph_vertices(sm: *mut Submesh);
 }
 
 /// A NUL-terminated literal.

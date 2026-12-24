@@ -68,16 +68,21 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_PARTY_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_pi_item_free(item_info *item) { item_free(item); }
 item_info *rs_cb_pi_item_create(int type) { return item_create(type); }
 int rs_cb_pi_item_type_find(const char *name) { return item_type_find(name); }
 bool rs_cb_pi_item_type_is_stackable(ItemType *t) { return item_type_is_stackable(t); }
 bool rs_cb_pi_item_is_identified(item_info *item) { return item_is_identified(item); }
 bool rs_cb_pi_species_can_use_item(Character *c, item_info *item) { return character_species_can_use_item(c, item); }
+#endif
 const char *rs_cb_pi_level_item_name(int i) { return level_items[i].name; }
+#ifndef RUST_PARTY_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_pi_level_item_remove(const char *name) { return savegame_state.level_item_remove(name); }
 int rs_cb_pi_is_gold(item_obj *it) { return it->is_gold(); }
+#endif
 void rs_cb_pi_deinit(item_obj *it) { it->deinit(); }
+#ifndef RUST_PARTY_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_pi_spell_cast_execute(Character *c, int spell, int target, void *pos, int layer, int a, int source_type, int b)
 {
     spell_cast_execute(c, spell, target, (vector3 *)pos, layer, a, source_type, b);
@@ -100,6 +105,7 @@ int rs_cb_pi_equip_item_fx(int handle, ItemType *type) { return character_equip_
 void rs_cb_pi_fx_stop(int fx) { fx_stop(fx); }
 void rs_cb_pi_process_command(int types) { process_command(types); }
 void rs_cb_pi_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

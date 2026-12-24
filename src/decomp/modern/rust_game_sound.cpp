@@ -115,15 +115,21 @@ void rust_game_sound_level_loaded() {}
 
 // ---- The plain helpers -------------------------------------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_GAME_SOUND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_sound_c_rt_set_timeout(int *timer, int ms) { ((RealtimeTimer *)timer)->SetTimeout(ms); }
+#endif
 int game_sound_c_rt_elapsed(int *timer) { return ((RealtimeTimer *)timer)->elapsed() ? 1 : 0; }
+#ifndef RUST_GAME_SOUND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_sound_c_gt_set_timeout(int *timer, int ms) { ((GameTimer *)timer)->SetTimeout(ms); }
 void game_sound_c_gt_invalidate(int *timer) { ((GameTimer *)timer)->invalidate(); }
+#endif
 int game_sound_c_gt_valid(int *timer) { return ((GameTimer *)timer)->valid() ? 1 : 0; }
 int game_sound_c_gt_elapsed(int *timer) { return ((GameTimer *)timer)->elapsed() ? 1 : 0; }
+#ifndef RUST_GAME_SOUND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_sound_c_species_is_hero(int species) { return species_is_hero(species); }
 float game_sound_c_frand() { return frand(); }
 int game_sound_c_rand() { return rand(); }
+#endif
 int game_sound_c_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 void game_sound_c_text_no_buffer(const char *name)
 {
@@ -301,6 +307,7 @@ static inline float gs_bitsf(unsigned long long b) { unsigned u = (unsigned)b; f
 
 
 extern "C" {
+#ifndef RUST_GAME_SOUND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_sound_w_snd_get_handle(const char *name, float min_range, float volume, float rolloff, int group, bool from_start)
 {
     gs_args g(GW_GET_HANDLE); g.s(name); g.f(min_range); g.f(volume); g.f(rolloff); g.i(group); g.i(from_start);
@@ -453,6 +460,7 @@ int game_sound_w_sound_emitter_calc_doppler_segment(int freq, const vector3 *a, 
     gs_args g(GW_CALC_DOPPLER_SEGMENT); g.i(freq); g.v(a); g.v(b); g.v(vel);
     GW_CALL(g, int, DEC_I, ENC_I, sound_emitter_calc_doppler_segment(freq, a, b, vel));
 }
+#endif
 int game_sound_w_ds_get_channel(int sig)
 {
     gs_args g(GW_DS_GET_CHANNEL); g.i(sig);

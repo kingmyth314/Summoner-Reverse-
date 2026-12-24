@@ -108,9 +108,12 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 extern "C" {
 // The console.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_process_command(int types) { process_command(types); }
 void rs_gameplay_cb_print_to_console(const char *text, int flags) { print_to_console((char *)text, flags); }
+#endif
 // The characters, the party records and the AI.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_gameplay_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 Player *rs_gameplay_cb_player_from_handle(int handle) { return player_from_handle(handle); }
 void rs_gameplay_cb_add_xp(Character *c, int xp, bool quiet, bool from_net) { c->add_xp(xp, quiet, from_net); }
@@ -129,8 +132,10 @@ void rs_gameplay_cb_char_deinit(Character *c) { c->deinit(); }
 void rs_gameplay_cb_find_ground(Character *c) { c->find_ground(); }
 void rs_gameplay_cb_update_layer(Character *c) { c->update_layer(); }
 const char *rs_gameplay_cb_get_name(Character *c) { return c->get_name(); }
+#endif
 const char *rs_gameplay_cb_main_character_name() { return cur_character->instance->character->name; }
 void rs_gameplay_cb_obj_deinit(obj *o) { o->deinit(); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_party_remove_all() { party_remove_all(); }
 void rs_gameplay_cb_party_set_leader(Player *p) { party_set_leader(p); }
 bool rs_gameplay_cb_player_make_leader(Player *p) { return p->make_leader(); }
@@ -149,46 +154,66 @@ void rs_gameplay_cb_level_script_read_town_characters(const char *script, bool *
 {
     level_script_read_town_characters(script, is_town, num_characters, num_models);
 }
+#endif
 void rs_gameplay_cb_mp_player_file_load(Character *c, const char *name) { mp_player_file_load(c, (char *)name); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_file_change_ext(char *out, const char *name, const char *ext) { file_change_ext(out, name, ext); }
+#endif
 const char *rs_gameplay_cb_xstr_joined() { return XSTR("%s has joined the party!\n", 622); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_hud_show_message(const char *text) { hud_show_message(text); }
 int rs_gameplay_cb_game_play_sound(int handle, float volume, float pan, int a, int b)
 {
     return game_play_sound(handle, volume, pan, a, b);
 }
+#endif
 // The loading screen.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_gr_tcache_flush() { gr_tcache_flush(); }
 int rs_gameplay_cb_bm_load(const char *name, int a, int b) { return bm_load((char *)name, a, b); }
 void rs_gameplay_cb_gr_page_in(int bm, int flags) { gr_page_in(bm, flags); }
+#endif
 int rs_gameplay_cb_progress_set_callback(bool loading_screen, int num_steps, bool abortable)
 {
     return progress_set_callback(loading_screen ? LoadingScreenDraw : NULL, num_steps, abortable);
 }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_gameplay_cb_timer_get(int scale) { return timer_get(scale); }
 void rs_gameplay_cb_gr_clear() { gr_clear(); }
 void rs_gameplay_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void rs_gameplay_cb_ui_bitmap_scaled(int bm, int x, int y) { ui_bitmap_scaled(bm, x, y, gr_bitmap_wrap_mode); }
 void rs_gameplay_cb_gr_set_color_loading_bar() { gr_set_color_ptr(&ui_color_loading_bar); }
+#endif
 void rs_gameplay_cb_gr_rect(int x, int y, int w, int h, float z) { gr_rect(x, y, w, h, gr_rect_mode, z); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_gr_flip() { gr_flip(); }
 void rs_gameplay_cb_frame_done() { FrameDone(); }
 void rs_gameplay_cb_snd_do_frame() { snd_do_frame(); }
+#endif
 void rs_gameplay_cb_multi_do_frame() { multi_do_frame(); }
 // The level load and unload.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_levelrender_level_unload() { levelrender_level_unload(); }
 void rs_gameplay_cb_pathfinding_free_graph() { pathfinding_free_graph(); }
 void rs_gameplay_cb_level_free_s3d() { level_free_s3d(&level_s3d); }
 void rs_gameplay_cb_effects_release_level_memory() { effects_release_level_memory(); }
+#endif
 void rs_gameplay_cb_printf_releasing() { printf("Releasing from mark!\n"); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_bm_release_from_mark() { bm_release_from_mark(); }
 void rs_gameplay_cb_snd_level_release() { snd_level_release(); }
 void rs_gameplay_cb_navpoints_reset() { navpoints_reset(); }
+#endif
 int rs_gameplay_cb_level_load_s3d(const char *name, int size) { return level_load_s3d((char *)name, &level_s3d, size); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_gameplay_cb_level_vis_load(const char *name) { return level_vis_load(name); }
+#endif
 void rs_gameplay_cb_levelrender_level_load() { levelrender_level_load(); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_surfaces_parse_table(const char *name) { surfaces_parse_table(name); }
+#endif
 int rs_gameplay_cb_pathfinding_load_graph(const char *name) { return pathfinding_load_graph(name); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_gameplay_cb_progress_update(int flags) { return progress_update(flags); }
 void rs_gameplay_cb_characterinfo_alloc_level_buffers() { characterinfo_alloc_level_buffers(); }
 void rs_gameplay_cb_level_preload_effects() { level_preload_effects(); }
@@ -198,10 +223,14 @@ void rs_gameplay_cb_level_page_in_characters() { level_page_in_characters(); }
 int rs_gameplay_cb_lobj_get_layer_n(lobj *l, int n) { return l->get_layer_n(n); }
 void rs_gameplay_cb_lobj_set_layer_n(lobj *l, int n, int layer) { l->set_layer_n(n, layer); }
 void rs_gameplay_cb_door_find_floor_point(lobj *l) { door_find_floor_point(l); }
+#endif
 void rs_gameplay_cb_door_set_open(lobj *l, float t, int a, int b) { door_set_open(l, t, a, b); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
 void rs_gameplay_cb_two_stage_set(bool open, bool locked, lobj *l) { savegame_state.two_stage_set(open, locked, l); }
+#endif
 // The game state.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_gameplay_cb_gameseq_get_prev_state() { return gameseq_get_prev_state(); }
 int rs_gameplay_cb_gameseq_get_next_state() { return gameseq_get_next_state(); }
 void rs_gameplay_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
@@ -218,7 +247,9 @@ void rs_gameplay_cb_spells_reset_runtime() { spells_reset_runtime(); }
 void rs_gameplay_cb_ai_groups_restart_timers() { ai_groups_restart_timers(); }
 void rs_gameplay_cb_boss_rider_sound_timer_reset() { boss_rider_sound_timer_reset(); }
 bool rs_gameplay_cb_level_load() { return level_load(); }
+#endif
 void rs_gameplay_cb_mp_player_disconnected(int reason, int quit) { mp_player_disconnected(reason, quit); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_input_flush() { input_flush(); }
 void rs_gameplay_cb_automap_find_map_corners() { automap_find_map_corners(); }
 int rs_gameplay_cb_pending_load_length() { return savegame_state.pending_load_length(); }
@@ -243,11 +274,15 @@ void rs_gameplay_cb_level_script_event_flag_clear() { level_script_event_flag_cl
 void rs_gameplay_cb_items_level_load() { items_level_load(); }
 void rs_gameplay_cb_game_pause_count_dec() { game_pause_count_dec(); }
 void rs_gameplay_cb_game_pause_count_inc() { game_pause_count_inc(); }
+#endif
 void rs_gameplay_cb_mp_level_start() { mp_level_start(); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_cutscene_play_escape() { cutscene_play_escape(); }
 void rs_gameplay_cb_interface_load_all() { interface_load_all(); }
+#endif
 void rs_gameplay_cb_mp_set_local_status(int status) { mp_set_local_status(status); }
 void rs_gameplay_cb_multi_process_client_status(mp_player *p, int status) { multi_process_client_status(p, status); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_handle_slots_reset() { handle_slots_reset(); }
 void rs_gameplay_cb_containers_free_all() { containers_free_all(); }
 void rs_gameplay_cb_items_level_unload() { items_level_unload(); }
@@ -260,7 +295,9 @@ void rs_gameplay_cb_camera_leave_level() { camera_leave_level(); }
 bool rs_gameplay_cb_game_is_paused() { return game_is_paused(); }
 void rs_gameplay_cb_game_unpause() { game_unpause(); }
 void rs_gameplay_cb_fx_level_leave() { fx_level_leave(); }
+#endif
 // The cursor, the party's death, the camera.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_gameplay_cb_interface_mouse_over_panel() { return interface_mouse_over_panel(); }
 int rs_gameplay_cb_interface_get_screen() { return interface_get_screen(); }
 bool rs_gameplay_cb_hover_tint_active() { return hover_tint_active(); }
@@ -272,22 +309,31 @@ void rs_gameplay_cb_level_set_current_layer(int layer) { level_set_current_layer
 void rs_gameplay_cb_camera_set_target(Character *c) { game_camera.set_target(c); }
 void rs_gameplay_cb_camera_resume_follow() { game_camera.resume_follow(); }
 void rs_gameplay_cb_camera_sync_yaw_to_target() { game_camera.sync_yaw_to_target(); }
+#endif
 void rs_gameplay_cb_camera_snap_to_target(int a, int b) { game_camera.snap_to_target(a, b); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_savegame_build_layout() { savegame_build_layout(); }
 void rs_gameplay_cb_item_types_reset_identified() { item_types_reset_identified(); }
+#endif
 // The help screen.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_gameplay_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
+#endif
 void rs_gameplay_cb_gr_string(int x, int y, const char *text, int font) { gr_string(x, y, (char *)text, font, gr_string_mode); }
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_gameplay_cb_gr_get_string_size(int *w, int *h, const char *text, int len, int font)
 {
     gr_get_string_size(w, h, (char *)text, len, font);
 }
 void rs_gameplay_cb_gr_reset_clip() { gr::reset_clip(); }
 void rs_gameplay_cb_ui_poll_and_process_help(bool flag) { ui_poll_and_process(state_help_key_handler, flag); }
+#endif
 // The experience table.
+#ifndef RUST_GAMEPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_gameplay_cb_tf_parse_int(TextFile *tf) { return tf->ParseInt(); }
 bool rs_gameplay_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 float rs_gameplay_cb_frand() { return frand(); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

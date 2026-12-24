@@ -360,41 +360,41 @@ extern "C" {
     fn ui_gadget_cb_v_is_disabled(e: *mut UiElement) -> bool;
     fn ui_gadget_cb_v_get_mask_pixel(g: *mut UiGadget, x: i32, y: i32) -> i32;
     // ui_element's members (qualified, non-virtual calls; ui_widgets' unit).
-    fn ui_gadget_cb_element_init(e: *mut UiElement, kind: i32, x: i32, y: i32, w: i32, h: i32, id: i32);
-    fn ui_gadget_cb_element_dtor(e: *mut UiElement);
-    fn ui_gadget_cb_element_is_hidden(e: *mut UiElement) -> bool;
-    fn ui_gadget_cb_element_is_shown(e: *mut UiElement) -> bool;
-    fn ui_gadget_cb_element_is_disabled(e: *mut UiElement) -> bool;
-    fn ui_gadget_cb_element_set_disabled(e: *mut UiElement, disabled: bool);
-    fn ui_gadget_cb_element_set_enabled(e: *mut UiElement, enabled: bool);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_init")] fn ui_gadget_cb_element_init(e: *mut UiElement, kind: i32, x: i32, y: i32, w: i32, h: i32, id: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_dtor")] fn ui_gadget_cb_element_dtor(e: *mut UiElement);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_is_hidden")] fn ui_gadget_cb_element_is_hidden(e: *mut UiElement) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_is_shown")] fn ui_gadget_cb_element_is_shown(e: *mut UiElement) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_is_disabled")] fn ui_gadget_cb_element_is_disabled(e: *mut UiElement) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_set_disabled")] fn ui_gadget_cb_element_set_disabled(e: *mut UiElement, disabled: bool);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_el_set_enabled")] fn ui_gadget_cb_element_set_enabled(e: *mut UiElement, enabled: bool);
     // The window (window.cpp, C++ until round 8).
-    fn ui_gadget_cb_window_is_hidden(w: *mut UiElement) -> bool;
-    fn ui_gadget_cb_window_get_mask_pixel(w: *mut UiElement, x: i32, y: i32) -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_window_is_hidden")] fn ui_gadget_cb_window_is_hidden(w: *mut UiElement) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_window_get_mask_pixel")] fn ui_gadget_cb_window_get_mask_pixel(w: *mut UiElement, x: i32, y: i32) -> i32;
     // ui_gadget's members in the slider unit (ui_widgets').
     fn ui_gadget_cb_fill_inset(g: *mut UiGadget, c: *const Color, inset: i32);
-    fn ui_gadget_cb_draw_raised(g: *mut UiGadget, colors: *mut Color, width: i32);
-    fn ui_gadget_cb_draw_sunken(g: *mut UiGadget, colors: *mut Color, width: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_g_draw_raised")] fn ui_gadget_cb_draw_raised(g: *mut UiGadget, colors: *mut Color, width: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_g_draw_sunken")] fn ui_gadget_cb_draw_sunken(g: *mut UiGadget, colors: *mut Color, width: i32);
     // 2D (through experimental/ui_shift.h's wrappers where the units use them).
-    fn ui_gadget_cb_gr_reset_clip();
-    fn ui_gadget_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
-    fn ui_gadget_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    fn ui_gadget_cb_gr_set_color_ptr(c: *mut Color);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_reset_clip")] fn ui_gadget_cb_gr_reset_clip();
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "_ZN2gr11ui_set_clipEiiii")] fn ui_gadget_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_set_color")] fn ui_gadget_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_set_color_ptr")] fn ui_gadget_cb_gr_set_color_ptr(c: *mut Color);
     fn ui_gadget_cb_gr_bitmap(bm: i32, x: i32, y: i32);
     fn ui_gadget_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32);
     fn ui_gadget_cb_gr_rect(x: i32, y: i32, w: i32, h: i32);
     fn ui_gadget_cb_gr_line(x1: f32, y1: f32, x2: f32, y2: f32);
-    fn ui_gadget_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
-    fn ui_gadget_cb_gr_get_font_height(font: i32) -> i32;
-    fn ui_gadget_cb_gr_get_font_height2(font: i32) -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_get_string_size")] fn ui_gadget_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_get_font_height")] fn ui_gadget_cb_gr_get_font_height(font: i32) -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_gr2d_get_font_height2")] fn ui_gadget_cb_gr_get_font_height2(font: i32) -> i32;
     // OS, sound, memory.
-    fn ui_gadget_cb_mouse_is_down(button: i32) -> bool;
-    fn ui_gadget_cb_timer_set(t: *mut i32, ms: i32);
-    fn ui_gadget_cb_timer_elapsed(t: *mut i32) -> bool;
-    fn ui_gadget_cb_play_sound(index: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_input_os_mouse_is_down")] fn ui_gadget_cb_mouse_is_down(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_mem_time_rt_SetTimeout")] fn ui_gadget_cb_timer_set(t: *mut i32, ms: i32);
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_mem_time_rt_elapsed")] fn ui_gadget_cb_timer_elapsed(t: *mut i32) -> bool;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_ui_widgets_play_sound")] fn ui_gadget_cb_play_sound(index: i32);
     fn ui_gadget_cb_new_tooltip() -> *mut UiTooltip;
-    fn ui_gadget_cb_timer_get(scale: i32) -> i32;
-    fn ui_gadget_cb_key_queue_not_empty() -> i32;
-    fn ui_gadget_cb_key_inkey() -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_mem_time_timer_get")] fn ui_gadget_cb_timer_get(scale: i32) -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_input_os_key_queue_not_empty")] fn ui_gadget_cb_key_queue_not_empty() -> i32;
+    #[cfg_attr(feature = "retired_ui_gadget", link_name = "rs_input_os_key_inkey")] fn ui_gadget_cb_key_inkey() -> i32;
 }
 
 #[inline(always)]

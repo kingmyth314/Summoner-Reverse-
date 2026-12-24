@@ -46,6 +46,7 @@ bool ui_widgets_cb_v_send_event(ui_element *e, int event, int value) { return e-
 bool ui_widgets_cb_v_is_disabled(ui_element *e) { return e->is_disabled(); }
 int ui_widgets_cb_v_get_mask_pixel(ui_gadget *g, int x, int y) { return g->get_mask_pixel(x, y); }
 // The gadget lane's members, qualified as the units call them.
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_widgets_cb_g_process(ui_gadget *g, int key) { return g->ui_gadget::process(key); }
 void ui_widgets_cb_g_draw(ui_gadget *g) { g->ui_gadget::draw(); }
 void ui_widgets_cb_g_dtor(ui_gadget *g) { g->ui_gadget::dtor(); }
@@ -66,8 +67,10 @@ ui_gadget *ui_widgets_cb_g_first_child(ui_gadget *g) { return g->get_first_child
 ui_gadget *ui_widgets_cb_g_next_sibling(ui_gadget *g) { return g->get_next_sibling(); }
 bool ui_widgets_cb_g_is_hidden(ui_gadget *g) { return g->ui_gadget::is_hidden(); }
 bool ui_widgets_cb_g_is_shown(ui_gadget *g) { return g->ui_gadget::is_shown(); }
+#endif
 // ui_button, ui_state_bitmap.
 ui_button *ui_widgets_cb_btn_new() { return new ui_button; }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_widgets_cb_btn_create(ui_button *b, ui_element *window, int x, int y, int w, int h, int id, int flags, bool owned)
 {
     b->create(window, x, y, w, h, id, flags, owned);
@@ -77,7 +80,9 @@ int ui_widgets_cb_btn_get_flags(ui_button *b) { return b->get_flags(); }
 void ui_widgets_cb_btn_drag_origin(ui_button *b, int *x, int *y) { b->get_drag_origin(x, y); }
 const char *ui_widgets_cb_btn_get_text(ui_button *b) { return b->get_text(); }
 bool ui_widgets_cb_bm_draw(ui_state_bitmap *s, int x, int y, int w, int h, int u, int v) { return s->draw(x, y, w, h, u, v); }
+#endif
 // The list box and the window (C++ this round).
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_widgets_cb_lb_view_width(ui_listbox *lb) { return lb->get_view_width(); }
 int ui_widgets_cb_lb_view_height(ui_listbox *lb) { return lb->get_view_height(); }
 int ui_widgets_cb_lb_content_width(ui_listbox *lb) { return lb->get_content_width(); }
@@ -86,22 +91,28 @@ void ui_widgets_cb_win_draw(ui_window *w) { w->draw(); }
 int ui_widgets_cb_win_process(ui_window *w, int key) { return w->process(key); }
 ui_gadget *ui_widgets_cb_win_gadget_at(ui_window *w, int x, int y) { return w->gadget_at(x, y); }
 int ui_widgets_cb_win_mask_pixel(ui_window *w, int x, int y) { return w->get_mask_pixel(x, y); }
+#endif
 bool ui_widgets_cb_win_is_disabled(ui_window *w) { return w->is_disabled(); }
 // 2D: gr_rect / gr_line / gr_string / gr_bitmap / set_clip / gr_screen_* are the ui_* wrappers here (ui_shift.h).
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_widgets_cb_gr_reset_clip() { gr::reset_clip(); }
 void ui_widgets_cb_gr_set_clip(int x, int y, int w, int h) { gr::set_clip(x, y, w, h); }
 void ui_widgets_cb_gr_set_color_ptr(Color *c) { gr_set_color_ptr(c); }
 void ui_widgets_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
+#endif
 void ui_widgets_cb_gr_rect(int x, int y, int w, int h) { gr_rect(x, y, w, h, gr_rect_mode, 1.0f); }
 void ui_widgets_cb_gr_line(float x1, float y1, float x2, float y2) { gr_line(x1, y1, x2, y2, gr_line_mode); }
 void ui_widgets_cb_gr_string(int x, int y, const char *s, int font) { gr_string(x, y, s, font, gr_string_mode); }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_widgets_cb_gr_bitmap(int bm, int x, int y) { gr_bitmap(bm, x, y, gr_bitmap_wrap_mode); }
 void ui_widgets_cb_gr_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
 int ui_widgets_cb_gr_font_height(int font) { return gr_get_font_height(font); }
 int ui_widgets_cb_gr_font_height2(int font) { return gr_get_font_height2(font); }
 int ui_widgets_cb_gr_screen_width() { return gr_screen_width(); }
 int ui_widgets_cb_gr_screen_height() { return gr_screen_height(); }
+#endif
 // Input, sound, timers, keys, the C runtime's character classes.
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ui_widgets_cb_mouse_was_pressed(int b) { return mouse_was_pressed(b); }
 bool ui_widgets_cb_mouse_was_released(int b) { return mouse_was_released(b); }
 bool ui_widgets_cb_mouse_was_double_clicked(int b) { return mouse_was_double_clicked(b); }
@@ -109,20 +120,27 @@ bool ui_widgets_cb_mouse_is_down(int b) { return mouse_is_down(b); }
 int ui_widgets_cb_mouse_get_pos(int *x, int *y, int *z) { return mouse_get_pos(x, y, z); }
 void ui_widgets_cb_mouse_get_delta(int *x, int *y, int *wheel) { mouse_get_delta(x, y, wheel); }
 void ui_widgets_cb_mouse_clear_clicks() { mouse_clear_clicks(); }
+#endif
 void ui_widgets_cb_snd_play(int handle) { snd_play(handle, 1.0f, 0.0f, 0, 0); }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_widgets_cb_timer_set(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }
 bool ui_widgets_cb_timer_elapsed(RealtimeTimer *t) { return t->elapsed(); }
 int ui_widgets_cb_key_to_ascii(int key) { return key_to_ascii(key); }
+#endif
 int ui_widgets_cb_isdigit(int c) { return isdigit(c); }
 int ui_widgets_cb_isupper(int c) { return isupper(c); }
 int ui_widgets_cb_islower(int c) { return islower(c); }
 // Allocation, bitmaps, the start-up registration, the colour sets.
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 ui_tooltip *ui_widgets_cb_new_tooltip() { return new ui_tooltip; }
+#endif
 void ui_widgets_cb_delete_tooltip(ui_tooltip *t) { delete t; }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_widgets_cb_bm_load(const char *name) { return bm_load(name, -1, -1); }
 void ui_widgets_cb_bm_unlock(int bm) { bm_unlock(bm); }
 void ui_widgets_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 int ui_widgets_cb_bm_lock(int bm, ubyte **data) { return bm_lock(bm, data, &bm_lock_format_unused); }
+#endif
 void ui_widgets_cb_mask_load_error(const char *name)
 {
     char error[256];
@@ -130,9 +148,13 @@ void ui_widgets_cb_mask_load_error(const char *name)
     for (;;)
         DebugError("D:\\projects\\Summoner\\pccode\\vsdk\\ui\\ui_container.cpp", 266, error);
 }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_widgets_cb_bm_real_point(int bm, int *x, int *y, int w) { return exp_bm_real_point(bm, x, y, w); }
+#endif
 void ui_widgets_cb_register_atexit_nop() { atexit(atexit_nop_52f710); }
+#ifndef RUST_UI_WIDGETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_widgets_cb_color_set(Color *c, int r, int g, int b, int a) { c->set(r, g, b, a); }
+#endif
 }
 
 // ---- The function table (the order of rs_ui_widgets_counters) -------------------------------------------------------

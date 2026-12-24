@@ -98,9 +98,12 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_ai_living_from_handle(int h) { return living_from_handle(h); }
 Player *rs_cb_ai_player_from_handle(int h) { return player_from_handle(h); }
+#endif
 void rs_cb_ai_sound_play_3d_at(int sound, const vector3 *pos) { sound_play_3d_at(sound, pos); }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ai_get_team(Character *c) { return c->get_team(); }
 Character *rs_cb_ai_get_mount(Character *c) { return c->get_mount(); }
 Character *rs_cb_ai_get_rider(Character *c) { return c->get_rider(); }
@@ -112,8 +115,10 @@ void rs_cb_ai_set_6ac(Character *c, float v) { c->set_6ac(v); }
 void rs_cb_ai_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 void rs_cb_ai_process_anim(Character *c, float ft) { c->process_anim(ft); }
 move_info *rs_cb_ai_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
+#endif
 // begin_emerge passes the move record truncated to int, as the C++ (`(int)m`) does: kept.
 int rs_cb_ai_play_move_emerge(Character *c, move_info *m) { return c->play_move((int)(intptr_t)m, 1.0f, 0, 0, 0); }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_ai_kill(Character *c, int sub) { return c->kill(sub); }
 void rs_cb_ai_set_flag_2_4(Character *c, int arg) { c->set_flag_2_4(arg); }
 void rs_cb_ai_set_speed_scale(Character *c, float speed, bool now) { c->set_speed_scale(speed, now); }
@@ -123,8 +128,10 @@ int rs_cb_ai_move_frame(Character *c, int flags, vector3 *dir) { return c->ai_mo
 void rs_cb_ai_on_death(Character *c) { c->on_death(); }
 const char *rs_cb_ai_get_name(Character *c) { return c->get_name(); }
 int rs_cb_ai_name_hash_nocase(const char *name) { return name_hash_nocase(name); }
+#endif
 // The C++ passes the owner pointer truncated to int as the unused first argument: kept.
 void rs_cb_ai_combat_set_target(Character *owner, Character *t) { owner->combat.set_target((int)(intptr_t)owner, t); }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ai_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_ai_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
 bool rs_cb_ai_timer_elapsed(GameTimer *t) { return t->elapsed(); }
@@ -136,14 +143,18 @@ bool rs_cb_ai_rtimer_valid(RealtimeTimer *t) { return t->valid(); }
 bool rs_cb_ai_rtimer_elapsed(RealtimeTimer *t) { return t->elapsed(); }
 void rs_cb_ai_rtimer_set(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_ai_handle_slot_release(int h) { handle_slot_release(h); }
+#endif
 void rs_cb_ai_mp_send_swi_hide(Character *c) { mp_send_swi_hide(c); }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ai_player_start_skill_cooldown(Character *c, int skill) { player_start_skill_cooldown(c, skill); }
 float rs_cb_ai_frand_range(float lo, float hi) { return frand_range(lo, hi); }
+#endif
 void rs_cb_ai_mp_send_new_path(Character *c) { mp_send_new_path(c); }
 void rs_cb_ai_mp_broadcast_ai_disable(Character *c, int kind, int ms) { mp_broadcast_ai_disable(c, kind, ms); }
 void rs_cb_ai_mp_send_swi_2dir() { mp_send_swi_2dir(); }
 void rs_cb_ai_mp_send_obj_update(Character *c, int a) { mp_send_obj_update(c, a); }
 void rs_cb_ai_mp_send_swi_ndir() { mp_send_swi_ndir(); }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ai_boss_ai_unload(ai_state *s) { s->boss_ai_unload(); }
 void rs_cb_ai_boss_ai_load(ai_state *s) { s->boss_ai_load(); }
 void rs_cb_ai_boss_ai_check_stage(ai_state *s) { s->boss_ai_check_stage(); }
@@ -175,6 +186,7 @@ int rs_cb_ai_goal_add(ai_state *s, int type, int priority, unsigned int flags, i
 void rs_cb_ai_goals_remove_type1(ai_state *s) { s->goals_remove_type1(); }
 void rs_cb_ai_hud_knocked_down() { hud_show_message(XSTR("Knocked Down!", 6)); }
 void rs_cb_ai_fx_end_owned(int h, int destroy) { fx_end_owned(h, destroy); }
+#endif
 void rs_cb_ai_print_class_die(bool dies)
 {
     if (dies)
@@ -182,6 +194,7 @@ void rs_cb_ai_print_class_die(bool dies)
     else
         printf("AI_CLASS : OF_SHOULD_BE_DEAD\n");
 }
+#ifndef RUST_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ai_think(ai_state *s) { s->think(); }
 void rs_cb_ai_mode_hiding_frame(ai_state *s) { s->mode_hiding_frame(); }
 void rs_cb_ai_mode_sneaking_frame(ai_state *s) { s->mode_sneaking_frame(); }
@@ -202,6 +215,7 @@ bool rs_cb_ai_cutscene_script_is_active() { return cutscene_script_is_active(); 
 void rs_cb_ai_groups_frame() { ai_groups_frame(); }
 obj *rs_cb_ai_obj_from_handle_b(int h) { return obj_from_handle_b(h); }
 vfx_base *rs_cb_ai_effect_get_base(int index) { return effect_get_base(index); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

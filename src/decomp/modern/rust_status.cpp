@@ -193,6 +193,7 @@ int status_cb_gr_max_h() { return gr_screen.max_h; }
 
 // Calls.
 void status_cb_new_icam_load(void *table, const char *filename) { new_icam_load(table, filename); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_new_icam_get(void *table, const char *name, float *orient, float *pos)
 {
     new_icam_get(table, name, (matrix *)orient, (vector3 *)pos);
@@ -204,7 +205,9 @@ void status_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm,
 bool status_cb_game_is_paused() { return game_is_paused(); }
 void status_cb_game_pause(int a, int b) { game_pause(a, b); }
 void status_cb_game_unpause() { game_unpause(); }
+#endif
 void status_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_statscreen_refresh_anim(void *c) { statscreen_refresh_anim(C(c)); }
 void status_cb_statscreen_unload_anim(void *c) { statscreen_unload_anim(C(c)); }
 void status_cb_statscreen_show_next_member(bool skip_summon) { statscreen_show_next_member(skip_summon); }
@@ -217,7 +220,9 @@ int status_cb_chain_count_unlocked_skills(void *p) { return chain_count_unlocked
 int status_cb_chain_get_unlocked_skill(void *p, int n) { return chain_get_unlocked_skill((Player *)p, n); }
 int status_cb_chain_config_find_skill(void *p, int skill) { return chain_config_find_skill((Player *)p, skill); }
 void status_cb_character_set_chain_skill(void *p, int slot, int skill) { character_set_chain_skill((Player *)p, slot, skill); }
+#endif
 void status_cb_mp_send_character_skills(void *c) { mp_send_character_skills(C(c)); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_shop_set_shopkeeper_from_char(void *c) { shop_set_shopkeeper_from_char(c); }
 bool status_cb_ui_message_box_is_active() { return ui_message_box_is_active(); }
 void status_cb_ui_message_box_show(const char *title, const char *text, int x, int y, int num_buttons, char **buttons,
@@ -252,21 +257,27 @@ int status_cb_ai_get_combat_style(void *c) { return AI_M(C(c))->get_combat_style
 float status_cb_xp_level_skill_cap(int level) { return xp_level_skill_cap(level); }
 int status_cb_xp_for_level(int level) { return xp_for_level(level); }
 char *status_cb_int_to_string_with_commas(char *dest, int size, int value) { return int_to_string_with_commas(dest, size, value); }
+#endif
 int status_cb_sprintf_i(char *out, const char *f, int a) { return sprintf(out, f, a); }
 int status_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void status_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 int status_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 void status_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
+#endif
 // The widescreen wrappers under FIXED_BUILD (ui_shift.h, included last): ui_gr_string, ui_gr_rect, ui_gr_bitmap,
 // ui_gr_get_clip, gr::ui_set_clip, as the unit's own calls.
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
 void status_cb_gr_rect(int x, int y, int w, int h, unsigned mode, float z) { gr_rect(x, y, w, h, mode_of(mode), z); }
 void status_cb_gr_bitmap(int bm, int x, int y, unsigned mode) { gr_bitmap(bm, x, y, mode_of(mode)); }
 void status_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
 void status_cb_gr_set_clip(int x, int y, int w, int h) { gr__set_clip(x, y, w, h); }
 void status_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
+#endif
 void status_cb_gr_set_alpha_test(bool enable) { gr_set_alpha_test(enable); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_gr_setup_3d(float *orient, float *pos, float fov, bool zbuffer, int a5)
 {
     gr_setup_3d((matrix *)orient, (vector3 *)pos, fov, zbuffer, a5);
@@ -279,8 +290,10 @@ void status_cb_ui_apply_pulse_rgb(float *r, float *g, float *b, float offset) { 
 void status_cb_ui_3d_begin(float *pos) { ui_3d_begin((vector3 *)pos); }
 void status_cb_ui_3d_end() { ui_3d_end(); }
 void status_cb_matrix_make_identity(float *m) { MATRIX3_M((matrix *)m)->make_identity(); }
+#endif
 void status_cb_light_init(gr_light_desc *light) { new (light) gr_light_desc(); }
 const char *status_cb_hero_model_prefix(void *c) { return CHAR_M(C(c))->hero_model_prefix(); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *status_cb_charinfo_get_multi_appearance(void *info) { return charinfo_get_multi_appearance((char_info *)info); }
 void status_cb_instance_process(void *inst, float frametime, bool culled, int lod)
 {
@@ -292,10 +305,13 @@ void status_cb_instance_render(void *inst, float *pos, float *orient, gr_light_d
 }
 int status_cb_get_max_stat(void *c, int stat) { return CHAR_M(C(c))->get_max_stat(stat); }
 int status_cb_equip_bonus(void *c, int stat) { return CHAR_M(C(c))->equip_bonus(stat); }
+#endif
 float status_cb_get_protection(void *c) { return COMBAT_M(C(c))->get_protection(); }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float status_cb_get_resistance(void *c, int kind) { return CHAR_M(C(c))->get_resistance(kind); }
 float status_cb_resist_equip_bonus(void *c, int kind) { return CHAR_M(C(c))->resist_equip_bonus(kind); }
 bool status_cb_has_status(void *c, int status) { return CHAR_M(C(c))->has_status(status); }
+#endif
 void status_cb_strcat(char *dst, const char *src) { strcat(dst, src); }
 }
 

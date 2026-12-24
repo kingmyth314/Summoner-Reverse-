@@ -71,7 +71,7 @@ extern "C" {
     static mut Common_block_allocations: [*mut c_void; 2];
     static modern_alloc_hooks: c_int;
     fn modern_alloc_note(kind: c_int, size: u64, pool: *const c_void, offset: c_uint, p: *mut c_void);
-    fn allocators_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+    #[cfg_attr(feature = "retired_allocators", link_name = "rs_mem_time_DebugError")] fn allocators_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
     fn allocators_cb_sprintf_size(buf: *mut c_char, size: u64);
     fn malloc(n: usize) -> *mut c_void;
     fn free(p: *mut c_void);

@@ -221,6 +221,7 @@ static void state_page_in_replayed();
 
 extern "C" {
 // ---- File ------------------------------------------------------------------------------------------------------------------
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int bitmaps_f_open(File *f, const char *name, int mode, int path_id)
 {
     bm_call c(K_open, hi(hi(hs(FNV0, name), mode), path_id));
@@ -236,6 +237,7 @@ int bitmaps_f_error(File *f) { SHIM(K_error, FNV0, f->error()); }
 int bitmaps_f_seek(File *f, int pos, int origin) { SHIM(K_seek, hi(hi(FNV0, pos), origin), f->seek(pos, origin)); }
 int bitmaps_f_size(File *f) { SHIM(K_size, FNV0, f->size(NULL, PATH_ANY)); }
 int bitmaps_f_tell(File *f) { SHIM(K_tell, FNV0, f->tell()); }
+#endif
 int bitmaps_f_read(File *f, void *buf, int len)
 {
     bm_call c(K_read, hi(FNV0, len));
@@ -248,10 +250,12 @@ int bitmaps_f_read(File *f, void *buf, int len)
         memcpy(buf, rec_bytes + c.e->data, c.e->bytes);
     return (int)c.result(r);
 }
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int bitmaps_f_read_int(File *f) { SHIM(K_read_int, FNV0, f->read_int(0, 0)); }
 short bitmaps_f_read_int16(File *f) { SHIM(K_read_int16, FNV0, f->read_int16(0, 0)); }
 signed char bitmaps_f_read_int8(File *f) { SHIM(K_read_int8, FNV0, f->read_int8(0, 0)); }
 ubyte bitmaps_f_read_uint8(File *f) { SHIM(K_read_uint8, FNV0, f->read_uint8(0, 0)); }
+#endif
 int bitmaps_f_path_id(File *f) { return f->path_id; }      // a replayed open sets it
 int bitmaps_f_exists(const char *name, int path_id) { SHIM(K_exists, hi(hs(FNV0, name), path_id), file_exists(name, path_id)); }
 
@@ -288,6 +292,7 @@ static void note_delete(void *p)
             break;
         }
 }
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void bitmaps_h_delete(void *p)
 {
     if (recording() && rec_mode == RM_REPLAY)
@@ -302,6 +307,7 @@ void bitmaps_h_delete(void *p)
     if (c.live)
         ::operator delete[](p);
 }
+#endif
 // The units' `delete[] x` of tga_read_bitmap and m2v_read_bitmap: always the last block allocated. The word itself follows.
 void bitmaps_h_note_delete()
 {
@@ -313,6 +319,7 @@ void bitmaps_h_note_delete()
 }
 
 // ---- The world ---------------------------------------------------------------------------------------------------------------------
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void bitmaps_w_gr_mark_texture_dirty(int bm) { SHIM_VOID(K_mark_dirty, hi(FNV0, bm), gr_mark_texture_dirty(bm)); }
 void bitmaps_w_gr_tcache_free(int bm) { SHIM_VOID(K_tcache_free, hi(FNV0, bm), gr_tcache_free(bm)); }
 void bitmaps_w_gr_page_in(int bm, int flags)
@@ -329,11 +336,13 @@ void bitmaps_w_exp_bm_entries_allocated(int index, int count)
 {
     SHIM_VOID(K_exp_allocated, hi(hi(FNV0, index), count), exp_bm_entries_allocated(index, count));
 }
+#endif
 void bitmaps_w_exp_bm_loaded(int index, int count, const char *filename, int w, int h, int reduced)
 {
     SHIM_VOID(K_exp_loaded, hi(hi(hi(hi(hs(hi(FNV0, index), filename), count), w), h), reduced != 0),
               exp_bm_loaded(index, count, filename, w, h, reduced != 0));
 }
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void bitmaps_w_process_command(int types)
 {
     bm_call c(K_command, hi(FNV0, types));
@@ -345,14 +354,17 @@ void bitmaps_w_process_command(int types)
         arg_type = (unsigned)c.e->aux;
 }
 void bitmaps_w_print_to_console(const char *s, int flags) { SHIM_VOID(K_print, hi(hs(FNV0, s), flags), print_to_console(s, flags)); }
+#endif
 
 // ---- Made live in every mode -----------------------------------------------------------------------------------------------------------
 int bitmaps_r_exp_bm_nominal_size(int index, int *w, int *h) { return exp_bm_nominal_size(index, w, h); }
+#ifndef RUST_BITMAPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *bitmaps_r_names_add(const char *s) { return bm_name_string_pool.Add(s); }
 int bitmaps_r_names_get_length() { return bm_name_string_pool.GetLength(); }
 void bitmaps_r_names_set_length(unsigned int n) { bm_name_string_pool.SetLength(n); }
 void bitmaps_r_names_reset() { bm_name_string_pool.Reset(); }
 void bitmaps_r_file_change_ext(char *out, const char *name, const char *ext) { file_change_ext(out, name, ext); }
+#endif
 void bitmaps_r_error(int unit, int line, const char *msg)
 {
     VSDK_ERROR(unit ? "D:\\projects\\Summoner\\pccode\\vsdk\\bmpman\\targautils.cpp"

@@ -117,6 +117,7 @@ extern void (*const ui_screens_cb_ptr_confirm_quit_cb)(int);
 void (*const ui_screens_cb_ptr_confirm_new_game_cb)(int) = mainmenu_confirm_new_game_cb;
 void (*const ui_screens_cb_ptr_confirm_quit_cb)(int) = mainmenu_confirm_quit_cb;
 
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float ui_screens_cb_ui_get_scale() { return ui_get_scale(); }
 bool ui_screens_cb_progress_update(int flags) { return progress_update(flags); }
 int ui_screens_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
@@ -124,7 +125,9 @@ void ui_screens_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions
 bool ui_screens_cb_game_is_paused() { return game_is_paused(); }
 void ui_screens_cb_game_pause(int a, int b) { game_pause(a, b); }
 void ui_screens_cb_game_unpause() { game_unpause(); }
+#endif
 void ui_screens_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ui_screens_cb_ui_message_box_is_active() { return ui_message_box_is_active(); }
 bool ui_screens_cb_point_in_rect(int px, int py, int x, int y, int w, int h) { return point_in_rect(px, py, x, y, w, h); }
 bool ui_screens_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button); }
@@ -145,15 +148,19 @@ void ui_screens_cb_ui_message_box_show(const char *title, const char *text, int 
 }
 int ui_screens_cb_savegame_location_allowed() { return savegame_location_allowed(); }
 void ui_screens_cb_level_format_display_name(char *out, int level) { level_format_display_name(out, level); }
+#endif
 int ui_screens_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 int ui_screens_cb_sprintf_str(char *out, const char *fmt, const char *s) { return sprintf(out, fmt, s); }
 int ui_screens_cb_sprintf_2i(char *out, const char *fmt, int a, int b) { return sprintf(out, fmt, a, b); }
 unsigned ui_screens_cb_cur_character_flags() { return cur_character->flags; }
 int ui_screens_cb_local_player_handle() { return mp_local_player->object->handle; }
 unsigned ui_screens_cb_mp_player_flags(void *p) { return ((mp_player *)p)->flags; }
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_screens_cb_living_from_handle(int handle) { return living_from_handle(handle); }
+#endif
 void ui_screens_cb_character_xp_death_penalty(void *c) { character_xp_death_penalty((Character *)c); }
 void ui_screens_cb_mp_player_disconnected(int reason, bool quit) { mp_player_disconnected(reason, quit); }
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_screens_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
 void ui_screens_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void ui_screens_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
@@ -169,6 +176,7 @@ void ui_screens_cb_gr_string(int x, int y, const char *s, int font, unsigned mod
 #endif
 }
 char *ui_screens_cb_localize_string_or_invalid(char **p) { return localize_string_or_invalid(p); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

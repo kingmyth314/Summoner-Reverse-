@@ -112,6 +112,7 @@ void kl_cpp_avoid_spline_free(int index)
 }
 #endif
 
+#ifndef RUST_KHOSANI_LAB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rs_cb_kl_avoid_spline_create(avoid_spline_def *def)
 {
 #ifdef RUST_KHOSANI_LAB_CHECK
@@ -134,7 +135,9 @@ extern "C" void rs_cb_kl_avoid_spline_free(int index)
 #endif
     avoid_spline_free(index);
 }
+#endif
 
+#ifndef RUST_KHOSANI_LAB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rs_cb_kl_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 extern "C" void rs_cb_kl_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
 extern "C" int rs_cb_kl_music_find_by_name(const char *name) { return music_find_by_name(name); }
@@ -151,7 +154,9 @@ extern "C" void rs_cb_kl_npc_set_disabled(const char *name, bool disabled) { scr
 extern "C" bool rs_cb_kl_npc_is_dead(const char *name) { return script_npc_is_dead(name); }
 extern "C" void rs_cb_kl_npc_send_go(const char *name) { script_npc_send_go(name); }
 extern "C" int rs_cb_kl_object_find(const char *name) { return script_object_find(name); }
+#endif
 extern "C" void rs_cb_kl_object_set_end_mode(int index, int mode) { script_objects[index].end_mode = mode; }
+#ifndef RUST_KHOSANI_LAB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_kl_object_say(int index, const char *text, float time) { script_object_say(index, text, time); }
 extern "C" bool rs_cb_kl_player_near_navpoint(const char *name, float dist) { return script_player_near_navpoint(name, dist); }
 extern "C" void rs_cb_kl_party_gain_xp(int xp) { script_party_gain_xp(xp); }
@@ -159,6 +164,7 @@ extern "C" void rs_cb_kl_party_acquire_item(const char *name, int count) { scrip
 extern "C" int rs_cb_kl_party_count_item_by_name(const char *name) { return party_count_item_by_name(name); }
 extern "C" void rs_cb_kl_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
 extern "C" void rs_cb_kl_hud_show_message(const char *text) { hud_show_message(text); }
+#endif
 // The Giant Salamanka's fields (khosani_lab.rs, SAL_*).
 extern "C" bool rs_cb_kl_sal_get(int field)
 {
@@ -187,12 +193,16 @@ extern "C" bool rs_cb_kl_navpoint_get_position(const char *name, vector3 *pos)
     return navpoint_get_position(name, pos, &orient);
 }
 extern "C" void rs_cb_kl_set_level_entry_point(int entry) { level_entry_point = entry; }
+#ifndef RUST_KHOSANI_LAB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_kl_level_find_player_starts() { level_find_player_starts(); }
+#endif
 extern "C" Character *rs_cb_kl_living_sentinel() { return &living_list; }
 extern "C" Character *rs_cb_kl_living_next(Character *c) { return c->live_next; }
 extern "C" int rs_cb_kl_character_type(Character *c) { return c->type; }
 extern "C" void rs_cb_kl_character_pos(Character *c, vector3 *out) { *out = c->pos; }
+#ifndef RUST_KHOSANI_LAB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_kl_place_at_party_start(Character *c, int slot) { c->place_at_party_start(slot); }
+#endif
 
 // ---- The public names ------------------------------------------------------------------------------------------------
 

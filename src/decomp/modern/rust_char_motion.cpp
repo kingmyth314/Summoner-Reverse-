@@ -161,6 +161,7 @@ static bool rust_side;   // the Rust half of a comparison runs: the console line
 
 extern "C" {
 // the animation instance
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_bounding_sphere(character_instance *i, vector3 *centre, float *r) { i->get_bounding_sphere(centre, r); }
 void char_motion_cb_start_anim(character_instance *i, int anim, float weight, bool held, float speed)
 {
@@ -177,15 +178,19 @@ void char_motion_cb_clear_state_anims(character_instance *i) { i->clear_state_an
 void char_motion_cb_clear_action_anims(character_instance *i) { i->clear_action_anims(); }
 void char_motion_cb_set_state_weight(character_instance *i, int anim, float weight) { i->set_state_weight(anim, weight); }
 float char_motion_cb_anim_root_speed(character_instance *i, int anim) { return i->get_anim_root_speed(anim); }
+#endif
 void char_motion_cb_root_velocity(character_instance *i, vector3 *out) { *out = i->get_root_velocity(); }
 void char_motion_cb_sum_root_velocity(character_instance *i, vector3 *out) { *out = i->sum_root_velocity(); }
 void char_motion_cb_motion_delta(character_instance *i, float dt, vector3 *out) { *out = i->get_motion_delta(dt); }
 void char_motion_cb_turn_delta(character_instance *i, float dt, quaternion *out) { *out = i->take_turn_delta(dt); }
 void char_motion_cb_root_offset(character_instance *i, float dt, vector3 *out) { *out = i->get_root_offset(dt); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_tag_pos(character_instance *i, vector3 *out, int *value, int tag) { i->get_tag_pos(out, value, tag); }
 bool char_motion_cb_trigger_hit(character_instance *i, const char *name) { return i->anim_trigger_hit(name); }
 int char_motion_cb_find_mesh_tag(ca_character *ch, const char *name) { return ch->find_mesh_tag(name); }
+#endif
 // vectors and matrices
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
 int char_motion_cb_is_zero(const vector3 *v) { return v->is_zero(); }
 void char_motion_cb_normalize(vector3 *v) { v->normalize(); }
@@ -195,18 +200,24 @@ float char_motion_cb_atan2(float y, float x) { return atan2_fast(y, x); }
 void char_motion_cb_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
 void char_motion_cb_extract_angles(const matrix *m, float *p, float *b, float *h) { m->extract_angles(p, b, h); }
 void char_motion_cb_set_from_axis_angle(matrix *m, const vector3 *axis, float angle) { m->set_from_axis_angle(*axis, angle); }
+#endif
 void char_motion_cb_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
 // the AI
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_formation_slot_position(ai_state *ai, vector3 *out, const vector3 *base, const vector3 *dir, int slot)
 {
     ai->formation_slot_position(out, base, dir, slot);
 }
+#endif
 void char_motion_cb_travel_to_xyz(ai_state *ai, const vector3 *p) { ai->travel_to_xyz(*p); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_travel_to_point(ai_state *ai, vector3 *p, int priority) { ai->travel_to_point(p, priority); }
+#endif
 void char_motion_cb_add_travel(ai_state *ai, vector3 *p, int layer, int priority, bool walk)
 {
     ai->add_travel(p, layer, priority, walk);
 }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool char_motion_cb_is_traveling_sub0(ai_state *ai) { return ai->is_traveling_sub0(); }
 bool char_motion_cb_is_traveling_sub1(ai_state *ai) { return ai->is_traveling_sub1(); }
 void char_motion_cb_go_idle(ai_state *ai) { ai->go_idle(); }
@@ -214,25 +225,34 @@ void char_motion_cb_go_inactive(ai_state *ai) { ai->go_inactive(); }
 bool char_motion_cb_is_mode(ai_state *ai, int mode, int sub) { return ai->is_mode(mode, sub); }
 bool char_motion_cb_is_combat_e_or_sneak_attack(ai_state *ai) { return ai->is_combat_e_or_sneak_attack(); }
 int char_motion_cb_get_combat_style(ai_state *ai) { return ai->get_combat_style(); }
+#endif
 int char_motion_cb_goal_find(ai_state *ai, int mask, int type, int f) { return ai->goal_find(mask, type, 0, 0, -1, 0, 0, f); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool char_motion_cb_conversation_is_idle() { return conversation_active.is_idle(); }
 bool char_motion_cb_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
+#endif
 // bosses
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float char_motion_cb_boss_radius(char_info *info) { return charinfo_boss_radius(info); }
 float char_motion_cb_boss_height(char_info *info) { return charinfo_boss_height(info); }
 void char_motion_cb_boss_remap_in(Character *c, int *anims) { boss_anim_remap_in(c, anims); }
 void char_motion_cb_boss_remap_out(Character *c, int *anims) { boss_anim_remap_out(c, anims); }
 bool char_motion_cb_boss_attack_range(Character *c, float *out) { return boss_get_attack_range(c, out); }
+#endif
 // the level and the navigation mesh
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float char_motion_cb_fog_far() { return char_fog_get_far(); }
 bool char_motion_cb_cull_sphere(const vector3 *pos, float radius) { return gr_cull_sphere(pos, radius, 0); }
+#endif
 void char_motion_cb_raycast_draw_lists(lobj_ray *ray, lobj_hit *hit, int *index, bool *blocked)
 {
     lobj_raycast_draw_lists(ray, hit, index, blocked, 0);
 }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
 void char_motion_cb_raycast(int index, lobj_ray *ray, lobj_hit *hit) { lobj_raycast(index, ray, hit, true); }
 int char_motion_cb_lobj_get_layer(int index) { return lobj_get_layer(index); }
+#endif
 // update_layer's error (living_entity.cpp, "line 3850" of the original): the endless DebugError loop.
 void char_motion_cb_layer_error(int lobj_index)
 {
@@ -243,6 +263,7 @@ void char_motion_cb_layer_error(int lobj_index)
                   "the world.", lobjs[lobj_index].name);
     VSDK_ERROR("D:\\projects\\Summoner\\pccode\\Engine\\Objects\\living_entity.cpp", 3850, text);
 }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_motion_cb_face_surface(int index, int face) { return lobj_face_get_surface(index, face); }
 bool char_motion_cb_pf_navigable(const vector3 *p, int size, int layer) { return pf_point_is_navigable(p, size, layer); }
 bool char_motion_cb_pf_slide(const vector3 *from, const vector3 *to, vector3 *out, int size, int layer)
@@ -250,26 +271,36 @@ bool char_motion_cb_pf_slide(const vector3 *from, const vector3 *to, vector3 *ou
     return pf_slide_move(from, to, out, size, layer);
 }
 bool char_motion_cb_pf_nearest(vector3 *p, int size, int layer) { return pf_find_nearest_navigable_point(p, size, layer); }
+#endif
 int char_motion_cb_pf_trace(const vector3 *p, int layer, const vector3 *dest) { return pf_trace_edge_crossings(p, layer, *dest); }
 // objects, effects, sounds
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *char_motion_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 obj *char_motion_cb_obj_from_handle(int handle) { return obj_from_handle(handle); }
 float char_motion_cb_effect_time_left(obj *fx) { return ((effect_object *)fx)->instance->get_time_left(); }
+#endif
 void char_motion_cb_fx_remove_missiles_from(int anim) { fx_remove_missiles_from(anim); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_motion_cb_fx_add(const char *effect, const vector3 *pos, const matrix *orient)
 {
     return fx_add_effect(effect, pos, orient, 1);
 }
+#endif
 int char_motion_cb_fx_attach(const char *effect, int handle) { return fx_attach_to_character(effect, handle, -1, -1, 0, 0); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool char_motion_cb_fx_is_finished(int fx) { return fx_is_finished(fx, 0); }
 bool char_motion_cb_snd_is_playing(int sig) { return snd_is_playing(sig); }
 void char_motion_cb_snd_stop_fade(int sig, int ms) { snd_stop_fade(sig, ms); }
 int char_motion_cb_sound_play_3d_at(int sound, const vector3 *pos) { return sound_play_3d_at(sound, pos); }
+#endif
 void char_motion_cb_snd_get_frequency(int sig, unsigned int *out) { snd_get_frequency(sig, out); }
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_motion_cb_snd_set_frequency(int sig, int freq) { snd_set_frequency(sig, freq); }
 int char_motion_cb_rand() { return rand(); }
 float char_motion_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
+#endif
 // the character functions of the other lanes, and the rest
+#ifndef RUST_CHAR_MOTION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool char_motion_cb_is_badly_hurt(Character *c) { return c->is_badly_hurt(); }
 bool char_motion_cb_has_status(Character *c, int status) { return c->has_status(status); }
 int char_motion_cb_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
@@ -281,6 +312,7 @@ move_info *char_motion_cb_find_move_alt(char_info *info, int category, int id)
     return charinfo_find_move_alt(info, category, id, 1);
 }
 bool char_motion_cb_weapon_is_ranged(weapon_info *w) { return weapon_is_ranged(w); }
+#endif
 int char_motion_cb_ini_boss_height() { return exp_ini_int("Fixes", "BossHeight", 0); }
 void char_motion_cb_print_blend(const char *name, float blend)
 {

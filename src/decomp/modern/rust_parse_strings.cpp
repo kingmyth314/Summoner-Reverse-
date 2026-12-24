@@ -62,11 +62,13 @@ static_assert(sizeof(vector3) == 12 && sizeof(matrix) == 36, "vector3 / matrix l
 extern "C" {
 void *parse_strings_new_chars(int n) { return new char[n]; }
 void parse_strings_delete(void *p) { delete (char *)p; }
+#ifndef RUST_PARSE_STRINGS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void parse_strings_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
 void parse_strings_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
 void parse_strings_file_write_line(File *f, const char *text, int len) { f->write_line(text, len); }
 int parse_strings_packfile_read_whole_file(char *buf, int size, const char *name) { return packfile_read_whole_file(buf, size, name); }
 void parse_strings_deallocate_from_commonblock(void *p) { deallocate_from_commonblock(p); }
+#endif
 }
 
 // ---- The module ---------------------------------------------------------------------------------------------------------

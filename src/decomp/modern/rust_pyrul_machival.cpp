@@ -87,6 +87,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the units) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *pyrul_machival_cb_living_from_handle(int h) { return living_from_handle(h); }
 void pyrul_machival_cb_process_command(int types) { process_command(types); }
 void pyrul_machival_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
@@ -127,10 +128,12 @@ bool pyrul_machival_cb_ai_is_mode(ai_state *s, int mode, int sub) { return s->is
 void pyrul_machival_cb_ai_disable_2f(ai_state *s) { s->disable_2f(); }
 bool pyrul_machival_cb_ai_can_be_knocked_down(ai_state *s) { return s->can_be_knocked_down(); }
 void pyrul_machival_cb_ai_knock_down(ai_state *s, int ms) { s->knock_down(ms); }
+#endif
 bool pyrul_machival_cb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 bool pyrul_machival_cb_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
 bool pyrul_machival_cb_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
 bool pyrul_machival_cb_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *pyrul_machival_cb_get_current_move(Character *c) { return c->get_current_move(); }
 move_info *pyrul_machival_cb_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
 int pyrul_machival_cb_play_move(Character *c, int move, float speed, bool keep, bool clear_actions, bool held)
@@ -185,6 +188,7 @@ void pyrul_machival_cb_boss_ai_parse_table(const char *name, int stages, boss_at
     boss_ai_parse_table(name, stages, table, n);
 }
 navpoint *pyrul_machival_cb_navpoint_find(const char *name) { return navpoint_find(name); }
+#endif
 bool pyrul_machival_cb_mp_is_client() { return MP_IS_CLIENT(); }
 bool pyrul_machival_cb_mp_is_host() { return MP_IS_HOST(); }
 void pyrul_machival_cb_mp_send_swi_boss(Character *boss, int mode, int submode) { mp_send_swi_boss(boss, mode, submode); }

@@ -89,9 +89,11 @@ float exp_tentacle_flight_time[NUM_TENTACLES];
 // ---- The shims (the Rust's calls out of the unit) ---------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_TENTACLE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_tentacle_cb_living_from_handle(int h) { return living_from_handle(h); }
 float rs_tentacle_cb_frand() { return frand(); }
 int rs_tentacle_cb_ini_int(const char *section, const char *key, int def) { return exp_ini_int(section, key, def); }
+#endif
 // exp_log's text: formatted here as exp_log formats it (_vsnprintf into 1,024 bytes; the Rust passes the unit's
 // format and arguments) and written as one "%s" line, as the unit's exp_tentacle_trace does.
 void rs_tentacle_cb_log(const char *fmt, ...)
@@ -107,16 +109,19 @@ void rs_tentacle_cb_log(const char *fmt, ...)
     line[sizeof line - 1] = 0;
     exp_log("%s", line);
 }
+#ifndef RUST_TENTACLE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tentacle_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_tentacle_cb_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
 void rs_tentacle_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 bool rs_tentacle_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 bool rs_tentacle_cb_timer_valid(GameTimer *t) { return t->valid(); }
+#endif
 bool rs_tentacle_cb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 void rs_tentacle_cb_combat_set_owner(Character *c, Character *owner) { c->combat.set_owner(owner); }
 bool rs_tentacle_cb_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
 bool rs_tentacle_cb_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
 bool rs_tentacle_cb_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
+#ifndef RUST_TENTACLE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_tentacle_cb_move_playing(Character *c, int anim, float *t) { return c->move_playing(anim, t); }
 move_info *rs_tentacle_cb_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
 int rs_tentacle_cb_play_move(Character *c, int move, float speed, bool keep, bool clear_actions, bool held)
@@ -168,9 +173,11 @@ int rs_tentacle_cb_fx_attach_to_character(const char *effect, int handle, int ta
 {
     return fx_attach_to_character(effect, handle, tag, source, a, b);
 }
+#endif
 bool rs_tentacle_cb_mp_is_host() { return MP_IS_HOST() ? true : false; }
 void rs_tentacle_cb_mp_send_obj_update(Character *c, int a) { mp_send_obj_update(c, a); }
 void rs_tentacle_cb_mp_send_swi_boss(Character *c, int mode, int sub) { mp_send_swi_boss(c, mode, sub); }
+#ifndef RUST_TENTACLE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tentacle_cb_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
 bool rs_tentacle_cb_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
 bool rs_tentacle_cb_pf_find_nearest_navigable_point(vector3 *pos, int size, int layer)
@@ -178,6 +185,7 @@ bool rs_tentacle_cb_pf_find_nearest_navigable_point(vector3 *pos, int size, int 
     return pf_find_nearest_navigable_point(pos, size, layer);
 }
 navpoint *rs_tentacle_cb_navpoint_find(const char *name) { return navpoint_find(name); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

@@ -256,7 +256,7 @@ extern "C" {
     pub fn dh_host_trace_on() -> c_int;
     /// modern_host_trace("%s", line).
     pub fn dh_host_trace(line: *const c_char);
-    pub fn dh_host_trace_init();
+    #[cfg_attr(feature = "retired_host_display", link_name = "_Z22modern_host_trace_initv")] pub fn dh_host_trace_init();
     pub fn dh_globals_image_winmain();
     pub fn dh_startup_lists_winmain();
     /// [Debug] PixTrace's OpenGL reading, when it wants this frame (modern/pix_trace.cpp).

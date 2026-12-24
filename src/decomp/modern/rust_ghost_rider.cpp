@@ -79,13 +79,16 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_GHOST_RIDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_gr_living_from_handle(int h) { return living_from_handle(h); }
 Character *rs_cb_gr_obj_from_handle(int h) { return (Character *)obj_from_handle(h); }
 Character *rs_cb_gr_get_mount(Character *c) { return c->get_mount(); }
 Character *rs_cb_gr_get_rider(Character *c) { return c->get_rider(); }
 bool rs_cb_gr_has_status(Character *c, int id) { return c->has_status(id); }
 void *rs_cb_gr_get_current_move(Character *c) { return c->get_current_move(); }
+#endif
 bool rs_cb_gr_combat_is_busy(Character *c) { return c->combat.is_busy(); }
+#ifndef RUST_GHOST_RIDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gr_set_ai_active(Character *c, int on) { c->set_ai_active(on); }
 int rs_cb_gr_perform_spell_cast(Character *c, int spell, bool arg) { return c->perform_spell_cast(spell, arg); }
 void rs_cb_gr_process_anim(Character *c, float frametime) { c->process_anim(frametime); }
@@ -134,19 +137,25 @@ void rs_cb_gr_character_equip_item(item_info **old1, item_info **old2, Character
     character_equip_item(old1, old2, c, slot, item);
 }
 void rs_cb_gr_item_free(item_info *item) { item_free(item); }
+#endif
 const char *rs_cb_gr_level_filename() { return level_filename; }
+#ifndef RUST_GHOST_RIDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gr_spell_cast_execute(Character *caster, int spell, int target, vector3 *pos, int layer, int a, int source_type, int b)
 {
     spell_cast_execute(caster, spell, target, pos, layer, a, source_type, b);
 }
+#endif
 bool rs_cb_gr_test_defense(Character *c, Character *t) { return living_combat_test_defense(&c->combat, &t->combat); }
 bool rs_cb_gr_resolve_hit_vs(Character *c, Character *t) { return living_combat_resolve_hit_vs(&c->combat, &t->combat); }
+#ifndef RUST_GHOST_RIDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_gr_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
+#endif
 layer_lobj_list *rs_cb_gr_layer_ground(int layer) { return level_layer_ground[layer]; }
 int rs_cb_gr_layer_list_count(layer_lobj_list *list) { return list->count; }
 int rs_cb_gr_layer_list_index(layer_lobj_list *list, int i) { return list->indices[i]; }
 int rs_cb_gr_num_lobjs() { return num_lobjs; }
 int rs_cb_gr_lobj_layer_n(int i, int n) { return lobjs[i].get_layer_n(n); }
+#ifndef RUST_GHOST_RIDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gr_lobj_raycast(int index, lobj_ray *ray, lobj_hit *hit, bool clear) { lobj_raycast(index, ray, hit, clear); }
 void rs_cb_gr_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_gr_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
@@ -167,6 +176,7 @@ ai_path *rs_cb_gr_ai_path_find_new(ai_state *s, vector3 *from, int from_layer, v
 }
 void rs_cb_gr_process_command(int types) { process_command(types); }
 void rs_cb_gr_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

@@ -316,15 +316,21 @@ const char *rs_ls_core_cb_xstr(int id)
     default: return XSTR("Quest Journal Updated", 476);
     }
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *rs_ls_core_cb_localize(char **slot) { return localize_string_or_invalid(slot); }
+#endif
 // console
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_process_command(int t) { process_command(t); }
 void rs_ls_core_cb_print_to_console(const char *s) { print_to_console(s, 0); }
+#endif
 // level globals
 char *rs_ls_core_cb_level_filename() { return level_filename; }
 char *rs_ls_core_cb_level_script_name() { return level_script_name; }
 // characters
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_ls_core_cb_char_get_name(Character *c) { return c->get_name(); }
+#endif
 const char *rs_ls_core_cb_char_name_field(Character *c) { return c->name; }
 int rs_ls_core_cb_char_type(Character *c) { return c->type; }
 unsigned rs_ls_core_cb_char_flags(Character *c) { return c->flags; }
@@ -332,6 +338,7 @@ unsigned rs_ls_core_cb_char_obj_flags(Character *c) { return c->obj_flags; }
 int rs_ls_core_cb_char_species(Character *c) { return c->info->species; }
 int rs_ls_core_cb_char_handle(Character *c) { return c->handle; }
 int rs_ls_core_cb_char_level(Character *c) { return c->level; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_char_save_state(Character *c, ubyte *buf) { return c->save_state(buf); }
 int rs_ls_core_cb_char_load_state(Character *c, ubyte *buf) { return c->load_state(buf); }
 int rs_ls_core_cb_character_save_state_size() { return character_save_state_size(); }
@@ -339,42 +346,55 @@ void rs_ls_core_cb_char_set_ai_active(Character *c, int on) { c->set_ai_active(o
 void rs_ls_core_cb_char_set_name(Character *c, const char *n) { c->set_name(n); }
 void rs_ls_core_cb_char_ai_reset(Character *c) { c->ai.reset(); }
 bool rs_ls_core_cb_char_ai_is_mode(Character *c, int mode) { return c->ai.is_mode(mode, -1); }
+#endif
 int rs_ls_core_cb_char_ai_target(Character *c) { return c->ai.target; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_char_add_xp(Character *c, int xp) { c->add_xp(xp, 0, 0); }
 void rs_ls_core_cb_char_ai_goals_clear(Character *c) { c->ai.goals_clear(); }
 void rs_ls_core_cb_char_ai_go_idle(Character *c) { c->ai.go_idle(); }
 void *rs_ls_core_cb_char_get_current_move(Character *c) { return (void *)c->get_current_move(); }
 void rs_ls_core_cb_char_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }
+#endif
 Character *rs_ls_core_cb_living_first(int list) { return list ? living_list_inactive.live_next : living_list.live_next; }
 Character *rs_ls_core_cb_living_end(int list) { return list ? &living_list_inactive : &living_list; }
 Character *rs_ls_core_cb_char_live_next(Character *c) { return c->live_next; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_ls_core_cb_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 Character *rs_ls_core_cb_living_create(int kind, int ci, int a8)
 {
     return living_entity_create(kind, ci, &vector3_zero, &identity_matrix, 1, 0, 0, a8, 0);
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_charinfo_find_by_species(int s) { return charinfo_find_by_species(s); }
+#endif
 const char *rs_ls_core_cb_charinfo_name(int ci) { return char_infos[ci].name; }
 // players
 Player *rs_ls_core_cb_player_first(int list) { return list ? player_list_other.next : party_list.next; }
 Player *rs_ls_core_cb_player_end(int list) { return list ? &player_list_other : &party_list; }
 Player *rs_ls_core_cb_player_next(Player *p) { return p->next; }
 int rs_ls_core_cb_player_handle(Player *p) { return p->handle; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Player *rs_ls_core_cb_player_from_handle(int h) { return player_from_handle(h); }
 Player *rs_ls_core_cb_player_alloc_slot() { return player_alloc_slot(); }
 void rs_ls_core_cb_player_init_from_character(Player *p, Character *c) { p->init_from_character(c); }
+#endif
 float rs_ls_core_cb_player_lent_max_hp(Player *p) { return p->lent_max_hp; }
 void rs_ls_core_cb_player_set_lent_max_hp(Player *p, float v) { p->lent_max_hp = v; }
 int rs_ls_core_cb_player_skill_points(Player *p) { return p->skill_points; }
 void rs_ls_core_cb_player_set_skill_points(Player *p, int v) { p->skill_points = v; }
 void rs_ls_core_cb_player_set_skill_cap(Player *p, int level) { p->skill_cap = (int)xp_level_skill_cap(level); }
 void rs_ls_core_cb_party_remove_member(const char *name) { party_remove_member(name); }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_party_sort_by_species() { party_sort_by_species(); }
 void rs_ls_core_cb_party_set_leader(Player *p) { party_set_leader(p); }
+#endif
 void rs_ls_core_cb_party_toggle_hold() { party_toggle_hold(); }
 void rs_ls_core_cb_party_member_join(const char *name) { party_member_join(name, 1, 0, 1, -1); }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_party_set_level(int level) { party_set_level(level); }
 void rs_ls_core_cb_party_acquire_item(const char *name) { script_party_acquire_item(name, 1); }
+#endif
 int rs_ls_core_cb_party_count_item_type(int t) { return party_count_item_by_name(item_types[t].name); }
 // AI groups
 ai_group *rs_ls_core_cb_group(int k, int *count, int *leader, unsigned *flags)
@@ -386,14 +406,18 @@ ai_group *rs_ls_core_cb_group(int k, int *count, int *leader, unsigned *flags)
     return g;
 }
 int rs_ls_core_cb_group_member(int k, int i) { return ai_groups[k].members[i]; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 ai_group *rs_ls_core_cb_group_create(Character *c) { return ai_group_create(c); }
 void rs_ls_core_cb_group_add_member(ai_group *g, Character *c) { ai_group_add_member(g, c); }
+#endif
 void rs_ls_core_cb_group_set_flags(ai_group *g, unsigned flags)
 {
     g->flags = flags;
     g->timer.SetTimeout(0);
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_groups_reset() { ai_groups_reset(); }
+#endif
 // objects, items, containers
 obj *rs_ls_core_cb_obj_first() { return obj_active_list.next; }
 obj *rs_ls_core_cb_obj_end() { return &obj_active_list; }
@@ -434,9 +458,11 @@ const char *rs_ls_core_cb_level_item_name(int i) { return level_items[i].name; }
 container *rs_ls_core_cb_container(int ci) { return &containers[ci]; }
 int rs_ls_core_cb_cont_type(container *c) { return c->type; }
 int rs_ls_core_cb_cont_num_items(container *c) { return c->num_items; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 item_obj *rs_ls_core_cb_cont_get_item(container *c, int i) { return c->get_item(i); }
 void rs_ls_core_cb_cont_remove_item(container *c, item_obj *it) { c->remove_item(it); }
 void rs_ls_core_cb_cont_add_item(container *c, item_obj *it) { c->add_item(it); }
+#endif
 void rs_ls_core_cb_cont_deinit(container *c) { c->deinit(); }
 void rs_ls_core_cb_cont_pos(container *c, float *out)
 {
@@ -454,8 +480,10 @@ container *rs_ls_core_cb_container_create(const float *p)
     pos.z = p[2];
     return container_obj_create(&pos, 0);
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 item_info *rs_ls_core_cb_item_create(int t) { return item_create(t); }
 item_info *rs_ls_core_cb_item_create_by_name(const char *n) { return item_create_by_name(n); }
+#endif
 item_obj *rs_ls_core_cb_item_obj_spawn(item_info *item, const float *p, int num)
 {
     // read_item_objects' orient: the matrix of the three unit axes.
@@ -476,7 +504,9 @@ void rs_ls_core_cb_item_type_set_flag0(int i, bool on)
     else
         item_types[i].flags &= ~1;
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_item_type_find_by_hash(unsigned h) { return item_type_find_by_hash(h); }
+#endif
 void rs_ls_core_cb_item_display_name(char *buf, int t) { item_get_display_name(buf, &item_types[t]); }
 const char *rs_ls_core_cb_inv_item(int i, int *count, int *charges)
 {
@@ -484,15 +514,21 @@ const char *rs_ls_core_cb_inv_item(int i, int *count, int *charges)
     *charges = party_inventory[i].item->charges;
     return party_inventory[i].item->type->name;
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_inv_clear() { party_inventory_clear(); }
 void rs_ls_core_cb_inv_add_type(int t, int count, int charges) { party_inventory_add_type(t, count, charges, 1); }
+#endif
 int rs_ls_core_cb_inv_find_type(int t) { return party_inventory_find_type(&item_types[t]); }
 int rs_ls_core_cb_inv_slot_count(int slot) { return party_inventory[slot].count; }
 void rs_ls_core_cb_inv_slot_set_count(int slot, int v) { party_inventory[slot].count = v; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_inv_remove(int slot) { party_inventory_remove(slot, 1, 1); }
+#endif
 // camera
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_cam_get_state(uint *st) { game_camera.get_state(st); }
 void rs_ls_core_cb_cam_reset_default() { game_camera.reset_default(); }
+#endif
 void rs_ls_core_cb_cam_restore(const uint *src, Character *target)
 {
     uint state[9];
@@ -512,7 +548,9 @@ void rs_ls_core_cb_cam_restore(const uint *src, Character *target)
     }
 }
 // script objects, doors, level containers, labels, navpoints
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_script_object_find(const char *name) { return script_object_find(name); }
+#endif
 const char *rs_ls_core_cb_so_trigger(int so, int *level)
 {
     *level = script_objects[so].trigger_level;
@@ -522,7 +560,9 @@ int rs_ls_core_cb_so_handle(int so) { return script_objects[so].handle; }
 int rs_ls_core_cb_so_suspended(int so) { return script_objects[so].suspended; }
 void rs_ls_core_cb_so_set_suspended(int so) { script_objects[so].suspended = 1; }
 void rs_ls_core_cb_so_resume(int so) { script_object_resume(&script_objects[so]); }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_lc_find_by_hash(unsigned h) { return lc_find_by_hash(h); }
+#endif
 lobj *rs_ls_core_cb_lc_object(int lc) { return lc_entries[lc].object; }
 void rs_ls_core_cb_lc_mark_flag(int lc) { lc_entries[lc].flags |= 1; }
 const char *rs_ls_core_cb_lobj_name(lobj *o) { return o->name; }
@@ -564,7 +604,9 @@ const char *rs_ls_core_cb_label_get(automap_label *l, float *xz, int *layer)
     *layer = l->layer;
     return l->text;
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_label_alloc() { return automap_label_alloc(); }
+#endif
 void rs_ls_core_cb_label_set(int index, float x, float z, int layer, const char *text)
 {
     automap_label *l = &::automap_labels[index];
@@ -607,12 +649,14 @@ int rs_ls_core_cb_raycast(const float *r, const unsigned *flags, float *t, int *
 int rs_ls_core_cb_face_layer(int face) { return lobj_from_index(face)->get_layer_n(0); }
 // the rest
 const void *rs_ls_core_cb_thumb_pixels() { return saveload_thumbnail_pixels; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_hud_quest_updated() { hud_show_message(XSTR("Quest Journal Updated", 476)); }
 void rs_ls_core_cb_dialogue_show_line(const char *buf) { dialogue_show_line(buf, 1, 0); }
 void rs_ls_core_cb_set_topic_available(const char *topic, bool on)
 {
     conversation_db.set_topic_available(conversation_db.speaker->name, topic, on);
 }
+#endif
 const char *rs_ls_core_cb_action(dialogue_action *a, int *kind, int *value, int *species, const char **flag)
 {
     *kind = a->kind;
@@ -623,24 +667,32 @@ const char *rs_ls_core_cb_action(dialogue_action *a, int *kind, int *value, int 
 }
 void rs_ls_core_cb_call_action_hook(void (*f)(dialogue_action *), dialogue_action *a) { f(a); }
 char rs_ls_core_cb_call_use_hook(char (*f)(const char *), const char *name) { return f(name); }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_gameseq_state() { return gameseq_get_state(); }
 void rs_ls_core_cb_file_change_ext(char *dst, const char *src, const char *ext) { file_change_ext(dst, src, ext); }
 void rs_ls_core_cb_file_strip_ext(char *dst, const char *src) { file_strip_ext(dst, src); }
+#endif
 void rs_ls_core_cb_save_prepare()
 {
     saveload_capture_thumbnail();
     conversation_db.save_state();
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_core_cb_savegame_write(const char *filename, const char *desc) { return savegame_state.write(filename, 0, desc); }
 int rs_ls_core_cb_savegame_read(const char *filename, int slot) { return savegame_state.read(filename, slot); }
+#endif
 int rs_ls_core_cb_savegame_read_info(const char *filename, char *ln, char *sn, int *unk, float *t, char *desc)
 {
     return savegame_state.read_info(filename, ln, sn, unk, t, desc, NULL);
 }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_game_change_level(const char *level, const char *script) { game_change_level(level, (void *)script); }
+#endif
 char *rs_ls_core_cb_effect_name_slot() { return level_effects[level_effect_count].name; }
+#ifndef RUST_LS_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_core_cb_create_world_effects() { level_create_world_effects(); }
 void rs_ls_core_cb_level_script_reparse() { level_script_reparse(); }
+#endif
 void rs_ls_core_cb_set_level_music(const char *name) { level_music = music_find_by_name(name); }
 const char *rs_ls_core_cb_display_name(int i, const char **text)
 {

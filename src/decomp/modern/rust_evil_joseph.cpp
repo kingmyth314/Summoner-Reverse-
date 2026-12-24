@@ -100,6 +100,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the units) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_evil_joseph_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 int rs_evil_joseph_cb_charinfo_find_by_species(int species) { return charinfo_find_by_species(species); }
 Character *rs_evil_joseph_cb_living_entity_create(int type, int info, const vector3 *pos, const matrix *orient, bool a,
@@ -130,7 +131,9 @@ int rs_evil_joseph_cb_ai_set_mode(ai_state *s, int mode, int sub) { return s->se
 bool rs_evil_joseph_cb_ai_follow_path(ai_state *s, float speed) { return s->follow_path(speed); }
 void rs_evil_joseph_cb_ai_combat_melee_attack(ai_state *s, Character *t) { s->combat_melee_attack(t); }
 void rs_evil_joseph_cb_ai_combat_close_in(ai_state *s, Character *t) { s->combat_close_in(t); }
+#endif
 bool rs_evil_joseph_cb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_evil_joseph_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 void rs_evil_joseph_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 int rs_evil_joseph_cb_boss_target_list_build(Character *boss, boss_target *list, boss_threat *table)
@@ -163,15 +166,20 @@ void rs_evil_joseph_cb_spell_cast_execute(Character *caster, int spell, int targ
     spell_cast_execute(caster, spell, target, pos, layer, a, source_type, b);
 }
 void rs_evil_joseph_cb_fx_destroy(int handle) { fx_destroy(handle); }
+#endif
 // The camera shot and the blend.
 float rs_evil_joseph_cb_file_read_float(File *f) { return f->read_float(0, 0); }
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_evil_joseph_cb_file_read_int(File *f) { return f->read_int(0, 0); }
 void rs_evil_joseph_cb_file_read_vector(File *f, vector3 *v) { f->read_vector(v, 0, &file_zero_vector); }
 void rs_evil_joseph_cb_file_read_quaternion(File *f, quaternion *q) { f->read_quaternion(q, 0, &file_identity_quaternion); }
 void rs_evil_joseph_cb_track_init_tangents(anim_track *t, bool looped) { t->init_tangents(looped); }
+#endif
 void rs_evil_joseph_cb_track_get_position(anim_track *t, int time, vector3 *out) { *out = t->get_position(time); }
 void rs_evil_joseph_cb_track_get_rotation(anim_track *t, int time, bool squad, quaternion *out) { *out = t->get_rotation(time, squad); }
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_evil_joseph_cb_quat_to_matrix_b(const quaternion *q, matrix *m) { q->to_matrix_b(m); }
+#endif
 // The cutscene clock as the unit reads it (FIXED_BUILD: exp_repro_time_ms, the virtual clock of [Debug] FixedFrameTime
 // or timeGetTime; the unit's `#define timeGetTime exp_repro_time_ms`).
 unsigned int rs_evil_joseph_cb_cutscene_clock()
@@ -192,9 +200,11 @@ bool rs_evil_joseph_cb_g3_fixed()
     return false;
 #endif
 }
+#ifndef RUST_EVIL_JOSEPH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_evil_joseph_cb_tcb_ease(float t, float a, float b) { return tcb_ease(t, a, b); }
 void rs_evil_joseph_cb_extract_angles(const matrix3 *m, float *p, float *b, float *h) { m->extract_angles(p, b, h); }
 void rs_evil_joseph_cb_set_from_angles(matrix3 *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

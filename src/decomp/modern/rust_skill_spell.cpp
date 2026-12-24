@@ -186,6 +186,7 @@ static gr::Mode mode_of(unsigned bits)
 static Character *C(void *c) { return (Character *)c; }
 
 extern "C" {
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float skill_spell_cb_ui_get_scale() { return ui_get_scale(); }
 bool skill_spell_cb_progress_update(int flags) { return progress_update(flags); }
 int skill_spell_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
@@ -247,18 +248,24 @@ void skill_spell_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g
 void skill_spell_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 void skill_spell_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 char *skill_spell_cb_localize_string_or_invalid(char **p) { return localize_string_or_invalid(p); }
+#endif
 int skill_spell_cb_sprintf_d(char *out, int v) { return sprintf(out, "%d", v); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_clear_choice_popup() { ClearFrameFlag5bd77c(); }
+#endif
 // The arrays passed cast to int, as the units do (the exe is not large-address aware: link-build.mjs, image base
 // 0x400000; D103).
 void skill_spell_cb_ui_choice_popup_show(const char *title, int x, int y, int num, char **items, int a, int *values, bool *enabled)
 {
     ui_choice_popup_show(title, x, y, num, items, a, (int)(intptr_t)values, (int)(intptr_t)enabled);
 }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int skill_spell_cb_ui_choice_popup_frame(int key) { return ui_choice_popup_frame(key); }
 void skill_spell_cb_ui_choice_popup_draw() { ui_choice_popup_draw(); }
 int skill_spell_cb_party_count_active() { return party_count_active(); }
+#endif
 void skill_spell_cb_party_cycle(int dir) { party_cycle(dir); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_hud_drag_icon_begin(int x, int y, int w, int h, int kind, int id) { hud_drag_icon_begin(x, y, w, h, kind, id); }
 int skill_spell_cb_skill_find_by_display_name(const char *name) { return skill_find_by_display_name(name); }
 bool skill_spell_cb_skill_is_summon(int skill) { return skill_is_summon(skill); }
@@ -267,24 +274,33 @@ bool skill_spell_cb_character_can_use_summon(int skill, void *c) { return charac
 int skill_spell_cb_spell_get_group(int spell) { return spell_get_group(spell); }
 int skill_spell_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 void *skill_spell_cb_player_from_handle(int handle) { return player_from_handle(handle); }
+#endif
 bool skill_spell_cb_cooldown_elapsed(void *p, int skill) { return ((Player *)p)->skill_cooldown[skill].elapsed(); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_player_start_skill_cooldown(void *c, int skill) { player_start_skill_cooldown(C(c), skill); }
 void skill_spell_cb_ui_clear_pick_overrides() { ui_clear_pick_overrides(); }
 void skill_spell_cb_world_pick_set_skill_filter(int skill) { world_pick_set_skill_filter(skill); }
 void skill_spell_cb_world_pick_clear_filter() { world_pick_clear_filter(); }
 void *skill_spell_cb_door_from_lobj(void *l) { return door_from_lobj((lobj *)l); }
+#endif
 float skill_spell_cb_door_lock(void *door) { return ((door_info *)door)->lock; }
 const char *skill_spell_cb_lobj_name(void *l) { return ((lobj *)l)->name; }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_two_stage_get(bool *open, bool *locked, void *l) { savegame_state.two_stage_get(open, locked, (lobj *)l); }
 void skill_spell_cb_two_stage_set(bool open, bool locked, void *l) { savegame_state.two_stage_set(open, locked, (lobj *)l); }
+#endif
 void skill_spell_cb_level_script_use(const char *name) { level_script_use(name); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_feedback_play(int species, int event, const float *pos) { feedback_play(species, event, (const vector3 *)pos); }
+#endif
 float skill_spell_cb_container_lock(void *box) { return ((container *)box)->lock; }
 void skill_spell_cb_container_clear_lock(void *box) { ((container *)box)->lock = 0.0f; }
 void skill_spell_cb_printf_pick(double skill, double lock) { printf("Pick skill %f, container %f\n", skill, lock); }
 void skill_spell_cb_printf_pick_success() { printf("Pick success!\n"); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_hud_show_message(const char *text) { hud_show_message(text); }
 void skill_spell_cb_object_open_pickup(void *box) { object_open_pickup((obj *)box); }
+#endif
 int skill_spell_cb_item_value(void *item) { return ((item_info *)item)->type->value; }
 void skill_spell_cb_item_clear_unidentified(void *item) { ((item_info *)item)->type->flags &= ~1; }
 void *skill_spell_cb_summon_player_mp_owner() { return summon_player->mp_owner; }
@@ -295,7 +311,9 @@ void skill_spell_cb_leader_progression(int i, int *skill, int *level)
     *skill = p->skill;
     *level = p->level;
 }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float skill_spell_cb_char_get_skill(void *c, int skill) { return C(c)->get_skill(skill); }
+#endif
 unsigned skill_spell_cb_char_flags(void *c) { return C(c)->flags; }
 int skill_spell_cb_char_ap(void *c) { return C(c)->ap; }
 int skill_spell_cb_char_level(void *c) { return C(c)->level; }
@@ -307,6 +325,7 @@ int skill_spell_cb_char_obj_type(void *c) { return C(c)->type; }
 float *skill_spell_cb_char_pos(void *c) { return (float *)&C(c)->pos; }
 void *skill_spell_cb_char_weapon(void *c) { return C(c)->equipment[5]; }
 int skill_spell_cb_item_weapon_class(void *item) { return ((item_info *)item)->type->weapon_class; }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool skill_spell_cb_ai_is_mode(void *c, int mode, int sub) { return C(c)->ai.is_mode(mode, sub); }
 bool skill_spell_cb_ai_is_casting(void *c) { return C(c)->ai.is_casting(); }
 bool skill_spell_cb_ai_is_attacking(void *c) { return C(c)->ai.is_attacking(); }
@@ -314,7 +333,9 @@ bool skill_spell_cb_char_has_status(void *c, int id) { return C(c)->has_status(i
 void *skill_spell_cb_char_find_move(void *c, int category, int id) { return C(c)->find_move(category, id); }
 int skill_spell_cb_char_spell_on_cooldown(void *c, int spell) { return C(c)->spell_on_cooldown(spell); }
 void skill_spell_cb_char_add_ap(void *c, float v) { C(c)->add_ap(v); }
+#endif
 void skill_spell_cb_combat_set_38(void *c, int skill) { C(c)->combat.set_38(skill); }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_ai_add_hide(void *c) { C(c)->ai.add_hide(); }
 void skill_spell_cb_ai_add_sneak(void *c) { C(c)->ai.add_sneak(); }
 void skill_spell_cb_ai_add_skill_from_behind(void *c, void *target, int priority) { C(c)->ai.add_skill_from_behind(C(target), priority); }
@@ -322,12 +343,15 @@ void skill_spell_cb_ai_add_cast_at_target(void *c, int spell, void *target, int 
 {
     C(c)->ai.add_cast_at_target(spell, C(target), priority);
 }
+#endif
 void skill_spell_cb_ai_flags_or(void *c, unsigned bits) { C(c)->ai.flags |= bits; }
+#ifndef RUST_SKILL_SPELL_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skill_spell_cb_ai_add_cast_at_point(void *c, int spell, float *pos, int layer, int priority)
 {
     C(c)->ai.add_cast_at_point(spell, (vector3 *)pos, layer, priority);
 }
 void skill_spell_cb_ai_add_cast_spell(void *c, int spell, int priority) { C(c)->ai.add_cast_spell(spell, priority); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

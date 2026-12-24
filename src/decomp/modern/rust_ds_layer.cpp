@@ -85,8 +85,10 @@ static struct ds_layer_plant {
 } ds_layer_plant_on;
 #endif
 
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ds_layer_rt_set_timeout(int *t, int ms) { ((RealtimeTimer *)t)->SetTimeout(ms); }
 extern "C" bool ds_layer_rt_elapsed(int *t) { return ((RealtimeTimer *)t)->elapsed(); }
+#endif
 
 // ---- The world calls out of the module: live, recorded (C++ side) or replayed (Rust side) ------------------------------
 enum { W_LIVE, W_REC, W_REPLAY };
@@ -307,6 +309,7 @@ static void *w_as_cpp(void *p)
     return p;
 }
 
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ds_layer_w_wav_open(const char *path, int offset, HMMIO *out, WAVEFORMATEX **fmt, WAVEFORMATEX **pcm,
                                    MMCKINFO *riff)
 {
@@ -439,6 +442,7 @@ extern "C" int ds_layer_w_acm_stream_close(HACMSTREAM s)
     wrec *r = w_next(K_ACM_CLOSE, LL(s), 0, 0, 0);
     return r ? (int)r->ret : -1;
 }
+#endif
 static int w_acm_size(int kind, HACMSTREAM s, DWORD n)
 {
     if (wmode == W_REC) {
@@ -453,6 +457,7 @@ static int w_acm_size(int kind, HACMSTREAM s, DWORD n)
     wrec *r = w_next(kind, LL(s), n, 0, 0);
     return r ? (int)r->ret : -1;
 }
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ds_layer_w_acm_stream_size(HACMSTREAM s, DWORD n)
 {
     LIVE(acm_stream_size(s, n));
@@ -494,6 +499,7 @@ extern "C" int ds_layer_w_acm_convert(HACMSTREAM s, void *src, DWORD src_len, vo
     w_out(r, dst, n);
     return (int)r->ret;
 }
+#endif
 // The calls with no out values: made and recorded, or matched.
 #define W_SIMPLE_V(kind, call, a0, a1, a2)                                                                                    \
     do {                                                                                                                      \
@@ -523,7 +529,9 @@ extern "C" int ds_layer_w_acm_convert(HACMSTREAM s, void *src, DWORD src_len, vo
         wrec *r = w_next(kind, LL(a0), LL(a1), LL(a2), 0);                                                                    \
         return r ? (int)r->ret : (fail);                                                                                      \
     } while (0)
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ds_layer_w_acm_close() { W_SIMPLE_V(K_ACM_CLOSE_ALL, acm_close(), 0, 0, 0); }
+#endif
 // sndstream's calls write its stream slots, which the module reads afterwards (ds_sound_release): the slots after the
 // call are an out value, written back in replay, so the Rust reads what the C++ read.
 #define W_STREAMS(kind, call, a0, a1, a2, ret_t, ret_expr, fail)                                                              \
@@ -549,6 +557,7 @@ extern "C" void ds_layer_w_acm_close() { W_SIMPLE_V(K_ACM_CLOSE_ALL, acm_close()
         return (ret_t)r->ret;                                                                                                 \
     } while (0)
 #define VOIDCALL(c) (c, 0)
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ds_layer_w_snd_stream_init() { W_STREAMS(K_SS_INIT, VOIDCALL(snd_stream_init()), 0, 0, 0, void, rc =, 0); }
 extern "C" void ds_layer_w_snd_stream_close_all() { W_STREAMS(K_SS_CLOSE_ALL, VOIDCALL(snd_stream_close_all()), 0, 0, 0, void, rc =, 0); }
 extern "C" void ds_layer_w_snd_stream_stop(int stream) { W_STREAMS(K_SS_STOP, VOIDCALL(snd_stream_stop(stream)), stream, 0, 0, void, rc =, 0); }
@@ -562,7 +571,9 @@ extern "C" int ds_layer_w_eax_set_environment_by_name(const char *name)
 {
     W_SIMPLE_I(K_EAX_ENV, eax_set_environment_by_name(name), w_hash(name, strlen(name)), 0, 0, -1);
 }
+#endif
 // eax_init calls back into the module (ds_disable_eax, ds_get_eax_property_set): its effect on our flags is an out value.
+#ifndef RUST_DS_LAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ds_layer_w_eax_init()
 {
     LIVE(eax_init());
@@ -584,6 +595,7 @@ extern "C" int ds_layer_w_eax_init()
     w_out(r, &ds3d_enabled, sizeof ds3d_enabled);
     return (int)r->ret;
 }
+#endif
 
 // ---- Not recorded: the stream lock and the real-time timer --------------------------------------------------------------
 // In replay the lock is not taken: the comparison holds it already (or, in ds_close, the C++ has deleted it by then).

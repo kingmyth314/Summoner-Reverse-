@@ -192,11 +192,11 @@ extern "C" {
     // modern/rust_parse_strings.cpp (the difftest has its own).
     fn parse_strings_new_chars(n: c_int) -> *mut c_char;
     fn parse_strings_delete(p: *mut c_void);
-    fn parse_strings_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
-    fn parse_strings_gr_get_string_size(w: *mut c_int, h: *mut c_int, s: *const c_char, len: c_int, font: c_int);
-    fn parse_strings_file_write_line(f: *mut c_void, text: *const c_char, len: c_int);
-    fn parse_strings_packfile_read_whole_file(buf: *mut c_char, size: c_int, name: *const c_char) -> c_int;
-    fn parse_strings_deallocate_from_commonblock(p: *mut c_void);
+    #[cfg_attr(feature = "retired_parse_strings", link_name = "rs_mem_time_DebugError")] fn parse_strings_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+    #[cfg_attr(feature = "retired_parse_strings", link_name = "rs_gr2d_get_string_size")] fn parse_strings_gr_get_string_size(w: *mut c_int, h: *mut c_int, s: *const c_char, len: c_int, font: c_int);
+    #[cfg_attr(feature = "retired_parse_strings", link_name = "rs_vfile_File_write_line")] fn parse_strings_file_write_line(f: *mut c_void, text: *const c_char, len: c_int);
+    #[cfg_attr(feature = "retired_parse_strings", link_name = "rs_files_packfile_read_whole_file")] fn parse_strings_packfile_read_whole_file(buf: *mut c_char, size: c_int, name: *const c_char) -> c_int;
+    #[cfg_attr(feature = "retired_parse_strings", link_name = "rs_allocators_deallocate_from_commonblock")] fn parse_strings_deallocate_from_commonblock(p: *mut c_void);
 
     // C++ globals (plainstring.cpp, parse.cpp).
     static wide_charmap_table: [u16; 86];

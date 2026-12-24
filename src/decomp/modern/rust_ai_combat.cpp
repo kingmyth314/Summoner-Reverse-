@@ -73,6 +73,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 extern "C" {
 // Character
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_cb_ac_edges(Character *c, Character *o, bool a, int b) { return c->distance_between_edges(o, a, b); }
 Character *rs_cb_ac_get_mount(Character *c) { return c->get_mount(); }
 float rs_cb_ac_size_radius(Character *c) { return c->size_radius(); }
@@ -84,11 +85,13 @@ int rs_cb_ac_get_max_stat(Character *c, int s) { return c->get_max_stat(s); }
 bool rs_cb_ac_can_cast_spell(Character *c, int spell) { return c->can_cast_spell(spell); }
 bool rs_cb_ac_is_badly_hurt(Character *c) { return c->is_badly_hurt(); }
 move_info *rs_cb_ac_find_move(Character *c, int cat, int id) { return c->find_move(cat, id); }
+#endif
 // The C++ passes the move pointer truncated to int (combat_toggle_ready_stance): kept.
 int rs_cb_ac_play_move(Character *c, move_info *m, float speed, bool keep, bool clear, bool held)
 {
     return c->play_move((int)(intptr_t)m, speed, keep, clear, held);
 }
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_ac_move_finished(Character *c, int m) { return c->move_finished(m); }
 int rs_cb_ac_move_trigger_fired(Character *c, int trigger, bool latch) { return c->move_trigger_fired(trigger, latch); }
 move_info *rs_cb_ac_get_current_move(Character *c) { return c->get_current_move(); }
@@ -97,6 +100,7 @@ void rs_cb_ac_set_6ac(Character *c, float v) { c->set_6ac(v); }
 int rs_cb_ac_is_moving(Character *c) { return c->is_moving(); }
 bool rs_cb_ac_is_rider(Character *c) { return c->is_rider(); }
 float rs_cb_ac_get_resistance(Character *c, int t) { return c->get_resistance(t); }
+#endif
 bool rs_cb_ac_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 bool rs_cb_ac_combat_update(Character *c, int m) { return c->combat.update(m); }
 float rs_cb_ac_attack_rating(Character *c) { return c->combat.attack_rating(); }
@@ -106,6 +110,7 @@ void rs_cb_ac_bone_world(Character *c, int bone, matrix *out_orient, vector3 *ou
     c->instance->get_bone_world_transform(bone, &c->orient, &c->pos, out_orient, out_pos);
 }
 // ai_state
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ac_set_mode(ai_state *s, int m, int sub) { return s->set_mode(m, sub); }
 void rs_cb_ac_go_idle(ai_state *s) { s->go_idle(); }
 int rs_cb_ac_goal_find(ai_state *s, int mask, int type, int a, int b, int c, vector3 *d, int e, int f)
@@ -143,18 +148,24 @@ int rs_cb_ac_add_cast_at_target(ai_state *s, int spell, Character *t, int priori
 void rs_cb_ac_retaliate_on_hit(ai_state *s, int attacker) { s->retaliate_on_hit(attacker); }
 void rs_cb_ac_boss_ai_frame(ai_state *s) { s->boss_ai_frame(); }
 void rs_cb_ac_goals_remove_type1(ai_state *s) { s->goals_remove_type1(); }
+#endif
 // GameTimer
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ac_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 bool rs_cb_ac_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 bool rs_cb_ac_timer_valid(GameTimer *t) { return t->valid(); }
 int rs_cb_ac_timer_elapsed_time(GameTimer *t) { return t->GetElapsedTime(); }
 int rs_cb_ac_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
+#endif
 GameTimer *rs_cb_ac_spell_timer(int spell) { return &spell_global_timers[spell]; }
 spell_info *rs_cb_ac_spell(int spell) { return &spells[spell]; }
 // free functions
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_ac_is_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
+#endif
 void rs_cb_ac_mp_send_character_walk(Character *c, bool walk) { mp_send_character_walk(c, walk); }
 int rs_cb_ac_pf_trace_edge_crossings(const vector3 *p, int layer, const vector3 *dest) { return pf_trace_edge_crossings(p, layer, *dest); }
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ac_target_point_count(Character *c) { return character_target_point_count(c); }
 obj *rs_cb_ac_obj_from_handle(int h) { return obj_from_handle(h); }
 Character *rs_cb_ac_living_from_handle(int h) { return living_from_handle(h); }
@@ -165,7 +176,9 @@ bool rs_cb_ac_pf_straight_walk_clear(const vector2 *a, int al, const vector2 *b,
 {
     return pf_straight_walk_clear(a, al, b, bl, flags);
 }
+#endif
 ai_path *rs_cb_ac_ai_path_node_create_b(const vector3 *pos, int layer, ai_path *next) { return ai_path_node_create_b(*pos, layer, next); }
+#ifndef RUST_AI_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ac_normalize(vector3 *v) { v->normalize(); }
 void rs_cb_ac_normalize_safe(vector3 *v) { v->normalize_safe(); }
 bool rs_cb_ac_pf_find_nearest_navigable_point(vector3 *p, int size, int layer) { return pf_find_nearest_navigable_point(p, size, layer); }
@@ -176,6 +189,7 @@ float rs_cb_ac_spell_target_value(Character *c, int spell) { return spell_target
 int rs_cb_ac_fx_count_spells_1a_1d_4e() { return fx_count_spells_1a_1d_4e(); }
 int rs_cb_ac_cast_effect_track_count() { return cast_effect_track_count(); }
 bool rs_cb_ac_species_is_boss_b(int species) { return species_is_boss_b(species); }
+#endif
 bool rs_cb_ac_titus_turn_lock() { return titus_turn_lock == true; }
 void rs_cb_ac_combat_frames_watched_inc() { ai_combat_frames_watched++; }
 }

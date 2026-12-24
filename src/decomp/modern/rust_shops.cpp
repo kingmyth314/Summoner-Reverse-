@@ -141,11 +141,14 @@ static gr::Mode mode_of(unsigned bits)
 }
 
 extern "C" {
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float shops_cb_ui_get_scale() { return ui_get_scale(); }
 bool shops_cb_progress_update(int flags) { return progress_update(flags); }
 int shops_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void shops_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
+#endif
 void shops_cb_new_icam_load(void *table, const char *name) { new_icam_load(table, name); }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_new_icam_get(void *table, const char *name, float *orient, float *pos)
 {
     new_icam_get(table, name, (matrix *)orient, (vector3 *)pos);
@@ -153,10 +156,13 @@ void shops_cb_new_icam_get(void *table, const char *name, float *orient, float *
 bool shops_cb_game_is_paused() { return game_is_paused(); }
 void shops_cb_game_pause(int a, int b) { game_pause(a, b); }
 void shops_cb_game_unpause() { game_unpause(); }
+#endif
 void shops_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_interface_set_screen(int id, void *arg) { interface_set_screen(id, arg); }
 void shops_cb_interface_close_screen() { interface_close_screen(); }
 void shops_cb_statscreen_refresh_anim(void *c) { statscreen_refresh_anim((Character *)c); }
+#endif
 int shops_cb_char_type(void *c) { return ((Character *)c)->type; }
 unsigned shops_cb_char_flags(void *c) { return ((Character *)c)->flags; }
 void *shops_cb_char_live_next(void *c) { return ((Character *)c)->live_next; }
@@ -165,6 +171,7 @@ int shops_cb_char_species(void *c) { return ((Character *)c)->info->species; }
 int shops_cb_char_handle(void *c) { return ((Character *)c)->handle; }
 void *shops_cb_player_next(void *p) { return ((Player *)p)->next; }
 int shops_cb_player_handle(void *p) { return ((Player *)p)->handle; }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 shopkeeper *shops_cb_level_shopkeeper_find(const char *name) { return level_shopkeeper_find(name); }
 bool shops_cb_item_type_is_identified(ItemType *t) { return item_type_is_identified(t); }
 bool shops_cb_item_type_is_stackable(ItemType *t) { return item_type_is_stackable(t); }
@@ -207,9 +214,13 @@ void shops_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 void shops_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 int shops_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 void shops_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
+#endif
 // gr_string is ui_gr_string here (experimental/ui_shift.h, included last, as by new_buysell.cpp).
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
+#endif
 int shops_cb_sprintf_d(char *out, int v) { return sprintf(out, "%d", v); }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_item_get_display_name(char *buf, ItemType *t) { item_get_display_name(buf, t); }
 bool shops_cb_character_meets_item_requirements(void *c, ItemType *t)
 {
@@ -217,6 +228,7 @@ bool shops_cb_character_meets_item_requirements(void *c, ItemType *t)
 }
 void shops_cb_ui_3d_begin(float *pos) { ui_3d_begin((vector3 *)pos); }
 void shops_cb_ui_3d_end() { ui_3d_end(); }
+#endif
 void shops_cb_gr_offset_get(int *x, int *y)
 {
     *x = gr_screen.offset_x;
@@ -227,6 +239,7 @@ void shops_cb_gr_offset_set(int x, int y)
     gr_screen.offset_x = x;
     gr_screen.offset_y = y;
 }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_matrix_make_identity(float *m) { ((matrix *)m)->make_identity(); }
 void shops_cb_gr_setup_3d(float *orient, float *pos, float fov, bool zbuffer, int a5)
 {
@@ -234,15 +247,22 @@ void shops_cb_gr_setup_3d(float *orient, float *pos, float fov, bool zbuffer, in
 }
 void shops_cb_ca_render_set_mesh(void *mesh) { ca_render_set_mesh(mesh); }
 void shops_cb_ca_render_mesh(float *pos, float *orient, gr_light_desc *light) { ca_render_mesh((vector3 *)pos, (matrix *)orient, light); }
+#endif
 void shops_cb_light_desc_construct(void *light) { new (light) gr_light_desc(); }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *shops_cb_vim_load(const char *name, int arg) { return vim_load(name, arg); }
+#endif
 int shops_cb_vim_num_textures(vim *v) { return v->num_textures; }
 int shops_cb_vim_texture(vim *v, int i) { return v->textures[i]; }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int shops_cb_vim_find_tag(vim *v, const char *name) { return vim_find_tag(v, name); }
 void shops_cb_gr_page_in(int bm, int flags) { gr_page_in(bm, flags); }
 void shops_cb_set_current_mempool(Mempool *pool) { set_current_mempool(pool); }
+#endif
 void shops_cb_printf(const char *s) { printf("%s", s); }
+#ifndef RUST_SHOPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void shops_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

@@ -86,6 +86,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_TIGER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_tg_process_command(int types) { process_command(types); }
 void rs_cb_tg_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 Character *rs_cb_tg_living_from_handle(int h) { return living_from_handle(h); }
@@ -155,11 +156,15 @@ void rs_cb_tg_bone_world_transform(Character *c, int bone, matrix *inst_orient, 
 {
     c->instance->get_bone_world_transform(bone, inst_orient, inst_pos, out_orient, out_pos);
 }
+#endif
 const char *rs_cb_tg_level_filename() { return level_filename; }
+#ifndef RUST_TIGER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *rs_cb_tg_get_current_move(Character *c) { return c->get_current_move(); }
+#endif
 bool rs_cb_tg_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 bool rs_cb_tg_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
 void rs_cb_tg_get_hit_by_spell(Character *c, int spell, int source) { c->get_hit_by_spell(spell, source, NULL, NULL, 0, NULL, 0.0f, false); }
+#ifndef RUST_TIGER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_cb_tg_ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest)
 {
     return ix_point_linesegment(p, a, b, closest);
@@ -177,6 +182,7 @@ float rs_cb_tg_move_progress(Character *c, int anim) { return c->move_progress(a
 void rs_cb_tg_move_trigger_mark(Character *c, int trigger) { c->move_trigger_mark(trigger); }
 void rs_cb_tg_process_anim(Character *c, float frametime) { c->process_anim(frametime); }
 void rs_cb_tg_find_ground(Character *c) { c->find_ground(); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

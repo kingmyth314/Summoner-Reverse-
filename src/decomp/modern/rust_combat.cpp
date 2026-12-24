@@ -126,22 +126,27 @@ extern "C" int rsc_rand()
 }
 #else
 bool rc_divert(int) { return true; }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rsc_rand() { return rand(); }
+#endif
 #endif
 
 // ---- The shims -------------------------------------------------------------------------------------------------------
 
 extern "C" {
 bool rsc_config_combat_flag() { return config_combat_flag; }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rsc_get_skill(Character *c, int skill) { return c->get_skill(skill); }
 bool rsc_skill_allowed(Character *c, int skill) { return c->skill_allowed(skill); }
 bool rsc_has_status(Character *c, int status) { return c->has_status(status); }
 float rsc_status_value(Character *c, int status) { return c->status_value(status); }
+#endif
 // The move record goes to play_move as an int, as game/combat.cpp passes it (the 64-bit build truncates the same way).
 int rsc_play_move(Character *c, move_info *m, float speed, bool keep, bool clear, bool held)
 {
     return c->play_move((int)(intptr_t)m, speed, keep, clear, held);
 }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 move_info *rsc_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
 move_info *rsc_find_move_alt(Character *c, int category, int id) { return c->find_move_alt(category, id); }
 float rsc_move_trigger_time_left(Character *c, int trigger) { return c->move_trigger_time_left(trigger); }
@@ -166,9 +171,13 @@ void rsc_get_hit_by_spell(Character *c, int spell, int source, vector3 *pos, mat
 {
     c->get_hit_by_spell(spell, source, pos, orient, source_type, item, power, preloaded);
 }
+#endif
 int rsc_num_bones(Character *c) { return c->instance->character->mesh->skin->num_bones; }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_get_bone_transform(Character *c, vector3 *out_pos, matrix *out_orient, int bone) { c->instance->get_bone_transform(out_pos, out_orient, bone); }
+#endif
 
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rsc_ai_is_mode(Character *c, int mode, int sub) { return c->ai.is_mode(mode, sub); }
 bool rsc_ai_is_attacking(Character *c) { return c->ai.is_attacking(); }
 bool rsc_ai_is_combat_sub10(Character *c) { return c->ai.is_combat_sub10(); }
@@ -179,9 +188,13 @@ int rsc_ai_get_mode(Character *c) { return c->ai.get_mode(); }
 void rsc_ai_retaliate_on_hit(Character *c, int attacker) { c->ai.retaliate_on_hit(attacker); }
 void rsc_ai_knock_down(Character *c, int ms) { c->ai.knock_down(ms); }
 void rsc_ai_disable_2f(Character *c) { c->ai.disable_2f(); }
+#endif
 
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rsc_character_is_not_boss(Character *c) { return character_is_not_boss(c); }
+#endif
 void rsc_counter_message(Character *c) { sprintf(string_buffer, "Queueing counter attack for %s\n", c->info->name); }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rsc_skill_is_combat_special(int skill) { return skill_is_combat_special(skill); }
 int rsc_charinfo_collect_moves(move_info **out, int max, char_info *info, int category, int exclude, int anim_class)
 {
@@ -189,16 +202,21 @@ int rsc_charinfo_collect_moves(move_info **out, int max, char_info *info, int ca
 }
 move_info *rsc_charinfo_find_move(char_info *info, int category, int id, bool loaded_only) { return charinfo_find_move(info, category, id, loaded_only); }
 move_info *rsc_phoenix_select_ranged_move(Character *c) { return phoenix_select_ranged_move(c); }
+#endif
 void rsc_send_living_combat(int a, int b, int variant, move_info *defence, bool state_arg, int skill, bool special)
 {
     int net_a = mp_handle_to_net(a);
     int net_b = mp_handle_to_net(b);
     mp_send_living_combat(net_a, net_b, variant, defence, state_arg, skill, special);
 }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rsc_is_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
+#endif
 void rsc_print_local_combat(Character *a, Character *b) { printf("Local combat sith %s and %s\n", a->get_name(), b->get_name()); }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rsc_get_chain_skill(int slot) { return character_get_chain_skill(party_leader, slot); }
 void rsc_learn_chain_skill(int skill, int count) { character_learn_chain_skill(party_leader, skill, count); }
+#endif
 // COMBAT_PICK_CHAIN's announcement.
 void rsc_chain_message(int s)
 {
@@ -208,12 +226,14 @@ void rsc_chain_message(int s)
     strcat(buf_, "!");
     hud_show_message(buf_);
 }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_hud_counterattack() { hud_show_message(XSTR("Counterattack!", 216)); }
 void rsc_combat_mode_set(bool on) { combat_mode_set(on); }
 float rsc_move_get_trigger_time(move_info *m, int trigger) { return move_get_trigger_time(m, trigger); }
 int rsc_species_is_hero(int species) { return species_is_hero(species); }
 void rsc_feedback_play(int species, int event, const vector3 *pos) { feedback_play(species, event, pos); }
 int rsc_party_count_active() { return party_count_active(); }
+#endif
 void rsc_mug_message(int gold, bool show)
 {
     char buf[0x80];
@@ -266,6 +286,7 @@ void rsc_trigger_cast_mp(Character *c, int sp, int tgt, vector3 *tpos, int tlaye
     mp_spell_cast_sync(&req_);
     spell_cast_launch_effects(&req_);
 }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_spell_play_hit_sound(int spell, const vector3 *pos) { spell_play_hit_sound(spell, pos); }
 void rsc_spell_cast_execute(Character *c, int spell, int target, vector3 *pos, int layer, int a, int source_type, int b)
 {
@@ -284,10 +305,14 @@ int rsc_spell_fire_missile(int spell, int missile, Character *caster, Character 
 }
 int rsc_vim_find_tag(vim *mesh, const char *name) { return vim_find_tag(mesh, name); }
 void rsc_vim_get_tag_transform(vim *mesh, int index, vector3 *pos, matrix *orient) { vim_get_tag_transform(mesh, index, pos, orient); }
+#endif
 void rsc_m43_pos_rot(matrix43 *out, const vector3 *pos, const matrix *rot) { *out = matrix43(*pos, *rot); }
 void rsc_m43_mul(matrix43 *out, const matrix43 *a, const matrix43 *b) { *out = *a * *b; }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_m43_get_rotation(const matrix43 *m, matrix *out) { m->get_rotation(out); }
+#endif
 void rsc_m3_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_v3_normalize(vector3 *v) { v->normalize(); }
 void rsc_v3_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
 void rsc_v3_normalize_safe(vector3 *v) { v->normalize_safe(); }
@@ -298,8 +323,10 @@ int rsc_decal_place(int bitmap, const vector3 *pos, const vector3 *u, const vect
 }
 int rsc_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void rsc_lighting_sample(int lobj, int face, const float *point, ubyte *r, ubyte *g, ubyte *b) { lighting_sample_stub(lobj, face, point, r, g, b); }
+#endif
 float rsc_rgb_to_lightened_grey(ubyte r, ubyte g, ubyte b) { return rgb_to_lightened_grey(r, g, b); }
 
+#ifndef RUST_COMBAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rsc_boss_clear_current_move(Character *c) { boss_clear_current_move(c); }
 void rsc_boss_counter_hit_dispatch(Character *a, Character *d) { boss_counter_hit_dispatch(a, d); }
 bool rsc_boss_move_in_range_dispatch(Character *b, Character *t) { return boss_move_in_range_dispatch(b, t); }
@@ -312,6 +339,7 @@ bool rsc_boss_move_trigger_dispatch(Character *c) { return boss_move_trigger_dis
 void rsc_boss_attack_trigger_dispatch(Character *b, Character *t) { boss_attack_trigger_dispatch(b, t); }
 bool rsc_boss_attack_resolve_dispatch(living_combat *lc) { return boss_attack_resolve_dispatch(lc); }
 bool rsc_character_is_serpent_part(Character *c) { return character_is_serpent_part(c); }
+#endif
 }
 
 // ---- The counters' report (both modes; engine/rust/rust_glue.h) ------------------------------------------------------

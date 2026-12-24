@@ -249,6 +249,7 @@ void rs_characterinfo_cb_error(int line, const char *msg)
 }
 const char *rs_characterinfo_cb_level_filename() { return level_filename; }
 const char *rs_characterinfo_cb_level_script_name() { return level_script_name; }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_characterinfo_cb_species_is_boss(int species) { return species_is_boss(species); }
 float rs_characterinfo_cb_frand() { return frand(); }
 const char *rs_characterinfo_cb_localize_or_invalid(char **slot) { return localize_string_or_invalid(slot); }
@@ -260,10 +261,12 @@ Character *rs_characterinfo_cb_living_from_handle(int handle) { return living_fr
 void rs_characterinfo_cb_hud_show_message(const char *text) { hud_show_message(text); }
 void rs_characterinfo_cb_add_ap(Character *c, float ap) { c->add_ap(ap); }
 void rs_characterinfo_cb_get_display_name(Character *c, char *out) { c->get_display_name(out); }
+#endif
 void rs_characterinfo_cb_message_box(const char *title, const char *text, char **buttons)
 {
     ui_message_box_show(title, text, -1, -1, 1, buttons, NULL, 1);
 }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_characterinfo_cb_tf_open(TextFile *tf, const char *name) { return tf->Open(name, PATH_ANY); }
 void rs_characterinfo_cb_tf_close(TextFile *tf) { tf->Close(); }
 void rs_characterinfo_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
@@ -273,25 +276,31 @@ unsigned int rs_characterinfo_cb_tf_checksum(TextFile *tf) { return tf->Checksum
 int rs_characterinfo_cb_tf_parse_type_string(TextFile *tf, const char **names, int n) { return tf->ParseTypeString(names, n); }
 int rs_characterinfo_cb_tf_parse_int(TextFile *tf) { return tf->ParseInt(); }
 float rs_characterinfo_cb_tf_parse_float(TextFile *tf) { return tf->ParseFloat(); }
+#endif
 void rs_characterinfo_cb_tf_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }
 void rs_characterinfo_cb_tf_read_line(TextFile *tf, char *buf, int size) { tf->ReadLine(buf, size); }
 void rs_characterinfo_cb_tf_parse_float_list(TextFile *tf, float *out, int n) { tf->ParseFloatList(out, n); }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_characterinfo_cb_pool_add_unique_quoted(TextFile *tf) { return charinfo_string_pool.AddUniqueQuoted(tf); }
 const char *rs_characterinfo_cb_pool_add_unique(const char *s) { return charinfo_string_pool.AddUnique(s); }
 bool rs_characterinfo_cb_is_blank(const char *s) { return is_blank(s); }
 int rs_characterinfo_cb_item_type_find(const char *name) { return item_type_find(name); }
 int rs_characterinfo_cb_spell_find_by_name(const char *name) { return spell_find_by_name(name); }
 int rs_characterinfo_cb_spell_find_by_cast_id(int id) { return spell_find_by_cast_id(id); }
+#endif
 int rs_characterinfo_cb_snd_get_handle(const char *name, float a, float b, float c) { return snd_get_handle(name, a, b, c, 0, false); }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_characterinfo_cb_file_add_path(const char *path, const char *ext) { return file_add_path(path, ext); }
 void *rs_characterinfo_cb_alt_textures_find(const char *name, int *count) { return alt_textures_find(name, count); }
 void *rs_characterinfo_cb_alt_textures_find_entry(const char *base, const char *name) { return alt_textures_find_entry(base, name); }
 void rs_characterinfo_cb_mempool_copy(Mempool *pool, char *buf, int size, const char *name) { pool->Copy(buf, size, name); }
 ca_character *rs_characterinfo_cb_ca_find_character(const char *name) { return ca_find_character(name); }
+#endif
 int rs_characterinfo_cb_ca_add_skeleton(ca_character *ca, const char *file, const char *name, bool is_state, int folder)
 {
     return ca->add_skeleton(file, name, is_state, folder, true, false);
 }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_characterinfo_cb_ca_add_skeleton_trigger(ca_character *ca, int anim, const char *name, float frame)
 {
     ca->add_skeleton_trigger(anim, name, frame);
@@ -299,6 +308,7 @@ void rs_characterinfo_cb_ca_add_skeleton_trigger(ca_character *ca, int anim, con
 void rs_characterinfo_cb_ca_free_skeletons(ca_character *ca) { ca->free_skeletons(); }
 void rs_characterinfo_cb_ca_unlock_skeleton_count(ca_character *ca) { ca->unlock_skeleton_count(); }
 int rs_characterinfo_cb_ca_find_mesh_tag(ca_character *ca, const char *name) { return ca->find_mesh_tag(name); }
+#endif
 // living_entity_setup_head's transform: the bone's world position for an instance at the origin with the identity
 // orientation, and its length (the unit's own statements, kept in C++: vector3 / matrix constructors).
 float rs_characterinfo_cb_head_height(character_instance *ci, int tag)
@@ -310,9 +320,11 @@ float rs_characterinfo_cb_head_height(character_instance *ci, int tag)
     ci->get_bone_world_transform(tag, &orient, &pos, &out_orient, &out_pos);
     return out_pos.len();
 }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_characterinfo_cb_sound_ref_load(sound_ref *r) { sound_ref_load(r, false); }
 void rs_characterinfo_cb_snd_load(int handle) { snd_load(handle, 0); }
 void rs_characterinfo_cb_character_release_all() { character_release_all(); }
+#endif
 void rs_characterinfo_cb_reinit_instance(Character *c)
 {
     c->instance->reset_anims(true);
@@ -320,9 +332,12 @@ void rs_characterinfo_cb_reinit_instance(Character *c)
     c->instance->clear_state_anims();
     c->instance->clear_action_anims();
 }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_characterinfo_cb_process_command(int types) { process_command(types); }
 void rs_characterinfo_cb_print_to_console(const char *text) { print_to_console(text, 0); }
+#endif
 char_info *rs_characterinfo_cb_parse_table(const char *filename) { return characterinfo_parse_table(filename); }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_characterinfo_cb_set_current_mempool(Mempool *pool) { set_current_mempool(pool); }
 void rs_characterinfo_cb_ca_load_preload_index(const char *name) { ca_load_preload_index(name); }
 void rs_characterinfo_cb_vfx_preload(const char *name) { vfx_preload(name, NULL); }
@@ -333,10 +348,13 @@ character_instance *rs_characterinfo_cb_create_character_instance(char_info *inf
     return charinfo_create_character_instance(info, summon);
 }
 void rs_characterinfo_cb_apply_hero_model(Character *c, int heavy) { c->apply_hero_model(heavy); }
+#endif
 bool rs_characterinfo_cb_heavy_armour(Character *c) { return c->equipment[7] && c->equipment[7]->type->slot == 8; }
 int rs_characterinfo_cb_weapon_class(Character *c) { return c->equipment[5] ? c->equipment[5]->type->weapon_class : 0; }
+#ifndef RUST_CHARACTERINFO_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_characterinfo_cb_rewind_anim(Character *c, int anim) { c->instance->rewind_anim(anim); }
 void rs_characterinfo_cb_ca_free_skeleton(ca_character *ca, int anim) { ca->free_skeleton(anim); }
+#endif
 }
 
 // ---- The counters and the report ------------------------------------------------------------------------------------

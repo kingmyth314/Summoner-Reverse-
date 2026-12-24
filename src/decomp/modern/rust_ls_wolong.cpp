@@ -76,6 +76,7 @@ RG_MODULE(M, "ls_wolong", RS_LSW_FUNCTIONS, fn_names, rs_ls_wolong_counters, fn_
 
 extern "C" {
 const char *rs_ls_wolong_cb_xstr(int id) { return localize_strings[id]; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_wolong_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 void rs_ls_wolong_cb_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
 int rs_ls_wolong_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
@@ -84,10 +85,12 @@ void rs_ls_wolong_cb_game_stage_set(int stage) { game_stage_set(stage); }
 int rs_ls_wolong_cb_game_stage_get() { return game_stage_get(); }
 bool rs_ls_wolong_cb_party_remove_member(const char *name) { return party_remove_member(name); }
 Player *rs_ls_wolong_cb_party_add_member(const char *name) { return party_add_member(name); }
+#endif
 int rs_ls_wolong_cb_player_handle(Player *p) { return p->handle; }   // unchecked, as the C++ (NULL crashes here)
 Player *rs_ls_wolong_cb_party_first() { return party_list.next; }
 Player *rs_ls_wolong_cb_party_sentinel() { return &party_list; }
 Player *rs_ls_wolong_cb_player_next(Player *p) { return p->next; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_ls_wolong_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 void rs_ls_wolong_cb_npc_set_disabled(const char *name, bool disabled) { script_npc_set_disabled(name, disabled); }
 void rs_ls_wolong_cb_npc_goto_label(const char *name, int label) { script_npc_goto_label(name, label); }
@@ -104,7 +107,9 @@ void rs_ls_wolong_cb_party_member_say(const char *name, const char *text, float 
 void rs_ls_wolong_cb_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
 void rs_ls_wolong_cb_trigger_set_exit(const char *name, const char *script) { level_trigger_set_exit(name, script); }
 void rs_ls_wolong_cb_trigger_set_script_use(const char *name, const char *script) { level_trigger_set_script_use(name, script); }
+#endif
 void rs_ls_wolong_cb_set_level_entry_point(int entry) { level_entry_point = entry; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 navpoint *rs_ls_wolong_cb_navpoint_find(const char *name) { return navpoint_find(name); }
 void rs_ls_wolong_cb_place_at_marker(Character *c, navpoint *nav) { c->place_at_marker(nav); }
 int rs_ls_wolong_cb_party_count_item_by_name(const char *name) { return party_count_item_by_name(name); }
@@ -115,12 +120,14 @@ void rs_ls_wolong_cb_set_topic_available(const char *speaker, const char *topic,
 bool rs_ls_wolong_cb_conversation_is_idle() { return conversation_active.is_idle(); }
 void rs_ls_wolong_cb_hud_show_message(const char *text) { hud_show_message(text); }
 void rs_ls_wolong_cb_resurrect(Character *c) { c->resurrect(); }   // unchecked, as the C++
+#endif
 Character *rs_ls_wolong_cb_living_sentinel() { return &living_list; }
 Character *rs_ls_wolong_cb_living_next(Character *c) { return c->live_next; }
 int rs_ls_wolong_cb_character_type(Character *c) { return c->type; }
 unsigned rs_ls_wolong_cb_character_flags(Character *c) { return c->flags; }
 void rs_ls_wolong_cb_character_pos(Character *c, vector3 *out) { *out = c->pos; }
 int rs_ls_wolong_cb_character_handle(Character *c) { return c->handle; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_ls_wolong_cb_add_hp(Character *c, float delta, int source, int a, bool from_net) { return c->add_hp(delta, source, a, from_net); }
 void rs_ls_wolong_cb_play_flinch(Character *c, int variant) { c->play_flinch(variant); }
 void rs_ls_wolong_cb_status_effect_add(Character *c, int status, int ms, int spell, float value, int source, bool permanent)
@@ -128,25 +135,33 @@ void rs_ls_wolong_cb_status_effect_add(Character *c, int status, int ms, int spe
     c->status_effect_add(status, ms, spell, value, source, permanent);
 }
 bool rs_ls_wolong_cb_has_status(Character *c, int status) { return c->has_status(status); }
+#endif
 // The cure both units cast: spell 1, source type 7, no position, item or power (Plant01-, CurePoison).
 void rs_ls_wolong_cb_get_hit_by_spell_cure(Character *c, int source) { c->get_hit_by_spell(1, source, NULL, NULL, 7, NULL, 0, false); }
 Character *rs_ls_wolong_cb_cur_character() { return cur_character; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 bool rs_ls_wolong_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 bool rs_ls_wolong_cb_timer_valid(GameTimer *t) { return t->valid(); }
 void rs_ls_wolong_cb_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
+#endif
 bool rs_ls_wolong_cb_navpoint_get_position(const char *name, vector3 *pos)
 {
     matrix orient;   // the C++'s local, written and not read
     return navpoint_get_position(name, pos, &orient);
 }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_fx_disable_by_effect_name(const char *name) { fx_disable_by_effect_name(name); }
 int rs_ls_wolong_cb_fx_create_world(const char *name, bool flag) { return fx_create_world(name, flag); }
+#endif
 // The caverns' two trap sounds: snd_get_handle(name, 1, 1, 1, 0, false), snd_load(h, 0), snd_play(h, 1, 0, 0, 0).
 int rs_ls_wolong_cb_snd_get_handle(const char *name) { return snd_get_handle(name, 1.0f, 1.0f, 1.0f, 0, false); }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_snd_load(int handle) { snd_load(handle, 0); }
+#endif
 void rs_ls_wolong_cb_snd_play(int handle) { snd_play(handle, 1.0f, 0, 0, 0); }
 void rs_ls_wolong_cb_empty_frame_hook() { empty_frame_hook_40acc0(); }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_disable_player_input() { script_disable_player_input(); }
 void rs_ls_wolong_cb_enable_player_input() { script_enable_player_input(); }
 void rs_ls_wolong_cb_gr_fade_out(int ms) { gr_fade_out(ms); }
@@ -165,22 +180,33 @@ void rs_ls_wolong_cb_ghost_set_solo(Character *c) { ghost_set_solo(c); }
 void rs_ls_wolong_cb_ghost_minions_deactivate() { ghost_minions_deactivate(); }
 int rs_ls_wolong_cb_interface_get_screen() { return interface_get_screen(); }
 void rs_ls_wolong_cb_interface_set_screen_0() { interface_set_screen(0, 0); }
+#endif
 char *rs_ls_wolong_cb_level_filename() { return level_filename; }
 char *rs_ls_wolong_cb_level_script_name() { return level_script_name; }
 char *rs_ls_wolong_cb_level_prev_filename() { return level_prev_filename; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
 void rs_ls_wolong_cb_party_acquire_item(const char *name, int count) { script_party_acquire_item(name, count); }
+#endif
 const char *rs_ls_wolong_cb_action_name(dialogue_action *action) { return action->name; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_wolong_cb_item_type_find(const char *name) { return item_type_find(name); }
+#endif
 // &item_types[index], formed before the index is checked (jt_lose_item, D13203): no read, the address only.
 ItemType *rs_ls_wolong_cb_item_type_ptr(int index) { return &item_types[index]; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_ls_wolong_cb_party_inventory_find_type(ItemType *t) { return party_inventory_find_type(t); }
+#endif
 int rs_ls_wolong_cb_inventory_count(int slot) { return party_inventory[slot].count; }
 void rs_ls_wolong_cb_inventory_set_count(int slot, int count) { party_inventory[slot].count = count; }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_party_inventory_remove(int slot, bool free_item, int sort) { party_inventory_remove(slot, free_item, sort); }
 void rs_ls_wolong_cb_item_get_display_name(char *buf, ItemType *t) { item_get_display_name(buf, t); }
+#endif
 void rs_ls_wolong_cb_sprintf_s(char *buf, const char *fmt, const char *arg) { sprintf(buf, fmt, arg); }
+#ifndef RUST_LS_WOLONG_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_wolong_cb_dialogue_show_line(const char *text, int kind) { dialogue_show_line(text, kind, NULL); }
+#endif
 }
 
 // ---- The public names (the level_script_table hooks) ----------------------------------------------------------------

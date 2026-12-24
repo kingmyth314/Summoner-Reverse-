@@ -302,6 +302,7 @@ static inline unsigned long long fret(float f) { return rg_fbits(f); }
 static inline float retf(unsigned long long u) { unsigned b = (unsigned)u; float f; memcpy(&f, &b, 4); return f; }
 
 extern "C" {
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int sound_lib_w_ds_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool dsinit)
 {
     W_ARGS(K_DS_INIT);
@@ -319,6 +320,7 @@ void sound_lib_w_ds_close()
     W_CALL(ds_close());
     W_REC_RET(0);
 }
+#endif
 int sound_lib_w_ds3d_update_listener(const vector3 *pos, const vector3 *vel, const matrix *orient)
 {
     W_ARGS(K_DS3D_UPDATE_LISTENER);
@@ -329,6 +331,7 @@ int sound_lib_w_ds3d_update_listener(const vector3 *pos, const vector3 *vel, con
     W_REC_RET(v);
     return v;
 }
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void sound_lib_w_ds_do_frame()
 {
     W_ARGS(K_DS_DO_FRAME);
@@ -351,6 +354,7 @@ void sound_lib_w_ds_unpause_all()
     W_CALL(ds_unpause_all());
     W_REC_RET(0);
 }
+#endif
 int sound_lib_w_ds_load_buffer(const char *name, const char *path, int offset, int group, bool streamed)
 {
     W_ARGS(K_DS_LOAD_BUFFER);
@@ -361,6 +365,7 @@ int sound_lib_w_ds_load_buffer(const char *name, const char *path, int offset, i
     W_REC_RET(v);
     return v;
 }
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void sound_lib_w_ds_unload_buffer(int buffer)
 {
     W_ARGS(K_DS_UNLOAD_BUFFER);
@@ -497,6 +502,7 @@ void sound_lib_w_ds_set_group_volume(int group, float volume)
     W_CALL(ds_set_group_volume(group, volume));
     W_REC_RET(0);
 }
+#endif
 int sound_lib_w_ds_get_num_playing_channels()
 {
     W_ARGS(K_DS_GET_NUM_PLAYING_CHANNELS);
@@ -506,6 +512,7 @@ int sound_lib_w_ds_get_num_playing_channels()
     W_REC_RET(v);
     return v;
 }
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool sound_lib_w_ds_is_ds3d_enabled()
 {
     W_ARGS(K_DS_IS_DS3D_ENABLED);
@@ -524,6 +531,7 @@ bool sound_lib_w_ds_is_eax_enabled()
     W_REC_RET(v);
     return v;
 }
+#endif
 float sound_lib_w_ds_estimate_duration(int buffer)
 {
     W_ARGS(K_DS_ESTIMATE_DURATION);
@@ -534,6 +542,7 @@ float sound_lib_w_ds_estimate_duration(int buffer)
     W_REC_RET(fret(v));
     return v;
 }
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void sound_lib_w_ds_set_eax_environment(const char *name)
 {
     W_ARGS(K_DS_SET_EAX_ENVIRONMENT);
@@ -567,6 +576,7 @@ int sound_lib_w_sound_emitters_init()
     W_REC_RET(v);
     return v;
 }
+#endif
 BOOL sound_lib_w_GetVersionEx(OSVERSIONINFOA *vi)
 {
     W_ARGS(K_GETVERSIONEX);
@@ -598,12 +608,17 @@ int sound_lib_w_atexit(void (*fn)())
 // ---- The other shims ---------------------------------------------------------------------------------------------------
 
 extern CmdLineParam cmdline_param_nosound;
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool sound_lib_nosound_found() { return cmdline_param_nosound.found(); }
+#endif
 #ifndef RUST_SOUND_LIB_RETIRED
 int sound_lib_snd_load(int handle, bool streamed) { return SOUND_LIB_SND_LOAD_BODY(handle, streamed); }
 #endif
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool sound_lib_snd_file_exists(const char *name) { return snd_file_exists(name); }
+#endif
 void sound_lib_name_too_long(const char *name) { sprintf(string_buffer, "Sound filename %s too long\n", name); }
+#ifndef RUST_SOUND_LIB_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float sound_lib_v3_normalized_dir(vector3 *out, const vector3 *a, const vector3 *b)
 {
     return vector3_normalized_dir(out, a, b);
@@ -618,6 +633,7 @@ int sound_lib_tf_parse_string(TextFile *tf, char *dest, int size, char open_quot
     return tf->ParseString(dest, size, open_quote, close_quote);
 }
 float sound_lib_tf_parse_float(TextFile *tf) { return tf->ParseFloat(); }
+#endif
 static inline const GUID &sl_set(int set)
 {
     return set ? DSPROPSETID_EAX20_BufferProperties : DSPROPSETID_EAX20_ListenerProperties;

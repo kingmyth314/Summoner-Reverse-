@@ -80,6 +80,7 @@ GameTimer rs_ai_think_spread_timer;
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_at_living_from_handle(int h) { return living_from_handle(h); }
 obj *rs_cb_at_obj_from_handle(int h) { return obj_from_handle(h); }
 float rs_cb_at_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
@@ -96,14 +97,20 @@ float rs_cb_at_get_skill(Character *c, int id) { return c->get_skill(id); }
 bool rs_cb_at_cutscene_script_is_active() { return cutscene_script_is_active(); }
 bool rs_cb_at_has_line_of_sight_to(Character *c, Character *t) { return c->has_line_of_sight_to(t); }
 int rs_cb_at_count_engaged_attackers(ai_state *s, bool ignore_goals) { return s->count_engaged_attackers(ignore_goals); }
+#endif
 float rs_cb_at_attack_rating(Character *c) { return c->combat.attack_rating(); }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_at_get_combat_style(ai_state *s) { return s->get_combat_style(); }
 bool rs_cb_at_luminar_can_switch_target() { return luminar_can_switch_target(); }
+#endif
 bool rs_cb_at_mp_is_client() { return MP_IS_CLIENT() ? true : false; }
 bool rs_cb_at_mp_is_host() { return MP_IS_HOST() ? true : false; }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_at_is_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
 int rs_cb_at_add_attack(ai_state *s, Character *t, int priority) { return s->add_attack(t, priority); }
+#endif
 bool rs_cb_at_has_weapon_skill(Character *c) { return c->combat.has_weapon_skill(); }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_at_get_team(Character *c) { return c->get_team(); }
 bool rs_cb_at_path_get_destination(ai_state *s, vector3 *out) { return s->path_get_destination(out); }
 int rs_cb_at_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
@@ -115,17 +122,21 @@ int rs_cb_at_timer_elapsed_time(GameTimer *t) { return t->GetElapsedTime(); }
 void rs_cb_at_timer_reset(GameTimer *t) { t->reset(); }
 void rs_cb_at_timer_invalidate(GameTimer *t) { t->invalidate(); }
 void rs_cb_at_predict_owner_position(ai_state *s, vector3 *out, float dt) { s->predict_owner_position(out, dt); }
+#endif
 int rs_cb_at_pf_trace_edge_crossings(const vector3 *p, int layer, const vector3 *dest) { return pf_trace_edge_crossings(p, layer, *dest); }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_cb_at_size_radius(Character *c) { return c->size_radius(); }
 ai_path *rs_cb_at_path_find_new(ai_state *s, vector3 *from, int fl, vector3 *to, int tl, int size, float bias)
 {
     return s->path_find_new(from, fl, to, tl, size, bias);
 }
+#endif
 void rs_cb_at_mp_send_character_walk(Character *c, bool walk) { mp_send_character_walk(c, walk); }
 void rs_cb_at_mp_send_character_attack(Character *c) { mp_send_character_attack(c); }
 void rs_cb_at_mp_send_swi_hide(Character *c) { mp_send_swi_hide(c); }
 void rs_cb_at_mp_send_swi_sneak(Character *c) { mp_send_swi_sneak(c); }
 void rs_cb_at_mp_send_summon_quick(int h) { mp_send_summon_quick(h); }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_at_set_mode(ai_state *s, int mode, int sub) { return s->set_mode(mode, sub); }
 float rs_cb_at_get_698(Character *c) { return c->get_698(); }
 void rs_cb_at_ai_path_free(ai_path *p) { ai_path_free(p); }
@@ -147,9 +158,11 @@ int rs_cb_at_goal_add(ai_state *s, int type, int priority, unsigned int flags, i
 {
     return s->goal_add(type, priority, flags, target, pos, layer, spell, arg);
 }
+#endif
 // The C++ passes the owner pointer truncated to int as the unused first argument: kept.
 void rs_cb_at_combat_set_target(Character *owner, Character *t) { owner->combat.set_target((int)(intptr_t)owner, t); }
 void rs_cb_at_combat_set_38(Character *c, int skill) { c->combat.set_38(skill); }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_at_call_for_help(ai_state *s) { s->call_for_help(); }
 bool rs_cb_at_is_combat_e_or_sneak_attack(ai_state *s) { return s->is_combat_e_or_sneak_attack(); }
 int rs_cb_at_set_combat_mode_goal(ai_state *s, bool on, int priority) { return s->set_combat_mode_goal(on, priority); }
@@ -177,11 +190,14 @@ void rs_cb_at_claim_attack_slot(ai_state *s, Character *self, Character *attacke
     s->claim_attack_slot(self, attacker, ms, slot);
 }
 void rs_cb_at_ai_add_goal9(Character *c, vector3 *p, int layer, int priority, bool a) { c->ai_add_goal9(p, layer, priority, a); }
+#endif
 int rs_cb_at_party_leader_handle() { return party_leader->handle; }
 bool rs_cb_at_player_owner_is_local(int h) { return player_from_handle(h)->mp_owner == mp_local_player; }
+#ifndef RUST_AI_THINK_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_at_summon_dismiss(int h) { summon_dismiss(h); }
 bool rs_cb_at_is_following_leader(ai_state *s) { return s->is_following_leader(); }
 int rs_cb_at_timer_get(int scale) { return timer_get(scale); }
+#endif
 // ai_think's profiler sums, in the C++'s order: think_a, think_c, then (the object under the mouse) think_b, think_d.
 void rs_cb_at_prof_think(int a, int c, bool mouse_target)
 {

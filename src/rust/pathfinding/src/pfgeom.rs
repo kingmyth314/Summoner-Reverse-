@@ -216,7 +216,7 @@ extern "C" {
     pub static mut avoid_obstacle_counts_b: [i8; PF_NUM_SIZES * PF_MAX_LAYERS];
     /// avoid_segment_hits_prim of the avoidance unit (not ported), through an extern "C" shim
     /// (modern/rust_pfgeom.cpp; the difftest has its own).
-    fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
+    #[cfg_attr(feature = "retired_pfgeom", link_name = "rs_avoidance_avoid_segment_hits_prim")] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
 }
 
 #[cfg(test)]

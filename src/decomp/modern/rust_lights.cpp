@@ -27,24 +27,30 @@
 // ---- The shims: the Rust's way to the C++ outside the ported functions --------------------------------------------------
 
 extern "C" {
+#ifndef RUST_LIGHTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void lights_cb_quat_to_matrix_b(const quaternion *q, matrix *m) { q->to_matrix_b(m); }
 int lights_cb_bm_get_data(int bm, ubyte **data, ubyte **palette) { return bm_get_data(bm, (void **)data, (void **)palette); }
 int lights_cb_bm_lock(int bm, ubyte **data, ubyte **palette) { return bm_lock(bm, data, palette); }
 void lights_cb_bm_unlock(int bm) { bm_unlock(bm); }
+#endif
 void lights_cb_bm_size(int bm, int *w, int *h)
 {
     int num_pixels, num_levels;
     bm_get_mipmap_info(bm, w, h, &num_pixels, &num_levels);
 }
+#ifndef RUST_LIGHTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 short lights_cb_channel_eval(vfx_channel *c, int frame) { return c->eval(frame); }
 void lights_cb_header_relocate(vfx_light_track *t, char *header_base, char *base) { t->header.relocate(header_base, base); }
 void lights_cb_vec_channel_relocate(vfx_vec_channel *c, char *base) { c->relocate(base); }
 int lights_cb_bits_get(BitArray *bits, int bit) { return bits->get(bit); }
+#endif
 void lights_cb_bone_matrix(character_instance *owner, int bone, matrix43 *out) { *out = owner->compute_bone_matrix(bone); }
+#ifndef RUST_LIGHTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void lights_cb_setup_matrices_b(character_instance *ci) { ci->setup_matrices_b(); }
 void lights_cb_render_set_instance(ca_character *character, character_instance *ci) { ca_render_set_instance(character, ci); }
 void lights_cb_render_set_mesh(void *mesh) { ca_render_set_mesh(mesh); }
 void lights_cb_render_mesh(vector3 *pos, matrix *orient, gr_light_desc *light) { ca_render_mesh(pos, orient, light); }
+#endif
 }
 
 // tools/rust-lights-difftest.mjs compiles the shims above with LIGHTS_DIFFTEST and defines the public names itself.

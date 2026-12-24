@@ -671,20 +671,20 @@ mod game {
         fn gl_shim_gl_client_active_texture_arb(unit: u32);
 
         // The glue's shims (modern/rust_gl_backend.cpp).
-        fn gl_backend_cb_current_frame(bm: i32) -> i32;
-        fn gl_backend_cb_bytes_per_pixel(format: i32) -> i32;
-        fn gl_backend_cb_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-        fn gl_backend_cb_mipmap_info(bm: i32, w: *mut i32, h: *mut i32, pixels: *mut i32, levels: *mut i32);
-        fn gl_backend_cb_bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
-        fn gl_backend_cb_bm_unlock(bm: i32);
-        fn gl_backend_cb_get_mempool() -> *mut c_void;
-        fn gl_backend_cb_set_mempool(pool: *mut c_void);
-        fn gl_backend_cb_new(size: usize) -> *mut c_void;
-        fn gl_backend_cb_delete(p: *mut c_void);
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_get_current_frame")] fn gl_backend_cb_current_frame(bm: i32) -> i32;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_bytes_per_pixel")] fn gl_backend_cb_bytes_per_pixel(format: i32) -> i32;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_get_dimensions")] fn gl_backend_cb_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_get_mipmap_info")] fn gl_backend_cb_mipmap_info(bm: i32, w: *mut i32, h: *mut i32, pixels: *mut i32, levels: *mut i32);
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_lock")] fn gl_backend_cb_bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_bitmaps_unlock")] fn gl_backend_cb_bm_unlock(bm: i32);
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_allocators_get_current_mempool")] fn gl_backend_cb_get_mempool() -> *mut c_void;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_allocators_set_current_mempool")] fn gl_backend_cb_set_mempool(pool: *mut c_void);
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_allocators_new")] fn gl_backend_cb_new(size: usize) -> *mut c_void;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_allocators_delete")] fn gl_backend_cb_delete(p: *mut c_void);
         fn gl_backend_cb_read_packed_pixels();
         fn gl_backend_cb_exit(code: i32);
         fn gl_backend_cb_message(which: i32, n: i32);
-        fn gl_backend_cb_scale_by_far_clip(f: f32) -> f32;
+        #[cfg_attr(feature = "retired_gl_backend", link_name = "rs_gr3d_scale_by_far_clip")] fn gl_backend_cb_scale_by_far_clip(f: f32) -> f32;
         fn gl_backend_cb_swap_buffers();
         fn gl_backend_cb_get_proc(client: i32) -> *const c_void;
         fn gl_backend_cb_no_multitexture();

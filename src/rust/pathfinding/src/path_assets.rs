@@ -209,12 +209,12 @@ extern "C" {
     fn file_objects_File_dtor(p: *mut File);
     fn file_objects_TextFile_ctor(p: *mut TextFile);
     fn file_objects_TextFile_dtor(p: *mut TextFile);
-    fn file_objects_TextFile_Open(p: *mut TextFile, name: *const c_char, path_id: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_file_objects_TextFile_Open")] fn file_objects_TextFile_Open(p: *mut TextFile, name: *const c_char, path_id: c_int) -> c_int;
     fn file_objects_FileReader_ctor(p: *mut FileReader);
 
     // File's members (vfile's public C++ names, through the glue)
-    fn path_assets_File_open(f: *mut File, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
-    fn path_assets_File_close(f: *mut File) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_open")] fn path_assets_File_open(f: *mut File, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_close")] fn path_assets_File_close(f: *mut File) -> c_int;
     fn path_assets_File_read_int(f: *mut File) -> i32;
     fn path_assets_File_read_uint(f: *mut File) -> u32;
     fn path_assets_File_read_uint16(f: *mut File) -> u16;
@@ -223,69 +223,69 @@ extern "C" {
     fn path_assets_File_read_float(f: *mut File) -> f32;
     fn path_assets_File_read_bool(f: *mut File, def: bool) -> bool;
     fn path_assets_File_read(f: *mut File, buf: *mut c_void, len: c_int) -> c_int;
-    fn path_assets_File_set_version(f: *mut File, v: c_int);
-    fn path_assets_File_seek(f: *mut File, pos: c_int, origin: c_int) -> c_int;
-    fn path_assets_File_eof(f: *mut File) -> bool;
-    fn path_assets_File_size(f: *mut File, name: *const c_char, path_id: c_int) -> c_int;
-    fn path_assets_FileReader_attach_memory(r: *mut FileReader, buf: *mut c_void, size: c_int);
-    fn path_assets_FileReader_attach_file(r: *mut FileReader, f: *mut File);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_set_version")] fn path_assets_File_set_version(f: *mut File, v: c_int);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_seek")] fn path_assets_File_seek(f: *mut File, pos: c_int, origin: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_eof")] fn path_assets_File_eof(f: *mut File) -> bool;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_File_size")] fn path_assets_File_size(f: *mut File, name: *const c_char, path_id: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_FileReader_attach_memory")] fn path_assets_FileReader_attach_memory(r: *mut FileReader, buf: *mut c_void, size: c_int);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_FileReader_attach_file")] fn path_assets_FileReader_attach_file(r: *mut FileReader, f: *mut File);
     // TextFile's parse helpers
-    fn path_assets_TextFile_Expect(tf: *mut TextFile, s: *const c_char);
-    fn path_assets_TextFile_Accept(tf: *mut TextFile, s: *const c_char) -> bool;
-    fn path_assets_TextFile_Peek(tf: *mut TextFile, s: *const c_char) -> bool;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_Expect")] fn path_assets_TextFile_Expect(tf: *mut TextFile, s: *const c_char);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_Accept")] fn path_assets_TextFile_Accept(tf: *mut TextFile, s: *const c_char) -> bool;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_Peek")] fn path_assets_TextFile_Peek(tf: *mut TextFile, s: *const c_char) -> bool;
     fn path_assets_TextFile_ParseString(tf: *mut TextFile, buf: *mut c_char, max: c_int, open: c_char, close: c_char);
-    fn path_assets_TextFile_ParseFloat(tf: *mut TextFile) -> f32;
-    fn path_assets_TextFile_ParseInt(tf: *mut TextFile) -> c_int;
-    fn path_assets_TextFile_Close(tf: *mut TextFile);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_ParseFloat")] fn path_assets_TextFile_ParseFloat(tf: *mut TextFile) -> f32;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_ParseInt")] fn path_assets_TextFile_ParseInt(tf: *mut TextFile) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_parse_strings_Close")] fn path_assets_TextFile_Close(tf: *mut TextFile);
 
     // the engine
-    fn path_assets_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
-    fn path_assets_operator_new(size: usize) -> *mut c_void;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_mem_time_DebugError")] fn path_assets_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_allocators_new")] fn path_assets_operator_new(size: usize) -> *mut c_void;
     fn path_assets_operator_new_array(size: usize) -> *mut c_void;
-    fn path_assets_set_current_mempool(pool: *mut Mempool);
-    fn path_assets_timer_get(scale: c_int) -> c_int;
-    fn path_assets_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
-    fn path_assets_file_strip_ext(out: *mut c_char, name: *const c_char);
-    fn path_assets_progress_update(flags: c_int) -> bool;
-    fn path_assets_avoid_reset();
-    fn path_assets_avoid_seglists_clear_refs();
-    fn path_assets_pf_select_graph(size: c_int, layer: c_int);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_allocators_set_current_mempool")] fn path_assets_set_current_mempool(pool: *mut Mempool);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_mem_time_timer_get")] fn path_assets_timer_get(scale: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_file_change_ext")] fn path_assets_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_vfile_file_strip_ext")] fn path_assets_file_strip_ext(out: *mut c_char, name: *const c_char);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_ui_gadget_progress_update")] fn path_assets_progress_update(flags: c_int) -> bool;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_avoidance_avoid_reset")] fn path_assets_avoid_reset();
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_avoidance_avoid_seglists_clear_refs")] fn path_assets_avoid_seglists_clear_refs();
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_pf_select_graph")] fn path_assets_pf_select_graph(size: c_int, layer: c_int);
     fn path_assets_vector2_nearly_equal(a: *const vector2, b: *const vector2) -> bool;
-    fn path_assets_ai_path_free(p: *mut ai_path);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_ai_path_free")] fn path_assets_ai_path_free(p: *mut ai_path);
     fn path_assets_atexit_pathfinding();
-    fn path_assets_item_type_find(name: *const c_char) -> c_int;
-    fn path_assets_charinfo_find_by_name(name: *const c_char) -> c_int;
-    fn path_assets_cutscene_camera_tracks_clear();
-    fn path_assets_cutscene_read_track(seq: *mut c_void, f: *mut File, start: f32);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_item_type_find")] fn path_assets_item_type_find(name: *const c_char) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_characterinfo_charinfo_find_by_name")] fn path_assets_charinfo_find_by_name(name: *const c_char) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_evil_joseph_cam_tracks_clear")] fn path_assets_cutscene_camera_tracks_clear();
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_evil_joseph_cam_read_track")] fn path_assets_cutscene_read_track(seq: *mut c_void, f: *mut File, start: f32);
     fn path_assets_cutscene_path_id() -> c_int;
-    fn path_assets_cutscene_script_unload();
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_game_misc_cutscene_script_unload")] fn path_assets_cutscene_script_unload();
     fn path_assets_navpoint_at(i: c_int) -> *mut c_void;
-    fn path_assets_script_parse_navpoint(nav: *mut c_void, tf: *mut TextFile);
-    fn path_assets_script_parse_objects(tf: *mut TextFile, level: bool);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_ls_common_script_parse_navpoint")] fn path_assets_script_parse_navpoint(nav: *mut c_void, tf: *mut TextFile);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_ls_common_script_parse_objects")] fn path_assets_script_parse_objects(tf: *mut TextFile, level: bool);
     fn path_assets_level_filename() -> *const c_char;
     fn path_assets_cutscene_script_stringpool_length() -> c_int;
     fn path_assets_skeleton_new(filename: *const c_char, name: *const c_char, is_state: bool, unused: c_int, root_rotation: bool) -> *mut c_void;
-    fn path_assets_skeleton_read(s: *mut c_void, r: *mut FileReader, name: *const c_char, path_id: c_int) -> bool;
-    fn path_assets_ca_preload_find(name: *const c_char, offset: *mut c_int, size: *mut c_int) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_read")] fn path_assets_skeleton_read(s: *mut c_void, r: *mut FileReader, name: *const c_char, path_id: c_int) -> bool;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_ca_preload_find")] fn path_assets_ca_preload_find(name: *const c_char, offset: *mut c_int, size: *mut c_int) -> c_int;
     fn path_assets_ca_preload_offsets() -> *mut i32;
     fn path_assets_ca_preload_sizes() -> *mut i32;
-    fn path_assets_vim_load_file(r: *mut FileReader, bm_arg: c_int) -> *mut c_void;
-    fn path_assets_vim_read_header(r: *mut FileReader, hdr: *mut c_void);
-    fn path_assets_vim_read(r: *mut FileReader, mesh: *mut c_void, reload: c_int, bm_arg: c_int, hdr: *mut c_void) -> c_int;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_vim_load_file")] fn path_assets_vim_load_file(r: *mut FileReader, bm_arg: c_int) -> *mut c_void;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_vim_read_header")] fn path_assets_vim_read_header(r: *mut FileReader, hdr: *mut c_void);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_vim_read")] fn path_assets_vim_read(r: *mut FileReader, mesh: *mut c_void, reload: c_int, bm_arg: c_int, hdr: *mut c_void) -> c_int;
     fn path_assets_effects_reset_statics();
     fn path_assets_effects_string_pool_init();
     fn path_assets_effects_add_unique(s: *const c_char) -> *const c_char;
-    fn path_assets_effects_init_pools();
-    fn path_assets_effects_parse_arr_line(f: *mut File, line: *mut c_int, name: *mut c_char, category: *mut c_int,
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_effect_mem_effects_init_pools")] fn path_assets_effects_init_pools();
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_effect_mem_effects_parse_arr_line")] fn path_assets_effects_parse_arr_line(f: *mut File, line: *mut c_int, name: *mut c_char, category: *mut c_int,
                                          num: *mut u32, names: *mut [c_char; ARR_NAME_LEN]) -> c_int;
-    fn path_assets_ca_find_character(name: *const c_char) -> *mut c_void;
-    fn path_assets_ca_lock_skeleton_count(ca: *mut c_void);
-    fn path_assets_characterinfo_add_move() -> *mut c_void;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_ca_find_character")] fn path_assets_ca_find_character(name: *const c_char) -> *mut c_void;
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_skeleton_lock_skeleton_count")] fn path_assets_ca_lock_skeleton_count(ca: *mut c_void);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_characterinfo_characterinfo_add_move")] fn path_assets_characterinfo_add_move() -> *mut c_void;
     fn path_assets_script_anim_pool_add(s: *const c_char) -> *const c_char;
-    fn path_assets_instance_reset_anims(ci: *mut c_void, clear_weights: bool);
-    fn path_assets_update_locomotion_anim(c: *mut c_void);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_ci_reset_anims")] fn path_assets_instance_reset_anims(ci: *mut c_void, clear_weights: bool);
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_char_motion_update_locomotion_anim")] fn path_assets_update_locomotion_anim(c: *mut c_void);
     fn path_assets_living_list() -> *mut c_void;
-    fn path_assets_ca_character_add_skeleton(ca: *mut c_void, filename: *const c_char, name: *const c_char, is_state: bool,
+    #[cfg_attr(feature = "retired_path_assets", link_name = "rs_path_assets_add_skeleton")] fn path_assets_ca_character_add_skeleton(ca: *mut c_void, filename: *const c_char, name: *const c_char, is_state: bool,
                                              unused: c_int, check_dup: bool, root_rotation: bool) -> c_int;
     fn path_assets_vfx_channel_relocate(ch: *mut vfx_channel, base: *mut c_char);
 

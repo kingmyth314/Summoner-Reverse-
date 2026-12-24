@@ -73,6 +73,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_EFFECT_MEM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_effect_mem_cb_queue_contains(const char *name) { return effect_stream_queue_contains(name); }
 int rs_effect_mem_cb_queue_add(const char *name, Mempool *pool, void *target) { return effect_stream_queue_add(name, pool, target); }
 int rs_effect_mem_cb_stream_update() { return effect_stream_update(); }
@@ -85,17 +86,22 @@ void rs_effect_mem_cb_bm_set_preload_on_load(int on) { bm_set_preload_on_load(on
 void rs_effect_mem_cb_load_bitmaps(vfx_base *b, int flag) { b->load_bitmaps(flag); }
 void rs_effect_mem_cb_relocate_node(vfx_base *b, char *header_base, char *base) { b->relocate_node(header_base, base); }
 int rs_effect_mem_cb_read_line(File *f, char *buf, int size, int min_ver) { return f->read_line(buf, size, min_ver); }
+#endif
 // The unit passes vfx_instance_create's int `a` to init_nodes' bool (converted there; the same here).
 int rs_effect_mem_cb_init_nodes(vfx_instance *vi, vfx_base *b, int a, bool level) { return vi->init_nodes(b, a, level); }
+#ifndef RUST_EFFECT_MEM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_effect_mem_cb_release_nodes(vfx_instance *vi) { vi->release_nodes(); }
 void rs_effect_mem_cb_free_light(vfx_light_desc *l) { l->free_light(); }
 void rs_effect_mem_cb_rec4c_clear(fx_rec4c *r) { r->clear(); }
+#endif
 // new char[b->size + b->table_size]: the int count as the unit writes it.
 char *rs_effect_mem_cb_new_chars(int n) { return new char[n]; }
+#ifndef RUST_EFFECT_MEM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_effect_mem_cb_base_read(unsigned int index, int *nodes, int *table_size, int *size, int *version)
 {
     effect_base_read(index, nodes, table_size, size, version);
 }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

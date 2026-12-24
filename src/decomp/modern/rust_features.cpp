@@ -224,7 +224,9 @@ int ft_reverb_read(const char *name, char *text, int max, int *n)
     return 1;
 }
 int ft_snd_is_eax_enabled() { return snd_is_eax_enabled() ? 1 : 0; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ft_eax_set_listener_props(void *p) { eax_set_listener_props((EAXLISTENERPROPERTIES *)p); }
+#endif
 
 // cheats.cpp
 int ft_key_parse(const char *name) { return KeyParse(name); }   // SummonerFix's shared header (C), kept as it is
@@ -246,7 +248,9 @@ float *ft_gr_aspect() { return &gr_screen.aspect; }
 int ft_gr_mode() { return gr_screen.mode; }
 
 // hires.cpp
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ft_packfile_find(const char *filename) { return packfile_find(filename); }
+#endif
 int ft_packfile_read_header(void *entry, unsigned char *hdr, int n)   // -1 when packfile_fopen fails, else what packfile_fread got
 {
     PackfileEntry *e = (PackfileEntry *)entry;
@@ -286,7 +290,9 @@ int ft_cur_level_index() { return cur_level_index; }
 const char *ft_level_filename() { return level_filename; }
 float ft_level_time() { return level_time; }
 float ft_reported_frametime() { return reported_frametime; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ft_conversation_save_state() { conversation_db.save_state(); }
+#endif
 int ft_savegame_write(const char *filename, const char *description) { return savegame_state.write(filename, 0, description) ? 1 : 0; }
 int ft_hud_message_free() { return (!hud_message_timer.valid() || hud_message_timer.elapsed()) ? 1 : 0; }
 // The *.sav files of the savegame folder (flags 4: with the extension, unsorted), each handed to each(ctx, name, time) in the list's

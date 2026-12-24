@@ -96,12 +96,15 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 extern "C" {
 int goals_doors_cb_nw_addr_equal(const void *a, const void *b, bool check_port) { return nw_addr_equal(a, b, check_port); }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int goals_doors_cb_handle_to_index(int h) { return handle_to_index(h); }
 obj *goals_doors_cb_obj_from_handle(int h) { return obj_from_handle(h); }
 Player *goals_doors_cb_player_from_handle(int h) { return player_from_handle(h); }
 bool goals_doors_cb_player_is_leader(Player *p) { return p->is_leader() == true; }
+#endif
 void goals_doors_cb_mp_broadcast_packet(ubyte *data, int len, bool skip_flagged) { mp_broadcast_packet(data, len, skip_flagged); }
 void goals_doors_cb_multi_send_packet(ubyte *data, int len, mp_player *to, bool flush) { multi_send_packet(data, len, to, flush); }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool goals_doors_cb_is_mode(ai_state *s, int mode, int sub) { return s->is_mode(mode, sub) == true; }
 bool goals_doors_cb_is_casting(ai_state *s) { return s->is_casting() == true; }
 bool goals_doors_cb_is_combat_e_or_sneak_attack(ai_state *s) { return s->is_combat_e_or_sneak_attack() == true; }
@@ -117,9 +120,12 @@ Character *goals_doors_cb_get_mount(Character *c) { return c->get_mount(); }
 void goals_doors_cb_set_6ac(Character *c, float v) { c->set_6ac(v); }
 void goals_doors_cb_set_locomotion_speed(Character *c, float v) { c->set_locomotion_speed(v); }
 void goals_doors_cb_find_ground(Character *c) { c->find_ground(); }
+#endif
 float goals_doors_cb_session_time() { return level_session_time; }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void goals_doors_cb_ai_path_free(ai_path *p) { ai_path_free(p); }
 void goals_doors_cb_set_speed_scale(Character *c, float speed, bool now) { c->set_speed_scale(speed, now); }
+#endif
 void goals_doors_cb_goal_do_attack(ai_state *s, int target, unsigned int flags) { s->goal_do_attack(target, flags); }
 void goals_doors_cb_goal_do_follow(ai_state *s, int target) { s->goal_do_follow(target); }
 void goals_doors_cb_goal_do_approach_party(ai_state *s, int target) { s->goal_do_approach_party(target); }
@@ -133,6 +139,7 @@ void goals_doors_cb_goal_do_travel(ai_state *s, vector3 *pos, int layer, int pri
 }
 void goals_doors_cb_goal_do_nothing(ai_state *s) { s->goal_do_nothing(); }
 void goals_doors_cb_goal_do_move_to(ai_state *s, vector3 *pos, int layer, bool walk, ai_path *p) { s->goal_do_move_to(pos, layer, walk, p); }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void goals_doors_cb_goal_do_move_to_timed(ai_state *s, vector3 *pos, int layer, float arg, bool walk)
 {
     s->goal_do_move_to_timed(pos, layer, arg, walk);
@@ -143,6 +150,7 @@ void goals_doors_cb_goal_do_special_attack(ai_state *s, int target) { s->goal_do
 void goals_doors_cb_goal_do_pickup(ai_state *s, int target) { s->goal_do_pickup(target); }
 void goals_doors_cb_game_pause(int a, int b) { game_pause(a, b); }
 void goals_doors_cb_game_unpause() { game_unpause(); }
+#endif
 void goals_doors_cb_container_take_gold_server(int a, int b) { container_take_gold_server(a, b); }
 void goals_doors_cb_container_request_open(int a, int b) { container_request_open(a, b); }
 void goals_doors_cb_container_lockpick(int a, int b) { container_lockpick(a, b); }
@@ -150,18 +158,22 @@ void goals_doors_cb_door_find_by_mesh(int a, int b, int open) { door_find_by_mes
 void goals_doors_cb_door_pick_by_mesh(int a, int b) { door_pick_by_mesh(a, b); }
 // The unknown type is only formatted into string_buffer, never printed (as the C++).
 void goals_doors_cb_srv_req_unknown(int type) { sprintf(string_buffer, "WARNING: unknown service request type -- %d\n", type); }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void goals_doors_cb_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
 void goals_doors_cb_two_stage_set(bool open, bool locked, lobj *l) { savegame_state.two_stage_set(open, locked, l); }
 int goals_doors_cb_timer_elapsed_time(GameTimer *t) { return t->GetElapsedTime(); }
 void goals_doors_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
+#endif
 void goals_doors_cb_sound_play_3d_at(int handle, const vector3 *pos) { sound_play_3d_at(handle, pos); }
 void goals_doors_cb_level_script_use(const char *name) { level_script_use(name); }
+#ifndef RUST_GOALS_DOORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int goals_doors_cb_pf_cells_in_box(int layer, int size, const vector2 *pt, float half) { return pf_cells_in_box(layer, size, pt, half); }
 void goals_doors_cb_lobj_raycast(int index, lobj_ray *ray, lobj_hit *hit, bool clear) { lobj_raycast(index, ray, hit, clear); }
 bool goals_doors_cb_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
 int goals_doors_cb_pf_layer_from_edges(int a, int b, const vector3 *pos) { return pf_layer_from_edges(a, b, pos); }
 void goals_doors_cb_quaternion_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
 void goals_doors_cb_quaternion_to_matrix_b(const quaternion *q, matrix *out) { q->to_matrix_b(out); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

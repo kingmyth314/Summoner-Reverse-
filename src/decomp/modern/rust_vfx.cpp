@@ -57,6 +57,7 @@ static bool vfx_quiet;   // the Rust side of a compared find_tag: no print
 static unsigned long long nan_sign_diffs;   // check mode: particle words NaN on both sides, but different NaNs (below)
 
 extern "C" {
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 vfx_base *vfx_cb_get_base(int id) { return effect_get_base(id); }
 void vfx_cb_light_create(vfx_light_desc *l, void *track, bool no_light) { l->create_light((vfx_light_track *)track, no_light); }
 void vfx_cb_light_free(vfx_light_desc *l) { l->free_light(); }
@@ -72,7 +73,9 @@ bool vfx_cb_camera_get_transform(void *cam, float t, vector3 *pos, quaternion *r
 { return ((vfx_camera_desc *)cam)->get_transform(t, pos, rot); }
 void vfx_cb_attached_light_free(int slot) { attached_light_free(slot); }
 void vfx_cb_gr_page_in(int bm, int a) { gr_page_in(bm, a); }
+#endif
 // the public names of the ported functions
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_pub_node_init(fx_rec98 *m, vfx_node_desc *d) { m->init(d); }
 void vfx_cb_pub_node_render(fx_rec98 *m, vfx_node_desc *d, float t, const vector3 *pos, const matrix *orient)
 { m->render(d, t, pos, orient); }
@@ -87,7 +90,9 @@ void vfx_cb_pub_nd_load_bitmap(vfx_node_desc *d, int flags) { d->load_bitmap(fla
 void vfx_cb_pub_update_frame(fx_rec98 *m, vfx_node_desc *d, float t) { m->update_frame(d, t); }
 void vfx_cb_pub_render_billboards(fx_rec98 *m, vfx_node_desc *d, float t) { m->render_billboards(d, t); }
 void vfx_cb_pub_render_mesh(fx_rec98 *m, vfx_node_desc *d, float t) { m->render_mesh(d, t); }
+#endif
 // relocation and bitmaps of the other record kinds
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_reloc_ptr(void *p, char *base) { reloc_ptr(p, base); }
 void vfx_cb_light_track_relocate(void *t, char *hb, char *b) { ((vfx_light_track *)t)->relocate(hb, b); }
 void vfx_cb_desc21c_relocate(void *d, char *hb) { ((vfx_desc21c *)d)->relocate(hb); }
@@ -101,14 +106,19 @@ void vfx_cb_desc21c_load_bitmap(void *d, int flags) { ((vfx_desc21c *)d)->load_b
 void vfx_cb_node_header_relocate(void *h, char *hb, char *b) { ((vfx_node_header *)h)->relocate(hb, b); }
 void vfx_cb_vec_channel_relocate(void *c, char *b) { ((vfx_vec_channel *)c)->relocate(b); }
 void vfx_cb_quat_channel_relocate(void *c, char *b) { ((vfx_quat_channel *)c)->relocate(b); }
+#endif
 #ifdef RUST_PATH_ASSETS
 void path_assets_face_uv_anim_relocate(void *c, char *base);
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_face_uv_anim_relocate(void *c, char *b) { path_assets_face_uv_anim_relocate(c, b); }   // round 12: path_assets.md
+#endif
 #else
 void vfx_cb_face_uv_anim_relocate(void *c, char *b) { ((vfx_face_uv_anim *)c)->relocate(b); }
 #endif
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_anim_track_relocate(void *c, char *b) { ((anim_track *)c)->relocate(b); }
 int vfx_cb_bm_load(const char *name, int path, int flags) { return bm_load(name, path, flags); }
+#endif
 // strings
 int vfx_cb_strnicmp_vis(const char *s) { return _strnicmp(s, "$vis", 4); }
 int vfx_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
@@ -120,29 +130,42 @@ void vfx_cb_print_failed_tag(const char *name)
         printf(">>> FAILED TO GET TAG %s\n", name);
 }
 // maths
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_v_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
+#endif
 void vfx_cb_v_rotate(vector3 *v, const matrix *m) { v->rotate(*m); }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_v_normalize_safe(vector3 *v) { v->normalize_safe(); }
 void vfx_cb_v_normalize(vector3 *v) { v->normalize(); }
 void vfx_cb_v_random_unit_vector(vector3 *v) { v->random_unit_vector(); }
 void vfx_cb_v_zero(vector3 *v) { v->zero(); }
 void vfx_cb_m_make_identity(matrix *m) { m->make_identity(); }
 void vfx_cb_q_to_matrix_b(const quaternion *q, matrix *m) { q->to_matrix_b(m); }
+#endif
 void vfx_cb_q_from_matrix_ptr(quaternion *q, const matrix *m) { *q = quaternion(m); }
 void vfx_cb_q_from_matrix_ref(quaternion *q, const matrix *m) { quaternion r(*m); *q = r; }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_q_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
+#endif
 void vfx_cb_m43_bone(void *ci, int tag, matrix43 *out) { *out = ((character_instance *)ci)->compute_bone_matrix(tag); }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_m43_get_rotation(const matrix43 *m, matrix *out) { m->get_rotation(out); }
+#endif
 void vfx_cb_m43_from_pos_rot(matrix43 *out, const vector3 *pos, const matrix *rot) { matrix43 w(*pos, *rot); *out = w; }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_m43_set(matrix43 *m, const quaternion *q, const vector3 *pos) { m->set(*q, *pos); }
 void vfx_cb_m43_set_product(matrix43 *m, const matrix43 *a, const matrix43 *b) { m->set_product_4x4(*a, *b); }
 float vfx_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
+#endif
 float vfx_cb_perlin_noise3(const vector3 *v) { return perlin_noise3(*v); }
 double vfx_cb_exp(double x) { return exp(x); }
 // the key channels, materials, bit arrays, force states, tracks
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 short vfx_cb_ch_eval(vfx_channel *c, int frame) { return c->eval(frame); }
+#endif
 void vfx_cb_vec_ch_eval(void *c, int frame, vector3 *out) { *out = ((vfx_vec_channel *)c)->eval(frame); }
 void vfx_cb_quat_ch_eval(void *c, int frame, cquat *out) { *out = ((vfx_quat_channel *)c)->eval(frame); }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float vfx_cb_mat_curve34(vfx_material *m, float t) { return m->eval_curve34(t); }
 float vfx_cb_mat_curve44(vfx_material *m, float t) { return m->eval_curve44(t); }
 float vfx_cb_mat_curve48(vfx_material *m, float t) { return m->eval_curve48(t); }
@@ -152,6 +175,7 @@ int vfx_cb_bitarray_get(void *b, int bit) { return ((BitArray *)b)->get(bit); }
 void vfx_cb_force_state_update(void *r, void *f, float t) { ((fx_rec4c *)r)->update((vfx_force_desc *)f, t); }
 void vfx_cb_force_state_get_transform(void *r, void *f, vfx_force_params *out, float t)
 { ((fx_rec4c *)r)->get_transform((vfx_force_desc *)f, out, t); }
+#endif
 int vfx_cb_track_num_keys(void *t, int which)
 {
     anim_track *a = (anim_track *)t;
@@ -180,17 +204,21 @@ static gr::Mode vfx_mode(unsigned v)
     m.value = (gr_mode)v;
     return m;
 }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_gr_start_instance(const vector3 *pos, const matrix *orient, int a) { gr_start_instance(pos, orient, a); }
 void vfx_cb_gr_stop_instance() { gr_stop_instance(); }
 void vfx_cb_gr_set_texture(int bm, int a) { gr_set_texture(bm, a); }
 void vfx_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
+#endif
 void vfx_cb_gr_bitmap_3d(vector3 *pos, float angle, float size, unsigned mode) { gr_bitmap_3d(pos, angle, size, vfx_mode(mode)); }
 void vfx_cb_gr_bitmap_3d_oriented(const vector3 *pos, float angle, float w, float h, unsigned mode)
 { gr_bitmap_3d_oriented(pos, angle, w, h, vfx_mode(mode)); }
 void vfx_cb_gr_line_quad_3d(const vector3 *p0, const vector3 *p1, float w, unsigned mode)
 { gr_line_quad_3d(p0, p1, w, vfx_mode(mode)); }
 int vfx_cb_gr_get_point_fog_value(int a, const vector3 *p) { return gr_get_point_fog_value(a, p); }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_gr_get_eye(vector3 *pos, matrix *m) { gr_get_eye(pos, m); }
+#endif
 // fx_recb0::render's flat particle: the three corners rotated and projected, the tip black, then gr_poly.
 void vfx_cb_gr_flat_triangle(const vector3 *va, const vector3 *vb, const vector3 *vc, const ubyte *rgb, ubyte a, unsigned mode)
 {
@@ -221,6 +249,7 @@ void vfx_cb_gr_flat_triangle(const vector3 *va, const vector3 *vb, const vector3
     gr_poly(3, verts, vfx_mode(mode), 0, 0);
 }
 // render_mesh
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_cb_lights_collect_enabled() { lights_collect_enabled(); }
 int vfx_cb_lights_select_nearest(int a, const vector3 *pos, float radius) { return lights_select_nearest(a, pos, radius); }
 void vfx_cb_lights_transform_selection() { lights_transform_selection(); }
@@ -240,9 +269,12 @@ void vfx_cb_gr_poly_set_texture(unsigned mode, int bm, ubyte r, ubyte g, ubyte b
 void vfx_cb_gr_poly_uv(float u, float v) { gr_poly_uv(u, v); }
 void vfx_cb_gr_poly_rgb(ubyte r, ubyte g, ubyte b) { gr_poly_rgb(r, g, b); }
 void vfx_cb_gr_poly_alpha(ubyte a) { gr_poly_alpha(a); }
+#endif
 int vfx_cb_gr_get_fog_value(int a, float z) { return gr_get_fog_value(a, z); }
+#ifndef RUST_VFX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool vfx_cb_bm_has_alpha(int bm) { return bm_has_alpha(bm); }
 bool vfx_cb_gr_poly_end() { return gr_poly_end(); }
+#endif
 // the console (cmd_dump_mesh_frames)
 int vfx_cb_dump_mesh_frames_command(int which)
 {

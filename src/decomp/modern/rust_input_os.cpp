@@ -772,6 +772,7 @@ extern "C" os_msg_handler input_os_wp_handlers[32] = {WP4(0), WP4(4), WP4(8), WP
 
 // ---- What the Rust calls of the game (plain forwarders) ------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_INPUT_OS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int input_os_c_poll_input_events() { return PollInputEvents(); }
 int input_os_c_interface_frame(int key) { return interface_frame(key); }
 int input_os_c_ui_process(int key, bool clear_clicks) { return ui_process(key, clear_clicks); }
@@ -782,15 +783,20 @@ bool input_os_c_interface_mouse_over_panel() { return interface_mouse_over_panel
 bool input_os_c_script_editor_no_window_open() { return script_editor_no_window_open(); }
 int input_os_c_gr_screen_width() { return gr_screen_width(); }
 int input_os_c_interface_get_screen() { return interface_get_screen(); }
+#endif
 void input_os_c_camera_set_input(float yaw, float zoom, float elevation) { game_camera.set_input(yaw, zoom, elevation); }
+#ifndef RUST_INPUT_OS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void input_os_c_camera_push_state() { game_camera.push_state(); }
 void input_os_c_camera_pop_state() { game_camera.pop_state(); }
 void input_os_c_camera_set_follow_flags(bool a, bool b) { game_camera.set_follow_flags(a, b); }
+#endif
 unsigned int input_os_c_camera_flags() { return game_camera.flags; }
 bool input_os_c_mp_local_type_ge5() { return mp_local_player != NULL && mp_local_player->type >= 5; }
 bool input_os_c_invert_camera() { return config_invert_camera; }
 float input_os_c_camera_speed() { return config_camera_speed; }
+#ifndef RUST_INPUT_OS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void input_os_c_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 int input_os_c_key_bind(int code) { return modern_key_bind(code); }
 int input_os_c_key_physical(int code) { return modern_key_physical(code); }
 // [KeyBindings]' mouse buttons (modern/keys.cpp): a binding to a key calls key_mark, which is outside mouse_msg_handler's
@@ -804,9 +810,11 @@ void input_os_c_mouse_button(int button, bool down)
     (void)r;
 }
 int input_os_c_ini_int(const char *section, const char *key, int def) { return modern_ini_int(section, key, def); }
+#ifndef RUST_INPUT_OS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool input_os_c_timer_elapsed(RealtimeTimer *t) { return t->elapsed(); }
 void input_os_c_timer_set_timeout(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }
 int input_os_c_timer_remaining(RealtimeTimer *t) { return t->GetRemainingTime(); }
+#endif
 void *input_os_c_alloc(size_t n) { return new char[n]; }
 void input_os_c_free(void *p) { delete (char *)p; }
 // The public functions the Rust registers (handlers, atexit, the window procedure, the EnumWindows callback).

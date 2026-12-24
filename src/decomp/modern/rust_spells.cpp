@@ -91,6 +91,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_spells_cb_is_enemy(Character *c, Character *other) { return c->is_enemy(other); }
 float rs_spells_cb_get_skill(Character *c, int skill) { return c->get_skill(skill); }
 int rs_spells_cb_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
@@ -103,37 +104,51 @@ void rs_spells_cb_ai_class_die(Character *c) { c->ai.class_die(); }
 void rs_spells_cb_apply_hit_effects(Character *c, spell_hit *h) { c->spell_apply_hit_effects(h); }
 void rs_spells_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 void rs_spells_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
+#endif
 int rs_spells_cb_root_bone(Character *c) { return c->instance->character->mesh->skin->root_bone; }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_spells_cb_get_bone_transform(Character *c, vector3 *pos, matrix *orient, int bone)
 {
     c->instance->get_bone_transform(pos, orient, bone);
 }
+#endif
 void rs_spells_cb_vfx_process(effect_object *fx) { fx->instance->process(0, &fx->pos, &fx->orient); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_spells_cb_vfx_find_tag(effect_object *fx, const char *name) { return fx->instance->find_tag(name); }
 void rs_spells_cb_vfx_get_tag_transform(effect_object *fx, int tag) { fx->instance->get_tag_transform(tag, 1, 1); }
 void rs_spells_cb_vfx_get_node_transform(effect_object *fx, vector3 *pos, matrix *orient, int node)
 {
     fx->instance->get_node_transform(pos, orient, node);
 }
+#endif
 void rs_spells_cb_vfx_set_node_world(effect_object *fx, int node, const vector3 *pos, const matrix *orient)
 {
     fx->instance->get_node_world_transform(node, *pos, *orient, 0, 0, 1);
 }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_spells_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
+#endif
 void rs_spells_cb_tf_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_spells_cb_tf_parse_float(TextFile *tf) { return tf->ParseFloat(); }
 const char *rs_spells_cb_pool_add(const char *s) { return spell_string_pool.Add(s); }
 void rs_spells_cb_pool_release() { spell_string_pool.Release(); }
 int rs_spells_cb_savegame_get_int(int level, const char *name) { return savegame_state.get_int(level, name); }
 void rs_spells_cb_camera_sequence(vector3 *pos, matrix *m) { game_camera.set_sequence_transform(pos, m); }
+#endif
 int rs_spells_cb_ghost_stage() { return ghost_stage; }
 long long rs_spells_cb_mp_local_flags() { return mp_local_player ? (long long)mp_local_player->flags : -1; }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_spells_cb_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
 void rs_spells_cb_normalize_safe(vector3 *v) { v->normalize_safe(); }
+#endif
 void rs_spells_cb_unrotated(vector3 *out, const vector3 *v, const matrix *m) { *out = v->unrotated(*m); }
 void rs_spells_cb_rotated(vector3 *out, const vector3 *v, const matrix *m) { *out = v->rotated(*m); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_spells_cb_v2_normalize(vector2 *v) { return v->normalize(); }
+#endif
 void rs_spells_cb_matrix_ruf(matrix *m, const vector3 *r, const vector3 *u, const vector3 *f) { new (m) matrix(*r, *u, *f); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_spells_cb_set_from_forward_up(matrix *m, const vector3 *f, const vector3 *u) { m->set_from_forward_up(*f, *u); }
 void rs_spells_cb_set_from_forward(matrix *m, const vector3 *f) { m->set_from_forward(*f); }
 void rs_spells_cb_set_from_axis_angle(matrix *m, const vector3 *axis, float angle) { m->set_from_axis_angle(*axis, angle); }
@@ -150,7 +165,9 @@ obj *rs_spells_cb_obj_from_handle(int h) { return obj_from_handle(h); }
 obj *rs_spells_cb_obj_from_handle_b(int h) { return obj_from_handle_b(h); }
 float rs_spells_cb_frand() { return frand(); }
 void rs_spells_cb_spawn_creature(Character **out, Character *caster, int spell) { spell_spawn_creature(out, caster, spell); }
+#endif
 int rs_spells_cb_fx_attach(const char *eff, int h) { return fx_attach_to_character(eff, h, -1, -1, false, false); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_spells_cb_fx_set_target(int fx, int target) { fx_set_target(fx, target); }
 int rs_spells_cb_fx_spell_area(int spell, int caster, const vector3 *pos, spell_cast_params *p)
 {
@@ -169,10 +186,12 @@ int rs_spells_cb_fx_ground_effect(int spell, int caster, const vector3 *pos, con
 {
     return fx_create_ground_effect(spell, caster, pos, m);
 }
+#endif
 int rs_spells_cb_fx_add_effect(const char *name, const vector3 *pos, const matrix *m, int flag)
 {
     return fx_add_effect(name, pos, m, flag);
 }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_spells_cb_fx_missile(int spell, const vector3 *start, const matrix *m, int caster, int target)
 {
     return fx_create_missile(spell, start, m, caster, target);
@@ -188,17 +207,21 @@ int rs_spells_cb_avoid_area_add(avoid_area_desc *d) { return avoid_area_add(d); 
 void rs_spells_cb_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
 void rs_spells_cb_sound_ref_load(sound_ref *r) { sound_ref_load(r, false); }
 int rs_spells_cb_sound_play_3d_at(int h, const vector3 *pos) { return sound_play_3d_at(h, pos); }
+#endif
 int rs_spells_cb_game_play_sound(int h) { return game_play_sound(h, 1.0f, 0.0f, 0, 0); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_spells_cb_hud_dead_clear_popups() { hud_dead_clear_popups(); }
 int rs_spells_cb_party_count_active() { return party_count_active(); }
 int rs_spells_cb_exp_fix_opt_in(const char *key) { return exp_fix_opt_in(key); }
 int rs_spells_cb_summon_find_charinfo(int spell) { return summon_find_charinfo(spell); }
 int rs_spells_cb_xp_for_level(int level) { return xp_for_level(level); }
+#endif
 Character *rs_spells_cb_living_entity_create(int ty, int ci, const vector3 *p, const matrix *m, int layer, int level,
                                              bool placed)
 {
     return living_entity_create(ty, ci, p, m, true, layer, level, 1, placed);
 }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_spells_cb_charinfo_find_by_species(int sp) { return charinfo_find_by_species(sp); }
 item_info *rs_spells_cb_unequip_slot(Character *c, int slot) { return character_unequip_slot(c, slot, true); }
 void rs_spells_cb_item_free(item_info *item) { item_free(item); }
@@ -208,10 +231,13 @@ Player *rs_spells_cb_player_from_handle(int h) { return player_from_handle(h); }
 void rs_spells_cb_ai_group_add_member(ai_group *g, Character *c) { ai_group_add_member(g, c); }
 void rs_spells_cb_cutscene_play(const char *name) { cutscene_play(name); }
 void rs_spells_cb_fade_out_start() { levelrender_fade_out_start(); }
+#endif
 void rs_spells_cb_mp_broadcast_summon_handle(int h) { mp_broadcast_summon_handle(h); }
 void rs_spells_cb_mp_summon_map_handle(int h) { mp_summon_map_handle(h); }
 void rs_spells_cb_mp_summon_claim_release() { mp_summon_claim_release(); }
+#ifndef RUST_SPELLS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_spells_cb_process_command(int types) { process_command(types); }
+#endif
 void rs_spells_cb_console_unknown_summon(const char *arg) { console_printf("Unknown summon type : \"%s\"", arg); }
 }
 

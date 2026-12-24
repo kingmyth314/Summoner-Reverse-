@@ -67,15 +67,19 @@ static inline gr::Mode mode_of(unsigned v)
 }
 
 extern "C" {
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_timer_wait(int ms) { timer_wait(ms); }
+#endif
 const vector3 *scene_effects_cb_hero(int *layer) { *layer = cur_character->layer; return &cur_character->pos; }
 const pf_cell *scene_effects_cb_pf_cells(int size, int layer) { return pf_graphs[size][layer].cells; }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const vector2 *scene_effects_cb_avoid_axis(avoid_seglist *sl, int corner) { return avoid_record_axis_at(sl, corner); }
 void scene_effects_cb_line_3d_world(const vector3 *a, const vector3 *b, unsigned mode) { gr_line_3d_world(a, b, mode_of(mode)); }
 void scene_effects_cb_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void scene_effects_cb_set_texture(int bm, int bm2) { gr_set_texture(bm, bm2); }
 void scene_effects_cb_process_command(int types) { process_command(types); }
 void scene_effects_cb_print(const char *text) { print_to_console(text, 0); }
+#endif
 void scene_effects_cb_printf_ss(const char *fmt, const char *a, const char *b)
 {
     sprintf(string_buffer, fmt, a, b);
@@ -87,10 +91,15 @@ void scene_effects_cb_printf_f(const char *fmt, float f)
     print_to_console(string_buffer, 0);
 }
 int scene_effects_cb_touches(int n, const vector3 *pts, const plane *planes, int num) { return polygon_touches_planes(n, pts, planes, num, 0); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int scene_effects_cb_clip(int n, const vector3 *pts, vector3 *out, const plane *planes, int num) { return polygon_clip_to_planes(n, pts, out, planes, num); }
+#endif
 void scene_effects_cb_poly_begin() { gr_poly_begin(0, 0, 0, 0, 0); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_poly_vertex(gr_vertex *v) { gr_poly_vertex(v); }
+#endif
 void scene_effects_cb_poly_texture(unsigned mode, int bm, ubyte rgb, ubyte a) { gr_poly_set_texture(mode_of(mode), bm, rgb, rgb, rgb, a, 0); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_poly_uv(float u, float v)
 {
 #ifdef SCENE_EFFECTS_FAULT_UV           // planted fault (acceptance): the blob shadows' texture is shifted; GrTrace sees it
@@ -99,20 +108,28 @@ void scene_effects_cb_poly_uv(float u, float v)
     gr_poly_uv(u, v);
 }
 void scene_effects_cb_poly_alpha(ubyte a) { gr_poly_alpha(a); }
+#endif
 void scene_effects_cb_poly_end() { gr_poly_end(); }
 void scene_effects_cb_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_offset_depth(gr_vertex *v, float d) { gr_offset_point_depth(v, d); }
 void scene_effects_cb_rotate_vertices(gr_vertex *v, const vector3 *p, int n) { gr_rotate_vertices(v, p, n); }
+#endif
 void scene_effects_cb_poly(int n, gr_vertex **verts, unsigned mode) { gr_poly(n, verts, mode_of(mode), 0, 0); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_poly_flush() { gr_poly_buffer_flush(); }
+#endif
 void scene_effects_cb_bitmap_3d(vector3 *pos, float angle, float size, unsigned mode) { gr_bitmap_3d(pos, angle, size, mode_of(mode)); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 door_info *scene_effects_cb_door_from_lobj(lobj *l) { return door_from_lobj(l); }
+#endif
 bool scene_effects_cb_two_stage_open(lobj *l)
 {
     bool open, locked;
     savegame_state.two_stage_get(&open, &locked, l);
     return open;
 }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int scene_effects_cb_timer_elapsed(GameTimer *t) { return t->GetElapsedTime(); }
 void scene_effects_cb_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void scene_effects_cb_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
@@ -124,9 +141,12 @@ lobj *scene_effects_cb_lobj_from_index(int i) { return lobj_from_index(i); }
 void scene_effects_cb_lobj_raycast(int i, lobj_ray *ray, lobj_hit *hit, bool clear) { lobj_raycast(i, ray, hit, clear); }
 void scene_effects_cb_root_bone(Character *c, vector3 *pos, matrix *orient)
 { c->instance->get_bone_transform(pos, orient, c->instance->character->mesh->skin->root_bone); }
+#endif
 const vector3 *scene_effects_cb_char_pos(Character *c) { return &c->pos; }
 int scene_effects_cb_char_species(Character *c) { return c->info->species; }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool scene_effects_cb_char_mode6(Character *c) { return c->ai.is_mode(6, -1); }
+#endif
 int scene_effects_cb_char_type(Character *c) { return c->type; }
 const char *scene_effects_cb_char_mesh_name(Character *c) { return c->instance->character->name; }
 bool scene_effects_cb_no_shadow(const char *mesh)
@@ -149,9 +169,12 @@ bool scene_effects_cb_move_target(vector3 *out)
            && cur_character->ai.path_get_destination(out);
 }
 int scene_effects_cb_tf_open(TextFile *tf) { return tf->Open("shadows.tbl", PATH_ANY); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
 bool scene_effects_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
+#endif
 void scene_effects_cb_tf_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float scene_effects_cb_tf_float(TextFile *tf)
 {
     float f = tf->ParseFloat();
@@ -161,21 +184,28 @@ float scene_effects_cb_tf_float(TextFile *tf)
     return f;
 }
 void scene_effects_cb_tf_close(TextFile *tf) { tf->Close(); }
+#endif
 void scene_effects_cb_lights_select(const vector3 *pos, float radius) { lights_select_nearest(-1, pos, radius); }
 void scene_effects_cb_lights_shade(gr_vertex *v, const vector3 *pos, const vector3 *normal, int colour)
 { lights_shade_vertices(&v->r, &v->g, &v->b, pos, normal, 1, 0, colour); }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_lights_pop() { lights_pop_selection(); }
 unsigned scene_effects_cb_file_uint(File *f) { return f->read_uint(0, 0); }
+#endif
 void scene_effects_cb_file_read(File *f, void *buf, int len) { f->read(buf, len, 0, 0); }
 void *scene_effects_cb_new_bytes(unsigned n) { return new ubyte[n]; }
 ushort *scene_effects_cb_new_ushorts(unsigned n) { return new ushort[n]; }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int scene_effects_cb_bm_load(const char *name) { return bm_load(name, -1, -1); }
 float scene_effects_cb_frand() { return frand(); }
 float scene_effects_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
 void scene_effects_cb_random_unit_vector(vector3 *v) { v->random_unit_vector(); }
 bool scene_effects_cb_cull_box(vector3 *mins, vector3 *maxs) { return gr_cull_bounding_box(mins, maxs); }
+#endif
 void scene_effects_cb_view(vector3 *pos, vector3 *fvec) { *pos = camera_view_pos; *fvec = camera_view_orient.fvec; }
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void scene_effects_cb_view_fov(float *h, float *v) { gr_get_view_fov(h, v); }
+#endif
 }
 
 // ---- The module and its report ----------------------------------------------------------------------------------------------

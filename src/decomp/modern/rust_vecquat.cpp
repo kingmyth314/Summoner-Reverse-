@@ -43,10 +43,12 @@
 
 // ---- The shims: the Rust's way to the C++ of other units -------------------------------------------------------------
 
+#ifndef RUST_VECQUAT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" float rs_cb_vq_frand() { return frand(); }
 extern "C" float rs_cb_vq_frand_range(float lo, float hi) { return frand_range(lo, hi); }
 extern "C" void rs_cb_vq_matrix_set_from_forward(matrix *m, const vector3 *fwd) { m->set_from_forward(*fwd); }
 extern "C" void rs_cb_vq_matrix_set_from_unit_forward(matrix *m, const vector3 *fwd) { m->set_from_unit_forward(*fwd); }
+#endif
 extern "C" void rs_cb_vq_matrix_from_angles(matrix *m, float p, float b, float h) { new (m) matrix(p, b, h); }
 
 // ---- The module record --------------------------------------------------------------------------------------------------

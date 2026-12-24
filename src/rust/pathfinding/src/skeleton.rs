@@ -341,36 +341,36 @@ mod game {
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
 
         // FileReader
-        fn skeleton_cb_rd_int(r: *mut Reader) -> i32;
-        fn skeleton_cb_rd_float(r: *mut Reader) -> f32;
-        fn skeleton_cb_rd_int16(r: *mut Reader) -> i16;
-        fn skeleton_cb_rd_uint16(r: *mut Reader) -> u16;
-        fn skeleton_cb_rd_int8(r: *mut Reader) -> i8;
-        fn skeleton_cb_rd_uint8(r: *mut Reader) -> u8;
-        fn skeleton_cb_rd_vector(r: *mut Reader, out: *mut V3);
-        fn skeleton_cb_rd_quaternion(r: *mut Reader, out: *mut Quat);
-        fn skeleton_cb_rd_bytes(r: *mut Reader, buf: *mut c_void, len: i32) -> i32;
-        fn skeleton_cb_rd_string(r: *mut Reader, buf: *mut c_char, max: i32);
-        fn skeleton_cb_rd_seek(r: *mut Reader, offset: i32, origin: i32) -> i32;
-        fn skeleton_cb_rd_tell(r: *mut Reader) -> i32;
-        fn skeleton_cb_rd_eof(r: *mut Reader) -> i32;
-        fn skeleton_cb_rd_error(r: *mut Reader) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_int")] fn skeleton_cb_rd_int(r: *mut Reader) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_float")] fn skeleton_cb_rd_float(r: *mut Reader) -> f32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_int16")] fn skeleton_cb_rd_int16(r: *mut Reader) -> i16;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_uint16")] fn skeleton_cb_rd_uint16(r: *mut Reader) -> u16;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_int8")] fn skeleton_cb_rd_int8(r: *mut Reader) -> i8;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_uint8")] fn skeleton_cb_rd_uint8(r: *mut Reader) -> u8;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_vector")] fn skeleton_cb_rd_vector(r: *mut Reader, out: *mut V3);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_quaternion")] fn skeleton_cb_rd_quaternion(r: *mut Reader, out: *mut Quat);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read")] fn skeleton_cb_rd_bytes(r: *mut Reader, buf: *mut c_void, len: i32) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_read_string")] fn skeleton_cb_rd_string(r: *mut Reader, buf: *mut c_char, max: i32);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_seek")] fn skeleton_cb_rd_seek(r: *mut Reader, offset: i32, origin: i32) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_tell")] fn skeleton_cb_rd_tell(r: *mut Reader) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_eof")] fn skeleton_cb_rd_eof(r: *mut Reader) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_FileReader_error")] fn skeleton_cb_rd_error(r: *mut Reader) -> i32;
         // File writes
-        fn skeleton_cb_f_write_int(f: *mut File, v: i32);
-        fn skeleton_cb_f_write_uint16(f: *mut File, v: u16);
-        fn skeleton_cb_f_write_vector(f: *mut File, v: *const V3);
-        fn skeleton_cb_f_write_float(f: *mut File, v: f32);
-        fn skeleton_cb_f_write(f: *mut File, buf: *const c_void, len: i32);
-        fn skeleton_cb_f_write_string_z(f: *mut File, s: *const c_char);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write_int")] fn skeleton_cb_f_write_int(f: *mut File, v: i32);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write_uint16")] fn skeleton_cb_f_write_uint16(f: *mut File, v: u16);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write_vector")] fn skeleton_cb_f_write_vector(f: *mut File, v: *const V3);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write_float")] fn skeleton_cb_f_write_float(f: *mut File, v: f32);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write")] fn skeleton_cb_f_write(f: *mut File, buf: *const c_void, len: i32);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_File_write_string_z")] fn skeleton_cb_f_write_string_z(f: *mut File, s: *const c_char);
         // bitmaps, string pool, mempools
-        fn skeleton_cb_bm_get_filename(bm: i32) -> *const c_char;
-        fn skeleton_cb_bm_load(name: *const c_char, path_id: i32, arg: i32) -> i32;
-        fn skeleton_cb_bm_replace_file(bm: i32, name: *const c_char, path_id: i32) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_bitmaps_get_filename")] fn skeleton_cb_bm_get_filename(bm: i32) -> *const c_char;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_bitmaps_load")] fn skeleton_cb_bm_load(name: *const c_char, path_id: i32, arg: i32) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_bitmaps_replace_file")] fn skeleton_cb_bm_replace_file(bm: i32, name: *const c_char, path_id: i32) -> i32;
         fn skeleton_cb_add_unique(s: *const c_char) -> *const c_char;
         fn skeleton_cb_pool_allocate(n: i32);
         fn skeleton_cb_pool_release();
         fn skeleton_cb_is_mempool_active() -> i32;
-        fn skeleton_cb_set_current_mempool(p: *mut c_void);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_allocators_set_current_mempool")] fn skeleton_cb_set_current_mempool(p: *mut c_void);
         fn skeleton_cb_mempool_reset(p: *mut c_void);
         // the units' new / delete expressions
         fn skeleton_cb_new_vim() -> *mut Vim;
@@ -394,21 +394,21 @@ mod game {
         fn skeleton_cb_error_no_character_room(name: *const c_char) -> !;
         fn skeleton_cb_error_cannot_load(name: *const c_char) -> !;
         // quaternion maths, anim_track
-        fn skeleton_cb_q_normalize(q: *mut Quat);
-        fn skeleton_cb_q_to_matrix_b(q: *const Quat, out: *mut c_void);
-        fn skeleton_cb_q_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vq_q_normalize")] fn skeleton_cb_q_normalize(q: *mut Quat);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vq_q_to_matrix_b")] fn skeleton_cb_q_to_matrix_b(q: *const Quat, out: *mut c_void);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vq_q_slerp")] fn skeleton_cb_q_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
         fn skeleton_cb_track_init_tangents(t: *mut Track, looped: i32);
         // characterinfo, the file names, the memory report
-        fn skeleton_cb_charinfo_find_by_name(name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_characterinfo_charinfo_find_by_name")] fn skeleton_cb_charinfo_find_by_name(name: *const c_char) -> i32;
         fn skeleton_cb_charinfo_flags(index: i32) -> i32;
-        fn skeleton_cb_file_strip_ext(out: *mut c_char, name: *const c_char);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_vfile_file_strip_ext")] fn skeleton_cb_file_strip_ext(out: *mut c_char, name: *const c_char);
         fn skeleton_cb_mem_indent();
         fn skeleton_cb_mem_unindent();
         fn skeleton_cb_mem_line_empty(label: *const c_char);
         fn skeleton_cb_mem_line_int(label: *const c_char, v: i32);
         // the functions left in C++ (File locals) that the ported ones call
-        fn skeleton_cb_vim_load(name: *const c_char, arg: i32) -> *mut Vim;
-        fn skeleton_cb_vim_reload_bitmaps(name: *const c_char, mesh: *mut Vim);
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_path_assets_vim_load")] fn skeleton_cb_vim_load(name: *const c_char, arg: i32) -> *mut Vim;
+        #[cfg_attr(feature = "retired_skeleton", link_name = "rs_path_assets_vim_reload_bitmaps")] fn skeleton_cb_vim_reload_bitmaps(name: *const c_char, mesh: *mut Vim);
     }
 
     // ---- Small helpers ---------------------------------------------------------------------------------------------------

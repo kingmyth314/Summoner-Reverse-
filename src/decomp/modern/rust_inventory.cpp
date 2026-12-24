@@ -235,6 +235,7 @@ const int inventory_plant_flags = 0
     ;
 
 void inventory_cb_new_icam_load(void *table, const char *name) { new_icam_load(table, name); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_new_icam_get(void *table, const char *name, float *orient, float *pos)
 {
     new_icam_get(table, name, (matrix *)orient, (vector3 *)pos);
@@ -246,7 +247,9 @@ void inventory_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(
 bool inventory_cb_game_is_paused() { return game_is_paused(); }
 void inventory_cb_game_pause(int a, int b) { game_pause(a, b); }
 void inventory_cb_game_unpause() { game_unpause(); }
+#endif
 void inventory_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_statscreen_refresh_anim(Character *c) { statscreen_refresh_anim(c); }
 void inventory_cb_interface_set_screen(int id, void *arg) { interface_set_screen(id, arg); }
 void inventory_cb_item_paging_find_player_slot(Character *c, int *s1, int *s2) { item_paging_find_player_slot(c, s1, s2); }
@@ -320,19 +323,25 @@ void inventory_cb_character_equip_item(item_info **o1, item_info **o2, Character
     character_equip_item(o1, o2, c, slot, item);
 }
 item_info *inventory_cb_item_create_by_name(const char *name) { return item_create_by_name(name); }
+#endif
 void inventory_cb_mp_send_equip_item(Character *c, int slot, int type) { mp_send_equip_item(c, slot, type); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_party_inventory_add_item(item_info *item, int count, int sort) { party_inventory_add_item(item, count, sort); }
 item_info *inventory_cb_character_unequip_slot(Character *c, int slot, bool update_model)
 {
     return character_unequip_slot(c, slot, update_model);
 }
+#endif
 void inventory_cb_mp_send_unequip_item(Character *c, int slot) { mp_send_unequip_item(c, slot); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_item_free(item_info *item) { item_free(item); }
 void inventory_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void inventory_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 void inventory_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
+#endif
 int inventory_cb_sprintf_d(char *out, int v) { return sprintf(out, "%d", v); }
 // gr_string, gr_rect, gr_get_clip, gr::set_clip and the screen size are the ui_shift wrappers here (as in the units).
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
 void inventory_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
 int inventory_cb_item_type_shop_category(int t) { return item_type_shop_category(t); }
@@ -346,7 +355,9 @@ void inventory_cb_gr_setup_3d(float *orient, float *pos, float fov, bool zbuffer
 }
 void inventory_cb_ca_render_set_mesh(void *mesh) { ca_render_set_mesh(mesh); }
 void inventory_cb_ca_render_mesh(float *pos, float *orient, gr_light_desc *light) { ca_render_mesh((vector3 *)pos, (matrix *)orient, light); }
+#endif
 void inventory_cb_light_construct(void *light) { new (light) gr_light_desc(); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_instance_process(character_instance *inst, float frametime, bool culled, int lod)
 {
     inst->process(frametime, culled, lod);
@@ -357,7 +368,9 @@ void inventory_cb_get_bone_world_transform(character_instance *inst, int bone, f
     inst->get_bone_world_transform(bone, (matrix *)io, (vector3 *)ip, (matrix *)oo, (vector3 *)op);
 }
 void *inventory_cb_charinfo_get_multi_appearance(char_info *info) { return charinfo_get_multi_appearance(info); }
+#endif
 const char *inventory_cb_hero_model_prefix(Character *c) { return CHAR_M(c)->hero_model_prefix(); }
+#ifndef RUST_INVENTORY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void inventory_cb_instance_render(character_instance *inst, float *pos, float *orient, gr_light_desc *light)
 {
     inst->render((vector3 *)pos, (matrix *)orient, light);
@@ -370,6 +383,7 @@ int inventory_cb_gr_screen_width() { return gr_screen_width(); }
 int inventory_cb_gr_screen_height() { return gr_screen_height(); }
 void inventory_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
 void inventory_cb_gr_set_clip(int x, int y, int w, int h) { gr::set_clip(x, y, w, h); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

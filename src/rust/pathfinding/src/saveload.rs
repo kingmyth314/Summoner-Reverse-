@@ -288,76 +288,76 @@ extern "C" {
     // The glue's shims (modern/rust_saveload.cpp).
     static saveload_cb_ptr_confirm_overwrite_cb: extern "C" fn(i32);
     static saveload_cb_ptr_delete_save: extern "C" fn(i32);
-    fn saveload_cb_ui_get_scale() -> f32;
-    fn saveload_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
-    fn saveload_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    fn saveload_cb_bm_create(format: i32, w: i32, h: i32, data: *mut c_void, palette: *mut c_void, a6: i32) -> i32;
-    fn saveload_cb_game_is_paused() -> bool;
-    fn saveload_cb_game_pause(a: i32, b: i32);
-    fn saveload_cb_game_unpause();
-    fn saveload_cb_savegame_location_allowed() -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_ui_get_scale")] fn saveload_cb_ui_get_scale() -> f32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_bitmaps_load")] fn saveload_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_bitmaps_get_dimensions")] fn saveload_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_bitmaps_create")] fn saveload_cb_bm_create(format: i32, w: i32, h: i32, data: *mut c_void, palette: *mut c_void, a6: i32) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_level_load_game_is_paused")] fn saveload_cb_game_is_paused() -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_level_load_game_pause")] fn saveload_cb_game_pause(a: i32, b: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_level_load_game_unpause")] fn saveload_cb_game_unpause();
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ls_core_savegame_location_allowed")] fn saveload_cb_savegame_location_allowed() -> i32;
     fn saveload_cb_file_find_files(list: *mut FindNode, path_id: i32, pattern: *const c_char, flags: i32);
     fn saveload_cb_delete_node(node: *mut FindNode);
-    fn saveload_cb_exp_autosave_enabled() -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "_Z20exp_autosave_enabledv")] fn saveload_cb_exp_autosave_enabled() -> bool;
     fn saveload_cb_strnicmp(a: *const c_char, b: *const c_char, n: i32) -> i32;
     fn saveload_cb_stricmp(a: *const c_char, b: *const c_char) -> i32;
     fn saveload_cb_read_info(filename: *const c_char, level_name: *mut c_char, script_name: *mut c_char,
                              unk_a8: *mut i32, level_time: *mut f32, description: *mut c_char, version: *mut i32) -> i32;
     fn saveload_cb_read_thumbnail_file(filename: *const c_char, unk: i32) -> i32;
     fn saveload_cb_set_pending_load(filename: *const c_char, slot: i32);
-    fn saveload_cb_level_script_find(name: *const c_char) -> i32;
-    fn saveload_cb_level_script_find_index(level: i32, script: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ls_core_level_script_find")] fn saveload_cb_level_script_find(name: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ls_core_level_script_find_index")] fn saveload_cb_level_script_find_index(level: i32, script: *const c_char) -> i32;
     fn saveload_cb_level_script_name(level: i32) -> *const c_char;
     fn saveload_cb_conversation_save_entry(index: i32) -> *mut c_void;
-    fn saveload_cb_game_change_level(filename: *const c_char, arg: *mut c_void);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_visibility_states_game_change_level")] fn saveload_cb_game_change_level(filename: *const c_char, arg: *mut c_void);
     fn saveload_cb_exp_repro_epoch();
     fn saveload_cb_time(t: *mut i64) -> i64;
     fn saveload_cb_localtime(t: *const i64) -> *mut Tm;
-    fn saveload_cb_ui_message_box_is_active() -> bool;
-    fn saveload_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_ui_message_box_is_active")] fn saveload_cb_ui_message_box_is_active() -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_ui_message_box_show")] fn saveload_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
                                        buttons: *mut *mut c_char, callback: Option<extern "C" fn(i32)>, flags: i32);
-    fn saveload_cb_interface_set_screen(id: i32, arg: *mut c_void);
-    fn saveload_cb_hud_show_message(text: *const c_char);
-    fn saveload_cb_save_to_slot() -> i32;
-    fn saveload_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
-    fn saveload_cb_mouse_was_pressed(button: i32) -> bool;
-    fn saveload_cb_mouse_was_double_clicked(button: i32) -> bool;
-    fn saveload_cb_mouse_is_down(button: i32) -> bool;
-    fn saveload_cb_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
-    fn saveload_cb_key_to_ascii(key: i32) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_interface_set_screen")] fn saveload_cb_interface_set_screen(id: i32, arg: *mut c_void);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_hud_show_message")] fn saveload_cb_hud_show_message(text: *const c_char);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_console_saves_saveload_save_to_slot")] fn saveload_cb_save_to_slot() -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_point_in_rect")] fn saveload_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_input_os_mouse_was_pressed")] fn saveload_cb_mouse_was_pressed(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_input_os_mouse_was_double_clicked")] fn saveload_cb_mouse_was_double_clicked(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_input_os_mouse_is_down")] fn saveload_cb_mouse_is_down(button: i32) -> bool;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_input_os_mouse_get_delta")] fn saveload_cb_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_input_os_key_to_ascii")] fn saveload_cb_key_to_ascii(key: i32) -> i32;
     // The two timers: 0 saveload_button_timer, 1 saveload_cursor_timer.
     fn saveload_cb_timer_invalidate(t: i32);
     fn saveload_cb_timer_set_timeout(t: i32, ms: i32);
     fn saveload_cb_timer_valid(t: i32) -> bool;
     fn saveload_cb_timer_elapsed(t: i32) -> bool;
-    fn saveload_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
-    fn saveload_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_game_sound_game_play_sound")] fn saveload_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_localize_string_or_invalid")] fn saveload_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     fn saveload_cb_sprintf_ii(out: *mut c_char, fmt: *const c_char, a: i32, b: i32) -> i32;
     fn saveload_cb_sprintf_iis(out: *mut c_char, fmt: *const c_char, a: i32, b: i32, s: *const c_char) -> i32;
     fn saveload_cb_sprintf_sii(out: *mut c_char, fmt: *const c_char, s: *const c_char, a: i32, b: i32) -> i32;
     fn saveload_cb_sprintf_s(out: *mut c_char, fmt: *const c_char, s: *const c_char) -> i32;
-    fn saveload_cb_gr_string_truncate_ellipsis(dest: *mut c_char, s: *const c_char, max_w: i32, font: i32) -> *mut c_char;
-    fn saveload_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    fn saveload_cb_gr_set_color_ptr(c: *mut c_void);
-    fn saveload_cb_gr_get_font_height(font: i32) -> i32;
-    fn saveload_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
-    fn saveload_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
-    fn saveload_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
-    fn saveload_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32,
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_parse_strings_gr_string_truncate_ellipsis")] fn saveload_cb_gr_string_truncate_ellipsis(dest: *mut c_char, s: *const c_char, max_w: i32, font: i32) -> *mut c_char;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_set_color")] fn saveload_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_set_color_ptr")] fn saveload_cb_gr_set_color_ptr(c: *mut c_void);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_get_font_height")] fn saveload_cb_gr_get_font_height(font: i32) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_get_string_size")] fn saveload_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE")] fn saveload_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_ui_core_ui_bitmap_scaled")] fn saveload_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "_Z22ui_gr_bitmap_stretchediiiiiiiiiN2gr4ModeE")] fn saveload_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32,
                                        mode: u32);
-    fn saveload_cb_gr_split_str(lengths: *mut i32, starts: *mut i32, s: *const c_char, max_w: i32, max_lines: i32,
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_split_str")] fn saveload_cb_gr_split_str(lengths: *mut i32, starts: *mut i32, s: *const c_char, max_w: i32, max_lines: i32,
                                 ignore: c_char, font: i32) -> i32;
     // The thumbnail capture: the unshifted clip (the unit's FIXED_BUILD block), the camera, the scene.
-    fn saveload_cb_gr_get_clip_plain(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32);
-    fn saveload_cb_gr_set_clip_plain(x: i32, y: i32, w: i32, h: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_get_clip")] fn saveload_cb_gr_get_clip_plain(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_set_clip")] fn saveload_cb_gr_set_clip_plain(x: i32, y: i32, w: i32, h: i32);
     fn saveload_cb_camera_fov() -> f32;
     fn saveload_cb_camera_view_orient() -> *mut c_void;
     fn saveload_cb_camera_view_pos() -> *mut c_void;
-    fn saveload_cb_gr_setup_3d(orient: *mut c_void, pos: *mut c_void, fov: f32, zbuffer: bool, a5: i32);
-    fn saveload_cb_gr_clear();
-    fn saveload_cb_levelrender_render_scene();
-    fn saveload_cb_gr_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
-    fn saveload_cb_gr_mark_texture_dirty(bm: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr3d_setup_3d")] fn saveload_cb_gr_setup_3d(orient: *mut c_void, pos: *mut c_void, fov: f32, zbuffer: bool, a5: i32);
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_clear")] fn saveload_cb_gr_clear();
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_render_scene_levelrender_render_scene")] fn saveload_cb_levelrender_render_scene();
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_read_backbuffer")] fn saveload_cb_gr_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
+    #[cfg_attr(feature = "retired_saveload", link_name = "rs_gr2d_mark_texture_dirty")] fn saveload_cb_gr_mark_texture_dirty(bm: i32);
 }
 
 /// The planted faults of the acceptance (set by the glue at the first frame from `[Debug] RustSaveloadFault`, as

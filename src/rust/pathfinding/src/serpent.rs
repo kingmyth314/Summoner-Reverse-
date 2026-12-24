@@ -360,16 +360,16 @@ mod game {
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
 
-        fn rs_cb_sp_process_command(types: i32);
-        fn rs_cb_sp_print_to_console(text: *const c_char, flags: i32);
-        fn rs_cb_sp_living_from_handle(h: i32) -> *mut Character;
-        fn rs_cb_sp_get_mount(c: *mut Character) -> *mut Character;
-        fn rs_cb_sp_get_rider(c: *mut Character) -> *mut Character;
-        fn rs_cb_sp_rider_unlink_mount(c: *mut Character);
-        fn rs_cb_sp_set_ai_active(c: *mut Character, on: i32);
-        fn rs_cb_sp_find_ground(c: *mut Character);
-        fn rs_cb_sp_process_anim(c: *mut Character, frametime: f32);
-        fn rs_cb_sp_update_locomotion_anim(c: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_console_saves_process_command")] fn rs_cb_sp_process_command(types: i32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_engine_misc_print_to_console")] fn rs_cb_sp_print_to_console(text: *const c_char, flags: i32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_living_from_handle")] fn rs_cb_sp_living_from_handle(h: i32) -> *mut Character;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_get_mount")] fn rs_cb_sp_get_mount(c: *mut Character) -> *mut Character;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_get_rider")] fn rs_cb_sp_get_rider(c: *mut Character) -> *mut Character;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_rider_unlink_mount")] fn rs_cb_sp_rider_unlink_mount(c: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_set_ai_active")] fn rs_cb_sp_set_ai_active(c: *mut Character, on: i32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_find_ground")] fn rs_cb_sp_find_ground(c: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_object_life_process_anim")] fn rs_cb_sp_process_anim(c: *mut Character, frametime: f32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_update_locomotion_anim")] fn rs_cb_sp_update_locomotion_anim(c: *mut Character);
         fn rs_cb_sp_clear_state_anims(c: *mut Character);
         fn rs_cb_sp_clear_action_anims(c: *mut Character);
         fn rs_cb_sp_get_set_time(c: *mut Character, t: *mut f32, set: bool);
@@ -377,57 +377,57 @@ mod game {
         fn rs_cb_sp_bone_world_transform(c: *mut Character, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
                                          out_orient: *mut matrix, out_pos: *mut vector3);
         fn rs_cb_sp_get_anim_length(c: *mut Character, anim: i32) -> f32;
-        fn rs_cb_sp_charinfo_find_anim(info: *mut u8, name: *const c_char) -> i32;
-        fn rs_cb_sp_charinfo_index_from_species(species: i32) -> i32;
-        fn rs_cb_sp_item_type_find(name: *const c_char) -> i32;
-        fn rs_cb_sp_living_entity_create(kind: i32, info: i32, pos: *const vector3, orient: *const matrix, a: bool, layer: i32,
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_characterinfo_charinfo_find_anim")] fn rs_cb_sp_charinfo_find_anim(info: *mut u8, name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_charinfo_index_from_species")] fn rs_cb_sp_charinfo_index_from_species(species: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_item_type_find")] fn rs_cb_sp_item_type_find(name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_living_entity_create")] fn rs_cb_sp_living_entity_create(kind: i32, info: i32, pos: *const vector3, orient: *const matrix, a: bool, layer: i32,
                                          level: i32, unused: i32, placed: bool) -> *mut Character;
         fn rs_cb_sp_level_filename() -> *const c_char;
-        fn rs_cb_sp_boss_ensure_mount(c: *mut Character) -> bool;
-        fn rs_cb_sp_boss_release_mount(c: *mut Character);
-        fn rs_cb_sp_offense_point_name(i: i32) -> *const c_char;
-        fn rs_cb_sp_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
-        fn rs_cb_sp_boss_rider_random_sound(pos: *mut vector3);
-        fn rs_cb_sp_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
-        fn rs_cb_sp_boss_target_list_find_b(list: *mut boss_target, count: i32, handle: i32) -> i32;
-        fn rs_cb_sp_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32, exclude: bool,
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_ensure_mount")] fn rs_cb_sp_boss_ensure_mount(c: *mut Character) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_release_mount")] fn rs_cb_sp_boss_release_mount(c: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_characterinfo_offense_point_name")] fn rs_cb_sp_offense_point_name(i: i32) -> *const c_char;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_tables_game_frame_boss_ai_parse_table")] fn rs_cb_sp_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_rider_random_sound")] fn rs_cb_sp_boss_rider_random_sound(pos: *mut vector3);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_target_list_build")] fn rs_cb_sp_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_late_bosses_boss_target_list_find_b")] fn rs_cb_sp_boss_target_list_find_b(list: *mut boss_target, count: i32, handle: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_target_list_pick")] fn rs_cb_sp_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32, exclude: bool,
                                           mask: u32) -> i32;
-        fn rs_cb_sp_rand_weighted_index(weights: *mut f32, n: i32) -> i32;
-        fn rs_cb_sp_boss_move_target_in_range(boss: *mut Character, t: *mut Character, m: *mut boss_attack) -> bool;
-        fn rs_cb_sp_character_is_serpent_part(c: *mut Character) -> bool;
-        fn rs_cb_sp_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        fn rs_cb_sp_status_time_left(c: *mut Character, id: i32) -> i32;
-        fn rs_cb_sp_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        fn rs_cb_sp_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        fn rs_cb_sp_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        fn rs_cb_sp_fx_attach_to_character(name: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
-        fn rs_cb_sp_timer_set(t: *mut GameTimer, ms: i32);
-        fn rs_cb_sp_timer_invalidate(t: *mut GameTimer);
-        fn rs_cb_sp_timer_valid(t: *mut GameTimer) -> bool;
-        fn rs_cb_sp_timer_elapsed(t: *mut GameTimer) -> bool;
-        fn rs_cb_sp_timer_remaining(t: *mut GameTimer) -> i32;
-        fn rs_cb_sp_frand() -> f32;
-        fn rs_cb_sp_rand() -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_rand_weighted_index")] fn rs_cb_sp_rand_weighted_index(weights: *mut f32, n: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_boss_move_target_in_range")] fn rs_cb_sp_boss_move_target_in_range(boss: *mut Character, t: *mut Character, m: *mut boss_attack) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_character_is_serpent_part")] fn rs_cb_sp_character_is_serpent_part(c: *mut Character) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_harm_get_max_stat")] fn rs_cb_sp_get_max_stat(c: *mut Character, stat: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_harm_status_time_left")] fn rs_cb_sp_status_time_left(c: *mut Character, id: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_distance_between_edges")] fn rs_cb_sp_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_find_move")] fn rs_cb_sp_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_char_motion_play_move")] fn rs_cb_sp_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_fx_fx_attach_to_character")] fn rs_cb_sp_fx_attach_to_character(name: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_mem_time_gt_SetTimeout")] fn rs_cb_sp_timer_set(t: *mut GameTimer, ms: i32);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_mem_time_gt_invalidate")] fn rs_cb_sp_timer_invalidate(t: *mut GameTimer);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_mem_time_gt_valid")] fn rs_cb_sp_timer_valid(t: *mut GameTimer) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_mem_time_gt_elapsed")] fn rs_cb_sp_timer_elapsed(t: *mut GameTimer) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_mem_time_gt_GetRemainingTime")] fn rs_cb_sp_timer_remaining(t: *mut GameTimer) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_engine_misc_frand")] fn rs_cb_sp_frand() -> f32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rand")] fn rs_cb_sp_rand() -> i32;
         fn rs_cb_sp_combat_is_busy(c: *mut Character) -> bool;
         fn rs_cb_sp_combat_set_special_skill(c: *mut Character, skill: i32);
         fn rs_cb_sp_test_defense(c: *mut u8, opp: *mut u8) -> bool;
         fn rs_cb_sp_resolve_hit_vs(c: *mut u8, opp: *mut u8) -> bool;
-        fn rs_cb_sp_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        fn rs_cb_sp_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        fn rs_cb_sp_ai_go_idle(s: *mut ai_state);
-        fn rs_cb_sp_ai_count_attackers(s: *mut ai_state) -> i32;
-        fn rs_cb_sp_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
-        fn rs_cb_sp_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32,
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ai_is_mode")] fn rs_cb_sp_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ai_set_mode")] fn rs_cb_sp_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ai_go_idle")] fn rs_cb_sp_ai_go_idle(s: *mut ai_state);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ai_count_attackers")] fn rs_cb_sp_ai_count_attackers(s: *mut ai_state) -> i32;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_am_follow_path")] fn rs_cb_sp_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ai_path_find_new")] fn rs_cb_sp_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32,
                                      size: i32, cost_bias: f32) -> *mut u8;
-        fn rs_cb_sp_ai_goals_remove_type1(s: *mut ai_state);
-        fn rs_cb_sp_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
-        fn rs_cb_sp_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
-        fn rs_cb_sp_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
-        fn rs_cb_sp_ai_combat_ranged_attack(s: *mut ai_state, t: *mut Character);
-        fn rs_cb_sp_normalize_safe(v: *mut vector3);
-        fn rs_cb_sp_random_direction(v: *mut vector3);
-        fn rs_cb_sp_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
-        fn rs_cb_sp_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_goals_doors_goals_remove_type1")] fn rs_cb_sp_ai_goals_remove_type1(s: *mut ai_state);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ac_combat_approach")] fn rs_cb_sp_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ac_combat_melee_attack")] fn rs_cb_sp_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ac_combat_close_in")] fn rs_cb_sp_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_ac_combat_ranged_attack")] fn rs_cb_sp_ai_combat_ranged_attack(s: *mut ai_state, t: *mut Character);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_vq_v3_normalize_safe")] fn rs_cb_sp_normalize_safe(v: *mut vector3);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_vq_v3_random_direction")] fn rs_cb_sp_random_direction(v: *mut vector3);
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_pf_find_nearest_navigable_point")] fn rs_cb_sp_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
+        #[cfg_attr(feature = "retired_serpent", link_name = "rs_pf_point_is_navigable")] fn rs_cb_sp_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
     }
     use crate::glue::cfmt::atoi;
 

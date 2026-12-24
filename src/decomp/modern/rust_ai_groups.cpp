@@ -104,7 +104,9 @@ bool rs_cb_ag_player_flag4(int h)
 bool rs_cb_ag_is_enemy(Character *c, Character *o) { return c->is_enemy(o); }
 void rs_cb_ag_normalize(vector3 *v) { v->normalize(); }
 #endif
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ag_rand() { return rand(); }
+#endif
 #ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ag_process_command(unsigned int mask) { process_command(mask); }
 #endif

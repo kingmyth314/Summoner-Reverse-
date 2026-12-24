@@ -96,12 +96,15 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the units) ----------------------------------------------------------------
 extern "C" {
 // conversation.cpp
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_conversation_cb_pool_init_blocks(NoRlsAllocPool *p, int size, bool grow) { return p->InitBlocks(size, grow); }
+#endif
 void rs_conversation_cb_storage_error()
 {
     DebugError("D:\\projects\\Summoner\\pccode\\levelscripts\\conversation.cpp", 305,
                "Unable to allocate space for conversation storage");
 }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_empty_function() { empty_function(); }
 void rs_conversation_cb_pool_reset(NoRlsAllocPool *p) { p->Reset(); }
 void rs_conversation_cb_pool_release(NoRlsAllocPool *p) { p->Release(); }
@@ -117,6 +120,7 @@ int rs_conversation_cb_level_script_find(const char *name) { return level_script
 int rs_conversation_cb_level_script_find_index(int level, const char *name) { return level_script_find_index(level, name); }
 bool rs_conversation_cb_sg_has_data(int level, int slot) { return savegame_state.has_conversation_data(level, slot); }
 void rs_conversation_cb_sg_init_slot(int level, int slot, conversation_speaker *s) { savegame_state.init_conversation_slot(level, slot, s); }
+#endif
 void rs_conversation_cb_sg_set_speaker_bit(int level, int slot, const char *s, int kind, bool v, bool p)
 {
     savegame_state.set_speaker_bit(level, slot, s, kind, v, p);
@@ -134,9 +138,12 @@ int rs_conversation_cb_sg_get_topic_bit(int level, int slot, const char *s, cons
     return savegame_state.get_topic_bit(level, slot, s, t, kind);
 }
 const char *rs_conversation_cb_xstr(int id) { return localize_strings[id]; }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_conversation_cb_stristr(const char *s, const char *word) { return stristr(s, word); }
 int rs_conversation_cb_topic_box_add_kind3(conversation_topic *t) { return dialogue_topic_box_add_kind3(t); }
+#endif
 // conversationctl.cpp
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_conversation_cb_move_finished(Character *c, int move) { return c->move_finished(move); }
 int rs_conversation_cb_pick_talk_move(Character *c) { return c->pick_talk_move(); }
 int rs_conversation_cb_play_move(Character *c, int move, float speed, bool keep, bool clear, bool held)
@@ -148,14 +155,18 @@ int rs_conversation_cb_first_visible_line() { return dialogue_text_box.first_vis
 void rs_conversation_cb_get_display_name(Character *c, char *buf) { c->get_display_name(buf); }
 void rs_conversation_cb_dialogue_screen_open(const char *name) { dialogue_screen_open(name); }
 void rs_conversation_cb_dialogue_screen_close() { dialogue_screen_close(); }
+#endif
 const vector3 *rs_conversation_cb_camera_eye_pos() { return &game_camera.get_pos(); }
 const matrix *rs_conversation_cb_camera_eye_orient() { return &game_camera.get_orient(); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_camera_push_state() { game_camera.push_state(); }
 void rs_conversation_cb_camera_pop_state() { game_camera.pop_state(); }
 void rs_conversation_cb_camera_resume_follow() { game_camera.resume_follow(); }
 void rs_conversation_cb_camera_set_follow_flags(bool a, bool b) { game_camera.set_follow_flags(a, b); }
+#endif
 vector3 *rs_conversation_cb_view_pos() { return &camera_view_pos; }
 void rs_conversation_cb_view_orient_set_from_forward(const vector3 *dir) { camera_view_orient.set_from_forward(*dir); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
 bool rs_conversation_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 int rs_conversation_cb_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
@@ -171,37 +182,52 @@ float rs_conversation_cb_distance_between_edges(Character *c, Character *other) 
 int rs_conversation_cb_is_moving(Character *c) { return c->is_moving(); }
 float rs_conversation_cb_stopping_distance(Character *c) { return c->stopping_distance(NULL); }
 bool rs_conversation_cb_clip_move_to_navmesh(Character *c, vector3 *move) { return c->clip_move_to_navmesh(move); }
+#endif
 void rs_conversation_cb_walk_to_point(Character *c, const vector3 *p, int priority) { c->walk_to_point(*p, priority); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_conversation_cb_ai_is_combat_e_or_sneak_attack(Character *c) { return c->ai.is_combat_e_or_sneak_attack(); }
 void rs_conversation_cb_ai_goals_clear(Character *c) { c->ai.goals_clear(); }
 void rs_conversation_cb_ai_go_idle(Character *c) { c->ai.go_idle(); }
 bool rs_conversation_cb_ai_is_traveling_sub0(Character *c) { return c->ai.is_traveling_sub0(); }
+#endif
 int rs_conversation_cb_ai_goal_find(Character *c, int mask, int type) { return c->ai.goal_find(mask, type, 0, 0, -1, 0, 0, 0x6c); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_ai_add_goal9(Character *c, vector3 *p, int layer, int priority, bool a) { c->ai_add_goal9(p, layer, priority, a); }
 void rs_conversation_cb_combat_mode_set(bool on) { combat_mode_set(on); }
 bool rs_conversation_cb_pf_find_nearest_navigable_point(vector3 *p, int size, int layer) { return pf_find_nearest_navigable_point(p, size, layer); }
+#endif
 ai_path *rs_conversation_cb_ai_path_find(vector3 *from, int from_layer, vector3 *to, int to_layer, int size)
 {
     return ai_path_find(from, from_layer, to, to_layer, size, 0);
 }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_ai_path_free(ai_path *p) { ai_path_free(p); }
+#endif
 int rs_conversation_cb_pf_trace_edge_crossings(const vector3 *p, int layer, const vector3 *dest) { return pf_trace_edge_crossings(p, layer, *dest); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_conversation_cb_has_status(Character *c, int status) { return c->has_status(status); }
+#endif
 void rs_conversation_cb_status_effect_update_fx(int handle, int status) { status_effect_update_fx(handle, status); }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_status_effect_cure(Character *c, int status, bool force, bool restore) { c->status_effect_cure(status, force, restore); }
 void rs_conversation_cb_script_object_suspend(int i) { script_object_suspend(i); }
 void rs_conversation_cb_script_object_resume_index(int i) { script_object_resume_index(i); }
 char *rs_conversation_cb_get_name(Character *c) { return c->get_name(); }
+#endif
 bool rs_conversation_cb_level_shopkeeper_find(const char *name) { return level_shopkeeper_find(name) != NULL; }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_shop_set_shopkeeper_from_char(Character *c) { shop_set_shopkeeper_from_char(c); }
 void rs_conversation_cb_interface_set_screen(int screen) { interface_set_screen(screen, NULL); }
 void rs_conversation_cb_topic_box_reset() { dialogue_topic_box_reset(); }
 void rs_conversation_cb_show_line(const char *text, int kind, conversation_slot *talker) { dialogue_show_line(text, kind, talker); }
 void rs_conversation_cb_execute_action(dialogue_action *a) { conversation_execute_action(a); }
 int rs_conversation_cb_font_height() { return gr_get_font_height(-1); }
+#endif
 const char *rs_conversation_cb_level_script_name() { return level_script_name; }
+#ifndef RUST_CONVERSATION_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_conversation_cb_process_command(int type) { process_command(type); }
 void rs_conversation_cb_print_to_console(const char *msg) { print_to_console(msg, 0); }
+#endif
 }
 
 // ---- The module, the report -------------------------------------------------------------------------------------------

@@ -106,6 +106,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the units) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_LATE_BOSSES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_late_bosses_cb_living_from_handle(int h) { return living_from_handle(h); }
 void rs_late_bosses_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 void rs_late_bosses_cb_process_command(int types) { process_command(types); }
@@ -146,12 +147,14 @@ bool rs_late_bosses_cb_ai_is_combat_e_or_sneak_attack(ai_state *s) { return s->i
 bool rs_late_bosses_cb_ai_can_be_knocked_down(ai_state *s) { return s->can_be_knocked_down(); }
 void rs_late_bosses_cb_ai_knock_down(ai_state *s, int ms) { s->knock_down(ms); }
 void rs_late_bosses_cb_ai_path_free(ai_path *path) { ai_path_free(path); }
+#endif
 bool rs_late_bosses_cb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 bool rs_late_bosses_cb_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
 void rs_late_bosses_cb_combat_set_owner(Character *c, Character *o) { c->combat.set_owner(o); }
 void rs_late_bosses_cb_combat_play_flinch(Character *c, int variant) { c->combat.play_flinch(variant); }
 bool rs_late_bosses_cb_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
 bool rs_late_bosses_cb_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
+#ifndef RUST_LATE_BOSSES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_late_bosses_cb_has_status(Character *c, int status) { return c->has_status(status); }
 void *rs_late_bosses_cb_get_current_move(Character *c) { return c->get_current_move(); }
 move_info *rs_late_bosses_cb_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
@@ -237,6 +240,7 @@ int rs_late_bosses_cb_fx_add_effect(const char *name, const vector3 *pos, const 
 bool rs_late_bosses_cb_fx_is_finished(int fx) { return fx_is_finished(fx, NULL); }
 int rs_late_bosses_cb_titus_rock_erupt_fx(int handle) { return titus_rock_erupt_fx(handle); }
 void rs_late_bosses_cb_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
+#endif
 bool rs_late_bosses_cb_mp_is_host() { return MP_IS_HOST(); }
 bool rs_late_bosses_cb_mp_is_client() { return MP_IS_CLIENT(); }
 void rs_late_bosses_cb_mp_send_swi_boss(Character *c, int mode, int sub) { mp_send_swi_boss(c, mode, sub); }
@@ -245,11 +249,13 @@ void rs_late_bosses_cb_spell_cast_execute(Character *caster, int spell, int targ
 {
     spell_cast_execute(caster, spell, target, NULL, -1, 0, 0, 0);
 }
+#ifndef RUST_LATE_BOSSES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_late_bosses_cb_camera_set_target(Character *c) { game_camera.set_target(c); }
 move_info *rs_late_bosses_cb_charinfo_find_move(char_info *info, int category, int id, bool loaded_only)
 {
     return charinfo_find_move(info, category, id, loaded_only);
 }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

@@ -22,7 +22,7 @@ extern "C" {
     fn mp_shared_cb_log(text: *const c_char);
     fn mp_stub_cb_registry_read(name: *const c_char, out: *mut u8) -> i32;
     fn mp_stub_cb_gameseq_set_state(state: i32);
-    fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_engine_misc_print_to_console")] fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
 }
 
 macro_rules! log_once {

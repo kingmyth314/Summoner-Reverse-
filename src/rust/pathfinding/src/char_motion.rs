@@ -325,37 +325,37 @@ mod game {
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
 
         // The animation instance.
-        fn char_motion_cb_bounding_sphere(i: Ci, centre: *mut vector3, r: *mut f32);
-        fn char_motion_cb_start_anim(i: Ci, anim: i32, weight: f32, held: bool, speed: f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_bounding_sphere")] fn char_motion_cb_bounding_sphere(i: Ci, centre: *mut vector3, r: *mut f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_start_anim")] fn char_motion_cb_start_anim(i: Ci, anim: i32, weight: f32, held: bool, speed: f32);
         fn char_motion_cb_process(i: Ci, dt: f32);
-        fn char_motion_cb_anim_time_left(i: Ci, anim: i32) -> f32;
-        fn char_motion_cb_anim_length(i: Ci, anim: i32) -> f32;
-        fn char_motion_cb_bone_world(i: Ci, bone: i32, orient: *mut matrix, pos: *mut vector3, out_m: *mut matrix, out: *mut vector3);
-        fn char_motion_cb_clear_state_anims(i: Ci);
-        fn char_motion_cb_clear_action_anims(i: Ci);
-        fn char_motion_cb_set_state_weight(i: Ci, anim: i32, weight: f32);
-        fn char_motion_cb_anim_root_speed(i: Ci, anim: i32) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_anim_time_left")] fn char_motion_cb_anim_time_left(i: Ci, anim: i32) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_anim_length")] fn char_motion_cb_anim_length(i: Ci, anim: i32) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_bone_world_transform")] fn char_motion_cb_bone_world(i: Ci, bone: i32, orient: *mut matrix, pos: *mut vector3, out_m: *mut matrix, out: *mut vector3);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_clear_state_anims")] fn char_motion_cb_clear_state_anims(i: Ci);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_clear_action_anims")] fn char_motion_cb_clear_action_anims(i: Ci);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_set_state_weight")] fn char_motion_cb_set_state_weight(i: Ci, anim: i32, weight: f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_anim_root_speed")] fn char_motion_cb_anim_root_speed(i: Ci, anim: i32) -> f32;
         fn char_motion_cb_root_velocity(i: Ci, out: *mut vector3);
         fn char_motion_cb_sum_root_velocity(i: Ci, out: *mut vector3);
         fn char_motion_cb_motion_delta(i: Ci, dt: f32, out: *mut vector3);
         fn char_motion_cb_turn_delta(i: Ci, dt: f32, out: *mut quaternion);
         fn char_motion_cb_root_offset(i: Ci, dt: f32, out: *mut vector3);
-        fn char_motion_cb_tag_pos(i: Ci, out: *mut vector3, value: *mut i32, tag: i32);
-        fn char_motion_cb_trigger_hit(i: Ci, name: *const c_char) -> bool;
-        fn char_motion_cb_find_mesh_tag(ch: *mut u8, name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_get_tag_pos")] fn char_motion_cb_tag_pos(i: Ci, out: *mut vector3, value: *mut i32, tag: i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ci_anim_trigger_hit")] fn char_motion_cb_trigger_hit(i: Ci, name: *const c_char) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_skeleton_find_mesh_tag")] fn char_motion_cb_find_mesh_tag(ch: *mut u8, name: *const c_char) -> i32;
         // Vectors and matrices (the out-of-line ones).
-        fn char_motion_cb_unrotate(v: *mut vector3, m: *const matrix);
-        fn char_motion_cb_is_zero(v: *const vector3) -> i32;
-        fn char_motion_cb_normalize(v: *mut vector3);
-        fn char_motion_cb_normalize_safe(v: *mut vector3);
-        fn char_motion_cb_distance(a: *const vector3, b: *const vector3) -> f32;
-        fn char_motion_cb_atan2(y: f32, x: f32) -> f32;
-        fn char_motion_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
-        fn char_motion_cb_extract_angles(m: *const matrix, p: *mut f32, b: *mut f32, h: *mut f32);
-        fn char_motion_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_vq_v3_unrotate")] fn char_motion_cb_unrotate(v: *mut vector3, m: *const matrix);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_vq_v3_is_zero")] fn char_motion_cb_is_zero(v: *const vector3) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_vq_v3_normalize")] fn char_motion_cb_normalize(v: *mut vector3);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_vq_v3_normalize_safe")] fn char_motion_cb_normalize_safe(v: *mut vector3);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_vq_distance")] fn char_motion_cb_distance(a: *const vector3, b: *const vector3) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_engine_misc_atan2_fast")] fn char_motion_cb_atan2(y: f32, x: f32) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_matrix_set_from_angles")] fn char_motion_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_matrix_extract_angles")] fn char_motion_cb_extract_angles(m: *const matrix, p: *mut f32, b: *mut f32, h: *mut f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_matrix_set_from_axis_angle")] fn char_motion_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
         fn char_motion_cb_mul(out: *mut matrix, a: *const matrix, b: *const matrix);
         // The AI.
-        fn char_motion_cb_formation_slot_position(
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_formation_slot_position")] fn char_motion_cb_formation_slot_position(
             ai: *mut ai_state,
             out: *mut vector3,
             base: *const vector3,
@@ -363,61 +363,61 @@ mod game {
             slot: i32,
         );
         fn char_motion_cb_travel_to_xyz(ai: *mut ai_state, p: *const vector3);
-        fn char_motion_cb_travel_to_point(ai: *mut ai_state, p: *mut vector3, priority: i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_travel_to_point")] fn char_motion_cb_travel_to_point(ai: *mut ai_state, p: *mut vector3, priority: i32);
         fn char_motion_cb_add_travel(ai: *mut ai_state, p: *mut vector3, layer: i32, priority: i32, walk: bool);
-        fn char_motion_cb_is_traveling_sub0(ai: *mut ai_state) -> bool;
-        fn char_motion_cb_is_traveling_sub1(ai: *mut ai_state) -> bool;
-        fn char_motion_cb_go_idle(ai: *mut ai_state);
-        fn char_motion_cb_go_inactive(ai: *mut ai_state);
-        fn char_motion_cb_is_mode(ai: *mut ai_state, mode: i32, sub: i32) -> bool;
-        fn char_motion_cb_is_combat_e_or_sneak_attack(ai: *mut ai_state) -> bool;
-        fn char_motion_cb_get_combat_style(ai: *mut ai_state) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_is_traveling_sub0")] fn char_motion_cb_is_traveling_sub0(ai: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_is_traveling_sub1")] fn char_motion_cb_is_traveling_sub1(ai: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_go_idle")] fn char_motion_cb_go_idle(ai: *mut ai_state);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_go_inactive")] fn char_motion_cb_go_inactive(ai: *mut ai_state);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_is_mode")] fn char_motion_cb_is_mode(ai: *mut ai_state, mode: i32, sub: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_is_combat_e_or_sneak_attack")] fn char_motion_cb_is_combat_e_or_sneak_attack(ai: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_ai_get_combat_style")] fn char_motion_cb_get_combat_style(ai: *mut ai_state) -> i32;
         fn char_motion_cb_goal_find(ai: *mut ai_state, mask: i32, type_: i32, f: i32) -> i32;
         fn char_motion_cb_conversation_is_idle() -> bool;
-        fn char_motion_cb_locally_controlled(c: Ch) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_goals_doors_character_is_locally_controlled")] fn char_motion_cb_locally_controlled(c: Ch) -> bool;
         // Bosses.
-        fn char_motion_cb_boss_radius(info: *mut char_info) -> f32;
-        fn char_motion_cb_boss_height(info: *mut char_info) -> f32;
-        fn char_motion_cb_boss_remap_in(c: Ch, anims: *mut i32);
-        fn char_motion_cb_boss_remap_out(c: Ch, anims: *mut i32);
-        fn char_motion_cb_boss_attack_range(c: Ch, out: *mut f32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_charinfo_boss_radius")] fn char_motion_cb_boss_radius(info: *mut char_info) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_charinfo_boss_height")] fn char_motion_cb_boss_height(info: *mut char_info) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_boss_anim_remap_in")] fn char_motion_cb_boss_remap_in(c: Ch, anims: *mut i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_boss_anim_remap_out")] fn char_motion_cb_boss_remap_out(c: Ch, anims: *mut i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_boss_get_attack_range")] fn char_motion_cb_boss_attack_range(c: Ch, out: *mut f32) -> bool;
         // The level and the navigation mesh.
-        fn char_motion_cb_fog_far() -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_render_scene_char_fog_get_far")] fn char_motion_cb_fog_far() -> f32;
         fn char_motion_cb_cull_sphere(pos: *const vector3, radius: f32) -> bool;
         fn char_motion_cb_raycast_draw_lists(ray: *mut lobj_ray, hit: *mut lobj_hit, index: *mut i32, blocked: *mut bool);
-        fn char_motion_cb_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_game_misc_lobj_raycast_all")] fn char_motion_cb_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
         fn char_motion_cb_raycast(index: i32, ray: *mut lobj_ray, hit: *mut lobj_hit);
-        fn char_motion_cb_lobj_get_layer(index: i32) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_goals_doors_lobj_get_layer")] fn char_motion_cb_lobj_get_layer(index: i32) -> i32;
         fn char_motion_cb_layer_error(lobj_index: i32);
-        fn char_motion_cb_face_surface(index: i32, face: i32) -> i32;
-        fn char_motion_cb_pf_navigable(p: *const vector3, size: i32, layer: i32) -> bool;
-        fn char_motion_cb_pf_slide(from: *const vector3, to: *const vector3, out: *mut vector3, size: i32, layer: i32) -> bool;
-        fn char_motion_cb_pf_nearest(p: *mut vector3, size: i32, layer: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_game_sound_lobj_face_get_surface")] fn char_motion_cb_face_surface(index: i32, face: i32) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_pf_point_is_navigable")] fn char_motion_cb_pf_navigable(p: *const vector3, size: i32, layer: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_pf_slide_move")] fn char_motion_cb_pf_slide(from: *const vector3, to: *const vector3, out: *mut vector3, size: i32, layer: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_pf_find_nearest_navigable_point")] fn char_motion_cb_pf_nearest(p: *mut vector3, size: i32, layer: i32) -> bool;
         fn char_motion_cb_pf_trace(p: *const vector3, layer: i32, dest: *const vector3) -> i32;
         // Objects, effects, sounds.
-        fn char_motion_cb_living_from_handle(handle: i32) -> Ch;
-        fn char_motion_cb_obj_from_handle(handle: i32) -> *mut u8;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_living_from_handle")] fn char_motion_cb_living_from_handle(handle: i32) -> Ch;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_obj_from_handle")] fn char_motion_cb_obj_from_handle(handle: i32) -> *mut u8;
         fn char_motion_cb_effect_time_left(effect_object: *mut u8) -> f32;
         fn char_motion_cb_fx_remove_missiles_from(anim: i32);
         fn char_motion_cb_fx_add(effect: *const i8, pos: *const vector3, orient: *const matrix) -> i32;
         fn char_motion_cb_fx_attach(effect: *const i8, handle: i32) -> i32;
         fn char_motion_cb_fx_is_finished(fx: i32) -> bool;
-        fn char_motion_cb_snd_is_playing(sig: i32) -> bool;
-        fn char_motion_cb_snd_stop_fade(sig: i32, ms: i32);
-        fn char_motion_cb_sound_play_3d_at(sound: i32, pos: *const vector3) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "_Z14snd_is_playingi")] fn char_motion_cb_snd_is_playing(sig: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "_Z13snd_stop_fadeii")] fn char_motion_cb_snd_stop_fade(sig: i32, ms: i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_game_sound_sound_play_3d_at")] fn char_motion_cb_sound_play_3d_at(sound: i32, pos: *const vector3) -> i32;
         fn char_motion_cb_snd_get_frequency(sig: i32, out: *mut u32);
-        fn char_motion_cb_snd_set_frequency(sig: i32, freq: i32);
-        fn char_motion_cb_rand() -> i32;
-        fn char_motion_cb_frand_range(lo: f32, hi: f32) -> f32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "_Z17snd_set_frequencyii")] fn char_motion_cb_snd_set_frequency(sig: i32, freq: i32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rand")] fn char_motion_cb_rand() -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_engine_misc_frand_range")] fn char_motion_cb_frand_range(lo: f32, hi: f32) -> f32;
         // The character functions of the other lanes, and the rest.
-        fn char_motion_cb_is_badly_hurt(c: Ch) -> bool;
-        fn char_motion_cb_has_status(c: Ch, status: i32) -> bool;
-        fn char_motion_cb_get_max_stat(c: Ch, stat: i32) -> i32;
-        fn char_motion_cb_update_regen_and_status(c: Ch);
-        fn char_motion_cb_process_anim(c: Ch, dt: f32);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_char_harm_is_badly_hurt")] fn char_motion_cb_is_badly_hurt(c: Ch) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_char_harm_has_status")] fn char_motion_cb_has_status(c: Ch, status: i32) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_char_harm_get_max_stat")] fn char_motion_cb_get_max_stat(c: Ch, stat: i32) -> i32;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_char_harm_update_regen_and_status")] fn char_motion_cb_update_regen_and_status(c: Ch);
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_object_life_process_anim")] fn char_motion_cb_process_anim(c: Ch, dt: f32);
         fn char_motion_cb_find_move(info: *mut char_info, category: i32, id: i32) -> *mut move_info;
         fn char_motion_cb_find_move_alt(info: *mut char_info, category: i32, id: i32) -> *mut move_info;
-        fn char_motion_cb_weapon_is_ranged(weapon: *mut weapon_info) -> bool;
+        #[cfg_attr(feature = "retired_char_motion", link_name = "rs_weapon_is_ranged")] fn char_motion_cb_weapon_is_ranged(weapon: *mut weapon_info) -> bool;
         fn char_motion_cb_ini_boss_height() -> i32;
         fn char_motion_cb_print_blend(name: *const i8, blend: f32);
     }

@@ -435,162 +435,162 @@ use crate::glue::cfmt::sprintf;
 
 // The C++ functions (by mangled name; sret first, then `this`, for the two that return a struct).
 extern "C" {
-    #[link_name = "_ZN9ui_window11is_disabledEv"]
-    fn ui_window_is_disabled(w: *mut u8) -> bool;
-    #[link_name = "_ZN9ui_window9get_flagsEv"]
-    fn ui_window_get_flags(w: *mut u8) -> i32;
-    #[link_name = "_ZN10ui_element8is_shownEv"]
-    fn ui_element_is_shown(e: *mut u8) -> bool;
-    #[link_name = "_ZN10ui_element10set_hiddenEb"]
-    fn ui_element_set_hidden(e: *mut u8, hide: bool);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9ui_window11is_disabledEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_window_is_disabled")] fn ui_window_is_disabled(w: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9ui_window9get_flagsEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_window_get_flags")] fn ui_window_get_flags(w: *mut u8) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN10ui_element8is_shownEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_el_is_shown")] fn ui_element_is_shown(e: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN10ui_element10set_hiddenEb")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_el_set_hidden")] fn ui_element_set_hidden(e: *mut u8, hide: bool);
     #[link_name = "_ZN10ui_element11set_visibleEb"]
     fn ui_element_set_visible(e: *mut u8, show: bool);
-    #[link_name = "_ZN10ui_element11set_enabledEb"]
-    fn ui_element_set_enabled(e: *mut u8, enabled: bool);
-    #[link_name = "_ZN9ui_gadget11is_disabledEv"]
-    fn ui_gadget_is_disabled(g: *mut u8) -> bool;
-    #[link_name = "_ZN9ui_gadget9set_focusEv"]
-    fn ui_gadget_set_focus(g: *mut u8);
-    #[link_name = "_ZN9ui_gadget11clear_focusEv"]
-    fn ui_gadget_clear_focus(g: *mut u8);
-    #[link_name = "_ZN11ui_inputbox8set_textEPKc"]
-    fn ui_inputbox_set_text(b: *mut u8, s: *const c_char) -> i32;
-    #[link_name = "_ZN11ui_inputbox8get_textEv"]
-    fn ui_inputbox_get_text(b: *mut u8) -> *const c_char;
-    #[link_name = "_ZN13RealtimeTimer10SetTimeoutEi"]
-    fn realtime_timer_set_timeout(t: *mut u8, ms: i32);
-    #[link_name = "_ZN13RealtimeTimer7elapsedEv"]
-    fn realtime_timer_elapsed(t: *mut u8) -> bool;
-    #[link_name = "_Z22gr_screen_to_world_rayP6ix_rayff"]
-    fn gr_screen_to_world_ray(r: *mut IxRay, sx: f32, sy: f32);
-    #[link_name = "_Z12gr_set_coloriiii"]
-    fn gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "_Z9gr_stringiiPKciN2gr4ModeE"]
-    fn gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
-    #[link_name = "_Z7gr_rectiiiiN2gr4ModeEf"]
-    fn gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
-    #[link_name = "_Z18gr_get_string_sizePiS_PKcii"]
-    fn gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
-    #[link_name = "_Z16gr_rotate_vertexP9gr_vertexPK7vector3"]
-    fn gr_rotate_vertex(out: *mut GrVertex, p: *const V3) -> u8;
-    #[link_name = "_Z17gr_project_vertexP9gr_vertex"]
-    fn gr_project_vertex(v: *mut GrVertex) -> u8;
-    #[link_name = "_Z10gr_line_3dP9gr_vertexS0_N2gr4ModeE"]
-    fn gr_line_3d(a: *mut GrVertex, b: *mut GrVertex, mode: u32) -> bool;
-    #[link_name = "_Z16gr_line_3d_worldPK7vector3S1_N2gr4ModeE"]
-    fn gr_line_3d_world(a: *const V3, b: *const V3, mode: u32);
-    #[link_name = "_Z15gr_project_sizePK9gr_vertexPKf"]
-    fn gr_project_size(v: *const GrVertex, size: *const f32) -> f32;
-    #[link_name = "_Z9clamp_intPiii"]
-    fn clamp_int(v: *mut i32, lo: i32, hi: i32);
-    #[link_name = "_ZN6matrix21set_from_unit_forwardERK7vector3"]
-    fn matrix_set_from_unit_forward(m: *mut Mat, fwd: *const V3);
-    #[link_name = "_ZN6matrix15set_from_anglesEfff"]
-    fn matrix_set_from_angles(m: *mut Mat, p: f32, b: f32, h: f32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN10ui_element11set_enabledEb")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_el_set_enabled")] fn ui_element_set_enabled(e: *mut u8, enabled: bool);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9ui_gadget11is_disabledEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_gadget_is_disabled")] fn ui_gadget_is_disabled(g: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9ui_gadget9set_focusEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_gadget_set_focus")] fn ui_gadget_set_focus(g: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9ui_gadget11clear_focusEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_gadget_clear_focus")] fn ui_gadget_clear_focus(g: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN11ui_inputbox8set_textEPKc")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_ib_set_text")] fn ui_inputbox_set_text(b: *mut u8, s: *const c_char) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN11ui_inputbox8get_textEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_ib_get_text")] fn ui_inputbox_get_text(b: *mut u8) -> *const c_char;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN13RealtimeTimer10SetTimeoutEi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_mem_time_rt_SetTimeout")] fn realtime_timer_set_timeout(t: *mut u8, ms: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN13RealtimeTimer7elapsedEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_mem_time_rt_elapsed")] fn realtime_timer_elapsed(t: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z22gr_screen_to_world_rayP6ix_rayff")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr3d_screen_to_world_ray")] fn gr_screen_to_world_ray(r: *mut IxRay, sx: f32, sy: f32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z12gr_set_coloriiii")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr2d_set_color")] fn gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z9gr_stringiiPKciN2gr4ModeE")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr2d_string")] fn gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z7gr_rectiiiiN2gr4ModeEf")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr2d_rect")] fn gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z18gr_get_string_sizePiS_PKcii")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr2d_get_string_size")] fn gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z16gr_rotate_vertexP9gr_vertexPK7vector3")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr3d_rotate_vertex")] fn gr_rotate_vertex(out: *mut GrVertex, p: *const V3) -> u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z17gr_project_vertexP9gr_vertex")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr3d_project_vertex")] fn gr_project_vertex(v: *mut GrVertex) -> u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z10gr_line_3dP9gr_vertexS0_N2gr4ModeE")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vfx_lines_line_3d")] fn gr_line_3d(a: *mut GrVertex, b: *mut GrVertex, mode: u32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z16gr_line_3d_worldPK7vector3S1_N2gr4ModeE")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vfx_lines_line_3d_world")] fn gr_line_3d_world(a: *const V3, b: *const V3, mode: u32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15gr_project_sizePK9gr_vertexPKf")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_gr3d_project_size")] fn gr_project_size(v: *const GrVertex, size: *const f32) -> f32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z9clamp_intPiii")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_input_os_clamp_int")] fn clamp_int(v: *mut i32, lo: i32, hi: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6matrix21set_from_unit_forwardERK7vector3")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_matrix_set_from_unit_forward")] fn matrix_set_from_unit_forward(m: *mut Mat, fwd: *const V3);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6matrix15set_from_anglesEfff")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_matrix_set_from_angles")] fn matrix_set_from_angles(m: *mut Mat, p: f32, b: f32, h: f32);
     #[link_name = "_ZNK6matrixmlERKS_"]
     fn matrix_mul(ret: *mut Mat, this: *const Mat, m: *const Mat);
     #[link_name = "_ZNK7vector37rotatedERK6matrix"]
     fn vector3_rotated(ret: *mut V3, this: *const V3, m: *const Mat);
-    #[link_name = "_ZN7vector36rotateERK6matrix"]
-    fn vector3_rotate(this: *mut V3, m: *const Mat);
-    #[link_name = "_ZN7vector38unrotateERK6matrix"]
-    fn vector3_unrotate(this: *mut V3, m: *const Mat);
-    #[link_name = "_ZNK7vector37is_zeroEv"]
-    fn vector3_is_zero(this: *const V3) -> i32;
-    #[link_name = "_Z8distancePK7vector3S1_"]
-    fn distance(a: *const V3, b: *const V3) -> f32;
-    #[link_name = "_Z12ix_ray_planeP6ix_rayP5planeP7vector3"]
-    fn ix_ray_plane(r: *mut IxRay, pl: *mut Plane, out: *mut V3) -> bool;
-    #[link_name = "_ZN6camera10set_targetEP9Character"]
-    fn camera_set_target(cam: *mut u8, c: *mut u8);
-    #[link_name = "_ZN6camera9pop_stateEv"]
-    fn camera_pop_state(cam: *mut u8);
-    #[link_name = "_ZN6camera10push_stateEv"]
-    fn camera_push_state(cam: *mut u8);
-    #[link_name = "_ZN6camera16set_follow_flagsEbb"]
-    fn camera_set_follow_flags(cam: *mut u8, a: bool, b: bool);
-    #[link_name = "_Z7ui_drawPFvvE"]
-    fn ui_draw(cb: *const c_void);
-    #[link_name = "_Z13mouse_is_downi"]
-    fn mouse_is_down(b: i32) -> bool;
-    #[link_name = "_Z17mouse_was_pressedi"]
-    fn mouse_was_pressed(b: i32) -> bool;
-    #[link_name = "_Z15mouse_get_deltaPiS_S_"]
-    fn mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
-    #[link_name = "_Z11key_is_downi"]
-    fn key_is_down(k: i32) -> bool;
-    #[link_name = "_Z10game_pauseii"]
-    fn game_pause(a: i32, b: i32);
-    #[link_name = "_Z12game_unpausev"]
-    fn game_unpause();
-    #[link_name = "_Z14game_is_pausedv"]
-    fn game_is_paused() -> bool;
-    #[link_name = "_Z25character_is_serpent_partP9Character"]
-    fn character_is_serpent_part(c: *mut u8) -> bool;
-    #[link_name = "_ZN9Character11size_radiusEv"]
-    fn character_size_radius(c: *mut u8) -> f32;
-    #[link_name = "_ZN9Character11size_heightEv"]
-    fn character_size_height(c: *mut u8) -> f32;
-    #[link_name = "_ZN9Character8get_nameEv"]
-    fn character_get_name(c: *mut u8) -> *mut c_char;
-    #[link_name = "_ZN9Character8set_nameEPKc"]
-    fn character_set_name(c: *mut u8, name: *const c_char);
-    #[link_name = "_ZN9Character8set_teamEi"]
-    fn character_set_team(c: *mut u8, t: i32);
-    #[link_name = "_ZN9Character6deinitEv"]
-    fn character_deinit(c: *mut u8);
-    #[link_name = "_ZN9Character9resurrectEv"]
-    fn character_resurrect(c: *mut u8);
-    #[link_name = "_ZN3obj9is_livingEv"]
-    fn obj_is_living(o: *mut u8) -> bool;
-    #[link_name = "_ZN8ai_state5resetEv"]
-    fn ai_state_reset(ai: *mut u8);
-    #[link_name = "_Z15world_pick_lobjP7vector3S0_S0_Pi"]
-    fn world_pick_lobj(origin: *mut V3, dir: *mut V3, hit: *mut V3, face: *mut i32) -> i32;
-    #[link_name = "_Z15lobj_from_indexi"]
-    fn lobj_from_index(i: i32) -> *mut u8;
-    #[link_name = "_Z16lobj_raycast_allP8lobj_rayP8lobj_hit"]
-    fn lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
-    #[link_name = "_ZN4lobj11get_layer_nEi"]
-    fn lobj_get_layer_n(l: *mut u8, n: i32) -> i32;
-    #[link_name = "_ZN4lobj10pick_layerEPK7vector3i"]
-    fn lobj_pick_layer(l: *mut u8, pos: *const V3, r: i32) -> i32;
-    #[link_name = "_Z15trim_whitespacePcPKci"]
-    fn trim_whitespace(d: *mut c_char, s: *const c_char, max: i32);
-    #[link_name = "_Z13navpoint_findPKc"]
-    fn navpoint_find(name: *const c_char) -> *mut u8;
-    #[link_name = "_Z21level_ambient_find_atPK7vector3"]
-    fn level_ambient_find_at(pos: *const V3) -> i32;
-    #[link_name = "_Z20level_ambient_removei"]
-    fn level_ambient_remove(i: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN7vector36rotateERK6matrix")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vq_v3_rotate")] fn vector3_rotate(this: *mut V3, m: *const Mat);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN7vector38unrotateERK6matrix")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vq_v3_unrotate")] fn vector3_unrotate(this: *mut V3, m: *const Mat);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZNK7vector37is_zeroEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vq_v3_is_zero")] fn vector3_is_zero(this: *const V3) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z8distancePK7vector3S1_")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vq_distance")] fn distance(a: *const V3, b: *const V3) -> f32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z12ix_ray_planeP6ix_rayP5planeP7vector3")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_engine_misc_ix_ray_plane")] fn ix_ray_plane(r: *mut IxRay, pl: *mut Plane, out: *mut V3) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6camera10set_targetEP9Character")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_camera_set_target")] fn camera_set_target(cam: *mut u8, c: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6camera9pop_stateEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_camera_pop_state")] fn camera_pop_state(cam: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6camera10push_stateEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_camera_push_state")] fn camera_push_state(cam: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6camera16set_follow_flagsEbb")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_camera_set_follow_flags")] fn camera_set_follow_flags(cam: *mut u8, a: bool, b: bool);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z7ui_drawPFvvE")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ui_widgets_ui_draw")] fn ui_draw(cb: *const c_void);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z13mouse_is_downi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_input_os_mouse_is_down")] fn mouse_is_down(b: i32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z17mouse_was_pressedi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_input_os_mouse_was_pressed")] fn mouse_was_pressed(b: i32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15mouse_get_deltaPiS_S_")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_input_os_mouse_get_delta")] fn mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z11key_is_downi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_input_os_key_is_down")] fn key_is_down(k: i32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z10game_pauseii")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_level_load_game_pause")] fn game_pause(a: i32, b: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z12game_unpausev")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_level_load_game_unpause")] fn game_unpause();
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z14game_is_pausedv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_level_load_game_is_paused")] fn game_is_paused() -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z25character_is_serpent_partP9Character")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_character_is_serpent_part")] fn character_is_serpent_part(c: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character11size_radiusEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_motion_size_radius")] fn character_size_radius(c: *mut u8) -> f32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character11size_heightEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_motion_size_height")] fn character_size_height(c: *mut u8) -> f32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character8get_nameEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_records_get_name")] fn character_get_name(c: *mut u8) -> *mut c_char;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character8set_nameEPKc")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_records_set_name")] fn character_set_name(c: *mut u8, name: *const c_char);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character8set_teamEi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_records_set_team")] fn character_set_team(c: *mut u8, t: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character6deinitEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_records_deinit")] fn character_deinit(c: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN9Character9resurrectEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_char_harm_resurrect")] fn character_resurrect(c: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN3obj9is_livingEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_obj_is_living")] fn obj_is_living(o: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN8ai_state5resetEv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ai_reset")] fn ai_state_reset(ai: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15world_pick_lobjP7vector3S0_S0_Pi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_world_pick_lobj")] fn world_pick_lobj(origin: *mut V3, dir: *mut V3, hit: *mut V3, face: *mut i32) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15lobj_from_indexi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_goals_doors_lobj_from_index")] fn lobj_from_index(i: i32) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z16lobj_raycast_allP8lobj_rayP8lobj_hit")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_game_misc_lobj_raycast_all")] fn lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN4lobj11get_layer_nEi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_goals_doors_get_layer_n")] fn lobj_get_layer_n(l: *mut u8, n: i32) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN4lobj10pick_layerEPK7vector3i")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_goals_doors_pick_layer")] fn lobj_pick_layer(l: *mut u8, pos: *const V3, r: i32) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15trim_whitespacePcPKci")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_parse_strings_trim_whitespace")] fn trim_whitespace(d: *mut c_char, s: *const c_char, max: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z13navpoint_findPKc")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_navpoint_find")] fn navpoint_find(name: *const c_char) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z21level_ambient_find_atPK7vector3")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_level_ambient_find_at")] fn level_ambient_find_at(pos: *const V3) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z20level_ambient_removei")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_level_ambient_remove")] fn level_ambient_remove(i: i32);
     #[link_name = "_Z29sound_emitter_update_positioniPK7vector3S1_f"]
     fn sound_emitter_update_position(e: i32, pos: *const V3, vel: *const V3, f: f32);
-    #[link_name = "_Z15lc_entry_existsP4lobj"]
-    fn lc_entry_exists(l: *mut u8) -> bool;
-    #[link_name = "_Z12lc_entry_addP4lobj"]
-    fn lc_entry_add(l: *mut u8);
-    #[link_name = "_Z15species_is_bossi"]
-    fn species_is_boss(s: i32) -> bool;
-    #[link_name = "_Z20living_entity_createiiPK7vector3PK6matrixbiiib"]
-    fn living_entity_create(t: i32, ci: i32, pos: *const V3, orient: *const Mat, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8;
-    #[link_name = "_Z21pf_point_is_navigablePK7vector3ii"]
-    fn pf_point_is_navigable(pos: *const V3, size: i32, layer: i32) -> bool;
-    #[link_name = "_Z18script_object_findPKc"]
-    fn script_object_find(name: *const c_char) -> i32;
-    #[link_name = "_Z18living_from_handlei"]
-    fn living_from_handle(h: i32) -> *mut u8;
-    #[link_name = "_Z20level_script_restartv"]
-    fn level_script_restart();
-    #[link_name = "_Z20character_equip_itemPP9item_infoS1_P9CharacteriS0_"]
-    fn character_equip_item(o1: *mut *mut u8, o2: *mut *mut u8, c: *mut u8, slot: i32, item: *mut u8);
-    #[link_name = "_Z22character_unequip_slotP9Characterib"]
-    fn character_unequip_slot(c: *mut u8, slot: i32, update: bool) -> *mut u8;
-    #[link_name = "_Z9item_freeP9item_info"]
-    fn item_free(i: *mut u8);
-    #[link_name = "_Z15process_commandi"]
-    fn process_command(t: i32);
-    #[link_name = "_Z16print_to_consolePKci"]
-    fn print_to_console(text: *const c_char, flags: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15lc_entry_existsP4lobj")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_lc_entry_exists")] fn lc_entry_exists(l: *mut u8) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z12lc_entry_addP4lobj")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_lc_entry_add")] fn lc_entry_add(l: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15species_is_bossi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_species_is_boss")] fn species_is_boss(s: i32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z20living_entity_createiiPK7vector3PK6matrixbiiib")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_living_entity_create")] fn living_entity_create(t: i32, ci: i32, pos: *const V3, orient: *const Mat, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z21pf_point_is_navigablePK7vector3ii")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_pf_point_is_navigable")] fn pf_point_is_navigable(pos: *const V3, size: i32, layer: i32) -> bool;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z18script_object_findPKc")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_script_object_find")] fn script_object_find(name: *const c_char) -> i32;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z18living_from_handlei")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_living_from_handle")] fn living_from_handle(h: i32) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z20level_script_restartv")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_ls_common_level_script_restart")] fn level_script_restart();
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z20character_equip_itemPP9item_infoS1_P9CharacteriS0_")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_character_equip_item")] fn character_equip_item(o1: *mut *mut u8, o2: *mut *mut u8, c: *mut u8, slot: i32, item: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z22character_unequip_slotP9Characterib")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_character_unequip_slot")] fn character_unequip_slot(c: *mut u8, slot: i32, update: bool) -> *mut u8;
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z9item_freeP9item_info")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_item_free")] fn item_free(i: *mut u8);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z15process_commandi")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_console_saves_process_command")] fn process_command(t: i32);
+    #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_Z16print_to_consolePKci")]
+    #[cfg_attr(feature = "retired_editor_world", link_name = "rs_engine_misc_print_to_console")] fn print_to_console(text: *const c_char, flags: i32);
 }
 
 // ---- Small helpers -----------------------------------------------------------------------------------------------

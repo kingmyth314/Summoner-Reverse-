@@ -93,11 +93,14 @@ static const unsigned char fn_checked[F_COUNT] = {
 extern "C" {
 vector3 *rs_fx_cb_camera_view_pos() { return &camera_view_pos; }
 matrix *rs_fx_cb_camera_view_orient() { return (matrix *)&camera_view_orient; }
+#ifndef RUST_FX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 obj *rs_fx_cb_obj_from_handle(int h) { return obj_from_handle(h); }
 Character *rs_fx_cb_living_from_handle(int h) { return living_from_handle(h); }
 void rs_fx_cb_link_new(obj *o, int type) { o->link_new(type); }
+#endif
 void rs_fx_cb_deinit(obj *o) { o->deinit(); }
 void rs_fx_cb_link_hook(effect_object *fx, Character *c) { fx_link_hook(fx, c); }
+#ifndef RUST_FX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_fx_cb_summon_hook(effect_object *fx, int arg) { fx_summon_hook(fx, arg); }
 vfx_instance *rs_fx_cb_vfx_load(const char *name, int a) { return vfx_load(name, a); }
 void rs_fx_cb_vfx_instance_free(vfx_instance *vi) { vfx_instance_free(vi); }
@@ -131,7 +134,9 @@ void rs_fx_cb_sound_update_position(int e, const vector3 *pos, const vector3 *ve
 {
     sound_emitter_update_position(e, pos, vel, f);
 }
+#endif
 void rs_fx_cb_sound_delete(int e, int ms) { sound_emitter_delete(e, ms); }
+#ifndef RUST_FX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_fx_cb_sound_create_emitter(int sound, int update_ms, int delay_ms)
 {
     return sound_create_emitter(sound, update_ms, delay_ms);
@@ -154,7 +159,9 @@ void rs_fx_cb_status_effect_cure(Character *c, int status, bool force, bool rest
 }
 bool rs_fx_cb_is_enemy(Character *c, Character *other) { return c->is_enemy(other); }
 void rs_fx_cb_begin_emerge(Character *c) { c->ai.begin_emerge(); }
+#endif
 void rs_fx_cb_resolve_hit(Character *c) { c->combat.resolve_hit(); }
+#ifndef RUST_FX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_fx_cb_root_bone_transform(Character *c, vector3 *pos, matrix *orient)
 {
     c->instance->get_bone_transform(pos, orient, c->instance->character->mesh->skin->root_bone);
@@ -178,8 +185,10 @@ float rs_fx_cb_distance(const vector3 *a, const vector3 *b) { return distance(a,
 void rs_fx_cb_normalize(vector3 *v) { v->normalize(); }
 void rs_fx_cb_normalize_safe(vector3 *v) { v->normalize_safe(); }
 void rs_fx_cb_set_from_forward(matrix *m, const vector3 *f) { m->set_from_forward(*f); }
+#endif
 void rs_fx_cb_matrix_angles(matrix *m, float p, float b, float h) { *m = matrix(p, b, h); }
 void rs_fx_cb_matrix_multiply(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
+#ifndef RUST_FX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_fx_cb_frand() { return frand(); }
 int rs_fx_cb_rand() { return rand(); }
 const char *rs_fx_cb_stristr(const char *s, const char *sub) { return stristr(s, sub); }
@@ -187,6 +196,7 @@ int rs_fx_cb_pf_cells_along_segment(int layer, int size, const vector2 *a, const
 {
     return pf_cells_along_segment(layer, size, a, b);
 }
+#endif
 bool rs_fx_cb_seg2d_intersect(const vector2 *a, const vector2 *b, const vector2 *c, const vector2 *d)
 {
     return seg2d_intersect(a, b, *c, *d);

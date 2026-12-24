@@ -495,8 +495,8 @@ mod game {
         fn atanf(x: f32) -> f32;
         fn gr3d_cb_zbuffer_clear(on: bool);
         fn gr3d_cb_d3d_default_transforms(zfar: f32);
-        fn gr3d_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-        fn gr3d_cb_tmapper_multipass(nv: i32, verts: *mut *mut Multi, npasses: i32, passes: *mut Pass);
+        #[cfg_attr(feature = "retired_gr3d", link_name = "rs_bitmaps_get_dimensions")] fn gr3d_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+        #[cfg_attr(feature = "retired_gr3d", link_name = "rs_gr2d_tmapper_multipass")] fn gr3d_cb_tmapper_multipass(nv: i32, verts: *mut *mut Multi, npasses: i32, passes: *mut Pass);
     }
 
     // ---- unnamed_gr_3d_0x50d9b0.cpp ----

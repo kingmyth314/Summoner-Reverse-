@@ -356,7 +356,9 @@ move_info *char_harm_w_find_move(Character *c, int category, int id) W(find_move
 Character *char_harm_w_get_mount(Character *c) W(get_mount, c->get_mount(), c)
 bool  char_harm_w_move_has_trigger(Character *c, int t) W(move_has_trigger, c->move_has_trigger(t), c, t)
 float char_harm_w_move_trigger_time_left(Character *c, int t) W(move_trigger_time_left, c->move_trigger_time_left(t), c, t)
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool  char_harm_w_move_playing(Character *c, int anim) W(move_playing, c->move_playing(anim, NULL), c, anim)
+#endif
 void  char_harm_w_ai_go_idle(ai_state *a) W(ai_go_idle, a->go_idle(), a)
 void  char_harm_w_ai_go_inactive(ai_state *a) W(ai_go_inactive, a->go_inactive(), a)
 bool  char_harm_w_ai_is_mode(ai_state *a, int m, int sub) W(ai_is_mode, a->is_mode(m, sub), a, m, sub)
@@ -384,7 +386,9 @@ void  char_harm_w_mp_broadcast_status_add(Character *c, int status, int ms, int 
     W(mp_broadcast_status_add, mp_broadcast_status_add(c, status, ms, spell, value, source), c, status, ms, spell, value, source)
 void  char_harm_w_mp_broadcast_status_cure(Character *c, int status, bool restore_fx)
     W(mp_broadcast_status_cure, mp_broadcast_status_cure(c, status, restore_fx), c, status, restore_fx)
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void  char_harm_w_hot_buttons_clear_member(int member) W(hot_buttons_clear_member, savegame_state.hot_buttons_clear_member(member), member)
+#endif
 bool  char_harm_w_fx_remove_missiles_from(int h) W(fx_remove_missiles_from, fx_remove_missiles_from(h), h)
 void  char_harm_w_fx_end_owned(int h, int destroy) W(fx_end_owned, fx_end_owned(h, destroy), h, destroy)
 void  char_harm_w_ai_group_remove_member(Character *c) W(ai_group_remove_member, ai_group_remove_member(c), c)
@@ -448,33 +452,43 @@ void  char_harm_w_print_to_console(const char *text, int flags) W(print_to_conso
 void  char_harm_w_print(const char *text) W(print, (void)printf("%s", text), text)
 
 // ---- The pure calls of the Rust --------------------------------------------------------------------------------------------
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void  char_harm_p_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
+#endif
 bool  char_harm_p_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int   char_harm_p_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
+#endif
 bool  char_harm_p_skill_unlocked(Player *p, int skill) { return p->skill_unlocked(skill); }
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int   char_harm_p_skill_unlocked_at_level(Player *p, int skill) { return p->skill_unlocked_at_level(skill); }
+#endif
 bool  char_harm_p_skill_is_summon(int skill) { return skill_is_summon(skill); }
 float char_harm_p_resistance_level_damage_mult(int level)
 {
     float r = resistance_level_damage_mult(level);
     return fault == 2 ? r + 1.0f / 1024.0f : r;
 }
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int   char_harm_p_species_is_hero(int species) { return species_is_hero(species); }
 int   char_harm_p_get_team(Character *c) { return c->get_team(); }
 int   char_harm_p_damage_type_to_status(int spell) { return damage_type_to_status(spell); }
 float char_harm_p_status_effect_modifier(int status, int level) { return status_effect_modifier(status, level); }
 int   char_harm_p_status_effect_duration(int status) { return status_effect_duration(status); }
+#endif
 int   char_harm_p_spell_get_duration_ms(int spell, int level)
 {
     int ms = spell_get_duration_ms(spell, level);
     return fault == 1 ? ms * 2 : ms;
 }
+#ifndef RUST_CHAR_HARM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int   char_harm_p_spell_get_group(int spell) { return spell_get_group(spell); }
 const char *char_harm_p_spell_get_cast_effect(int spell) { return spell_get_cast_effect(spell); }
 const char *char_harm_p_spell_get_hit_effect(int spell) { return spell_get_hit_effect(spell); }
 float char_harm_p_distance(const vector3 *a, const vector3 *b) { return distance(a, b); }
 void  char_harm_p_normalize(vector3 *v) { v->normalize(); }
 void  char_harm_p_set_from_forward(matrix *m, const vector3 *f) { m->set_from_forward(*f); }
+#endif
 int   char_harm_p_num_players() { return mp_netgame_num_players; }
 int   char_harm_p_ghost_stage() { return ghost_stage; }
 int   char_harm_p_num_lobjs() { return num_lobjs; }

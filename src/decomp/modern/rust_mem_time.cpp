@@ -348,6 +348,7 @@ bool mem_time_w_frame_done(float reported, int *ms)
     }
     return r;
 }
+#ifndef RUST_MEM_TIME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void mem_time_w_timer_wait(int ms)
 {
     MT_SHIM_BEGIN(K_TIMER_WAIT, ms, 0);
@@ -366,6 +367,7 @@ void mem_time_w_gr_deactivate()
     if (real_)
         gr_deactivate();
 }
+#endif
 static unsigned text_hash(const char *s)
 {
     unsigned h = 2166136261u;
@@ -385,6 +387,7 @@ void mem_time_w_exit(int code)
     if (real_)
         exit(code);
 }
+#ifndef RUST_MEM_TIME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int mem_time_w_read_int(File *f)
 {
     MT_SHIM_BEGIN(K_READ_INT, (long long)(size_t)f, 0);
@@ -400,6 +403,7 @@ void mem_time_w_write_int(File *f, int v)
         f->write_int(v);
 }
 int mem_time_w_rand() { return rand(); }
+#endif
 }
 
 // ---- The recorders of the C++ side's world calls (the units' #defines under RUST_MEM_TIME_CHECK) ------------------------

@@ -283,7 +283,7 @@ mod game {
         fn rs_cb_ag_player_flag4(h: i32) -> bool;
         #[cfg_attr(feature = "retired_ai_groups", link_name = "rs_char_records_is_enemy")] fn rs_cb_ag_is_enemy(c: Ch, o: Ch) -> bool;
         #[cfg_attr(feature = "retired_ai_groups", link_name = "rs_vq_v3_normalize")] fn rs_cb_ag_normalize(v: *mut f32);
-        fn rs_cb_ag_rand() -> i32;
+        #[cfg_attr(feature = "retired_ai_groups", link_name = "rand")] fn rs_cb_ag_rand() -> i32;
         #[cfg_attr(feature = "retired_ai_groups", link_name = "rs_console_saves_process_command")] fn rs_cb_ag_process_command(mask: u32);
         fn rs_cb_ag_cmd_help();
         fn rs_cb_ag_cmd_status();

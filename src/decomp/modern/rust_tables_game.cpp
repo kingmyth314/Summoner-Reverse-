@@ -43,6 +43,7 @@ static const unsigned char fn_checked[TG_F_COUNT] = { 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // ---- The shims ------------------------------------------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_tables_game_cb_tf_open(TextFile *tf, const char *name, int path_id) { return tf->Open(name, path_id); }
 void rs_tables_game_cb_tf_close(TextFile *tf) { tf->Close(); }
 void rs_tables_game_cb_tf_rewind(TextFile *tf) { tf->Rewind(); }
@@ -62,14 +63,18 @@ unsigned int rs_tables_game_cb_tf_checksum(TextFile *tf) { return tf->Checksum()
 void rs_tables_game_cb_tf_get_position(TextFile *tf, TextFilePosition *pos) { tf->GetPosition(pos); }
 void rs_tables_game_cb_tf_set_position(TextFile *tf, TextFilePosition *pos) { tf->SetPosition(pos); }
 int rs_tables_game_cb_tf_parse_int_list(TextFile *tf, int *list, int max) { return tf->ParseIntList(list, max, 0); }
+#endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tables_game_cb_pool_init(NoRlsAllocPool *p, void *buf, int size) { p->Init(buf, size); }
 void *rs_tables_game_cb_pool_alloc(NoRlsAllocPool *p, int size) { return p->Alloc(size); }
 void rs_tables_game_cb_pool_reset(NoRlsAllocPool *p) { p->Reset(); }
 void rs_tables_game_cb_sp_reset(StringPool *sp) { sp->Reset(); }
 const char *rs_tables_game_cb_sp_add_unique(StringPool *sp, const char *s) { return sp->AddUnique(s); }
 char *rs_tables_game_cb_sp_add_quoted(StringPool *sp, TextFile *tf) { return sp->AddQuoted(tf); }
+#endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tables_game_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
 int rs_tables_game_cb_spell_find_by_name(const char *name) { return spell_find_by_name(name); }
 bool rs_tables_game_cb_file_find(File *f, const char *name, int path_id) { return f->find(name, path_id); }
@@ -88,9 +93,11 @@ int rs_tables_game_cb_damage_type_to_status(int spell) { return damage_type_to_s
 int rs_tables_game_cb_hero_model_index(const char *name) { return hero_model_index(name); }
 void rs_tables_game_cb_credits_exit() { credits_exit(); }
 void rs_tables_game_cb_set_current_mempool(Mempool *pool) { set_current_mempool(pool); }
+#endif
 Mempool *rs_tables_game_cb_level_mempool() { return &level_mempool; }
 // The game's operator new[] (the current Mempool decides where the block lies), as credits_parse_table's new char[].
 char *rs_tables_game_cb_new_chars(size_t n) { return new char[n]; }
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tables_game_cb_credits_get_line_size(int *w, int *h, char *s) { credits_get_line_size(w, h, s); }
 int rs_tables_game_cb_gr_split_str(int *lens, int *offs, const char *s, int max_w, int max_lines, char ignore, int font)
 {
@@ -99,9 +106,13 @@ int rs_tables_game_cb_gr_split_str(int *lens, int *offs, const char *s, int max_
 int rs_tables_game_cb_file_add_path(const char *dir, const char *exts) { return file_add_path(dir, exts); }
 void rs_tables_game_cb_spells_parse_sound(TextFile *tf, spell_info *spell, sound_ref *ref) { spells_parse_sound(tf, spell, ref); }
 void rs_tables_game_cb_experience_parse_level(TextFile *tf, xp_level *level) { experience_parse_level(tf, level); }
+#endif
 void rs_tables_game_cb_snd_init_sounds() { snd_init_sounds(); }
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tables_game_cb_sounds_parse_entry(TextFile *tf, int index) { sounds_parse_entry(tf, index); }
+#endif
 
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_tables_game_cb_conv_has_speaker(conversation *c, const char *name) { return c->has_speaker(name); }
 bool rs_tables_game_cb_conv_has_speaker_hash(conversation *c, unsigned int hash) { return c->has_speaker_hash(hash); }
 int rs_tables_game_cb_name_hash_nocase(const char *name) { return name_hash_nocase(name); }
@@ -118,6 +129,7 @@ void rs_tables_game_cb_conv_add_speaker(conversation *c, conversation_speaker *s
 conversation_topic *rs_tables_game_cb_speaker_find_topic(conversation_speaker *s, const char *name) { return s->find_topic(name); }
 void rs_tables_game_cb_speaker_add_topic(conversation_speaker *s, conversation_topic *t) { s->add_topic(t); }
 void rs_tables_game_cb_topic_add_line(conversation_topic *t, conversation_line *line) { t->add_line(line); }
+#endif
 // The push member of each reference kind (parse_table's switch on the kind).
 void rs_tables_game_cb_topic_push(conversation_topic *t, int kind, void *r)
 {
@@ -135,6 +147,7 @@ void rs_tables_game_cb_topic_push(conversation_topic *t, int kind, void *r)
     case 10: t->push_set_hail_topic((conversation_topic_ref *)r); break;
     }
 }
+#ifndef RUST_TABLES_GAME_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_tables_game_cb_line_init(conversation_line *line, const char *text, int kind, const char *who) { line->init(text, kind, who); }
 void rs_tables_game_cb_line_append_action(conversation_line *line, dialogue_action *a) { line->append_action(a); }
 void rs_tables_game_cb_action_init(dialogue_action *a, const char *name, int kind, int value, int species)
@@ -145,6 +158,7 @@ int rs_tables_game_cb_item_type_find(const char *name) { return item_type_find(n
 int rs_tables_game_cb_level_script_find(const char *name) { return level_script_find(name); }
 void rs_tables_game_cb_trim_whitespace(char *dest, const char *src, int max) { trim_whitespace(dest, src, max); }
 int rs_tables_game_cb_quest_find_by_name(const char *name) { return quest_find_by_name(name); }
+#endif
 int rs_tables_game_cb_savegame_used() { return savegame_state.used; }
 }
 

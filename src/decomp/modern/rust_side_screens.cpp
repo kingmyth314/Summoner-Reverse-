@@ -269,6 +269,7 @@ unsigned side_screens_cb_arg_type() { return arg_type; }
 char *side_screens_cb_string_buffer() { return string_buffer; }
 
 // Calls.
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float side_screens_cb_ui_get_scale() { return ui_get_scale(); }
 bool side_screens_cb_progress_update(int flags) { return progress_update(flags); }
 int side_screens_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
@@ -276,7 +277,9 @@ void side_screens_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensio
 bool side_screens_cb_game_is_paused() { return game_is_paused(); }
 void side_screens_cb_game_pause(int a, int b) { game_pause(a, b); }
 void side_screens_cb_game_unpause() { game_unpause(); }
+#endif
 void side_screens_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int side_screens_cb_get_quest_bit(int i) { return savegame_state.get_quest_bit(i); }
 int side_screens_cb_quest_get_current_step(int i) { return quest_get_current_step(i); }
 void side_screens_cb_statscreen_refresh_anim(void *c) { statscreen_refresh_anim(C(c)); }
@@ -295,10 +298,12 @@ bool side_screens_cb_mouse_was_pressed(int button) { return mouse_was_pressed(bu
 bool side_screens_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 void side_screens_cb_mouse_get_delta(int *dx, int *dy, int *dz) { mouse_get_delta(dx, dy, dz); }
 void side_screens_cb_mouse_flush() { mouse_flush(); }
+#endif
 void side_screens_cb_timer_invalidate(int t) { timer_of(t)->invalidate(); }
 void side_screens_cb_timer_set_timeout(int t, int ms) { timer_of(t)->SetTimeout(ms); }
 bool side_screens_cb_timer_valid(int t) { return timer_of(t)->valid(); }
 bool side_screens_cb_timer_elapsed(int t) { return timer_of(t)->elapsed(); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int side_screens_cb_gr_split_str(int *lengths, int *starts, const char *s, int max_w, int max_lines, char ignore, int font)
 {
     return gr_split_str(lengths, starts, s, max_w, max_lines, ignore, font);
@@ -308,8 +313,10 @@ void side_screens_cb_gr_get_string_size(int *w, int *h, const char *s, int len, 
 void side_screens_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void side_screens_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
 void side_screens_cb_gr_set_alpha(int a) { gr_set_alpha(a); }
+#endif
 // The widescreen wrappers under FIXED_BUILD (ui_shift.h, included last): ui_gr_string, ui_gr_get_clip, gr::ui_set_clip,
 // ui_gr_screen_height, as the units' own calls.
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void side_screens_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
 void side_screens_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 void side_screens_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
@@ -326,9 +333,12 @@ char *side_screens_cb_localize_string_or_invalid(char **p) { return localize_str
 void side_screens_cb_ui_draw_text_box(int x, int y, int w, int h) { ui_draw_text_box(x, y, w, h); }
 void side_screens_cb_char_get_display_name(void *c, char *buf) { C(c)->get_display_name(buf); }
 int side_screens_cb_char_get_max_stat(void *c, int stat) { return CHAR_M(C(c))->get_max_stat(stat); }
+#endif
 float side_screens_cb_char_get_protection(void *c) { return COMBAT_M(C(c))->get_protection(); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float side_screens_cb_char_get_resistance(void *c, int kind) { return CHAR_M(C(c))->get_resistance(kind); }
 const char *side_screens_cb_char_get_name(void *c) { return C(c)->get_name(); }
+#endif
 bool side_screens_cb_char_has_current_move(void *c) { return C(c)->get_current_move() != NULL; }
 int side_screens_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 size_t side_screens_cb_strcspn(const char *s, const char *set) { return strcspn(s, set); }
@@ -338,6 +348,7 @@ int side_screens_cb_sprintf_assess(char *out, const char *f, const char *name, i
     return sprintf(out, f, name, level, hp, max_hp, damage, protection, magic);
 }
 int side_screens_cb_sprintf_ss(char *out, const char *f, const char *a, const char *b) { return sprintf(out, f, a, b); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void side_screens_cb_process_command(int arg_types) { process_command(arg_types); }
 void side_screens_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 int side_screens_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
@@ -346,10 +357,13 @@ int side_screens_cb_script_object_find(const char *name) { return script_object_
 bool side_screens_cb_script_object_is_type5(int obj) { return script_object_is_type5(obj); }
 bool side_screens_cb_script_npc_near_player(const char *name, float dist) { return script_npc_near_player(name, dist); }
 int side_screens_cb_lobj_find_by_name(const char *name) { return lobj_find_by_name(name); }
+#endif
 void *side_screens_cb_lobj_at(int i) { return &lobjs[i]; }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *side_screens_cb_door_from_lobj(void *l) { return door_from_lobj((lobj *)l); }
 void side_screens_cb_two_stage_get(bool *open, bool *locked, void *l) { savegame_state.two_stage_get(open, locked, (lobj *)l); }
 void side_screens_cb_two_stage_set(bool open, bool locked, void *l) { savegame_state.two_stage_set(open, locked, (lobj *)l); }
+#endif
 void side_screens_cb_lobj_set_open_pose(void *lp, void *dp)
 {
     lobj *l = (lobj *)lp;
@@ -357,14 +371,18 @@ void side_screens_cb_lobj_set_open_pose(void *lp, void *dp)
     l->pos = door->open_pos;
     door->open_orient.to_matrix_b(&l->orient);
 }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void side_screens_cb_fx_disable_by_effect_name(const char *name) { fx_disable_by_effect_name(name); }
 int side_screens_cb_level_script_find_index(int level, const char *name) { return level_script_find_index(level, name); }
 int side_screens_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
 void side_screens_cb_music_play(int index, bool loop) { music_play(index, loop); }
 void side_screens_cb_music_stop(int fade_ms) { music_stop(fade_ms); }
+#endif
 void side_screens_cb_movie_play(const char *name) { movie_play(name); }
+#ifndef RUST_SIDE_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void side_screens_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
 void side_screens_cb_credits_parse_table() { credits_parse_table(); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

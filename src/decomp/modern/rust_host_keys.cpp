@@ -178,10 +178,12 @@ extern "C" {
 void host_keys_c_log(const char *s) { modern_log("%s", s); }
 #ifdef FIXED_BUILD
 void host_keys_c_exp_log(const char *s) { exp_log("%s", s); }
+#ifndef RUST_HOST_KEYS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int host_keys_c_exp_ini_int(const char *sec, const char *key, int def) { return exp_ini_int(sec, key, def); }
 int host_keys_c_exp_ini_string(const char *sec, const char *key, const char *def, char *out, int n) { return exp_ini_string(sec, key, def, out, n); }
 void host_keys_c_cheats_load_keys() { exp_cheats_load_keys(); }
 void host_keys_c_cheat_key(int scan) { exp_cheat_key(scan); }
+#endif
 #else
 void host_keys_c_exp_log(const char *) {}
 int host_keys_c_exp_ini_int(const char *, const char *, int def) { return def; }
@@ -201,12 +203,18 @@ void host_keys_c_trace(const char *s) { rs_host_trace_line(s); }
 #else
 void host_keys_c_trace(const char *s) { modern_host_trace("%s", s); }
 #endif
+#ifndef RUST_HOST_KEYS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void host_keys_c_key_mark(int code, int down, int latency) { key_mark(code, down, latency); }
+#endif
 void host_keys_c_mouse_mark_button(int button, int down) { mouse_mark_button(button, down != 0); }
+#ifndef RUST_HOST_KEYS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void host_keys_c_mouse_set_pos(int x, int y) { mouse_set_pos(x, y); }
 HWND host_keys_c_main_wnd() { return os_get_main_wnd(); }
+#endif
 int host_keys_c_foreground() { return os_foreground() ? 1 : 0; }
+#ifndef RUST_HOST_KEYS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void host_keys_c_add_msg_handler(void (*h)(UINT, WPARAM, LPARAM)) { os_add_msg_handler(h); }
+#endif
 int host_keys_c_execute_command_line(const char *line) { return execute_command_line(line); }
 const host_keys_globals *host_keys_c_globals()
 {

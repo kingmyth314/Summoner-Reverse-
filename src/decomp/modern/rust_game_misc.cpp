@@ -173,6 +173,7 @@ void game_misc_cb_repro_tick()
     exp_repro_tick();
 #endif
 }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_clear_frame_flag_77c() { ClearFrameFlag5bd77c(); }
 void game_misc_cb_clear_frame_flag_504() { ClearFrameFlag5bd504(); }
 void game_misc_cb_frame_done() { FrameDone(); }
@@ -191,11 +192,15 @@ void game_misc_cb_frame_begin()
     exp_frame_begin();
 #endif
 }
+#endif
 int game_misc_cb_packet_sent(int t) { return mp_packet_table[t].sent; }
 void game_misc_cb_packet_sent_set(int t, int v) { mp_packet_table[t].sent = v; }
 void game_misc_cb_multi_do_frame() { multi_do_frame(); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_misc_cb_effect_stream_update() { return effect_stream_update(); }
+#endif
 void game_misc_cb_packet_print(int t, int sent) { sprintf(string_buffer, "Packet type %d created %d time(s)\n", t, sent); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_editor_dialogs_free_closed() { editor_dialogs_free_closed(); }
 void game_misc_cb_exp_frame_end()
 {
@@ -204,49 +209,65 @@ void game_misc_cb_exp_frame_end()
 #endif
 }
 void game_misc_cb_frame_end() { FrameEnd(); }
+#endif
 // GameTimer
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 bool game_misc_cb_timer_valid(GameTimer *t) { return t->valid(); }
 bool game_misc_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#endif
 // handle slots
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_effect_stream_flush() { effect_stream_flush(); }
+#endif
 // containers
 // Through the vtable, as the 64-bit C++ calls it (Observed in clang's code: `call *(%rax)`; VC6 calls 0x46a920 directly).
 void game_misc_cb_container_deinit(container *c) { c->deinit(); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float game_misc_cb_frand_range(float lo, float hi) { return frand_range(lo, hi); }
 int game_misc_cb_item_type_find(const char *name) { return item_type_find(name); }
 void game_misc_cb_obj_link_new(container *c, int type) { c->link_new(type); }
 void game_misc_cb_set_from_axis_angle(matrix *m, const vector3 *axis, float angle) { m->set_from_axis_angle(*axis, angle); }
+#endif
 // cutscene scripts and characters
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_character_equip_item(item_info **old1, item_info **old2, Character *c, int slot, item_info *item)
 {
     character_equip_item(old1, old2, c, slot, item);
 }
 item_info *game_misc_cb_character_unequip_slot(Character *c, int slot) { return character_unequip_slot(c, slot, 1); }
 void game_misc_cb_item_free(item_info *item) { item_free(item); }
+#endif
 Character *game_misc_cb_living_sentinel() { return &living_list; }
 Character *game_misc_cb_char_live_next(Character *c) { return c->live_next; }
 navpoint *game_misc_cb_char_start_navpoint(Character *c) { return (navpoint *)c->start_navpoint; }
 int game_misc_cb_char_type(Character *c) { return c->type; }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_char_deinit(Character *c) { c->deinit(); }
+#endif
 int game_misc_cb_char_cutscene_object(Character *c) { return c->cutscene_object; }
 void game_misc_cb_char_set_cutscene_object(Character *c, int v) { c->cutscene_object = v; }
 unsigned game_misc_cb_char_flags(Character *c) { return c->flags; }
 void game_misc_cb_char_set_flags(Character *c, unsigned v) { c->flags = v; }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_char_ai_reset(Character *c) { c->ai.reset(); }
 void game_misc_cb_char_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }
 void game_misc_cb_script_entry_advance(script_object *so, Character *c) { script_entry_advance(so, c); }
 bool game_misc_cb_script_entry_check_done(script_object *so, Character *c) { return script_entry_check_done(so, c); }
 void game_misc_cb_script_entry_jump_to_sequence(script_object *so, Character *c) { script_entry_jump_to_sequence(so, c); }
 void game_misc_cb_cutscene_stringpool_reset() { cutscene_script_stringpool.Reset(); }
+#endif
 void game_misc_cb_camera_target_cur_character()
 {
     game_camera.set_target(cur_character);
     game_camera.snap_to_target(1, 1);
 }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *game_misc_cb_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 bool game_misc_cb_cutscene_sequence_started() { return cutscene_sequence_started; }
 // effect streamer
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_misc_cb_effects_get_num_bases() { return effects_get_num_bases(); }
 void game_misc_cb_effect_base_read(unsigned i, int *a, int *b, int *c, int *d) { effect_base_read(i, a, b, c, d); }
 const char *game_misc_cb_file_get_ext(const char *name) { return file_get_ext(name); }
@@ -254,7 +275,9 @@ bool game_misc_cb_effects_base_is_resident(const char *name) { return effects_ba
 int game_misc_cb_file_open(const char *name, int mode, int path) { return effect_stream_file.open(name, mode, path); }
 int game_misc_cb_file_size() { return effect_stream_file.size(NULL, PATH_ANY); }
 int game_misc_cb_file_seek(int pos, int origin) { return effect_stream_file.seek(pos, origin); }
+#endif
 int game_misc_cb_file_read(void *buf, int len, int min_ver, int unused) { return effect_stream_file.read(buf, len, min_ver, unused); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool game_misc_cb_file_is_open() { return effect_stream_file.is_open(); }
 int game_misc_cb_file_close() { return effect_stream_file.close(); }
 int game_misc_cb_file_async_status() { return effect_stream_file.get_async_status(); }
@@ -263,6 +286,7 @@ char *game_misc_cb_effect_base_alloc_stream_buffer(int i) { return effect_base_a
 void game_misc_cb_effect_base_finish_stream(int i) { effect_base_finish_stream(i); }
 Mempool *game_misc_cb_get_current_mempool() { return get_current_mempool(); }
 void game_misc_cb_set_current_mempool(Mempool *p) { set_current_mempool(p); }
+#endif
 // The .mvf / .vim reads over effect_stream_buffer (the C++'s FileReader local, attached to the buffer).
 void game_misc_cb_skeleton_read(void *target, int size)
 {
@@ -280,6 +304,7 @@ void *game_misc_cb_vim_load(int size)
 lobj *game_misc_cb_lobjs() { return lobjs; }
 int game_misc_cb_num_lobjs() { return num_lobjs; }
 void game_misc_cb_rotated(const vector3 *v, const matrix *m, vector3 *out) { *out = v->rotated(*m); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool game_misc_cb_ix_ray_polygon(ix_hit *out, const vector3 *p, const vector3 *d, const vector3 *q, const vector3 *n)
 {
     return ix_ray_polygon(out, p, d, q, n);
@@ -297,9 +322,13 @@ bool game_misc_cb_ix_sphere_polygon(vector3 *hit, const vector3 *p0, const vecto
 {
     return ix_sphere_polygon(hit, p0, d, r, n, verts, t);
 }
+#endif
 // level scripts
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_misc_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
+#endif
 const char *game_misc_cb_level_script_name() { return level_script_name; }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int game_misc_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 void game_misc_cb_npc_set_disabled(const char *name, bool disabled) { script_npc_set_disabled(name, disabled); }
 void game_misc_cb_npc_goto_label(const char *name, int label) { script_npc_goto_label(name, label); }
@@ -311,6 +340,7 @@ Character *game_misc_cb_party_member_join(const char *name, int level, bool lead
 }
 item_info *game_misc_cb_item_create_by_name(const char *name) { return item_create_by_name(name); }
 void game_misc_cb_party_inventory_add_item(item_info *item, int a, int b) { party_inventory_add_item(item, a, b); }
+#endif
 void game_misc_cb_char_set_skill(Character *c, int skill, int v) { c->skill[skill] = (ubyte)v; }
 Character *game_misc_cb_cur_character() { return cur_character; }
 int game_misc_cb_char_species(Character *c) { return c->info->species; }
@@ -332,15 +362,19 @@ mp_player *game_misc_cb_mp_player_next(mp_player *p) { return p->next; }
 unsigned game_misc_cb_mp_player_profile_flags(mp_player *p) { return p->profile_flags; }
 void game_misc_cb_mp_player_set_profile_flags(mp_player *p, unsigned v) { p->profile_flags = v; }
 int game_misc_cb_move_info_category(move_info *m) { return (char)m->category; }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *game_misc_cb_mp_obj_from_net_handle(int h) { return (Character *)mp_obj_from_net_handle(h); }
 void game_misc_cb_ai_net_attack_target(Character *a, Character *t) { a->ai.net_attack_target(t); }
 void game_misc_cb_ai_attack_target_sub10(Character *a, Character *t) { a->ai.attack_target_sub10(t); }
 void game_misc_cb_ai_attack_target(Character *a, Character *t) { a->ai.attack_target(t); }
 bool game_misc_cb_ai_is_mode(Character *c, int mode, int sub) { return c->ai.is_mode(mode, sub); }
+#endif
 int game_misc_cb_ai_target(Character *c) { return c->ai.target; }
 int game_misc_cb_char_handle(Character *c) { return c->handle; }
 void game_misc_cb_print_resetting(Character *t, Character *a) { printf("resetting %s to attack %s\n", t->name, a->name); }
+#ifndef RUST_GAME_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void game_misc_cb_ai_go_idle(Character *c) { c->ai.go_idle(); }
+#endif
 void game_misc_cb_apply_net_exchange(Character *a, int hit, int variant, int defence, int skill, bool special)
 {
     a->combat.apply_net_exchange(hit, variant, defence, skill, special);

@@ -364,7 +364,7 @@ mod game {
         fn files_w_setvbuf(fp: *mut FILE, buf: *mut u8, mode: c_int, size: usize) -> c_int;
         fn files_w_fflush(fp: *mut FILE) -> c_int;
         fn files_w_printf(fmt: *const u8, ...) -> c_int;
-        fn files_w_timer_get(scale: c_int) -> c_int;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_mem_time_timer_get")] fn files_w_timer_get(scale: c_int) -> c_int;
         fn files_w_time(t: *mut i64) -> i64;
         fn files_w_GetCommandLineA() -> *mut u8;
         fn files_w_atexit(f: unsafe extern "C" fn()) -> c_int;
@@ -372,8 +372,8 @@ mod game {
         fn files_w_delete_chars(p: *mut u8, array_form: c_int);
         fn files_w_linefile_new() -> *mut LineFile;
         fn files_w_linefile_delete(f: *mut LineFile);
-        fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8;
-        fn files_w_deallocate_from_commonblock(p: *mut u8);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_allocators_allocate_in_commonblock")] fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_allocators_deallocate_from_commonblock")] fn files_w_deallocate_from_commonblock(p: *mut u8);
         fn files_w_RegOpenKeyExA(h: HKEY, sub: *const u8, opt: u32, sam: u32, out: *mut HKEY) -> i32;
         fn files_w_RegCreateKeyExA(h: HKEY, sub: *const u8, res: u32, cls: *mut u8, opt: u32, sam: u32, sa: *mut c_void,
                                    out: *mut HKEY, disp: *mut u32) -> i32;
@@ -390,23 +390,23 @@ mod game {
         fn files_w_findclose(h: isize) -> c_int;
         fn files_w_MessageBoxA(w: *mut c_void, text: *const c_char, caption: *const c_char, ty: u32) -> c_int;
         fn files_w_exit(code: c_int);
-        fn files_w_os_poll();
-        fn files_w_timer_wait(ms: c_int);
-        fn files_w_key_inkey() -> c_int;
-        fn files_w_gr_get_string_size(w: *mut c_int, h: *mut c_int, text: *const c_char, len: c_int, font: c_int);
-        fn files_w_gr_screen_width() -> c_int;
-        fn files_w_gr_screen_height() -> c_int;
-        fn files_w_gr_clear();
-        fn files_w_ui_draw_text_box(x: c_int, y: c_int, w: c_int, h: c_int);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_os_poll")] fn files_w_os_poll();
+        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_timer_wait")] fn files_w_timer_wait(ms: c_int);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_key_inkey")] fn files_w_key_inkey() -> c_int;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_get_string_size")] fn files_w_gr_get_string_size(w: *mut c_int, h: *mut c_int, text: *const c_char, len: c_int, font: c_int);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_screen_width")] fn files_w_gr_screen_width() -> c_int;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_screen_height")] fn files_w_gr_screen_height() -> c_int;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_clear")] fn files_w_gr_clear();
+        #[cfg_attr(feature = "retired_files", link_name = "rs_ui_core_ui_draw_text_box")] fn files_w_ui_draw_text_box(x: c_int, y: c_int, w: c_int, h: c_int);
         fn files_w_gr_string(x: c_int, y: c_int, text: *const c_char, len: c_int);
-        fn files_w_gr_flip();
-        fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_flip")] fn files_w_gr_flip();
+        #[cfg_attr(feature = "retired_files", link_name = "rs_mem_time_DebugError")] fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8);
 
         // other units
-        fn files_cb_file_get_filename(out: *mut u8, path: *const u8);
-        fn files_cb_file_set_cd_root(path: *const u8);
-        fn files_cb_file_get_full_dir(path_id: c_int, out: *mut u8) -> *mut u8;
-        fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_get_filename")] fn files_cb_file_get_filename(out: *mut u8, path: *const u8);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_set_cd_root")] fn files_cb_file_set_cd_root(path: *const u8);
+        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_get_full_dir")] fn files_cb_file_get_full_dir(path_id: c_int, out: *mut u8) -> *mut u8;
+        #[cfg_attr(feature = "retired_files", link_name = "rs_parse_strings_ParseString")] fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int;
         fn files_cb_xstr(id: c_int) -> *const c_char;
         fn files_cb_install_path() -> *const u8;
         fn files_cb_cd_root_path() -> *const u8;

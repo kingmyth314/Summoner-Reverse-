@@ -145,18 +145,25 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 extern "C" {
 // spell_spawn_creature / spell_cast_execute
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int object_life_cb_rand() { return rand(); }
+#endif
 void object_life_cb_character_ctor(Character *c) { new (c) Character; }
 void object_life_cb_character_dtor(Character *c) { c->Character::~Character(); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int object_life_cb_get_team(Character *c) { return c->get_team(); }
 bool object_life_cb_has_line_of_sight_to(Character *c, Character *t) { return c->has_line_of_sight_to(t); }
+#endif
 void object_life_cb_prepare_cast(spell_cast_params *out, Character *caster, int spell, int target, ItemType *item,
                                  int source_type, float power)
 {
     *out = spell_prepare_cast(caster, spell, target, item, source_type, power);
 }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_launch_effects(spell_cast_request *req) { spell_cast_launch_effects(req); }
+#endif
 void object_life_cb_mp_cast_sync(spell_cast_request *req) { mp_spell_cast_sync(req); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *object_life_cb_living_from_handle(int h) { return living_from_handle(h); }
 bool object_life_cb_skill_is_summon(int skill) { return skill_is_summon(skill); }
 void object_life_cb_summon_create(Character *caster, vector3 *pos, int layer, int spell, int existing)
@@ -170,13 +177,17 @@ void object_life_cb_get_hit_by_spell(Character *c, int spell, int source, vector
     c->get_hit_by_spell(spell, source, pos, orient, source_type, item, power, preloaded);
 }
 const char *object_life_cb_spell_get_cast_effect(int spell) { return spell_get_cast_effect(spell); }
+#endif
 int object_life_cb_fx_attach(const char *eff, int h) { return fx_attach_to_character(eff, h, -1, -1, false, false); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_fx_set_target(int fx, int target) { fx_set_target(fx, target); }
 int object_life_cb_fx_spell_area(int spell, int caster, const vector3 *pos, spell_cast_params *p)
 {
     return fx_create_spell_area(spell, caster, pos, p);
 }
+#endif
 int object_life_cb_root_bone(Character *c) { return c->instance->character->mesh->skin->root_bone; }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_get_bone_transform(Character *c, vector3 *pos, matrix *orient, int bone)
 {
     c->instance->get_bone_transform(pos, orient, bone);
@@ -209,23 +220,29 @@ int object_life_cb_fx_effect_at(int spell, int caster, int owner, int ms, const 
 }
 float object_life_cb_distance_squared(const vector3 *a, const vector3 *b) { return distance_squared(a, b); }
 void object_life_cb_play_hit_sound(int spell, const vector3 *pos) { spell_play_hit_sound(spell, pos); }
+#endif
 
 // the deinits and Character
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_item_free(item_info *item) { item_free(item); }
 void object_life_cb_container_remove_item(container *c, item_obj *it) { c->remove_item(it); }
 void object_life_cb_container_clear(container *c) { c->clear(); }
+#endif
 void object_life_cb_printf_container(int handle) { printf("deinit for container with handle %d\n", handle); }
 void object_life_cb_printf_destroying_aa() { printf("Destroying AA\n"); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_spell_effect_free(spell_effect *e) { spell_effect_free(e); }
 void object_life_cb_vfx_instance_free(vfx_instance *i) { vfx_instance_free(i); }
 void object_life_cb_avoid_area_remove(int slot) { avoid_area_remove(slot); }
 bool object_life_cb_is_in_view(Character *c, float r) { return c->is_in_view(r); }
 void object_life_cb_instance_process(character_instance *ci, float t, bool visible, int lod) { ci->process(t, visible, lod); }
 int object_life_cb_charinfo_find_anim(char_info *info, const char *name) { return charinfo_find_anim(info, name); }
+#endif
 
 // the summon around a cutscene, the instance
 Mempool *object_life_cb_level_mempool() { return &level_mempool; }
 Mempool *object_life_cb_summon_mempool() { return &summon_mempool; }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool object_life_cb_ai_is_mode(Character *c, int mode, int sub) { return c->ai.is_mode(mode, sub); }
 void object_life_cb_ai_begin_emerge(Character *c) { c->ai.begin_emerge(); }
 float object_life_cb_get_anim_length(character_instance *ci, int anim) { return ci->get_anim_length(anim); }
@@ -235,18 +252,25 @@ void object_life_cb_ai_summon_emerge_update(Character *c) { c->ai.summon_emerge_
 void object_life_cb_fx_destroy(int h) { fx_destroy(h); }
 void object_life_cb_charinfo_unload_anims(char_info *info) { charinfo_unload_anims(info); }
 void object_life_cb_character_release(ca_character *ca) { character_release(ca); }
+#endif
 void object_life_cb_party_remove_member(Character *c) { party_remove_member(c->get_name()); }
 void object_life_cb_party_add_member(Character *c) { party_add_member(c->get_name()); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_clear_action_anims(character_instance *ci) { ci->clear_action_anims(); }
 void object_life_cb_clear_state_anims(character_instance *ci) { ci->clear_state_anims(); }
+#endif
 void object_life_cb_fx_end_owned(int h, bool b) { fx_end_owned(h, b); }
 void object_life_cb_deinit(obj *o) { o->deinit(); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_charinfo_free_moves(char_info *info) { charinfo_free_moves(info); }
 void object_life_cb_script_anim_pool_reset() { charinfo_script_anim_pool.Reset(); }
 void object_life_cb_set_current_mempool(Mempool *p) { set_current_mempool(p); }
 void object_life_cb_load_party_anims(char_info *info, int weapon_class) { characterinfo_load_party_anims(info, weapon_class, true, true); }
+#endif
 void object_life_cb_fx_attach_vfx(const char *vfx, int h) { fx_attach_to_character(vfx, h, -1, -1, 1, 0); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Mempool *object_life_cb_select_mempool(int species, int summon) { return charinfo_select_mempool(species, summon); }
+#endif
 ca_character *object_life_cb_character_load(char **name, int alt_textures)
 {
     return character_load(name, 1, false, alt_textures, NULL, NULL);
@@ -266,12 +290,17 @@ void object_life_cb_reload_slot_textures(char_info *info, ca_character *ca)
 }
 
 // the small rest
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_quat_normalize(quaternion *q) { q->normalize(); }
+#endif
 
 // the constructors' and destructors' calls
 void object_life_cb_gametimer_ctor(void *t) { new (t) GameTimer; }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_gametimer_invalidate(GameTimer *t) { t->invalidate(); }
+#endif
 void object_life_cb_combat_reset(living_combat *c) { c->reset(); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_conversation_clear(conversation *c) { c->clear(); }
 void object_life_cb_conversation_slot_reset(conversation_slot *s) { s->reset(); }
 void object_life_cb_s3d_geom_block_clear(s3d_geom_block *b) { b->clear(); }
@@ -279,9 +308,13 @@ void object_life_cb_clear_planes(projector_record *p) { p->clear_planes(); }
 void object_life_cb_alloc_buffers(character_instance *ci) { ci->alloc_buffers(); }
 void object_life_cb_free_buffers(character_instance *ci, int unused) { ci->free_buffers(unused); }
 void object_life_cb_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
+#endif
 void object_life_cb_skeleton_error() { DebugError("D:\\projects\\Summoner\\pccode\\vsdk\\ca\\skeleton.cpp", 150, "Too many skeletons"); }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *object_life_cb_ca_pool_add_unique(const char *name) { return (char *)ca_string_pool.AddUnique(name); }
+#endif
 void object_life_cb_delete_array(void *p) { delete[] (unsigned char *)p; }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void object_life_cb_spline_set_points(spline *s, int n, const vector3 *pts) { s->set_points(n, pts); }
 void object_life_cb_state_bitmap_link(ui_state_bitmap *s, ui_state_bitmap *other) { s->link(other); }
 void object_life_cb_state_bitmap_clear(ui_state_bitmap *s) { s->clear(); }
@@ -289,15 +322,19 @@ void object_life_cb_light_desc_reset(gr_light_desc *l) { l->reset(); }
 void object_life_cb_ui_element_dtor(ui_element *e) { e->ui_element::dtor(); }
 void object_life_cb_ui_window_dtor(ui_window *w) { w->ui_window::dtor(); }
 void object_life_cb_obj_link_new(obj *o, int type) { o->link_new(type); }
+#endif
 
 // gr_screenshot
 void *object_life_cb_new_array(size_t n) { return new unsigned char[n]; }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int object_life_cb_read_backbuffer(int x, int y, int w, int h, void *buf) { return gr_read_backbuffer(x, y, w, h, buf); }
+#endif
 void object_life_cb_screenshot_error()
 {
     DebugError("D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp", 0x22f,
                "The current screen mode doesn't support print screen... see your graphics guy.\n");
 }
+#ifndef RUST_OBJECT_LIFE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int object_life_cb_tga_rle_encode_row(ubyte *dst, ubyte *src, int dst_bpp, int src_bpp, int row_bytes)
 {
     return tga_rle_encode_row(dst, src, dst_bpp, src_bpp, row_bytes);
@@ -309,6 +346,7 @@ void object_life_cb_file_write_uint16(File *f, ushort v) { f->write_uint16(v); }
 void object_life_cb_file_write(File *f, const void *buf, int len) { f->write(buf, len); }
 int object_life_cb_file_close(File *f) { return f->close(); }
 bool object_life_cb_file_find(File *f, const char *name, int path_id) { return f->find(name, path_id); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

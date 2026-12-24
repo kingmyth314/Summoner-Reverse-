@@ -113,32 +113,39 @@ const rs_ba_refs_t rs_ba_refs = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_BOSS_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_ba_living_from_handle(int h) { return living_from_handle(h); }
 Character *rs_cb_ba_get_rider(Character *c) { return c->get_rider(); }
 Character *rs_cb_ba_get_mount(Character *c) { return c->get_mount(); }
 float rs_cb_ba_distance_between_edges(Character *c, Character *o, bool a, int b) { return c->distance_between_edges(o, a, b); }
 float rs_cb_ba_get_698(Character *c) { return c->get_698(); }
+#endif
 void rs_cb_ba_get_hit_by_spell(Character *c, int spell, int source) { c->get_hit_by_spell(spell, source, 0, 0, 0, 0, 0, 0); }
 int rs_cb_ba_fx_create_spell_effect_at(int spell, int caster, int owner, int ms)
 {
     return fx_create_spell_effect_at(spell, caster, owner, ms, NULL, NULL);
 }
+#ifndef RUST_BOSS_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ba_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_ba_timer_set_random(GameTimer *t, int lo, int hi) { t->SetRandomTimeout(lo, hi); }
 bool rs_cb_ba_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#endif
 int rs_cb_ba_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 Character *rs_cb_ba_living_entity_create(int type, int info, const vector3 *pos, const matrix *orient, bool a, int layer)
 {
     return living_entity_create(type, info, pos, orient, a, layer, 0, 0, 0);
 }
+#ifndef RUST_BOSS_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ba_add_move_to_timed(ai_state *s, vector3 *pos, int layer, float f, bool walk, int ms)
 {
     return s->add_move_to_timed(pos, layer, f, walk, ms);
 }
 float rs_cb_ba_vector2_len_sq(const vector2 *v) { return v->len_sq(); }
+#endif
 int rs_cb_ba_get_special_skill(living_combat *lc) { return lc->get_special_skill(); }
 void rs_cb_ba_set_40(living_combat *lc, int n) { lc->set_40(n); }
 bool rs_cb_ba_mp_is_client() { return MP_IS_CLIENT() ? true : false; }
+#ifndef RUST_BOSS_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ba_ai_score_target(ai_target_query *q, bool boss_list) { ai_score_target(q, boss_list); }
 float rs_cb_ba_frand() { return frand(); }
 int rs_cb_ba_sound_play_3d_at(int sound, const vector3 *pos) { return sound_play_3d_at(sound, pos); }
@@ -147,8 +154,10 @@ void rs_cb_ba_page_in_textures(Character *c) { c->instance->page_in_textures(); 
 void rs_cb_ba_gr_page_in(int bm, int flags) { gr_page_in(bm, flags); }
 void rs_cb_ba_charinfo_page_in_sounds(char_info *info) { charinfo_page_in_sounds(info); }
 int rs_cb_ba_snd_load(int handle, bool streamed) { return snd_load(handle, streamed); }
+#endif
 
 // The per-boss units, by their C names (one line each; the same list as boss_ai.rs's extern block).
+#ifndef RUST_BOSS_AI_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ba_luminar_boss_load(ai_state *s) { s->luminar_boss_load(); }
 void rs_cb_ba_tiger_boss_load(ai_state *s) { s->tiger_boss_load(); }
 void rs_cb_ba_giant_salamanka_boss_load(ai_state *s) { s->giant_salamanka_boss_load(); }
@@ -320,6 +329,7 @@ void rs_cb_ba_evil_joseph_filter_target(Character *b, boss_target *t) { evil_jos
 void rs_cb_ba_machival_filter_target(Character *b, boss_target *t) { machival_filter_target(b, t); }
 void rs_cb_ba_serpent_evaluate_target(Character *b, boss_target *t) { serpent_evaluate_target(b, t); }
 void rs_cb_ba_phoenix_evaluate_target(Character *b, boss_target *t) { phoenix_evaluate_target(b, t); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

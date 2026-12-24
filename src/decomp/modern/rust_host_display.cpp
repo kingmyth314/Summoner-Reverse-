@@ -94,7 +94,9 @@ void dh_host_trace(const char *line) { rs_host_trace_line(line); }
 #else
 void dh_host_trace(const char *line) { modern_host_trace("%s", line); }
 #endif
+#ifndef RUST_HOST_DISPLAY_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void dh_host_trace_init() { modern_host_trace_init(); }
+#endif
 void dh_globals_image_winmain() { modern_globals_image_winmain(); }
 void dh_startup_lists_winmain() { modern_startup_lists_winmain(); }
 void dh_pix_trace_gl(int w, int h)

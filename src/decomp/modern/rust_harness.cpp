@@ -219,34 +219,46 @@ void harness_get_cursor(int *x, int *y) { modern_get_agent_cursor(x, y); }
 void harness_request_capture(const char *path, int full) { modern_request_capture(path, full != 0); }
 int harness_capture_pending() { return modern_capture_pending(); }
 void harness_agent_speed(int on) { modern_keys_agent_speed(on != 0); }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 HWND harness_main_wnd() { return os_get_main_wnd(); }
 void harness_add_msg_handler(void (*h)(UINT, WPARAM, LPARAM)) { os_add_msg_handler(h); }
+#endif
 int harness_is_living(obj *o) { return o->is_living(); }
 int harness_door_is_open(door_info *d, float f) { return door_is_open(d, f); }
 int harness_door_set_open(lobj *l) { return door_set_open(l, -1.0f, true, true); }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void harness_door_set_closed(lobj *l) { door_set_closed(l); }
+#endif
 void harness_teleport(const vector3 *p, int layer)
 {
     vector3 v = *p;
     party_teleport_to(&v, layer);
 }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 navpoint *harness_navpoint_find(const char *name) { return navpoint_find(name); }
 void harness_change_level(const char *name, const char *script) { game_change_level(name, (void *)script); }
 void harness_set_state(int s) { gameseq_set_state(s); }
+#endif
 int harness_read_info(const char *file, char *lname, char *sname, char *desc)
 {
     int unk = 0;
     float lt = 0.0f;
     return savegame_state.read_info(file, lname, sname, &unk, &lt, desc, 0);
 }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void harness_set_pending_load(const char *file) { savegame_state.set_pending_load(file, 0); }
 int harness_level_script_find(const char *name) { return level_script_find(name); }
 int harness_level_script_find_index(int level, const char *name) { return level_script_find_index(level, name); }
+#endif
 void harness_set_flag(int level, const char *name, int v) { savegame_state.set_flag(level, name, v != 0); }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int harness_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
+#endif
 void harness_epoch() { exp_repro_epoch(); }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *harness_find_character(const char *name) { return script_object_find_character(name); }
 int harness_script_object_find(const char *name) { return script_object_find(name); }
+#endif
 int harness_npc_is_dead(const char *name) { return script_npc_is_dead(name); }
 int harness_is_shopkeeper(Character *c) { return level_shopkeeper_find(c->name) != 0; }
 void harness_shop_open(Character *c)
@@ -259,12 +271,16 @@ void harness_summon(Character *c, const vector3 *pos, int layer, int spell)
     vector3 p = *pos;
     summon_create(c, &p, layer, spell, -1);
 }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int harness_knock(Character *c, int ms) { return c->ai.knock_down_local(ms); }
+#endif
 void harness_add_hp(Character *c, float v) { c->add_hp(v, -1, 0, false); }
 Character *harness_join(const char *name, int level) { return party_member_join(name, level, false, true, -1); }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int harness_xp_for_level(int level) { return xp_for_level(level); }
 void harness_add_xp(Character *c, int xp) { c->add_xp(xp, true, false); }
 void harness_talk_to(Character *c) { player_talk_to(c); }
+#endif
 void harness_open_container(container *c)
 {
     pickup_container = c;
@@ -278,7 +294,9 @@ int harness_use_item(Character *ch, party_inventory_entry *e, int handle, const 
     }
     return character_use_inventory_item(ch, e, handle, NULL, layer);
 }
+#ifndef RUST_HARNESS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int harness_item_type_find(const char *name) { return item_type_find(name); }
+#endif
 void harness_get_rand(unsigned *state, unsigned *calls)
 {
     repro_rand_state s;

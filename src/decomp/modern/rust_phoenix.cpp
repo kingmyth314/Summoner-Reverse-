@@ -73,6 +73,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_PHOENIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_px_process_command(int types) { process_command(types); }
 void rs_cb_px_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 Character *rs_cb_px_living_from_handle(int h) { return living_from_handle(h); }
@@ -111,7 +112,9 @@ void rs_cb_px_bone_world_transform(Character *c, int bone, matrix *inst_orient, 
 {
     c->instance->get_bone_world_transform(bone, inst_orient, inst_pos, out_orient, out_pos);
 }
+#endif
 const char *rs_cb_px_level_filename() { return level_filename; }
+#ifndef RUST_PHOENIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_px_boss_ensure_mount(Character *c) { return boss_ensure_mount(c); }
 void rs_cb_px_boss_release_mount(Character *c) { boss_release_mount(c); }
 int rs_cb_px_charinfo_find_anim(char_info *info, const char *name) { return charinfo_find_anim(info, name); }
@@ -132,7 +135,9 @@ void rs_cb_px_character_equip_item(item_info **old1, item_info **old2, Character
 }
 void rs_cb_px_item_free(item_info *item) { item_free(item); }
 void *rs_cb_px_get_current_move(Character *c) { return c->get_current_move(); }
+#endif
 bool rs_cb_px_combat_is_busy(Character *c) { return c->combat.is_busy(); }
+#ifndef RUST_PHOENIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_px_fx_is_finished(int fx) { return fx_is_finished(fx, NULL); }
 int rs_cb_px_boss_target_list_build(Character *boss, boss_target *list, boss_threat *table) { return boss_target_list_build(boss, list, table); }
 int rs_cb_px_boss_target_list_find(boss_target *list, int count, int handle) { return boss_target_list_find(list, count, handle); }
@@ -145,21 +150,26 @@ bool rs_cb_px_move_finished(Character *c, int move) { return c->move_finished(mo
 int rs_cb_px_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
 int rs_cb_px_perform_spell_cast(Character *c, int spell, bool arg) { return c->perform_spell_cast(spell, arg); }
 int rs_cb_px_fx_create_spell_effect_facing(int spell, int caster, int target) { return fx_create_spell_effect_facing(spell, caster, target); }
+#endif
 void rs_cb_px_get_hit_by_spell(Character *c, int spell, int source) { c->get_hit_by_spell(spell, source, NULL, NULL, 0, NULL, 0.0f, false); }
+#ifndef RUST_PHOENIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_px_spell_place_ground_effect(int spell, int caster, const vector3 *pos, int owner, const matrix *m)
 {
     return spell_place_ground_effect(spell, caster, pos, owner, m);
 }
+#endif
 int rs_cb_px_spell_fire_missile(int spell, int missile, Character *caster, Character *target)
 {
     return spell_fire_missile(spell, missile, caster, target, NULL, NULL);
 }
+#ifndef RUST_PHOENIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_px_clear_state_anims(Character *c) { c->instance->clear_state_anims(); }
 void rs_cb_px_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }
 void rs_cb_px_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 void rs_cb_px_rider_unlink_mount(Character *c) { rider_unlink_mount(c); }
 void rs_cb_px_process_anim(Character *c, float frametime) { c->process_anim(frametime); }
 void rs_cb_px_find_ground(Character *c) { c->find_ground(); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

@@ -68,34 +68,45 @@ RG_MODULE(M, "ls_lenele", RS_LSL_FUNCTIONS, fn_names, rs_ls_lenele_counters, fn_
 
 extern "C" {
 int ls_lenele_cur_level() { return cur_level_index; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_lenele_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 void ls_lenele_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
+#endif
 int ls_lenele_game_flags() { return game_flags; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_lenele_music_find(const char *name) { return music_find_by_name(name); }
 void ls_lenele_music_play(int index, bool loop) { music_play(index, loop); }
+#endif
 int ls_lenele_level_music() { return level_music; }
 void ls_lenele_set_level_music(int index) { level_music = index; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_stage_set(int stage) { game_stage_set(stage); }
 int ls_lenele_stage_get() { return game_stage_get(); }
 void ls_lenele_fx_disable(const char *name) { fx_disable_by_effect_name(name); }
 void ls_lenele_door_apply(const char *name, bool open) { door_apply_saved_state(name, open); }
 int ls_lenele_lobj_find(const char *name) { return lobj_find_by_name(name); }
+#endif
 // &lobjs[index], unchecked as in the C++ (masad init's lobjs[-1] when a door name is missing).
 lobj *ls_lenele_lobj_ptr(int index) { return &lobjs[index]; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 door_info *ls_lenele_door_from_lobj(lobj *l) { return door_from_lobj(l); }
 void ls_lenele_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
 void ls_lenele_two_stage_set(bool open, bool locked, lobj *l) { savegame_state.two_stage_set(open, locked, l); }
+#endif
 void ls_lenele_lobj_pos_from_door(lobj *l, door_info *door) { l->pos = door->open_pos; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_door_orient_to_lobj(door_info *door, lobj *l) { door->open_orient.to_matrix_b(&l->orient); }
 void ls_lenele_trig_use(const char *name, const char *script) { level_trigger_set_script_use(name, script); }
 void ls_lenele_trig_exit(const char *name, const char *script) { level_trigger_set_exit(name, script); }
 void ls_lenele_trig_use_ref(const char *name) { level_trigger_set_script_use_by_refname(name); }
 void ls_lenele_trig_exit_ref(const char *name) { level_trigger_set_exit_by_refname(name); }
+#endif
 char *ls_lenele_level_name(int which)
 {
     return which == 0 ? level_filename : which == 1 ? level_script_name : level_prev_filename;
 }
 void ls_lenele_set_entry_point(int entry) { level_entry_point = entry; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_gameseq_set_state(int state) { gameseq_set_state(state); }
 bool ls_lenele_npc_near_player(const char *name, float dist) { return script_npc_near_player(name, dist); }
 void ls_lenele_npc_goto_label(const char *name, int label) { script_npc_goto_label(name, label); }
@@ -105,7 +116,9 @@ void ls_lenele_npc_send_go(const char *name) { script_npc_send_go(name); }
 void ls_lenele_npc_set_disabled(const char *name, bool disabled) { script_npc_set_disabled(name, disabled); }
 bool ls_lenele_conversation_idle() { return conversation_active.is_idle(); }
 bool ls_lenele_player_near_navpoint(const char *name, float dist) { return script_player_near_navpoint(name, dist); }
+#endif
 Character *ls_lenele_cur_character() { return cur_character; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 item_info *ls_lenele_item_create(const char *name) { return item_create_by_name(name); }
 void ls_lenele_equip_item(item_info **old1, item_info **old2, Character *c, int slot, item_info *item)
 {
@@ -113,35 +126,47 @@ void ls_lenele_equip_item(item_info **old1, item_info **old2, Character *c, int 
 }
 void ls_lenele_inventory_add_item(item_info *item, int count, int sort) { party_inventory_add_item(item, count, sort); }
 void ls_lenele_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
+#endif
 Character *ls_lenele_living_sentinel() { return &living_list; }
 Character *ls_lenele_living_next(Character *c) { return c->live_next; }
 const char *ls_lenele_char_name(Character *c) { return c->name; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_set_ai_active(Character *c, int on) { c->set_ai_active(on); }
 void ls_lenele_member_say(const char *name, const char *text, float time) { script_party_member_say(name, text, time); }
+#endif
 const char *ls_lenele_xstr(int id) { return localize_strings[id]; }
 const char *ls_lenele_action_name(dialogue_action *action) { return action->name; }
 // lenele1aa's camera: the Rust passes 64 bytes each for the vector3 and the matrix (never read: the stub is empty).
 static_assert(sizeof(vector3) <= 64 && sizeof(matrix) <= 64, "ls_lenele: the navpoint buffers");
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ls_lenele_navpoint_get_position(const char *name, vector3 *pos, matrix *orient) { return navpoint_get_position(name, pos, orient); }
+#endif
 void ls_lenele_cut_to_view_stub(vector3 *pos, matrix *orient, float distance, float a, float b)
 {
     game_camera.cut_to_view_stub(pos, orient, distance, a, b);
 }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_lenele_party_count_item(const char *name) { return party_count_item_by_name(name); }
 void ls_lenele_set_topic(const char *speaker, const char *topic, bool available) { conversation_db.set_topic_available(speaker, topic, available); }
+#endif
 void ls_lenele_party_remove_member(const char *name) { party_remove_member(name); }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Player *ls_lenele_party_add_member(const char *name) { return party_add_member(name); }
+#endif
 int ls_lenele_player_handle(Player *p) { return p->handle; }   // unchecked as in the C++ (Eleh's join)
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *ls_lenele_living_from_handle(int handle) { return living_from_handle(handle); }
 int ls_lenele_object_find(const char *name) { return script_object_find(name); }
 bool ls_lenele_check_navpoint(int index, const char *name, float dist) { return script_check_navpoint(index, name, dist); }
 void ls_lenele_snow_start() { snow_start(); }
 void ls_lenele_snow_stop() { snow_stop(); }
+#endif
 static GameTimer *lsl_timer(int id) { return id == 0 ? &ls_lenele3d_timer : &ls_eleh_cutscene_timer; }
 void ls_lenele_timer_set_timeout(int id, int ms) { lsl_timer(id)->SetTimeout(ms); }
 void ls_lenele_timer_invalidate(int id) { lsl_timer(id)->invalidate(); }
 bool ls_lenele_timer_valid(int id) { return lsl_timer(id)->valid(); }
 bool ls_lenele_timer_elapsed(int id) { return lsl_timer(id)->elapsed(); }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_lenele_quest_find(const char *name) { return quest_find_by_name(name); }
 void ls_lenele_quest_set_entry(int quest, int value) { quest_journal_set_entry(quest, value); }
 void ls_lenele_acquire_item(const char *name, int count) { script_party_acquire_item(name, count); }
@@ -149,26 +174,38 @@ Character *ls_lenele_member_join(const char *name, int level, bool leader, bool 
 {
     return party_member_join(name, level, leader, place_at_start, slot);
 }
+#endif
 void ls_lenele_set_flece_joined(bool value) { flece_joined = value; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_topic_toggle_by_item(const char *item, const char *speaker, const char *topic) { script_topic_toggle_by_item(item, speaker, topic); }
 void ls_lenele_topic_toggle_by_item_inv(const char *item, const char *speaker, const char *topic) { script_topic_toggle_by_item_inv(item, speaker, topic); }
+#endif
 int ls_lenele_party_gold() { return party_gold; }
 void ls_lenele_set_party_gold(int gold) { party_gold = gold; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_lenele_item_type_find(const char *name) { return item_type_find(name); }
+#endif
 int ls_lenele_inventory_find_type(int type) { return party_inventory_find_type(&item_types[type]); }
 int ls_lenele_inventory_count(int slot) { return party_inventory[slot].count; }
 void ls_lenele_set_inventory_count(int slot, int count) { party_inventory[slot].count = count; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_inventory_remove(int slot, bool free_item, int sort) { party_inventory_remove(slot, free_item, sort); }
+#endif
 // The slums' TradeBacite lines into the Rust's 0x50-byte buffer, as the C++'s sprintf calls (MODERN_BUILD's "%s" copy
 // of the translated text, then the translated "%d" format).
 void ls_lenele_format_s(char *buf, const char *s) { sprintf(buf, "%s", s); }
 void ls_lenele_format_d(char *buf, const char *fmt, int value) { sprintf(buf, fmt, value); }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_show_line(const char *text, int kind) { dialogue_show_line(text, kind, NULL); }
+#endif
 bool ls_lenele_us_open_demo() { return US_open_demo; }
 bool ls_lenele_entered_by_load() { return level_entered_by_load; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_lenele_party_set_level(int level) { party_set_level(level); }
 void ls_lenele_strip_party_gear(bool strip) { script_eleh_strip_party_gear(strip); }
+#endif
 void ls_lenele_set_skill(Character *c, int skill, int value) { c->skill[skill] = value; }
+#ifndef RUST_LS_LENELE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 navpoint *ls_lenele_navpoint_find(const char *name) { return navpoint_find(name); }
 void ls_lenele_place_at_marker(Character *c, navpoint *nav) { c->place_at_marker(nav); }
 void ls_lenele_disable_input() { script_disable_player_input(); }
@@ -181,6 +218,7 @@ void ls_lenele_camera_set_target(Character *c) { game_camera.set_target(c); }
 void ls_lenele_camera_snap(bool update_target, bool full) { game_camera.snap_to_target(update_target, full); }
 bool ls_lenele_player_has_equipped(const char *name) { return script_player_has_equipped(name); }
 void ls_lenele_empty_function() { empty_function(); }
+#endif
 // 0 Max_skills, 1 All_summons, 2 Give_all_items (ls_lenele.rs, CHEAT_*).
 bool ls_lenele_cheat_get(int which) { return which == 0 ? Max_skills : which == 1 ? All_summons : Give_all_items; }
 void ls_lenele_cheat_set(int which, bool value)

@@ -22,9 +22,9 @@ extern "C" {
     pub fn vkh_gr_screen_max_h() -> c_int;
     pub fn vkh_mode_invalidate();
     pub fn vkh_tcache_unbind(stage: c_int);
-    pub fn vkh_set_viewport();
-    pub fn vkh_texture_init();
-    pub fn vkh_tcache_frame();
+    #[cfg_attr(feature = "retired_host_vk_device", link_name = "vk_gr_opengl_set_viewport")] pub fn vkh_set_viewport();
+    #[cfg_attr(feature = "retired_host_vk_device", link_name = "vk_gr_opengl_texture_init")] pub fn vkh_texture_init();
+    #[cfg_attr(feature = "retired_host_vk_device", link_name = "vk_gr_opengl_tcache_frame")] pub fn vkh_tcache_frame();
 
     // the C runtime
     pub fn sqrt(x: f64) -> f64;

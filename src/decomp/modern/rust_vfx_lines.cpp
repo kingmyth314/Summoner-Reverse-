@@ -48,27 +48,35 @@ static inline gr::Mode mode_of(unsigned v)
 }
 
 extern "C" {
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
+#endif
 void vfx_lines_cb_bone(unsigned ci, int bone, matrix43 *out)
 {
     matrix43 m = ((character_instance *)(uintptr_t)ci)->compute_bone_matrix(bone);
     *out = m;
 }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_m43_set(matrix43 *m, const quaternion *q, const vector3 *pos) { m->set(*q, *pos); }
 void vfx_lines_cb_m43_product(matrix43 *m, const matrix43 *a, const matrix43 *b) { m->set_product_4x4(*a, *b); }
+#endif
 void vfx_lines_cb_quat_from(quaternion *q, const matrix43 *m)
 {
     quaternion r(*(const matrix *)m);
     *q = r;
 }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_to_matrix_b(const quaternion *q, matrix *m) { q->to_matrix_b(m); }
 void vfx_lines_cb_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
 void vfx_lines_cb_normalize_safe(vector3 *v) { v->normalize_safe(); }
+#endif
 void vfx_lines_cb_rotated(const vector3 *v, const matrix *m, vector3 *out) { *out = v->rotated(*m); }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_reloc_ptr(void *slot, char *base) { reloc_ptr(slot, base); }
 int vfx_lines_cb_num_frames(int bm, float *secs) { return bm_get_num_frames(bm, secs); }
 void vfx_lines_cb_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 int vfx_lines_cb_bm_load(const char *name, int path, int flags) { return bm_load(name, path, flags); }
+#endif
 // The back end's choice of gr_line_3d. The 64-bit build always has GR_OPENGL here (vk_dispatch.cpp then picks OpenGL or
 // Vulkan); the other two are the original's and stay C++.
 void vfx_lines_cb_back_line_3d(gr_vertex *a, gr_vertex *b, unsigned mode)
@@ -85,6 +93,7 @@ void vfx_lines_cb_back_line_3d(gr_vertex *a, gr_vertex *b, unsigned mode)
         break;
     }
 }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 ubyte vfx_lines_cb_rotate_vertex(gr_vertex *out, const vector3 *p) { return gr_rotate_vertex(out, p); }
 ubyte vfx_lines_cb_project_vertex(gr_vertex *v) { return gr_project_vertex(v); }
 ubyte vfx_lines_cb_code_vertex(gr_vertex *v) { return gr_code_vertex(v); }
@@ -92,21 +101,28 @@ float vfx_lines_cb_scale_by_far_clip(float f) { return gr_scale_by_far_clip(f); 
 void vfx_lines_cb_clip_line(gr_vertex **a, gr_vertex **b, ubyte codes) { gr_clip_line(a, b, codes); }
 gr_vertex **vfx_lines_cb_clip_polygon(gr_vertex **src, gr_vertex **tmp, int *n, ubyte *codes)
 { return gr_clip_polygon(src, tmp, n, codes); }
+#endif
 void vfx_lines_cb_free_temp_verts() { gr_clip_free_temp_verts(); }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_poly_begin(bool buffered, float z, int a2, bool fixed_depth, float depth)
 { gr_poly_begin(buffered, z, a2, fixed_depth, depth); }
+#endif
 void vfx_lines_cb_poly_set_texture(unsigned mode, int bm, ubyte r, ubyte g, ubyte b, ubyte a)
 { gr_poly_set_texture(mode_of(mode), bm, r, g, b, a, 0); }
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_poly_vertex(gr_vertex *v) { gr_poly_vertex(v); }
 void vfx_lines_cb_poly_uv(float u, float v) { gr_poly_uv(u, v); }
 void vfx_lines_cb_poly_rgb(ubyte r, ubyte g, ubyte b) { gr_poly_rgb(r, g, b); }
 void vfx_lines_cb_poly_alpha(ubyte a) { gr_poly_alpha(a); }
 bool vfx_lines_cb_poly_end() { return gr_poly_end(); }
+#endif
 // clang compiles (float)sin(angle) of a float angle to sinf: the same expression here, so both sides call the same function.
 float vfx_lines_cb_sin(float angle) { return (float)sin(angle); }
 float vfx_lines_cb_cos(float angle) { return (float)cos(angle); }
 // The console command's C parts: the argument parse and the two messages (sprintf).
+#ifndef RUST_VFX_LINES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vfx_lines_cb_process_command() { process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); }
+#endif
 void vfx_lines_cb_print_usage()
 {
     sprintf(string_buffer, "Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n",

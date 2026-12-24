@@ -37,10 +37,13 @@
 
 // ---- The shims: other units' C++ for the Rust ------------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float engine_misc_cb_cquat_dot(const cquat *a, const cquat *b) { return cquat_dot(a, b); }
+#endif
 void engine_misc_cb_cquat_log_of_delta(const cquat *a, const cquat *b, cquat *out) { *out = cquat_log_of_delta(a, b); }
 void engine_misc_cb_cquat_exp(const cquat *q, cquat *out) { *out = q->exp(); }
 void engine_misc_cb_cquat_multiply(const cquat *a, const cquat *b, cquat *out) { *out = a->multiply(*b); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_cquat_squad(quaternion *out, const cquat *a, const cquat *b, const cquat *c, const cquat *d, float t)
 {
     cquat_squad(out, a, b, c, d, t);
@@ -50,27 +53,38 @@ void engine_misc_cb_vector3_normalize(vector3 *v) { v->normalize(); }
 void engine_misc_cb_vector3_zero(vector3 *v) { v->zero(); }
 void engine_misc_cb_vector3_random_unit_vector(vector3 *v) { v->random_unit_vector(); }
 void engine_misc_cb_vector3_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
+#endif
 void engine_misc_cb_vector3_unrotated(const vector3 *v, const matrix *m, vector3 *out) { *out = v->unrotated(*m); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_project_onto_plane(vector3 *out, const vector3 *v, const vector3 *n, const vector3 *p)
 {
     project_onto_plane(out, v, n, p);
 }
 void engine_misc_cb_bbox_from_points(vector3 *mn, vector3 *mx, const vector3 *a, const vector3 *b) { bbox_from_points(mn, mx, a, b); }
 void engine_misc_cb_bbox_expand_by_vector(vector3 *mn, vector3 *mx, const vector3 *d) { bbox_expand_by_vector(mn, mx, d); }
+#endif
 void engine_misc_cb_matrix_mul(const matrix *a, const matrix *b, matrix *out) { *out = *a * *b; }
 void engine_misc_cb_matrix_from_angles(matrix *out, float p, float b, float h) { new (out) matrix(p, b, h); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_matrix_orthogonalize(matrix *m) { m->orthogonalize(); }
 void engine_misc_cb_matrix_make_identity(matrix *m) { m->make_identity(); }
+#endif
 void engine_misc_cb_matrix43_from(matrix43 *out, const vector3 *pos, const matrix *orient) { new (out) matrix43(*pos, *orient); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_matrix43_get_rotation(const matrix43 *m, matrix *out) { m->get_rotation(out); }
+#endif
 void engine_misc_cb_compute_bone_matrix(character_instance *ci, int bone, matrix43 *out) { *out = ci->compute_bone_matrix(bone); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float engine_misc_cb_key_down_time(int key) { return key_down_time(key); }
+#endif
 int engine_misc_cb_key_is_down(int key) { return (int)key_is_down(key); }
 int engine_misc_cb_text_box_focused() { return ui_current_gadget && ui_current_gadget->get_type() == 6; }
 void engine_misc_cb_spline_construct(spline *s, int n, const vector3 *pts) { new (s) spline(n, pts); }
 int engine_misc_cb_gr_point_fog_value(int value, const vector3 *pos) { return gr_get_point_fog_value(value, pos); }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void engine_misc_cb_gr_set_texture(int bm, int bm2) { gr_set_texture(bm, bm2); }
+#endif
 void engine_misc_cb_gr_bitmap_3d(vector3 *pos, float angle, float size, int additive)
 {
     if (additive)
@@ -78,18 +92,24 @@ void engine_misc_cb_gr_bitmap_3d(vector3 *pos, float angle, float size, int addi
     else
         gr_bitmap_3d(pos, angle, size, gr_mode_particle_alpha);
 }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int engine_misc_cb_bm_load(const char *name, int path_id, int flag) { return bm_load(name, path_id, flag); }
 void *engine_misc_cb_operator_new(size_t n) { return operator new(n); }
+#endif
 void engine_misc_cb_operator_delete(void *p) { delete (char *)p; }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *engine_misc_cb_file_get_full_dir(int path_id, char *out) { return file_get_full_dir(path_id, out); }
 LineFile *engine_misc_cb_linefile_open(const char *name, int size) { return LineFile_open(name, size); }
+#endif
 int engine_misc_cb_linefile_read_line(LineFile *lf, char *buf, int n) { return lf->read_line(buf, n) != NULL; }
 void engine_misc_cb_linefile_close_delete(LineFile *lf)
 {
     lf->close();
     delete lf;
 }
+#ifndef RUST_ENGINE_MISC_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void engine_misc_cb_trim_whitespace(char *dest, const char *src, int max) { trim_whitespace(dest, src, max); }
+#endif
 int engine_misc_cb_execute_command_line(const char *line) { return execute_command_line(line); }
 char *engine_misc_cb_string_buffer() { return string_buffer; }
 }

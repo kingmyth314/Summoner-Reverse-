@@ -52,6 +52,7 @@ extern int vim_saved_bitmap_count;
 // ---- The shims: the Rust's way to the C++ outside the ported functions --------------------------------------------------
 
 extern "C" {
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int skeleton_cb_rd_int(FileReader *r) { return r->read_int(); }
 float skeleton_cb_rd_float(FileReader *r) { return r->read_float(); }
 short skeleton_cb_rd_int16(FileReader *r) { return r->read_int16(); }
@@ -78,8 +79,11 @@ int skeleton_cb_bm_replace_file(int bm, const char *name, int path_id) { return 
 const char *skeleton_cb_add_unique(const char *s) { return ca_string_pool.AddUnique(s); }
 void skeleton_cb_pool_allocate(int n) { ca_string_pool.Allocate(n); }
 void skeleton_cb_pool_release() { ca_string_pool.Release(); }
+#endif
 int skeleton_cb_is_mempool_active() { return is_mempool_active(); }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skeleton_cb_set_current_mempool(Mempool *p) { set_current_mempool(p); }
+#endif
 void skeleton_cb_mempool_reset(Mempool *p) { p->ResetOffset(); }
 // The units' own new / delete expressions (scalar delete of the arrays, as the original).
 vim *skeleton_cb_new_vim() { return new vim; }
@@ -93,7 +97,9 @@ int *skeleton_cb_new_ints(int n) { return new int[n]; }
 skeleton_morph *skeleton_cb_new_morphs(int n) { return new skeleton_morph[n]; }
 anim_vec_key *skeleton_cb_new_vec_keys(int n) { return new anim_vec_key[n]; }
 void skeleton_cb_delete_skeleton(skeleton *s) { delete s; }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skeleton_cb_progress() { progress_update(0); }
+#endif
 void skeleton_cb_print_morph_warning(const char *name) { printf("FILE ISN'T MVFREDUCED AND HAS MORPHING!!! %s\n", name); }
 void skeleton_cb_print_attempt(const char *buf) { printf("ATTEMPTING TO LOAD : %s\n", buf); }
 void skeleton_cb_print_shadow(int loaded)
@@ -116,19 +122,27 @@ void skeleton_cb_error_cannot_load(const char *name)
     sprintf(string_buffer, "Couldn't load character %s in charanim.tbl file.", name);
     VSDK_ERROR(CHARACTER_CPP_PATH, 1278, string_buffer);
 }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skeleton_cb_q_normalize(quaternion *q) { q->normalize(); }
 void skeleton_cb_q_to_matrix_b(const quaternion *q, matrix *out) { q->to_matrix_b(out); }
 void skeleton_cb_q_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
+#endif
 void skeleton_cb_track_init_tangents(anim_track *t, int loop) { t->init_tangents(loop != 0); }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int skeleton_cb_charinfo_find_by_name(const char *name) { return charinfo_find_by_name(name); }
+#endif
 int skeleton_cb_charinfo_flags(int index) { return char_infos[index].flags; }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void skeleton_cb_file_strip_ext(char *out, const char *name) { file_strip_ext(out, name); }
+#endif
 void skeleton_cb_mem_indent() { mem_report_indent(); }
 void skeleton_cb_mem_unindent() { mem_report_unindent(); }
 void skeleton_cb_mem_line_empty(const char *label) { mem_report_line(label, ""); }
 void skeleton_cb_mem_line_int(const char *label, int v) { mem_report_line(label, "%d", v); }
+#ifndef RUST_SKELETON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 vim *skeleton_cb_vim_load(const char *name, int arg) { return vim_load(name, arg); }
 void skeleton_cb_vim_reload_bitmaps(const char *name, vim *mesh) { vim_reload_bitmaps(name, mesh); }
+#endif
 }
 
 // ---- The function table (the order of rs_skeleton_counters) ------------------------------------------------------------

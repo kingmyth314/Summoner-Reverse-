@@ -76,6 +76,7 @@ static const unsigned char fn_checked[F_COUNT] = { 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
 // ---- The shims: every call of the Rust into other C++ ------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_am_living_from_handle(int h) { return living_from_handle(h); }
 obj *rs_cb_am_obj_from_handle(int h) { return obj_from_handle(h); }
 Player *rs_cb_am_player_from_handle(int h) { return player_from_handle(h); }
@@ -145,12 +146,16 @@ ai_path *rs_cb_am_ai_path_find(const vector3 *from, int fl, vector3 *to, int tl,
     return ai_path_find(from, fl, to, tl, size, bias);
 }
 void rs_cb_am_ai_path_free(ai_path *p) { ai_path_free(p); }
+#endif
 ai_path *rs_cb_am_ai_path_node_create_b(const vector3 *pos, int layer, ai_path *next) { return ai_path_node_create_b(*pos, layer, next); }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_am_pf_check_direct_walk(const vector3 *from, const vector3 *to, int layer, int size, const float *max_len)
 {
     return pf_check_direct_walk(from, to, layer, size, max_len);
 }
+#endif
 int rs_cb_am_pf_trace_edge_crossings(const vector3 *p, int layer, const vector3 *dest) { return pf_trace_edge_crossings(p, layer, *dest); }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_am_pf_find_nearest_navigable_point(vector3 *p, int size, int layer) { return pf_find_nearest_navigable_point(p, size, layer); }
 float rs_cb_am_frand() { return frand(); }
 float rs_cb_am_frand_range(float lo, float hi) { return frand_range(lo, hi); }
@@ -162,14 +167,18 @@ int rs_cb_am_play_move(Character *c, int m, float speed, bool keep, bool clear, 
 void rs_cb_am_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }
 void rs_cb_am_set_anim_speed(Character *c, int anim, float scale) { c->instance->set_anim_speed(anim, scale); }
 void rs_cb_am_get_root_velocity(Character *c) { c->instance->get_root_velocity(); }
+#endif
 void rs_cb_am_sum_root_velocity(Character *c, vector3 *out)
 {
     vector3 v;
     v = c->instance->sum_root_velocity();
     *out = v;
 }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_am_orthogonalize(Character *c) { c->orient.orthogonalize(); }
+#endif
 void rs_cb_am_orient_mul(Character *c, const matrix *rot) { c->orient = c->orient * *rot; }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_am_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
 void rs_cb_am_set_6ac(Character *c, float v) { c->set_6ac(v); }
 float rs_cb_am_stopping_distance(Character *c, vector3 *out) { return c->stopping_distance(out); }
@@ -189,10 +198,14 @@ float rs_cb_am_move_progress(Character *c, int anim) { return c->move_progress(a
 void rs_cb_am_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 void rs_cb_am_set_speed_scale(Character *c, float s, bool now) { c->set_speed_scale(s, now); }
 bool rs_cb_am_is_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
+#endif
 void rs_cb_am_mp_send_character_walk(Character *c, bool walk) { mp_send_character_walk(c, walk); }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_am_summon_find_charinfo(int spell) { return summon_find_charinfo(spell); }
+#endif
 int rs_cb_am_mp_summon_try_claim() { return mp_summon_try_claim(); }
 void rs_cb_am_mp_send_cast_anim(Character *c, int spell, bool flag) { mp_send_cast_anim(c, spell, flag); }
+#ifndef RUST_AI_MOVE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_am_party_toggle_hold() { return party_toggle_hold(); }
 void rs_cb_am_player_start_skill_cooldown(Character *c, int skill) { player_start_skill_cooldown(c, skill); }
 int rs_cb_am_item_page_in(int type, int slot, int unused) { return item_page_in(type, slot, unused); }
@@ -207,6 +220,7 @@ void rs_cb_am_spell_cast_execute(Character *c, int spell, int target, vector3 *p
 }
 float rs_cb_am_fx_time_left(effect_object *fx) { return fx->instance->get_time_left(); }
 void rs_cb_am_avoid_area_remove(int slot) { avoid_area_remove(slot); }
+#endif
 void rs_cb_am_print_destroying_aa() { printf("Destroying AA after emerge anim is over\n"); }
 }
 

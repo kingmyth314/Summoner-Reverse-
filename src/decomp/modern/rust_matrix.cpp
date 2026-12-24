@@ -50,22 +50,30 @@ using cpp_matrix_ref::ref;
 
 // ---- The shims: the Rust's way to the C++ of other units -------------------------------------------------------------
 
+#ifndef RUST_MATRIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" float rs_cb_matrix_dot_xyz(const vector3 *v, float x, float y, float z) { return v->dot_xyz(x, y, z); }
+#endif
 extern "C" void rs_cb_matrix_normalized(const vector3 *v, vector3 *out) { *out = v->normalized(); }
+#ifndef RUST_MATRIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_matrix_normalize(vector3 *v) { v->normalize(); }
 extern "C" float rs_cb_matrix_normalize_length(vector3 *v) { return v->normalize_length(); }
 extern "C" int rs_cb_matrix_vector3_is_valid(const vector3 *v) { return v->is_valid(); }
 extern "C" void rs_cb_matrix_random_direction(vector3 *v) { v->random_direction(); }
+#endif
 extern "C" void rs_cb_matrix_negated_b(const vector3 *v, vector3 *out) { *out = v->negated_b(); }
+#ifndef RUST_MATRIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rs_cb_matrix_near_equal(const vector3 *a, const vector3 *b) { return vector3_near_equal(a, b); }
 extern "C" float rs_cb_matrix_atan2_fast(float y, float x) { return atan2_fast(y, x); }
 extern "C" float rs_cb_matrix_cross_2d(float ax, float ay, float bx, float by) { return cross_2d(ax, ay, bx, by); }
+#endif
 extern "C" void rs_cb_matrix_quat_from_matrix(quaternion *out, const matrix *m) { *out = quaternion(*m); }
+#ifndef RUST_MATRIX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_matrix_quat_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t)
 {
     quaternion_slerp(out, a, b, t);
 }
 extern "C" void rs_cb_matrix_quat_to_matrix(const quaternion *q, matrix *out) { q->to_matrix(out); }
+#endif
 
 // ---- The function table (the order of rs_matrix_counters) ------------------------------------------------------------
 

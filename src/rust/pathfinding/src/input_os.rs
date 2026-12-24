@@ -463,16 +463,16 @@ extern "C" {
     fn input_os_w_handler(index: c_int, msg: u32, wparam: usize, lparam: isize);
 
     // Plain forwarders (the game).
-    fn input_os_c_poll_input_events() -> c_int;
-    fn input_os_c_interface_frame(key: c_int) -> c_int;
-    fn input_os_c_ui_process(key: c_int, clear_clicks: bool) -> c_int;
-    fn input_os_c_interface_screen_is_fullscreen() -> bool;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_level_load_PollInputEvents")] fn input_os_c_poll_input_events() -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_core_interface_frame")] fn input_os_c_interface_frame(key: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_widgets_ui_process")] fn input_os_c_ui_process(key: c_int, clear_clicks: bool) -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_core_interface_screen_is_fullscreen")] fn input_os_c_interface_screen_is_fullscreen() -> bool;
     fn input_os_c_camera_frame();
-    fn input_os_c_ui_message_box_is_active() -> bool;
-    fn input_os_c_interface_mouse_over_panel() -> bool;
-    fn input_os_c_script_editor_no_window_open() -> bool;
-    fn input_os_c_gr_screen_width() -> c_int;
-    fn input_os_c_interface_get_screen() -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_core_ui_message_box_is_active")] fn input_os_c_ui_message_box_is_active() -> bool;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_core_interface_mouse_over_panel")] fn input_os_c_interface_mouse_over_panel() -> bool;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_editor_world_no_window_open")] fn input_os_c_script_editor_no_window_open() -> bool;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_gr2d_screen_width")] fn input_os_c_gr_screen_width() -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_ui_core_interface_get_screen")] fn input_os_c_interface_get_screen() -> c_int;
     fn input_os_c_camera_set_input(yaw: f32, zoom: f32, elevation: f32);
     fn input_os_c_camera_push_state();
     fn input_os_c_camera_pop_state();
@@ -481,14 +481,14 @@ extern "C" {
     fn input_os_c_mp_local_type_ge5() -> bool;
     fn input_os_c_invert_camera() -> bool;
     fn input_os_c_camera_speed() -> f32;
-    fn input_os_c_print_to_console(text: *const u8, flags: c_int);
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_engine_misc_print_to_console")] fn input_os_c_print_to_console(text: *const u8, flags: c_int);
     fn input_os_c_key_bind(code: c_int) -> c_int;
     fn input_os_c_key_physical(code: c_int) -> c_int;
     fn input_os_c_mouse_button(button: c_int, down: bool);
     fn input_os_c_ini_int(section: *const u8, key: *const u8, def: c_int) -> c_int;
-    fn input_os_c_timer_elapsed(t: *mut i32) -> bool;
-    fn input_os_c_timer_set_timeout(t: *mut i32, ms: c_int);
-    fn input_os_c_timer_remaining(t: *mut i32) -> c_int;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_mem_time_rt_elapsed")] fn input_os_c_timer_elapsed(t: *mut i32) -> bool;
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_mem_time_rt_SetTimeout")] fn input_os_c_timer_set_timeout(t: *mut i32, ms: c_int);
+    #[cfg_attr(feature = "retired_input_os", link_name = "rs_mem_time_rt_GetRemainingTime")] fn input_os_c_timer_remaining(t: *mut i32) -> c_int;
     fn input_os_c_alloc(n: usize) -> *mut u8;
     fn input_os_c_free(p: *mut u8);
     fn input_os_c_fp(which: c_int) -> *const c_void;

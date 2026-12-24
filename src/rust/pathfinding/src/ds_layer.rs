@@ -312,31 +312,31 @@ extern "C" {
     fn ds_layer_w_free_library(h: *mut c_void);
     fn ds_layer_w_malloc(n: usize) -> *mut c_void;
     fn ds_layer_w_free(p: *mut c_void);
-    fn ds_layer_w_wav_open(path: *const u8, offset: i32, out: *mut *mut c_void, fmt: *mut *mut WaveFormatEx,
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_open")] fn ds_layer_w_wav_open(path: *const u8, offset: i32, out: *mut *mut c_void, fmt: *mut *mut WaveFormatEx,
                            pcm: *mut *mut WaveFormatEx, riff: *mut Mmckinfo) -> i32;
-    fn ds_layer_w_wav_descend_data(h: *mut *mut c_void, data: *mut Mmckinfo, riff: *mut Mmckinfo) -> i32;
-    fn ds_layer_w_wav_read(h: *mut c_void, bytes: u32, dest: *mut u8, ck: *mut Mmckinfo, read: *mut u32) -> i32;
-    fn ds_layer_w_wav_close(h: *mut *mut c_void);
-    fn ds_layer_w_acm_stream_open(src: *mut WaveFormatEx, dst: *mut WaveFormatEx, out: *mut *mut c_void, bits: i32) -> i32;
-    fn ds_layer_w_acm_stream_close(s: *mut c_void) -> i32;
-    fn ds_layer_w_acm_stream_size(s: *mut c_void, dst_bytes: u32) -> i32;
-    fn ds_layer_w_acm_stream_size_b(s: *mut c_void, src_bytes: u32) -> i32;
-    fn ds_layer_w_acm_convert(s: *mut c_void, src: *mut c_void, src_len: u32, dst: *mut c_void, dst_len: u32,
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_descend_data")] fn ds_layer_w_wav_descend_data(h: *mut *mut c_void, data: *mut Mmckinfo, riff: *mut Mmckinfo) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_read")] fn ds_layer_w_wav_read(h: *mut c_void, bytes: u32, dest: *mut u8, ck: *mut Mmckinfo, read: *mut u32) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_wav_close")] fn ds_layer_w_wav_close(h: *mut *mut c_void);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_stream_open")] fn ds_layer_w_acm_stream_open(src: *mut WaveFormatEx, dst: *mut WaveFormatEx, out: *mut *mut c_void, bits: i32) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_stream_close")] fn ds_layer_w_acm_stream_close(s: *mut c_void) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_stream_size")] fn ds_layer_w_acm_stream_size(s: *mut c_void, dst_bytes: u32) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_stream_size_b")] fn ds_layer_w_acm_stream_size_b(s: *mut c_void, src_bytes: u32) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_convert")] fn ds_layer_w_acm_convert(s: *mut c_void, src: *mut c_void, src_len: u32, dst: *mut c_void, dst_len: u32,
                               dst_used: *mut u32, src_used: *mut u32) -> i32;
-    fn ds_layer_w_acm_close();
-    fn ds_layer_w_snd_stream_init();
-    fn ds_layer_w_snd_stream_close_all();
-    fn ds_layer_w_snd_stream_stop(stream: i32);
-    fn ds_layer_w_snd_stream_start(buffer: i32, channel: i32, looping: bool) -> i32;
-    fn ds_layer_w_eax_init() -> i32;
-    fn ds_layer_w_eax_close();
-    fn ds_layer_w_eax_buffer_init(buffer: *mut c_void);
-    fn ds_layer_w_eax_set_environment_by_name(name: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_acm_close")] fn ds_layer_w_acm_close();
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_snd_stream_init")] fn ds_layer_w_snd_stream_init();
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_snd_stream_close_all")] fn ds_layer_w_snd_stream_close_all();
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_snd_stream_stop")] fn ds_layer_w_snd_stream_stop(stream: i32);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sndstream_snd_stream_start")] fn ds_layer_w_snd_stream_start(buffer: i32, channel: i32, looping: bool) -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sound_lib_eax_init")] fn ds_layer_w_eax_init() -> i32;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sound_lib_eax_close")] fn ds_layer_w_eax_close();
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sound_lib_eax_buffer_init")] fn ds_layer_w_eax_buffer_init(buffer: *mut c_void);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_sound_lib_eax_set_environment_by_name")] fn ds_layer_w_eax_set_environment_by_name(name: *const c_char) -> i32;
     // not world calls (the same on both sides): the stream lock, the real-time timer, the CRT's math and compare
     fn ds_layer_lock();
     fn ds_layer_unlock();
-    fn ds_layer_rt_set_timeout(t: *mut i32, ms: i32);
-    fn ds_layer_rt_elapsed(t: *mut i32) -> bool;
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_mem_time_rt_SetTimeout")] fn ds_layer_rt_set_timeout(t: *mut i32, ms: i32);
+    #[cfg_attr(feature = "retired_ds_layer", link_name = "rs_mem_time_rt_elapsed")] fn ds_layer_rt_elapsed(t: *mut i32) -> bool;
     fn log(x: f64) -> f64;
     fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
 }

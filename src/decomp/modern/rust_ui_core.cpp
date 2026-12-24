@@ -235,15 +235,19 @@ const size_t ui_core_sizeof_character_instance = sizeof(character_instance);
 
 // interface_set_view_clip's forms: written before ui_shift.h is included, so these are the raw clip and the 3D view's
 // sizes the unit's FIXED_BUILD block maps gr_screen_width / gr_screen_height / the panel widths to.
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_view_set_clip(int x, int y, int w, int h) { gr::set_clip(x, y, w, h); }
 int ui_core_cb_view_width() { return exp_ws_view_width(); }
 int ui_core_cb_view_height() { return exp_ws_view_height(); }
+#endif
 int ui_core_cb_view_automap_panel_width() { return exp_ws_panel_width(automap_get_panel_width()); }
 int ui_core_cb_view_spells_panel_width() { return exp_ws_panel_width(spells_get_panel_width()); }
 int ui_core_cb_view_skills_panel_width() { return exp_ws_panel_width(skills_get_panel_width()); }
 int ui_core_cb_view_itemtrade_panel_width() { return exp_ws_panel_width(itemtrade_get_panel_width()); }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_hud_get_panel_height() { return hud_get_panel_height(); }
 void ui_core_cb_gr_reset_clip() { gr::reset_clip(); }
+#endif
 }
 
 // Everything below draws through the widescreen wrappers, as the unit does (it includes ui_shift.h last).
@@ -264,14 +268,18 @@ void ui_core_cb_set_camera_fov(float fov) { camera_fov = fov; }
 const char *ui_core_cb_item_type_name(int i) { return item_types[i].name; }
 const char *ui_core_cb_charinfo_name(int i) { return char_infos[i].name; }
 int ui_core_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_matrix_set_from_angles(matrix *m, float p, float b, float h) { m->set_from_angles(p, b, h); }
+#endif
 void ui_core_cb_matrix_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
 
 int ui_core_cb_char_handle(Character *c) { return c->handle; }
 unsigned ui_core_cb_char_flags(Character *c) { return c->flags; }
 int ui_core_cb_char_type(Character *c) { return c->type; }
 void *ui_core_cb_char_live_next(Character *c) { return c->live_next; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_char_is_main_hero(Character *c) { return c->is_main_hero(); }
+#endif
 int ui_core_cb_char_anim_statscreen(Character *c) { return c->anim_statscreen; }
 int ui_core_cb_char_loco_anim(Character *c, int i) { return c->loco_anims[i]; }
 void *ui_core_cb_char_equipment(Character *c, int i) { return c->equipment[i]; }
@@ -284,31 +292,43 @@ void *ui_core_cb_char_instance(Character *c) { return c->instance; }
 void ui_core_cb_char_set_instance(Character *c, character_instance *ci) { c->instance = ci; }
 int *ui_core_cb_char_vim_textures(Character *c) { return c->instance->character->mesh->vim->textures; }
 int ui_core_cb_char_vim_num_textures(Character *c) { return c->instance->character->mesh->vim->num_textures; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_char_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 int *ui_core_cb_charinfo_get_multi_appearance(char_info *info) { return (int *)charinfo_get_multi_appearance(info); }
 void ui_core_cb_bm_set_reduced(int bm, bool reduce) { bm_set_reduced(bm, reduce); }
 void ui_core_cb_statscreen_load_anim(Character *c, int heavy) { statscreen_load_anim(c, heavy); }
 void ui_core_cb_statscreen_unload_anim(Character *c) { statscreen_unload_anim(c); }
+#endif
 void ui_core_cb_ci_assign(character_instance *dst, character_instance *src) { *dst = *src; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_ci_clear_action_anims(character_instance *ci) { ci->clear_action_anims(); }
 void ui_core_cb_ci_clear_state_anims(character_instance *ci) { ci->clear_state_anims(); }
 void ui_core_cb_ci_set_state_weight(character_instance *ci, int anim, float weight) { ci->set_state_weight(anim, weight); }
 void ui_core_cb_ci_process(character_instance *ci, float t, bool b, int i) { ci->process(t, b, i); }
 void *ui_core_cb_player_from_handle(int h) { return player_from_handle(h); }
 void *ui_core_cb_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 void *ui_core_cb_player_next(Player *p) { return p->next; }
 void *ui_core_cb_player_prev(Player *p) { return p->prev; }
 int ui_core_cb_player_handle(Player *p) { return p->handle; }
 void *ui_core_cb_player_mp_owner(Player *p) { return p->mp_owner; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_party_select_member(Player *p) { party_select_member(p); }
+#endif
 
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_vfx_load(const char *name, int a) { return vfx_load(name, a); }
 void ui_core_cb_vfx_instance_free(vfx_instance *v) { vfx_instance_free(v); }
+#endif
 void *ui_core_cb_vfx_lights(vfx_instance *v) { return v->lights; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_core_cb_effect_get_base(int id) { return effect_get_base(id); }
+#endif
 char *ui_core_cb_base_light_tracks(vfx_base *base) { return base->light_tracks; }
 void ui_core_cb_light_pos(vfx_light_desc *l, float *out) { out[0] = l->pos.x; out[1] = l->pos.y; out[2] = l->pos.z; }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_light_sample(vfx_light_desc *l, char *track, float t) { l->sample(track, t); }
+#endif
 void ui_core_cb_light_fields(vfx_light_desc *l, int *range, int *r, int *g, int *b)
 {
     *range = l->range;
@@ -321,10 +341,13 @@ int ui_core_cb_light_create_point(float *pos, float a, float range, float c, flo
 {
     return light_create_point((vector3 *)pos, a, range, c, r, g, b, d);
 }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_light_delete(int h) { light_delete(h); }
 void ui_core_cb_light_set_all_enabled(bool on) { light_set_all_enabled(on); }
 void ui_core_cb_lights_set_max_per_object(int n) { lights_set_max_per_object(n); }
+#endif
 
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ui_core_cb_gametimer_elapsed(GameTimer *t) { return t->elapsed(); }
 void ui_core_cb_gametimer_invalidate(GameTimer *t) { t->invalidate(); }
 bool ui_core_cb_gametimer_valid(GameTimer *t) { return t->valid(); }
@@ -332,9 +355,11 @@ int ui_core_cb_gametimer_remaining(GameTimer *t) { return t->GetRemainingTime();
 void ui_core_cb_gametimer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void ui_core_cb_realtimer_set_timeout(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }
 bool ui_core_cb_realtimer_elapsed(RealtimeTimer *t) { return t->elapsed(); }
+#endif
 
 // The renderer: gr_rect, gr_line, gr_string, gr_get_clip, set_clip, gr_screen_width / height and gr_bitmap_stretched
 // are the widescreen wrappers here (ui_shift.h), as in the unit.
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void ui_core_cb_gr_set_color_ptr(Color *c) { gr_set_color_ptr(c); }
 void ui_core_cb_gr_rect(int x, int y, int w, int h, unsigned mode, float z) { gr_rect(x, y, w, h, mode_of(mode), z); }
@@ -358,23 +383,31 @@ void ui_core_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm
 int ui_core_cb_bm_load(const char *name, int path, int unk) { return bm_load(name, path, unk); }
 void ui_core_cb_gr_clear() { gr_clear(); }
 void ui_core_cb_gr_flip() { gr_flip(); }
+#endif
 void ui_core_cb_gr_setup_3d_camera(float fov) { gr_setup_3d(&camera_view_orient, &camera_view_pos, fov, 1, 1); }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_gr_get_view_fov(float *h, float *v) { gr_get_view_fov(h, v); }
 float ui_core_cb_gr_fov_to_vertical(float fov) { return gr_fov_to_vertical(fov); }
 void ui_core_cb_place_ground_decal(int bm, float *pos, float yaw, float w, float h)
 {
     place_ground_decal(bm, (vector3 *)pos, yaw, w, h);
 }
+#endif
 
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_ws_real_screen_height() { return exp_ws_real_screen_height(); }
 int ui_core_cb_ws_side_panel_begin(bool frame) { return exp_ws_side_panel_begin(frame); }
 void ui_core_cb_ws_side_panel_end(int undo) { exp_ws_side_panel_end(undo); }
+#endif
 
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_mouse_get_delta(int *dx, int *dy, int *dz) { mouse_get_delta(dx, dy, dz); }
 bool ui_core_cb_mouse_is_down(int b) { return mouse_is_down(b); }
 bool ui_core_cb_mouse_was_pressed(int b) { return mouse_was_pressed(b); }
 void ui_core_cb_mouse_flush() { mouse_flush(); }
+#endif
 // The dry shims: during a compared call's Rust side they record (count) and do nothing.
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_game_play_sound(int handle, float volume, float pan, int unused, int group)
 {
     if (dry) {
@@ -409,7 +442,9 @@ void ui_core_cb_hud_drag_icon_begin(int x, int y, int w, int h, int kind, int id
 }
 bool ui_core_cb_game_is_paused() { return game_is_paused(); }
 int ui_core_cb_gameseq_get_state() { return gameseq_get_state(); }
+#endif
 void ui_core_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_core_cb_hud_drag_icon_draw() { hud_drag_icon_draw(); }
 void ui_core_cb_cutscene_cleanup() { cutscene_cleanup(); }
 bool ui_core_cb_tutorial_is_active() { return tutorial_is_active(); }
@@ -419,12 +454,15 @@ void ui_core_cb_print_to_console(const char *s, int flags) { print_to_console(s,
 void ui_core_cb_party_inventory_clear() { party_inventory_clear(); }
 int ui_core_cb_worldmap_frame(int key) { return worldmap_frame(key); }
 void ui_core_cb_worldmap_draw_locations() { worldmap_draw_locations(); }
+#endif
 void ui_core_cb_elevator_popup_frame() { elevator_popup_frame(); }
 int ui_core_cb_chat_input_frame(int key) { return chat_input_frame(key); }
 void ui_core_cb_chat_draw() { chat_draw(); }
+#ifndef RUST_UI_CORE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ui_core_cb_hud_frame(int key) { return hud_frame(key); }
 void ui_core_cb_hud_draw() { hud_draw(); }
 void ui_core_cb_overhead_label_slots_clear() { overhead_label_slots_clear(); }
+#endif
 
 // The screen dispatch: an id (the screen number; for the load lists the index in file order, ui_core.rs `sf`) turned
 // into its one call. The switch over the screens, and which calls are made, are the Rust's.

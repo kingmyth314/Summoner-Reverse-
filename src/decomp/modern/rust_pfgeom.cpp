@@ -32,10 +32,12 @@
 #include "engine/ai/pfgeom_rust.h"
 
 // The Rust's way to the avoidance unit (not ported).
+#if !(defined(RUST_PATHFINDING_RETIRED) && defined(RUST_PFGEOM_RETIRED))   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" bool rs_cb_avoid_segment_hits_prim(const avoid_obstacle *ob, const vector2 *a, const vector2 *b, float margin)
 {
     return avoid_segment_hits_prim(ob, a, b, margin);
 }
+#endif
 
 #ifndef RUST_PFGEOM_CHECK
 

@@ -62,6 +62,7 @@ extern "C" void rs_cb_characters_init(Character *c, int type, int info_index, co
 {
     c->init(type, info_index, pos, orient, a, level);
 }
+#ifndef RUST_CHARACTERS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_characters_ai_reset(Character *c) { c->ai.reset(); }
 extern "C" void rs_cb_characters_set_name(Character *c, const char *name) { c->set_name(name); }
 extern "C" bool rs_cb_characters_find_nearest(vector3 *pos, int size, int layer)
@@ -69,6 +70,7 @@ extern "C" bool rs_cb_characters_find_nearest(vector3 *pos, int size, int layer)
     return pf_find_nearest_navigable_point(pos, size, layer);
 }
 extern "C" void rs_cb_characters_find_ground(Character *c) { c->find_ground(); }
+#endif
 extern "C" void rs_cb_characters_pos_to_string(char *dest, int size, const vector3 *pos, int precision)
 {
     vector3_to_string_buf(dest, size, pos, precision);

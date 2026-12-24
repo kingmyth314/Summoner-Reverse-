@@ -86,6 +86,7 @@ static int atexit_requests;
 #endif
 
 extern "C" {
+#ifndef RUST_PLAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_pl_process_command(int types) { process_command(types); }
 void rs_cb_pl_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 void rs_cb_pl_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
@@ -94,7 +95,9 @@ obj *rs_cb_pl_obj_from_handle(int handle) { return obj_from_handle(handle); }
 void rs_cb_pl_ai_group_remove_member(Character *c) { ai_group_remove_member(c); }
 void rs_cb_pl_ai_group_add_member(ai_group *group, Character *c) { ai_group_add_member(group, c); }
 ai_group *rs_cb_pl_ai_group_create(Character *c) { return ai_group_create(c); }
+#endif
 void rs_cb_pl_deinit(obj *o) { o->deinit(); }
+#ifndef RUST_PLAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_pl_living_entity_create(int type, int char_info, const vector3 *pos, const matrix *orient, bool a,
                                          int layer, int level, int unused, bool placed)
 {
@@ -115,6 +118,7 @@ void rs_cb_pl_ai_go_idle(ai_state *ai) { ai->go_idle(); }
 bool rs_cb_pl_skill_is_summon(int skill) { return skill_is_summon(skill); }
 int rs_cb_pl_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 float rs_cb_pl_xp_level_skill_cap(int level) { return xp_level_skill_cap(level); }
+#endif
 int rs_cb_pl_atexit(void (*f)())
 {
 #ifdef RUST_PLAYER_CHECK
@@ -125,6 +129,7 @@ int rs_cb_pl_atexit(void (*f)())
 #endif
     return atexit(f);
 }
+#ifndef RUST_PLAYER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_pl_interface_refresh_cur_screen() { interface_refresh_cur_screen(); }
 void rs_cb_pl_ui_clear_pick_overrides() { ui_clear_pick_overrides(); }
 void rs_cb_pl_world_pick_clear_filter() { world_pick_clear_filter(); }
@@ -135,6 +140,7 @@ int rs_cb_pl_game_play_sound(int handle, float volume, float pan, int unused, in
     return game_play_sound(handle, volume, pan, unused, group);
 }
 void rs_cb_pl_hud_show_message(const char *text) { hud_show_message(text); }
+#endif
 const char *rs_cb_pl_xstr(int id) { return localize_strings[id]; }
 }
 

@@ -68,13 +68,13 @@ extern "C" {
     pub fn tb_log(s: *const c_char);
     /// exp_log("%s", s).
     pub fn tb_exp_log(s: *const c_char);
-    pub fn tb_exp_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    pub fn tb_exp_ini_string(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, n: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_traces_b", link_name = "_Z11exp_ini_intPKcS0_i")] pub fn tb_exp_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_traces_b", link_name = "_Z14exp_ini_stringPKcS0_S0_Pci")] pub fn tb_exp_ini_string(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, n: c_int) -> c_int;
     /// [Debug] RustTraces: 0 the C++ writers, 1 the Rust ones, 2 both.
     pub fn tb_rust_traces() -> c_int;
-    pub fn tb_ds_get_channel(sig: c_int) -> c_int;
-    pub fn tb_os_seed_random(seed: c_int);
-    pub fn tb_key_flush();
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_ds_layer_ds_get_channel")] pub fn tb_ds_get_channel(sig: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_input_os_os_seed_random")] pub fn tb_os_seed_random(seed: c_int);
+    #[cfg_attr(feature = "retired_traces_b", link_name = "rs_input_os_key_flush")] pub fn tb_key_flush();
     /// exp_repro_tick_hook / exp_repro_epoch_hook, when set.
     pub fn tb_call_tick_hook(frame: c_int);
     pub fn tb_call_epoch_hook();

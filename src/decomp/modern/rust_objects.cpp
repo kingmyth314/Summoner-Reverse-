@@ -80,9 +80,11 @@ static bool item_obj_pool_constructed = construct_item_obj_pool();
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_OBJECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ob_update_footsteps(Character *c) { c->update_footsteps(); }
 void rs_cb_ob_move_frame(Character *c) { c->move_frame(); }
 void rs_cb_ob_process_anim(Character *c, float frametime) { c->process_anim(frametime); }
+#endif
 void rs_cb_ob_deinit(obj *o) { o->deinit(); }
 // objects_free_all's delete (obj's destructor is not virtual): ~obj, then free, as the unit's MODERN_BUILD form.
 void rs_cb_ob_delete(obj *o)
@@ -97,13 +99,16 @@ void rs_cb_ob_delete(obj *o)
                "No more free objects.  Please increase MAX_OBJECTS");
 }
 bool rs_cb_ob_mp_local_flag1() { return mp_local_player && (mp_local_player->flags & 1); }
+#ifndef RUST_OBJECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ob_items_init_pool() { items_init_pool(); }
 void rs_cb_ob_living_entity_reset_tables() { living_entity_reset_tables(); }
 void rs_cb_ob_cast_effect_tracks_reset() { cast_effect_tracks_reset(); }
 void rs_cb_ob_ai_do_frame() { ai_do_frame(); }
 bool rs_cb_ob_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#endif
 int rs_cb_ob_num_lobjs() { return num_lobjs; }
 lobj *rs_cb_ob_lobj(int i) { return &lobjs[i]; }
+#ifndef RUST_OBJECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ob_pick_layer(lobj *l, const vector3 *pos, int r) { return l->pick_layer(pos, r); }
 void rs_cb_ob_lobj_raycast(int i, lobj_ray *ray, lobj_hit *hit, bool clear) { lobj_raycast(i, ray, hit, clear); }
 void rs_cb_ob_lobj_raycast_all(lobj_ray *ray, lobj_hit *hit) { lobj_raycast_all(ray, hit); }
@@ -111,6 +116,7 @@ void rs_cb_ob_door_update(lobj *l) { door_update(l); }
 void rs_cb_ob_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
 bool rs_cb_ob_gr_cull_sphere(const vector3 *pos, float radius, bool ignore_far) { return gr_cull_sphere(pos, radius, ignore_far); }
 container *rs_cb_ob_container_obj_create(const vector3 *pos, float lock) { return container_obj_create(pos, lock); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

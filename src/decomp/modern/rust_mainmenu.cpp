@@ -85,14 +85,19 @@ extern void (*const rs_mainmenu_cb_network_cb)(int);
 extern void (*const rs_mainmenu_cb_network_cb2)(int);
 void (*const rs_mainmenu_cb_network_cb)(int) = mainmenu_check_network_cb;
 void (*const rs_mainmenu_cb_network_cb2)(int) = mainmenu_check_network_cb2;
+#ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_mainmenu_cb_ui_get_scale() { return ui_get_scale(); }
 int rs_mainmenu_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void rs_mainmenu_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
+#endif
 void rs_mainmenu_cb_movie_play(const char *name) { movie_play(name); }
+#ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_mainmenu_cb_snd_is_eax_enabled() { return snd_is_eax_enabled(); }
 int rs_mainmenu_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
 void rs_mainmenu_cb_music_play(int index, bool loop) { music_play(index, loop); }
+#endif
 void rs_mainmenu_cb_empty_frame_hook() { empty_frame_hook_40acc0(); }
+#ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_mainmenu_cb_point_in_rect(int px, int py, int x, int y, int w, int h) { return point_in_rect(px, py, x, y, w, h); }
 bool rs_mainmenu_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button); }
 bool rs_mainmenu_cb_mouse_is_down(int button) { return mouse_is_down(button); }
@@ -103,7 +108,9 @@ int rs_mainmenu_cb_game_play_sound(int handle, float volume, float pan, int unus
 void rs_mainmenu_cb_open_saveload_screen() { open_saveload_screen(); }
 void rs_mainmenu_cb_hud_key_help() { hud_key_help(); }
 void rs_mainmenu_cb_goto_credits() { goto_credits(); }
+#endif
 const char *rs_mainmenu_cb_level_name(int index) { return level_script_table[index].name; }
+#ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_mainmenu_cb_game_change_level(const char *name, void *arg) { game_change_level(name, arg); }
 void rs_mainmenu_cb_ui_message_box_show(const char *title, const char *text, int x, int y, int num_buttons, char **buttons,
                                         void (*callback)(int), int flags)
@@ -119,6 +126,7 @@ void rs_mainmenu_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode)
     memcpy(&m, &mode, sizeof mode);
     ui_bitmap_scaled(bm, x, y, m);
 }
+#endif
 }
 static_assert(sizeof(gr::Mode) == 4, "rust_mainmenu: gr::Mode is one dword");
 

@@ -116,19 +116,25 @@ extern "C" bool rs_cb_door_is_open(int door, float fraction)
 #endif
     return door_is_open(&doors[door], fraction);
 }
+#ifndef RUST_PATHFINDING_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" avoid_spline *rs_cb_avoid_spline_get(int i) { return avoid_spline_get(i); }
 extern "C" avoid_spline_point *rs_cb_avoid_spline_point_get(int i) { return avoid_spline_point_get(i); }
 extern "C" avoid_poly *rs_cb_avoid_poly_get(avoid_seglist *sl) { return avoid_poly_get(sl); }
+#endif
 extern "C" bool rs_cb_rect2d_overlap(const rect2d *a, const rect2d *b) { return rect2d_overlap(*a, *b); }
+#ifndef RUST_PATHFINDING_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_avoid_prim_from_segment(avoid_prim *out, const vector2 *a, const vector2 *b) { avoid_prim_from_segment(out, a, b); }
 extern "C" bool rs_cb_avoid_prim_overlap(const avoid_obstacle *a, const avoid_prim *b, float margin) { return avoid_prim_overlap(a, b, margin); }
 extern "C" float rs_cb_avoid_poly_add_search_nodes(const avoid_prim *seg, const avoid_obstacle *ob) { return avoid_poly_add_search_nodes(seg, ob); }
 extern "C" void rs_cb_determine_point_visibility(const vector2 *pt, int layer) { determine_point_visibility(pt, layer); }
+#endif
 extern "C" void rs_cb_pf_debug_search_step(float sx, float sy, float gx, float gy, pf_vis_node *to, pf_vis_node *from, int unused, float range)
 {
     pf_debug_search_step(sx, sy, gx, gy, to, from, unused, range);
 }
+#ifndef RUST_PATHFINDING_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rs_cb_timer_get(int scale) { return timer_get(scale); }
+#endif
 extern "C" void rs_cb_path_pool_empty()
 {
     sprintf(string_buffer, "Out of ai path nodes -- current max is %d.  Find DaveA or Allender", AI_PATH_MAX_NODES);

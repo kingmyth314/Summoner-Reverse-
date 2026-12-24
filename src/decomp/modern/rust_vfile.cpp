@@ -312,6 +312,7 @@ extern StringPool file_string_pool;   // the unit's path pool (not in a header)
 
 // ---- The shims: the Rust's way to the C++ outside the units (not the world) -----------------------------------------------
 extern "C" {
+#ifndef RUST_VFILE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *vfile_stristr(const char *s, const char *t) { return stristr(s, t); }
 char *vfile_strlwr(char *s) { return strlwr(s); }
 char *vfile_pool_add(const char *s) { return file_string_pool.Add(s); }
@@ -324,6 +325,7 @@ void vfile_cipher_get_key(lfsr_cipher *c, unsigned int *key) { c->get_key(key); 
 void vfile_cipher_set_key(lfsr_cipher *c, const unsigned int *key) { c->set_key(key); }
 void vfile_string_free(String *s) { s->free(); }
 void vfile_string_alloc(String *s, int len) { s->alloc(len); }
+#endif
 void vfile_string_assign(String *s, const char *cstr) { *s = cstr; }
 void vfile_init_defaults()
 {
@@ -332,7 +334,9 @@ void vfile_init_defaults()
     file_default_matrix.make_identity();
 }
 void vfile_atexit_shutdown() { atexit(file_shutdown); }
+#ifndef RUST_VFILE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 file_find_node *vfile_new_find_node() { return new file_find_node; }
+#endif
 }
 
 // ---- The world layer ----------------------------------------------------------------------------------------------------
@@ -682,8 +686,10 @@ int vfile_w_set_attributes(const char *path, unsigned int a)
     }
 int vfile_w_getdrive() W_INT(K_GETDRIVE, _getdrive(), 0, 0)
 int vfile_w_chdrive(int drive) W_INT(K_CHDRIVE, _chdrive(drive), drive, -1)
+#ifndef RUST_VFILE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int vfile_w_packfile_fopen(PackfileEntry *e) W_INT(K_PF_FOPEN, packfile_fopen(e), H(e), 0)
 int vfile_w_packfile_fstatus(PackfileEntry *e) W_INT(K_PF_FSTATUS, packfile_fstatus(e), H(e), 1)
+#endif
 int vfile_w_progress_update(int flags) W_INT(K_PROGRESS, progress_update(flags), flags, 0)
 int vfile_w_packfile_fclose(PackfileEntry *e)
 {
@@ -699,6 +705,7 @@ int vfile_w_packfile_fclose(PackfileEntry *e)
     w_match(K_PF_FCLOSE, H(e), 0, 0, NULL, NULL, NULL, 0);
     return 0;
 }
+#ifndef RUST_VFILE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int vfile_w_packfile_fseek(PackfileEntry *e, int off, int origin)
 {
     if (w_mode == W_PASS)
@@ -729,6 +736,7 @@ int vfile_w_packfile_fread(void *buf, int size, int n, PackfileEntry *e, int unu
     memcpy(buf, w_bytes + c->dp, c->dn);
     return (int)c->result;
 }
+#endif
 unsigned int vfile_w_get_module_file_name(char *buf, unsigned int size)
 {
     return GetModuleFileNameA(NULL, buf, size);   // file_init only (trace-only): never in a comparison

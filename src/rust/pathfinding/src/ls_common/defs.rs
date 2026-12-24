@@ -730,8 +730,8 @@ extern "C" {
     pub fn rs_ls_common_cb_cutscene_data_name(d: P) -> *const c_char;
     pub fn rs_ls_common_cb_cutscene_cur_sequence() -> c_int;
     pub fn rs_ls_common_cb_script_cutscene_done_ptr() -> Hook;
-    pub fn rs_ls_common_cb_sound_emitter_update_position(e: c_int, pos: *const V3, vel: *const V3, f: f32);
-    pub fn rs_ls_common_cb_sound_create_emitter(sound: c_int, a: c_int, delay: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_ls_common", link_name = "_Z29sound_emitter_update_positioniPK7vector3S1_f")] pub fn rs_ls_common_cb_sound_emitter_update_position(e: c_int, pos: *const V3, vel: *const V3, f: f32);
+    #[cfg_attr(feature = "retired_ls_common", link_name = "_Z20sound_create_emitteriii")] pub fn rs_ls_common_cb_sound_create_emitter(sound: c_int, a: c_int, delay: c_int) -> c_int;
     pub fn rs_ls_common_cb_sound_emitter_delete(e: c_int, a: c_int);
     pub fn rs_ls_common_cb_snd_get_handle(sound: *const c_char, p1: f32, p2: f32, p3: f32) -> c_int;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_fx_fx_stop")] pub fn rs_ls_common_cb_fx_stop(h: c_int);

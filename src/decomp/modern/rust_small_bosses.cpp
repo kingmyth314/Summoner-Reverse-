@@ -91,6 +91,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the units) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_SMALL_BOSSES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_sb_living_from_handle(int h) { return living_from_handle(h); }
 void rs_cb_sb_process_command(int types) { process_command(types); }
 void rs_cb_sb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
@@ -117,10 +118,12 @@ int rs_cb_sb_ai_add_cast_at_target(ai_state *s, int spell, Character *target, in
 }
 bool rs_cb_sb_ai_is_attacking(ai_state *s) { return s->is_attacking(); }
 bool rs_cb_sb_ai_is_combat_sub16(ai_state *s) { return s->is_combat_sub16(); }
+#endif
 bool rs_cb_sb_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 bool rs_cb_sb_combat_update(Character *c, int move_id) { return c->combat.update(move_id); }
 bool rs_cb_sb_combat_test_defense(living_combat *a, living_combat *b) { return living_combat_test_defense(a, b); }
 bool rs_cb_sb_combat_resolve_hit_vs(living_combat *a, living_combat *b) { return living_combat_resolve_hit_vs(a, b); }
+#ifndef RUST_SMALL_BOSSES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_sb_has_status(Character *c, int status) { return c->has_status(status); }
 void *rs_cb_sb_get_current_move(Character *c) { return c->get_current_move(); }
 move_info *rs_cb_sb_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
@@ -164,6 +167,7 @@ void rs_cb_sb_boss_ai_parse_table(const char *name, int stages, boss_attack (*ta
 int rs_cb_sb_charinfo_find_anim(char_info *info, const char *name) { return charinfo_find_anim(info, name); }
 navpoint *rs_cb_sb_navpoint_find(const char *name) { return navpoint_find(name); }
 void rs_cb_sb_bm_release(int bm) { bm_release(bm); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

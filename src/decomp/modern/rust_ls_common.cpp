@@ -353,11 +353,13 @@ const char *rs_ls_common_cb_cutscene_data_name(void *d) { return ((cutscene_entr
 int rs_ls_common_cb_cutscene_cur_sequence() { return cutscene_cur_sequence; }
 // The public C++ symbol, so the frame hook compares equal to it (modern/repro.cpp's script_hook_code).
 void (*rs_ls_common_cb_script_cutscene_done_ptr())() { return script_cutscene_done; }
+#ifndef RUST_LS_COMMON_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_ls_common_cb_sound_emitter_update_position(int e, const vector3 *pos, const vector3 *vel, float f)
 {
     sound_emitter_update_position(e, pos, vel, f);
 }
 int rs_ls_common_cb_sound_create_emitter(int sound, int a, int delay) { return sound_create_emitter(sound, a, delay); }
+#endif
 void rs_ls_common_cb_sound_emitter_delete(int e, int a) { sound_emitter_delete(e, a); }
 int rs_ls_common_cb_snd_get_handle(const char *sound, float p1, float p2, float p3) { return snd_get_handle(sound, p1, p2, p3, 0, false); }
 #ifndef RUST_LS_COMMON_RETIRED   // tools/glue-collapse.mjs: retired, the Rust calls the target's Rust directly

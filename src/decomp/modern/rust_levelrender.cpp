@@ -329,8 +329,10 @@ void lr_glDrawElements(unsigned mode, int count, unsigned type, const void *indi
 // ---- The shims: the Rust's way to the C++ outside the unit --------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_LEVELRENDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void levelrender_cb_process_float_argument() { process_command(ARG_FLOAT); }
 void levelrender_cb_print(const char *s) { print_to_console(s, 0); }
+#endif
 bool levelrender_cb_d3d_uses_vertex_buffer() { return d3d_use_vertex_buffer; }
 void levelrender_cb_create_vertex_buffer(const unsigned *words)
 {
@@ -344,8 +346,10 @@ void levelrender_cb_release_vertex_buffer()
     ((IDirect3DVertexBuffer7 *)levelrender_d3d_vertex_buffer)->lpVtbl->Release(
         (IDirect3DVertexBuffer7 *)levelrender_d3d_vertex_buffer);
 }
+#ifndef RUST_LEVELRENDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void levelrender_cb_light_reset_all() { light_reset_all(); }
 void levelrender_cb_light_set_ambient(float r, float g, float b) { light_set_ambient(r, g, b); }
+#endif
 void levelrender_cb_light_create_spot(const vector3 *pos, const vector3 *dir, float angle_a, float angle_b, float inner,
                                       float outer, float intensity, float r, float g, float b, int bm, const quaternion *orient)
 {
@@ -355,8 +359,10 @@ void levelrender_cb_light_create_point(const vector3 *pos, float inner, float ou
 {
     light_create_point(pos, inner, outer, intensity, r, g, b, 0);
 }
+#ifndef RUST_LEVELRENDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void levelrender_cb_to_matrix_b(const quaternion *q, matrix *out) { q->to_matrix_b(out); }
 s3d_textured_record *levelrender_cb_find_textured_record(int index) { return lobj_find_textured_record(index); }
+#endif
 int levelrender_cb_wave_elapsed()
 {
     GameTimer &timer = levelrender_wave_timer_shared();
@@ -372,7 +378,9 @@ float levelrender_cb_perlin_noise3(const vector3 *v)
     return perlin_noise3(*v);
 #endif
 }
+#ifndef RUST_LEVELRENDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int levelrender_cb_clip_and_project(int n, gr_vertex **verts) { return gr_clip_and_project_poly(n, verts); }
+#endif
 void levelrender_cb_gl_setup()
 {
     glVertexPointer(3, GL_FLOAT, 0, levelrender_gl_vertex_array);
@@ -405,6 +413,7 @@ void levelrender_cb_tcache_set(int bm, float *u_scale, float *v_scale, int stage
 {
     gr_opengl_tcache_set(bm, u_scale, v_scale, stage);
 }
+#ifndef RUST_LEVELRENDER_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void levelrender_cb_draw_arrays(int start, int count)
 {
 #ifdef LEVELRENDER_FAULT_DRAW
@@ -415,6 +424,7 @@ void levelrender_cb_draw_arrays(int start, int count)
     glDrawArrays(GL_TRIANGLES, start, count);
 }
 void levelrender_cb_draw_elements(int count) { glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, levelrender_gl_indices); }
+#endif
 }
 
 // tools/rust-levelrender-difftest.mjs's plain mode links the shims above and the plain unit, which has the public names.

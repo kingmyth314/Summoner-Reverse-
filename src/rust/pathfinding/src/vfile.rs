@@ -225,11 +225,11 @@ extern "C" {
     fn vfile_w_chdir(path: *const u8) -> i32;
     fn vfile_w_get_module_file_name(buf: *mut u8, size: u32) -> u32;
     fn vfile_w_get_short_path_name(path: *const u8, buf: *mut u8, size: u32) -> u32;
-    fn vfile_w_packfile_fopen(e: *mut PackfileEntry) -> i32;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_fopen")] fn vfile_w_packfile_fopen(e: *mut PackfileEntry) -> i32;
     fn vfile_w_packfile_fclose(e: *mut PackfileEntry) -> i32;
-    fn vfile_w_packfile_fread(buf: *mut c_void, size: i32, n: i32, e: *mut PackfileEntry, unused: i32) -> i32;
-    fn vfile_w_packfile_fseek(e: *mut PackfileEntry, off: i32, origin: i32) -> i32;
-    fn vfile_w_packfile_fstatus(e: *mut PackfileEntry) -> i32;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_fread")] fn vfile_w_packfile_fread(buf: *mut c_void, size: i32, n: i32, e: *mut PackfileEntry, unused: i32) -> i32;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_fseek")] fn vfile_w_packfile_fseek(e: *mut PackfileEntry, off: i32, origin: i32) -> i32;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_fstatus")] fn vfile_w_packfile_fstatus(e: *mut PackfileEntry) -> i32;
     fn vfile_w_progress_update(flags: i32) -> i32;
     fn vfile_w_ft_open(slot: i32, path: *const u8);
     fn vfile_w_ft_close(slot: i32);
@@ -237,18 +237,18 @@ extern "C" {
 
     // Other units (not the world): the game's string helpers, the string pool, the packfile lookup, the cipher, the
     // String class, the defaults' setters, atexit and operator new.
-    fn vfile_stristr(s: *const u8, t: *const u8) -> *mut u8;
-    fn vfile_strlwr(s: *mut u8) -> *mut u8;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_stristr")] fn vfile_stristr(s: *const u8, t: *const u8) -> *mut u8;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_strlwr")] fn vfile_strlwr(s: *mut u8) -> *mut u8;
     fn vfile_pool_add(s: *const u8) -> *mut u8;
     fn vfile_pool_add_unique(s: *const u8) -> *mut u8;
-    fn vfile_packfile_find(path: *const u8) -> *mut PackfileEntry;
-    fn vfile_packfile_init();
-    fn vfile_packfile_release_string_pool();
-    fn vfile_cipher_crypt(cipher: *mut u32, buf: *mut c_void, len: i32);
-    fn vfile_cipher_get_key(cipher: *mut u32, key: *mut u32);
-    fn vfile_cipher_set_key(cipher: *mut u32, key: *const u32);
-    fn vfile_string_free(s: *mut VString);
-    fn vfile_string_alloc(s: *mut VString, len: i32);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_find")] fn vfile_packfile_find(path: *const u8) -> *mut PackfileEntry;
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_init")] fn vfile_packfile_init();
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_files_packfile_release_string_pool")] fn vfile_packfile_release_string_pool();
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_engine_misc_lfsr_crypt")] fn vfile_cipher_crypt(cipher: *mut u32, buf: *mut c_void, len: i32);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_engine_misc_lfsr_get_key")] fn vfile_cipher_get_key(cipher: *mut u32, key: *mut u32);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_engine_misc_lfsr_set_key")] fn vfile_cipher_set_key(cipher: *mut u32, key: *const u32);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_free")] fn vfile_string_free(s: *mut VString);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_alloc")] fn vfile_string_alloc(s: *mut VString, len: i32);
     fn vfile_string_assign(s: *mut VString, cstr: *const u8);
     fn vfile_init_defaults();
     fn vfile_atexit_shutdown();

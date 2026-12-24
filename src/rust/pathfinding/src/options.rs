@@ -294,7 +294,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_options", link_name = "rs_bitmaps_load")] fn options_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[cfg_attr(feature = "retired_options", link_name = "rs_bitmaps_get_dimensions")] fn options_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_is_paused")] fn options_cb_game_is_paused() -> bool;
-    fn options_cb_snd_is_eax_enabled() -> bool;
+    #[cfg_attr(feature = "retired_options", link_name = "_Z18snd_is_eax_enabledv")] fn options_cb_snd_is_eax_enabled() -> bool;
     fn options_cb_lightmap_multitexture_supported() -> bool;
     #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_point_in_rect")] fn options_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
     #[cfg_attr(feature = "retired_options", link_name = "rs_input_os_mouse_was_pressed")] fn options_cb_mouse_was_pressed(button: i32) -> bool;
@@ -302,10 +302,10 @@ extern "C" {
     #[cfg_attr(feature = "retired_options", link_name = "rs_ui_core_ui_choice_popup_is_active")] fn options_cb_ui_choice_popup_is_active() -> bool;
     fn options_cb_pxo_cfg_flags_ptr() -> *mut u32;
     // The world (recorded, not made, while a check runs the Rust side):
-    fn options_cb_snd_set_group_volume(group: i32, volume: f32);
+    #[cfg_attr(feature = "retired_options", link_name = "_Z20snd_set_group_volumeif")] fn options_cb_snd_set_group_volume(group: i32, volume: f32);
     #[cfg_attr(feature = "retired_options", link_name = "rs_game_sound_music_set_volume")] fn options_cb_music_set_volume(volume: f32);
-    fn options_cb_eax_restore_reverb();
-    fn options_cb_eax_mute_reverb();
+    #[cfg_attr(feature = "retired_options", link_name = "_Z18eax_restore_reverbv")] fn options_cb_eax_restore_reverb();
+    #[cfg_attr(feature = "retired_options", link_name = "_Z15eax_mute_reverbv")] fn options_cb_eax_mute_reverb();
     #[cfg_attr(feature = "retired_options", link_name = "rs_gr2d_set_gamma")] fn options_cb_gr_set_gamma(gamma: f32);
     #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_pause")] fn options_cb_game_pause(a: i32, b: i32);
     #[cfg_attr(feature = "retired_options", link_name = "rs_level_load_game_unpause")] fn options_cb_game_unpause();

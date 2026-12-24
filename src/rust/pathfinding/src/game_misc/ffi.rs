@@ -338,60 +338,60 @@ extern "C" {
     // ---- The shims (modern/rust_game_misc.cpp) ----
     // GameTick
     pub fn game_misc_cb_repro_tick();
-    pub fn game_misc_cb_clear_frame_flag_77c();
-    pub fn game_misc_cb_clear_frame_flag_504();
-    pub fn game_misc_cb_frame_done();
-    pub fn game_misc_cb_mouse_update();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ui_core_clear_frame_flag_5bd77c")] pub fn game_misc_cb_clear_frame_flag_77c();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ui_core_clear_frame_flag_5bd504")] pub fn game_misc_cb_clear_frame_flag_504();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_mem_time_FrameDone")] pub fn game_misc_cb_frame_done();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_input_os_mouse_update")] pub fn game_misc_cb_mouse_update();
     pub fn game_misc_cb_mouse_get_pos();
-    pub fn game_misc_cb_frame_begin();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "_Z15exp_frame_beginv")] pub fn game_misc_cb_frame_begin();
     pub fn game_misc_cb_packet_sent(t: i32) -> i32;
     pub fn game_misc_cb_packet_sent_set(t: i32, v: i32);
     pub fn game_misc_cb_multi_do_frame();
-    pub fn game_misc_cb_effect_stream_update() -> i32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_game_misc_effect_stream_update")] pub fn game_misc_cb_effect_stream_update() -> i32;
     pub fn game_misc_cb_packet_print(t: i32, sent: i32);
-    pub fn game_misc_cb_editor_dialogs_free_closed();
-    pub fn game_misc_cb_exp_frame_end();
-    pub fn game_misc_cb_frame_end();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_editor_files_editor_dialogs_free_closed")] pub fn game_misc_cb_editor_dialogs_free_closed();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "_Z13exp_frame_endv")] pub fn game_misc_cb_exp_frame_end();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_level_load_FrameEnd")] pub fn game_misc_cb_frame_end();
     // GameTimer (vsdk/os/timestamp.cpp)
-    pub fn game_misc_cb_timer_invalidate(t: *mut i32);
-    pub fn game_misc_cb_timer_valid(t: *mut i32) -> bool;
-    pub fn game_misc_cb_timer_elapsed(t: *mut i32) -> bool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_mem_time_gt_invalidate")] pub fn game_misc_cb_timer_invalidate(t: *mut i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_mem_time_gt_valid")] pub fn game_misc_cb_timer_valid(t: *mut i32) -> bool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_mem_time_gt_elapsed")] pub fn game_misc_cb_timer_elapsed(t: *mut i32) -> bool;
     // handle slots
-    pub fn game_misc_cb_effect_stream_flush();
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_game_misc_effect_stream_flush")] pub fn game_misc_cb_effect_stream_flush();
     // containers
     pub fn game_misc_cb_container_deinit(c: *mut u8);
-    pub fn game_misc_cb_frand_range(lo: f32, hi: f32) -> f32;
-    pub fn game_misc_cb_item_type_find(name: *const u8) -> i32;
-    pub fn game_misc_cb_obj_link_new(c: *mut u8, kind: i32);
-    pub fn game_misc_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_engine_misc_frand_range")] pub fn game_misc_cb_frand_range(lo: f32, hi: f32) -> f32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_item_type_find")] pub fn game_misc_cb_item_type_find(name: *const u8) -> i32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_obj_link_new")] pub fn game_misc_cb_obj_link_new(c: *mut u8, kind: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_matrix_set_from_axis_angle")] pub fn game_misc_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
     // cutscene scripts and characters
-    pub fn game_misc_cb_character_equip_item(old1: *mut *mut c_void, old2: *mut *mut c_void, c: *mut Character, slot: i32,
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_character_equip_item")] pub fn game_misc_cb_character_equip_item(old1: *mut *mut c_void, old2: *mut *mut c_void, c: *mut Character, slot: i32,
                                              item: *mut c_void);
     pub fn game_misc_cb_character_unequip_slot(c: *mut Character, slot: i32) -> *mut c_void;
-    pub fn game_misc_cb_item_free(item: *mut c_void);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_item_free")] pub fn game_misc_cb_item_free(item: *mut c_void);
     pub fn game_misc_cb_living_sentinel() -> *mut Character;
     pub fn game_misc_cb_char_live_next(c: *mut Character) -> *mut Character;
     pub fn game_misc_cb_char_start_navpoint(c: *mut Character) -> *mut navpoint;
     pub fn game_misc_cb_char_type(c: *mut Character) -> i32;
-    pub fn game_misc_cb_char_deinit(c: *mut Character);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_char_records_deinit")] pub fn game_misc_cb_char_deinit(c: *mut Character);
     pub fn game_misc_cb_char_cutscene_object(c: *mut Character) -> i32;
     pub fn game_misc_cb_char_set_cutscene_object(c: *mut Character, v: i32);
     pub fn game_misc_cb_char_flags(c: *mut Character) -> u32;
     pub fn game_misc_cb_char_set_flags(c: *mut Character, v: u32);
     pub fn game_misc_cb_char_ai_reset(c: *mut Character);
     pub fn game_misc_cb_char_clear_action_anims(c: *mut Character);
-    pub fn game_misc_cb_script_entry_advance(so: *mut script_object, c: *mut Character);
-    pub fn game_misc_cb_script_entry_check_done(so: *mut script_object, c: *mut Character) -> bool;
-    pub fn game_misc_cb_script_entry_jump_to_sequence(so: *mut script_object, c: *mut Character);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_script_entry_advance")] pub fn game_misc_cb_script_entry_advance(so: *mut script_object, c: *mut Character);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_script_entry_check_done")] pub fn game_misc_cb_script_entry_check_done(so: *mut script_object, c: *mut Character) -> bool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_script_entry_jump_to_sequence")] pub fn game_misc_cb_script_entry_jump_to_sequence(so: *mut script_object, c: *mut Character);
     pub fn game_misc_cb_cutscene_stringpool_reset();
     pub fn game_misc_cb_camera_target_cur_character();
-    pub fn game_misc_cb_living_from_handle(h: i32) -> *mut Character;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_living_from_handle")] pub fn game_misc_cb_living_from_handle(h: i32) -> *mut Character;
     pub fn game_misc_cb_cutscene_sequence_started() -> bool;
     // effect streamer
-    pub fn game_misc_cb_effects_get_num_bases() -> i32;
-    pub fn game_misc_cb_effect_base_read(i: u32, a: *mut i32, b: *mut i32, c: *mut i32, d: *mut i32);
-    pub fn game_misc_cb_file_get_ext(name: *const u8) -> *const u8;
-    pub fn game_misc_cb_effects_base_is_resident(name: *const u8) -> bool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_effect_mem_effects_get_num_bases")] pub fn game_misc_cb_effects_get_num_bases() -> i32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_path_assets_effect_base_read")] pub fn game_misc_cb_effect_base_read(i: u32, a: *mut i32, b: *mut i32, c: *mut i32, d: *mut i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_vfile_file_get_ext")] pub fn game_misc_cb_file_get_ext(name: *const u8) -> *const u8;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_effect_mem_effects_base_is_resident")] pub fn game_misc_cb_effects_base_is_resident(name: *const u8) -> bool;
     pub fn game_misc_cb_file_open(name: *const u8, mode: i32, path: i32) -> i32;
     pub fn game_misc_cb_file_size() -> i32;
     pub fn game_misc_cb_file_seek(pos: i32, origin: i32) -> i32;
@@ -399,35 +399,35 @@ extern "C" {
     pub fn game_misc_cb_file_is_open() -> bool;
     pub fn game_misc_cb_file_close() -> i32;
     pub fn game_misc_cb_file_async_status() -> i32;
-    pub fn game_misc_cb_effects_find_base(name: *const u8) -> i32;
-    pub fn game_misc_cb_effect_base_alloc_stream_buffer(i: i32) -> *mut u8;
-    pub fn game_misc_cb_effect_base_finish_stream(i: i32);
-    pub fn game_misc_cb_get_current_mempool() -> *mut Mempool;
-    pub fn game_misc_cb_set_current_mempool(p: *mut Mempool);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_effect_mem_effects_find_base")] pub fn game_misc_cb_effects_find_base(name: *const u8) -> i32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_effect_mem_effect_base_alloc_stream_buffer")] pub fn game_misc_cb_effect_base_alloc_stream_buffer(i: i32) -> *mut u8;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_effect_mem_effect_base_finish_stream")] pub fn game_misc_cb_effect_base_finish_stream(i: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_allocators_get_current_mempool")] pub fn game_misc_cb_get_current_mempool() -> *mut Mempool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_allocators_set_current_mempool")] pub fn game_misc_cb_set_current_mempool(p: *mut Mempool);
     pub fn game_misc_cb_skeleton_read(target: *mut c_void, size: i32);
     pub fn game_misc_cb_vim_load(size: i32) -> *mut c_void;
     // level objects and the ray tests (vsdk/math/ix.cpp, the vector unit)
     pub fn game_misc_cb_lobjs() -> *mut lobj;
     pub fn game_misc_cb_num_lobjs() -> i32;
     pub fn game_misc_cb_rotated(v: *const vector3, m: *const matrix, out: *mut vector3);
-    pub fn game_misc_cb_ix_ray_polygon(out: *mut ix_hit, p: *const vector3, d: *const vector3, q: *const vector3,
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_engine_misc_ix_ray_polygon")] pub fn game_misc_cb_ix_ray_polygon(out: *mut ix_hit, p: *const vector3, d: *const vector3, q: *const vector3,
                                        n: *const vector3) -> bool;
-    pub fn game_misc_cb_ix_point_in_polygon(p: *const vector3, n: i32, verts: *mut *mut vector3, pl: *mut vector3) -> bool;
-    pub fn game_misc_cb_ix_sphere_polygon_plane(out: *mut vector3, p0: *const vector3, d: *const vector3, r: f32,
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_engine_misc_ix_point_in_polygon")] pub fn game_misc_cb_ix_point_in_polygon(p: *const vector3, n: i32, verts: *mut *mut vector3, pl: *mut vector3) -> bool;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_engine_misc_ix_sphere_polygon_plane")] pub fn game_misc_cb_ix_sphere_polygon_plane(out: *mut vector3, p0: *const vector3, d: *const vector3, r: f32,
                                                 n: *const vector3, pp: *const vector3, t: *mut f32, span: *mut f32) -> bool;
-    pub fn game_misc_cb_ix_sphere_polygon(hit: *mut vector3, p0: *const vector3, d: *const vector3, r: f32, n: i32,
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_engine_misc_ix_sphere_polygon")] pub fn game_misc_cb_ix_sphere_polygon(hit: *mut vector3, p0: *const vector3, d: *const vector3, r: f32, n: i32,
                                           verts: *mut *mut vector3, t: *mut f32) -> bool;
     // level scripts
-    pub fn game_misc_cb_music_find_by_name(name: *const u8) -> i32;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_game_sound_music_find_by_name")] pub fn game_misc_cb_music_find_by_name(name: *const u8) -> i32;
     pub fn game_misc_cb_level_script_name() -> *const u8;
     pub fn game_misc_cb_get_flag(level: i32, name: *const u8) -> i32;
-    pub fn game_misc_cb_npc_set_disabled(name: *const u8, disabled: bool);
-    pub fn game_misc_cb_npc_goto_label(name: *const u8, label: i32);
-    pub fn game_misc_cb_game_stage_set(stage: i32);
-    pub fn game_misc_cb_party_set_level(level: i32);
-    pub fn game_misc_cb_party_member_join(name: *const u8, level: i32, leader: bool, place: bool, idx: i32) -> *mut Character;
-    pub fn game_misc_cb_item_create_by_name(name: *const u8) -> *mut c_void;
-    pub fn game_misc_cb_party_inventory_add_item(item: *mut c_void, a: i32, b: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_script_npc_set_disabled")] pub fn game_misc_cb_npc_set_disabled(name: *const u8, disabled: bool);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_script_npc_goto_label")] pub fn game_misc_cb_npc_goto_label(name: *const u8, label: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_core_game_stage_set")] pub fn game_misc_cb_game_stage_set(stage: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_ls_common_party_set_level")] pub fn game_misc_cb_party_set_level(level: i32);
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_gameplay_party_member_join")] pub fn game_misc_cb_party_member_join(name: *const u8, level: i32, leader: bool, place: bool, idx: i32) -> *mut Character;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_item_create_by_name")] pub fn game_misc_cb_item_create_by_name(name: *const u8) -> *mut c_void;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_party_inventory_add_item")] pub fn game_misc_cb_party_inventory_add_item(item: *mut c_void, a: i32, b: i32);
     pub fn game_misc_cb_char_set_skill(c: *mut Character, skill: i32, v: i32);
     pub fn game_misc_cb_cur_character() -> *mut Character;
     pub fn game_misc_cb_char_species(c: *mut Character) -> i32;
@@ -443,7 +443,7 @@ extern "C" {
     pub fn game_misc_cb_mp_player_profile_flags(p: *mut c_void) -> u32;
     pub fn game_misc_cb_mp_player_set_profile_flags(p: *mut c_void, v: u32);
     pub fn game_misc_cb_move_info_category(m: *mut move_info) -> i32;
-    pub fn game_misc_cb_mp_obj_from_net_handle(h: i32) -> *mut Character;
+    #[cfg_attr(feature = "retired_game_misc", link_name = "rs_goals_doors_mp_obj_from_net_handle")] pub fn game_misc_cb_mp_obj_from_net_handle(h: i32) -> *mut Character;
     pub fn game_misc_cb_ai_net_attack_target(a: *mut Character, t: *mut Character);
     pub fn game_misc_cb_ai_attack_target_sub10(a: *mut Character, t: *mut Character);
     pub fn game_misc_cb_ai_attack_target(a: *mut Character, t: *mut Character);

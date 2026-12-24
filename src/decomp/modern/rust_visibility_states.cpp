@@ -86,6 +86,7 @@ struct rs_vs_globals {
     char *string_buf;
 };
 extern "C" {
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_visibility_states_cb_read_tsc() { return read_tsc(); }
 int rs_visibility_states_cb_timer_get(int scale) { return timer_get(scale); }
 int rs_visibility_states_cb_seg2d_segment_intersect(const seg2d *a, const seg2d *b, vector2 *out)
@@ -97,6 +98,7 @@ bool rs_visibility_states_cb_seg2d_point_left_of(const vector2 *p, const seg2d *
     return seg2d_point_left_of(p, s, flags);
 }
 void rs_visibility_states_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
+#endif
 void rs_visibility_states_cb_sprintf_i(const char *fmt, int v) { sprintf(string_buffer, fmt, v); }
 void rs_visibility_states_cb_sprintf_d(const char *fmt, double v) { sprintf(string_buffer, fmt, v); }
 void rs_visibility_states_cb_sprintf_ss(const char *fmt, const char *a, const char *b) { sprintf(string_buffer, fmt, a, b); }
@@ -112,8 +114,11 @@ const rs_vs_globals *rs_visibility_states_cb_globals()
     g.string_buf = string_buffer;
     return &g;
 }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_visibility_states_cb_level_script_find(const char *name) { return level_script_find(name); }
+#endif
 const char *rs_visibility_states_cb_level_script_table_name(int i) { return level_script_table[i].name; }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_visibility_states_cb_pending_load_length() { return savegame_state.pending_load_length(); }
 void rs_visibility_states_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
 int rs_visibility_states_cb_gameseq_get_state() { return gameseq_get_state(); }
@@ -130,20 +135,27 @@ int rs_visibility_states_cb_build_stamp_check() { return build_stamp_check(); }
 void rs_visibility_states_cb_build_stamp_get_name(char *out, int size) { build_stamp_get_name(out, size); }
 void rs_visibility_states_cb_gr_clear() { gr_clear(); }
 void rs_visibility_states_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
+#endif
 void rs_visibility_states_cb_gr_string(int x, int y, const char *s, int font) { gr_string(x, y, s, font, gr_string_mode); }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_gr_flip() { gr_flip(); }
 int rs_visibility_states_cb_key_inkey() { return key_inkey(); }
+#endif
 void rs_visibility_states_cb_exit(int code) { exit(code); }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_visibility_states_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
 void rs_visibility_states_cb_music_play(int index, bool loop) { music_play(index, loop); }
 void rs_visibility_states_cb_objects_reset() { objects_reset(); }
 void rs_visibility_states_cb_party_inventory_reset() { party_inventory_reset(); }
 void rs_visibility_states_cb_items_reset_for_new_game() { items_reset_for_new_game(); }
+#endif
 void rs_visibility_states_cb_gr_set_vsync(bool on) { gr_set_vsync(on); }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_visibility_states_cb_gr_screen_width() { return gr_screen_width(); }
 int rs_visibility_states_cb_gr_screen_height() { return gr_screen_height(); }
 int rs_visibility_states_cb_ui_process(int key, bool clear_clicks) { return ui_process(key, clear_clicks); }
 void rs_visibility_states_cb_ui_draw() { ui_draw(NULL); }
+#endif
 
 // The load-game screen (state 8): its objects by number (the Rust's O_* order) and the members it uses.
 void *rs_visibility_states_cb_object(int which)
@@ -158,19 +170,25 @@ void *rs_visibility_states_cb_object(int which)
     }
     return NULL;
 }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_window_init(void *w, int x, int y, int wd, int h, int id, int flags)
 {
     ((ui_window *)w)->init(x, y, wd, h, id, flags);
 }
+#endif
 // The C++ calls the destroy slot on the object itself (a direct call).
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_window_dtor(void *w) { ((ui_window *)w)->ui_window::dtor(); }
 void rs_visibility_states_cb_button_create(void *b, void *win, int x, int y, int w, int h, int id, int flags, bool owned)
 {
     ((ui_button *)b)->create((ui_window *)win, x, y, w, h, id, flags, owned);
 }
 void rs_visibility_states_cb_button_set_text(void *b, const char *text) { ((ui_button *)b)->set_text(text); }
+#endif
 void rs_visibility_states_cb_button_set_font(void *b, int font) { ((ui_button *)b)->font = font; }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_button_press(void *b) { ((ui_button *)b)->press(); }
+#endif
 // The Rust's CB_* order: the callbacks are the public names (this file defines them).
 void rs_visibility_states_cb_set_callback(void *g, int which)
 {
@@ -179,16 +197,19 @@ void rs_visibility_states_cb_set_callback(void *g, int which)
                                                                                  : (ui_element *)(ui_listbox *)g;
     e->callback = cb;
 }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_listbox_create(void *l, void *win, int x, int y, int w, int h, int cw, int ch, int id,
                                             int flags, bool owned)
 {
     ((ui_listbox *)l)->create((ui_window *)win, x, y, w, h, cw, ch, id, flags, owned);
 }
+#endif
 void rs_visibility_states_cb_listbox_set_margins(void *l, int margin, int v_margin)
 {
     ((ui_listbox *)l)->margin = margin;
     ((ui_listbox *)l)->v_margin = v_margin;
 }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_set_focus(void *l) { ((ui_listbox *)l)->set_focus(); }
 void *rs_visibility_states_cb_listbox_add_entry(void *l, const char *text, int font, int indent, int wrap_indent,
                                                 int spacing)
@@ -206,8 +227,10 @@ bool rs_visibility_states_cb_listbox_select_by_text(void *l, const char *text, b
 void *rs_visibility_states_cb_listbox_find_by_text(void *l, const char *text) { return ((ui_listbox *)l)->find_by_text(text); }
 void *rs_visibility_states_cb_listbox_get_selected(void *l) { return ((ui_listbox *)l)->get_selected(); }
 void rs_visibility_states_cb_listbox_clear(void *l) { ((ui_listbox *)l)->clear(); }
+#endif
 // As the C++: no NULL check (loadgame_level_list_cb's refill reads a NULL entry's text, a bug of the original).
 const char *rs_visibility_states_cb_entry_text(void *e) { return ((ui_listbox_entry *)e)->text; }
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_visibility_states_cb_static_create(void *s, void *win, int x, int y, int w, int h, int id, bool owned)
 {
     ((ui_static *)s)->create((ui_window *)win, x, y, w, h, id, owned);
@@ -216,6 +239,7 @@ void rs_visibility_states_cb_file_find_files(file_find_list *list, int path_id, 
 {
     file_find_files(list, path_id, pattern, flags, cb);
 }
+#endif
 const char *rs_visibility_states_cb_file_node_name(file_find_list *node) { return ((file_find_node *)node)->name; }
 void rs_visibility_states_cb_file_node_delete(file_find_list *node) { delete (file_find_node *)node; }
 }

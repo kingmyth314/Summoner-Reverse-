@@ -252,29 +252,29 @@ mod game {
 
         fn qsort(base: *mut c_void, n: usize, size: usize, cmp: unsafe extern "C" fn(*const c_void, *const c_void) -> i32);
 
-        fn rs_cb_pi_item_free(item: *mut item_info);
-        fn rs_cb_pi_item_create(type_: i32) -> *mut item_info;
-        fn rs_cb_pi_item_type_find(name: *const c_char) -> i32;
-        fn rs_cb_pi_item_type_is_stackable(t: *mut u8) -> bool;
-        fn rs_cb_pi_item_is_identified(item: *mut item_info) -> bool;
-        fn rs_cb_pi_species_can_use_item(c: *mut u8, item: *mut item_info) -> bool;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_free")] fn rs_cb_pi_item_free(item: *mut item_info);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_create")] fn rs_cb_pi_item_create(type_: i32) -> *mut item_info;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_type_find")] fn rs_cb_pi_item_type_find(name: *const c_char) -> i32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_type_is_stackable")] fn rs_cb_pi_item_type_is_stackable(t: *mut u8) -> bool;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_is_identified")] fn rs_cb_pi_item_is_identified(item: *mut item_info) -> bool;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_character_species_can_use_item")] fn rs_cb_pi_species_can_use_item(c: *mut u8, item: *mut item_info) -> bool;
         fn rs_cb_pi_level_item_name(i: i32) -> *const c_char;
         fn rs_cb_pi_level_item_remove(name: *const c_char) -> i32;
-        fn rs_cb_pi_is_gold(it: *mut u8) -> i32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_item_obj_is_gold")] fn rs_cb_pi_is_gold(it: *mut u8) -> i32;
         fn rs_cb_pi_deinit(it: *mut u8);
-        fn rs_cb_pi_spell_cast_execute(c: *mut u8, spell: i32, target: i32, pos: *mut c_void, layer: i32, a: i32, source_type: i32, b: i32);
-        fn rs_cb_pi_frand() -> f32;
-        fn rs_cb_pi_is_main_hero(c: *mut u8) -> i32;
-        fn rs_cb_pi_apply_hero_model(c: *mut u8, heavy: i32);
-        fn rs_cb_pi_set_underwear_textures(c: *mut u8, part: i32, texture: *const c_char);
-        fn rs_cb_pi_get_max_stat(c: *mut u8, stat: i32) -> i32;
-        fn rs_cb_pi_status_effect_add_from_item(c: *mut u8, status: i32, item: *mut item_info, value: f32);
-        fn rs_cb_pi_status_effect_modifier(status: i32, level: i32) -> f32;
-        fn rs_cb_pi_load_party_anims(info: *mut u8, anim_class: i32, load_sounds: bool, summon: i32);
-        fn rs_cb_pi_equip_item_fx(handle: i32, t: *mut u8) -> i32;
-        fn rs_cb_pi_fx_stop(fx: i32);
-        fn rs_cb_pi_process_command(types: i32);
-        fn rs_cb_pi_print_to_console(text: *const c_char, flags: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_object_life_spell_cast_execute")] fn rs_cb_pi_spell_cast_execute(c: *mut u8, spell: i32, target: i32, pos: *mut c_void, layer: i32, a: i32, source_type: i32, b: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_engine_misc_frand")] fn rs_cb_pi_frand() -> f32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_char_records_is_main_hero")] fn rs_cb_pi_is_main_hero(c: *mut u8) -> i32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_char_records_apply_hero_model")] fn rs_cb_pi_apply_hero_model(c: *mut u8, heavy: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_char_records_set_underwear")] fn rs_cb_pi_set_underwear_textures(c: *mut u8, part: i32, texture: *const c_char);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_char_harm_get_max_stat")] fn rs_cb_pi_get_max_stat(c: *mut u8, stat: i32) -> i32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_char_harm_status_effect_add_from_item")] fn rs_cb_pi_status_effect_add_from_item(c: *mut u8, status: i32, item: *mut item_info, value: f32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_spells_status_effect_modifier")] fn rs_cb_pi_status_effect_modifier(status: i32, level: i32) -> f32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_characterinfo_characterinfo_load_party_anims")] fn rs_cb_pi_load_party_anims(info: *mut u8, anim_class: i32, load_sounds: bool, summon: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_fx_character_equip_item_fx")] fn rs_cb_pi_equip_item_fx(handle: i32, t: *mut u8) -> i32;
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_fx_fx_stop")] fn rs_cb_pi_fx_stop(fx: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_console_saves_process_command")] fn rs_cb_pi_process_command(types: i32);
+        #[cfg_attr(feature = "retired_party_inventory", link_name = "rs_engine_misc_print_to_console")] fn rs_cb_pi_print_to_console(text: *const c_char, flags: i32);
     }
 
     // ---- Field access ------------------------------------------------------------------------------------------------

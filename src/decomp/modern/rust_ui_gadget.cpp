@@ -89,6 +89,7 @@ bool ui_gadget_cb_v_is_selectable(ui_gadget *g) { return g->is_selectable(); }
 bool ui_gadget_cb_v_is_disabled(ui_element *e) { return e->is_disabled(); }
 int  ui_gadget_cb_v_get_mask_pixel(ui_gadget *g, int x, int y) { return g->get_mask_pixel(x, y); }
 // ui_element's members, called qualified (ui_widgets' unit).
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_gadget_cb_element_init(ui_element *e, int kind, int x, int y, int w, int h, int id) { e->ui_element::init(kind, x, y, w, h, id); }
 void ui_gadget_cb_element_dtor(ui_element *e) { e->ui_element::dtor(); }
 bool ui_gadget_cb_element_is_hidden(ui_element *e) { return e->ui_element::is_hidden(); }
@@ -96,27 +97,37 @@ bool ui_gadget_cb_element_is_shown(ui_element *e) { return e->ui_element::is_sho
 bool ui_gadget_cb_element_is_disabled(ui_element *e) { return e->ui_element::is_disabled(); }
 void ui_gadget_cb_element_set_disabled(ui_element *e, bool d) { e->ui_element::set_disabled(d); }
 void ui_gadget_cb_element_set_enabled(ui_element *e, bool en) { e->ui_element::set_enabled(en); }
+#endif
 // The window (window.cpp).
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ui_gadget_cb_window_is_hidden(ui_element *w) { return ((ui_window *)w)->is_hidden(); }
 int  ui_gadget_cb_window_get_mask_pixel(ui_element *w, int x, int y) { return ((ui_window *)w)->get_mask_pixel(x, y); }
+#endif
 // ui_gadget's members in the slider unit (ui_widgets').
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_gadget_cb_fill_inset(ui_gadget *g, const Color *c, int inset) { g->fill_inset(*c, inset); }
 void ui_gadget_cb_draw_raised(ui_gadget *g, Color *colors, int width) { g->draw_raised(colors, width); }
 void ui_gadget_cb_draw_sunken(ui_gadget *g, Color *colors, int width) { g->draw_sunken(colors, width); }
+#endif
 // 2D: the names below are the units' (experimental/ui_shift.h makes gr_bitmap, gr_string, gr_rect, gr_line and
 // gr::set_clip the widescreen wrappers, as it does in the units).
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_gadget_cb_gr_reset_clip() { gr::reset_clip(); }
 void ui_gadget_cb_gr_set_clip(int x, int y, int w, int h) { gr::set_clip(x, y, w, h); }
 void ui_gadget_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void ui_gadget_cb_gr_set_color_ptr(Color *c) { gr_set_color_ptr(c); }
 void ui_gadget_cb_gr_bitmap(int bm, int x, int y) { gr_bitmap(bm, x, y, gr_bitmap_wrap_mode); }
+#endif
 void ui_gadget_cb_gr_string(int x, int y, const char *s, int font) { gr_string(x, y, s, font, gr_string_mode); }
 void ui_gadget_cb_gr_rect(int x, int y, int w, int h) { gr_rect(x, y, w, h, gr_rect_mode, 1.0f); }
 void ui_gadget_cb_gr_line(float x1, float y1, float x2, float y2) { gr_line(x1, y1, x2, y2, gr_line_mode); }
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_gadget_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
 int  ui_gadget_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 int  ui_gadget_cb_gr_get_font_height2(int font) { return gr_get_font_height2(font); }
+#endif
 // OS, sound, memory.
+#ifndef RUST_UI_GADGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool ui_gadget_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 void ui_gadget_cb_timer_set(int *t, int ms) { ((RealtimeTimer *)t)->SetTimeout(ms); }
 bool ui_gadget_cb_timer_elapsed(int *t) { return ((RealtimeTimer *)t)->elapsed(); }
@@ -125,6 +136,7 @@ ui_tooltip *ui_gadget_cb_new_tooltip() { return new ui_tooltip; }
 int  ui_gadget_cb_timer_get(int scale) { return timer_get(scale); }
 int  ui_gadget_cb_key_queue_not_empty() { return key_queue_not_empty(); }
 int  ui_gadget_cb_key_inkey() { return key_inkey(); }
+#endif
 }
 static_assert(offsetof(RealtimeTimer, value) == 0, "rust_ui_gadget: RealtimeTimer is its int");
 

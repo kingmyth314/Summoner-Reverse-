@@ -87,10 +87,12 @@ float vkh_speed_badge_factor() { return modern_speed_badge_factor(); }
 int vkh_gr_screen_max_h() { return gr_screen.max_h; }
 // vk_b's vk.h entries that vk_init_context and vk_gr_opengl_flip call.
 void vkh_mode_invalidate() { vk_gr_opengl_get_current_mode()->invalidate(); }
+#ifndef RUST_HOST_VK_DEVICE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void vkh_tcache_unbind(int stage) { vk_gr_opengl_tcache_set(-1, NULL, NULL, stage); }
 void vkh_set_viewport() { vk_gr_opengl_set_viewport(); }
 void vkh_texture_init() { vk_gr_opengl_texture_init(); }
 void vkh_tcache_frame() { vk_gr_opengl_tcache_frame(); }
+#endif
 
 // The Rust's vk.h entries (host_vk_device/device.rs).
 int rs_vk_init(HWND hwnd);

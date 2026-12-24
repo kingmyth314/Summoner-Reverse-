@@ -126,6 +126,7 @@ extern "C" char *ls_temples_cb_level_str(int id)
 }
 extern "C" float ls_temples_cb_frametime() { return reported_frametime; }
 extern "C" char *ls_temples_cb_xstr(int id) { return localize_strings[id]; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" char *ls_temples_cb_localize_or_invalid(char **p) { return localize_string_or_invalid(p); }
 extern "C" int ls_temples_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 extern "C" void ls_temples_cb_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
@@ -152,11 +153,14 @@ extern "C" void ls_temples_cb_trigger_set_script_use(const char *name, const cha
 extern "C" bool ls_temples_cb_party_remove_member(const char *name) { return party_remove_member(name); }
 extern "C" Player *ls_temples_cb_party_add_member(const char *name) { return party_add_member(name); }
 extern "C" void ls_temples_cb_party_set_leader(Player *p) { party_set_leader(p); }
+#endif
 extern "C" void ls_temples_cb_party_member_join(const char *name, int level, bool leader, bool place, int index)
 {
     party_member_join(name, level, leader, place, index);
 }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ls_temples_cb_party_count_item_by_name(const char *name) { return party_count_item_by_name(name); }
+#endif
 extern "C" void ls_temples_cb_camera(int op)
 {
     switch (op) {
@@ -165,13 +169,16 @@ extern "C" void ls_temples_cb_camera(int op)
     case 2: game_camera.set_mode(2); break;
     }
 }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_temples_cb_camera_set_target(Character *c) { game_camera.set_target(c); }
 extern "C" void ls_temples_cb_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
 extern "C" bool ls_temples_cb_player_near_navpoint(const char *name, float dist) { return script_player_near_navpoint(name, dist); }
 extern "C" void ls_temples_cb_party_member_say(const char *name, const char *text, float time) { script_party_member_say(name, text, time); }
 extern "C" int ls_temples_cb_object_find(const char *name) { return script_object_find(name); }
 extern "C" void ls_temples_cb_object_say(int index, const char *text, float time) { script_object_say(index, text, time); }
+#endif
 extern "C" int ls_temples_cb_object_handle(int index) { return script_objects[index].handle; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_temples_cb_object_suspend(int index) { script_object_suspend(index); }
 extern "C" void ls_temples_cb_object_resume_index(int index) { script_object_resume_index(index); }
 extern "C" void ls_temples_cb_place_party_at_starts() { script_place_party_at_starts(); }
@@ -192,6 +199,7 @@ extern "C" void ls_temples_cb_gr_fade_out(int ms) { gr_fade_out(ms); }
 extern "C" void ls_temples_cb_gr_fade_in(int ms) { gr_fade_in(ms); }
 extern "C" float ls_temples_cb_gr_get_fade_level() { return gr_get_fade_level(); }
 extern "C" navpoint *ls_temples_cb_navpoint_find(const char *name) { return navpoint_find(name); }
+#endif
 // The original reads the navpoint without a NULL test (a missing one faults here, as in the C++).
 extern "C" void ls_temples_cb_navpoint_get(navpoint *np, vector3 *pos, float *heading, int *layer)
 {
@@ -199,15 +207,19 @@ extern "C" void ls_temples_cb_navpoint_get(navpoint *np, vector3 *pos, float *he
     *heading = np->heading;
     *layer = np->layer;
 }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" Character *ls_temples_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 extern "C" void ls_temples_cb_eleh_strip_party_gear(bool strip) { script_eleh_strip_party_gear(strip); }
+#endif
 // tiger_find_rider() can be NULL (boss_ai.h); the original reads ->hp without a test, so does this.
 extern "C" float ls_temples_cb_tiger_rider_hp() { return tiger_find_rider()->hp; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" float ls_temples_cb_frand() { return frand(); }
 extern "C" void ls_temples_cb_timer_invalidate(GameTimer *t) { t->invalidate(); }
 extern "C" bool ls_temples_cb_timer_valid(GameTimer *t) { return t->valid(); }
 extern "C" void ls_temples_cb_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
 extern "C" bool ls_temples_cb_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#endif
 extern "C" const char *ls_temples_cb_action_name(dialogue_action *a) { return a->name; }
 extern "C" Character *ls_temples_cb_living_sentinel() { return &living_list; }
 extern "C" Character *ls_temples_cb_inactive_sentinel() { return &living_list_inactive; }
@@ -223,15 +235,20 @@ extern "C" int ls_temples_cb_char_script_object(Character *c) { return c->script
 extern "C" int ls_temples_cb_char_layer(Character *c) { return c->layer; }
 extern "C" void ls_temples_cb_char_set_layer(Character *c, int layer) { c->layer = layer; }
 extern "C" void ls_temples_cb_char_set_pos(Character *c, const vector3 *pos) { c->pos = *pos; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_temples_cb_char_orient_from_angles(Character *c, float p, float b, float h) { c->orient.set_from_angles(p, b, h); }
+#endif
 extern "C" navpoint *ls_temples_cb_char_start_navpoint(Character *c) { return (navpoint *)c->start_navpoint; }
 extern "C" const char *ls_temples_cb_char_name_field(Character *c) { return c->name; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" const char *ls_temples_cb_char_get_name(Character *c) { return c->get_name(); }
+#endif
 extern "C" int ls_temples_cb_char_flags(Character *c) { return (int)c->flags; }
 extern "C" void ls_temples_cb_char_set_flags(Character *c, int flags) { c->flags = (unsigned)flags; }
 extern "C" int ls_temples_cb_char_ai_flags(Character *c) { return (int)c->ai.flags; }
 extern "C" void ls_temples_cb_char_set_ai_flags(Character *c, int flags) { c->ai.flags = (unsigned)flags; }
 extern "C" void ls_temples_cb_char_set_hp(Character *c, float hp) { c->hp = hp; }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_temples_cb_char_say(Character *c, const char *text, float time) { c->say(text, time); }
 extern "C" void ls_temples_cb_char_predict_owner_position(Character *c, vector3 *out, float seconds)
 {
@@ -245,6 +262,7 @@ extern "C" void ls_temples_cb_char_place_at_party_start(Character *c, int slot) 
 extern "C" void ls_temples_cb_char_add_xp(Character *c, int xp, bool quiet, bool from_net) { c->add_xp(xp, quiet, from_net); }
 extern "C" void ls_temples_cb_char_resurrect(Character *c) { c->resurrect(); }
 extern "C" int ls_temples_cb_char_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
+#endif
 extern "C" void ls_temples_cb_char_anim(Character *c, int op)
 {
     switch (op) {
@@ -253,11 +271,13 @@ extern "C" void ls_temples_cb_char_anim(Character *c, int op)
     case 2: c->update_locomotion_anim(); break;
     }
 }
+#ifndef RUST_LS_TEMPLES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_temples_cb_char_instance_process(Character *c, float t, bool a, int b) { c->instance->process(t, a, b); }
 extern "C" bool ls_temples_cb_char_is_in_view(Character *c, float radius_scale) { return c->is_in_view(radius_scale); }
 extern "C" void ls_temples_cb_char_set_ai_active(Character *c, int on) { c->set_ai_active(on); }
 extern "C" void ls_temples_cb_char_summon_return_lent_max_hp(Character *c) { c->summon_return_lent_max_hp(); }
 extern "C" void ls_temples_cb_char_deinit(Character *c) { c->deinit(); }
+#endif
 
 // ---- The public names ------------------------------------------------------------------------------------------------
 

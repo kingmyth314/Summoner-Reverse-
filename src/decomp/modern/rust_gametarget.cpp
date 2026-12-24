@@ -67,6 +67,7 @@ static_assert(F_COUNT == RS_GAMETARGET_COUNT, "rust_gametarget: function count")
 // ---- The shims the Rust calls (extern "C" rs_cb_gt_*) ------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_gt_is_enemy(Character *c, Character *t) { return c->is_enemy(t); }
 Character *rs_cb_gt_living_from_handle(int h) { return living_from_handle(h); }
 obj *rs_cb_gt_obj_from_handle(int h) { return obj_from_handle(h); }
@@ -88,17 +89,23 @@ void rs_cb_gt_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_gt_ui_apply_pulse_rgb(float *r, float *g, float *b, float off) { ui_apply_pulse_rgb(r, g, b, off); }
 void rs_cb_gt_hover_tint_set_object(obj *o, float r, float g, float b) { hover_tint_set_object(o, r, g, b); }
 void rs_cb_gt_hover_tint_set_character(lobj *l, float r, float g, float b) { hover_tint_set_character(l, r, g, b); }
+#endif
 bool rs_cb_gt_mp_is_client() { return MP_IS_CLIENT(); }
 bool rs_cb_gt_mp_is_host() { return MP_IS_HOST(); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_ai_service_request(ai_service_req *req) { ai_service_request(req); }
+#endif
 void rs_cb_gt_mp_send_container_open(int id, int handle) { mp_send_container_open(id, handle); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_interface_set_screen(int id, void *arg) { interface_set_screen(id, arg); }
 float rs_cb_gt_fog_get_far_current() { return fog_get_far_current(); }
 int rs_cb_gt_lobj_raycast_draw_lists(lobj_ray *ray, lobj_hit *hit, int *index, bool *blocked, bool attach_only)
 {
     return lobj_raycast_draw_lists(ray, hit, index, blocked, attach_only);
 }
+#endif
 lobj *rs_cb_gt_lobjs() { return lobjs; }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 lobj *rs_cb_gt_lobj_from_index(int i) { return lobj_from_index(i); }
 bool rs_cb_gt_ai_is_traveling_sub1(Character *c) { return c->ai.is_traveling_sub1(); }
 void rs_cb_gt_ai_go_idle(Character *c) { c->ai.go_idle(); }
@@ -122,23 +129,31 @@ void rs_cb_gt_character_cast_at_point(int spell, vector3 *pos, int layer, int pr
 void rs_cb_gt_character_use_skill_on(int spell, Character *t, int prio, Character *u) { character_use_skill_on(spell, t, prio, u); }
 bool rs_cb_gt_character_use_skill(int skill, void *t, Character *u) { return character_use_skill(skill, t, u); }
 void rs_cb_gt_party_select_member(Player *p) { party_select_member(p); }
+#endif
 void rs_cb_gt_mp_broadcast_container_gold(int id, int handle) { mp_broadcast_container_gold(id, handle); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_hud_show_message(const char *text) { hud_show_message(text); }
 void rs_cb_gt_hud_show_chain_message(const char *text) { hud_show_chain_message(text); }
 void rs_cb_gt_item_obj_pickup(item_obj *it, int flag) { item_obj_pickup(it, flag); }
 void rs_cb_gt_feedback_play(int species, int event, const vector3 *pos) { feedback_play(species, event, pos); }
+#endif
 void rs_cb_gt_mp_send_it_rqst(Player *p) { mp_send_it_rqst(p); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_shop_set_shopkeeper_from_char(void *c) { shop_set_shopkeeper_from_char(c); }
 bool rs_cb_gt_ix_ray_plane(ix_ray *ray, plane *pl, vector3 *out) { return ix_ray_plane(ray, pl, out); }
 void rs_cb_gt_vector3_normalize(vector3 *v) { v->normalize(); }
 void rs_cb_gt_vector3_normalize_safe(vector3 *v) { v->normalize_safe(); }
 int rs_cb_gt_mouse_time_since_press(int button) { return mouse_time_since_press(button); }
+#endif
 void rs_cb_gt_ai_travel_offset(Character *c, const vector3 *offset) { c->ai_travel_offset(*offset); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_gr_get_eye(vector3 *pos, matrix *orient) { gr_get_eye(pos, orient); }
 void rs_cb_gt_gr_get_view_fov(float *h, float *v) { gr_get_view_fov(h, v); }
+#endif
 double rs_cb_gt_tan(double x) { return tan(x); }
 // The unit's (float)acos(toward.x) is compiled by clang as acosf (Observed in the object, 2026-12-13).
 float rs_cb_gt_acosf(float x) { return acosf(x); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_gt_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
 bool rs_cb_gt_pf_find_nearest_navigable_point(vector3 *pos, int size, int layer) { return pf_find_nearest_navigable_point(pos, size, layer); }
 bool rs_cb_gt_avoid_point_blocked(const vector3 *pos, int layer, int size) { return avoid_point_blocked(pos, layer, size); }
@@ -163,11 +178,15 @@ int rs_cb_gt_party_inventory_find_type(ItemType *t) { return party_inventory_fin
 int rs_cb_gt_character_find_equipped_type(Character *c, ItemType *t) { return character_find_equipped_type(c, t); }
 bool rs_cb_gt_door_toggle_state(lobj *l, bool force) { return door_toggle_state(l, force); }
 bool rs_cb_gt_lobj_door_is_open(lobj *l, float fraction) { return lobj_door_is_open(l, fraction); }
+#endif
 void rs_cb_gt_door_find_by_mesh(int id, int lobj_index, int open) { door_find_by_mesh(id, lobj_index, open); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_gt_lc_find_by_name(const char *name) { return lc_find_by_name(name); }
 char rs_cb_gt_level_script_use(const char *name) { return level_script_use(name); }
 void rs_cb_gt_lc_entry_mark_used(int i) { lc_entry_mark_used(i); }
+#endif
 int rs_cb_gt_stricmp(const char *a, const char *b) { return stricmp(a, b); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_party_inventory_add_by_name(const char *name, int count, int charges, int sort)
 {
     party_inventory_add_by_name(name, count, charges, sort);
@@ -183,12 +202,15 @@ bool rs_cb_gt_game_is_paused() { return game_is_paused(); }
 int rs_cb_gt_conversation_begin(const char *name, Character *c) { return conversation_begin(name, c); }
 bool rs_cb_gt_key_is_down(int key) { return key_is_down(key); }
 int rs_cb_gt_character_get_chain_skill(Player *p, int slot) { return character_get_chain_skill(p, slot); }
+#endif
 float rs_cb_gt_chain_check_window(Character *c, int skill) { return c->combat.chain_check_window(skill); }
+#ifndef RUST_GAMETARGET_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_gt_character_cycle_default_chain(Player *p) { character_cycle_default_chain(p); }
 float rs_cb_gt_ix_point_linesegment(const vector3 *p, const vector3 *a, const vector3 *b, vector3 *closest)
 {
     return ix_point_linesegment(p, a, b, closest);
 }
+#endif
 // pick_test_character's function-local static click_radius_fix (FIXED_BUILD K63), the Rust's copy: read once.
 int rs_cb_gt_click_radius_fix()
 {

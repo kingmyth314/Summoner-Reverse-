@@ -76,8 +76,10 @@ extern "C" void ta_ini_str(const char *sec, const char *key, const char *def, ch
 extern "C" const char *ta_dir(void) { return modern_dir(); }
 extern "C" void ta_log(const char *line) { modern_log("%s", line); }
 extern "C" int ta_gl_shim_mode(void) { return gl_shim_mode(); }
+#ifndef RUST_TRACES_A_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" const char *ta_bm_filename(int bm) { return bm_get_filename(bm); }
 extern "C" void ta_bm_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
+#endif
 extern "C" int ta_bm_anim_frame(int bm) { return bm_get_current_frame(bm) - bm_handle_to_index(bm); }
 extern "C" int ta_credits_timer_valid(void) { return credits_timer.valid() ? 1 : 0; }
 // The bit fields of lobj_face (+0x04: lightmap, 24 bits, then _unk7, 8 bits), which offsetof cannot name: the dword a

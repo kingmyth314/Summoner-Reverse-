@@ -151,15 +151,19 @@ int automap_cb_char_layer(void *c) { return C(c)->layer; }
 unsigned automap_cb_char_flags(void *c) { return C(c)->flags; }
 void *automap_cb_char_live_next(void *c) { return C(c)->live_next; }
 void *automap_cb_living_list_head() { return &living_list; }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *automap_cb_char_get_name(void *c) { return C(c)->get_name(); }
 void automap_cb_char_get_display_name(void *c, char *buf) { C(c)->get_display_name(buf); }
+#endif
 void *automap_cb_char_start_nav(void *c) { return C(c)->start_navpoint; }
 vector3 *automap_cb_nav_pos(void *nav) { return &((navpoint *)nav)->pos; }
 int automap_cb_nav_layer(void *nav) { return ((navpoint *)nav)->layer; }
 void *automap_cb_party_head() { return &party_list; }
 void *automap_cb_player_next(void *p) { return ((Player *)p)->next; }
 int automap_cb_player_handle(void *p) { return ((Player *)p)->handle; }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *automap_cb_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 const char *automap_cb_shopkeeper_name(int i) { return level_shopkeepers[i].name; }
 int automap_cb_level_num_layers() { return level_num_layers; }
 const int *automap_cb_level_layer_maps() { return level_layer_maps; }
@@ -169,6 +173,7 @@ int automap_cb_level_automap_layers(int level) { return level_script_table[level
 float automap_cb_camera_heading() { return game_camera_heading; }
 
 // Calls.
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int automap_cb_sg_get_bit(int level, int index) { return savegame_state.get_bit(level, index); }
 void automap_cb_sg_set_bit(int level, int index, bool value) { savegame_state.set_bit(level, index, value); }
 int automap_cb_sg_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
@@ -209,7 +214,9 @@ int automap_cb_gr_split_str(int *lengths, int *starts, const char *s, int max_w,
     return gr_split_str(lengths, starts, s, max_w, max_lines, ignore, font);
 }
 void automap_cb_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
+#endif
 // The widescreen wrappers under FIXED_BUILD (ui_shift.h, included last), as the units' own calls.
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void automap_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
 void automap_cb_gr_set_clip(int x, int y, int w, int h) { gr__set_clip(x, y, w, h); }
 void automap_cb_gr_reset_clip() { gr::reset_clip(); }
@@ -223,6 +230,7 @@ void automap_cb_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, 
 {
     gr_bitmap_stretched(bm, x, y, w, h, sx, sy, sw, sh, mode_of(mode));
 }
+#endif
 unsigned automap_cb_mode_automap_masked()
 {
     gr::Mode m = GR_MODE_AUTOMAP_MASKED;
@@ -230,6 +238,7 @@ unsigned automap_cb_mode_automap_masked()
     memcpy(&bits, &m, sizeof bits);
     return bits;
 }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void automap_cb_gr_line(float x1, float y1, float x2, float y2, unsigned mode) { gr_line(x1, y1, x2, y2, mode_of(mode)); }
 void automap_cb_gr_rect(int x, int y, int w, int h, unsigned mode, float z) { gr_rect(x, y, w, h, mode_of(mode), z); }
 void automap_cb_gr_bitmap_float(int bm, float x, float y, float scale, float angle, unsigned mode)
@@ -240,7 +249,9 @@ void automap_cb_gr_bitmap(int bm, int x, int y, unsigned mode) { gr_bitmap(bm, x
 void automap_cb_gr_string(int x, int y, const char *s, int font, unsigned mode) { gr_string(x, y, s, font, mode_of(mode)); }
 int automap_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 void automap_cb_ui_draw_text_box(int x, int y, int w, int h) { ui_draw_text_box(x, y, w, h); }
+#endif
 void automap_cb_empty_frame_hook() { empty_frame_hook_40acc0(); }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned char automap_cb_gr_rotate_vertex(gr_vertex *out, const vector3 *p) { return gr_rotate_vertex(out, p); }
 unsigned char automap_cb_gr_project_vertex(gr_vertex *v) { return gr_project_vertex(v); }
 bool automap_cb_gr_cull_sphere(const vector3 *pos, float radius, bool ignore_far) { return gr_cull_sphere(pos, radius, ignore_far); }
@@ -253,11 +264,13 @@ void automap_cb_timer_set_timeout(int ms) { automap_label_blink_timer.SetTimeout
 bool automap_cb_timer_elapsed() { return automap_label_blink_timer.elapsed(); }
 void automap_cb_process_command(int arg_types) { process_command(arg_types); }
 void automap_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 int automap_cb_sprintf_s(char *out, const char *f, const char *a) { return sprintf(out, f, a); }
 int automap_cb_sprintf_ss(char *out, const char *f, const char *a, const char *b) { return sprintf(out, f, a, b); }
 int automap_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }
 const char *automap_cb_xstr(int id) { return localize_strings[id]; }
 void automap_cb_puts(const char *s) { puts(s); }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float automap_cb_vector3_angle_and_axis(const vector3 *a, const vector3 *b, const vector3 *axis)
 {
     return vector3_angle_and_axis(a, b, axis);
@@ -269,6 +282,7 @@ float automap_cb_vector3_project_onto_normal(vector3 *out, const vector3 *v, con
 void automap_cb_vector3_normalize_safe(vector3 *v) { v->normalize_safe(); }
 void automap_cb_labels_parse_table() { automap_labels_parse_table(); }
 int automap_cb_labels_save() { return automap_labels_save(); }
+#endif
 }
 
 // ---- The public names -----------------------------------------------------------------------------------------------

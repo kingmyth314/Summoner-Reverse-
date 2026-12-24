@@ -95,20 +95,26 @@ static void need_cv()
 
 // ---- The shims (the Rust's calls out of the module) ------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void console_saves_cb_process_command(int arg_types) { process_command(arg_types); }
 void console_saves_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 __attribute__((noreturn)) void console_saves_cb_error_jump()
 {
     need_cv();
     longjmp(*cv.error_jmp, 1);
 }
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void console_saves_cb_load_script(const char *name) { load_script(name); }
 void *console_saves_cb_living_from_handle(int h) { return living_from_handle(h); }
+#endif
 int console_saves_cb_num_target_points(void *c) { return ((Character *)c)->info->num_target_points; }
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_set_mode(void *c, int mode, int sub) { return ((Character *)c)->ai.set_mode(mode, sub); }
 void console_saves_cb_cutscene_play(const char *name) { cutscene_play(name); }
 void console_saves_cb_cutscene_change_level_for(const char *name) { cutscene_change_level_for(name); }
 char *console_saves_cb_file_get_full_dir(int path_id, char *out) { return file_get_full_dir(path_id, out); }
+#endif
 const char *console_saves_cb_level_filename() { return level_filename; }
 const char *console_saves_cb_level_script_name() { return level_script_name; }
 // levelchars' date line: time, localtime, asctime in the C++'s order.
@@ -126,7 +132,9 @@ int console_saves_cb_species_entry(int i, const char **name)
     *name = species_table[i].name;
     return species_table[i].species;
 }
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_fx_create_world(const char *name, bool flag) { return fx_create_world(name, flag); }
+#endif
 }
 
 // ---- execute_command_line: the setjmp stays here -------------------------------------------------------------------
@@ -318,6 +326,7 @@ static_assert(sizeof(automap_label) == 0x30, "rust_console_saves: automap_label"
 void PrintSystemInfo(TextBuffer *tb, int unused, bool test_ram);   // vsdk/unnamed_os_0x530b90.cpp
 
 extern "C" {
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_File_open(File *f, const char *name, int mode, int path_id) { return f->open(name, mode, path_id); }
 int console_saves_cb_File_read(File *f, void *buf, int len, int a, int b) { return f->read(buf, len, a, b); }
 void console_saves_cb_File_write(File *f, const void *buf, int len) { f->write(buf, len); }
@@ -338,6 +347,7 @@ int console_saves_cb_sg_read_header(savegame *sg, char *l, char *s, int *u, floa
 {
     return sg->read_header(l, s, u, t, d, v);
 }
+#endif
 int console_saves_cb_sg_member(savegame *sg, int which)
 {
     switch (which) {
@@ -374,6 +384,7 @@ int console_saves_cb_sg_member(savegame *sg, int which)
     }
     return 0;
 }
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int console_saves_cb_sg_write_header(savegame *sg, const char *d) { return sg->write_header(d); }
 void console_saves_cb_sg_init_buffer(savegame *sg, ubyte *b, int n) { sg->init_buffer(b, n); }
 int console_saves_cb_sg_level_item_add(savegame *sg, const char *n) { return sg->level_item_add(n); }
@@ -391,11 +402,14 @@ void console_saves_cb_ui_message_box_show(const char *t, const char *x, int a, i
     ui_message_box_show(t, x, a, b, n, bt, cb, fl);
 }
 void console_saves_cb_saveload_refresh(bool m) { saveload_refresh(m); }
+#endif
 char *console_saves_cb_xstr(int id) { return localize_strings[id]; }
 const char *console_saves_cb_level_script_name_buf() { return level_script_name; }
 }
 
+#ifndef RUST_CONSOLE_SAVES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void console_saves_cb_CmdLineParam_free_arg(CmdLineParam *p) { p->free_arg(); }
+#endif
 
 #ifndef CONSOLE_SAVES_DIFFTEST
 // ---- The constructors and the destructor (device 1). Static initialisers call the constructors: no check state

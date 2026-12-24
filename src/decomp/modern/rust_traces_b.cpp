@@ -117,11 +117,13 @@ void tb_ini_str(const char *sec, const char *key, const char *def, char *out, in
 const char *tb_dir() { return modern_dir(); }
 void tb_log(const char *s) { modern_log("%s", s); }
 void tb_exp_log(const char *s) { exp_log("%s", s); }
+#ifndef RUST_TRACES_B_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int tb_exp_ini_int(const char *sec, const char *key, int def) { return exp_ini_int(sec, key, def); }
 int tb_exp_ini_string(const char *sec, const char *key, const char *def, char *out, int n) { return exp_ini_string(sec, key, def, out, n); }
 int tb_ds_get_channel(int sig) { return ds_get_channel(sig); }
 void tb_os_seed_random(int seed) { os_seed_random(seed); }
 void tb_key_flush() { key_flush(); }
+#endif
 void tb_call_tick_hook(int frame) { if (exp_repro_tick_hook) exp_repro_tick_hook(frame); }
 void tb_call_epoch_hook() { if (exp_repro_epoch_hook) exp_repro_epoch_hook(); }
 

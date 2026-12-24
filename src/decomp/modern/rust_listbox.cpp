@@ -37,6 +37,7 @@ bool listbox_cb_v_is_disabled(ui_listbox *l) { return l->is_disabled(); }
 bool listbox_cb_v_send_event(ui_listbox *l, int event, int value) { return l->send_event(event, value); }
 void listbox_cb_v_set_text(ui_listbox_entry *e, const char *s) { e->set_text(s); }
 // The gadget base's members, qualified as the unit calls them; the element's set_hidden / set_visible on a scroll bar.
+#ifndef RUST_LISTBOX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool listbox_cb_g_is_hidden(ui_listbox *l) { return l->ui_gadget::is_hidden(); }
 bool listbox_cb_g_is_mouse_over(ui_listbox *l) { return l->is_mouse_over(); }
 bool listbox_cb_g_has_hotkey(ui_listbox *l, int key) { return l->has_hotkey(key); }
@@ -53,7 +54,9 @@ void listbox_cb_g_dtor(ui_listbox *l) { l->ui_gadget::dtor(); }
 void listbox_cb_g_draw_sunken(ui_listbox *l, Color *colors, int width) { l->draw_sunken(colors, width); }
 void listbox_cb_el_set_hidden(ui_slider *s, bool hide) { s->set_hidden(hide); }
 void listbox_cb_el_set_visible(ui_slider *s, bool show) { s->set_visible(show); }
+#endif
 // The scroll bars and their buttons.
+#ifndef RUST_LISTBOX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void listbox_cb_sl_set_range(ui_slider *s, int content) { s->set_range(content); }
 void listbox_cb_sl_set_pos(ui_slider *s, int pos) { s->set_pos(pos); }
 int listbox_cb_sl_get_pos(ui_slider *s) { return s->get_pos(); }
@@ -62,6 +65,7 @@ void listbox_cb_sl_create_scrollbar(ui_slider *s, ui_gadget *lb, bool horizontal
     s->create_scrollbar(lb, horizontal, marker, id, flags, owned);
 }
 bool listbox_cb_btn_was_clicked(ui_button *b) { return b->was_clicked(); }
+#endif
 // The entries and scroll bars, allocated and deleted as the unit's types (add_entry; remove_entry and clear; the destructor deletes as
 // the base). Not in tools/rust-listbox-difftest.mjs (LISTBOX_DIFFTEST): the test defines the same four, so the objects get its vtables.
 #ifndef LISTBOX_DIFFTEST
@@ -87,14 +91,19 @@ void listbox_cb_delete_base(ui_listbox_entry *e)
 }
 #endif
 // Sound, the timer, keys, strings.
+#ifndef RUST_LISTBOX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void listbox_cb_play_sound(int index) { ui_play_sound(index); }
 void listbox_cb_timer_set(RealtimeTimer *t, int ms) { t->SetTimeout(ms); }
 int listbox_cb_timer_elapsed_ms(RealtimeTimer *t) { return t->GetElapsedTime(); }
 int listbox_cb_key_to_ascii(int key) { return key_to_ascii(key); }
+#endif
 int listbox_cb_tolower(int c) { return tolower(c); }
+#ifndef RUST_LISTBOX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void listbox_cb_trim_whitespace(char *dest, const char *src, int max) { trim_whitespace(dest, src, max); }
+#endif
 int listbox_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 // 2D: gr_string / gr_bitmap / set_clip are the ui_* wrappers here (ui_shift.h), as in the unit.
+#ifndef RUST_LISTBOX_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int listbox_cb_gr_font_height(int font) { return gr_get_font_height(font); }
 char *listbox_cb_gr_fit_string(int *split, char *s, int max_w, int font) { return gr_font_fit_string(split, s, max_w, font); }
 void listbox_cb_gr_string_size(int *w, int *h, const char *s, int len, int font) { gr_get_string_size(w, h, s, len, font); }
@@ -103,6 +112,7 @@ void listbox_cb_gr_set_clip(int x, int y, int w, int h) { gr::set_clip(x, y, w, 
 void listbox_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void listbox_cb_gr_set_color_ptr(Color *c) { gr_set_color_ptr(c); }
 void listbox_cb_gr_bitmap(int bm, int x, int y) { gr_bitmap(bm, x, y, gr_bitmap_wrap_mode); }
+#endif
 void listbox_cb_gr_string(int x, int y, const char *s, int font) { gr_string(x, y, s, font, gr_string_mode); }
 }
 

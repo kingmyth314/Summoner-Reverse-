@@ -392,76 +392,76 @@ mod game {
         static mut arg_type: u32;
         static mut command_argument_int: i32;
 
-        fn pyrul_machival_cb_living_from_handle(h: i32) -> *mut Character;
-        fn pyrul_machival_cb_process_command(types: i32);
-        fn pyrul_machival_cb_print_to_console(text: *const c_char, flags: i32);
-        fn pyrul_machival_cb_frand() -> f32;
-        fn pyrul_machival_cb_rand() -> i32;
-        fn pyrul_machival_cb_rand_int_range(lo: i32, hi: i32) -> i32;
-        fn pyrul_machival_cb_rand_weighted_index(weights: *mut f32, n: i32) -> i32;
-        fn pyrul_machival_cb_timer_set(t: *mut GameTimer, ms: i32);
-        fn pyrul_machival_cb_timer_set_random(t: *mut GameTimer, lo: i32, hi: i32);
-        fn pyrul_machival_cb_timer_invalidate(t: *mut GameTimer);
-        fn pyrul_machival_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-        fn pyrul_machival_cb_timer_get_elapsed(t: *mut GameTimer) -> i32;
-        fn pyrul_machival_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        fn pyrul_machival_cb_ai_go_idle(s: *mut ai_state);
-        fn pyrul_machival_cb_ai_enter_combat(s: *mut ai_state);
-        fn pyrul_machival_cb_ai_count_attackers(s: *mut ai_state) -> i32;
-        fn pyrul_machival_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
-        fn pyrul_machival_cb_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
-        fn pyrul_machival_cb_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
-        fn pyrul_machival_cb_ai_combat_face_target(s: *mut ai_state, t: *mut Character) -> bool;
-        fn pyrul_machival_cb_ai_boss_get_attack_move_id(s: *mut ai_state) -> i32;
-        fn pyrul_machival_cb_ai_claim_attack_slot(s: *mut ai_state, self_c: *mut Character, attacker: *mut Character, ms: i32,
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_living_from_handle")] fn pyrul_machival_cb_living_from_handle(h: i32) -> *mut Character;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_console_saves_process_command")] fn pyrul_machival_cb_process_command(types: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_engine_misc_print_to_console")] fn pyrul_machival_cb_print_to_console(text: *const c_char, flags: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_engine_misc_frand")] fn pyrul_machival_cb_frand() -> f32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rand")] fn pyrul_machival_cb_rand() -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_rand_int_range")] fn pyrul_machival_cb_rand_int_range(lo: i32, hi: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_rand_weighted_index")] fn pyrul_machival_cb_rand_weighted_index(weights: *mut f32, n: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_mem_time_gt_SetTimeout")] fn pyrul_machival_cb_timer_set(t: *mut GameTimer, ms: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_mem_time_gt_SetRandomTimeout")] fn pyrul_machival_cb_timer_set_random(t: *mut GameTimer, lo: i32, hi: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_mem_time_gt_invalidate")] fn pyrul_machival_cb_timer_invalidate(t: *mut GameTimer);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_mem_time_gt_elapsed")] fn pyrul_machival_cb_timer_elapsed(t: *mut GameTimer) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_mem_time_gt_GetElapsedTime")] fn pyrul_machival_cb_timer_get_elapsed(t: *mut GameTimer) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_set_mode")] fn pyrul_machival_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_go_idle")] fn pyrul_machival_cb_ai_go_idle(s: *mut ai_state);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_enter_combat")] fn pyrul_machival_cb_ai_enter_combat(s: *mut ai_state);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_count_attackers")] fn pyrul_machival_cb_ai_count_attackers(s: *mut ai_state) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ac_combat_approach")] fn pyrul_machival_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ac_combat_melee_attack")] fn pyrul_machival_cb_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ac_combat_close_in")] fn pyrul_machival_cb_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ac_combat_face_target")] fn pyrul_machival_cb_ai_combat_face_target(s: *mut ai_state, t: *mut Character) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_boss_get_attack_move_id")] fn pyrul_machival_cb_ai_boss_get_attack_move_id(s: *mut ai_state) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_claim_attack_slot")] fn pyrul_machival_cb_ai_claim_attack_slot(s: *mut ai_state, self_c: *mut Character, attacker: *mut Character, ms: i32,
                                                   slot: i32);
-        fn pyrul_machival_cb_ai_alert_guards(s: *mut ai_state, attacker: *mut Character);
-        fn pyrul_machival_cb_ai_add_cast_at_target(s: *mut ai_state, spell: i32, target: *mut Character, priority: i32) -> i32;
-        fn pyrul_machival_cb_ai_add_cast_at_point(s: *mut ai_state, spell: i32, pos: *mut vector3, layer: i32, priority: i32)
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ac_alert_guards_of_target")] fn pyrul_machival_cb_ai_alert_guards(s: *mut ai_state, attacker: *mut Character);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_add_cast_at_target")] fn pyrul_machival_cb_ai_add_cast_at_target(s: *mut ai_state, spell: i32, target: *mut Character, priority: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_add_cast_at_point")] fn pyrul_machival_cb_ai_add_cast_at_point(s: *mut ai_state, spell: i32, pos: *mut vector3, layer: i32, priority: i32)
             -> i32;
-        fn pyrul_machival_cb_ai_is_attacking(s: *mut ai_state) -> bool;
-        fn pyrul_machival_cb_ai_is_combat_sub16(s: *mut ai_state) -> bool;
-        fn pyrul_machival_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        fn pyrul_machival_cb_ai_disable_2f(s: *mut ai_state);
-        fn pyrul_machival_cb_ai_can_be_knocked_down(s: *mut ai_state) -> bool;
-        fn pyrul_machival_cb_ai_knock_down(s: *mut ai_state, ms: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_is_attacking")] fn pyrul_machival_cb_ai_is_attacking(s: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_is_combat_sub16")] fn pyrul_machival_cb_ai_is_combat_sub16(s: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_is_mode")] fn pyrul_machival_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_disable_2f")] fn pyrul_machival_cb_ai_disable_2f(s: *mut ai_state);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_can_be_knocked_down")] fn pyrul_machival_cb_ai_can_be_knocked_down(s: *mut ai_state) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ai_knock_down")] fn pyrul_machival_cb_ai_knock_down(s: *mut ai_state, ms: i32);
         fn pyrul_machival_cb_combat_is_busy(c: *mut Character) -> bool;
         fn pyrul_machival_cb_combat_update(c: *mut Character, move_id: i32) -> bool;
         fn pyrul_machival_cb_combat_test_defense(a: *mut u8, b: *mut u8) -> bool;
         fn pyrul_machival_cb_combat_resolve_hit_vs(a: *mut u8, b: *mut u8) -> bool;
-        fn pyrul_machival_cb_get_current_move(c: *mut Character) -> *mut u8;
-        fn pyrul_machival_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        fn pyrul_machival_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        fn pyrul_machival_cb_move_finished(c: *mut Character, mv: i32) -> bool;
-        fn pyrul_machival_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
-        fn pyrul_machival_cb_set_6ac(c: *mut Character, v: f32);
-        fn pyrul_machival_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        fn pyrul_machival_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        fn pyrul_machival_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
-        fn pyrul_machival_cb_get_anim_elapsed(instance: *mut u8, anim: i32) -> f32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_get_current_move")] fn pyrul_machival_cb_get_current_move(c: *mut Character) -> *mut u8;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_find_move")] fn pyrul_machival_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_play_move")] fn pyrul_machival_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_move_finished")] fn pyrul_machival_cb_move_finished(c: *mut Character, mv: i32) -> bool;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_move_trigger_fired")] fn pyrul_machival_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_set_6ac")] fn pyrul_machival_cb_set_6ac(c: *mut Character, v: f32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_harm_get_max_stat")] fn pyrul_machival_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_motion_distance_between_edges")] fn pyrul_machival_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_char_harm_perform_spell_cast")] fn pyrul_machival_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ci_get_anim_elapsed")] fn pyrul_machival_cb_get_anim_elapsed(instance: *mut u8, anim: i32) -> f32;
         fn pyrul_machival_cb_find_mesh_tag(c: *mut Character, name: *const c_char) -> i32;
         fn pyrul_machival_cb_bone_world_transform(c: *mut Character, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
                                                   out_orient: *mut matrix, out_pos: *mut vector3);
-        fn pyrul_machival_cb_set_from_forward(m: *mut matrix, fwd: *const vector3);
-        fn pyrul_machival_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
-        fn pyrul_machival_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
-        fn pyrul_machival_cb_normalize(v: *mut vector3);
-        fn pyrul_machival_cb_normalize_safe(v: *mut vector3);
-        fn pyrul_machival_cb_normalize_safe_length(v: *mut vector3) -> f32;
-        fn pyrul_machival_cb_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32,
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_matrix_set_from_forward")] fn pyrul_machival_cb_set_from_forward(m: *mut matrix, fwd: *const vector3);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_matrix_set_from_forward_up")] fn pyrul_machival_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_matrix_set_from_angles")] fn pyrul_machival_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_vq_v3_normalize")] fn pyrul_machival_cb_normalize(v: *mut vector3);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_vq_v3_normalize_safe")] fn pyrul_machival_cb_normalize_safe(v: *mut vector3);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_vq_v3_normalize_safe_length")] fn pyrul_machival_cb_normalize_safe_length(v: *mut vector3) -> f32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_object_life_spell_cast_execute")] fn pyrul_machival_cb_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32,
                                                 a: i32, b: i32, c: i32);
-        fn pyrul_machival_cb_spell_fire_missile(spell: i32, missile: i32, caster: *mut Character, target: *mut Character,
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_spells_spell_fire_missile")] fn pyrul_machival_cb_spell_fire_missile(spell: i32, missile: i32, caster: *mut Character, target: *mut Character,
                                                 start: *const vector3, orient: *const matrix) -> i32;
-        fn pyrul_machival_cb_spell_place_ground_effect(spell: i32, caster: i32, pos: *const vector3, owner: i32,
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_spells_spell_place_ground_effect")] fn pyrul_machival_cb_spell_place_ground_effect(spell: i32, caster: i32, pos: *const vector3, owner: i32,
                                                        orient: *const matrix) -> i32;
-        fn pyrul_machival_cb_fx_count_spells_1a_1d_4e() -> i32;
-        fn pyrul_machival_cb_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
-        fn pyrul_machival_cb_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32,
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_fx_fx_count_spells_1a_1d_4e")] fn pyrul_machival_cb_fx_count_spells_1a_1d_4e() -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_boss_target_list_build")] fn pyrul_machival_cb_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_boss_target_list_pick")] fn pyrul_machival_cb_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32,
                                                    exclude_cur: bool, mask: u32) -> i32;
-        fn pyrul_machival_cb_boss_target_list_find(list: *mut boss_target, count: i32, handle: i32) -> i32;
-        fn pyrul_machival_cb_offense_point_name(i: i32) -> *const c_char;
-        fn pyrul_machival_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
-        fn pyrul_machival_cb_navpoint_find(name: *const c_char) -> *mut u8;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_evil_joseph_boss_target_list_find")] fn pyrul_machival_cb_boss_target_list_find(list: *mut boss_target, count: i32, handle: i32) -> i32;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_characterinfo_offense_point_name")] fn pyrul_machival_cb_offense_point_name(i: i32) -> *const c_char;
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_tables_game_frame_boss_ai_parse_table")] fn pyrul_machival_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
+        #[cfg_attr(feature = "retired_pyrul_machival", link_name = "rs_ls_common_navpoint_find")] fn pyrul_machival_cb_navpoint_find(name: *const c_char) -> *mut u8;
         fn pyrul_machival_cb_mp_is_client() -> bool;
         fn pyrul_machival_cb_mp_is_host() -> bool;
         fn pyrul_machival_cb_mp_send_swi_boss(boss: *mut Character, mode: i32, submode: i32);

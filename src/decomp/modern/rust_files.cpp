@@ -393,6 +393,7 @@ int files_w_printf(const char *f, ...)
         w_add(K_PRINTF, v, "%.190s", text);
     return v;
 }
+#ifndef RUST_FILES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int files_w_timer_get(int scale)
 {
     if (wmode == W_REPLAY) {
@@ -404,6 +405,7 @@ int files_w_timer_get(int scale)
         w_add(K_TIMER, v, "%d", scale);
     return v;
 }
+#endif
 time_t files_w_time(time_t *t)
 {
     if (wmode == W_REPLAY) {
@@ -477,6 +479,7 @@ void files_w_linefile_delete(LineFile *f)
         return;
     delete f;
 }
+#ifndef RUST_FILES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *files_w_allocate_in_commonblock(int size)
 {
     if (wmode == W_REPLAY) {
@@ -494,6 +497,7 @@ void files_w_deallocate_from_commonblock(void *p)
         return;
     deallocate_from_commonblock(p);
 }
+#endif
 
 LONG files_w_RegOpenKeyExA(HKEY h, LPCSTR sub, DWORD opt, REGSAM sam, PHKEY out)
 {
@@ -687,6 +691,7 @@ void files_w_exit(int code)
     }
     exit(code);
 }
+#ifndef RUST_FILES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void files_w_os_poll()
 {
     if (wmode == W_REPLAY) {
@@ -781,6 +786,7 @@ void files_w_ui_draw_text_box(int x, int y, int w, int h)
     if (wmode == W_REC)
         w_add(K_TEXTBOX, 0, "%d|%d|%d|%d", x, y, w, h);
 }
+#endif
 void files_w_gr_string(int x, int y, const char *text, int len)
 {
     if (wmode == W_REPLAY) {
@@ -792,6 +798,7 @@ void files_w_gr_string(int x, int y, const char *text, int len)
     if (wmode == W_REC)
         w_add(K_STRING, 0, "%d|%d|%.150s|%d", x, y, S(text), len);
 }
+#ifndef RUST_FILES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void files_w_gr_flip()
 {
     if (wmode == W_REPLAY) {
@@ -804,9 +811,11 @@ void files_w_gr_flip()
         w_add(K_FLIP, 0, "");
 }
 void files_w_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
+#endif
 
 // ---- Calls into other units --------------------------------------------------------------------------------------------
 
+#ifndef RUST_FILES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void files_cb_file_get_filename(char *out, const char *path) { file_get_filename(out, path); }
 void files_cb_file_set_cd_root(const char *path) { file_set_cd_root(path); }
 char *files_cb_file_get_full_dir(int path_id, char *out) { return file_get_full_dir(path_id, out); }
@@ -814,6 +823,7 @@ int files_cb_parse_string(TextFile *tf, char *dest, int size, char open_quote, c
 {
     return tf->ParseString(dest, size, open_quote, close_quote);
 }
+#endif
 const char *files_cb_xstr(int id) { return localize_strings[id]; }
 const char *files_cb_install_path() { return install_path; }
 const char *files_cb_cd_root_path() { return cd_root_path; }

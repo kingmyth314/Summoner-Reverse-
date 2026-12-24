@@ -63,6 +63,7 @@ extern "C" int ls_iona_cb_stricmp(const char *a, const char *b) { return _stricm
 extern "C" const char *ls_iona_cb_xstr(int id) { return localize_strings[id]; }
 extern "C" const char *ls_iona_cb_level_script_name() { return level_script_name; }
 extern "C" const char *ls_iona_cb_level_prev_filename() { return level_prev_filename; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ls_iona_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 extern "C" void ls_iona_cb_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
 extern "C" int ls_iona_cb_music_find_by_name(const char *name) { return music_find_by_name(name); }
@@ -80,14 +81,18 @@ extern "C" void ls_iona_cb_npc_send_go(const char *name) { script_npc_send_go(na
 extern "C" void ls_iona_cb_npc_talk(const char *name) { script_npc_talk(name); }
 extern "C" bool ls_iona_cb_player_near_navpoint(const char *name, float dist) { return script_player_near_navpoint(name, dist); }
 extern "C" bool ls_iona_cb_navpoint_get_position(const char *name, vector3 *pos, matrix *orient) { return navpoint_get_position(name, pos, orient); }
+#endif
 extern "C" void ls_iona_cb_camera_cut_to_view_stub(vector3 *pos, matrix *orient, float distance, float a, float b) { game_camera.cut_to_view_stub(pos, orient, distance, a, b); }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_iona_cb_camera_set_target_cur_character() { game_camera.set_target(cur_character); }
 extern "C" void ls_iona_cb_camera_snap_to_target(bool update_target, bool full) { game_camera.snap_to_target(update_target, full); }
 extern "C" void ls_iona_cb_camera_set_mode(int mode) { game_camera.set_mode(mode); }
 extern "C" void ls_iona_cb_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
 extern "C" Character *ls_iona_cb_party_member_join(const char *name, int level, bool leader, bool place, int index) { return party_member_join(name, level, leader, place, index); }
+#endif
 extern "C" item_info *ls_iona_cb_character_equipment(Character *c, int slot) { return c->equipment[slot]; }
 extern "C" int ls_iona_cb_item_type_index(item_info *item) { return item->type - item_types; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ls_iona_cb_item_page_in(int type, int slot, int unused) { return item_page_in(type, slot, unused); }
 extern "C" int ls_iona_cb_set_topic_available(const char *speaker, const char *topic, bool available) { return conversation_db.set_topic_available(speaker, topic, available); }
 extern "C" void ls_iona_cb_disable_player_input() { script_disable_player_input(); }
@@ -99,7 +104,9 @@ extern "C" void ls_iona_cb_timer_set_timeout(GameTimer *t, int ms) { t->SetTimeo
 extern "C" void ls_iona_cb_gr_fade_out(int ms) { gr_fade_out(ms); }
 extern "C" void ls_iona_cb_gr_fade_in(int ms) { gr_fade_in(ms); }
 extern "C" float ls_iona_cb_gr_get_fade_level() { return gr_get_fade_level(); }
+#endif
 extern "C" void ls_iona_cb_set_level_entry_point(int entry) { level_entry_point = entry; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_iona_cb_place_party_at_starts() { script_place_party_at_starts(); }
 extern "C" int ls_iona_cb_party_count_item_by_name(const char *name) { return party_count_item_by_name(name); }
 extern "C" void ls_iona_cb_party_member_say(const char *name, const char *text, float time) { script_party_member_say(name, text, time); }
@@ -111,31 +118,48 @@ extern "C" void ls_iona_cb_trigger_set_script_use_by_refname(const char *ref_nam
 extern "C" void ls_iona_cb_trigger_set_exit_by_refname(const char *ref_name) { level_trigger_set_exit_by_refname(ref_name); }
 extern "C" void ls_iona_cb_trigger_trip_cur_character(int *out_id, int *out_index) { level_trigger_trip(cur_character, out_id, out_index); }
 extern "C" void ls_iona_cb_hud_show_message(const char *text) { hud_show_message(text); }
+#endif
 extern "C" void ls_iona_cb_set_titus_combat_enabled(bool on) { titus_combat_enabled = on; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ls_iona_cb_lobj_find_by_name(const char *name) { return lobj_find_by_name(name); }
+#endif
 extern "C" lobj *ls_iona_cb_lobj_at(int index) { return &lobjs[index]; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" lobj *ls_iona_cb_lobj_from_index(int index) { return lobj_from_index(index); }
+#endif
 extern "C" vector3 *ls_iona_cb_lobj_pos(lobj *l) { return &l->pos; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_iona_cb_two_stage_get(bool *open, bool *locked, lobj *l) { savegame_state.two_stage_get(open, locked, l); }
 extern "C" int ls_iona_cb_fx_create_world(const char *effect, bool flag) { return fx_create_world(effect, flag); }
+#endif
 extern "C" vector3 *ls_iona_cb_obj_pos_from_handle(int handle) { return &obj_from_handle(handle)->pos; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int ls_iona_cb_avoid_spline_create(avoid_spline_def *def) { return avoid_spline_create(def); }
 extern "C" void ls_iona_cb_avoid_spline_free(int index) { avoid_spline_free(index); }
+#endif
 extern "C" void ls_iona_cb_empty_frame_hook_40acc0() { empty_frame_hook_40acc0(); }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_iona_cb_tentacle_beast_battle_update() { tentacle_beast_battle_update(); }
+#endif
 extern "C" void ls_iona_cb_tentacle_begin_sink(int i, int ms) { tentacle_begin_sink(&tentacle_beast_tentacles[i], ms); }
 extern "C" Character *ls_iona_cb_tentacle_character(int i) { return tentacle_beast_tentacles[i].character; }
 extern "C" void ls_iona_cb_character_or_flags(Character *c, unsigned flags) { c->flags |= flags; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void ls_iona_cb_character_go_idle(Character *c) { c->ai.go_idle(); }
+#endif
 extern "C" void ls_iona_cb_character_clear_prop_tag(Character *c) { c->prop_tag = 0; }
 extern "C" Player *ls_iona_cb_party_first() { return party_list.next; }
 extern "C" Player *ls_iona_cb_party_next(Player *p) { return p->next; }
 extern "C" Player *ls_iona_cb_party_sentinel() { return &party_list; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" Character *ls_iona_cb_player_character(Player *p) { return living_from_handle(p->handle); }
+#endif
 extern "C" int ls_iona_cb_action_kind(dialogue_action *a) { return a->kind; }
 extern "C" const char *ls_iona_cb_action_name(dialogue_action *a) { return a->name; }
+#ifndef RUST_LS_IONA_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" bool ls_iona_cb_catacombs_lobj_state(const char *name) { return ls_catacombs_lobj_state(name); }
 extern "C" bool ls_iona_cb_sewerboss_golems_dead() { return ls_sewerboss_golems_dead(); }
+#endif
 
 // ---- The counters' names (the Rust's C_* order) ----------------------------------------------------------------------
 

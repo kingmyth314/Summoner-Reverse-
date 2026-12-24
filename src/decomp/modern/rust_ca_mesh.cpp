@@ -53,8 +53,11 @@ static_assert(sizeof(bezier) == 0xf4, "ca_mesh.rs bezier");
 // ---- The shims: the Rust's way to the C++ outside the ported functions --------------------------------------------------
 
 extern "C" {
+#ifndef RUST_CA_MESH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ca_mesh_cb_bm_load(const char *name, int a, int b) { return bm_load(name, a, b); }
+#endif
 void ca_mesh_cb_bezier_init(bezier *curve) { new (curve) bezier(); }
+#ifndef RUST_CA_MESH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ca_mesh_cb_bezier_set_points(bezier *curve, int n, vector3 **pts) { curve->set_points(n, pts); }
 void ca_mesh_cb_bezier_eval(bezier *curve, vector3 *out, float t) { curve->eval(out, t); }
 void ca_mesh_cb_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
@@ -74,6 +77,7 @@ void ca_mesh_cb_shade(ubyte *r, ubyte *g, ubyte *b, const vector3 *pos, const ve
     lights_shade_vertices(r, g, b, pos, n, dynamic, dynamic_only, colour);
 }
 bool ca_mesh_cb_check_facing(const vector3 *n, const vector3 *p) { return gr_check_normal_facing(n, p); }
+#endif
 void ca_mesh_cb_glide_set_mode(int additive) { gr_glide_set_mode(additive ? gr_mode_particle_additive : gr_mode_mesh_alpha); }
 int ca_mesh_cb_glide_tcache_set(int tmu, int bm, int section, float *us, float *vs, bool load)
 {
@@ -104,14 +108,18 @@ void ca_mesh_cb_gl_setup()
     glColorPointer(4, GL_UNSIGNED_BYTE, 0, ca_gl_mesh_colors);
     glVertexPointer(3, GL_FLOAT, 0, ca_skin_positions);
 }
+#ifndef RUST_CA_MESH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ca_mesh_cb_gl_set_bitmap(int bm, int stage) { gr_opengl_set_bitmap(gr_mode_mesh_alpha, bm, stage); }
 void ca_mesh_cb_gl_draw(int count) { glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, ca_mesh_indices); }
+#endif
 // ca_render_mesh's OpenGL case: the public name (modern/vk_dispatch.cpp: OpenGL or Vulkan).
+#ifndef RUST_CA_MESH_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ca_mesh_cb_render_opengl(vim *mesh, vector3 *pos, matrix *orient, gr_light_desc *light, int a5, int has_instance,
                               int a7, int a8)
 {
     gr_opengl_render_character_mesh(mesh, pos, orient, light, a5, has_instance, a7, a8);
 }
+#endif
 }
 
 // tools/rust-ca_mesh-difftest.mjs compiles the shims above with CA_MESH_DIFFTEST and defines the public names itself.

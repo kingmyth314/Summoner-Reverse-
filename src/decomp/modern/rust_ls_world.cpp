@@ -96,12 +96,15 @@ static bool rust_side_quiet;   // the Rust side of a comparison runs: its prints
 #endif
 
 extern "C" {
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_world_cb_get_flag(int level, const char *name) { return savegame_state.get_flag(level, name); }
 void ls_world_cb_set_flag(int level, const char *name, bool value) { savegame_state.set_flag(level, name, value); }
 int ls_world_cb_get_int(int level, const char *name) { return savegame_state.get_int(level, name); }
 void ls_world_cb_set_int(int level, const char *name, int value) { savegame_state.set_int(level, name, value); }
 float ls_world_cb_get_float(int level, const char *name) { return savegame_state.get_float(level, name); }
+#endif
 void ls_world_cb_set_float(int level, const char *name, float value) { savegame_state.set_float(level, name, value); }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_world_cb_game_stage_get() { return game_stage_get(); }
 void ls_world_cb_game_stage_set(int stage) { game_stage_set(stage); }
 void ls_world_cb_trigger_set_exit(const char *name, const char *script) { level_trigger_set_exit(name, script); }
@@ -111,24 +114,35 @@ int ls_world_cb_music_find_by_name(const char *name) { return music_find_by_name
 void ls_world_cb_music_play(int index, bool loop) { music_play(index, loop); }
 void ls_world_cb_wm_timer_set_timeout(int ms) { ls_worldmap1_encounter_timer.SetTimeout(ms); }
 bool ls_world_cb_wm_timer_elapsed() { return ls_worldmap1_encounter_timer.elapsed(); }
+#endif
 Character *ls_world_cb_cur_character() { return cur_character; }
 Character *ls_world_cb_living_sentinel() { return &living_list; }
 Character *ls_world_cb_char_live_next(Character *c) { return c->live_next; }
 int ls_world_cb_char_type(Character *c) { return c->type; }
 unsigned ls_world_cb_char_flags(Character *c) { return c->flags; }
 void ls_world_cb_char_set_flags(Character *c, unsigned flags) { c->flags = flags; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_char_set_ai_active(Character *c, int on) { c->set_ai_active(on); }
+#endif
 float ls_world_cb_char_walk_speed(Character *c) { return c->walk_speed; }
 float ls_world_cb_char_run_speed(Character *c) { return c->run_speed; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_char_set_speed_scale(Character *c, float speed, bool now) { c->set_speed_scale(speed, now); }
+#endif
 void ls_world_cb_char_pos(Character *c, vector3 *out) { *out = c->pos; }
 int ls_world_cb_char_layer(Character *c) { return c->layer; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float ls_world_cb_char_get_698(Character *c) { return c->get_698(); }
 void ls_world_cb_char_extract_angles(Character *c, float *p, float *b, float *h) { c->orient.extract_angles(p, b, h); }
+#endif
 float ls_world_cb_char_hp(Character *c) { return c->hp; }   // NULL faults here, as the original's unchecked read
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float ls_world_cb_frand() { return frand(); }
+#endif
 bool ls_world_cb_ai_paused() { return Ai_paused; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_hud_show_message(const char *text) { hud_show_message(text); }
+#endif
 const char *ls_world_cb_xstr(int id) { return localize_strings[id]; }
 void ls_world_cb_print(const char *text)
 {
@@ -138,12 +152,15 @@ void ls_world_cb_print(const char *text)
 #endif
     printf("%s", text);
 }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
+#endif
 char *ls_world_cb_level_filename() { return level_filename; }
 char *ls_world_cb_level_script_name() { return level_script_name; }
 char *ls_world_cb_level_prev_filename() { return level_prev_filename; }
 void ls_world_cb_set_player_start(int slot, navpoint *nav) { level_player_starts[slot] = nav; }
 void ls_world_cb_set_level_entry_point(int entry) { level_entry_point = entry; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ls_world_cb_party_count_item_by_name(const char *name) { return party_count_item_by_name(name); }
 void ls_world_cb_npc_set_disabled(const char *name, bool disabled) { script_npc_set_disabled(name, disabled); }
 void ls_world_cb_play_cutscene(const char *name, void (*done)()) { script_play_cutscene(name, done); }
@@ -161,6 +178,7 @@ void ls_world_cb_set_topic_available(const char *speaker, const char *topic, boo
 {
     conversation_db.set_topic_available(speaker, topic, available);
 }
+#endif
 // The boss fields (ls_world/ffi.rs, B_*).
 int ls_world_cb_boss_get(int field)
 {
@@ -195,17 +213,23 @@ void ls_world_cb_boss_set(int field, int value)
     case 10: pyrul_combat_enabled = value; break;
     }
 }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *ls_world_cb_serpent_get_rider() { return serpent_get_rider(); }
 Character *ls_world_cb_phoenix_find_rider() { return phoenix_find_rider(); }
 Character *ls_world_cb_ghost_find_rider() { return ghost_find_rider(); }
 void ls_world_cb_ghost_minions_deactivate() { ghost_minions_deactivate(); }
+#endif
 const char *ls_world_cb_action_name(dialogue_action *action) { return action->name; }
 int ls_world_cb_console_calling() { return calling_a_command_function; }
 int ls_world_cb_console_help() { return doing_help_for_comand; }
 int ls_world_cb_console_status() { return checking_status_for_command; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_process_command(int arg_types) { process_command(arg_types); }
+#endif
 unsigned ls_world_cb_arg_type() { return arg_type; }
+#ifndef RUST_LS_WORLD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ls_world_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 char *ls_world_cb_string_buffer() { return string_buffer; }
 bool ls_world_cb_fixed_build()
 {

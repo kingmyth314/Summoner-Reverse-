@@ -217,6 +217,7 @@ void gl_backend_w_swap_buffers(HDC dc)
 // ---- The shims (the Rust's calls out of the unit) ------------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_GL_BACKEND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int gl_backend_cb_current_frame(int bm) { return bm_get_current_frame(bm); }
 int gl_backend_cb_bytes_per_pixel(int format) { return bm_bytes_per_pixel(format); }
 void gl_backend_cb_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
@@ -227,13 +228,16 @@ void *gl_backend_cb_get_mempool() { return get_current_mempool(); }
 void gl_backend_cb_set_mempool(void *pool) { set_current_mempool((Mempool *)pool); }
 void *gl_backend_cb_new(size_t size) { return operator new(size); }
 void gl_backend_cb_delete(void *p) { operator delete(p); }
+#endif
 void gl_backend_cb_read_packed_pixels() { os_registry_read_dword(NULL, "PackedPixels", (DWORD *)&gr_opengl_packed_pixels, 1); }
 void gl_backend_cb_exit(int code) { exit(code); }
 void gl_backend_cb_message(int which, int n)
 {
     sprintf(string_buffer, which ? "Couldn't lock bitmap %d\n" : "WARNING: VRAM is at %d instead of zero after flushing!\n", n);
 }
+#ifndef RUST_GL_BACKEND_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float gl_backend_cb_scale_by_far_clip(float f) { return gr_scale_by_far_clip(f); }
+#endif
 void gl_backend_cb_swap_buffers() { gl_backend_w_swap_buffers(gl_hdc); }
 void *gl_backend_cb_get_proc(int client)
 {

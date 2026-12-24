@@ -137,6 +137,7 @@ HRESULT sndstream_w_dsb_unlock(void *b, void *p1, DWORD n1, void *p2, DWORD n2)
     return ((IDirectSoundBuffer *)b)->Unlock(p1, n1, p2, n2);
 }
 HRESULT sndstream_w_dsb_stop(void *b) { return ((IDirectSoundBuffer *)b)->Stop(); }
+#ifndef RUST_SNDSTREAM_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 MMRESULT sndstream_w_timeSetEvent(UINT delay, UINT res, LPTIMECALLBACK fn, DWORD_PTR user, UINT flags)
 {
     return SX_API(timeSetEvent)(delay, res, fn, user, flags);
@@ -197,6 +198,7 @@ MMRESULT sndstream_w_acmDriverPriority(HACMDRIVERID id, DWORD prio, DWORD flags)
     return SX_API(acmDriverPriority)(id, prio, flags);
 }
 MMRESULT sndstream_w_acmDriverClose(HACMDRIVER had, DWORD flags) { return SX_API(acmDriverClose)(had, flags); }
+#endif
 }
 
 // ---- the per-thread check state, and the side calls ---------------------------------------------------------------------

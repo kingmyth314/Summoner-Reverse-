@@ -292,21 +292,30 @@ static gr::Mode mode_of(unsigned bits)
 
 extern "C" {
 // ---- File (made in every mode: the Rust's comparison reads the file a second time) ------------------------------------------
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_f_open(File *f, const char *name) { return f->open(name, 1, PATH_ANY); }
 int level_load_f_close(File *f) { return f->close(); }
 int level_load_f_error(File *f) { return f->error(); }
 int level_load_f_check_flags(File *f, int mask) { return f->check_flags(mask); }
+#endif
 int level_load_f_check_version(File *f, int v) { return f->check_version(v); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_f_get_version(File *f) { return f->get_version(); }
 void level_load_f_set_version(File *f, int v) { f->set_version(v); }
 int level_load_f_seek(File *f, int pos, int origin) { return f->seek(pos, origin); }
+#endif
 int level_load_f_read(File *f, void *buf, int len) { return f->read(buf, len, 0, 0); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_f_read_int(File *f) { return f->read_int(0, 0); }
 short level_load_f_read_int16(File *f) { return f->read_int16(0, 0); }
+#endif
 float level_load_f_read_float(File *f) { return f->read_float(0, 0); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_f_read_vector(File *f, vector3 *v) { f->read_vector(v, 0, &file_zero_vector); }
 void level_load_f_read_quaternion(File *f, quaternion *q) { f->read_quaternion(q, 0, &file_identity_quaternion); }
+#endif
 void level_load_f_read_string_buf(File *f, char *buf, int max) { f->read_string_buf(buf, max, 0, 0); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_f_write_int(File *f, int v) { f->write_int(v); }
 void level_load_f_write_quaternion(File *f, const quaternion *q) { f->write_quaternion(q); }
 void level_load_f_write_string(File *f, const char *s, int len) { f->write_string(s, len); }
@@ -321,37 +330,57 @@ void level_load_f_sync_int16(File *f, short *v) { f->sync_int16(v, 0, 0); }
 void level_load_f_sync_uint16(File *f, ushort *v) { f->sync_uint16(v, 0, 0); }
 void level_load_f_sync_int(File *f, int *v) { f->sync_int(v, 0, 0); }
 void level_load_f_sync_uint(File *f, unsigned int *v) { f->sync_uint(v, 0, 0); }
+#endif
 void level_load_f_sync_float(File *f, float *v) { f->sync_float(v, 0, 0); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_f_sync_vector(File *f, vector3 *v) { f->sync_vector(v, 0, &file_zero_vector); }
 void level_load_f_sync_quaternion(File *f, quaternion *q) { f->sync_quaternion(q, 0, &file_identity_quaternion); }
 void level_load_f_sync_matrix(File *f, matrix *m) { f->sync_matrix(m, 0, &file_default_matrix); }
+#endif
 void level_load_f_sync_string_buf(File *f, char *buf, int size) { f->sync_string_buf(buf, size, 0, 0); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_f_sync_bytes(File *f, void *buf, int len) { f->sync_bytes(buf, len, 0); }
+#endif
 void level_load_f_sync_vector_array(File *f, vector3 *v, int n) { file_sync_vector_array(f, v, n, 0, &file_zero_vector); }
 void level_load_f_sync_pair_array(File *f, vector2 *v, int n) { file_sync_float_pair_array(f, v, n, 0, &vector2_zero); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_f_sync_int16_array(File *f, short *v, int n) { file_sync_int16_array(f, v, n); }
+#endif
 
 // ---- TextFile ---------------------------------------------------------------------------------------------------------------
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_t_open(TextFile *tf, const char *name) { return tf->Open(name, 9999999); }
 void level_load_t_close(TextFile *tf) { tf->Close(); }
+#endif
 int level_load_t_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 int level_load_t_peek(TextFile *tf, const char *s) { return tf->Peek(s); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_t_at_end(TextFile *tf) { return tf->AtEnd(); }
 void level_load_t_expect(TextFile *tf, const char *s) { tf->Expect(s); }
+#endif
 void level_load_t_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_t_get_position(TextFile *tf, TextFilePosition *p) { tf->GetPosition(p); }
 void level_load_t_set_position(TextFile *tf, TextFilePosition *p) { tf->SetPosition(p); }
+#endif
 
 // ---- Reads and pure helpers ---------------------------------------------------------------------------------------------------
 void level_load_r_set_pool(int on) { set_current_mempool(on ? &level_mempool : NULL); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *level_load_r_pool_alloc(unsigned int size) { return level_mempool.allocate_in_mempool(size); }
 char *level_load_r_names_add(StringPool *p, const char *s) { return p->Add(s); }
+#endif
 void level_load_r_geom_block_ctor(s3d_geom_block *p) { ::new ((void *)p) s3d_geom_block; }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_r_geom_block_read(s3d_geom_block *p, File *f) { p->read(f); }
+#endif
 void level_load_r_lobj_ctor(lobj *p) { ::new ((void *)p) lobj; }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int level_load_r_lobj_get_layer(lobj *p) { return p->get_layer_n(0); }
 void level_load_r_lobj_set_layer(lobj *p, int layer) { p->set_layer_n(0, layer); }
+#endif
 void level_load_r_timer_ctor(GameTimer *p) { ::new ((void *)p) GameTimer; }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void level_load_r_timer_invalidate(GameTimer *p) { p->invalidate(); }
 void level_load_r_perp(vector3 *out, const vector3 *a, const vector3 *b, const vector3 *c) { vector3_perp(out, a, b, c); }
 void level_load_r_normalize(vector3 *v)
@@ -362,13 +391,16 @@ void level_load_r_normalize(vector3 *v)
 #endif
 }
 void level_load_r_quat_to_matrix(const quaternion *q, matrix *m) { q->to_matrix_b(m); }
+#endif
 void level_load_r_quat_from_matrix(quaternion *q, const matrix *m)
 {
     quaternion t(m);
     *q = t;
 }
 int level_load_r_bm_has_alpha(int bm) { return bm_has_alpha(bm); }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *level_load_r_bm_get_filename(int bm) { return bm_get_filename(bm); }
+#endif
 int level_load_r_gr_mode() { return gr_screen.mode; }
 // The CRT's qsort with the original comparator: doors without a path all have the name "", and the order of equal
 // names is the algorithm's.
@@ -402,6 +434,7 @@ void *level_load_h_new_array(size_t size)
     next_block = num_blocks;
     return calloc(1, size ? size : 1);      // a difference already: lost
 }
+#ifndef RUST_LEVEL_LOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *level_load_h_new(size_t size) { return ::operator new(size); }
 void level_load_h_delete(void *p)
 {
@@ -435,6 +468,7 @@ void level_load_h_names_release(StringPool *p)
     }
     memcpy((void *)p, (const void *)&replay_names, sizeof *p);
 }
+#endif
 
 // ---- The world ------------------------------------------------------------------------------------------------------------------
 #define W_VOID(kind, h, call)                                                                                            \

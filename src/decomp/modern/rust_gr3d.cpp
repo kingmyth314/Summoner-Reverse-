@@ -30,11 +30,13 @@
 
 extern "C" void gr3d_cb_zbuffer_clear(bool on) { gr_zbuffer_clear(on); }
 extern "C" void gr3d_cb_d3d_default_transforms(float zfar) { gr_d3d_set_default_transforms(d3d_device, zfar); }
+#ifndef RUST_GR3D_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void gr3d_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 extern "C" void gr3d_cb_tmapper_multipass(int nv, gr_multipass_vertex **verts, int npasses, gr_tmapper_pass *passes)
 {
     gr_tmapper_multipass(nv, verts, npasses, passes);
 }
+#endif
 
 #ifndef RUST_GR3D_RETIRED   // link-build --retire: src/rust/notes/retire.md
 void cpp_gr3d_light_desc_reset(gr_light_desc *d) { RG_CPP_REF(gr3d_light_desc_cpp, d)->reset(); }

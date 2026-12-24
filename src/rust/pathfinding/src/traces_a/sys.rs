@@ -65,8 +65,8 @@ extern "C" {
     pub fn ta_dir() -> *const c_char;
     pub fn ta_log(line: *const c_char);
     pub fn ta_gl_shim_mode() -> c_int;
-    pub fn ta_bm_filename(bm: c_int) -> *const c_char;
-    pub fn ta_bm_dimensions(bm: c_int, w: *mut c_int, h: *mut c_int);
+    #[cfg_attr(feature = "retired_traces_a", link_name = "rs_bitmaps_get_filename")] pub fn ta_bm_filename(bm: c_int) -> *const c_char;
+    #[cfg_attr(feature = "retired_traces_a", link_name = "rs_bitmaps_get_dimensions")] pub fn ta_bm_dimensions(bm: c_int, w: *mut c_int, h: *mut c_int);
     pub fn ta_bm_anim_frame(bm: c_int) -> c_int;
     pub fn ta_credits_timer_valid() -> c_int;
 }

@@ -43,19 +43,27 @@
 // ---- The shims: the Rust's way to the C++ of other units -------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ci_slerp(quaternion *out, const quaternion *a, const quaternion *b, float t) { quaternion_slerp(out, a, b, t); }
 void rs_cb_ci_m43_set(matrix43 *m, const quaternion *q, const vector3 *p) { m->set(*q, *p); }
+#endif
 void rs_cb_ci_m43_mul(matrix43 *out, const matrix43 *a, const matrix43 *b) { *out = *a * *b; }
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ci_m43_get_rotation(const matrix43 *m, matrix *out) { m->get_rotation(out); }
+#endif
 void rs_cb_ci_m43_inverse(const matrix43 *m)
 {
     matrix43 r = m->inverse();   // dropped, as in get_bone_bind_inverse
     (void)r;
 }
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ci_mat_extract_angles(const matrix *m, float *p, float *b, float *h) { m->extract_angles(p, b, h); }
+#endif
 void rs_cb_ci_mat_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int rs_cb_ci_v3_is_valid(const vector3 *v) { return v->is_valid(); }
 void rs_cb_ci_v3_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
+#endif
 void rs_cb_ci_track_rotation(anim_track *t, int time, quaternion *out) { *out = t->get_rotation(time, 0); }
 void rs_cb_ci_track_position(anim_track *t, int time, vector3 *out) { *out = t->get_position(time); }
 void rs_cb_ci_skel_root_velocity(skeleton *s, vector3 *out) { *out = s->get_root_velocity(); }
@@ -65,17 +73,21 @@ void rs_cb_ci_null_anim(const ca_character *ch, int i)
     sprintf(string_buffer, "Character has NULL anim: %s (%d)\n", ch->name, i);
     VSDK_ERROR("D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character_instance.cpp", 1435, string_buffer);
 }
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ci_page_in(int bm) { gr_page_in(bm, 0); }
 void rs_cb_ci_progress() { progress_update(0); }
+#endif
 void rs_cb_ci_mem_indent() { mem_report_indent(); }
 void rs_cb_ci_mem_unindent() { mem_report_unindent(); }
 int rs_cb_ci_mem_is_verbose() { return mem_report_is_verbose(); }
 void rs_cb_ci_mem_line_empty(const char *label) { mem_report_line(label, ""); }
 void rs_cb_ci_mem_line_int(const char *label, int value) { mem_report_line(label, "%d", value); }
+#ifndef RUST_CHARACTER_INSTANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ci_ca_init(int arg) { ca_init(arg); }
 void rs_cb_ci_ca_init_globals() { ca_init_globals_2ee4598(); }
 void rs_cb_ci_ca_close() { ca_close(); }
 void rs_cb_ci_ca_close_globals() { ca_close_globals_544a40(); }
+#endif
 // The unit's own allocations, as its new / delete expressions (scalar delete of the arrays, as the original).
 ci_bone_matrix *rs_cb_ci_new_bone_cache(int n) { return new ci_bone_matrix[n]; }
 matrix43 *rs_cb_ci_new_m43(int n) { return new matrix43[n]; }

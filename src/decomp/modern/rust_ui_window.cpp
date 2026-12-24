@@ -128,9 +128,11 @@ void ui_window_cb_gadget_delete(ui_gadget *g)
     ::operator delete((void *)g);
 }
 bool ui_window_cb_gadget_is_owned(ui_gadget *g) { return g->is_owned(); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 ui_gadget *ui_window_cb_gadget_hit_test(ui_gadget *g, int x, int y) { return g->hit_test(x, y); }
 int  ui_window_cb_gadget_get_screen_x(ui_gadget *g, int offset) { return g->get_screen_x(offset); }
 int  ui_window_cb_gadget_get_screen_y(ui_gadget *g, int offset) { return g->get_screen_y(offset); }
+#endif
 void ui_window_cb_gadget_find_nearest(int dir, ui_gadget *g, int x, int y)
 {
     switch (dir) {
@@ -141,65 +143,85 @@ void ui_window_cb_gadget_find_nearest(int dir, ui_gadget *g, int x, int y)
     }
 }
 // ui_current_gadget may be NULL here, as in window.cpp's ui_window::process (ui_gadget::clear_focus tests `this`, D27234).
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_gadget_clear_focus(ui_gadget *g) { g->clear_focus(); }
 void ui_window_cb_element_get_size(ui_element *e, int *w, int *h) { e->get_size(w, h); }
 void ui_window_cb_element_init(ui_element *e, int kind, int x, int y, int w, int h, int id) { e->ui_element::init(kind, x, y, w, h, id); }
 void ui_window_cb_element_dtor(ui_element *e) { e->ui_element::dtor(); }
+#endif
 bool ui_window_cb_element_is_hidden(ui_element *e) { return e->ui_element::is_hidden(); }
 bool ui_window_cb_element_is_disabled(ui_element *e) { return e->ui_element::is_disabled(); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_ui_init() { ui_init(); }
+#endif
 // 2D: the names below are the units' (experimental/ui_shift.h makes gr_bitmap_stretched, gr_rect and gr_string the
 // widescreen wrappers, as it does in the units).
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_gr_reset_clip() { gr::reset_clip(); }
 void ui_window_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void ui_window_cb_gr_set_color_ptr(Color *c) { gr_set_color_ptr(c); }
 void ui_window_cb_gr_set_color_text() { gr_set_color_ptr(&ui_color_text); }
+#endif
 void ui_window_cb_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh)
 {
     gr_bitmap_stretched(bm, x, y, w, h, sx, sy, sw, sh, gr_bitmap_wrap_mode);
 }
 void ui_window_cb_gr_rect(int x, int y, int w, int h) { gr_rect(x, y, w, h, gr_rect_mode, 1.0f); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_draw_bevel(int x, int y, int w, int h, Color *light, Color *dark, int width, int inset)
 {
     ui_draw_bevel(x, y, w, h, light, dark, width, inset);
 }
+#endif
 void ui_window_cb_gr_string(int x, int y, const char *s) { gr_string(x, y, s, -1, gr_string_mode); }
 void ui_window_cb_gr_get_string_size(int *w, int *h, const char *s) { gr_get_string_size(w, h, s, -1, -1); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int  ui_window_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 void ui_window_cb_ui_bitmap_scaled(int bm, int x, int y) { ui_bitmap_scaled(bm, x, y, gr_bitmap_wrap_mode); }
 int  ui_window_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
 void ui_window_cb_bm_get_dimensions(int bm, int *w, int *h) { bm_get_dimensions(bm, w, h); }
 float ui_window_cb_ui_get_scale() { return ui_get_scale(); }
+#endif
 void ui_window_cb_progress_update(int flags) { progress_update(flags); }
 // OS, timers, sounds.
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_mouse_get_delta(int *dx, int *dy, int *dz) { mouse_get_delta(dx, dy, dz); }
+#endif
 bool ui_window_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 bool ui_window_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button); }
 bool ui_window_cb_point_in_rect(int px, int py, int x, int y, int w, int h) { return point_in_rect(px, py, x, y, w, h); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_timer_invalidate(int *t) { ((RealtimeTimer *)t)->invalidate(); }
 void ui_window_cb_timer_set(int *t, int ms) { ((RealtimeTimer *)t)->SetTimeout(ms); }
+#endif
 bool ui_window_cb_timer_valid(int *t) { return ((RealtimeTimer *)t)->valid(); }
 bool ui_window_cb_timer_elapsed(int *t) { return ((RealtimeTimer *)t)->elapsed(); }
 void ui_window_cb_game_play_sound(int handle) { game_play_sound(handle, 1.0f, 0, 0, 0); }
 void ui_window_cb_sound_play_2d(int sound) { sound_play_2d(sound, 1.0f); }
 // The game.
 bool ui_window_cb_game_is_paused() { return game_is_paused(); }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_game_pause() { game_pause(0, 0); }
 void ui_window_cb_game_unpause() { game_unpause(); }
+#endif
 void ui_window_cb_ui_screen_stop_player() { ui_screen_stop_player(); }
 void ui_window_cb_mp_send_container_close(container *c, int num_taken, int num_items, item_obj **items, bool *selected)
 {
     mp_send_container_close(c->handle, num_taken, num_items, items, selected);
 }
 int  ui_window_cb_container_num_items(container *c) { return c->num_items; }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 item_obj *ui_window_cb_container_get_item(container *c, int i) { return c->get_item(i); }
 void ui_window_cb_container_remove_item(container *c, item_obj *it) { c->remove_item(it); }
 int  ui_window_cb_item_is_gold(item_obj *it) { return it->is_gold(); }
+#endif
 int  ui_window_cb_item_count(item_obj *it) { return it->count; }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_item_display_name(char *buf, item_obj *it) { item_get_display_name(buf, it->item->type); }
 void ui_window_cb_item_obj_pickup(item_obj *it, int flag) { item_obj_pickup(it, flag); }
 void ui_window_cb_party_inventory_sort() { party_inventory_sort(party_inventory, party_inventory_count); }
 void ui_window_cb_obj_mark_for_delete(void *o) { obj_mark_for_delete(o); }
+#endif
 // The formatting stays C (the translated text 701 is a format); 700 goes through "%s" as the unit's MODERN_BUILD form.
 void ui_window_cb_message_one()
 {
@@ -213,7 +235,9 @@ void ui_window_cb_message_many(int picked)
     sprintf(msg, XSTR("%d items picked up", 701), picked);
     hud_show_message(msg);
 }
+#ifndef RUST_UI_WINDOW_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ui_window_cb_interface_close_to_play() { interface_set_screen(0, 0); }
+#endif
 }
 static_assert(sizeof(RealtimeTimer) == 4 && offsetof(RealtimeTimer, value) == 0, "rust_ui_window: RealtimeTimer is its int");
 

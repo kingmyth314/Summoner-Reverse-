@@ -151,6 +151,7 @@ static gr::Mode mode_of(unsigned bits)
 }
 
 extern "C" {
+#ifndef RUST_DIALOGUE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int dialogue_cb_gr_get_font_height(int font) { return gr_get_font_height(font); }
 int dialogue_cb_gr_split_str(int *len, int *off, const char *s, int max_w, int max_lines, char ignore, int font)
 {
@@ -246,6 +247,7 @@ void dialogue_cb_tf_close(TextFile *tf)
     DRY_RETURN();
     tf->Close();
 }
+#endif
 int dialogue_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 }
 

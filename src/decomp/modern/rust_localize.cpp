@@ -92,12 +92,18 @@ extern "C" void rs_cb_localize_tf_close(void *p)
         if (p == tf_store[k])
             tf_used[k] = false;
 }
+#ifndef RUST_LOCALIZE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_localize_tf_rewind(void *tf) { ((TextFile *)tf)->Rewind(); }
+#endif
 extern "C" int rs_cb_localize_tf_skip_to(void *tf, const char *s) { return ((TextFile *)tf)->SkipTo(s, NULL); }
+#ifndef RUST_LOCALIZE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" void rs_cb_localize_tf_skip_to_next_line(void *tf) { ((TextFile *)tf)->SkipToNextLine(); }
 extern "C" void rs_cb_localize_tf_expect(void *tf, const char *s) { ((TextFile *)tf)->Expect(s); }
+#endif
 extern "C" int rs_cb_localize_tf_accept(void *tf, const char *s) { return ((TextFile *)tf)->Accept(s); }
+#ifndef RUST_LOCALIZE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 extern "C" int rs_cb_localize_tf_parse_int(void *tf) { return ((TextFile *)tf)->ParseInt(); }
+#endif
 extern "C" int rs_cb_localize_tf_parse_string(void *tf, char *dest, int size, int open, int close)
 {
     return ((TextFile *)tf)->ParseString(dest, size, (char)open, (char)close);

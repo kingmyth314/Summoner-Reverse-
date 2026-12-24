@@ -76,6 +76,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_CUTSCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 char *rs_cutscene_cb_get_name(Character *c) { return c->get_name(); }
 int rs_cutscene_cb_fx_attach_to_character(const char *name, int handle, int tag, int source, bool a, bool b)
 {
@@ -84,7 +85,9 @@ int rs_cutscene_cb_fx_attach_to_character(const char *name, int handle, int tag,
 int rs_cutscene_cb_fx_add_effect_zero(const char *name) { return fx_add_effect(name, &vector3_zero, &identity_matrix, 0); }
 void rs_cutscene_cb_vfx_preload(const char *name) { vfx_preload(name, NULL); }
 void rs_cutscene_cb_snd_level_page_in() { snd_level_page_in(); }
+#endif
 int rs_cutscene_cb_snd_get_handle(const char *name) { return snd_get_handle(name, 1.0f, 1.0f, 1.0f, 0, true); }
+#ifndef RUST_CUTSCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cutscene_cb_fx_destroy(int h) { fx_destroy(h); }
 void rs_cutscene_cb_snd_stop(int s) { snd_stop(s); }
 void rs_cutscene_cb_snd_free(int s) { snd_free(s); }
@@ -122,12 +125,14 @@ void rs_cutscene_cb_clear_all_effects(Character *c) { c->clear_all_effects(); }
 bool rs_cutscene_cb_ai_is_mode(Character *c, int mode, int sub) { return c->ai.is_mode(mode, sub); }
 void rs_cutscene_cb_ai_go_idle(Character *c) { c->ai.go_idle(); }
 int rs_cutscene_cb_name_hash_nocase(const char *s) { return name_hash_nocase(s); }
+#endif
 void rs_cutscene_cb_hover_tints_clear()
 {
     hover_tint_set_object(NULL, 0, 0, 0);
     hover_tint_set_character(NULL, 0, 0, 0);
 }
 void rs_cutscene_cb_gr_set_vsync(bool on) { gr_set_vsync(on); }
+#ifndef RUST_CUTSCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cutscene_cb_serpent_walk_anim() { serpent_set_cutscene_walk_anim(); }
 void rs_cutscene_cb_snd_level_release() { snd_level_release(); }
 void rs_cutscene_cb_snd_stop_fade(int s, int ms) { snd_stop_fade(s, ms); }
@@ -141,8 +146,10 @@ void rs_cutscene_cb_level_ambient_unpause_all() { level_ambient_unpause_all(); }
 void rs_cutscene_cb_camera_end_sequence(bool restore) { game_camera.end_sequence(restore); }
 void rs_cutscene_cb_fog_set_distances(float near_dist, float far_dist) { fog_set_distances(near_dist, far_dist); }
 void rs_cutscene_cb_level_vis_force_end() { level_vis_force_end(); }
+#endif
 void rs_cutscene_cb_printf_int(const char *fmt, int v) { printf(fmt, v); }
 void rs_cutscene_cb_printf(const char *fmt) { printf(fmt); }
+#ifndef RUST_CUTSCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cutscene_cb_effects_release_cutscene_memory() { effects_release_cutscene_memory(); }
 void rs_cutscene_cb_frametime_restore_limits() { frametime_restore_limits(); }
 void rs_cutscene_cb_ui_input_unlock() { ui_input_unlock(); }
@@ -153,9 +160,11 @@ void rs_cutscene_cb_gr_fade_out(int ms) { gr_fade_out(ms); }
 void rs_cutscene_cb_levelrender_fade_reset() { levelrender_fade_reset(); }
 void rs_cutscene_cb_combat_mode_set(bool on) { combat_mode_set(on); }
 bool rs_cutscene_cb_game_is_paused() { return game_is_paused(); }
+#endif
 // The cutscene clock: FIXED_BUILD's timeGetTime macro of the unit ([Debug] FixedFrameTime's virtual clock, else
 // timeGetTime).
 unsigned int rs_cutscene_cb_time_ms() { return exp_repro_time_ms(); }
+#ifndef RUST_CUTSCENE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cutscene_cb_gameseq_set_state(int s) { gameseq_set_state(s); }
 int rs_cutscene_cb_snd_play_streamed(int h, float volume, float pan) { return snd_play_streamed(h, volume, pan); }
 void rs_cutscene_cb_camera_start_sequence(cutscene_camera_sequence *seq) { game_camera.start_sequence(seq); }
@@ -168,6 +177,7 @@ void rs_cutscene_cb_script_entries_frame() { cutscene_script_entries_frame(); }
 Character *rs_cutscene_cb_get_mount(Character *c) { return c->get_mount(); }
 Character *rs_cutscene_cb_living_from_handle(int h) { return living_from_handle(h); }
 void rs_cutscene_cb_game_change_level(const char *level, char *script) { game_change_level(level, script); }
+#endif
 }
 
 // ---- The module, the report -------------------------------------------------------------------------------------------

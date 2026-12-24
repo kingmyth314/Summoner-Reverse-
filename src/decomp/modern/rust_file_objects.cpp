@@ -80,6 +80,7 @@ void modern_ft_table_open(const char *, const char *, int);   // modern/file_tra
 
 // ---- The shims the Rust calls ----------------------------------------------------------------------------------------
 extern "C" {
+#ifndef RUST_FILE_OBJECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void file_objects_cb_TextFile_Close(TextFile *t) { t->Close(); }
 void file_objects_cb_TextFile_Rewind(TextFile *t) { t->Rewind(); }
 int file_objects_cb_packfile_find_in_packfile(const char *vpp, const char *name, int *size, int *offset)
@@ -92,10 +93,12 @@ int file_objects_cb_File_read(File *f, void *buf, int len, int min_ver, int unus
 int file_objects_cb_File_close(File *f) { return f->close(); }
 void *file_objects_cb_allocate_in_commonblock(int size) { return allocate_in_commonblock(size); }
 void file_objects_cb_deallocate_from_commonblock(void *p) { deallocate_from_commonblock(p); }
+#endif
 void file_objects_cb_table_open(const char *name, const char *buf, int size)
 {
     modern_ft_table_open(name, buf, size);
 }
+#ifndef RUST_FILE_OBJECTS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void file_objects_cb_crc_init(Crc32 *c) { c->init(); }
 unsigned int file_objects_cb_crc_update(Crc32 *c, const void *buf, int len) { return c->update(buf, len); }
 void file_objects_cb_StringPool_Init(StringPool *p, char *pool, int max_length, bool allocated) { p->Init(pool, max_length, allocated); }
@@ -103,6 +106,7 @@ void file_objects_cb_StringPool_Allocate(StringPool *p, int max_length) { p->All
 void file_objects_cb_StringPool_Release(StringPool *p) { p->Release(); }
 void file_objects_cb_TextBuffer_clear(TextBuffer *t) { t->clear(); }
 void file_objects_cb_TextBuffer_append(TextBuffer *t, const char *s) { t->append(s); }
+#endif
 char *file_objects_cb_new_array(size_t size) { return new char[size]; }
 void file_objects_cb_delete(void *p) { delete (char *)p; }   // the C++'s `delete buf` (operator delete)
 int file_objects_cb_fclose(FILE *fp) { return fclose(fp); }

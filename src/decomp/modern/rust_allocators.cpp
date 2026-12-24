@@ -50,7 +50,9 @@ void rs_allocators_NoRlsAllocPool_Align(NoRlsAllocPool *);
 extern unsigned long long rs_allocators_counters[AL_COUNT];
 
 // The shims the Rust calls.
+#ifndef RUST_ALLOCATORS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void allocators_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
+#endif
 void allocators_cb_sprintf_size(char *buf, size_t size) { sprintf(buf, "Failed to allocate %d bytes\n", size); }
 }
 

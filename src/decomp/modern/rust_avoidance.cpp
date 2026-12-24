@@ -71,6 +71,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_AVOIDANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float avoidance_cb_vector2_len(const vector2 *v) { return v->len(); }
 float avoidance_cb_vector2_len_sq(const vector2 *v) { return v->len_sq(); }
 float avoidance_cb_vector2_normalize(vector2 *v) { return v->normalize(); }
@@ -93,10 +94,13 @@ int avoidance_cb_pf_cells_along_segment(int layer, int size, const vector2 *a, c
     return pf_cells_along_segment(layer, size, a, b);
 }
 int avoidance_cb_pf_next_search_id() { return pf_next_search_id(); }
+#endif
 pf_graph *avoidance_cb_pf_graph(int size, int layer) { return &pf_graphs[size][layer]; }
+#ifndef RUST_AVOIDANCE_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int avoidance_cb_timer_get(int scale) { return timer_get(scale); }
 void avoidance_cb_process_command(int arg_types) { process_command(arg_types); }
 void avoidance_cb_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
+#endif
 }
 
 RG_COUNTERS(F_COUNT);

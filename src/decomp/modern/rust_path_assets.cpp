@@ -166,6 +166,7 @@ static int progress_muted_calls;
 #endif
 
 extern "C" {
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int path_assets_File_open(File *f, const char *name, int mode, int path_id) { return f->open(name, mode, path_id); }
 int path_assets_File_close(File *f) { return f->close(); }
 int path_assets_File_read_int(File *f) { return f->read_int(0, 0); }
@@ -173,9 +174,13 @@ unsigned int path_assets_File_read_uint(File *f) { return f->read_uint(0, 0); }
 unsigned short path_assets_File_read_uint16(File *f) { return f->read_uint16(0, 0); }
 short path_assets_File_read_int16(File *f) { return f->read_int16(0, 0); }
 char path_assets_File_read_int8(File *f) { return f->read_int8(0, 0); }
+#endif
 float path_assets_File_read_float(File *f) { return f->read_float(0, 0); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool path_assets_File_read_bool(File *f, bool def) { return f->read_bool(0, def); }
+#endif
 int path_assets_File_read(File *f, void *buf, int len) { return f->read(buf, len, 0, 0); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_File_set_version(File *f, int v) { f->set_version(v); }
 int path_assets_File_seek(File *f, int pos, int origin) { return f->seek(pos, origin); }
 bool path_assets_File_eof(File *f) { return f->eof(); }
@@ -185,14 +190,20 @@ void path_assets_FileReader_attach_file(FileReader *r, File *f) { r->attach_file
 void path_assets_TextFile_Expect(TextFile *tf, const char *s) { tf->Expect(s); }
 bool path_assets_TextFile_Accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 bool path_assets_TextFile_Peek(TextFile *tf, const char *s) { return tf->Peek(s); }
+#endif
 void path_assets_TextFile_ParseString(TextFile *tf, char *buf, int max, char open, char close) { tf->ParseString(buf, max, open, close); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float path_assets_TextFile_ParseFloat(TextFile *tf) { return tf->ParseFloat(); }
 int path_assets_TextFile_ParseInt(TextFile *tf) { return tf->ParseInt(); }
 void path_assets_TextFile_Close(TextFile *tf) { tf->Close(); }
+#endif
 
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
 void *path_assets_operator_new(size_t size) { return ::operator new(size); }
+#endif
 void *path_assets_operator_new_array(size_t size) { return ::operator new[](size); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_set_current_mempool(Mempool *pool) { set_current_mempool(pool); }
 int path_assets_timer_get(int scale) { return timer_get(scale); }
 void path_assets_file_change_ext(char *out, const char *name, const char *ext) { file_change_ext(out, name, ext); }
@@ -212,28 +223,42 @@ bool path_assets_progress_update(int flags)
 void path_assets_avoid_reset() { avoid_reset(); }
 void path_assets_avoid_seglists_clear_refs() { avoid_seglists_clear_refs(); }
 void path_assets_pf_select_graph(int size, int layer) { pf_select_graph(size, layer); }
+#endif
 bool path_assets_vector2_nearly_equal(const vector2 *a, const vector2 *b) { return vector2::nearly_equal(a, b); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_ai_path_free(ai_path *p) { ai_path_free(p); }
+#endif
 void path_assets_atexit_pathfinding() { atexit(pathfinding_atexit_free); }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int path_assets_item_type_find(const char *name) { return item_type_find(name); }
 int path_assets_charinfo_find_by_name(const char *name) { return charinfo_find_by_name(name); }
 void path_assets_cutscene_camera_tracks_clear() { cutscene_camera_tracks_clear(); }
 void path_assets_cutscene_read_track(cutscene_camera_sequence *seq, File *f, float start) { seq->read_track(f, start); }
+#endif
 int path_assets_cutscene_path_id() { return cutscene_path_id; }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_cutscene_script_unload() { cutscene_script_unload(); }
+#endif
 navpoint *path_assets_navpoint_at(int i) { return &cutscene_navpoints[i]; }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void path_assets_script_parse_navpoint(navpoint *nav, TextFile *tf) { script_parse_navpoint(nav, tf); }
 void path_assets_script_parse_objects(TextFile *tf, bool level) { script_parse_objects(tf, level); }
+#endif
 const char *path_assets_level_filename() { return level_filename; }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int path_assets_cutscene_script_stringpool_length() { return cutscene_script_stringpool.GetLength(); }
+#endif
 skeleton *path_assets_skeleton_new(const char *filename, const char *name, bool is_state, int unused, bool root_rotation)
 {
     return new skeleton(filename, name, is_state, unused, root_rotation);
 }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool path_assets_skeleton_read(skeleton *s, FileReader *r, const char *name, int path_id) { return s->read(r, name, path_id); }
 int path_assets_ca_preload_find(const char *name, int *offset, int *size) { return ca_preload_find(name, offset, size); }
+#endif
 int *path_assets_ca_preload_offsets() { return ca_preload_offsets; }
 int *path_assets_ca_preload_sizes() { return ca_preload_sizes; }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 vim *path_assets_vim_load_file(FileReader *r, int bm_arg) { return vim_load_file(r, bm_arg); }
 void path_assets_vim_read_header(FileReader *r, vim_header *hdr) { vim_read_header(r, hdr); }
 int path_assets_vim_read(FileReader *r, vim *mesh, int reload, int bm_arg, vim_header *hdr) { return vim_read(r, mesh, reload, bm_arg, hdr); }
@@ -249,12 +274,15 @@ move_info *path_assets_characterinfo_add_move() { return characterinfo_add_move(
 const char *path_assets_script_anim_pool_add(const char *s) { return charinfo_script_anim_pool.Add(s); }
 void path_assets_instance_reset_anims(character_instance *ci, bool clear_weights) { ci->reset_anims(clear_weights); }
 void path_assets_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
+#endif
 Character *path_assets_living_list() { return &living_list; }
+#ifndef RUST_PATH_ASSETS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int path_assets_ca_character_add_skeleton(ca_character *ca, const char *filename, const char *name, bool is_state, int unused,
                                           bool check_dup, bool root_rotation)
 {
     return ca->add_skeleton(filename, name, is_state, unused, check_dup, root_rotation);
 }
+#endif
 void path_assets_vfx_channel_relocate(vfx_channel *ch, char *base) { ch->relocate(base); }
 }
 

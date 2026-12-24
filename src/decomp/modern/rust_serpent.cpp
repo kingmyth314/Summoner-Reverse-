@@ -79,6 +79,7 @@ static const unsigned char fn_checked[F_COUNT] = {
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_SERPENT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_sp_process_command(int types) { process_command(types); }
 void rs_cb_sp_print_to_console(const char *text, int flags) { print_to_console(text, flags); }
 Character *rs_cb_sp_living_from_handle(int h) { return living_from_handle(h); }
@@ -107,7 +108,9 @@ Character *rs_cb_sp_living_entity_create(int type, int info, const vector3 *pos,
 {
     return living_entity_create(type, info, pos, orient, a, layer, level, unused, placed);
 }
+#endif
 const char *rs_cb_sp_level_filename() { return level_filename; }
+#ifndef RUST_SERPENT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_sp_boss_ensure_mount(Character *c) { return boss_ensure_mount(c); }
 void rs_cb_sp_boss_release_mount(Character *c) { boss_release_mount(c); }
 const char *rs_cb_sp_offense_point_name(int i) { return offense_point_name(i); }
@@ -144,10 +147,12 @@ bool rs_cb_sp_timer_elapsed(GameTimer *t) { return t->elapsed(); }
 int rs_cb_sp_timer_remaining(GameTimer *t) { return t->GetRemainingTime(); }
 float rs_cb_sp_frand() { return frand(); }
 int rs_cb_sp_rand() { return rand(); }
+#endif
 bool rs_cb_sp_combat_is_busy(Character *c) { return c->combat.is_busy(); }
 void rs_cb_sp_combat_set_special_skill(Character *c, int skill) { c->combat.set_special_skill_species89(skill); }
 bool rs_cb_sp_test_defense(living_combat *c, living_combat *opp) { return living_combat_test_defense(c, opp); }
 bool rs_cb_sp_resolve_hit_vs(living_combat *c, living_combat *opp) { return living_combat_resolve_hit_vs(c, opp); }
+#ifndef RUST_SERPENT_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_sp_ai_is_mode(ai_state *s, int mode, int sub) { return s->is_mode(mode, sub); }
 int rs_cb_sp_ai_set_mode(ai_state *s, int mode, int sub) { return s->set_mode(mode, sub); }
 void rs_cb_sp_ai_go_idle(ai_state *s) { s->go_idle(); }
@@ -166,6 +171,7 @@ void rs_cb_sp_normalize_safe(vector3 *v) { v->normalize_safe(); }
 void rs_cb_sp_random_direction(vector3 *v) { v->random_direction(); }
 bool rs_cb_sp_pf_find_nearest_navigable_point(vector3 *pos, int size, int layer) { return pf_find_nearest_navigable_point(pos, size, layer); }
 bool rs_cb_sp_pf_point_is_navigable(const vector3 *pos, int size, int layer) { return pf_point_is_navigable(pos, size, layer); }
+#endif
 }
 
 // ---- The counters' report (both modes) ------------------------------------------------------------------------------

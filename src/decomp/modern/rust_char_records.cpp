@@ -262,13 +262,16 @@ static int cr_fault;
 
 extern "C" {
 // The character's own functions and sub-objects.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_link_new(Character *c, int type) { c->link_new(type); }
 void char_records_ai_init(Character *c) { c->ai.init(); }
 void char_records_ai_shutdown(Character *c) { c->ai.shutdown(); }
 void char_records_ai_set_18(Character *c, int style) { c->ai.set_18(style); }
 int char_records_ai_save(Character *c, ubyte *out) { return c->ai.save(out); }
 int char_records_ai_load(Character *c, const ubyte *in) { return c->ai.load(in); }
+#endif
 void char_records_combat_set_owner(Character *c) { c->combat.set_owner(c); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_fill_locomotion_anims(Character *c) { c->fill_locomotion_anims(); }
 void char_records_update_locomotion_anim(Character *c) { c->update_locomotion_anim(); }
 void char_records_find_foot_bones(Character *c) { c->find_foot_bones(); }
@@ -281,7 +284,9 @@ int char_records_get_max_stat(Character *c, int stat) { return c->get_max_stat(s
 move_info *char_records_find_move(Character *c, int category, int id) { return c->find_move(category, id); }
 void char_records_obj_deinit(Character *c) { c->obj::deinit(); }
 bool char_records_locally_controlled(Character *c) { return character_is_locally_controlled(c); }
+#endif
 // The module's own public names.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_scale_stats(Character *c) { c->scale_stats_to_level(); }
 void char_records_set_team(Character *c, int team) { c->set_team(team); }
 void char_records_set_team_mask(Character *c, int team, unsigned int mask) { c->set_team_mask(team, mask); }
@@ -295,7 +300,9 @@ void char_records_floating_text(Character *c, const char *text, float seconds, u
 void char_records_ring_add_xp(const char *ring, int xp, int cap) { ring_add_xp(ring, xp, cap); }
 void char_records_rings_add_xp_all(int xp, int cap) { rings_add_xp_all(xp, cap); }
 void char_records_ring_check(const char *ring, int old_xp, int new_xp) { ring_check_summon_unlock(ring, old_xp, new_xp); }
+#endif
 // The animation instance and the model.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 character_instance *char_records_create_instance(char_info *info, int summon) { return charinfo_create_character_instance(info, summon); }
 void char_records_bounding_sphere(character_instance *ci, vector3 *centre, float *radius) { ci->get_bounding_sphere(centre, radius); }
 void char_records_instance_process(character_instance *ci, float t, bool culled, int lod) { ci->process(t, culled, lod); }
@@ -303,22 +310,28 @@ float char_records_anim_length(character_instance *ci, int anim) { return ci->ge
 void char_records_start_anim(character_instance *ci, int anim, float weight, bool held, float speed) { ci->start_anim(anim, weight, held, speed); }
 int char_records_mesh_tag(character_instance *ci, const char *name) { return ci->character->find_mesh_tag(name); }
 void char_records_bone_transform(character_instance *ci, vector3 *pos, matrix *orient, int bone) { ci->get_bone_transform(pos, orient, bone); }
+#endif
 void char_records_bone_world(Character *c, int bone, matrix *orient, vector3 *pos)
 {
     c->instance->get_bone_world_transform(bone, &c->orient, &c->pos, orient, pos);
 }
 ca_character *char_records_model(character_instance *ci) { return ci->character; }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_model_release(ca_character *model) { character_release(model); }
+#endif
 void char_records_reload_mesh(Character *c, int heavy) { crw_instance(c->instance)->character->reload_mesh(heavy); }
 void char_records_replace_texture(Character *c, int slot, const char *texture)
 {
     crw_instance(c->instance)->character->replace_texture(slot, texture);
 }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_replace_bitmap(int bm, const char *texture) { crw_bm_replace_file(bm, texture, -1); }
 int *char_records_multi_appearance(char_info *info) { return (int *)charinfo_get_multi_appearance(info); }
 int char_records_bm_load(const char *name) { return bm_load(name, -1, -1); }
+#endif
 int char_records_hero_model_index(const char *name) { int i = hero_model_index(name); return cr_fault == 3 && i >= 0 ? (i + 1) % NUM_HERO_MODELS : i; }
 // The character tables.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_records_summon_skill(const char *name) { return summon_skill_from_creature_name(name); }
 char_info *char_records_find_info(int index) { return characterinfo_find_multi_slot(index); }
 void char_records_load_party_anims(char_info *info, int weapon_type, int summon) { characterinfo_load_party_anims(info, weapon_type, 1, summon); }
@@ -326,7 +339,9 @@ void char_records_setup_head(char_info *info, character_instance *ci) { living_e
 void char_records_unload_anims(char_info *info) { charinfo_unload_anims(info); }
 void char_records_multi_slot_release(char_info *info) { multi_charinfo_slot_release(info); }
 int char_records_species_is_hero(int species) { return species_is_hero(species); }
+#endif
 // Items.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_equipment_clear(item_info **e) { equipment_clear(e); }
 void char_records_equipment_free(item_info **e) { equipment_free(e); }
 item_info *char_records_item_create(int type) { return crw_item_create(type); }
@@ -337,30 +352,39 @@ void char_records_item_free(item_info *item) { item_free(item); }
 void char_records_item_page_in(int type, int slot) { item_page_in(type, slot, 0); }
 void char_records_equip(item_info **a, item_info **b, Character *c, int slot, item_info *item) { character_equip_item(a, b, c, slot, item); }
 item_info *char_records_unequip(Character *c, int slot) { return crw_character_unequip_slot(c, slot, 1); }
+#endif
 item_obj *char_records_item_spawn(item_info *item, const vector3 *pos, const matrix *orient, int n)
 {
     return crw_item_obj_spawn(item, pos, orient, n, -1, -1);
 }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_records_item_is_gold(item_obj *it) { return it->is_gold(); }
 container *char_records_container_create(const vector3 *pos, float lock) { return crw_container_obj_create(pos, lock); }
+#endif
 // add_item is a member call the C++ body makes directly: the C++ side has filled the container when the Rust replays.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_container_add(container *b, item_obj *it)
 {
     if (crw_mode != CRW_REPLAY)
         b->add_item(it);
 }
 item_obj *char_records_container_get(container *b, int i) { return b->get_item(i); }
+#endif
 void char_records_container_spawn_loot(int n, item_obj **items, int handle, float lock, const vector3 *pos)
 {
     crw_container_spawn_loot(n, items, handle, lock, pos);
 }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_records_party_count_item(const char *name) { return party_count_item_by_name(name); }
+#endif
 // Lights, effects, sound, the HUD, the network.
 int char_records_light_create(const vector3 *pos, float atten, float r, float g, float b)
 {
     return attached_light_create_from_vfx(pos, 1.0f, atten, r, g, b);
 }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_light_free(int light) { attached_light_free(light); }
+#endif
 void char_records_attach_vfx(const char *name, int handle, int summon)
 {
     set_current_mempool(summon ? &summon_mempool : &level_mempool);
@@ -369,8 +393,10 @@ void char_records_attach_vfx(const char *name, int handle, int summon)
 }
 int char_records_attach_coffin(int handle) { return fx_attach_to_character(spells[0x24].misc_effect, handle, -1, -1, 1, 1); }
 void char_records_sound_at(int sound, const vector3 *pos) { crw_sound_play_3d_at(sound, pos); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_feedback(int species, int event, const vector3 *pos) { crw_feedback_play(species, event, pos); }
 void char_records_highlight(int handle) { crw_hud_set_timed_highlight(handle); }
+#endif
 void char_records_hud_string(int id) { crw_hud_show_message(localize_strings[id]); }
 void char_records_hud_level_message(const char *name, int level)
 {
@@ -384,29 +410,39 @@ int char_records_mp_local() { return mp_local_player ? (int)(mp_local_player->fl
 int char_records_mp_num_players() { return mp_netgame_num_players; }
 int char_records_mp_difficulty() { return mp_game_difficulty; }
 // The party.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Player *char_records_player(int handle) { return player_from_handle(handle); }
 void char_records_player_clear_handle(int handle) { player_clear_handle_of(handle); }
 void char_records_party_remove(Player *p) { party_remove_player(p, false); }
+#endif
 // Experience, the save's integers, the level.
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_records_cheat_xp(int xp) { return exp_cheat_scale_xp(xp); }
 int char_records_xp_for_level(int level) { return xp_for_level(level); }
 int char_records_xp_max_level() { return xp_max_level(); }
 bool char_records_xp_reached(int level, int xp) { return xp_level_reached(level, xp); }
+#endif
 void char_records_xp_gains(int species, short *level, float *hp, short *ap, int *points, int *cap)
 {
     xp_level_up_gains(species, level, hp, ap, points, cap);
     if (cr_fault == 2)
         *hp += 1.0f;
 }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int char_records_save_get(const char *name) { return crw_save.get_int(4, name); }
 void char_records_save_set(const char *name, int value) { crw_save.set_int(4, name, value); }
+#endif
 const char *char_records_level_script_name() { return level_script_name; }
 // Text, timers, vectors, the random numbers.
 int char_records_split(int *lens, int *offsets, const char *text, int width) { return gr_split_str(lens, offsets, text, width, 5, 0, -1); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *char_records_localize_name(const char *name) { return localize_script_name(name); }
 void char_records_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
+#endif
 int char_records_timer_remaining(GameTimer *t) { return t->GetRemainingTime() + (cr_fault == 1 ? 1000 : 0); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_unrotate(vector3 *v, const matrix *m) { v->unrotate(*m); }
+#endif
 float char_records_heading(const matrix *m)
 {
     float p, b, h;
@@ -414,7 +450,9 @@ float char_records_heading(const matrix *m)
     return h;
 }
 void char_records_set_heading(matrix *m, float h) { m->set_from_angles(0.0f, 0.0f, h); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float char_records_frand() { return frand(); }
+#endif
 // The game's own debug output (the C++ side has printed when the Rust replays) and the console command's.
 void char_records_print_medevan()
 {
@@ -438,7 +476,9 @@ void char_records_print_container(container *b, item_obj *first, Character *c)
                first->pos.z, c->pos.x, c->pos.y, c->pos.z);
 }
 void char_records_print_slot(int slot, const char *name) { printf("%d %s\n", slot, name); }
+#ifndef RUST_CHAR_RECORDS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void char_records_command_float() { process_command(ARG_FLOAT); }
+#endif
 void char_records_command_help()
 {
     sprintf(string_buffer, "Usage: %s [float]\nSets %s to the specified value.\n", "chance_gold", "Chance_to_drop_gold");

@@ -64,6 +64,7 @@ static const unsigned char fn_checked[F_COUNT] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 // ---- The shims the Rust calls ---------------------------------------------------------------------------------------
 extern "C" {
 // TextFile's parse members (parse_strings' C++), File::find (vfile's)
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool tables_levels_cb_tf_accept(TextFile *tf, const char *s) { return tf->Accept(s); }
 bool tables_levels_cb_tf_peek(TextFile *tf, const char *s) { return tf->Peek(s); }
 void tables_levels_cb_tf_expect(TextFile *tf, const char *s) { tf->Expect(s); }
@@ -82,12 +83,17 @@ void tables_levels_cb_tf_get_position(TextFile *tf, TextFilePosition *pos) { tf-
 void tables_levels_cb_tf_set_position(TextFile *tf, TextFilePosition *pos) { tf->SetPosition(pos); }
 bool tables_levels_cb_tf_read_line(TextFile *tf, char *dest, int size) { return tf->ReadLine(dest, size); }
 bool tables_levels_cb_file_find(File *f, const char *name, int path_id) { return f->find(name, path_id); }
+#endif
 // the cutscene pool (NoRlsAllocPool's members: module allocators in the Rust build)
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void tables_levels_cb_pool_init(NoRlsAllocPool *p, void *buf, int size) { p->Init(buf, size); }
 void *tables_levels_cb_pool_alloc(NoRlsAllocPool *p, int size) { return p->Alloc(size); }
+#endif
 
 // the rest of the game
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void tables_levels_cb_debug_error(const char *file, int line, const char *msg) { DebugError(file, line, msg); }
+#endif
 bool tables_levels_cb_fixed_build()
 {
 #ifdef FIXED_BUILD
@@ -96,9 +102,12 @@ bool tables_levels_cb_fixed_build()
     return false;
 #endif
 }
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int tables_levels_cb_charinfo_find_by_name(const char *name) { return charinfo_find_by_name(name); }
 const char *tables_levels_cb_localize_get_language_name() { return localize_get_language_name(); }
+#endif
 void tables_levels_cb_localize_remap_charset(char *text, int to_font) { localize_remap_charset(text, to_font); }
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int tables_levels_cb_level_script_find(const char *name) { return level_script_find(name); }
 int tables_levels_cb_name_hash_nocase(const char *name) { return name_hash_nocase(name); }
 int tables_levels_cb_flag_hash_known(unsigned int hash) { return level_script_flag_hash_known(hash); }
@@ -134,7 +143,9 @@ void tables_levels_cb_fog_restore_level_default() { fog_restore_level_default();
 void tables_levels_cb_char_fog_set(float near_dist, float far_dist) { char_fog_set(near_dist, far_dist); }
 void tables_levels_cb_char_fog_disable() { char_fog_disable(); }
 void tables_levels_cb_snd_set_eax_environment(const char *name) { snd_set_eax_environment(name); }
+#endif
 void tables_levels_cb_file_make_path(int path_id, const char *name, char *out) { file_make_path(path_id, name, out); }
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int tables_levels_cb_eax_load_props(const char *path) { return eax_load_props(path); }
 void tables_levels_cb_exp_level_reverb(const char *name)
 {
@@ -148,10 +159,12 @@ void tables_levels_cb_level_create_world_effects() { level_create_world_effects(
 void tables_levels_cb_script_parse_navpoints(TextFile *tf) { script_parse_navpoints(tf); }
 void tables_levels_cb_script_parse_objects(TextFile *tf, bool level) { script_parse_objects(tf, level); }
 void tables_levels_cb_str_copy_append_32(char *out, const char *base, const char *suffix) { str_copy_append_32(out, base, suffix); }
+#endif
 int tables_levels_cb_num_lobjs() { return num_lobjs; }
 lobj *tables_levels_cb_lobjs() { return lobjs; }
 int tables_levels_cb_num_doors() { return num_doors; }
 door_info *tables_levels_cb_doors() { return doors; }
+#ifndef RUST_TABLES_LEVELS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 door_info *tables_levels_cb_door_from_lobj(lobj *l) { return door_from_lobj(l); }
 void tables_levels_cb_quat_to_matrix_b(const quaternion *q, matrix *out) { q->to_matrix_b(out); }
 int tables_levels_cb_lobj_find_by_name(const char *name) { return lobj_find_by_name(name); }
@@ -160,6 +173,7 @@ void tables_levels_cb_sound_ref_load(sound_ref *r, bool load) { sound_ref_load(r
 void tables_levels_cb_automap_labels_clear() { automap_labels_clear(); }
 int tables_levels_cb_automap_label_alloc() { return automap_label_alloc(); }
 int tables_levels_cb_cutscene_parse_visset(cutscene_entry *e, TextFile *tf) { return cutscene_parse_visset(e, tf); }
+#endif
 }
 
 // ---- The module, the report -------------------------------------------------------------------------------------------
