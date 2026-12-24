@@ -542,7 +542,7 @@ mod game {
         fn rs_spells_cb_unrotated(out: *mut V3, v: *const V3, m: *const M3);
         fn rs_spells_cb_rotated(out: *mut V3, v: *const V3, m: *const M3);
         #[cfg_attr(feature = "retired_spells", link_name = "rs_vq_v2_normalize")] fn rs_spells_cb_v2_normalize(v: *mut V2) -> f32;
-        fn rs_spells_cb_matrix_ruf(m: *mut M3, r: *const V3, u: *const V3, f: *const V3);
+        #[cfg_attr(feature = "retired_spells", link_name = "rs_object_life_matrix_ctor_ruf")] fn rs_spells_cb_matrix_ruf(m: *mut M3, r: *const V3, u: *const V3, f: *const V3);
         #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_forward_up")] fn rs_spells_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3);
         #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_forward")] fn rs_spells_cb_set_from_forward(m: *mut M3, f: *const V3);
         #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_axis_angle")] fn rs_spells_cb_set_from_axis_angle(m: *mut M3, axis: *const V3, angle: f32);

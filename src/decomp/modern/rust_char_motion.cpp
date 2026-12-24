@@ -19,7 +19,7 @@
 //     (pf_search_id and the marks made with it: not put back, because a second search must have a new id).
 //   - The small functions called a million times a run are sampled: the first 2,000 outermost calls, then 1 in 64
 //     (fn_hot).
-#ifdef RUST_CHAR_MOTION
+#if defined(RUST_CHAR_MOTION) && !defined(RUST_CHAR_MOTION_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/char_motion.rs)
 
 #include "engine/rust/char_motion_rust.h"   // first: it makes Character derivable
 #include <stdio.h>

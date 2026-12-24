@@ -28,7 +28,7 @@
 //     restored tables (char_infos, num_char_infos, move_infos, the free list); the string pool, the sound table and
 //     the path table give the same answers on the second parse (AddUnique, snd_get_handle, file_add_path return the
 //     existing entry), so the Rust's tables must equal the C++'s byte for byte. The C++'s state stays.
-#ifdef RUST_CHARACTERINFO
+#if defined(RUST_CHARACTERINFO) && !defined(RUST_CHARACTERINFO_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/characterinfo.rs)
 
 #include <string.h>
 #include <stdio.h>

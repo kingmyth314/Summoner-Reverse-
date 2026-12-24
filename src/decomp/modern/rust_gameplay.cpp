@@ -21,7 +21,7 @@
 //     --rust build against the plain build (docs/future/repeatable-runs.md) and the module's difftest
 //     (tools/rust-gameplay-difftest.mjs), whose ordered call log checks that the Rust makes the same calls in the
 //     same order with the same arguments.
-#ifdef RUST_GAMEPLAY
+#if defined(RUST_GAMEPLAY) && !defined(RUST_GAMEPLAY_RETIRED)   // --retire: the whole file is empty (round 15; src/rust/pathfinding/src/rewire/gameplay.rs)
 
 #include <string.h>
 #include <stdio.h>

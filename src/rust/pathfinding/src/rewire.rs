@@ -25,6 +25,8 @@ pub mod bitmaps;
 pub mod boss_ai;
 #[cfg(feature = "retired_ca_mesh")]
 pub mod ca_mesh;
+#[cfg(feature = "retired_camera")]
+pub mod camera;
 #[cfg(feature = "retired_char_harm")]
 pub mod char_harm;
 #[cfg(feature = "retired_char_motion")]

@@ -2314,10 +2314,12 @@ void fx_resume_after_cutscene()
 
 // ---- the hooks (their code is the shared empty function 0x4f13e0, so no address of their own) ----------
 
+#ifndef RUST_FX_RETIRED   // link-build --retire: the Rust side has its own empty hook
 // folded (0x4f13e0, empty_function)  Confidence: likely. fx_link_character_obj's hook (fx, character).
 void fx_link_hook(effect_object *fx, Character *c)
 {
 }
+#endif
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
