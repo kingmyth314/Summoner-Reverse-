@@ -242,7 +242,10 @@ impl Test {
             0 | 1 => {}
             2 => f.extend(b".*"),
             3 => f.push(b'.'),
-            4 => f.extend(format!(".{}", r.below(400)).bytes()),
+            4 => {
+                let most = if r.below(4) == 0 { 1100 } else { 400 }; // the smallest number has 1,074 decimals
+                f.extend(format!(".{}", r.below(most)).bytes())
+            }
             _ => f.extend(format!(".{}", r.below(20)).bytes()),
         }
         let c = *r.pick(convs);
@@ -535,7 +538,10 @@ fn main() {
             };
             let (x, y) = (read(fa), read(fb));
             let k = x.iter().zip(&y).position(|(a, b)| a != b).unwrap_or(0);
-            println!("  fprintf: {} and {} bytes written, first difference at {k}: {:?} {:?}", x.len(), y.len(), show(&x[k.saturating_sub(20)..]), show(&y[k.saturating_sub(20)..]));
+            println!("  fprintf: {} and {} bytes written", x.len(), y.len());
+            if x != y {
+                println!("  first difference at {k}: {:?} {:?}", show(&x[k.saturating_sub(20)..]), show(&y[k.saturating_sub(20)..]));
+            }
             t.row("fprintf's file", x.is_empty() || x != y, |_| "the two files differ".into());
         }
         // 6. What cfmt defines and C does not: no argument is read that was not given.
