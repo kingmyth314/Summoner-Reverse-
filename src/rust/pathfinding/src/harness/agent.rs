@@ -21,22 +21,30 @@ static mut OUT: [u8; OUT_SIZE] = [0; OUT_SIZE];
 static mut OUT_LEN: usize = 0;
 
 /// One result line (agent.cpp's out: bounded; past the end lines are dropped).
+/// The arguments are evaluated before the size test, as a C++ call does: many commands act inside an argument (`run_sync(..)`), and until
+/// 2026-12-24 such a command did not run once the buffer was full (round 15, fault F2: items-popup). Each `v` below is a new variable.
 macro_rules! out {
+    (@bind $fmt:literal [$($v:ident)*] $a:expr, $($rest:expr,)*) => {
+        match $a { v => out!(@bind $fmt [$($v)* v] $($rest,)*) }
+    };
+    (@bind $fmt:literal [$($v:ident)*]) => {
+        if OUT_LEN + 3 <= OUT_SIZE {
+            let room = OUT_SIZE - OUT_LEN - 2;
+            let p = OUT.as_mut_ptr().add(OUT_LEN) as *mut c_char;
+            let mut n = snprintf_ms!(p, room, cs!($fmt) $(, $v)*) as isize;
+            if n < 0 || n as usize >= room {
+                n = memchr_len(p as *const u8, room) as isize;
+            }
+            OUT_LEN += n as usize;
+            OUT[OUT_LEN] = b'\n';
+            OUT_LEN += 1;
+            OUT[OUT_LEN] = 0;
+        }
+    };
     ($fmt:literal $(, $a:expr)* $(,)?) => {{
         #[allow(unused_unsafe)]
         unsafe {
-            if OUT_LEN + 3 <= OUT_SIZE {
-                let room = OUT_SIZE - OUT_LEN - 2;
-                let p = OUT.as_mut_ptr().add(OUT_LEN) as *mut c_char;
-                let mut n = snprintf_ms!(p, room, cs!($fmt) $(, $a)*) as isize;
-                if n < 0 || n as usize >= room {
-                    n = memchr_len(p as *const u8, room) as isize;
-                }
-                OUT_LEN += n as usize;
-                OUT[OUT_LEN] = b'\n';
-                OUT_LEN += 1;
-                OUT[OUT_LEN] = 0;
-            }
+            out!(@bind $fmt [] $($a,)*)
         }
     }};
 }
