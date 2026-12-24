@@ -167,6 +167,8 @@ Gotchas, each found the hard way:
   runs when free space is low.
 - A scenario with many agent commands close together (`items-popup`) never reaches its end: the commands fall behind the frames, and each
   build stops at a different point, so the traces differ late in the run without a real difference (2026-12-22). Space the commands out.
+  Correction, 2026-12-24: there was a real difference too. The Rust harness stopped running commands once its 16 KB answer was full (round 15, fault F2,
+  fixed in `harness/agent.rs`); the C++ only dropped the line.
 
 ## Evidence and history
 

@@ -182,3 +182,14 @@ code and data sections stay byte for byte the same), so stage 2's lanes start wi
 
 **Stage 2 launched 2026-12-23 22:10 from edc85a1c, 8 lanes:** scripts, render, screens, characters, world, system (the glue by module), objects (virtual tables, constructors,
 the widget classes), startdata (the start-up list, `WinMain`, the data). The acceptance batch of stage 1 goes on beside it on the bulk-rewired exe.
+
+**Stage 2 merged, 2026-12-24 01:00 (Observed unless marked):** all eight lanes. The `--retire all` exe has no live C++ function, data object or virtual table of the game, its glue or its
+host (`cpp-census --rest`), and `spike-build --no-cpp` links the cargo exe with none of the C++ objects: the first Summoner exe in Rust alone. What is
+left in it that is not Rust: the MinGW start-up and C runtime, and libunwind. Movies still go through FFmpeg's DLLs.
+- `--rust` exe of the merged lanes: code and data byte for byte the same as before stage 2. Strict sweep 5,618, 0 lost.
+- First play of the Rust-only exe: the 26-scenario smoke list equals golden (one scenario on its second run: a lost window focus), the console errors, a planted crash with its report.
+- Stage 1's acceptance on the bulk-rewired exe: 417 played, 388 equal golden at once, the other 29 explained: 19 differ only in table bytes nothing writes, 3 have one picture
+  cell off (the settled exe does it too, 9 of 417 pairs of runs; cause Unknown), 6 equal golden on replay, 1 was fault F2.
+- **Fault F2, fixed:** the Rust harness evaluated a command inside "does the answer still fit", so commands stopped running once the 16 KB answer was full. Not in the game's code.
+- `glue-rewire --abi-check` had passed without checking (its IR lacked the retired features); it refuses such an IR now. On the merged tree: 27,519 calls, 10 harmless lines.
+- The full acceptance on the Rust-only exe (417 batch, 14 editor, 30 Vulkan scenarios) started at 01:01.
