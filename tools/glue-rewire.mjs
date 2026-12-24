@@ -16,7 +16,7 @@
 //   field     the callback only reads memory and computes an address (a field, a table entry): a Rust body the tool proposes; it is written
 //             only when named in --kinds, after a lane has read it against the C++ line in its comment
 //   work      the callback does something itself, or its address is taken: a Rust body is needed, never written
-//   done      the declaration already has its link_name for retired_<m>
+//   done      the declaration already has its link_name for retired_<m>, or src/rewire/ already defines the callback in Rust (written by --apply or by hand)
 // The ABI is read from the crate's own LLVM IR (unoptimised, no retired feature): the `declare` of the callback against the `define` of the
 // target, so type aliases, macros and by-value structs are already lowered: argument count, each type (i1 and i8 differ: a bool), zero
 // extension, sret, the result. A mismatch would also let the optimiser treat the direct call as undefined, which it cannot through C++.
@@ -37,7 +37,8 @@
 //   --plan: read only; one OUT/<m>.tsv per calling module, OUT/summary.txt and OUT/sizing.tsv.
 //   --glue: tools/cpp-census.mjs --rest --glue of the current --retire exe: the class and size of each glue function (and which are live).
 //   --against: a finished --retire build: a chain that ends elsewhere there is not written (kind hook, "differs in the retired build").
-//   --verify: every rewire in the sources against the machine code again: the bound target must be the chain's end, with the same ABI.
+//   --verify: every rewire in the sources against the machine code again: the bound target must be the chain's end, with the same ABI; each
+//     function in src/rewire/ must read as the tool would write it now (those it cannot write are listed as by hand: --abi-check and play cover them).
 //   --abi-check: in an IR made with the retired features, every direct call of a function the crate defines, against the definition.
 //   --make-ir: builds that IR (cargo rustc, its own target folder build/rust-rewire-ir). --plan and --verify make their own without --ir.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, statSync } from "node:fs";
@@ -367,7 +368,17 @@ function extent(p, n) {
 const COLS = ["kind", "caller", "symbol", "target", "calls", "class", "ins", "rust", "cpp", "chain", "note", "generated"];
 const readGlue = (f) => new Map(readFileSync(f, "latin1").split("\n").filter(Boolean).map((l) => l.split("\t")).map((r) => [r[3], { unit: r[0], klass: r[1], ins: Number(r[2]) }]));
 const glueModule = (obj) => { const s = basename(obj || "").replace(/\.obj$/, "").replace(/^modern_/, "").replace(/^rust_/, ""); return GLUE_MODULE[s] || s; };
+// The callbacks that src/rewire/*.rs already defines: symbol -> its file and its lines from #[no_mangle] to the closing brace.
+function rewired() {
+  const out = new Map(), dir = join(rustSrc, "rewire"); if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".rs"))) {
+    const L = readFileSync(join(dir, f), "utf8").replace(/\r\n/g, "\n").split("\n");
+    for (let i = 0; i < L.length; i++) { const m = /^pub unsafe extern "C" fn (\w+)\(/.exec(L[i]); if (!m) continue; let e = i; while (e < L.length && L[e] !== "}") e++; out.set(m[1], { file: f, text: L.slice(i, e + 1).join("\n") }); }
+  }
+  return out;
+}
 function plan(build, ir, against, glue) {
+  const inRust = rewired();
   const decls = declarations(), rows = [], bySym = new Map();
   for (const d of decls) (bySym.get(d.sym) || bySym.set(d.sym, []).get(d.sym)).push(d);
   for (const d of decls) {
@@ -423,6 +434,7 @@ function plan(build, ir, against, glue) {
     } else if (r.kind === "adjust" || r.kind === "field") { r.kind = "work"; r.note = `by hand (no C++ line): ${r.note}`; }
     const others = [...new Set(bySym.get(d.sym).filter((x) => x !== d).map((x) => x.file.modules.join("+") + (x.bound ? " (done)" : "")))].filter((x) => x !== r.caller);
     if (others.length) r.note += (r.note ? "; " : "") + `also declared by ${others.join(", ")}`;
+    const w = inRust.get(d.sym); if (w) { r.was = r.kind; r.wrote = Array.isArray(r.gen) ? r.gen.join("\n").split("\n") : null; r.kind = "done"; r.note = `${r.was}, in rewire/${w.file}`; r.gen = null; }
     rows.push(r);
   }
   return rows;
@@ -513,6 +525,15 @@ if (args.includes("--verify")) {
     const abi = abiDiff(decl, def); if (abi) { wrong++; console.log(`  WRONG ${where} -> ${d.bound}: ${abi}`); continue; }
     if (f.target === d.bound) ok++; else if (f.target) { wrong++; console.log(`  WRONG ${where}: bound to ${d.bound}, the C++ leads to ${f.target}`); } else { open++; console.log(`  by hand: ${where} -> ${d.bound} (${f.at}: ${f.why})`); }
   }
+  const seen = new Set(), inRust = rewired();
+  for (const r of plan(build, ir, null, null)) {
+    if (!r.was || !wanted(r.caller) || seen.has(r.symbol)) continue; seen.add(r.symbol);
+    const w = inRust.get(r.symbol), where = `src/rewire/${w.file} ${r.symbol}`;
+    if (!r.wrote) { open++; console.log(`  by hand: ${where} (the plan's kind ${r.was})`); }
+    else if (r.wrote.slice(r.wrote.findIndex((l) => l.startsWith("pub unsafe"))).join("\n") === w.text) ok++;
+    else { wrong++; console.log(`  WRONG ${where}: not what the machine code says (${r.was} -> ${r.target || "a read"})`); }
+  }
+  for (const [s, w] of inRust) if (!seen.has(s) && !only) { open++; console.log(`  not a callback of this build: src/rewire/${w.file} ${s}`); }
   console.log(`${ok} rewires as the machine code says, ${open} it cannot decide, ${wrong} wrong`); process.exit(wrong ? 1 : 0);
 }
 const glue = opt("--glue") ? readGlue(opt("--glue")) : null, against = opt("--against") ? new Build(opt("--against")) : null;
