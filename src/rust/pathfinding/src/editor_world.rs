@@ -488,9 +488,9 @@ extern "C" {
     #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN6matrix15set_from_anglesEfff")]
     #[cfg_attr(feature = "retired_editor_world", link_name = "rs_matrix_set_from_angles")] fn matrix_set_from_angles(m: *mut Mat, p: f32, b: f32, h: f32);
     #[link_name = "_ZNK6matrixmlERKS_"]
-    fn matrix_mul(ret: *mut Mat, this: *const Mat, m: *const Mat);
+    fn matrix_mul(ret: *mut Mat, this: *const Mat, m: *const Mat) -> *mut Mat;
     #[link_name = "_ZNK7vector37rotatedERK6matrix"]
-    fn vector3_rotated(ret: *mut V3, this: *const V3, m: *const Mat);
+    fn vector3_rotated(ret: *mut V3, this: *const V3, m: *const Mat) -> *mut V3;
     #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN7vector36rotateERK6matrix")]
     #[cfg_attr(feature = "retired_editor_world", link_name = "rs_vq_v3_rotate")] fn vector3_rotate(this: *mut V3, m: *const Mat);
     #[cfg_attr(not(feature = "retired_editor_world"), link_name = "_ZN7vector38unrotateERK6matrix")]

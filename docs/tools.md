@@ -583,6 +583,8 @@ node tools/glue-rewire.mjs RUSTDIR --verify --ir build/rewire.ll                
 node tools/glue-rewire.mjs --make-ir r.ll --features retired_hud,retired_options; node tools/glue-rewire.mjs --abi-check r.ll
 ```
 
+**Correction, 2026-12-24:** `--abi-check` needs an IR made with the retired features (`--make-ir FILE --retired`). Without them it saw nothing of `src/rewire/` and answered 0 (Observed: 0 of 7,397 calls; with them 27,519 calls on the merged stage 2). It refuses such an IR now, compares only the named arguments of variadic functions, and counts calls into the multiplayer placeholders apart.
+
 | Kind | What the machine code shows | Written by `--apply` |
 |---|---|---|
 | `jmp` | a chain of functions that are one `jmp` each, into a Rust export | `link_name` under `retired_<m>` on the declaration's own line; the C++ definition under `#ifndef RUST_<M>_RETIRED` |

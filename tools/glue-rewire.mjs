@@ -31,7 +31,7 @@
 //   node tools/glue-rewire.mjs BUILDDIR --plan OUT/ [--glue GLUE.tsv] [--against RETIREDIR] [--ir FILE.ll] [--modules a,b|all]
 //   node tools/glue-rewire.mjs --apply OUT/<m>.tsv [--kinds jmp,name,adjust]
 //   node tools/glue-rewire.mjs BUILDDIR --verify [--ir FILE.ll] [--modules a,b]
-//   node tools/glue-rewire.mjs --abi-check FILE.ll
+//   node tools/glue-rewire.mjs --abi-check FILE.ll        (FILE.ll from --make-ir FILE.ll --retired: every retired_* feature of Cargo.toml)
 //   node tools/glue-rewire.mjs --make-ir FILE.ll [--features retired_a,retired_b]
 //   BUILDDIR: a finished 64-bit --rust build (never --rust-check: its chains run through the check wrappers). Needs CLANG_DIR.
 //   --plan: read only; one OUT/<m>.tsv per calling module, OUT/summary.txt and OUT/sizing.tsv.
@@ -171,6 +171,10 @@ function readIr(file) {
 }
 // null when a call declared as `d` may bind to the definition `t`.
 function abiDiff(d, t) {
+  if (t.params.at(-1)?.type === "...") {   // a variadic target: only its named arguments have a type to agree on
+    const n = t.params.length - 1; if (d.params.length < n) return `the caller passes ${d.params.length} arguments, the target takes at least ${n}`;
+    return abiDiff({ ret: d.ret, params: d.params.slice(0, n) }, { ret: t.ret, params: t.params.slice(0, n) });
+  }
   if (d.params.length !== t.params.length) return `the caller passes ${d.params.length} arguments, the target takes ${t.params.length}`;
   if (d.ret.type !== t.ret.type) return `result ${d.ret.type} against ${t.ret.type}`;
   for (let i = 0; i < d.params.length; i++) if (d.params[i].type !== t.params[i].type) return `argument ${i + 1}: ${d.params[i].type} against ${t.params[i].type}`;
@@ -503,11 +507,15 @@ const wholeAt = (p, a, n) => { const { B } = cppFile(p); let d = 0, seen = false
 function inGuard(L, i, ms) { const st = []; for (let k = 0; k < i; k++) { if (/^\s*#\s*if/.test(L[k])) st.push(L[k]); else if (/^\s*#\s*(else|elif)/.test(L[k])) st[st.length - 1] = "else"; else if (/^\s*#\s*endif/.test(L[k])) st.pop(); } return st.some((s) => /^\s*#\s*(ifndef|if !)/.test(s) && ms.every((m) => new RegExp(`\\b${macroOf(m)}\\b`).test(s))); }
 
 // ---- Main ----------------------------------------------------------------------------------------------------------------------------------
-if (args.includes("--make-ir")) { makeIr(resolve(opt("--make-ir")), (opt("--features") || "").split(",").filter(Boolean)); process.exit(0); }
+if (args.includes("--make-ir")) { makeIr(resolve(opt("--make-ir")), args.includes("--retired") ? [...readFileSync(join(repo, "src/rust/pathfinding/Cargo.toml"), "utf8").matchAll(/^retired_\w+/gm)].map((m) => m[0]) : (opt("--features") || "").split(",").filter(Boolean)); process.exit(0); }
 if (args.includes("--abi-check")) {
-  const ir = readIr(opt("--abi-check")); let n = 0; const bad = [];
-  for (const [name, calls] of ir.calls) { const t = ir.defines.get(name); if (!t || t.internal) continue; for (const c of calls) { n++; const d = abiDiff(c, t); if (d) bad.push(`${name}: ${d}`); } }
-  const uniq = [...new Set(bad)]; console.log(`${n} direct calls of functions the crate defines and exports; ${uniq.length} disagree with the definition`); for (const b of uniq) console.log("  " + b);
+  // An IR without the retired features holds nothing of src/rewire/, and the check then passed without checking (found 2026-12-24).
+  if (!/^define [^\n]*@rs_effect_mem_cb_init_nodes\(/m.test(readFileSync(opt("--abi-check"), "latin1"))) die("this IR has no body of src/rewire/: make it with --make-ir FILE --retired");
+  const ir = readIr(opt("--abi-check")); let n = 0; const bad = [], stubs = new Set();
+  // The multiplayer placeholders (mp_stub.rs) declare no arguments and an i64 result by design; a caller that passes arguments or drops the result is right.
+  const mp = new Set([...readFileSync(join(repo, "src/rust/pathfinding/src/mp_stub.rs"), "utf8").matchAll(/"(_Z\w+)"/g)].map((m) => m[1]));
+  for (const [name, calls] of ir.calls) { const t = ir.defines.get(name); if (!t || t.internal) continue; for (const c of calls) { n++; const d = abiDiff(c, t); if (d && mp.has(name) && !t.params.length && c.ret.type === "void") stubs.add(name); else if (d) bad.push(`${name}: ${d}`); } }
+  const uniq = [...new Set(bad)]; console.log(`${n} direct calls of functions the crate defines and exports; ${uniq.length} disagree with the definition; ${stubs.size} multiplayer placeholders called with arguments or for no result (by design)`); for (const b of uniq) console.log("  " + b);
   process.exit(uniq.length ? 1 : 0);
 }
 if (args.includes("--apply")) { apply(resolve(opt("--apply")), (opt("--kinds") || "jmp,name,adjust").split(",").map((k) => { k = k.trim(); if (!["jmp", "name", "adjust", "cpp-also", "field", "table", "abi"].includes(k)) die(`--kinds: ${k} is never written`); return k; })); process.exit(0); }
