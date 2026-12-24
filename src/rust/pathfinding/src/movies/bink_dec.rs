@@ -506,7 +506,7 @@ impl Video {
                     }
                     2 | 4 | 7 => {
                         let mx = take!(XOFF);
-                        let mut my = take!(YOFF);
+                        let my = take!(YOFF);
                         let sx = bx as i32 * 8 + mx;
                         let sy = by as i32 * 8 + my;
                         if sx < 0 || sy < 0 || sx as usize + 8 > w || sy as usize + 8 > h {
@@ -581,7 +581,7 @@ impl Video {
     }
 
     unsafe fn run_block(&self, b: &mut Bits, bd: &mut [Bundle; NB], out: &mut [u8; 64]) -> Result<(), Err> {
-        let mut si = b.bits(4) as usize;
+        let si = b.bits(4) as usize;
         let sc = &RUN_SCANS[si];
         let mut i = 0usize;
         macro_rules! take {

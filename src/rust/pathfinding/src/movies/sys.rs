@@ -106,4 +106,3 @@ macro_rules! mvs {
         concat!($s, "\0").as_ptr() as *const core::ffi::c_char
     };
 }
-pub(crate) use mvs;

@@ -48,7 +48,19 @@ jobs:
         shell: pwsh
         run: .\tools\build-saveeditor.ps1
 
-      - name: 64-bit fixed and experimental builds (link check)
+      # The game itself: Rust alone since 2026-12-24. No C++ is compiled for it.
+      - name: The 64-bit game (Rust) and its unit tests
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-gnullvm
+          node tools/rust-game.mjs
+          if ($LASTEXITCODE) { throw "the Rust game does not build" }
+          node tools/rust-game.mjs --test
+          if ($LASTEXITCODE) { throw "the unit tests fail" }
+
+      - name: 64-bit C++ builds, fixed and experimental (link check)
         shell: pwsh
         run: |
           foreach ($c in 'fixed', 'experimental') {

@@ -6,7 +6,7 @@
 
 use super::sys::*;
 use core::ffi::{c_char, c_int, c_void};
-use core::ptr::{addr_of_mut, null, null_mut};
+use core::ptr::{addr_of_mut, null_mut};
 
 /// One log line: formatted by cfmt.rs (the C++'s modern_log formats with _vsnprintf: the same bytes).
 macro_rules! log {

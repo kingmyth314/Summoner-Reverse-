@@ -2,7 +2,7 @@
 //! modern/rust_char_harm.cpp, and the small helpers. See char_harm.rs.
 
 use super::layout::*;
-use core::ffi::{c_char, c_int};
+use core::ffi::c_char;
 use core::ptr::{addr_of, addr_of_mut, null_mut};
 
 pub type Ch = *mut Character;

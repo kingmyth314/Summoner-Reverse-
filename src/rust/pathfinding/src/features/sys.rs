@@ -42,7 +42,7 @@ extern "C" {
     /// modern/repro.cpp: time(), or the fixed clock of the repeatable runs (modern/repro_time.h).
     pub fn modern_repro_time(t: *mut i64) -> i64;
 }
-pub(crate) use crate::glue::cfmt::{atof, fprintf, snprintf_ms, sprintf, sscanf};
+pub(crate) use crate::glue::cfmt::{atof, fprintf, snprintf_ms, sprintf};
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -68,7 +68,6 @@ macro_rules! exp_log {
         $crate::features::sys::exp_log_text(c"%s".as_ptr(), b.as_ptr());
     }};
 }
-pub(crate) use exp_log;
 
 // The game, by its C++ names (gr::Mode is its 32 bits, passed as a 4-byte value).
 extern "C" {

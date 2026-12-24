@@ -64,7 +64,7 @@ pub const PAIRS: [[i32; 2]; BLEND_PAIRS] = [
 ];
 /// fault: [Debug] RustVkDrawFault=1 (the forwarding only): pair 3's destination factor ONE instead of ONE_MINUS_SRC_ALPHA.
 pub fn blend_factors(p: usize) -> [i32; 4] {
-    let mut pair = PAIRS[p];
+    let pair = PAIRS[p];
     let sa = if pair[0] == BF_DST_COLOR { BF_DST_ALPHA } else { pair[0] };
     let da = if pair[1] == BF_ONE_MINUS_SRC_COLOR { BF_ONE_MINUS_SRC_ALPHA } else { pair[1] };
     [pair[0], pair[1], sa, da]

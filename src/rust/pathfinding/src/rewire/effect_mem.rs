@@ -1,7 +1,7 @@
 //! The callbacks of modern/rust_effect_mem.cpp that do work of their own, and the public names whose arguments the Rust export takes in another order,
 //! as Rust (written by hand; round 15 stage 2, 2026-12-23). Compiled only with `retired_effect_mem`, under which the whole glue file is empty.
 //! The C++ line stands above each body.
-use core::ffi::{c_char, c_int};
+use core::ffi::c_int;
 
 /// `int rs_effect_mem_cb_init_nodes(vfx_instance *vi, vfx_base *b, int a, bool level) { return vi->init_nodes(b, a, level); }`
 #[no_mangle]

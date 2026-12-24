@@ -167,12 +167,14 @@ for (let pi = 0; pi < Math.min(imgs[0].length, imgs[1].length); pi++) {
       if (w && off + w <= size) {
         const va = rd(pa.mem, a.rva + off, w), vb = rd(pb.mem, b.rva + off, w);
         const ta = token(ex[0], pa, va, w === 8), tb = token(ex[1], pb, vb, w === 8);
-        note(ta); note(tb);
         if (ta === "heap" && tb === "heap") heap++;
         // A pointer field that holds two 32-bit addresses (a relocated file record laid out for 32 bits) is read as its halves.
         const halves = w === 8 && ta === null && tb === null && va !== vb && halvesSame(a.rva + off, b.rva + off);
         if (halves) { nNamed++; off += w; continue; }
-        if (!(ta === null && tb === null ? va === vb : same(ta, tb)) || (ta && ta.startsWith("unnamed:"))) bad.push(`+${off} ${ta ?? va.toString(16)} | ${tb ?? vb.toString(16)}`);
+        // Equal values below 1 MB are numbers (a handle, such as gl_hglrc's 0x10000), also when one exe happens to be loaded there (2026-12-24).
+        const small = va === vb && va < 0x100000n;
+        if (!small) { note(ta); note(tb); }
+        if (!small && !(ta === null && tb === null ? va === vb : same(ta, tb)) || (!small && ta && ta.startsWith("unnamed:"))) bad.push(`+${off} ${ta ?? va.toString(16)} | ${tb ?? vb.toString(16)}`);
         else if (shown) console.log(`  ${a.name}+${off} pointer ${ta ?? va.toString(16)}`);
         off += w;
         continue;

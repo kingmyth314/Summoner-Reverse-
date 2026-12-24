@@ -77,7 +77,6 @@ macro_rules! cs {
         concat!($s, "\0").as_ptr() as *const core::ffi::c_char
     };
 }
-pub(crate) use cs;
 
 /// `[Debug] key` as an int.
 pub unsafe fn ini(key: *const c_char, def: i32) -> i32 {

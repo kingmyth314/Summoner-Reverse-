@@ -50,7 +50,6 @@ const FNV_PRIME: u64 = 1099511628211;
 #[path = "host_ds/state.rs"]
 pub mod state;
 use state::*;
-use super::host_api::ini_int as ds_trace_host_ini_int;
 extern "C" {
     fn calloc(n: usize, size: usize) -> *mut c_void;
     // the interface ids (dxguid; vsdk/snd/ds.h declares them)

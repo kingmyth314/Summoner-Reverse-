@@ -95,7 +95,7 @@ pub unsafe extern "C" fn rs_tb_startup_lists() {
         b.s(b" | ");
         text(&mut b, ptr_at(c, L::u(L::CC_DESCRIPTION)));
         let cb = ptr_at(c, L::u(L::CC_CALLBACK)) as usize;
-        let rva = (cb.wrapping_sub(module) as u64);
+        let rva = cb.wrapping_sub(module) as u64;
         b.s(b" | rva:");
         // %llx
         let mut started = false;

@@ -1697,7 +1697,7 @@ mod game {
             for row in 0..(*f).height {
                 let line = bits.offset(row.wrapping_add(y).wrapping_mul(bw).wrapping_add(x) as isize);
                 for col in 0..ci.width {
-                    let mut pixel: u16 = match (*f).format {
+                    let pixel: u16 = match (*f).format {
                         FONT_FORMAT_PAL8 => {
                             // Palette entry bytes 3, 0, 1, 2 -> nibbles from the top (the low nibble of each byte).
                             let color = *(*f).palette.add(*src.add(at) as usize) as u32;

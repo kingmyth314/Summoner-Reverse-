@@ -1,5 +1,5 @@
-// The 64-bit exe's address table (<exe>.addr), shared by tools/link-build.mjs and tools/spike-build.mjs (the
-// inversion spike, src/rust/notes/spike.md; until 2026-12-15 this code was inside link-build). For the in-source
+// The 64-bit exe's address table (<exe>.addr), shared by tools/link-build.mjs (the C++ builds) and
+// tools/rust-game.mjs (the Rust game). For the in-source
 // agent mode (src/decomp/modern/; peek, poke and the call commands take Sum.exe addresses): Sum.exe address, size (up
 // to the next sum.symbols entry) and the exe's address of every symbol both builds know, joined through the names
 // hybrid-build resolved (build/hybrid-all/hybrid-addrs.txt). lld's MinGW map lists demangled names ("quicksave()",
@@ -10,8 +10,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Returns the number of rows written. aliases: [qualified name, (unused), Rust export name] rows of link-build's
-// --retire, whose names exist only as /alternatename aliases (not in the map); each takes the Rust export's address.
+// Returns the number of rows written. aliases: [qualified name, (unused), Rust export name] rows, from
+// tools/rust-names.tsv: functions the Rust game has under another name; each takes the Rust export's address.
 export function writeX64AddrTable(repo, mapPath, outPath, aliases = []) {
   const dump = join(repo, "build", "hybrid-all", "hybrid-addrs.txt");
   const byQual = new Map();

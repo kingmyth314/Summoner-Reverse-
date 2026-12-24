@@ -45,7 +45,6 @@ mod prep;
 pub mod types;
 
 use core::ffi::{c_char, c_int, c_uint, c_void};
-use core::sync::atomic::{AtomicI32, Ordering};
 use types::*;
 
 

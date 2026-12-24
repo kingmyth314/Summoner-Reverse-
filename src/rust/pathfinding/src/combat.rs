@@ -31,7 +31,7 @@
 
 use crate::pfgeom::{cvtt, floor_i32, sqrt_f64, vector3};
 use core::mem::{offset_of, size_of};
-use core::ptr::{addr_of, addr_of_mut, null_mut};
+use core::ptr::{addr_of, null_mut};
 
 // ---- The 64-bit layouts -----------------------------------------------------------------------------------------
 

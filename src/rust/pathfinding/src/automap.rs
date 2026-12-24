@@ -1489,7 +1489,7 @@ unsafe fn draw_title() {
         }
     }
     automap_cb_gr_get_string_size(&mut ww, &mut hh, text.as_ptr(), -1, -1);
-    let mut ty = res_table(addr_of!(automap_title_y));
+    let ty = res_table(addr_of!(automap_title_y));
     automap_cb_gr_string((*button(0)).w.wrapping_sub(ww) / 2, ty, text.as_ptr(), -1, gr_string_mode);
     let layers = automap_cb_level_automap_layers(cur_level_index);
     if layers > 0 {
@@ -1814,7 +1814,7 @@ unsafe fn worldmap_draw_location(loc: *mut Location) {
         automap_cb_ui_draw_text_box(x, y, (*loc).label_w, (*loc).label_h);
         automap_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text));
         let m = &worldmap_label_margin;
-        let mut tx = m.left.wrapping_add(x).wrapping_add(1);
+        let tx = m.left.wrapping_add(x).wrapping_add(1);
         automap_cb_gr_string(tx, m.top.wrapping_add(y).wrapping_add(1), (*loc).name, -1, gr_string_mode);
     }
 }

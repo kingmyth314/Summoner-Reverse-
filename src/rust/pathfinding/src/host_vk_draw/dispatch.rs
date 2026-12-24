@@ -120,71 +120,71 @@ init_entry!("_Z22gr_opengl_init_contextP6HWND__", "_Z26cpp_gr_opengl_init_contex
 init_entry!("_Z14gr_opengl_initP6HWND__", "_Z18cpp_gr_opengl_initP6HWND__", "_Z18grt_gr_opengl_initP6HWND__",
             "_Z17gr_opengl_init_glP6HWND__", fn gr_opengl_init => vk_gr_init);
 entry!("_Z22gr_opengl_tcache_closev", "_Z26cpp_gr_opengl_tcache_closev", "_Z26grt_gr_opengl_tcache_closev",
-       "rs_gl_backend_tcache_close", fn gr_opengl_tcache_close() => { tcache::tcache_close() });
+       "rs_gl_backend_tcache_close", fn gr_opengl_tcache_close() => tcache::tcache_close());
 entry!("_Z22gr_opengl_texture_initv", "_Z26cpp_gr_opengl_texture_initv", "_Z26grt_gr_opengl_texture_initv",
-       "rs_gl_backend_texture_init", fn gr_opengl_texture_init() => { tcache::texture_init() });
+       "rs_gl_backend_texture_init", fn gr_opengl_texture_init() => tcache::texture_init());
 entry!("_Z22gr_opengl_tcache_flushv", "_Z26cpp_gr_opengl_tcache_flushv", "_Z26grt_gr_opengl_tcache_flushv",
-       "rs_gl_backend_tcache_flush", fn gr_opengl_tcache_flush() => { tcache::tcache_flush() });
+       "rs_gl_backend_tcache_flush", fn gr_opengl_tcache_flush() => tcache::tcache_flush());
 entry!("_Z22gr_opengl_tcache_framev", "_Z26cpp_gr_opengl_tcache_framev", "_Z26grt_gr_opengl_tcache_framev",
-       "rs_gl_backend_tcache_frame", fn gr_opengl_tcache_frame() => { tcache::tcache_frame() });
+       "rs_gl_backend_tcache_frame", fn gr_opengl_tcache_frame() => tcache::tcache_frame());
 entry!("_Z20gr_opengl_tcache_setiPfS_i", "_Z24cpp_gr_opengl_tcache_setiPfS_i", "_Z24grt_gr_opengl_tcache_setiPfS_i",
        "rs_gl_backend_tcache_set", fn gr_opengl_tcache_set(bm: i32, us: *mut f32, vs: *mut f32, stage: i32) -> i32
-       => { tcache::tcache_set(bm, us, vs, stage) });
+       => tcache::tcache_set(bm, us, vs, stage));
 entry!("_Z28gr_opengl_mark_texture_dirtyi", "_Z32cpp_gr_opengl_mark_texture_dirtyi", "_Z32grt_gr_opengl_mark_texture_dirtyi",
-       "rs_gl_backend_mark_texture_dirty", fn gr_opengl_mark_texture_dirty(bm: i32) => { tcache::mark_texture_dirty(bm) });
+       "rs_gl_backend_mark_texture_dirty", fn gr_opengl_mark_texture_dirty(bm: i32) => tcache::mark_texture_dirty(bm));
 entry!("_Z21gr_opengl_tcache_freei", "_Z25cpp_gr_opengl_tcache_freei", "_Z25grt_gr_opengl_tcache_freei",
-       "rs_gl_backend_tcache_free", fn gr_opengl_tcache_free(bm: i32) => { tcache::tcache_free(bm) });
+       "rs_gl_backend_tcache_free", fn gr_opengl_tcache_free(bm: i32) => tcache::tcache_free(bm));
 entry!("_Z26gr_opengl_get_current_modev", "_Z30cpp_gr_opengl_get_current_modev", "_Z30grt_gr_opengl_get_current_modev",
-       "rs_gl_backend_get_current_mode", fn gr_opengl_get_current_mode() -> *mut u32 => { draw::get_current_mode() });
+       "rs_gl_backend_get_current_mode", fn gr_opengl_get_current_mode() -> *mut u32 => draw::get_current_mode());
 entry!("_Z18gr_opengl_set_modeN2gr4ModeE", "_Z22cpp_gr_opengl_set_modeN2gr4ModeE", "_Z22grt_gr_opengl_set_modeN2gr4ModeE",
-       "rs_gl_backend_set_mode", fn gr_opengl_set_mode(mode: u32) => { draw::set_mode(mode) });
+       "rs_gl_backend_set_mode", fn gr_opengl_set_mode(mode: u32) => draw::set_mode(mode));
 entry!("_Z17gr_opengl_page_inii", "_Z21cpp_gr_opengl_page_inii", "_Z21grt_gr_opengl_page_inii",
-       "rs_gl_backend_page_in", fn gr_opengl_page_in(bm: i32, stage: i32) => { draw::page_in(bm, stage) });
+       "rs_gl_backend_page_in", fn gr_opengl_page_in(bm: i32, stage: i32) => draw::page_in(bm, stage));
 entry!("_Z20gr_opengl_set_bitmapN2gr4ModeEii", "_Z24cpp_gr_opengl_set_bitmapN2gr4ModeEii", "_Z24grt_gr_opengl_set_bitmapN2gr4ModeEii",
        "rs_gl_backend_set_bitmap", fn gr_opengl_set_bitmap(mode: u32, bm: i32, stage: i32)
-       => { draw::set_bitmap(mode, bm, stage) });
+       => draw::set_bitmap(mode, bm, stage));
 entry!("_Z15gr_opengl_closev", "_Z19cpp_gr_opengl_closev", "_Z19grt_gr_opengl_closev",
-       "rs_gl_backend_close", fn gr_opengl_close() => { vk_gr_opengl_close() });
+       "rs_gl_backend_close", fn gr_opengl_close() => vk_gr_opengl_close());
 entry!("_Z14gr_opengl_flipv", "_Z18cpp_gr_opengl_flipv", "_Z18grt_gr_opengl_flipv",
-       "rs_gl_backend_flip", fn gr_opengl_flip() => { vk_gr_opengl_flip() });
+       "rs_gl_backend_flip", fn gr_opengl_flip() => vk_gr_opengl_flip());
 entry!("_Z15gr_opengl_clearv", "_Z19cpp_gr_opengl_clearv", "_Z19grt_gr_opengl_clearv",
-       "rs_gl_backend_clear", fn gr_opengl_clear() => { draw::clear() });
+       "rs_gl_backend_clear", fn gr_opengl_clear() => draw::clear());
 entry!("_Z23gr_opengl_zbuffer_clearv", "_Z27cpp_gr_opengl_zbuffer_clearv", "_Z27grt_gr_opengl_zbuffer_clearv",
-       "rs_gl_backend_zbuffer_clear", fn gr_opengl_zbuffer_clear() => { draw::zbuffer_clear() });
+       "rs_gl_backend_zbuffer_clear", fn gr_opengl_zbuffer_clear() => draw::zbuffer_clear());
 entry!("_Z22gr_opengl_set_viewportv", "_Z26cpp_gr_opengl_set_viewportv", "_Z26grt_gr_opengl_set_viewportv",
-       "rs_gl_backend_set_viewport", fn gr_opengl_set_viewport() => { draw::set_viewport() });
+       "rs_gl_backend_set_viewport", fn gr_opengl_set_viewport() => draw::set_viewport());
 entry!("_Z20gr_opengl_apply_tintPh", "_Z24cpp_gr_opengl_apply_tintPh", "_Z24grt_gr_opengl_apply_tintPh",
-       "rs_gl_backend_apply_tint", fn gr_opengl_apply_tint(rgb: *mut u8) => { draw::apply_tint(rgb) });
+       "rs_gl_backend_apply_tint", fn gr_opengl_apply_tint(rgb: *mut u8) => draw::apply_tint(rgb));
 entry!("_Z16gr_opengl_bitmapiiiiiiiiiN2gr4ModeE", "_Z20cpp_gr_opengl_bitmapiiiiiiiiiN2gr4ModeE",
        "_Z20grt_gr_opengl_bitmapiiiiiiiiiN2gr4ModeE", "rs_gl_backend_bitmap",
        fn gr_opengl_bitmap(bm: i32, x: i32, y: i32, wd: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32)
-       => { draw::bitmap(bm, x, y, wd, h, sx, sy, sw, sh, mode) });
+       => draw::bitmap(bm, x, y, wd, h, sx, sy, sw, sh, mode));
 entry!("_Z19gr_opengl_set_colorv", "_Z23cpp_gr_opengl_set_colorv", "_Z23grt_gr_opengl_set_colorv",
-       "rs_gl_backend_set_color", fn gr_opengl_set_color() => { () });
+       "rs_gl_backend_set_color", fn gr_opengl_set_color() => ());
 entry!("_Z14gr_opengl_lineffffN2gr4ModeE", "_Z18cpp_gr_opengl_lineffffN2gr4ModeE", "_Z18grt_gr_opengl_lineffffN2gr4ModeE",
        "rs_gl_backend_line", fn gr_opengl_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32)
-       => { draw::line_2d(x1, y1, x2, y2, mode) });
+       => draw::line_2d(x1, y1, x2, y2, mode));
 entry!("_Z17gr_opengl_line_3dP9gr_vertexS0_N2gr4ModeE", "_Z21cpp_gr_opengl_line_3dP9gr_vertexS0_N2gr4ModeE",
        "_Z21grt_gr_opengl_line_3dP9gr_vertexS0_N2gr4ModeE", "rs_gl_backend_line_3d",
-       fn gr_opengl_line_3d(v1: *mut GrVertex, v2: *mut GrVertex, mode: u32) => { draw::line_3d(v1, v2, mode) });
+       fn gr_opengl_line_3d(v1: *mut GrVertex, v2: *mut GrVertex, mode: u32) => draw::line_3d(v1, v2, mode));
 entry!("_Z17gr_opengl_tmapperiPP9gr_vertexN2gr4ModeE", "_Z21cpp_gr_opengl_tmapperiPP9gr_vertexN2gr4ModeE",
        "_Z21grt_gr_opengl_tmapperiPP9gr_vertexN2gr4ModeE", "rs_gl_backend_tmapper",
-       fn gr_opengl_tmapper(nv: i32, verts: *mut *mut GrVertex, mode: u32) => { draw::tmapper(nv, verts, mode) });
+       fn gr_opengl_tmapper(nv: i32, verts: *mut *mut GrVertex, mode: u32) => draw::tmapper(nv, verts, mode));
 entry!("_Z25gr_opengl_read_backbufferiiiiPh", "_Z29cpp_gr_opengl_read_backbufferiiiiPh", "_Z29grt_gr_opengl_read_backbufferiiiiPh",
        "rs_gl_backend_read_backbuffer", fn gr_opengl_read_backbuffer(x: i32, y: i32, wd: i32, h: i32, buf: *mut u8) -> i32
-       => { draw::read_backbuffer(x, y, wd, h, buf) });
+       => draw::read_backbuffer(x, y, wd, h, buf));
 entry!("_Z17gr_opengl_set_fogi", "_Z21cpp_gr_opengl_set_fogi", "_Z21grt_gr_opengl_set_fogi",
-       "rs_gl_backend_set_fog", fn gr_opengl_set_fog(set_range: i32) => { draw::set_fog(set_range) });
+       "rs_gl_backend_set_fog", fn gr_opengl_set_fog(set_range: i32) => draw::set_fog(set_range));
 entry!("_Z23gr_opengl_set_antialiasb", "_Z27cpp_gr_opengl_set_antialiasb", "_Z27grt_gr_opengl_set_antialiasb",
        "rs_gl_backend_set_antialias", fn gr_opengl_set_antialias(on: bool) => { let _ = on; });
 entry!("_Z28levelrender_draw_list_openglP4lobjijPP14attached_light", "_Z32cpp_levelrender_draw_list_openglP4lobjijPP14attached_light",
        "_Z25grt_levelrender_draw_listP4lobjijPP14attached_light", "rs_levelrender_draw_list_opengl",
        fn levelrender_draw_list_opengl(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mut *mut c_void)
-       => { scene_level::draw_list(l, alpha, num_lights, lights) });
+       => scene_level::draw_list(l, alpha, num_lights, lights));
 entry!("_Z31gr_opengl_render_character_meshP3vimP7vector3P6matrixP13gr_light_desciiii",
        "_Z35cpp_gr_opengl_render_character_meshP3vimP7vector3P6matrixP13gr_light_desciiii",
        "_Z35grt_gr_opengl_render_character_meshP3vimP7vector3P6matrixP13gr_light_desciiii",
        "rs_ca_mesh_opengl_render",
        fn gr_opengl_render_character_mesh(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut u8, a5: i32,
                                           has_instance: i32, a7: i32, a8: i32)
-       => { scene_mesh::render(mesh, pos, orient, light, a5, has_instance, a7, a8) });
+       => scene_mesh::render(mesh, pos, orient, light, a5, has_instance, a7, a8));

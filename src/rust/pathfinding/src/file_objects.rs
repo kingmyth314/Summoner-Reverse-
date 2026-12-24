@@ -10,7 +10,7 @@
 // The whole module is the game side (the glue's shims and the C++ data): not built by cargo test, which links none of them.
 #![cfg(not(test))]
 
-use core::ffi::{c_char, c_int, c_uint, c_void, VaList};
+use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::ptr::{addr_of_mut, null_mut};
 
 // ---- Counter slots (the order of file_objects_rust.h's FO_* enum) -------------------------------------------------

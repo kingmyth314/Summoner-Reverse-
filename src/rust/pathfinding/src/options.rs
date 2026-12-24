@@ -503,7 +503,7 @@ pub unsafe extern "C" fn rs_options_set_sfx_volume(volume: f32) {
     (*ed()).sfx_volume = volume;
     options_cb_snd_set_group_volume(0, volume);
     let b = btn(1);
-    let mut x = knob_x_volume(t2(addr_of!(options_sfx_slider_pos), 0), t2(addr_of!(options_sfx_slider_size), 0), volume, (*b).w);
+    let x = knob_x_volume(t2(addr_of!(options_sfx_slider_pos), 0), t2(addr_of!(options_sfx_slider_size), 0), volume, (*b).w);
     (*b).x = x;
 }
 

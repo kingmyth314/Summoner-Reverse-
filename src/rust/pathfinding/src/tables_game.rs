@@ -464,7 +464,7 @@ pub unsafe extern "C" fn rs_tables_game_boss_ai_parse_table(tf: Tf, filename: *c
 #[no_mangle]
 pub unsafe extern "C" fn rs_tables_game_surfaces_parse_table(file: *mut c_void, tf: Tf, level_name: *const c_char) {
     count(C_SURFACES);
-    let d = &tables_game_gs_d;
+    let d = &TABLES_GAME_GS_D;
     // filename then name: the C++'s frame order; name is 64 bytes, the re-parse writes up to 256 into it, so both
     // buffers sit in one array here and the overrun lands in what follows name (as in a frame: Inferred, the frame
     // layout is clang's and not observable).
@@ -505,7 +505,7 @@ const GAMESOUND_CPP: *const c_char = c"D:\\projects\\Summoner\\pccode\\Engine\\g
 #[no_mangle]
 pub unsafe extern "C" fn rs_tables_game_music_feedback_parse_tables(tf: Tf) {
     count(C_MUSIC_FEEDBACK);
-    let d = &tables_game_gs_d;
+    let d = &TABLES_GAME_GS_D;
     let mut buf = [0 as c_char; 256];
     let mut filename = [0 as c_char; 256];
     let mut names = [[0 as c_char; 256]; MAX_FEEDBACK_ALTERNATIVES as usize];
@@ -1942,7 +1942,7 @@ pub unsafe extern "C" fn rs_tables_game_frame_conversation_parse_table(conv: *mu
 
 // --retire tables_game (round 15 stage 2, 2026-12-23): gamesound.cpp's pointer table, here, where the data is.
 unsafe impl Sync for GsData {}
-static tables_game_gs_d: GsData = {
+static TABLES_GAME_GS_D: GsData = {
     extern "C" {
         #[link_name = "game_gamesound$_ZL18surface_type_names"]
         static surface_type_names: [*const c_char; 5];

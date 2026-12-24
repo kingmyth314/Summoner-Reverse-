@@ -1695,7 +1695,7 @@ pub unsafe extern "C" fn rs_side_screens_assess_draw_text() {
     count(C_ASSESS_DRAW_TEXT);
     let (mut clip_x, mut clip_y, mut clip_w, mut clip_h) = (0i32, 0i32, 0i32, 0i32);
     let fh = side_screens_cb_gr_get_font_height(-1);
-    let mut y = side_screens_cb_gr_get_font_height(-1).wrapping_mul(assess_scroll_pos).wrapping_neg();
+    let y = side_screens_cb_gr_get_font_height(-1).wrapping_mul(assess_scroll_pos).wrapping_neg();
     let h = apage().wrapping_mul(fh);
     side_screens_cb_gr_get_clip(&mut clip_x, &mut clip_y, &mut clip_w, &mut clip_h);
     let o = addr_of!(assess_text_origin);
@@ -2022,7 +2022,7 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
                    lengths[k] as usize);
             *line.as_mut_ptr().offset(lengths[k] as isize) = 0;
             let border = t1(addr_of!(ui_frame_border));
-            let mut x = (*cur).x.wrapping_add(t1(addr_of!(ui_frame_inset_x))).wrapping_add(border);
+            let x = (*cur).x.wrapping_add(t1(addr_of!(ui_frame_inset_x))).wrapping_add(border);
             side_screens_cb_gr_string(x,
                                       (*cur).y.wrapping_add(t1(addr_of!(ui_frame_inset_y))).wrapping_add(i.wrapping_mul(font_h)).wrapping_add(border),
                                       line.as_ptr(), -1, gr_string_mode);

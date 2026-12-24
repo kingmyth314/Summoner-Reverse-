@@ -198,7 +198,7 @@ impl Audio {
         self.prev.copy_from_slice(&x[N - OVERLAP..]);
         for n in 0..OUT {
             let f = x[n] as f32; // FFmpeg's samples are floats
-            let mut y = f as f64 * 32768.0;
+            let y = f as f64 * 32768.0;
             out[n] = lrint_clip(y);
         }
         b.align32();

@@ -758,7 +758,7 @@ mod game {
         if snd_load(handle, false) == -1 {
             return -1;
         }
-        let mut v = rs_sound_lib_snd_get_volume(handle, volume);
+        let v = rs_sound_lib_snd_get_volume(handle, volume);
         if v < 0.0 {
             return -1;
         }

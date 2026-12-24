@@ -1313,7 +1313,7 @@ unsafe fn vk_read_image(image: vk::Image, w_max: u32, h_max: u32, x: i32, y: i32
     );
     rs_vk_wait_idle();
     // The swapchain's B, G, R, A (VK_FORMAT_B8G8R8A8_UNORM); an R, G, B, A swapchain is swapped to that order.
-    let mut rgba = vkc.swap_format == vk::Format::R8G8B8A8_UNORM;
+    let rgba = vkc.swap_format == vk::Format::R8G8B8A8_UNORM;
     let src = buf.mapped as *const u8;
     for row in y0..y1 {
         for col in x0..x1 {

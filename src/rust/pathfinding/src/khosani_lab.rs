@@ -28,7 +28,7 @@
 #![allow(unexpected_cfgs)]
 
 use core::mem::{offset_of, size_of};
-use core::ptr::{addr_of, addr_of_mut, null_mut};
+use core::ptr::{addr_of, addr_of_mut};
 
 // ---- The C++ layouts (64-bit; the same numbers are static_asserts in include/engine/rust/khosani_lab_rust.h) -----
 

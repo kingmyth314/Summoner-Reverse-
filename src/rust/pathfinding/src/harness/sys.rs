@@ -179,5 +179,4 @@ macro_rules! hlog {
         $crate::harness::sys::harness_log(b.as_ptr());
     }};
 }
-pub(crate) use hlog;
 

@@ -332,7 +332,7 @@ pub unsafe extern "C" fn rs_pix_trace_buffer(w: i32, h: i32) -> *mut u8 {
 pub unsafe extern "C" fn rs_pix_trace_picture(px: *const u8, w: i32, h: i32, bottom_up: i32, renderer: *const c_char) {
     let p = &mut P;
     let mut cell = [[0u64; PT_COLS]; PT_ROWS];
-    let mut all = out::pix_cells(px, w, h, bottom_up != 0, &mut cell);
+    let all = out::pix_cells(px, w, h, bottom_up != 0, &mut cell);
     if !p.file.is_open() {
         if !p.file.open(p.path.as_ptr() as *const c_char, 1 << 14) {
             let mut lb = Fixed::<512>::new();
