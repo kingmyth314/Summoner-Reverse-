@@ -8,6 +8,8 @@ nav_order: 6
 
 *Since 2026-12-15 this page is the log of a port that is running* *(its summary below says "not a plan that has started")*: the plan and the current state are in [The full Rust port](rust-full-port.md), each round's results are below.
 
+**Update 2026-12-24:** the port is done: the 64-bit game is built from Rust alone ([Round 16](#round-16-the-switch-2026-12-24)).
+
 **Summary:** the owner asked what it would take to move the code to Rust and have it working. This page is an
 assessment with the advisor's review, not a plan that has started. Everything on it is **Inferred** from the
 measurements below and from this project's own rates. In short: a Rust port is
@@ -2505,3 +2507,61 @@ until 03:09; the speed test 03:12 to 03:53.
 
 - **The porting** took about 8 hours for both stages, against 10 to 16 planned.
 - **The full run** took under 2 hours, against 9.5 in round 14: the golden traces mean one build plays instead of four.
+
+## Round 16, the switch (2026-12-24)
+
+**Summary:** the 64-bit game is now built from Rust alone, with one command (`node tools/rust-game.mjs`) and no C++ compiler step. The Rust code that existed only
+to run beside the C++ is gone, and so is the Rust side of the C++ sources; every C++ build stays in the repository and still builds. The plan, with the owner's
+decisions: `src/rust/notes/round16-plan.md`. The state before the clean-up is the tag `rust-beside-cpp-2026-12-24`.
+
+### The owner's decisions (2026-12-24)
+
+- Multiplayer is not ported. Its menu entry opens a message box that says so.
+- All C++ builds are kept (shipped, fixed, experimental; Visual C++ 6 and clang; 32 and 64 bits).
+- The test tools stay in the Rust game, off by default.
+- The Rust movie decoder replaces FFmpeg in the Rust game.
+- The check with a real controller comes last.
+
+### What changed (Observed)
+
+- **The build:** `tools/rust-game.mjs` runs cargo and writes the exe, its map and the address table the tests use. `--test` runs the 288 unit tests. The GitHub
+  workflow has a step for both *(written, not yet run there)*.
+- **Out of the Rust:** the connecting code between modules and C++, the planted-fault keys, the counters and comparisons of check mode, `RustHost`, `RustTraces`,
+  `RustHarness`, the FFmpeg path: 246 files no longer used, and every module now calls the others by their own names.
+- **Out of the C++:** the `RUST_*` defines and their glue. The byte match is unchanged (5,618, 0 lost), and all six 32-bit builds and the 64-bit ones link with
+  nothing unresolved.
+- **Out of `tools/`:** 150 files that compared the two languages side by side; [their documentation](rust-port-tools.md) is kept.
+- **After each step** the exe's functions were compared with the previous exe's, instruction by instruction with addresses masked. The two last cleaning steps left the
+  same instructions, except three functions where the compiler wrote the same comparison another way.
+
+### Checks (Observed)
+
+- **Replays against the golden traces:** 417 OpenGL scenarios (the last clean-up of three functions came after this run): 381 equal at once, 36 explained:
+
+  | Class | Scenarios | Evidence |
+  |---|---|---|
+  | Memory the game never reads (`pf_grid` rows without cells, door padding) | 20 | every differing field read on both sides |
+  | Sound blocks of the credits (the Rust decoder's rounding) | 4 | every picture equal; 2,591 blocks a pass differ, the number accepted in round 15 |
+  | The new multiplayer message | 1 (`mainmenu-screen`) | intended |
+  | One picture cell, or one whole picture for one frame, with equal OpenGL calls | 3 | the C++ reference shows both kinds between its own runs; the whole picture did not come back in three replays |
+  | The test's surroundings: a save folder at the 32-save limit, the mouse on a menu button, screenshot numbers, a reference that ran on after its last frame | 4 | the full folder moves the C++ at the same frame (421); the screenshots are byte-identical |
+  | A held key and the window's focus | 3 | below |
+  | `items-popup`, replaced by its three parts | 1 | round 15 |
+
+  **Held keys:** the replays run beside other games, and a window that loses the focus releases its held keys. In `writer-tour-liangshan` four of the five
+  runs that differed do so two frames after such a loss (the fifth has no line for it, cause **Inferred**); run alone it is identical five times out of five. `writer-hud-keys` depends on the focus itself: run alone,
+  the Rust game and the C++ both pause at the posted Ctrl+S (five of five each), while golden, recorded beside other games, saved. A posted key is not a real one, so this says
+  nothing about a player's keyboard.
+- **The script editor:** 14 of 14 scenarios, every trace and every file it writes identical.
+- **Vulkan:** 30 scenarios with the validation layer: 28 equal at once, 0 errors and 0 warnings in all 30. The other two are the multiplayer message and the mouse on a menu button.
+- **New scenarios:** `items-popup` is split in three that fit the command buffer, and `inventory-popup-scroll` reaches the item popup's scroll bar for the first time (arrows,
+  held arrow, dragging): the only item text longer than a page belongs to eight of the 358 item types. All four are identical to the C++ reference.
+- **Saves:** a town, a dungeon and a late save, exchanged between the Rust game, the C++ reference and the original `Sum.exe`: 33 saves with equal fields, and the first two
+  write byte-identical files. In one of the 33 runs the original did not reach play and saved nothing (cause **Unknown**); the same load worked three times out of three afterwards.
+- **Normal play** (no test clock): the frame counter runs on real time, a save carries the real time, and the autosave made at 14:36 is described "2:36 pm". Autosave writes nothing when
+  the folder holds 32 saves or more, the game's own limit.
+
+### Not covered (as of this round)
+
+- A real controller, and a new block on the owner's desktop: display modes, brightness (with five options scenarios that have no golden run) and movies with sound. Round 15's block passed on the exe before the clean-up.
+- 3D sound and EAX, the texture pack, a sound device unplugged during play (as in round 15).

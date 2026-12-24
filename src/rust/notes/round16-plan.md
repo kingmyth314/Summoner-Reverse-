@@ -37,3 +37,6 @@ After the switch: SummonerFix into the game's code, the script editor for player
   whatever the last `repro-run` left there. The exchange script happens to leave the right file; a repeat outside it must put the save into `repro.sav` too.
 - **The table image's known class** (`pf_grid` rows without cells, door padding) is checked field by field now, with the row's `num_cells` read on both sides (a planted value is
   reported). A table that did not change is not repeated in the dump, so its last dump counts.
+- **Step 5, replays done:** 417 OpenGL (381 equal, 36 explained), 14 editor, 30 Vulkan (28 equal, 2 explained, 0 validation messages): the table is in `docs/future/rust-port.md`, round 16.
+  `writer-hud-keys` and `features-widescreen-keys` post Ctrl+S, whose effect depends on the window's focus in both builds: judge them only when nothing else runs, against a run of the C++ made the same way.
+- **Left:** the block on the owner's desktop, the controller, the push.
