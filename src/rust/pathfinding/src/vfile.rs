@@ -249,7 +249,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_vfile", link_name = "rs_engine_misc_lfsr_set_key")] fn vfile_cipher_set_key(cipher: *mut u32, key: *const u32);
     #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_free")] fn vfile_string_free(s: *mut VString);
     #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_alloc")] fn vfile_string_alloc(s: *mut VString, len: i32);
-    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_assign_cstr")] fn vfile_string_assign(s: *mut VString, cstr: *const u8);
+    #[cfg_attr(feature = "retired_vfile", link_name = "rs_parse_strings_String_assign_cstr")] fn vfile_string_assign(s: *mut VString, cstr: *const u8) -> *mut VString;
     fn vfile_init_defaults();
     fn vfile_atexit_shutdown();
     fn vfile_new_find_node() -> *mut FindNode;
