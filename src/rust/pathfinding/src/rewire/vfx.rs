@@ -166,21 +166,21 @@ pub unsafe extern "C" fn vfx_cb_mode(which: i32) -> u32 {
 }
 /// `void vfx_cb_gr_bitmap_3d(vector3 *pos, float angle, float size, unsigned mode) { gr_bitmap_3d(pos, angle, size, vfx_mode(mode)); }`
 #[no_mangle]
-pub unsafe extern "C" fn vfx_cb_gr_bitmap_3d(pos: *mut V3, angle: f32, size: f32, mode: u32) {
-    extern "C" { fn rs_vfx_lines_bitmap_3d(pos: *const V3, angle: f32, size: f32, mode: u32) -> bool; }
-    rs_vfx_lines_bitmap_3d(pos, angle, size, mode);
+pub unsafe extern "C" fn vfx_cb_gr_bitmap_3d(a0: *mut u8, a1: f32, a2: f32, a3: i32) {
+    extern "C" { fn rs_vfx_lines_bitmap_3d(a0: *mut u8, a1: f32, a2: f32, a3: i32) -> bool; }
+    rs_vfx_lines_bitmap_3d(a0, a1, a2, a3);
 }
 /// `void vfx_cb_gr_bitmap_3d_oriented(..) { gr_bitmap_3d_oriented(pos, angle, w, h, vfx_mode(mode)); }`
 #[no_mangle]
-pub unsafe extern "C" fn vfx_cb_gr_bitmap_3d_oriented(pos: *const V3, angle: f32, w: f32, h: f32, mode: u32) {
-    extern "C" { fn rs_vfx_lines_bitmap_3d_oriented(pos: *const V3, angle: f32, width: f32, height: f32, mode: u32) -> bool; }
-    rs_vfx_lines_bitmap_3d_oriented(pos, angle, w, h, mode);
+pub unsafe extern "C" fn vfx_cb_gr_bitmap_3d_oriented(a0: *mut u8, a1: f32, a2: f32, a3: f32, a4: i32) {
+    extern "C" { fn rs_vfx_lines_bitmap_3d_oriented(a0: *mut u8, a1: f32, a2: f32, a3: f32, a4: i32) -> bool; }
+    rs_vfx_lines_bitmap_3d_oriented(a0, a1, a2, a3, a4);
 }
 /// `void vfx_cb_gr_line_quad_3d(..) { gr_line_quad_3d(p0, p1, w, vfx_mode(mode)); }`
 #[no_mangle]
-pub unsafe extern "C" fn vfx_cb_gr_line_quad_3d(p0: *const V3, p1: *const V3, w: f32, mode: u32) {
-    extern "C" { fn rs_vfx_lines_line_quad_3d(p0: *const V3, p1: *const V3, width: f32, mode: u32) -> bool; }
-    rs_vfx_lines_line_quad_3d(p0, p1, w, mode);
+pub unsafe extern "C" fn vfx_cb_gr_line_quad_3d(a0: *mut u8, a1: *mut u8, a2: f32, a3: i32) {
+    extern "C" { fn rs_vfx_lines_line_quad_3d(a0: *mut u8, a1: *mut u8, a2: f32, a3: i32) -> bool; }
+    rs_vfx_lines_line_quad_3d(a0, a1, a2, a3);
 }
 /// `int vfx_cb_gr_get_fog_value(int a, float z) { return gr_get_fog_value(a, z); }`, inline in gr_3d.h:
 /// `if (gr_screen.fog_enabled == 1 && z > gr_fog_alpha_near) { float f = (float)(((double)far - z) * inv_range); value = (int)(value * max(0, f)) }`.

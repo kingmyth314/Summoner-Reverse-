@@ -84,8 +84,8 @@ pub unsafe extern "C" fn bm_init() {
 
 /// `int bitmaps_f_path_id(File *f) { return f->path_id; }`
 #[no_mangle]
-pub unsafe extern "C" fn bitmaps_f_path_id(f: *const i32) -> i32 {
-    *f
+pub unsafe extern "C" fn bitmaps_f_path_id(a0: *mut u8) -> i32 {
+    ((((a0 as i64)) as *const u32).read() as i64) as i32
 }
 
 /// `int bitmaps_f_read(File *f, void *buf, int len) { .. f->read(buf, len, 0, 0) .. }` (without the check mode's record)

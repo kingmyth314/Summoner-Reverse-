@@ -37,9 +37,9 @@ pub unsafe extern "C" fn gr_init(w: i32, h: i32, mode: i32, window_mode: i32, hw
 
 /// `void gr2d_cb_gl_set_antialias(bool on) { gr_opengl_set_antialias(on); }`
 #[no_mangle]
-pub unsafe extern "C" fn gr2d_cb_gl_set_antialias(on: u8) {
-    extern "C" { #[link_name = "_Z23gr_opengl_set_antialiasb"] fn gr_opengl_set_antialias(on: bool); }
-    gr_opengl_set_antialias(on != 0)
+pub unsafe extern "C" fn gr2d_cb_gl_set_antialias(a0: u8) {
+    extern "C" { fn _Z23gr_opengl_set_antialiasb(a0: bool); }
+    _Z23gr_opengl_set_antialiasb(a0 != 0)
 }
 
 /// `void gr2d_cb_other_deactivate() { gr_glide_deactivate(); }`
@@ -364,9 +364,9 @@ pub unsafe extern "C" fn gr2d_cb_bm_create(format: i32, w: i32, h: i32, bits: *m
 
 /// `bool gr2d_cb_font_read_file(const char *name, Font *f) { return gr_font_read_file(name, f); }`
 #[no_mangle]
-pub unsafe extern "C" fn gr2d_cb_font_read_file(name: *const c_char, f: *mut c_void) -> u8 {
-    extern "C" { fn rs_path_assets_gr_font_read_file(name: *const c_char, fo: *mut c_void) -> bool; }
-    rs_path_assets_gr_font_read_file(name, f) as u8
+pub unsafe extern "C" fn gr2d_cb_font_read_file(a0: *mut u8, a1: *mut u8) -> u8 {
+    extern "C" { fn rs_path_assets_gr_font_read_file(a0: *mut u8, a1: *mut u8) -> bool; }
+    rs_path_assets_gr_font_read_file(a0, a1) as u8
 }
 
 /// The size of `new T[n]` for a T of `size` bytes: a negative n asks for size_t's -1, as the C++ compiler has it.

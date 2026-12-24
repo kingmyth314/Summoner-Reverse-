@@ -90,21 +90,21 @@ pub static render_scene_plant: i32 = 0;
 
 /// `int render_scene_cb_mp_state() { return mp_netgame.state; }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_mp_state() -> c_int {
+pub unsafe extern "C" fn render_scene_cb_mp_state() -> i32 {
     extern "C" { static mut mp_netgame: u8; }
-    (&raw const mp_netgame).add(0x54).cast::<i32>().read()
+    ((((&raw const mp_netgame as i64) + 0x54) as *const u32).read() as i64) as i32
 }
 /// `unsigned render_scene_cb_cutscene_flags() { return cutscene_data->flags; }` (a 16-bit field)
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_cutscene_flags() -> u32 {
-    extern "C" { static mut the_cutscene: *const u8; }
-    the_cutscene.add(8).cast::<u16>().read() as u32
+pub unsafe extern "C" fn render_scene_cb_cutscene_flags() -> i32 {
+    extern "C" { static mut the_cutscene: u8; }
+    (((((((&raw const the_cutscene as i64)) as *const i64).read()) + 0x8) as *const u16).read() as i64) as i32
 }
 /// `const char *render_scene_cb_level_filename() { return level_filename; }` (level_info's first field, an array)
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_level_filename() -> *const c_char {
-    extern "C" { static mut level_info: c_char; }
-    &raw const level_info
+pub unsafe extern "C" fn render_scene_cb_level_filename() -> *mut u8 {
+    extern "C" { static mut level_info: u8; }
+    (&raw const level_info as i64) as *mut u8
 }
 /// `const char *render_scene_cb_char_model_prefix(Character *c) { return c->hero_model_prefix(); }`
 /// (`const char *Character::hero_model_prefix() { return (const char *)(intptr_t)rs_char_records_model_prefix(this); }`: a mask, D1711)
@@ -134,9 +134,9 @@ pub unsafe extern "C" fn render_scene_cb_shadows_draw_characters(count: c_int, l
 }
 /// `void render_scene_cb_shadow_collect(lobj *l, shadow_record **recs, int *count) { shadow_collect_for_lobj(l, recs, count); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_shadow_collect(l: *mut c_void, recs: *mut c_void, count: *mut c_int) {
-    extern "C" { fn rs_scene_effects_shadow_collect_for_lobj(l: *mut c_void, list: *mut c_void, out_count: *mut i32) -> i32; }
-    rs_scene_effects_shadow_collect_for_lobj(l, recs, count);
+pub unsafe extern "C" fn render_scene_cb_shadow_collect(a0: *mut u8, a1: *mut u8, a2: *mut u8) {
+    extern "C" { fn rs_scene_effects_shadow_collect_for_lobj(a0: *mut u8, a1: *mut u8, a2: *mut u8) -> i32; }
+    rs_scene_effects_shadow_collect_for_lobj(a0, a1, a2);
 }
 /// `void render_scene_cb_draw_lobj(int mode, lobj *l, int alpha, unsigned n, attached_light **lights) { switch (mode) { case 0x68: levelrender_draw_list_opengl(l, alpha, n, lights); break;
 /// case 0x67: levelrender_draw_list_glide(l, alpha, n, lights); break; case 0x66: levelrender_draw_list_d3d(l, alpha, n, lights); break; } }`
@@ -201,33 +201,33 @@ pub unsafe extern "C" fn render_scene_cb_tf_string(tf: *mut c_void, out: *mut c_
 }
 /// `void render_scene_cb_gr_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_gr_rotate_vertex(v: *mut c_void, p: *const c_void) {
-    extern "C" { fn rs_gr3d_rotate_vertex(out: *mut c_void, p: *const c_void) -> u8; }
-    rs_gr3d_rotate_vertex(v, p);
+pub unsafe extern "C" fn render_scene_cb_gr_rotate_vertex(a0: *mut u8, a1: *mut u8) {
+    extern "C" { fn rs_gr3d_rotate_vertex(a0: *mut u8, a1: *mut u8) -> u8; }
+    rs_gr3d_rotate_vertex(a0, a1);
 }
 /// `void render_scene_cb_gr_project_vertex(gr_vertex *v) { gr_project_vertex(v); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_gr_project_vertex(v: *mut c_void) {
-    extern "C" { fn rs_gr3d_project_vertex(v: *mut c_void) -> u8; }
-    rs_gr3d_project_vertex(v);
+pub unsafe extern "C" fn render_scene_cb_gr_project_vertex(a0: *mut u8) {
+    extern "C" { fn rs_gr3d_project_vertex(a0: *mut u8) -> u8; }
+    rs_gr3d_project_vertex(a0);
 }
 /// `void render_scene_cb_gr_set_tint(bool on, float r, float g, float b) { gr_set_tint(on, r, g, b); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_gr_set_tint(on: bool, r: f32, g: f32, b: f32) {
-    extern "C" { fn rs_gr2d_set_tint(enable: u8, r: f32, g: f32, b: f32); }
-    rs_gr2d_set_tint(on as u8, r, g, b)
+pub unsafe extern "C" fn render_scene_cb_gr_set_tint(a0: bool, a1: f32, a2: f32, a3: f32) {
+    extern "C" { fn rs_gr2d_set_tint(a0: u8, a1: f32, a2: f32, a3: f32); }
+    rs_gr2d_set_tint(a0 as u8, a1, a2, a3)
 }
 /// `void render_scene_cb_gr_set_fog(bool on, int r, int g, int b, float n, float f) { gr_set_fog(on, r, g, b, n, f); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_gr_set_fog(on: bool, r: c_int, g: c_int, b: c_int, n: f32, f: f32) {
-    extern "C" { fn rs_gr2d_set_fog(enable: u8, r: i32, g: i32, b: i32, near_dist: f32, far_dist: f32); }
-    rs_gr2d_set_fog(on as u8, r, g, b, n, f)
+pub unsafe extern "C" fn render_scene_cb_gr_set_fog(a0: bool, a1: i32, a2: i32, a3: i32, a4: f32, a5: f32) {
+    extern "C" { fn rs_gr2d_set_fog(a0: u8, a1: i32, a2: i32, a3: i32, a4: f32, a5: f32); }
+    rs_gr2d_set_fog(a0 as u8, a1, a2, a3, a4, a5)
 }
 /// `void render_scene_cb_gr_set_antialias(bool on) { gr_set_antialias(on); }`
 #[no_mangle]
-pub unsafe extern "C" fn render_scene_cb_gr_set_antialias(on: bool) {
-    extern "C" { fn rs_gr2d_set_antialias(on: u8); }
-    rs_gr2d_set_antialias(on as u8)
+pub unsafe extern "C" fn render_scene_cb_gr_set_antialias(a0: bool) {
+    extern "C" { fn rs_gr2d_set_antialias(a0: u8); }
+    rs_gr2d_set_antialias(a0 as u8)
 }
 /// `void render_scene_cb_gr_rect(int x, int y, int w, int h) { gr_rect(x, y, w, h, gr_rect_mode, 1.0f); }`
 #[no_mangle]

@@ -118,9 +118,9 @@ pub unsafe extern "C" fn vkh_speed_badge_factor() -> f32 {
 }
 /// `int vkh_gr_screen_max_h() { return gr_screen.max_h; }`
 #[no_mangle]
-pub unsafe extern "C" fn vkh_gr_screen_max_h() -> c_int {
+pub unsafe extern "C" fn vkh_gr_screen_max_h() -> i32 {
     extern "C" { static mut gr_screen: u8; }
-    (&raw const gr_screen).add(8).cast::<i32>().read()
+    ((((&raw const gr_screen as i64) + 0x8) as *const u32).read() as i64) as i32
 }
 /// `void vkh_mode_invalidate() { vk_gr_opengl_get_current_mode()->invalidate(); }` (gr::Mode::invalidate: `value = -1`)
 #[no_mangle]
