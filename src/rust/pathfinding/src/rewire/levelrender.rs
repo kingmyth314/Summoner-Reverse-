@@ -78,8 +78,8 @@ unsafe fn no_direct3d(name: &core::ffi::CStr) {
 /// `bool levelrender_cb_d3d_uses_vertex_buffer() { return d3d_use_vertex_buffer; }`
 #[no_mangle]
 pub unsafe extern "C" fn levelrender_cb_d3d_uses_vertex_buffer() -> bool {
-    extern "C" { static d3d_use_vertex_buffer: bool; }
-    d3d_use_vertex_buffer
+    extern "C" { static mut d3d_use_vertex_buffer: u8; }
+    ((((&raw const d3d_use_vertex_buffer as i64)) as *const u8).read() as i64) as u8 != 0
 }
 /// `void levelrender_cb_create_vertex_buffer(const unsigned *words) { .. IDirect3D7_CreateVertexBuffer(D3D_DIRECT3D, &desc, &levelrender_d3d_vertex_buffer, 0) .. }`:
 /// Direct3D is not in the 64-bit game (gr_stub.rs): only d3d_use_vertex_buffer, false there, leads here.
@@ -173,7 +173,7 @@ pub unsafe extern "C" fn levelrender_cb_set_mode(which: c_int) {
 }
 /// `void levelrender_cb_tcache_set(int bm, float *u_scale, float *v_scale, int stage) { gr_opengl_tcache_set(bm, u_scale, v_scale, stage); }`
 #[no_mangle]
-pub unsafe extern "C" fn levelrender_cb_tcache_set(bm: c_int, u_scale: *mut f32, v_scale: *mut f32, stage: c_int) {
-    extern "C" { #[link_name = "_Z20gr_opengl_tcache_setiPfS_i"] fn gr_opengl_tcache_set(bm: c_int, us: *mut f32, vs: *mut f32, stage: c_int) -> i32; }
-    gr_opengl_tcache_set(bm, u_scale, v_scale, stage);
+pub unsafe extern "C" fn levelrender_cb_tcache_set(a0: i32, a1: *mut u8, a2: *mut u8, a3: i32) {
+    extern "C" { fn _Z20gr_opengl_tcache_setiPfS_i(a0: i32, a1: *mut u8, a2: *mut u8, a3: i32) -> i32; }
+    _Z20gr_opengl_tcache_setiPfS_i(a0, a1, a2, a3);
 }

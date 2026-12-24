@@ -5,9 +5,9 @@ use core::ffi::c_void;
 
 /// `extern "C" void gr3d_cb_zbuffer_clear(bool on) { gr_zbuffer_clear(on); }`
 #[no_mangle]
-pub unsafe extern "C" fn gr3d_cb_zbuffer_clear(on: bool) {
-    extern "C" { fn rs_gr2d_zbuffer_clear(enable: u8); }
-    rs_gr2d_zbuffer_clear(on as u8)
+pub unsafe extern "C" fn gr3d_cb_zbuffer_clear(a0: bool) {
+    extern "C" { fn rs_gr2d_zbuffer_clear(a0: u8); }
+    rs_gr2d_zbuffer_clear(a0 as u8)
 }
 
 /// `extern "C" void gr3d_cb_d3d_default_transforms(float zfar) { gr_d3d_set_default_transforms(d3d_device, zfar); }`
