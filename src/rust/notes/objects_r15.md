@@ -42,7 +42,8 @@ Two stores that clang left out are left out here, too (`~Character`, `~ui_listbo
 | `vtable-diff.mjs` | 26 tables, 125 slots, 0 differ (8 by rule); the planted wrong slot is reported |
 | `align-check.mjs` | 0 misaligned |
 | AllocTrace, `--rust` against retired | identical: `characters-levels` 35,189 blocks, `writer-spells-summons-b-v4` 2,068 (AllocTrace logs no frees) |
-| play against the golden traces | 8 of 8 scenarios of the batch and 2 of 2 of the editor (the list box): no difference beyond the listed ones |
+| play against the golden traces | 10 scenarios of the batch and 2 of the editor (the list box): no difference beyond the listed ones. One more, `writer-spells-summons-a-v4`, differed in one picture cell at frame 1080 in the first of three runs, with equal state and OpenGL calls; the other two runs were equal to the golden one |
+| `glue-rewire.mjs --verify`, `--abi-check` | 0 wrong; 1 disagrees, in `editor_windows` (a bool read as a byte), none in these modules |
 | `mp_shared-console`, `--rust` against retired (no golden run) | the same up to the scenario's last frame |
 | planted fault: `effect_object`'s table slot set to `obj::deinit` | caught in play by the state, picture, screen, GL, GrTrace and sound traces and the captures |
 
