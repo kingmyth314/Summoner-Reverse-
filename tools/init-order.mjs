@@ -12,7 +12,13 @@
 // address order (_initterm, crtexe.c's pre_cpp_init), then __main runs __do_global_ctors, which calls __CTOR_LIST__
 // from its LAST entry to its first (mingw-w64 gccmain.c: "for (i = nptrs; i >= 1; i--)"). So the .ctors list runs in
 // reverse link order. (Inferred from mingw-w64's source, not observed by running: see the notes.)
-import { readFileSync, existsSync } from "node:fs";
+//
+// A --retire startup exe (round 15 stage 2, 2026-12-23) has no such entry for the game's units: its WinMain calls the functions of the
+// table rs_startup_order (src/rust/pathfinding/src/startup/order.rs). They are listed after the others as kind "rust". Compared with
+// an exe that has the C++ slots, an initialiser counts as the start-up functions its unit names (STARTUP_SLOT(x) in src/decomp).
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { join, resolve, dirname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const exes = args.filter((a) => !a.startsWith("--"));
@@ -69,12 +75,27 @@ function list(exe) {
   };
   const crt = entries((s) => /^\.CRT\$XC/.test(s.section)).filter((e) => !/^\.CRT\$XC[AZ]$/.test(e.section));
   const ctors = entries((s) => /^\.ctors(\.|$)/.test(s.section)).reverse();
-  return [...crt.map((e) => ({ ...e, kind: "crt" })), ...ctors.map((e) => ({ ...e, kind: "ctors" }))];
+  const rust = [], at = (n) => (syms.find((s) => s.name === n) || {}).addr, table = at("rs_startup_order"), count = at("rs_startup_order_count");
+  if (table !== undefined && count !== undefined)
+    for (let k = 0, n = Number(read(count) & 0xffffffffn); k < n; k++) {
+      const rva = Number(read(table + k * step) - base), names = syms.filter((s) => s.addr === rva).map((s) => s.name);
+      rust.push({ rva, name: names.find((x) => /^rs_startup_/.test(x)) || nameAt(rva), names, unit: "startup/order.rs", kind: "rust" });
+    }
+  return [...crt.map((e) => ({ ...e, kind: "crt" })), ...ctors.map((e) => ({ ...e, kind: "ctors" })), ...rust];
 }
 
 const lists = exes.map(list);
 const show = (l) => l.forEach((e, i) => console.log(`${String(i).padStart(4)}  ${e.kind.padEnd(5)}  0x${e.rva.toString(16).padStart(8, "0")}  ${e.name}  (${e.unit})`));
 if (lists.length === 1) { show(lists[0]); console.log(`${lists[0].length} initialisers`); process.exit(0); }
+// One exe with the table, one with slots: the slots' entries become the functions they call.
+if (lists.some((l) => l.some((e) => e.kind === "rust"))) {
+  const src = resolve(dirname(fileURLToPath(import.meta.url)), "..", "src", "decomp"), slots = new Map();
+  for (const f of readdirSync(src, { recursive: true }).map((x) => join(src, x)).filter((x) => /\.cpp$/.test(x))) {
+    const m = [...readFileSync(f, "latin1").matchAll(/^STARTUP_SLOT\((\w+)\)/gm)].map((x) => x[1]);
+    if (m.length) slots.set(relative(src, f).replace(/[\\/]/g, "_").replace(/\.cpp$/, ""), m);
+  }
+  lists.forEach((l, i) => { lists[i] = l.flatMap((e) => e.kind === "rust" ? [e] : (slots.get(e.unit) || []).length ? slots.get(e.unit).map((x) => ({ ...e, kind: "rust", name: "rs_startup_" + x })) : [e]); });
+}
 const [a, b] = lists;
 if (args.includes("--all")) { console.log(`== ${exes[0]}`); show(a); console.log(`== ${exes[1]}`); show(b); }
 const key = (e) => `${e.kind} ${e.name.replace(/\+0x[0-9a-f]+$/, "")}`;

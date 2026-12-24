@@ -986,7 +986,7 @@ int conversation::parse_table(const char *script_name)
 #undef parse_table
 #endif
 #endif // RUST_TABLES_GAME_RETIRED
-#ifdef RUST_TABLES_GAME
+#if defined(RUST_TABLES_GAME) && !defined(RUST_DATA_RETIRED)
 // The Rust port, round 12 (src/rust/notes/tables_game.md): the action names parse_table stores in its records (the
 // pointers are kept, 32-bit), as this unit's literals, so the Rust stores the addresses the C++ stores.
 extern "C" const char *const tables_game_dlg_names[5] = { "AdjustXP", "AdjustSP", "AdjustGP", "Gain Item", "Lose Item" };

@@ -56,7 +56,7 @@ extern bool cmdline_params_initialized __asm__("vsdk_cmdline$_ZL26cmdline_params
 #else
 static bool cmdline_params_initialized;         // 0x2dc7050
 #endif   // data-to-rust
-#ifdef RUST_FILES
+#if defined(RUST_FILES) && !defined(RUST_DATA_RETIRED)
 // The Rust port, round 7 (module files): the list head's address for the Rust (files.rs). Not original code.
 extern "C" CmdLineParam *const files_cmdline_head = &cmdline_params;
 #endif

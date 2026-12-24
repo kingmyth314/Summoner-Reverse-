@@ -21,8 +21,12 @@
 #define STARTUP_STORAGE_ARRAY(T, n, name)                                                                                 \
     extern T name[n];                                                                                                    \
     alignas(sizeof(T) * (n) >= 16 ? 16 : alignof(T)) unsigned char startup_raw_##name[sizeof(T) * (n)] __asm__(#name);
+#ifdef RUST_STARTUP_RETIRED   // link-build --retire startup: no slot; WinMain's Rust runs the ordered list (src/rust/pathfinding/src/startup/order.rs)
+#define STARTUP_SLOT(unit)
+#else
 #define STARTUP_SLOT(unit)                                                                                              \
     extern "C" void rs_startup_##unit();                                                                                 \
     static const bool startup_slot_##unit = (rs_startup_##unit(), true);
+#endif
 
 #endif // ENGINE_RUST_STARTUP_RUST_H

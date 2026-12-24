@@ -28,10 +28,12 @@
 #endif
 
 // ---- .data (0x5a9604-0x5a966f) --------------------------------------------------------------------
+#ifndef RUST_DATA_RETIRED   // link-build --retire data: src/rust/pathfinding/src/retired_data.rs
 int build_stamp_checksum = 0x01010101;   // 0x5a9604
 long build_stamp_expiry = 0x02020202;    // 0x5a9608
 // 0x5a960c. The size is 69 to 72 (the first literal follows at 0x5a9654, 4-aligned); 72 assumed (D4204).
 char build_stamp_name[72] = "Read the Foundation Novels from Asimov.  I liked them.";
+#endif
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

@@ -51,9 +51,11 @@ static int timer_qpc_shift;
 // stays here; the Rust reaches it through this table. Under RUST_MEM_TIME_CHECK the windows' world calls go to the
 // glue's recorders.
 #include "engine/rust/mem_time_rust.h"
+#ifndef RUST_DATA_RETIRED   // link-build --retire data: src/rust/pathfinding/src/retired_data.rs
 extern "C" const mem_time_timer_data mem_time_timer_d = { &timer_qpc_last, &timer_tsc_ticks, &timer_qpc_base,
                                                           &timer_initialized, &timer_qpc_freq_low32, &timer_qpc_shift,
                                                           &timer_lock };
+#endif
 #endif
 
 #ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md

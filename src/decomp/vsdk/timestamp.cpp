@@ -26,7 +26,9 @@ static int Timestamp_paused;        // 0x257f0ac
 // are the C++ reference cpp_* (rename windows; the constructors stay C++); the glue modern/rust_mem_time.cpp defines
 // the public names. The data stays here; the Rust reaches it through this table.
 #include "engine/rust/mem_time_rust.h"
+#ifndef RUST_DATA_RETIRED   // link-build --retire data: src/rust/pathfinding/src/retired_data.rs
 extern "C" const mem_time_ts_data mem_time_ts_d = { &Timestamp_ticker, &Timestamp_realtime_ticker, &Timestamp_paused };
+#endif
 #endif
 
 #ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
