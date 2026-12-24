@@ -14,6 +14,7 @@ extern "C" {
 }
 
 /// The console command whee: it takes a float (and refuses anything else as before); only the Glide back end read it.
+#[export_name = "_Z8cmd_wheev"]
 pub unsafe extern "C" fn cmd_whee() {
     mp_shared_cb_process_command(0x10); // ARG_FLOAT
 }

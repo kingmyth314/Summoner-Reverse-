@@ -3,9 +3,13 @@
 //! Glide back end.
 use super::*;
 
+#[export_name = "cmdline_param_fb2"]
 static mut CMDLINE_PARAM_FB2: CmdLineParam = CmdLineParam([0; 48]);
+#[export_name = "cmdline_param_vertexfog"]
 static mut CMDLINE_PARAM_VERTEXFOG: CmdLineParam = CmdLineParam([0; 48]);
+#[export_name = "cmdline_param_rz"]
 static mut CMDLINE_PARAM_RZ: CmdLineParam = CmdLineParam([0; 48]);
+#[export_name = "ccmd_whee"]
 static mut CCMD_WHEE: ConsoleCommand = ConsoleCommand([0; 24]);
 
 #[no_mangle]

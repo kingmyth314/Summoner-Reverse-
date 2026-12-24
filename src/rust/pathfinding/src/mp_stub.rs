@@ -113,6 +113,7 @@ pub unsafe extern "C" fn mp_game_frame() {}
 #[export_name = "_Z23empty_frame_hook_40acc0v"]
 pub unsafe extern "C" fn empty_frame_hook_40acc0() {}
 /// 0x442380 cmd_disp_rate: refuses everything in a single-player game, its help too.
+#[export_name = "_Z13cmd_disp_ratev"]
 pub unsafe extern "C" fn cmd_disp_rate() {
     mp_shared_cb_print_to_console(c"This function cannot be used in single player mode.".as_ptr(), 0);
 }
