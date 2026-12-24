@@ -161,6 +161,7 @@ void (*const status_cb_ptr_confirm_skills_b_cb)(int) = status_confirm_skills_b_c
 void (*const status_cb_ptr_confirm_skills_b_cb2)(int) = status_confirm_skills_b_cb2;
 
 // Accessors.
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int status_cb_char_handle(void *c) { return C(c)->handle; }
 int status_cb_char_level(void *c) { return C(c)->level; }
 int status_cb_char_xp(void *c) { return C(c)->xp; }
@@ -179,17 +180,20 @@ void *status_cb_char_weapon(void *c) { return C(c)->equipment[5]; }
 int status_cb_weapon_damage(void *w) { return (unsigned short)((item_info *)w)->type->damage; }
 int *status_cb_player_skill_points_ptr(void *p) { return &((Player *)p)->skill_points; }
 int status_cb_player_num_progression(void *p) { return ((Player *)p)->num_progression; }
+#endif
 void status_cb_player_progression(void *p, int i, int *level, int *skill)
 {
     *level = ((Player *)p)->progression[i].level;
     *skill = ((Player *)p)->progression[i].skill;
 }
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *status_cb_summon_player() { return summon_player; }
 char **status_cb_skill_name_slot(int skill) { return skill_table[skill].name; }
 char **status_cb_skill_description_slot(int skill) { return skill_table[skill].description; }
 int *status_cb_gr_offset_ptr(bool y) { return y ? &gr_screen.offset_y : &gr_screen.offset_x; }
 int status_cb_gr_max_w() { return gr_screen.max_w; }
 int status_cb_gr_max_h() { return gr_screen.max_h; }
+#endif
 
 // Calls.
 void status_cb_new_icam_load(void *table, const char *filename) { new_icam_load(table, filename); }
@@ -276,7 +280,9 @@ void status_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w
 void status_cb_gr_set_clip(int x, int y, int w, int h) { gr__set_clip(x, y, w, h); }
 void status_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 #endif
+#ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_gr_set_alpha_test(bool enable) { gr_set_alpha_test(enable); }
+#endif
 #ifndef RUST_STATUS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void status_cb_gr_setup_3d(float *orient, float *pos, float fov, bool zbuffer, int a5)
 {

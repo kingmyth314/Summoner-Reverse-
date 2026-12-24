@@ -9,3 +9,10 @@ pub unsafe extern "C" fn options_cb_lightmap_multitexture_supported() -> bool {
     extern "C" { static mut gr_mode_lightmap_multitexture: u8; fn rs_gr2d_is_mode_supported(a0: *mut u8) -> u8; }
     rs_gr2d_is_mode_supported(&raw mut gr_mode_lightmap_multitexture) != 0
 }
+
+/// `unsigned int *options_cb_pxo_cfg_flags_ptr() { return &pxo_cfg_flags; }`
+#[no_mangle]
+pub unsafe extern "C" fn options_cb_pxo_cfg_flags_ptr() -> *mut u8 {
+    extern "C" { static mut pxo_cfg: u8; }
+    (&raw const pxo_cfg as i64) as *mut u8
+}

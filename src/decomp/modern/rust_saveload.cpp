@@ -208,8 +208,10 @@ void saveload_cb_set_pending_load(const char *filename, int slot) { savegame_sta
 int saveload_cb_level_script_find(const char *name) { return level_script_find(name); }
 int saveload_cb_level_script_find_index(int level, const char *script) { return level_script_find_index(level, script); }
 #endif
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *saveload_cb_level_script_name(int level) { return level_script_table[level].name; }
 void *saveload_cb_conversation_save_entry(int index) { return conversation_save_table[index]; }
+#endif
 #ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void saveload_cb_game_change_level(const char *filename, void *arg) { game_change_level(filename, arg); }
 #endif
@@ -289,7 +291,9 @@ int saveload_cb_gr_split_str(int *lengths, int *starts, const char *s, int max_w
     return gr_split_str(lengths, starts, s, max_w, max_lines, ignore, font);
 }
 #endif
+#ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float saveload_cb_camera_fov() { return camera_fov; }
+#endif
 void *saveload_cb_camera_view_orient() { return &camera_view_orient; }
 void *saveload_cb_camera_view_pos() { return &camera_view_pos; }
 #ifndef RUST_SAVELOAD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly

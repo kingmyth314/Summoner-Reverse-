@@ -145,32 +145,40 @@ static Character *C(void *c) { return (Character *)c; }
 
 extern "C" {
 // Accessors.
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *automap_cb_cur_character() { return cur_character; }
 vector3 *automap_cb_char_pos(void *c) { return &C(c)->pos; }
 int automap_cb_char_layer(void *c) { return C(c)->layer; }
 unsigned automap_cb_char_flags(void *c) { return C(c)->flags; }
 void *automap_cb_char_live_next(void *c) { return C(c)->live_next; }
 void *automap_cb_living_list_head() { return &living_list; }
+#endif
 #ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *automap_cb_char_get_name(void *c) { return C(c)->get_name(); }
 void automap_cb_char_get_display_name(void *c, char *buf) { C(c)->get_display_name(buf); }
 #endif
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *automap_cb_char_start_nav(void *c) { return C(c)->start_navpoint; }
 vector3 *automap_cb_nav_pos(void *nav) { return &((navpoint *)nav)->pos; }
 int automap_cb_nav_layer(void *nav) { return ((navpoint *)nav)->layer; }
 void *automap_cb_party_head() { return &party_list; }
 void *automap_cb_player_next(void *p) { return ((Player *)p)->next; }
 int automap_cb_player_handle(void *p) { return ((Player *)p)->handle; }
+#endif
 #ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *automap_cb_living_from_handle(int h) { return living_from_handle(h); }
 #endif
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *automap_cb_shopkeeper_name(int i) { return level_shopkeepers[i].name; }
 int automap_cb_level_num_layers() { return level_num_layers; }
+#endif
 const int *automap_cb_level_layer_maps() { return level_layer_maps; }
 const int *automap_cb_level_layer_automap_index() { return level_layer_automap_index; }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *automap_cb_level_script_name() { return level_script_name; }
 int automap_cb_level_automap_layers(int level) { return level_script_table[level].automap_layers; }
 float automap_cb_camera_heading() { return game_camera_heading; }
+#endif
 
 // Calls.
 #ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
@@ -231,6 +239,7 @@ void automap_cb_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, 
     gr_bitmap_stretched(bm, x, y, w, h, sx, sy, sw, sh, mode_of(mode));
 }
 #endif
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned automap_cb_mode_automap_masked()
 {
     gr::Mode m = GR_MODE_AUTOMAP_MASKED;
@@ -238,6 +247,7 @@ unsigned automap_cb_mode_automap_masked()
     memcpy(&bits, &m, sizeof bits);
     return bits;
 }
+#endif
 #ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void automap_cb_gr_line(float x1, float y1, float x2, float y2, unsigned mode) { gr_line(x1, y1, x2, y2, mode_of(mode)); }
 void automap_cb_gr_rect(int x, int y, int w, int h, unsigned mode, float z) { gr_rect(x, y, w, h, mode_of(mode), z); }
@@ -268,7 +278,9 @@ void automap_cb_print_to_console(const char *text, int flags) { print_to_console
 int automap_cb_sprintf_s(char *out, const char *f, const char *a) { return sprintf(out, f, a); }
 int automap_cb_sprintf_ss(char *out, const char *f, const char *a, const char *b) { return sprintf(out, f, a, b); }
 int automap_cb_sprintf_ii(char *out, const char *f, int a, int b) { return sprintf(out, f, a, b); }
+#ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *automap_cb_xstr(int id) { return localize_strings[id]; }
+#endif
 void automap_cb_puts(const char *s) { puts(s); }
 #ifndef RUST_AUTOMAP_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float automap_cb_vector3_angle_and_axis(const vector3 *a, const vector3 *b, const vector3 *axis)

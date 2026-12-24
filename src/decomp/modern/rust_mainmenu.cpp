@@ -109,7 +109,9 @@ void rs_mainmenu_cb_open_saveload_screen() { open_saveload_screen(); }
 void rs_mainmenu_cb_hud_key_help() { hud_key_help(); }
 void rs_mainmenu_cb_goto_credits() { goto_credits(); }
 #endif
+#ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *rs_mainmenu_cb_level_name(int index) { return level_script_table[index].name; }
+#endif
 #ifndef RUST_MAINMENU_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_mainmenu_cb_game_change_level(const char *name, void *arg) { game_change_level(name, arg); }
 void rs_mainmenu_cb_ui_message_box_show(const char *title, const char *text, int x, int y, int num_buttons, char **buttons,

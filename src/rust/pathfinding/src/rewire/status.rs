@@ -44,3 +44,160 @@ pub unsafe extern "C" fn status_cb_timer_valid() -> bool {
     extern "C" { static mut status_button_timer: u8; fn rs_mem_time_rt_valid(a0: *mut u8) -> bool; }
     rs_mem_time_rt_valid(&raw mut status_button_timer)
 }
+
+/// `int status_cb_char_ap(void *c) { return C(c)->ap; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_ap(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x662) as *const i16).read() as i32 as u32 as i64) as i32
+}
+
+/// `unsigned status_cb_char_flags(void *c) { return C(c)->flags; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_flags(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x340) as *const u32).read() as i64) as i32
+}
+
+/// `int status_cb_char_handle(void *c) { return C(c)->handle; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_handle(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x90) as *const u32).read() as i64) as i32
+}
+
+/// `float status_cb_char_hp(void *c) { return C(c)->hp; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_hp(a0: *mut u8) -> f32 {
+    (((a0 as i64) + 0x65c) as *const f32).read()
+}
+
+/// `void *status_cb_char_info(void *c) { return C(c)->info; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_info(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x788) as *const i64).read()) as *mut u8
+}
+
+/// `unsigned status_cb_char_info_flags(void *c) { return C(c)->info->flags; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_info_flags(a0: *mut u8) -> i32 {
+    (((((((a0 as i64) + 0x788) as *const i64).read()) + 0x300) as *const u32).read() as i64) as i32
+}
+
+/// `const char *status_cb_char_info_name(void *c) { return C(c)->info->name; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_info_name(a0: *mut u8) -> *mut u8 {
+    (((((((a0 as i64) + 0x788) as *const i64).read())) as *const i64).read()) as *mut u8
+}
+
+/// `void *status_cb_char_instance(void *c) { return C(c)->instance; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_instance(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x328) as *const i64).read()) as *mut u8
+}
+
+/// `int status_cb_char_level(void *c) { return C(c)->level; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_level(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x664) as *const i16).read() as i32 as u32 as i64) as i32
+}
+
+/// `void *status_cb_char_live_next(void *c) { return C(c)->live_next; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_live_next(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x330) as *const i64).read()) as *mut u8
+}
+
+/// `unsigned char *status_cb_char_skill_ptr(void *c) { return C(c)->skill; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_skill_ptr(a0: *mut u8) -> *mut u8 {
+    ((a0 as i64) + 0x678) as *mut u8
+}
+
+/// `int status_cb_char_species(void *c) { return C(c)->info->species; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_species(a0: *mut u8) -> i32 {
+    (((((((a0 as i64) + 0x788) as *const i64).read()) + 0x20) as *const u32).read() as i64) as i32
+}
+
+/// `int status_cb_char_type(void *c) { return C(c)->type; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_type(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x18) as *const u32).read() as i64) as i32
+}
+
+/// `void *status_cb_char_weapon(void *c) { return C(c)->equipment[5]; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_weapon(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x7f0) as *const i64).read()) as *mut u8
+}
+
+/// `int status_cb_char_xp(void *c) { return C(c)->xp; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_char_xp(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x668) as *const u32).read() as i64) as i32
+}
+
+/// `int status_cb_gr_max_h() { return gr_screen.max_h; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_gr_max_h() -> i32 {
+    extern "C" { static mut gr_screen: u8; }
+    ((((&raw const gr_screen as i64) + 0x8) as *const u32).read() as i64) as i32
+}
+
+/// `int status_cb_gr_max_w() { return gr_screen.max_w; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_gr_max_w() -> i32 {
+    extern "C" { static mut gr_screen: u8; }
+    ((((&raw const gr_screen as i64) + 0x4) as *const u32).read() as i64) as i32
+}
+
+/// `int *status_cb_gr_offset_ptr(bool y) { return y ? &gr_screen.offset_y : &gr_screen.offset_x; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_gr_offset_ptr(a0: bool) -> *mut u8 {
+    extern "C" { static mut gr_screen: u8; }
+    (((&raw const gr_screen as i64) + ((a0 as u32 as i64) as u8 as i64) * 4) + 0x2c) as *mut u8
+}
+
+/// `int status_cb_player_num_progression(void *p) { return ((Player *)p)->num_progression; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_player_num_progression(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x30) as *const u32).read() as i64) as i32
+}
+
+/// `int *status_cb_player_skill_points_ptr(void *p) { return &((Player *)p)->skill_points; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_player_skill_points_ptr(a0: *mut u8) -> *mut u8 {
+    ((a0 as i64) + 0x194) as *mut u8
+}
+
+/// `char **status_cb_skill_description_slot(int skill) { return skill_table[skill].description; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_skill_description_slot(a0: i32) -> *mut u8 {
+    extern "C" { static mut skill_table: u8; }
+    ((((&raw const skill_table as i64) + (((a0 as u32 as i64) as i32 as i64) + ((a0 as u32 as i64) as i32 as i64) * 8) * 8 + 0x38) as *const i64).read()) as *mut u8
+}
+
+/// `char **status_cb_skill_name_slot(int skill) { return skill_table[skill].name; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_skill_name_slot(a0: i32) -> *mut u8 {
+    extern "C" { static mut skill_table: u8; }
+    ((((&raw const skill_table as i64) + (((a0 as u32 as i64) as i32 as i64) + ((a0 as u32 as i64) as i32 as i64) * 8) * 8) as *const i64).read()) as *mut u8
+}
+
+/// `void *status_cb_summon_player() { return summon_player; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_summon_player() -> *mut u8 {
+    extern "C" { static mut summon_player: u8; }
+    ((((&raw const summon_player as i64)) as *const i64).read()) as *mut u8
+}
+
+/// `int status_cb_weapon_damage(void *w) { return (unsigned short)((item_info *)w)->type->damage; }`
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_weapon_damage(a0: *mut u8) -> i32 {
+    (((((((a0 as i64) + 0x8) as *const i64).read()) + 0xa8) as *const u16).read() as i64) as i32
+}
+
+/// `void status_cb_gr_set_alpha_test(bool enable) { gr_set_alpha_test(enable); }`: argument 1: zeroext i1 to zeroext i8.
+#[no_mangle]
+pub unsafe extern "C" fn status_cb_gr_set_alpha_test(a0: bool) {
+    extern "C" { fn rs_gr2d_set_alpha_test(a0: u8); }
+    rs_gr2d_set_alpha_test(a0 as u8)
+}

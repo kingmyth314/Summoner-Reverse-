@@ -72,3 +72,126 @@ pub unsafe extern "C" fn automap_cb_ui_poll_and_process() -> i32 {
     extern "C" { fn rs_level_load_ui_poll_and_process(a0: *mut u8, a1: bool) -> i32; }
     rs_level_load_ui_poll_and_process(core::ptr::null_mut(), true)
 }
+
+/// `float automap_cb_camera_heading() { return game_camera_heading; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_camera_heading() -> f32 {
+    extern "C" { static mut game_camera: u8; }
+    (((&raw const game_camera as i64) + 0x190) as *const f32).read()
+}
+
+/// `unsigned automap_cb_char_flags(void *c) { return C(c)->flags; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_char_flags(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x340) as *const u32).read() as i64) as i32
+}
+
+/// `int automap_cb_char_layer(void *c) { return C(c)->layer; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_char_layer(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x6f0) as *const u32).read() as i64) as i32
+}
+
+/// `void *automap_cb_char_live_next(void *c) { return C(c)->live_next; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_char_live_next(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x330) as *const i64).read()) as *mut u8
+}
+
+/// `vector3 *automap_cb_char_pos(void *c) { return &C(c)->pos; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_char_pos(a0: *mut u8) -> *mut u8 {
+    ((a0 as i64) + 0x1c) as *mut u8
+}
+
+/// `void *automap_cb_char_start_nav(void *c) { return C(c)->start_navpoint; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_char_start_nav(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64) + 0x40) as *const i64).read()) as *mut u8
+}
+
+/// `void *automap_cb_cur_character() { return cur_character; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_cur_character() -> *mut u8 {
+    extern "C" { static mut cur_character: u8; }
+    ((((&raw const cur_character as i64)) as *const i64).read()) as *mut u8
+}
+
+/// `int automap_cb_level_automap_layers(int level) { return level_script_table[level].automap_layers; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_level_automap_layers(a0: i32) -> i32 {
+    extern "C" { static mut level_script_table: u8; }
+    ((((&raw const level_script_table as i64) + (((a0 as u32 as i64) as i32 as i64) * 0x78) + 0x58) as *const u32).read() as i64) as i32
+}
+
+/// `int automap_cb_level_num_layers() { return level_num_layers; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_level_num_layers() -> i32 {
+    extern "C" { static mut level_info: u8; }
+    ((((&raw const level_info as i64) + 0x8c) as *const u32).read() as i64) as i32
+}
+
+/// `const char *automap_cb_level_script_name() { return level_script_name; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_level_script_name() -> *mut u8 {
+    extern "C" { static mut level_info: u8; }
+    ((&raw const level_info as i64) + 0x20) as *mut u8
+}
+
+/// `void *automap_cb_living_list_head() { return &living_list; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_living_list_head() -> *mut u8 {
+    extern "C" { static mut living_list: u8; }
+    (&raw const living_list as i64) as *mut u8
+}
+
+/// `unsigned automap_cb_mode_automap_masked() { gr::Mode m = GR_MODE_AUTOMAP_MASKED; unsigned bits; memcpy(&bits, &m, sizeof bits); return bits; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_mode_automap_masked() -> i32 {
+    67274785 as i32
+}
+
+/// `int automap_cb_nav_layer(void *nav) { return ((navpoint *)nav)->layer; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_nav_layer(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x20) as *const u32).read() as i64) as i32
+}
+
+/// `vector3 *automap_cb_nav_pos(void *nav) { return &((navpoint *)nav)->pos; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_nav_pos(a0: *mut u8) -> *mut u8 {
+    ((a0 as i64) + 0x14) as *mut u8
+}
+
+/// `void *automap_cb_party_head() { return &party_list; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_party_head() -> *mut u8 {
+    extern "C" { static mut party_list: u8; }
+    (&raw const party_list as i64) as *mut u8
+}
+
+/// `int automap_cb_player_handle(void *p) { return ((Player *)p)->handle; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_player_handle(a0: *mut u8) -> i32 {
+    ((((a0 as i64) + 0x14) as *const u32).read() as i64) as i32
+}
+
+/// `void *automap_cb_player_next(void *p) { return ((Player *)p)->next; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_player_next(a0: *mut u8) -> *mut u8 {
+    ((((a0 as i64)) as *const i64).read()) as *mut u8
+}
+
+/// `const char *automap_cb_shopkeeper_name(int i) { return level_shopkeepers[i].name; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_shopkeeper_name(a0: i32) -> *mut u8 {
+    extern "C" { static mut level_shopkeepers: u8; }
+    ((((&raw const level_shopkeepers as i64) + (((a0 as u32 as i64) as i32 as i64) + ((a0 as u32 as i64) as i32 as i64) * 4) * 8) as *const i64).read()) as *mut u8
+}
+
+/// `const char *automap_cb_xstr(int id) { return localize_strings[id]; }`
+#[no_mangle]
+pub unsafe extern "C" fn automap_cb_xstr(a0: i32) -> *mut u8 {
+    extern "C" { static mut localize_strings: u8; }
+    ((((&raw const localize_strings as i64) + ((a0 as u32 as i64) as i32 as i64) * 8) as *const i64).read()) as *mut u8
+}

@@ -162,7 +162,9 @@ bool options_cb_mouse_was_pressed(int button) { return mouse_was_pressed(button)
 bool options_cb_mouse_is_down(int button) { return mouse_is_down(button); }
 bool options_cb_ui_choice_popup_is_active() { return ui_choice_popup_is_active(); }
 #endif
+#ifndef RUST_OPTIONS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned int *options_cb_pxo_cfg_flags_ptr() { return &pxo_cfg_flags; }
+#endif
 
 // The world: in dry mode (the Rust side of a comparison) recorded only.
 #define DRY(...)                                                                                                       \

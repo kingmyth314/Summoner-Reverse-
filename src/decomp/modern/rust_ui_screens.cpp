@@ -152,9 +152,11 @@ void ui_screens_cb_level_format_display_name(char *out, int level) { level_forma
 int ui_screens_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
 int ui_screens_cb_sprintf_str(char *out, const char *fmt, const char *s) { return sprintf(out, fmt, s); }
 int ui_screens_cb_sprintf_2i(char *out, const char *fmt, int a, int b) { return sprintf(out, fmt, a, b); }
+#ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 unsigned ui_screens_cb_cur_character_flags() { return cur_character->flags; }
 int ui_screens_cb_local_player_handle() { return mp_local_player->object->handle; }
 unsigned ui_screens_cb_mp_player_flags(void *p) { return ((mp_player *)p)->flags; }
+#endif
 #ifndef RUST_UI_SCREENS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void *ui_screens_cb_living_from_handle(int handle) { return living_from_handle(handle); }
 #endif

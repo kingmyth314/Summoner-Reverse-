@@ -189,7 +189,9 @@ int ft_host()
 }
 
 #ifdef EXPERIMENTAL_BUILD
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_experimental() { return 1; }
+#endif
 #else
 int ft_experimental() { return 0; }
 #endif
@@ -210,7 +212,9 @@ const long long ft_consts[] = {
 // gameopts.cpp
 void ft_set_camera_zoom_max(float v) { camera_zoom_max = v; }
 void ft_skip_intro_movies() { play_intro_movies = false; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_resolution_height() { return resolution_table[resolution_index][1]; }
+#endif
 void ft_set_print_screen_targa() { Print_screen_as_targa = true; }
 
 // levelreverb.cpp: the file through the File class (disk, then packfiles); 0 when it does not open, else 1 and the read's result.
@@ -230,8 +234,10 @@ void ft_eax_set_listener_props(void *p) { eax_set_listener_props((EAXLISTENERPRO
 
 // cheats.cpp
 int ft_key_parse(const char *name) { return KeyParse(name); }   // SummonerFix's shared header (C), kept as it is
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_gameseq_state_cur() { return gameseq_state_cur; }
 int *ft_party_gold() { return &party_gold; }
+#endif
 int *ft_cur_player_skill_points()   // NULL without a selected character or its Player record
 {
     if (!cur_character)
@@ -242,10 +248,12 @@ int *ft_cur_player_skill_points()   // NULL without a selected character or its 
 int ft_has_cur_character() { return cur_character ? 1 : 0; }
 
 // widescreen.cpp
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_interface_cur_screen() { return interface_cur_screen; }
 int *ft_game_mouse_x() { return &game_mouse_x; }
 float *ft_gr_aspect() { return &gr_screen.aspect; }
 int ft_gr_mode() { return gr_screen.mode; }
+#endif
 
 // hires.cpp
 #ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
@@ -270,7 +278,9 @@ int ft_file_find_any(const char *name)
     File file;
     return file.find(name, PATH_ANY) ? 1 : 0;
 }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 const char *ft_font_filename(struct Font *f) { return f->filename; }
+#endif
 void ft_font_atlas(struct Font *f, int *w, int *h)
 {
     *w = f->bm_width;
@@ -279,17 +289,25 @@ void ft_font_atlas(struct Font *f, int *w, int *h)
 void ft_font_set_bm(struct Font *f, int bm) { f->bm_handle = bm; }
 
 // autosave.cpp
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_game_flags() { return game_flags; }
+#endif
 void ft_game_flags_or(int bits) { game_flags |= bits; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_gameseq_state_pending() { return gameseq_state_pending ? 1 : 0; }
 int ft_game_frozen() { return game_frozen ? 1 : 0; }
+#endif
 int ft_savegame_pending_load() { return savegame_state.pending_load_length() ? 1 : 0; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_ui_input_locked() { return ui_input_locked ? 1 : 0; }
+#endif
 int ft_ui_using_item() { return (ui_using_list_item || ui_using_equipped_item) ? 1 : 0; }
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int ft_cur_level_index() { return cur_level_index; }
 const char *ft_level_filename() { return level_filename; }
 float ft_level_time() { return level_time; }
 float ft_reported_frametime() { return reported_frametime; }
+#endif
 #ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void ft_conversation_save_state() { conversation_db.save_state(); }
 #endif
@@ -318,12 +336,14 @@ int ft_find_saves(void (*each)(void *ctx, const char *name, long long time), voi
 }
 
 // display.cpp
+#ifndef RUST_HOST_FEATURES_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float *ft_interface_view_fov() { return &interface_view_fov; }
 float *ft_min_reported_frametime() { return &min_reported_frametime; }
 float ft_max_reported_frametime() { return max_reported_frametime; }
 int ft_realtime_ticker() { return Timestamp_realtime_ticker; }
 float ft_fps() { return fps; }
 int ft_levelrender_list_cap() { return levelrender_list_cap; }
+#endif
 void ft_levelrender_counts(int *sorted, int *opaque, int *attach)
 {
     *sorted = levelrender_sort_count;
