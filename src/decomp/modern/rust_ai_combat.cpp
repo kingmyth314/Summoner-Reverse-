@@ -24,6 +24,7 @@
 //     restores. No other module's function that writes runs inside them, so nested calls of other units (the AI
 //     units of rounds 1-3 calling in) find nothing their own snapshots do not cover.
 #ifdef RUST_AI_COMBAT
+#ifndef RUST_AI_COMBAT_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ai_combat.rs, the public names tools/retire-aliases/ai_combat.txt
 
 #include <string.h>
 #include <stdint.h>
@@ -487,4 +488,5 @@ int ai_state::choose_offensive_spell(boss_target *list, int count, boss_target *
 
 #endif // RUST_AI_COMBAT_CHECK
 
+#endif // RUST_AI_COMBAT_RETIRED
 #endif // RUST_AI_COMBAT

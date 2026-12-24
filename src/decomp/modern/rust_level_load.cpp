@@ -18,6 +18,7 @@
 //   * alt_textures_parse_table: the Rust parses the table a second time into arrays of its own, which are compared field
 //     by field and deleted.
 #ifdef RUST_LEVEL_LOAD
+#ifndef RUST_LEVEL_LOAD_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/level_load.rs, the public names tools/retire-aliases/level_load.txt
 
 #include <windows.h>
 #include <new>
@@ -1258,4 +1259,5 @@ void *alt_textures_find_entry(const char *base, const char *name)
 }
 #endif // RUST_LEVEL_LOAD_CHECK
 
+#endif // RUST_LEVEL_LOAD_RETIRED
 #endif // RUST_LEVEL_LOAD

@@ -32,6 +32,7 @@
 //   exp_ini_int (the first read of the switches: reads the ini). Other modules nested in a tentacle comparison run
 //   under their own depth guards.
 #ifdef RUST_TENTACLE
+#ifndef RUST_TENTACLE_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/tentacle.rs, the public names tools/retire-aliases/tentacle.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -444,4 +445,5 @@ bool tentacle_target_in_reach(Character *boss, Character *target)
 
 #endif // RUST_TENTACLE_CHECK
 
+#endif // RUST_TENTACLE_RETIRED
 #endif // RUST_TENTACLE

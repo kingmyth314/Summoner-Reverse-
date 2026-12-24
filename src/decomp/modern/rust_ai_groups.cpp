@@ -26,6 +26,7 @@
 // Only the outermost call compares (the depth guard). The other modules that call into this unit (ai, ai_think,
 // spells, ...) reach it from outside; a nested call of a compared function here sees only what the snapshot holds.
 #ifdef RUST_AI_GROUPS
+#ifndef RUST_AI_GROUPS_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ai_groups.rs, the public names tools/retire-aliases/ai_groups.txt
 
 #include <stdint.h>
 #include <stdio.h>
@@ -313,4 +314,5 @@ void ai_group_shuffle_enemies(ai_group *g)
 }
 void cmd_party_controller_check() { TRACE(F_CMD, rs_cmd_party_controller_check(), cpp_cmd_party_controller_check()); }
 
+#endif // RUST_AI_GROUPS_RETIRED
 #endif // RUST_AI_GROUPS

@@ -29,6 +29,7 @@
 //   - the hot functions (more than a million calls in a scenario, reach.md) are sampled: the first 2,000 calls of each
 //     are compared, then one in 64; the others run the C++ alone (counted as C++ calls).
 #ifdef RUST_GOALS_DOORS
+#ifndef RUST_GOALS_DOORS_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/goals_doors.rs, the public names tools/retire-aliases/goals_doors.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -870,4 +871,5 @@ void lobjs_show_by_prefix(const char *prefix)
 
 #endif // RUST_GOALS_DOORS_CHECK
 
+#endif // RUST_GOALS_DOORS_RETIRED
 #endif // RUST_GOALS_DOORS

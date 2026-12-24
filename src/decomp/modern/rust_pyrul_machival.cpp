@@ -31,6 +31,7 @@
 //   character_instance's get_bone_world_transform (writes the out-parameters, which are locals or inside the
 //   snapshot). Other modules nested in a pyrul_machival comparison run under their own depth guards.
 #ifdef RUST_PYRUL_MACHIVAL
+#ifndef RUST_PYRUL_MACHIVAL_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/pyrul_machival.rs, the public names tools/retire-aliases/pyrul_machival.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -587,4 +588,5 @@ void machival_unload() { CHECK_VOID(F_MACH_UNLOAD, (void)0, rs_pyrul_machival_ma
 
 #endif // RUST_PYRUL_MACHIVAL_CHECK
 
+#endif // RUST_PYRUL_MACHIVAL_RETIRED
 #endif // RUST_PYRUL_MACHIVAL

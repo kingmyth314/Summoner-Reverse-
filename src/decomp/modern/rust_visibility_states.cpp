@@ -25,6 +25,7 @@
 //     frame-by-frame trace of --rust against plain (docs/future/repeatable-runs.md) and the difftest
 //     (tools/rust-visibility_states-difftest.mjs).
 #ifdef RUST_VISIBILITY_STATES
+#ifndef RUST_VISIBILITY_STATES_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/visibility_states.rs, the public names tools/retire-aliases/visibility_states.txt
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -540,4 +541,5 @@ void state_loadgame_frame() { RG_TRACE_ONLY(&M, F_STATE_LOADGAME_FRAME, cpp_stat
 void state_loadgame_leave() { RG_TRACE_ONLY(&M, F_STATE_LOADGAME_LEAVE, cpp_state_loadgame_leave()); }
 #endif // RUST_VISIBILITY_STATES_CHECK
 
+#endif // RUST_VISIBILITY_STATES_RETIRED
 #endif // RUST_VISIBILITY_STATES

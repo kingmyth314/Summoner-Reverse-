@@ -25,6 +25,7 @@
 // (avoid_prim_from_segment / avoid_prim_overlap, read 2026-12-12), so running it twice changes nothing. A caller that passes an out-parameter that is also one of the inputs would show a difference that is an
 // artefact of step 2 (the Rust writes a copy); no caller in the source does (2026-12-12).
 #ifdef RUST_PFGEOM
+#ifndef RUST_PFGEOM_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/pathfinding.rs, the public names tools/retire-aliases/pfgeom.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -564,4 +565,5 @@ int pf_layer_from_edges(int layer_a, int layer_b, const vector3 *pos)
 }
 
 #endif // RUST_PFGEOM_CHECK
+#endif // RUST_PFGEOM_RETIRED
 #endif // RUST_PFGEOM

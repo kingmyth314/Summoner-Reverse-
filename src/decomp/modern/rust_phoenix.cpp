@@ -23,6 +23,7 @@
 //   only), charinfo_find_move (read only), frand through the rand state (saved and restored). None of them reaches
 //   another round-2 module (ai_think, gametarget): nothing of theirs runs nested inside a phoenix snapshot.
 #ifdef RUST_PHOENIX
+#ifndef RUST_PHOENIX_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/phoenix.rs, the public names the rows of tools/link-build.mjs
 
 #include <string.h>
 #include <stdio.h>
@@ -556,4 +557,5 @@ void phoenix_evaluate_target(Character *boss, boss_target *t)
 
 #endif // RUST_PHOENIX_CHECK
 
+#endif // RUST_PHOENIX_RETIRED
 #endif // RUST_PHOENIX

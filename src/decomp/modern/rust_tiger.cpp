@@ -28,6 +28,7 @@
 //   change: ai_think's ai_score_target (writes only its query, on the caller's stack), combat's living_combat::is_busy
 //   (reads), pfgeom's pf_point_is_navigable.
 #ifdef RUST_TIGER
+#ifndef RUST_TIGER_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/tiger.rs, the public names tools/retire-aliases/tiger.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -658,4 +659,5 @@ bool tiger_move_trigger(Character *ch)
 
 #endif // RUST_TIGER_CHECK
 
+#endif // RUST_TIGER_RETIRED
 #endif // RUST_TIGER

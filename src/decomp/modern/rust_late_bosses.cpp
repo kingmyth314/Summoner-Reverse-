@@ -35,6 +35,7 @@
 //   pf_point_is_navigable / pf_find_nearest_navigable_point (the pathfinding module; writes only *out, inside the
 //   snapshot). Other modules nested in a late_bosses comparison run under their own depth guards.
 #ifdef RUST_LATE_BOSSES
+#ifndef RUST_LATE_BOSSES_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/late_bosses.rs, the public names tools/retire-aliases/late_bosses.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -724,4 +725,5 @@ bool titus_hold_attack(Character *boss, Character *target)
 
 #endif // RUST_LATE_BOSSES_CHECK
 
+#endif // RUST_LATE_BOSSES_RETIRED
 #endif // RUST_LATE_BOSSES

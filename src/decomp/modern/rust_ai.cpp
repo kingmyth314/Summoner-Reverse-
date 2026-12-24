@@ -25,6 +25,7 @@
 //   - ai_update_perception (8.4 million calls in the reach runs, a 2 KB snapshot) is compared in one call of 16
 //     (AI_PERCEPTION_SAMPLE); the other calls run the C++ alone, counted as C++ calls.
 #ifdef RUST_AI
+#ifndef RUST_AI_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ai.rs, the public names tools/retire-aliases/ai.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -742,4 +743,5 @@ int cast_effect_track_count()
 
 #endif // RUST_AI_CHECK
 
+#endif // RUST_AI_RETIRED
 #endif // RUST_AI

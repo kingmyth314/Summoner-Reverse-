@@ -30,6 +30,7 @@
 //   No compared function calls into the other round-2 modules (ai_think, phoenix, party_inventory, localize): the
 //   localized texts are read only by trace-only functions.
 #ifdef RUST_GAMETARGET
+#ifndef RUST_GAMETARGET_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/gametarget.rs, the public names tools/retire-aliases/gametarget.txt
 
 #include <math.h>
 #include <stdio.h>
@@ -580,4 +581,5 @@ void hud_set_timed_highlight(int handle)
 
 #endif // RUST_GAMETARGET_CHECK
 
+#endif // RUST_GAMETARGET_RETIRED
 #endif // RUST_GAMETARGET

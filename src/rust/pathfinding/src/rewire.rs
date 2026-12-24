@@ -13,10 +13,16 @@ pub mod hud;
 pub mod ls_common;
 #[cfg(feature = "retired_ai")]
 pub mod ai;
+#[cfg(feature = "retired_ai_combat")]
+pub mod ai_combat;
+#[cfg(feature = "retired_ai_groups")]
+pub mod ai_groups;
 #[cfg(feature = "retired_ai_move")]
 pub mod ai_move;
 #[cfg(feature = "retired_ai_think")]
 pub mod ai_think;
+#[cfg(feature = "retired_avoidance")]
+pub mod avoidance;
 #[cfg(feature = "retired_automap")]
 pub mod automap;
 #[cfg(feature = "retired_bitmaps")]
@@ -81,6 +87,8 @@ pub mod items;
 pub mod khosani_lab;
 #[cfg(feature = "retired_late_bosses")]
 pub mod late_bosses;
+#[cfg(feature = "retired_pathfinding")]
+pub mod pathfinding;
 #[cfg(feature = "retired_level_load")]
 pub mod level_load;
 #[cfg(feature = "retired_levelrender")]
@@ -155,3 +163,5 @@ pub mod vfile;
 pub mod vfx_lines;
 #[cfg(feature = "retired_visibility_states")]
 pub mod visibility_states;
+#[cfg(any(feature = "retired_game_misc", feature = "retired_gametarget", feature = "retired_ai_think", feature = "retired_boss_ai", feature = "retired_late_bosses", feature = "retired_tentacle", feature = "retired_pyrul_machival"))]
+pub mod world;

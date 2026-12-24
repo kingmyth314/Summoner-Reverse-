@@ -24,6 +24,7 @@
 //     snapshots (pathfinding / pfgeom's compared functions, the characters' and AI's getters) save and restore
 //     their own writes; the ones they share with this module (seg2d_*, pf_cur_*) are in this module's snapshot too.
 #ifdef RUST_AI_MOVE
+#ifndef RUST_AI_MOVE_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ai_move.rs, the public names tools/retire-aliases/ai_move.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -480,4 +481,5 @@ void ai_state::wall_avoid_steer()
 
 #endif // RUST_AI_MOVE_CHECK
 
+#endif // RUST_AI_MOVE_RETIRED
 #endif // RUST_AI_MOVE
