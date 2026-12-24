@@ -12,7 +12,7 @@ started")*. Rounds 1 to 13 put 103 modules, the game's and the engine's data and
 in round 13's batch every Rust build played the 416 non-editor scenarios as the C++ reference does, apart from known classes
 ([round 13](rust-port.md#parallel-round-13-2026-12-21-to-22)). Round 14 put the host in Rust, each part behind `[Debug] RustHost`, and its batch of 421 scenarios
 played the same on every Rust build ([round 14](rust-port.md#parallel-round-14-2026-12-22-to-23)). Round 15 (the glue, the stubs, the harness leftovers) made the first exe with none of the game's C++, which
-played the 461 recorded scenarios with no fault found in it ([round 15](rust-port.md#parallel-round-15-2026-12-23-to-24)). What remains: its block on the owner's desktop, then the switch. Three
+played the 461 recorded scenarios with no fault found in it ([round 15](rust-port.md#parallel-round-15-2026-12-23-to-24)). Its block on the owner's desktop passed the same day. What remains: the switch. Three
 answers of the owner replaced parts of this page: one removal of all C++ at the end instead of module by module (2026-12-17), the script
 editor ported (2026-12-15), SummonerFix after the switch and incorporated into the game's own code (2026-12-20). The page stays as written,
 with notes where it was overtaken; the current order is in [Next](#next).
@@ -434,4 +434,4 @@ from the round ([results](rust-port.md#parallel-round-13-2026-12-21-to-22)). Nex
 host.
 
 *Update (2026-12-24):* round 15 is merged and tested, apart from its block on the owner's desktop ([results](rust-port.md#parallel-round-15-2026-12-23-to-24)). The condition set on 2026-12-20 is half met:
-the census of the Rust-only exe finds no C++ of ours, and the exe has passed the recorded scenarios; the desktop block is open. Then the switch and the list "Before the switch".
+the census of the Rust-only exe finds no C++ of ours, and the exe has passed the recorded scenarios; the desktop block is open *(passed the same day, 2026-12-24)*. Then the switch and the list "Before the switch".

@@ -2437,7 +2437,7 @@ batch as `--rust` does.
 
 ## Parallel round 15 (2026-12-23 to 24)
 
-**State: everything merged and tested except the block on the owner's desktop (screen modes, brightness, movies with sound, a real controller), which is still to run.**
+**State: merged and tested, the block on the owner's desktop included (2026-12-24). Open: a real controller, and the owner's word on the Rust movie decoder.**
 
 **Summary (Observed):** the eleventh round of the full rewrite and the last before the switch. Its result is the first Summoner exe without the game's C++: `link-build --retire all` followed by
 `spike-build --no-cpp` builds a cargo exe to which the linker is given none of the C++ objects. `cpp-census --rest` finds no live C++ function, data object or virtual table in it. What is left
@@ -2471,6 +2471,16 @@ until 03:09; the speed test 03:12 to 03:53.
 - **The `--rust` build** of the merged lanes: code and data byte for byte the same as before stage 2 (at c0dcf691; the harness fix F2 and two declarations of the editor came after it).
 - **Speed (nothing else running, 10 rounds after a warm-up), this time the Rust-only exe against the settled C++ exe:** the median of the per-round ratios is `levels48` -0.7%,
   `writer-pyrul_machival-machival-fight` -1.4%, `writer-ls-wolong2` -0.8%; single rounds spread from -19% to +12% in the last two, so this shows no difference, not a gain.
+- **The block on the owner's desktop** (2026-12-24 10:12 to 11:08, 70 runs; settled C++, `--rust` and the Rust-only exe; the owner allowed it that morning):
+  - Window, borderless, exclusive and exclusive at 1920x1080, OpenGL and Vulkan: state, pictures, OpenGL and renderer calls, sound and host traces equal; the desktop's mode back at exit.
+  - Brightness Ramp, Auto and Shader on both renderers: 6, 0 and 0 `SetDeviceGammaRamp` calls on both sides, pictures equal; the gamma ramp equal to the saved one after all 70 runs.
+    In seven runs a sound played on another channel number; the settled exe's own runs differ so too, and `sound-trace-diff` finds the calls identical.
+  - The volume slider's 356 read-backs equal their arguments.
+  - Movies with sound: the intro and the credits, FFmpeg in both exes and the Rust decoder in the Rust-only one, OpenGL and Vulkan: every frame of the Rust decoder equals FFmpeg's (416 and
+    4,548), the same number of audio blocks, none dropped; a planted decoder fault changed all 4,548 frames. Focus loss, minimise and resize during the credits: as the C++ (153 to 154 blocks
+    dropped, about 9.4 s late in a window, as in round 14; none dropped in exclusive mode).
+  - The `RustHost=0` Vulkan exit fixed in step 0 is confirmed in exclusive mode: the release and desktop-mode lines are written.
+  - **Not run:** a real controller (none was connected), a sound device unplugged during play.
 - **The sweep:** 5,618 matched, 0 lost; `--rust`, `--rust-check` and `--retire all` link with `unresolved 0; multiply defined 0` and pass `align-check`.
 
 ### Found in the round
