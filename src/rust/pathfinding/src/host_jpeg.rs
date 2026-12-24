@@ -51,7 +51,7 @@ use types::*;
 // ---- The planted faults --------------------------------------------------------------------------------------------------
 static FAULT: AtomicI32 = AtomicI32::new(-1);
 
-#[cfg(all(feature = "search", not(test)))]
+#[cfg(not(test))]
 extern "C" {
     fn host_jpeg_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
 }
@@ -62,9 +62,9 @@ pub fn fault() -> i32 {
     if f >= 0 {
         return f;
     }
-    #[cfg(all(feature = "search", not(test)))]
+    #[cfg(not(test))]
     let v = unsafe { host_jpeg_ini_int(c"Debug".as_ptr(), c"RustJpegFault".as_ptr(), 0) };
-    #[cfg(not(all(feature = "search", not(test))))]
+    #[cfg(not(not(test)))]
     let v = 0;
     let v = if (1..=3).contains(&v) { v } else { 0 };
     FAULT.store(v, Ordering::Relaxed);
@@ -196,28 +196,12 @@ pub unsafe extern "C" fn rs_jpeg_write_tables(c: *mut Compress) {
 }
 
 // ---- The public names: RustHost picks the side ---------------------------------------------------------------------------
-#[cfg(not(feature = "retired_host_jpeg"))]
-extern "C" {
-    fn cpp_jpeg_std_error(e: *mut ErrorMgr) -> *mut ErrorMgr;
-    fn cpp_jpeg_CreateCompress(c: *mut Compress, version: c_int, structsize: usize);
-    fn cpp_jpeg_destroy_compress(c: *mut Compress);
-    fn cpp_jpeg_finish_compress(c: *mut Compress);
-    fn cpp_jpeg_start_compress(c: *mut Compress, write_all_tables: Boolean);
-    fn cpp_jpeg_write_scanlines(c: *mut Compress, scanlines: JSampArray, num_lines: JDimension) -> JDimension;
-    fn cpp_jpeg_set_defaults(c: *mut Compress);
-    fn cpp_jpeg_stdio_dest(c: *mut Compress, outfile: *mut c_void);
-}
 
 /// The C library under `[Debug] RustHost=0` (never in the --retire rehearsal, which has no C library).
 #[inline]
 fn cpp_side() -> bool {
-    #[cfg(feature = "retired_host_jpeg")]
     {
         false
-    }
-    #[cfg(not(feature = "retired_host_jpeg"))]
-    {
-        crate::glue::rust_host() == 0
     }
 }
 
@@ -225,10 +209,6 @@ macro_rules! public {
     ($name:ident, $cpp:ident, $rs:ident, ($($a:ident: $t:ty),*) $(-> $r:ty)?) => {
         #[no_mangle]
         pub unsafe extern "C" fn $name($($a: $t),*) $(-> $r)? {
-            #[cfg(not(feature = "retired_host_jpeg"))]
-            if cpp_side() {
-                return $cpp($($a),*);
-            }
             $rs($($a),*)
         }
     };

@@ -162,24 +162,24 @@ extern "C" {
     static mut fx_recb0_array: [u8; 128 * 0xb0];
 
     // The glue's shims (modern/rust_effect_mem.cpp).
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_game_misc_effect_stream_queue_contains")] fn rs_effect_mem_cb_queue_contains(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_game_misc_effect_stream_queue_add")] fn rs_effect_mem_cb_queue_add(name: *const c_char, pool: *mut Mempool, target: *mut u8) -> c_int;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_game_misc_effect_stream_update")] fn rs_effect_mem_cb_stream_update() -> c_int;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_game_misc_effect_stream_start")] fn rs_effect_mem_cb_stream_start() -> c_int;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_game_misc_effect_stream_reset")] fn rs_effect_mem_cb_stream_reset();
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_allocators_get_current_mempool")] fn rs_effect_mem_cb_get_current_mempool() -> *mut Mempool;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_allocators_set_current_mempool")] fn rs_effect_mem_cb_set_current_mempool(pool: *mut Mempool);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_mem_time_DebugError")] fn rs_effect_mem_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_bitmaps_set_preload_on_load")] fn rs_effect_mem_cb_bm_set_preload_on_load(on: c_int);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_vfx_load_bitmaps")] fn rs_effect_mem_cb_load_bitmaps(base: *mut u8, flag: c_int);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_vfx_relocate_node")] fn rs_effect_mem_cb_relocate_node(base: *mut u8, header_base: *mut u8, data: *mut u8);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_vfile_File_read_line")] fn rs_effect_mem_cb_read_line(f: *mut u8, buf: *mut c_char, size: c_int, min_ver: c_int) -> c_int;
+    #[link_name = "rs_game_misc_effect_stream_queue_contains"] fn rs_effect_mem_cb_queue_contains(name: *const c_char) -> c_int;
+    #[link_name = "rs_game_misc_effect_stream_queue_add"] fn rs_effect_mem_cb_queue_add(name: *const c_char, pool: *mut Mempool, target: *mut u8) -> c_int;
+    #[link_name = "rs_game_misc_effect_stream_update"] fn rs_effect_mem_cb_stream_update() -> c_int;
+    #[link_name = "rs_game_misc_effect_stream_start"] fn rs_effect_mem_cb_stream_start() -> c_int;
+    #[link_name = "rs_game_misc_effect_stream_reset"] fn rs_effect_mem_cb_stream_reset();
+    #[link_name = "rs_allocators_get_current_mempool"] fn rs_effect_mem_cb_get_current_mempool() -> *mut Mempool;
+    #[link_name = "rs_allocators_set_current_mempool"] fn rs_effect_mem_cb_set_current_mempool(pool: *mut Mempool);
+    #[link_name = "rs_mem_time_DebugError"] fn rs_effect_mem_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+    #[link_name = "rs_bitmaps_set_preload_on_load"] fn rs_effect_mem_cb_bm_set_preload_on_load(on: c_int);
+    #[link_name = "rs_vfx_load_bitmaps"] fn rs_effect_mem_cb_load_bitmaps(base: *mut u8, flag: c_int);
+    #[link_name = "rs_vfx_relocate_node"] fn rs_effect_mem_cb_relocate_node(base: *mut u8, header_base: *mut u8, data: *mut u8);
+    #[link_name = "rs_vfile_File_read_line"] fn rs_effect_mem_cb_read_line(f: *mut u8, buf: *mut c_char, size: c_int, min_ver: c_int) -> c_int;
     fn rs_effect_mem_cb_init_nodes(vi: *mut u8, base: *mut u8, a: c_int, level: bool) -> c_int;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_vfx_release_nodes")] fn rs_effect_mem_cb_release_nodes(vi: *mut u8);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_lights_free_light")] fn rs_effect_mem_cb_free_light(light: *mut u8);
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_vfx_lines_force_clear")] fn rs_effect_mem_cb_rec4c_clear(r: *mut u8);
+    #[link_name = "rs_vfx_release_nodes"] fn rs_effect_mem_cb_release_nodes(vi: *mut u8);
+    #[link_name = "rs_lights_free_light"] fn rs_effect_mem_cb_free_light(light: *mut u8);
+    #[link_name = "rs_vfx_lines_force_clear"] fn rs_effect_mem_cb_rec4c_clear(r: *mut u8);
     fn rs_effect_mem_cb_new_chars(n: c_int) -> *mut u8;
-    #[cfg_attr(feature = "retired_effect_mem", link_name = "rs_path_assets_effect_base_read")] fn rs_effect_mem_cb_base_read(index: u32, nodes: *mut c_int, table_size: *mut c_int, size: *mut c_int, version: *mut c_int);
+    #[link_name = "rs_path_assets_effect_base_read"] fn rs_effect_mem_cb_base_read(index: u32, nodes: *mut c_int, table_size: *mut c_int, size: *mut c_int, version: *mut c_int);
 
     // The C runtime.
     fn strrchr(s: *const c_char, c: c_int) -> *mut c_char;

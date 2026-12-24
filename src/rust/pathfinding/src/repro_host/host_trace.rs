@@ -25,12 +25,6 @@ extern "system" {
     fn GetCurrentThreadId() -> u32;
     fn CreateDirectoryA(name: *const c_char, sa: *mut c_void) -> i32;
 }
-#[cfg(not(feature = "retired_harness"))]
-extern "C" {
-    fn cpp_host_trace_init_c();
-    fn cpp_host_trace_on_c() -> c_int;
-    fn cpp_host_trace_line_c(line: *const c_char);
-}
 
 struct State {
     file: *mut c_void,
@@ -45,13 +39,8 @@ static LOCK: Srw = Srw::new();
 static ON: AtomicI32 = AtomicI32::new(0);
 
 fn traces() -> i32 {
-    #[cfg(feature = "retired_harness")]
     {
         1
-    }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        super::super::glue::rust_traces()
     }
 }
 
@@ -59,11 +48,6 @@ fn traces() -> i32 {
 #[export_name = "_Z22modern_host_trace_initv"]
 pub unsafe extern "C" fn modern_host_trace_init() {
     let t = traces();
-    #[cfg(not(feature = "retired_harness"))]
-    if t != 1 {
-        cpp_host_trace_init_c();
-        ON.fetch_or((cpp_host_trace_on_c() != 0) as c_int, Ordering::Release);
-    }
     let dbg = c"Debug".as_ptr();
     if t == 0 || api::host() == 0 || api::ini_int(dbg, c"HostTrace".as_ptr(), 0) == 0 {
         return;
@@ -114,10 +98,6 @@ pub unsafe extern "C" fn rs_host_trace_line(line: *const c_char) {
         return;
     }
     let _g = LOCK.lock();
-    #[cfg(not(feature = "retired_harness"))]
-    if on & 1 != 0 {
-        cpp_host_trace_line_c(line);
-    }
     if on & 2 == 0 {
         return;
     }

@@ -14,7 +14,6 @@ use core::ffi::{c_char, c_int, c_void};
 
 /// modern/rust_main_loop.cpp's `main_loop_d`: `mp_netgame + 84` is mp_netgame_state, `level_info + 96` level_session_time, `game_camera + 648`,
 /// `+ 660`, `+ 412` camera_view_pos, camera_view_orient, camera_fov (macros into structures in C++).
-#[cfg(feature = "retired_main_loop")]
 #[rustfmt::skip]
 pub mod main_loop {
     use super::*;
@@ -159,7 +158,6 @@ pub mod main_loop {
 }
 
 /// The single objects.
-#[cfg(feature = "retired_data")]
 pub mod single {
     use super::*;
     extern "C" {

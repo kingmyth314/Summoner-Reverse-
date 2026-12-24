@@ -10,7 +10,7 @@ use core::sync::atomic::{AtomicBool, Ordering};
 
 extern "C" {
     fn mp_shared_cb_log(text: *const c_char);
-    #[cfg_attr(feature = "retired_gr_stub", link_name = "rs_console_saves_process_command")] fn mp_shared_cb_process_command(arg_types: i32);
+    #[link_name = "rs_console_saves_process_command"] fn mp_shared_cb_process_command(arg_types: i32);
 }
 
 /// The console command whee: it takes a float (and refuses anything else as before); only the Glide back end read it.

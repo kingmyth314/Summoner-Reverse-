@@ -129,14 +129,12 @@ pub unsafe extern "C" fn dh_pix_trace_gl(w: c_int, h: c_int) {
     }
 }
 /// `return modern_vk_active ? 1 : 0;`
-#[cfg(feature = "host_vulkan")]
 #[no_mangle]
 pub unsafe extern "C" fn dh_vk_active() -> c_int {
     extern "C" { static modern_vk_active: u8; }
     ((&raw const modern_vk_active).read() != 0) as c_int
 }
 /// `vk_window_active(active != 0);`, `rs_vk_window_active(active ? 1 : 0)` (rust_host_vk_device.cpp)
-#[cfg(feature = "host_vulkan")]
 #[no_mangle]
 pub unsafe extern "C" fn dh_vk_window_active(active: c_int) {
     extern "C" { fn rs_vk_window_active(active: c_int); }

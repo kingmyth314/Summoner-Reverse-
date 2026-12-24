@@ -1,7 +1,7 @@
 //! The save screen's clock and the dates of written files under repeatable runs (modern/repro.cpp, include/modern/repro_time.h):
 //! `time()` everywhere except with `[Debug] FixedFrameTime`, where it is a fixed date plus the virtual clock's whole seconds. Every
 //! call is logged (summonerfix.log).
-#![cfg_attr(feature = "retired_harness", allow(unused_imports))]
+#![allow(unused_imports)]
 use super::{api, compared, fault, side, BOTH, CPP, K_CLOCK, RUST};
 use core::ffi::{c_int, c_void};
 
@@ -23,11 +23,6 @@ extern "C" {
 extern "system" {
     fn SetFileTime(h: isize, created: *const u32, read: *const u32, written: *const u32) -> i32;
     fn GetLastError() -> u32;
-}
-#[cfg(not(feature = "retired_harness"))]
-extern "C" {
-    fn cpp_modern_repro_time(t: *mut i64) -> i64;
-    fn cpp_modern_repro_stamp(fp: *mut c_void);
 }
 
 /// The fixed date at `seconds` of the virtual clock.
@@ -67,15 +62,6 @@ pub unsafe extern "C" fn modern_repro_time(t: *mut i64) -> i64 {
     if s == RUST {
         return rs_time(t);
     }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        let c = cpp_modern_repro_time(t);
-        if s != CPP && exp_repro_clock_on() != 0 {
-            compared(K_CLOCK, c, fixed_now()); // the real clock may tick between two reads
-        }
-        c
-    }
-    #[cfg(feature = "retired_harness")]
     0
 }
 
@@ -83,10 +69,6 @@ pub unsafe extern "C" fn modern_repro_time(t: *mut i64) -> i64 {
 /// stays when the handle closes (nothing is written after it).
 #[no_mangle]
 pub unsafe extern "C" fn modern_repro_stamp(fp: *mut c_void) {
-    #[cfg(not(feature = "retired_harness"))]
-    if side() != RUST {
-        return cpp_modern_repro_stamp(fp); // RustHarness=2: one side writes the date
-    }
     let _ = BOTH;
     if fp.is_null() || exp_repro_clock_on() == 0 {
         return;

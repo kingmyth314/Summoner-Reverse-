@@ -488,47 +488,47 @@ extern "C" {
     static mut Dump_mesh_frames: bool;
 
     // effect_mem, the instance records' methods of other units, the vif unit.
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_effect_mem_effect_get_base")] fn vfx_cb_get_base(id: i32) -> *mut Base;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_create_light")] fn vfx_cb_light_create(l: *mut Light, track: *mut c_void, no_light: bool);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_free_light")] fn vfx_cb_light_free(l: *mut Light);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_update_light")] fn vfx_cb_light_update(l: *mut Light, track: *mut c_void, t: f32, pos: *const V3, orient: *const M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_dummy_reset")] fn vfx_cb_dummy_reset(d: *mut Rec2c);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_dummy_update")] fn vfx_cb_dummy_update(d: *mut Rec2c, desc: *mut c_void, t: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_vif_instantiate_level")] fn vfx_cb_vif_instantiate(desc: *mut c_void, level: bool) -> *mut Inst21c;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_vif_record_release")] fn vfx_cb_vif_release(rec: *mut Inst21c, desc: *mut c_void);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_vif_emitter_update")] fn vfx_cb_vif_update(rec: *mut Inst21c, desc: *mut c_void, flag: i32, pos: *const V3, orient: *const M3, unk0c: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_camera_get_transform")] fn vfx_cb_camera_get_transform(cam: *mut c_void, t: f32, pos: *mut V3, rot: *mut Q4) -> bool;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_attached_free")] fn vfx_cb_attached_light_free(slot: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr2d_page_in")] fn vfx_cb_gr_page_in(bm: i32, a: i32);
+    #[link_name = "rs_effect_mem_effect_get_base"] fn vfx_cb_get_base(id: i32) -> *mut Base;
+    #[link_name = "rs_lights_create_light"] fn vfx_cb_light_create(l: *mut Light, track: *mut c_void, no_light: bool);
+    #[link_name = "rs_lights_free_light"] fn vfx_cb_light_free(l: *mut Light);
+    #[link_name = "rs_lights_update_light"] fn vfx_cb_light_update(l: *mut Light, track: *mut c_void, t: f32, pos: *const V3, orient: *const M3);
+    #[link_name = "rs_vfx_lines_dummy_reset"] fn vfx_cb_dummy_reset(d: *mut Rec2c);
+    #[link_name = "rs_vfx_lines_dummy_update"] fn vfx_cb_dummy_update(d: *mut Rec2c, desc: *mut c_void, t: f32);
+    #[link_name = "rs_engine_misc_vif_instantiate_level"] fn vfx_cb_vif_instantiate(desc: *mut c_void, level: bool) -> *mut Inst21c;
+    #[link_name = "rs_engine_misc_vif_record_release"] fn vfx_cb_vif_release(rec: *mut Inst21c, desc: *mut c_void);
+    #[link_name = "rs_engine_misc_vif_emitter_update"] fn vfx_cb_vif_update(rec: *mut Inst21c, desc: *mut c_void, flag: i32, pos: *const V3, orient: *const M3, unk0c: i32);
+    #[link_name = "rs_vfx_lines_camera_get_transform"] fn vfx_cb_camera_get_transform(cam: *mut c_void, t: f32, pos: *mut V3, rot: *mut Q4) -> bool;
+    #[link_name = "rs_lights_attached_free"] fn vfx_cb_attached_light_free(slot: i32);
+    #[link_name = "rs_gr2d_page_in"] fn vfx_cb_gr_page_in(bm: i32, a: i32);
     // the public names of the ported functions (check mode compares these calls)
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_m_init")] fn vfx_cb_pub_node_init(m: *mut Rec98, desc: *mut NodeDesc);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_m_render")] fn vfx_cb_pub_node_render(m: *mut Rec98, desc: *mut NodeDesc, t: f32, pos: *const V3, orient: *const M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_em_init")] fn vfx_cb_pub_em_init(e: *mut Recb0, desc: *mut EmDesc);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_em_update")] fn vfx_cb_pub_em_update(e: *mut Recb0, desc: *mut EmDesc, t: f32, pos: *const V3, orient: *const M3, wrapped: bool);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_em_render")] fn vfx_cb_pub_em_render(e: *mut Recb0, desc: *mut EmDesc, t: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_stop")] fn vfx_cb_pub_stop(vi: *mut Inst);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_emd_relocate")] fn vfx_cb_pub_emd_relocate(d: *mut EmDesc, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_nd_relocate")] fn vfx_cb_pub_nd_relocate(d: *mut NodeDesc, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_nd_load_bitmap")] fn vfx_cb_pub_nd_load_bitmap(d: *mut NodeDesc, flags: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_m_update_frame")] fn vfx_cb_pub_update_frame(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_m_render_billboards")] fn vfx_cb_pub_render_billboards(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_m_render_mesh")] fn vfx_cb_pub_render_mesh(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
+    #[link_name = "rs_vfx_m_init"] fn vfx_cb_pub_node_init(m: *mut Rec98, desc: *mut NodeDesc);
+    #[link_name = "rs_vfx_m_render"] fn vfx_cb_pub_node_render(m: *mut Rec98, desc: *mut NodeDesc, t: f32, pos: *const V3, orient: *const M3);
+    #[link_name = "rs_vfx_em_init"] fn vfx_cb_pub_em_init(e: *mut Recb0, desc: *mut EmDesc);
+    #[link_name = "rs_vfx_em_update"] fn vfx_cb_pub_em_update(e: *mut Recb0, desc: *mut EmDesc, t: f32, pos: *const V3, orient: *const M3, wrapped: bool);
+    #[link_name = "rs_vfx_em_render"] fn vfx_cb_pub_em_render(e: *mut Recb0, desc: *mut EmDesc, t: f32);
+    #[link_name = "rs_vfx_stop"] fn vfx_cb_pub_stop(vi: *mut Inst);
+    #[link_name = "rs_vfx_emd_relocate"] fn vfx_cb_pub_emd_relocate(d: *mut EmDesc, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_nd_relocate"] fn vfx_cb_pub_nd_relocate(d: *mut NodeDesc, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_nd_load_bitmap"] fn vfx_cb_pub_nd_load_bitmap(d: *mut NodeDesc, flags: i32);
+    #[link_name = "rs_vfx_m_update_frame"] fn vfx_cb_pub_update_frame(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
+    #[link_name = "rs_vfx_m_render_billboards"] fn vfx_cb_pub_render_billboards(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
+    #[link_name = "rs_vfx_m_render_mesh"] fn vfx_cb_pub_render_mesh(m: *mut Rec98, desc: *mut NodeDesc, t: f32);
     // relocation and bitmaps of the other record kinds
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_reloc_ptr")] fn vfx_cb_reloc_ptr(p: *mut c_void, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_track_relocate")] fn vfx_cb_light_track_relocate(t: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_vif_desc_relocate")] fn vfx_cb_desc21c_relocate(d: *mut c_void, header_base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_dummy_relocate")] fn vfx_cb_dummy_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_force_relocate")] fn vfx_cb_force_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_camera_relocate")] fn vfx_cb_camera_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_tag_relocate")] fn vfx_cb_tag_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_material_relocate")] fn vfx_cb_material_relocate(d: *mut Material, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_material_load_bitmaps")] fn vfx_cb_material_load_bitmaps(d: *mut Material, flags: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_vif_desc_load_bitmap")] fn vfx_cb_desc21c_load_bitmap(d: *mut c_void, flags: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_header_relocate")] fn vfx_cb_node_header_relocate(h: *mut c_void, header_base: *mut u8, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_vec_relocate")] fn vfx_cb_vec_channel_relocate(c: *mut c_void, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_quat_relocate")] fn vfx_cb_quat_channel_relocate(c: *mut c_void, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_path_assets_face_uv_anim_relocate")] fn vfx_cb_face_uv_anim_relocate(c: *mut c_void, base: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_track_relocate")] fn vfx_cb_anim_track_relocate(c: *mut c_void, base: *mut u8);
+    #[link_name = "rs_engine_misc_reloc_ptr"] fn vfx_cb_reloc_ptr(p: *mut c_void, base: *mut u8);
+    #[link_name = "rs_lights_track_relocate"] fn vfx_cb_light_track_relocate(t: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_engine_misc_vif_desc_relocate"] fn vfx_cb_desc21c_relocate(d: *mut c_void, header_base: *mut u8);
+    #[link_name = "rs_vfx_lines_dummy_relocate"] fn vfx_cb_dummy_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_force_relocate"] fn vfx_cb_force_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_camera_relocate"] fn vfx_cb_camera_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_tag_relocate"] fn vfx_cb_tag_relocate(d: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_material_relocate"] fn vfx_cb_material_relocate(d: *mut Material, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_material_load_bitmaps"] fn vfx_cb_material_load_bitmaps(d: *mut Material, flags: i32);
+    #[link_name = "rs_engine_misc_vif_desc_load_bitmap"] fn vfx_cb_desc21c_load_bitmap(d: *mut c_void, flags: i32);
+    #[link_name = "rs_vfx_lines_header_relocate"] fn vfx_cb_node_header_relocate(h: *mut c_void, header_base: *mut u8, base: *mut u8);
+    #[link_name = "rs_vfx_lines_vec_relocate"] fn vfx_cb_vec_channel_relocate(c: *mut c_void, base: *mut u8);
+    #[link_name = "rs_vfx_lines_quat_relocate"] fn vfx_cb_quat_channel_relocate(c: *mut c_void, base: *mut u8);
+    #[link_name = "rs_path_assets_face_uv_anim_relocate"] fn vfx_cb_face_uv_anim_relocate(c: *mut c_void, base: *mut u8);
+    #[link_name = "rs_engine_misc_track_relocate"] fn vfx_cb_anim_track_relocate(c: *mut c_void, base: *mut u8);
     // strings
     fn vfx_cb_strnicmp_vis(s: *const u8) -> i32;
     fn vfx_cb_stricmp(a: *const u8, b: *const u8) -> i32;
@@ -536,52 +536,52 @@ extern "C" {
     fn vfx_cb_strcpy(d: *mut u8, s: *const u8);
     fn vfx_cb_print_failed_tag(name: *const u8);
     // maths
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_v3_unrotate")] fn vfx_cb_v_unrotate(v: *mut V3, m: *const M3);
+    #[link_name = "rs_vq_v3_unrotate"] fn vfx_cb_v_unrotate(v: *mut V3, m: *const M3);
     fn vfx_cb_v_rotate(v: *mut V3, m: *const M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_v3_normalize_safe")] fn vfx_cb_v_normalize_safe(v: *mut V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_v3_normalize")] fn vfx_cb_v_normalize(v: *mut V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_v3_random_unit_vector")] fn vfx_cb_v_random_unit_vector(v: *mut V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_v3_zero")] fn vfx_cb_v_zero(v: *mut V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_matrix_make_identity")] fn vfx_cb_m_make_identity(m: *mut M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_q_to_matrix_b")] fn vfx_cb_q_to_matrix_b(q: *const Q4, m: *mut M3);
+    #[link_name = "rs_vq_v3_normalize_safe"] fn vfx_cb_v_normalize_safe(v: *mut V3);
+    #[link_name = "rs_vq_v3_normalize"] fn vfx_cb_v_normalize(v: *mut V3);
+    #[link_name = "rs_vq_v3_random_unit_vector"] fn vfx_cb_v_random_unit_vector(v: *mut V3);
+    #[link_name = "rs_vq_v3_zero"] fn vfx_cb_v_zero(v: *mut V3);
+    #[link_name = "rs_matrix_make_identity"] fn vfx_cb_m_make_identity(m: *mut M3);
+    #[link_name = "rs_vq_q_to_matrix_b"] fn vfx_cb_q_to_matrix_b(q: *const Q4, m: *mut M3);
     fn vfx_cb_q_from_matrix_ptr(q: *mut Q4, m: *const M3);
     fn vfx_cb_q_from_matrix_ref(q: *mut Q4, m: *const M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_q_slerp")] fn vfx_cb_q_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32);
+    #[link_name = "rs_vq_q_slerp"] fn vfx_cb_q_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32);
     fn vfx_cb_m43_bone(ci: *mut c_void, tag: i32, out: *mut M43);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_matrix43_get_rotation")] fn vfx_cb_m43_get_rotation(m: *const M43, out: *mut M3);
+    #[link_name = "rs_matrix43_get_rotation"] fn vfx_cb_m43_get_rotation(m: *const M43, out: *mut M3);
     fn vfx_cb_m43_from_pos_rot(out: *mut M43, pos: *const V3, rot: *const M3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_matrix43_set")] fn vfx_cb_m43_set(m: *mut M43, q: *const Q4, pos: *const V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_matrix43_set_product_4x4")] fn vfx_cb_m43_set_product(m: *mut M43, a: *const M43, b: *const M43);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_frand_range")] fn vfx_cb_frand_range(lo: f32, hi: f32) -> f32;
+    #[link_name = "rs_matrix43_set"] fn vfx_cb_m43_set(m: *mut M43, q: *const Q4, pos: *const V3);
+    #[link_name = "rs_matrix43_set_product_4x4"] fn vfx_cb_m43_set_product(m: *mut M43, a: *const M43, b: *const M43);
+    #[link_name = "rs_engine_misc_frand_range"] fn vfx_cb_frand_range(lo: f32, hi: f32) -> f32;
     fn vfx_cb_perlin_noise3(v: *const V3) -> f32;
     fn vfx_cb_exp(x: f64) -> f64;
     // the key channels, materials, bit arrays
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_channel_eval")] fn vfx_cb_ch_eval(c: *mut Channel, frame: i32) -> i16;
+    #[link_name = "rs_vfx_lines_channel_eval"] fn vfx_cb_ch_eval(c: *mut Channel, frame: i32) -> i16;
     fn vfx_cb_vec_ch_eval(c: *mut Channel, frame: i32, out: *mut V3);
     fn vfx_cb_quat_ch_eval(c: *mut Channel, frame: i32, out: *mut CQ);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_curve34")] fn vfx_cb_mat_curve34(m: *mut Material, t: f32) -> f32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_curve44")] fn vfx_cb_mat_curve44(m: *mut Material, t: f32) -> f32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_curve48")] fn vfx_cb_mat_curve48(m: *mut Material, t: f32) -> f32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_frame_bitmap")] fn vfx_cb_layer_frame_bitmap(l: *mut TexLayer, t: f32) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_frame_bitmap_frac")] fn vfx_cb_layer_frame_bitmap_frac(l: *mut TexLayer, f: f32) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_engine_misc_bitarray_get")] fn vfx_cb_bitarray_get(b: *mut c_void, bit: i32) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_force_update")] fn vfx_cb_force_state_update(r: *mut c_void, f: *mut c_void, t: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vfx_lines_force_get_transform")] fn vfx_cb_force_state_get_transform(r: *mut c_void, f: *mut c_void, out: *mut ForceParams, t: f32);
+    #[link_name = "rs_vfx_lines_curve34"] fn vfx_cb_mat_curve34(m: *mut Material, t: f32) -> f32;
+    #[link_name = "rs_vfx_lines_curve44"] fn vfx_cb_mat_curve44(m: *mut Material, t: f32) -> f32;
+    #[link_name = "rs_vfx_lines_curve48"] fn vfx_cb_mat_curve48(m: *mut Material, t: f32) -> f32;
+    #[link_name = "rs_vfx_lines_frame_bitmap"] fn vfx_cb_layer_frame_bitmap(l: *mut TexLayer, t: f32) -> i32;
+    #[link_name = "rs_vfx_lines_frame_bitmap_frac"] fn vfx_cb_layer_frame_bitmap_frac(l: *mut TexLayer, f: f32) -> i32;
+    #[link_name = "rs_engine_misc_bitarray_get"] fn vfx_cb_bitarray_get(b: *mut c_void, bit: i32) -> i32;
+    #[link_name = "rs_vfx_lines_force_update"] fn vfx_cb_force_state_update(r: *mut c_void, f: *mut c_void, t: f32);
+    #[link_name = "rs_vfx_lines_force_get_transform"] fn vfx_cb_force_state_get_transform(r: *mut c_void, f: *mut c_void, out: *mut ForceParams, t: f32);
     fn vfx_cb_track_num_keys(track: *mut c_void, which: i32) -> i32;
     fn vfx_cb_track_get_position(track: *mut c_void, t: i32, out: *mut V3);
     fn vfx_cb_track_get_rotation(track: *mut c_void, t: i32, out: *mut Q4);
     fn vfx_cb_track_get_scale(track: *mut c_void, t: i32, out: *mut V3);
     // drawing (modes by number: see the glue's vfx_cb_mode)
     fn vfx_cb_mode(which: i32) -> u32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_start_instance")] fn vfx_cb_gr_start_instance(pos: *const V3, orient: *const M3, a: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_stop_instance")] fn vfx_cb_gr_stop_instance();
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr2d_set_texture")] fn vfx_cb_gr_set_texture(bm: i32, a: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr2d_set_color")] fn vfx_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[link_name = "rs_gr3d_start_instance"] fn vfx_cb_gr_start_instance(pos: *const V3, orient: *const M3, a: i32);
+    #[link_name = "rs_gr3d_stop_instance"] fn vfx_cb_gr_stop_instance();
+    #[link_name = "rs_gr2d_set_texture"] fn vfx_cb_gr_set_texture(bm: i32, a: i32);
+    #[link_name = "rs_gr2d_set_color"] fn vfx_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
     fn vfx_cb_gr_bitmap_3d(pos: *mut V3, angle: f32, size: f32, mode: u32);
     fn vfx_cb_gr_bitmap_3d_oriented(pos: *const V3, angle: f32, w: f32, h: f32, mode: u32);
     fn vfx_cb_gr_line_quad_3d(p0: *const V3, p1: *const V3, w: f32, mode: u32);
     fn vfx_cb_gr_get_point_fog_value(a: i32, p: *const V3) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_get_eye")] fn vfx_cb_gr_get_eye(pos: *mut V3, m: *mut M3);
+    #[link_name = "rs_gr3d_get_eye"] fn vfx_cb_gr_get_eye(pos: *mut V3, m: *mut M3);
     fn vfx_cb_gr_flat_triangle(va: *const V3, vb: *const V3, vc: *const V3, rgb: *const u8, a: u8, mode: u32);
     // the console
     fn vfx_cb_dump_mesh_frames_command(which: i32) -> i32;
@@ -2908,7 +2908,7 @@ pub unsafe extern "C" fn rs_vfx_nd_relocate(d: *mut NodeDesc, header_base: *mut 
 }
 
 extern "C" {
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_bitmaps_load")] fn vfx_cb_bm_load(name: *const u8, path: i32, flags: i32) -> i32;
+    #[link_name = "rs_bitmaps_load"] fn vfx_cb_bm_load(name: *const u8, path: i32, flags: i32) -> i32;
 }
 
 /// 0x564720 vfx_node_desc::load_bitmap
@@ -2927,25 +2927,25 @@ extern "C" {
     static mut gr_vertex_pool: [[u8; 0x30]; 4000];
     static mut vfx_mesh_sort_buf: [SortEntry; 8000];
     static mut vfx_mesh_sort_count: i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_collect_enabled")] fn vfx_cb_lights_collect_enabled();
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_select_nearest")] fn vfx_cb_lights_select_nearest(a: i32, pos: *const V3, radius: f32) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_transform_selection")] fn vfx_cb_lights_transform_selection();
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_pop_selection")] fn vfx_cb_lights_pop_selection();
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_shade_vertices")] fn vfx_cb_lights_shade_vertices(r: *mut u8, g: *mut u8, b: *mut u8, pos: *const V3, n: *const V3, dynamic: bool, dynamic_only: bool, colour: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_rotate_vertices")] fn vfx_cb_gr_rotate_vertices(out: *mut u8, inp: *const V3, n: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_vq_perp")] fn vfx_cb_vector3_perp(out: *mut V3, p0: *const V3, p1: *const V3, p2: *const V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_check_normal_facing")] fn vfx_cb_gr_check_normal_facing(n: *const V3, p: *const V3) -> bool;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_sort_by_float_key")] fn vfx_cb_sort_by_float_key(e: *mut SortEntry, n: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_begin")] fn vfx_cb_gr_poly_begin(buffered: bool, z: f32, a2: i32, fixed_depth: bool, depth: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_vertex")] fn vfx_cb_gr_poly_vertex(v: *mut u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_lights_env_map_uv")] fn vfx_cb_gr_env_map_uv(u: *mut f32, v: *mut f32, pos: *const V3, n: *const V3);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_set_texture")] fn vfx_cb_gr_poly_set_texture(mode: u32, bm: i32, r: u8, g: u8, b: u8, a: u8, stage: i32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_uv")] fn vfx_cb_gr_poly_uv(u: f32, v: f32);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_rgb")] fn vfx_cb_gr_poly_rgb(r: u8, g: u8, b: u8);
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_alpha")] fn vfx_cb_gr_poly_alpha(a: u8);
+    #[link_name = "rs_lights_collect_enabled"] fn vfx_cb_lights_collect_enabled();
+    #[link_name = "rs_lights_select_nearest"] fn vfx_cb_lights_select_nearest(a: i32, pos: *const V3, radius: f32) -> i32;
+    #[link_name = "rs_lights_transform_selection"] fn vfx_cb_lights_transform_selection();
+    #[link_name = "rs_lights_pop_selection"] fn vfx_cb_lights_pop_selection();
+    #[link_name = "rs_lights_shade_vertices"] fn vfx_cb_lights_shade_vertices(r: *mut u8, g: *mut u8, b: *mut u8, pos: *const V3, n: *const V3, dynamic: bool, dynamic_only: bool, colour: i32);
+    #[link_name = "rs_gr3d_rotate_vertices"] fn vfx_cb_gr_rotate_vertices(out: *mut u8, inp: *const V3, n: i32);
+    #[link_name = "rs_vq_perp"] fn vfx_cb_vector3_perp(out: *mut V3, p0: *const V3, p1: *const V3, p2: *const V3);
+    #[link_name = "rs_gr3d_check_normal_facing"] fn vfx_cb_gr_check_normal_facing(n: *const V3, p: *const V3) -> bool;
+    #[link_name = "rs_gr3d_sort_by_float_key"] fn vfx_cb_sort_by_float_key(e: *mut SortEntry, n: i32);
+    #[link_name = "rs_gr3d_poly_begin"] fn vfx_cb_gr_poly_begin(buffered: bool, z: f32, a2: i32, fixed_depth: bool, depth: f32);
+    #[link_name = "rs_gr3d_poly_vertex"] fn vfx_cb_gr_poly_vertex(v: *mut u8);
+    #[link_name = "rs_lights_env_map_uv"] fn vfx_cb_gr_env_map_uv(u: *mut f32, v: *mut f32, pos: *const V3, n: *const V3);
+    #[link_name = "rs_gr3d_poly_set_texture"] fn vfx_cb_gr_poly_set_texture(mode: u32, bm: i32, r: u8, g: u8, b: u8, a: u8, stage: i32);
+    #[link_name = "rs_gr3d_poly_uv"] fn vfx_cb_gr_poly_uv(u: f32, v: f32);
+    #[link_name = "rs_gr3d_poly_rgb"] fn vfx_cb_gr_poly_rgb(r: u8, g: u8, b: u8);
+    #[link_name = "rs_gr3d_poly_alpha"] fn vfx_cb_gr_poly_alpha(a: u8);
     fn vfx_cb_gr_get_fog_value(a: i32, z: f32) -> i32;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_bitmaps_has_alpha")] fn vfx_cb_bm_has_alpha(bm: i32) -> bool;
-    #[cfg_attr(feature = "retired_vfx", link_name = "rs_gr3d_poly_end")] fn vfx_cb_gr_poly_end() -> bool;
+    #[link_name = "rs_bitmaps_has_alpha"] fn vfx_cb_bm_has_alpha(bm: i32) -> bool;
+    #[link_name = "rs_gr3d_poly_end"] fn vfx_cb_gr_poly_end() -> bool;
 }
 
 /// gr_sort_entry (8 bytes: the key, the face index in the low word of the second).

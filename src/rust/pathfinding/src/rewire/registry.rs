@@ -510,8 +510,7 @@ pub unsafe extern "C" fn registry_dir() -> *const u8 {
 #[no_mangle]
 pub unsafe extern "C" fn registry_ini_path() -> *const u8 {
     extern "C" {
-        #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_display_ini_path")]
-        #[cfg_attr(not(feature = "retired_host_display"), link_name = "_Z15modern_ini_pathv")]
+        #[link_name = "rs_host_display_ini_path"]
         fn modern_ini_path() -> *const u8;
     }
     modern_ini_path()

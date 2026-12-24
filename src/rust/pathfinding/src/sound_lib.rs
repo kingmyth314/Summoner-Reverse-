@@ -367,53 +367,51 @@ mod game {
         fn strlen(s: *const c_char) -> usize;
 
         // The recorder (world calls).
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_init")] fn sound_lib_w_ds_init(hwnd: *mut c_void, rate: c_int, bits: c_int, channels: c_int, use_ds3d: bool, use_eax: bool, dsinit: bool) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_close")] fn sound_lib_w_ds_close();
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds3d_update_listener")] fn sound_lib_w_ds3d_update_listener(pos: *const V3, vel: *const V3, orient: *const Mat) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_do_frame")] fn sound_lib_w_ds_do_frame();
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_pause_all")] fn sound_lib_w_ds_pause_all(all: c_int);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_unpause_all")] fn sound_lib_w_ds_unpause_all();
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_unload_buffer")] fn sound_lib_w_ds_unload_buffer(buffer: c_int);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_play")] fn sound_lib_w_ds_play(buffer: c_int, volume: f32, pan: f32, looping: c_int, a: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_play_streamed")] fn sound_lib_w_ds_play_streamed(buffer: c_int, volume: f32, pan: f32, looping: bool, priority: f32) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_play_3d")] fn sound_lib_w_ds_play_3d(buffer: c_int, pos: *const V3, vel: *const V3, min_range: f32, max_range: f32, volume: f32, looping: bool, a: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_stop")] fn sound_lib_w_ds_stop(sig: c_int);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_stop_all")] fn sound_lib_w_ds_stop_all();
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_stop_fade")] fn sound_lib_w_ds_stop_fade(sig: c_int, ms: c_int);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_is_playing")] fn sound_lib_w_ds_is_playing(sig: c_int) -> bool;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_set_volume")] fn sound_lib_w_ds_set_volume(sig: c_int, volume: f32);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_set_pan")] fn sound_lib_w_ds_set_pan(sig: c_int, pan: f32);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_set_frequency")] fn sound_lib_w_ds_set_frequency(sig: c_int, freq: u32);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_get_frequency")] fn sound_lib_w_ds_get_frequency(sig: c_int, freq: *mut u32) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_get_format")] fn sound_lib_w_ds_get_format(buffer: c_int, rate: *mut c_int, bits: *mut c_int, channels: *mut c_int);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_set_group_volume")] fn sound_lib_w_ds_set_group_volume(group: c_int, volume: f32);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_is_ds3d_enabled")] fn sound_lib_w_ds_is_ds3d_enabled() -> bool;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_is_eax_enabled")] fn sound_lib_w_ds_is_eax_enabled() -> bool;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_set_eax_environment")] fn sound_lib_w_ds_set_eax_environment(name: *const c_char);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_get_eax_property_set")] fn sound_lib_w_ds_get_eax_property_set() -> *mut c_void;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_disable_eax")] fn sound_lib_w_ds_disable_eax();
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_game_sound_emitters_init")] fn sound_lib_w_sound_emitters_init() -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "GetVersionExA")] fn sound_lib_w_GetVersionEx(vi: *mut u8) -> c_int;
+        #[link_name = "rs_ds_layer_ds_init"] fn sound_lib_w_ds_init(hwnd: *mut c_void, rate: c_int, bits: c_int, channels: c_int, use_ds3d: bool, use_eax: bool, dsinit: bool) -> c_int;
+        #[link_name = "rs_ds_layer_ds_close"] fn sound_lib_w_ds_close();
+        #[link_name = "rs_ds_layer_ds3d_update_listener"] fn sound_lib_w_ds3d_update_listener(pos: *const V3, vel: *const V3, orient: *const Mat) -> c_int;
+        #[link_name = "rs_ds_layer_ds_do_frame"] fn sound_lib_w_ds_do_frame();
+        #[link_name = "rs_ds_layer_ds_pause_all"] fn sound_lib_w_ds_pause_all(all: c_int);
+        #[link_name = "rs_ds_layer_ds_unpause_all"] fn sound_lib_w_ds_unpause_all();
+        #[link_name = "rs_ds_layer_ds_unload_buffer"] fn sound_lib_w_ds_unload_buffer(buffer: c_int);
+        #[link_name = "rs_ds_layer_ds_play"] fn sound_lib_w_ds_play(buffer: c_int, volume: f32, pan: f32, looping: c_int, a: c_int) -> c_int;
+        #[link_name = "rs_ds_layer_ds_play_streamed"] fn sound_lib_w_ds_play_streamed(buffer: c_int, volume: f32, pan: f32, looping: bool, priority: f32) -> c_int;
+        #[link_name = "rs_ds_layer_ds_play_3d"] fn sound_lib_w_ds_play_3d(buffer: c_int, pos: *const V3, vel: *const V3, min_range: f32, max_range: f32, volume: f32, looping: bool, a: c_int) -> c_int;
+        #[link_name = "rs_ds_layer_ds_stop"] fn sound_lib_w_ds_stop(sig: c_int);
+        #[link_name = "rs_ds_layer_ds_stop_all"] fn sound_lib_w_ds_stop_all();
+        #[link_name = "rs_ds_layer_ds_stop_fade"] fn sound_lib_w_ds_stop_fade(sig: c_int, ms: c_int);
+        #[link_name = "rs_ds_layer_ds_is_playing"] fn sound_lib_w_ds_is_playing(sig: c_int) -> bool;
+        #[link_name = "rs_ds_layer_ds_set_volume"] fn sound_lib_w_ds_set_volume(sig: c_int, volume: f32);
+        #[link_name = "rs_ds_layer_ds_set_pan"] fn sound_lib_w_ds_set_pan(sig: c_int, pan: f32);
+        #[link_name = "rs_ds_layer_ds_set_frequency"] fn sound_lib_w_ds_set_frequency(sig: c_int, freq: u32);
+        #[link_name = "rs_ds_layer_ds_get_frequency"] fn sound_lib_w_ds_get_frequency(sig: c_int, freq: *mut u32) -> c_int;
+        #[link_name = "rs_ds_layer_ds_get_format"] fn sound_lib_w_ds_get_format(buffer: c_int, rate: *mut c_int, bits: *mut c_int, channels: *mut c_int);
+        #[link_name = "rs_ds_layer_ds_set_group_volume"] fn sound_lib_w_ds_set_group_volume(group: c_int, volume: f32);
+        #[link_name = "rs_ds_layer_ds_is_ds3d_enabled"] fn sound_lib_w_ds_is_ds3d_enabled() -> bool;
+        #[link_name = "rs_ds_layer_ds_is_eax_enabled"] fn sound_lib_w_ds_is_eax_enabled() -> bool;
+        #[link_name = "rs_ds_layer_ds_set_eax_environment"] fn sound_lib_w_ds_set_eax_environment(name: *const c_char);
+        #[link_name = "rs_ds_layer_ds_get_eax_property_set"] fn sound_lib_w_ds_get_eax_property_set() -> *mut c_void;
+        #[link_name = "rs_ds_layer_ds_disable_eax"] fn sound_lib_w_ds_disable_eax();
+        #[link_name = "rs_game_sound_emitters_init"] fn sound_lib_w_sound_emitters_init() -> c_int;
+        #[link_name = "GetVersionExA"] fn sound_lib_w_GetVersionEx(vi: *mut u8) -> c_int;
         fn sound_lib_w_atexit(f: *const c_void) -> c_int;
 
         // The other shims.
         fn sound_lib_nosound_found() -> bool;
-        #[cfg(not(feature = "retired_sound_lib"))]
-        fn sound_lib_snd_load(handle: c_int, streamed: bool) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_object_life_snd_file_exists")] fn sound_lib_snd_file_exists(name: *const c_char) -> bool;
+        #[link_name = "rs_object_life_snd_file_exists"] fn sound_lib_snd_file_exists(name: *const c_char) -> bool;
         fn sound_lib_name_too_long(name: *const c_char);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_vq_normalized_dir")] fn sound_lib_v3_normalized_dir(out: *mut V3, a: *const V3, b: *const V3) -> f32;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_vq_v3_normalize")] fn sound_lib_v3_normalize(v: *mut V3);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_engine_misc_ix_point_linesegment")] fn sound_lib_ix_point_linesegment(p: *const V3, a: *const V3, b: *const V3, closest: *mut V3) -> f32;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_parse_strings_ParseString")] fn sound_lib_tf_parse_string(tf: *mut c_void, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_parse_strings_ParseFloat")] fn sound_lib_tf_parse_float(tf: *mut c_void) -> f32;
+        #[link_name = "rs_vq_normalized_dir"] fn sound_lib_v3_normalized_dir(out: *mut V3, a: *const V3, b: *const V3) -> f32;
+        #[link_name = "rs_vq_v3_normalize"] fn sound_lib_v3_normalize(v: *mut V3);
+        #[link_name = "rs_engine_misc_ix_point_linesegment"] fn sound_lib_ix_point_linesegment(p: *const V3, a: *const V3, b: *const V3, closest: *mut V3) -> f32;
+        #[link_name = "rs_parse_strings_ParseString"] fn sound_lib_tf_parse_string(tf: *mut c_void, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
+        #[link_name = "rs_parse_strings_ParseFloat"] fn sound_lib_tf_parse_float(tf: *mut c_void) -> f32;
         fn sound_lib_ks_set(ps: *mut c_void, set: c_int, id: c_ulong, data: *mut c_void, len: c_ulong) -> c_long;
         fn sound_lib_ks_get(ps: *mut c_void, set: c_int, id: c_ulong, data: *mut c_void, len: c_ulong, returned: *mut c_ulong) -> c_long;
         fn sound_lib_ks_query_support(ps: *mut c_void, set: c_int, id: c_ulong, support: *mut c_ulong) -> c_long;
         fn sound_lib_ks_release(ps: *mut c_void) -> c_ulong;
         fn sound_lib_unknown_query_ks(obj: *mut c_void, out: *mut *mut c_void) -> c_long;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "fopen")] fn sound_lib_fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "fclose")] fn sound_lib_fclose(f: *mut c_void) -> c_int;
+        #[link_name = "fopen"] fn sound_lib_fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
+        #[link_name = "fclose"] fn sound_lib_fclose(f: *mut c_void) -> c_int;
         fn sound_lib_fprintf_d(f: *mut c_void, v: c_int);
         fn sound_lib_fprintf_f(f: *mut c_void, v: f32);
         fn sound_lib_fscanf_d(f: *mut c_void, v: *mut c_int);
@@ -629,19 +627,15 @@ mod game {
     /// snd_load's body, not the public (logged) name: the C++ (a File local) while it is linked, else the Rust below.
     #[inline(always)]
     unsafe fn snd_load(h: i32, streamed: bool) -> i32 {
-        #[cfg(not(feature = "retired_sound_lib"))]
-        return sound_lib_snd_load(h, streamed);
-        #[cfg(feature = "retired_sound_lib")]
         return rs_sound_lib_snd_load(h, streamed);
     }
 
     // The File object of snd_load (0x118 bytes, vfile.rs's File), through the Rust that File's members forward to.
-    #[cfg(feature = "retired_sound_lib")]
     extern "C" {
         fn strrchr(s: *const c_char, c: c_int) -> *const c_char;
         fn rs_file_objects_File_ctor(f: *mut c_void);
         fn rs_file_objects_File_dtor(f: *mut c_void);
-        #[cfg_attr(feature = "retired_sound_lib", link_name = "rs_ds_layer_ds_load_buffer")] fn sound_lib_w_ds_load_buffer(name: *const c_char, path: *const c_char, offset: c_int, group: c_int, streamed: bool) -> c_int;
+        #[link_name = "rs_ds_layer_ds_load_buffer"] fn sound_lib_w_ds_load_buffer(name: *const c_char, path: *const c_char, offset: c_int, group: c_int, streamed: bool) -> c_int;
         fn rs_vfile_File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
         fn rs_vfile_File_get_full_path(f: *mut c_void) -> *mut c_char;
         fn rs_vfile_File_get_packfile_path(f: *mut c_void, out: *mut c_char, offset: *mut c_int, max: c_int) -> bool;
@@ -649,7 +643,6 @@ mod game {
 
     /// 0x5209c0 snd_load (round 15, 2026-12-23): only with --retire sound_lib, where its C++ is not compiled
     /// (src/rust/notes/retire.md). modern/rust_sound_lib.cpp's cpp_snd_load forwards here for the sound trace's wrapper.
-    #[cfg(feature = "retired_sound_lib")]
     #[no_mangle]
     pub unsafe extern "C" fn rs_sound_lib_snd_load(handle: c_int, streamed: bool) -> c_int {
         if disabled() || handle < 0 || handle >= SND_MAX_SOUNDS {

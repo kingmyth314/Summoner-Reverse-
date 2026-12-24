@@ -86,20 +86,20 @@ extern "C" {
     fn sqrt(x: f64) -> f64;
 
     // modern/rust_matrix.cpp: the C++ functions of other units.
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_v3_dot_xyz")] fn rs_cb_matrix_dot_xyz(v: *const vector3, x: f32, y: f32, z: f32) -> f32;
+    #[link_name = "rs_vq_v3_dot_xyz"] fn rs_cb_matrix_dot_xyz(v: *const vector3, x: f32, y: f32, z: f32) -> f32;
     fn rs_cb_matrix_normalized(v: *const vector3, out: *mut vector3);
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_v3_normalize")] fn rs_cb_matrix_normalize(v: *mut vector3);
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_v3_normalize_length")] fn rs_cb_matrix_normalize_length(v: *mut vector3) -> f32;
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_v3_is_valid")] fn rs_cb_matrix_vector3_is_valid(v: *const vector3) -> i32;
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_v3_random_direction")] fn rs_cb_matrix_random_direction(v: *mut vector3);
+    #[link_name = "rs_vq_v3_normalize"] fn rs_cb_matrix_normalize(v: *mut vector3);
+    #[link_name = "rs_vq_v3_normalize_length"] fn rs_cb_matrix_normalize_length(v: *mut vector3) -> f32;
+    #[link_name = "rs_vq_v3_is_valid"] fn rs_cb_matrix_vector3_is_valid(v: *const vector3) -> i32;
+    #[link_name = "rs_vq_v3_random_direction"] fn rs_cb_matrix_random_direction(v: *mut vector3);
     fn rs_cb_matrix_negated_b(v: *const vector3, out: *mut vector3);
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_near_equal")] fn rs_cb_matrix_near_equal(a: *const vector3, b: *const vector3) -> i32;
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_engine_misc_atan2_fast")] fn rs_cb_matrix_atan2_fast(y: f32, x: f32) -> f32;
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_engine_misc_cross_2d")] fn rs_cb_matrix_cross_2d(ax: f32, ay: f32, bx: f32, by: f32) -> f32;
+    #[link_name = "rs_vq_near_equal"] fn rs_cb_matrix_near_equal(a: *const vector3, b: *const vector3) -> i32;
+    #[link_name = "rs_engine_misc_atan2_fast"] fn rs_cb_matrix_atan2_fast(y: f32, x: f32) -> f32;
+    #[link_name = "rs_engine_misc_cross_2d"] fn rs_cb_matrix_cross_2d(ax: f32, ay: f32, bx: f32, by: f32) -> f32;
     fn rs_cb_matrix_quat_from_matrix(out: *mut quaternion, m: *const matrix);
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_q_slerp")] fn rs_cb_matrix_quat_slerp(out: *mut quaternion, a: *const quaternion, b: *const quaternion, t: f32);
+    #[link_name = "rs_vq_q_slerp"] fn rs_cb_matrix_quat_slerp(out: *mut quaternion, a: *const quaternion, b: *const quaternion, t: f32);
     /// Writes a whole matrix43 (rotation rows, position zeroed: 48 bytes) through a matrix pointer.
-    #[cfg_attr(feature = "retired_matrix", link_name = "rs_vq_q_to_matrix")] fn rs_cb_matrix_quat_to_matrix(q: *const quaternion, out: *mut matrix);
+    #[link_name = "rs_vq_q_to_matrix"] fn rs_cb_matrix_quat_to_matrix(q: *const quaternion, out: *mut matrix);
 }
 
 // ---- The call counters ----------------------------------------------------------------------------------------------

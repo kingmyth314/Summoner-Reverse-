@@ -216,7 +216,7 @@ extern "C" {
     pub static mut avoid_obstacle_counts_b: [i8; PF_NUM_SIZES * PF_MAX_LAYERS];
     /// avoid_segment_hits_prim of the avoidance unit (not ported), through an extern "C" shim
     /// (modern/rust_pfgeom.cpp; the difftest has its own).
-    #[cfg_attr(feature = "retired_pfgeom", link_name = "rs_avoidance_avoid_segment_hits_prim")] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
+    #[link_name = "rs_avoidance_avoid_segment_hits_prim"] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
 }
 
 #[cfg(test)]
@@ -248,10 +248,7 @@ mod test_globals {
 
 /// The precision of the C++'s float expressions: f64. The feature naive_f32 (an experiment only, never for the game)
 /// makes it f32, the "obvious" port, to measure what the differential test catches (docs/future/rust-port.md).
-#[cfg(not(feature = "naive_f32"))]
 type Wide = f64;
-#[cfg(feature = "naive_f32")]
-type Wide = f32;
 
 /// Widen: an f32 operand of an expression the C++ evaluates in double.
 #[inline(always)]
@@ -538,7 +535,7 @@ pub unsafe extern "C" fn rs_pf_straight_walk_clear(a: *const vector2, a_layer: i
 /// values as an unsigned compare (clang assumes abs is non-negative), so INT_MIN counts as 2^31.
 #[inline(always)]
 fn abs_trunc(x: impl Into<f64>) -> i64 {
-    if cfg!(feature = "naive_int") {
+    if false {
         return cvtt(x.into()).wrapping_abs() as i64; // a signed compare
     }
     cvtt(x.into()).wrapping_abs() as u32 as i64

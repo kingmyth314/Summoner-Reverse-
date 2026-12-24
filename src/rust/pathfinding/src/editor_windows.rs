@@ -298,120 +298,68 @@ type Cb = unsafe extern "C" fn(i32, i32) -> bool;
 
 extern "C" {
     // ui_element / ui_gadget / ui_window
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_window4initEiiiiii")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_window_init")] fn ui_window_init(this: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN10ui_element12set_disabledEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_el_set_disabled")] fn ui_element_set_disabled(this: P, disabled: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN10ui_element11set_enabledEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_el_set_enabled")] fn ui_element_set_enabled(this: P, enabled: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN10ui_element10set_hiddenEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_el_set_hidden")] fn ui_element_set_hidden(this: P, hide: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget12set_disabledEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_set_disabled")] fn ui_gadget_set_disabled(this: P, disabled: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget11set_enabledEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_set_enabled")] fn ui_gadget_set_enabled(this: P, enabled: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget10set_parentEPS_")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_set_parent")] fn ui_gadget_set_parent(this: P, parent: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget10set_hotkeyEii")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_set_hotkey")] fn ui_gadget_set_hotkey(this: P, key: i32, slot: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget9set_focusEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_set_focus")] fn ui_gadget_set_focus(this: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget11clear_focusEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_clear_focus")] fn ui_gadget_clear_focus(this: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_gadget8is_shownEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_is_shown")] fn ui_gadget_is_shown(this: P) -> bool;
+    #[link_name = "rs_ui_window_init"] fn ui_window_init(this: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32);
+    #[link_name = "rs_ui_widgets_el_set_disabled"] fn ui_element_set_disabled(this: P, disabled: bool);
+    #[link_name = "rs_ui_widgets_el_set_enabled"] fn ui_element_set_enabled(this: P, enabled: bool);
+    #[link_name = "rs_ui_widgets_el_set_hidden"] fn ui_element_set_hidden(this: P, hide: bool);
+    #[link_name = "rs_ui_gadget_set_disabled"] fn ui_gadget_set_disabled(this: P, disabled: bool);
+    #[link_name = "rs_ui_gadget_set_enabled"] fn ui_gadget_set_enabled(this: P, enabled: bool);
+    #[link_name = "rs_ui_gadget_set_parent"] fn ui_gadget_set_parent(this: P, parent: P);
+    #[link_name = "rs_ui_gadget_set_hotkey"] fn ui_gadget_set_hotkey(this: P, key: i32, slot: i32);
+    #[link_name = "rs_ui_gadget_set_focus"] fn ui_gadget_set_focus(this: P);
+    #[link_name = "rs_ui_gadget_clear_focus"] fn ui_gadget_clear_focus(this: P);
+    #[link_name = "rs_ui_gadget_is_shown"] fn ui_gadget_is_shown(this: P) -> bool;
     // the gadgets
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_button6createEP10ui_elementiiiiiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_button_create")] fn ui_button_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_button8set_textEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_button_set_text")] fn ui_button_set_text(this: P, text: *const c_char);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_static6createEP10ui_elementiiiiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_static_create")] fn ui_static_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9ui_static8set_textEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_gadget_static_set_text")] fn ui_static_set_text(this: P, text: *const c_char);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_inputbox6createEP10ui_elementiiiiiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_ib_create")] fn ui_inputbox_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_inputbox8set_textEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_ib_set_text")] fn ui_inputbox_set_text(this: P, text: *const c_char) -> c_int;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_inputbox8get_textEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_ib_get_text")] fn ui_inputbox_get_text(this: P) -> *mut c_char;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_inputbox15set_valid_charsEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_ib_set_valid_chars")] fn ui_inputbox_set_valid_chars(this: P, chars: *const c_char) -> c_int;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN12ui_container6createEP10ui_elementiiiiiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_ct_create")] fn ui_container_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN15ui_radio_button6createEP9ui_gadgetiiiiPKciiiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_rb_create")] fn ui_radio_button_create(this: P, parent: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
+    #[link_name = "rs_ui_gadget_button_create"] fn ui_button_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
+    #[link_name = "rs_ui_gadget_button_set_text"] fn ui_button_set_text(this: P, text: *const c_char);
+    #[link_name = "rs_ui_gadget_static_create"] fn ui_static_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
+    #[link_name = "rs_ui_gadget_static_set_text"] fn ui_static_set_text(this: P, text: *const c_char);
+    #[link_name = "rs_ui_widgets_ib_create"] fn ui_inputbox_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
+    #[link_name = "rs_ui_widgets_ib_set_text"] fn ui_inputbox_set_text(this: P, text: *const c_char) -> c_int;
+    #[link_name = "rs_ui_widgets_ib_get_text"] fn ui_inputbox_get_text(this: P) -> *mut c_char;
+    #[link_name = "rs_ui_widgets_ib_set_valid_chars"] fn ui_inputbox_set_valid_chars(this: P, chars: *const c_char) -> c_int;
+    #[link_name = "rs_ui_widgets_ct_create"] fn ui_container_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
+    #[link_name = "rs_ui_widgets_rb_create"] fn ui_radio_button_create(this: P, parent: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
                               label_x: i32, label_y: i32, font: i32, id: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_checkbox6createEP10ui_elementiiiiPKciiibib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_cb_create")] fn ui_checkbox_create(this: P, window: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
+    #[link_name = "rs_ui_widgets_cb_create"] fn ui_checkbox_create(this: P, window: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
                           label_x: i32, label_y: i32, font: i32, checked: bool, id: i32, owned: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_checkbox11set_checkedEb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_cb_set_checked")] fn ui_checkbox_set_checked(this: P, checked: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN11ui_checkbox10is_checkedEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_cb_is_checked")] fn ui_checkbox_is_checked_raw(this: P) -> u8;
+    #[link_name = "rs_ui_widgets_cb_set_checked"] fn ui_checkbox_set_checked(this: P, checked: bool);
+    #[link_name = "rs_ui_widgets_cb_is_checked"] fn ui_checkbox_is_checked_raw(this: P) -> u8;
     #[link_name = "_ZN10ui_element11set_visibleEb"]
     fn ui_element_set_visible_raw(this: P, show: u8);
     // the others
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN14NoRlsAllocPool4InitEPvi")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_allocators_NoRlsAllocPool_Init")] fn norls_alloc_pool_init(this: P, buffer: P, size: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN13RealtimeTimer10SetTimeoutEi")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_mem_time_rt_SetTimeout")] fn realtime_timer_set_timeout(this: P, ms: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z13ui_push_groupv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ui_widgets_push_group")] fn ui_push_group();
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN5Color3setEiiii")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_gr2d_color_set")] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9Character8get_teamEv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_char_records_get_team")] fn character_get_team(this: P) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9Character8set_teamEi")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_char_records_set_team")] fn character_set_team(this: P, team: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN9Character12get_max_statEi")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_char_harm_get_max_stat")] fn character_get_max_stat(this: P, stat: i32) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z12xp_for_leveli")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_gameplay_xp_for_level")] fn xp_for_level(level: i32) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z18charinfo_find_moveP9char_infoiib")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_characterinfo_charinfo_find_move")] fn charinfo_find_move(info: P, kind: i32, id: i32, loaded_only: bool) -> P;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z30character_species_can_use_typeP9CharacterP8ItemType")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_character_species_can_use_type")] fn character_species_can_use_type(c: P, t: P) -> bool;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z15file_find_filesP14file_find_listiPKciPv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_vfile_file_find_files")] fn file_find_files(list: P, path_id: i32, pattern: *const c_char, flags: i32, filter: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z13file_add_pathPKcS0_")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_vfile_file_add_path")] fn file_add_path(path: *const c_char, ext: *const c_char) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z16file_remove_pathi")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_vfile_file_remove_path")] fn file_remove_path(path_id: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z17file_get_filenamePcPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_vfile_file_get_filename")] fn file_get_filename(out: *mut c_char, path: *const c_char);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZdlPv")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_allocators_delete")] fn operator_delete(p: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z21level_ambient_find_atPK7vector3")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_common_level_ambient_find_at")] fn level_ambient_find_at(pos: P) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z20level_ambient_removei")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_common_level_ambient_remove")] fn level_ambient_remove(index: i32);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z17level_ambient_addiPK7vector3i")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_common_level_ambient_add")] fn level_ambient_add(snd: i32, pos: P, delay: i32);
+    #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn norls_alloc_pool_init(this: P, buffer: P, size: i32);
+    #[link_name = "rs_mem_time_rt_SetTimeout"] fn realtime_timer_set_timeout(this: P, ms: i32);
+    #[link_name = "rs_ui_widgets_push_group"] fn ui_push_group();
+    #[link_name = "rs_gr2d_color_set"] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
+    #[link_name = "rs_char_records_get_team"] fn character_get_team(this: P) -> i32;
+    #[link_name = "rs_char_records_set_team"] fn character_set_team(this: P, team: i32);
+    #[link_name = "rs_char_harm_get_max_stat"] fn character_get_max_stat(this: P, stat: i32) -> i32;
+    #[link_name = "rs_gameplay_xp_for_level"] fn xp_for_level(level: i32) -> i32;
+    #[link_name = "rs_characterinfo_charinfo_find_move"] fn charinfo_find_move(info: P, kind: i32, id: i32, loaded_only: bool) -> P;
+    #[link_name = "rs_character_species_can_use_type"] fn character_species_can_use_type(c: P, t: P) -> bool;
+    #[link_name = "rs_vfile_file_find_files"] fn file_find_files(list: P, path_id: i32, pattern: *const c_char, flags: i32, filter: P);
+    #[link_name = "rs_vfile_file_add_path"] fn file_add_path(path: *const c_char, ext: *const c_char) -> i32;
+    #[link_name = "rs_vfile_file_remove_path"] fn file_remove_path(path_id: i32);
+    #[link_name = "rs_vfile_file_get_filename"] fn file_get_filename(out: *mut c_char, path: *const c_char);
+    #[link_name = "rs_allocators_delete"] fn operator_delete(p: P);
+    #[link_name = "rs_ls_common_level_ambient_find_at"] fn level_ambient_find_at(pos: P) -> i32;
+    #[link_name = "rs_ls_common_level_ambient_remove"] fn level_ambient_remove(index: i32);
+    #[link_name = "rs_ls_common_level_ambient_add"] fn level_ambient_add(snd: i32, pos: P, delay: i32);
     #[link_name = "_Z14snd_get_handlePKcfffib"]
     fn snd_get_handle(name: *const c_char, min_range: f32, volume: f32, rolloff: f32, group: i32, from_start: bool) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z14door_from_lobjP4lobj")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_goals_doors_door_from_lobj")] fn door_from_lobj(l: P) -> P;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN10StringPool9AddUniqueEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_files_sp_add_unique")] fn string_pool_add_unique(this: P, s: *const c_char) -> *const c_char;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z14sound_ref_loadP9sound_refb")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_game_sound_sound_ref_load")] fn sound_ref_load(r: P, flag: bool);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN8savegame13two_stage_getEPbS0_P4lobj")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_core_two_stage_get")] fn savegame_two_stage_get(this: P, open: *mut bool, locked: *mut bool, obj: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN8savegame13two_stage_setEbbP4lobj")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_core_two_stage_set")] fn savegame_two_stage_set(this: P, open: bool, locked: bool, obj: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN8savegame14level_item_addEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_core_level_item_add")] fn savegame_level_item_add(this: P, name: *const c_char) -> c_int;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_ZN8savegame17level_item_removeEPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_core_level_item_remove")] fn savegame_level_item_remove(this: P, name: *const c_char) -> c_int;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z14item_type_findPKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_item_type_find")] fn item_type_find(name: *const c_char) -> i32;
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z14lc_entry_clearP4lobj")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_ls_common_lc_entry_clear")] fn lc_entry_clear(l: P);
+    #[link_name = "rs_goals_doors_door_from_lobj"] fn door_from_lobj(l: P) -> P;
+    #[link_name = "rs_files_sp_add_unique"] fn string_pool_add_unique(this: P, s: *const c_char) -> *const c_char;
+    #[link_name = "rs_game_sound_sound_ref_load"] fn sound_ref_load(r: P, flag: bool);
+    #[link_name = "rs_ls_core_two_stage_get"] fn savegame_two_stage_get(this: P, open: *mut bool, locked: *mut bool, obj: P);
+    #[link_name = "rs_ls_core_two_stage_set"] fn savegame_two_stage_set(this: P, open: bool, locked: bool, obj: P);
+    #[link_name = "rs_ls_core_level_item_add"] fn savegame_level_item_add(this: P, name: *const c_char) -> c_int;
+    #[link_name = "rs_ls_core_level_item_remove"] fn savegame_level_item_remove(this: P, name: *const c_char) -> c_int;
+    #[link_name = "rs_item_type_find"] fn item_type_find(name: *const c_char) -> i32;
+    #[link_name = "rs_ls_common_lc_entry_clear"] fn lc_entry_clear(l: P);
     #[link_name = "_Z21navpoint_get_positionPKcP7vector3P6matrix"]
     fn navpoint_get_position(name: *const c_char, pos: P, orient: P);
-    #[cfg_attr(not(feature = "retired_editor_windows"), link_name = "_Z19item_create_by_namePKc")]
-    #[cfg_attr(feature = "retired_editor_windows", link_name = "rs_item_create_by_name")] fn item_create_by_name(name: *const c_char) -> P;
+    #[link_name = "rs_item_create_by_name"] fn item_create_by_name(name: *const c_char) -> P;
     #[link_name = "_Z16level_item_spawnP9item_infoPK7vector3PK6matrixiii"]
     fn level_item_spawn(item: P, pos: P, orient: P, count: i32, index: i32, unk: i32);
 

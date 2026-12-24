@@ -177,26 +177,26 @@ extern "C" {
     static mut skeleton_count_limit: c_int;
     static mut skeleton_mem_used: c_int;
 
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_file_objects_GameTimer_ctor")] fn object_life_cb_gametimer_ctor(t: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_mem_time_gt_invalidate")] fn object_life_cb_gametimer_invalidate(t: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_combat_reset")] fn object_life_cb_combat_reset(c: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_conversation_clear")] fn object_life_cb_conversation_clear(c: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_conversation_slot_reset")] fn object_life_cb_conversation_slot_reset(s: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_scene_effects_geom_block_clear")] fn object_life_cb_s3d_geom_block_clear(b: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_scene_effects_projector_clear_planes")] fn object_life_cb_clear_planes(p: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ci_alloc_buffers")] fn object_life_cb_alloc_buffers(ci: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ci_free_buffers")] fn object_life_cb_free_buffers(ci: *mut u8, unused: c_int);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_matrix_set_from_angles")] fn object_life_cb_set_from_angles(m: *mut u8, p: f32, b: f32, h: f32);
+    #[link_name = "rs_file_objects_GameTimer_ctor"] fn object_life_cb_gametimer_ctor(t: *mut u8);
+    #[link_name = "rs_mem_time_gt_invalidate"] fn object_life_cb_gametimer_invalidate(t: *mut u8);
+    #[link_name = "rs_combat_reset"] fn object_life_cb_combat_reset(c: *mut u8);
+    #[link_name = "rs_conversation_clear"] fn object_life_cb_conversation_clear(c: *mut u8);
+    #[link_name = "rs_conversation_slot_reset"] fn object_life_cb_conversation_slot_reset(s: *mut u8);
+    #[link_name = "rs_scene_effects_geom_block_clear"] fn object_life_cb_s3d_geom_block_clear(b: *mut u8);
+    #[link_name = "rs_scene_effects_projector_clear_planes"] fn object_life_cb_clear_planes(p: *mut u8);
+    #[link_name = "rs_ci_alloc_buffers"] fn object_life_cb_alloc_buffers(ci: *mut u8);
+    #[link_name = "rs_ci_free_buffers"] fn object_life_cb_free_buffers(ci: *mut u8, unused: c_int);
+    #[link_name = "rs_matrix_set_from_angles"] fn object_life_cb_set_from_angles(m: *mut u8, p: f32, b: f32, h: f32);
     fn object_life_cb_skeleton_error();
     fn object_life_cb_ca_pool_add_unique(name: *const c_char) -> *mut c_char;
     fn object_life_cb_delete_array(p: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_engine_misc_spline_set_points")] fn object_life_cb_spline_set_points(s: *mut u8, n: c_int, pts: *const u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ui_gadget_bitmap_link")] fn object_life_cb_state_bitmap_link(s: *mut u8, other: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ui_gadget_bitmap_clear")] fn object_life_cb_state_bitmap_clear(s: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_gr3d_light_desc_reset")] fn object_life_cb_light_desc_reset(l: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ui_widgets_el_dtor")] fn object_life_cb_ui_element_dtor(e: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ui_window_dtor")] fn object_life_cb_ui_window_dtor(w: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_obj_link_new")] fn object_life_cb_obj_link_new(o: *mut u8, ty: c_int);
+    #[link_name = "rs_engine_misc_spline_set_points"] fn object_life_cb_spline_set_points(s: *mut u8, n: c_int, pts: *const u8);
+    #[link_name = "rs_ui_gadget_bitmap_link"] fn object_life_cb_state_bitmap_link(s: *mut u8, other: *mut u8);
+    #[link_name = "rs_ui_gadget_bitmap_clear"] fn object_life_cb_state_bitmap_clear(s: *mut u8);
+    #[link_name = "rs_gr3d_light_desc_reset"] fn object_life_cb_light_desc_reset(l: *mut u8);
+    #[link_name = "rs_ui_widgets_el_dtor"] fn object_life_cb_ui_element_dtor(e: *mut u8);
+    #[link_name = "rs_ui_window_dtor"] fn object_life_cb_ui_window_dtor(w: *mut u8);
+    #[link_name = "rs_obj_link_new"] fn object_life_cb_obj_link_new(o: *mut u8, ty: c_int);
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
 }
 

@@ -30,14 +30,6 @@ unsafe extern "C" fn plant_crash_tick(frame: c_int) {
 
 #[export_name = "_Z23modern_plant_crash_initv"]
 pub unsafe extern "C" fn modern_plant_crash_init() {
-    #[cfg(not(feature = "retired_harness"))]
-    if super::side() != super::RUST {
-        extern "C" {
-            #[link_name = "_Z27cpp_modern_plant_crash_initv"]
-            fn cpp_modern_plant_crash_init();
-        }
-        return cpp_modern_plant_crash_init();
-    }
     if api::host() == 0 {
         return;
     }

@@ -58,7 +58,7 @@ macro_rules! rs_counters {
 /// `as i32` saturates. The crate feature naive_int (an experiment of the pilot's difftest only) uses Rust's `as`.
 #[inline(always)]
 pub fn cvtt(x: f64) -> i32 {
-    if cfg!(feature = "naive_int") {
+    if false {
         return x as i32;
     }
     if x > -2147483649.0 && x < 2147483648.0 {
@@ -71,7 +71,7 @@ pub fn cvtt(x: f64) -> i32 {
 /// cvtt(floor(x)) (C's floor, then the int conversion; floorf of a float gives the same value).
 pub fn floor_i32(x: impl Into<f64>) -> i32 {
     let x: f64 = x.into();
-    if cfg!(feature = "naive_int") {
+    if false {
         let t = x as i32;
         return if (t as f64) > x { t.saturating_sub(1) } else { t };
     }
@@ -93,7 +93,7 @@ pub fn floor_i32(x: impl Into<f64>) -> i32 {
 /// cvtt(ceil(x)).
 pub fn ceil_i32(x: impl Into<f64>) -> i32 {
     let x: f64 = x.into();
-    if cfg!(feature = "naive_int") {
+    if false {
         let t = x as i32;
         return if (t as f64) < x { t.saturating_add(1) } else { t };
     }
@@ -149,30 +149,30 @@ pub const TRACES_CPP: i32 = 0;
 pub const TRACES_RUST: i32 = 1;
 pub const TRACES_BOTH: i32 = 2;
 
-#[cfg(all(feature = "search", not(test)))]
+#[cfg(not(test))]
 extern "C" {
     fn modern_rust_traces() -> i32;
 }
 
 /// `[Debug] RustTraces` (0, 1 or 2; host.cpp clamps anything else to 0).
-#[cfg(all(feature = "search", not(test)))]
+#[cfg(not(test))]
 #[inline]
 pub fn rust_traces() -> i32 {
     unsafe { modern_rust_traces() }
 }
 
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 static TEST_RUST_TRACES: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(0);
 
 /// `[Debug] RustTraces`: the stand-in's value (0 until `set_test_switches`).
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 #[inline]
 pub fn rust_traces() -> i32 {
     TEST_RUST_TRACES.load(core::sync::atomic::Ordering::Relaxed)
 }
 
 /// Unit tests and stand-alone difftests only: the value `rust_traces()` returns.
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 #[allow(dead_code)]
 pub fn set_test_switches(traces: i32) {
     TEST_RUST_TRACES.store(traces, core::sync::atomic::Ordering::Relaxed);
@@ -180,24 +180,24 @@ pub fn set_test_switches(traces: i32) {
 
 // `[Debug] RustHost` (step 0 item 1): 1 the Rust host (the default in builds with RUST_HOST, i.e. --rust), 0 the C++ host. Stage 1:
 // nothing behind it yet.
-#[cfg(all(feature = "search", not(test)))]
+#[cfg(not(test))]
 extern "C" {
     fn modern_rust_host() -> i32;
 }
 
 /// `[Debug] RustHost` (0 or 1).
-#[cfg(all(feature = "search", not(test)))]
+#[cfg(not(test))]
 #[inline]
 #[allow(dead_code)]
 pub fn rust_host() -> i32 {
     unsafe { modern_rust_host() }
 }
 
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 static TEST_RUST_HOST: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(0);
 
 /// `[Debug] RustHost`: the stand-in's value (0 until `set_test_rust_host`).
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 #[inline]
 #[allow(dead_code)]
 pub fn rust_host() -> i32 {
@@ -205,7 +205,7 @@ pub fn rust_host() -> i32 {
 }
 
 /// Unit tests and stand-alone difftests only: the value `rust_host()` returns.
-#[cfg(not(all(feature = "search", not(test))))]
+#[cfg(not(not(test)))]
 #[allow(dead_code)]
 pub fn set_test_rust_host(host: i32) {
     TEST_RUST_HOST.store(host, core::sync::atomic::Ordering::Relaxed);
@@ -352,7 +352,6 @@ mod tests {
 #[allow(unused_macros)]
 macro_rules! console_stop {
     () => {
-        #[cfg(feature = "retired_console_saves")]
         if crate::console_saves::rs_console_saves_arg_error() {
             return;
         }

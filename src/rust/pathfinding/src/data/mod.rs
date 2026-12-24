@@ -57,7 +57,6 @@ unsafe impl<T> Sync for Al4096<T> {}
 pub struct S<T>(pub T);
 unsafe impl<T> Sync for S<T> {}
 
-#[cfg(feature = "data_first_auto")]
 pub mod first_auto {
     #[path = "../first/game_ai.rs"]
     pub mod game_ai;
@@ -81,7 +80,6 @@ pub mod first_auto {
     pub mod vsdk_unnamed_ix_0x53ac20;
 }
 
-#[cfg(feature = "data_first_hand")]
 pub mod first_hand {
     #[path = "../first/hand_game_ai.rs"]
     pub mod game_ai;
@@ -101,7 +99,6 @@ pub mod first_hand {
     pub mod vsdk_unnamed_ix_0x53ac20;
 }
 
-#[cfg(feature = "data_bosses_auto")]
 pub mod bosses_auto {
     #[path = "../bosses/game_unnamed_evil_joseph_0x4c3470.rs"]
     pub mod game_unnamed_evil_joseph_0x4c3470;
@@ -133,7 +130,6 @@ pub mod bosses_auto {
     pub mod game_unnamed_titus_0x4c20e0;
 }
 
-#[cfg(feature = "data_bosses_hand")]
 pub mod bosses_hand {
     #[path = "../bosses/hand_game_unnamed_evil_joseph_0x4c3470.rs"]
     pub mod game_unnamed_evil_joseph_0x4c3470;
@@ -165,7 +161,6 @@ pub mod bosses_hand {
     pub mod game_unnamed_titus_0x4c20e0;
 }
 
-#[cfg(feature = "data_levels_auto")]
 pub mod levels_auto {
     #[path = "../levels/game_level_script_catacombs.rs"]
     pub mod game_level_script_catacombs;
@@ -227,7 +222,6 @@ pub mod levels_auto {
     pub mod game_unnamed_worldmap_automap_0x42f1e0;
 }
 
-#[cfg(feature = "data_levels_hand")]
 pub mod levels_hand {
     #[path = "../levels/hand_game_level_script_ikaemosl2.rs"]
     pub mod game_level_script_ikaemosl2;
@@ -257,7 +251,6 @@ pub mod levels_hand {
     pub mod game_unnamed_worldmap_automap_0x42f1e0;
 }
 
-#[cfg(feature = "data_ai_auto")]
 pub mod ai_auto {
     #[path = "../ai/game_pathfinding.rs"]
     pub mod game_pathfinding;
@@ -281,7 +274,6 @@ pub mod ai_auto {
     pub mod game_unnamed_pfgeom_0x4a4ee0;
 }
 
-#[cfg(feature = "data_ai_hand")]
 pub mod ai_hand {
     #[path = "../ai/hand_game_boss_ai.rs"]
     pub mod game_boss_ai;
@@ -299,7 +291,6 @@ pub mod ai_hand {
     pub mod game_unnamed_handleslots_0x4a3640;
 }
 
-#[cfg(feature = "data_screens_auto")]
 pub mod screens_auto {
     #[path = "../screens/game_conversationctl.rs"]
     pub mod game_conversationctl;
@@ -351,7 +342,6 @@ pub mod screens_auto {
     pub mod game_unnamed_states_0x431870;
 }
 
-#[cfg(feature = "data_screens_hand")]
 pub mod screens_hand {
     #[path = "../screens/hand_game_conversation.rs"]
     pub mod game_conversation;
@@ -391,7 +381,6 @@ pub mod screens_hand {
     pub mod game_unnamed_states_0x431870;
 }
 
-#[cfg(feature = "data_scene_auto")]
 pub mod scene_auto {
     #[path = "../scene/game_levelrender.rs"]
     pub mod game_levelrender;
@@ -425,7 +414,6 @@ pub mod scene_auto {
     pub mod game_unnamed_snow_0x4946a0;
 }
 
-#[cfg(feature = "data_scene_hand")]
 pub mod scene_hand {
     #[path = "../scene/hand_game_levelrender.rs"]
     pub mod game_levelrender;
@@ -451,7 +439,6 @@ pub mod scene_hand {
     pub mod game_unnamed_snow_0x4946a0;
 }
 
-#[cfg(feature = "data_party_auto")]
 pub mod party_auto {
     #[path = "../party/game_characterinfo.rs"]
     pub mod game_characterinfo;
@@ -483,7 +470,6 @@ pub mod party_auto {
     pub mod game_unnamed_party_inventory_0x46b460;
 }
 
-#[cfg(feature = "data_party_hand")]
 pub mod party_hand {
     #[path = "../party/hand_game_characterinfo.rs"]
     pub mod game_characterinfo;
@@ -511,7 +497,6 @@ pub mod party_hand {
     pub mod game_unnamed_party_inventory_0x46b460;
 }
 
-#[cfg(feature = "data_ui_auto")]
 pub mod ui_auto {
     #[path = "../ui/vsdk_unnamed_inputbox_0x5521a0.rs"]
     pub mod vsdk_unnamed_inputbox_0x5521a0;
@@ -531,7 +516,6 @@ pub mod ui_auto {
     pub mod vsdk_window;
 }
 
-#[cfg(feature = "data_ui_hand")]
 pub mod ui_hand {
     #[path = "../ui/hand_vsdk_unnamed_mouse_0x500a30.rs"]
     pub mod vsdk_unnamed_mouse_0x500a30;
@@ -539,7 +523,6 @@ pub mod ui_hand {
     pub mod vsdk_unnamed_ui_manager_0x52f570;
 }
 
-#[cfg(feature = "data_gr_auto")]
 pub mod gr_auto {
     #[path = "../gr/vsdk_bmpman.rs"]
     pub mod vsdk_bmpman;
@@ -569,7 +552,6 @@ pub mod gr_auto {
     pub mod vsdk_unnamed_poly_split_0x55f110;
 }
 
-#[cfg(feature = "data_gr_hand")]
 pub mod gr_hand {
     #[path = "../gr/hand_vsdk_bmpman.rs"]
     pub mod vsdk_bmpman;
@@ -581,7 +563,6 @@ pub mod gr_hand {
     pub mod vsdk_unnamed_gr_line_0x53e520;
 }
 
-#[cfg(feature = "data_anim_auto")]
 pub mod anim_auto {
     #[path = "../anim/vsdk_character.rs"]
     pub mod vsdk_character;
@@ -613,7 +594,6 @@ pub mod anim_auto {
     pub mod vsdk_unnamed_vif_0x5329f0;
 }
 
-#[cfg(feature = "data_anim_hand")]
 pub mod anim_hand {
     #[path = "../anim/hand_vsdk_character.rs"]
     pub mod vsdk_character;
@@ -629,7 +609,6 @@ pub mod anim_hand {
     pub mod vsdk_unnamed_vfx_mesh_0x562a30;
 }
 
-#[cfg(feature = "data_engine_auto")]
 pub mod engine_auto {
     #[path = "../engine/vsdk_cmdline.rs"]
     pub mod vsdk_cmdline;
@@ -673,7 +652,6 @@ pub mod engine_auto {
     pub mod vsdk_unnamed_vfile_rw_0x525720;
 }
 
-#[cfg(feature = "data_engine_hand")]
 pub mod engine_hand {
     #[path = "../engine/hand_vsdk_cmdline.rs"]
     pub mod vsdk_cmdline;
@@ -691,7 +669,6 @@ pub mod engine_hand {
     pub mod vsdk_unnamed_vfile_0x5128b0;
 }
 
-#[cfg(feature = "data_editor_auto")]
 pub mod editor_auto {
     #[path = "../editor/game_unnamed_editor_dialogs_0x430bc0.rs"]
     pub mod game_unnamed_editor_dialogs_0x430bc0;
@@ -699,7 +676,6 @@ pub mod editor_auto {
     pub mod game_unnamed_script_editor_0x4de0b0;
 }
 
-#[cfg(feature = "data_editor_hand")]
 pub mod editor_hand {
     #[path = "../editor/hand_game_unnamed_script_editor_0x4de0b0.rs"]
     pub mod game_unnamed_script_editor_0x4de0b0;

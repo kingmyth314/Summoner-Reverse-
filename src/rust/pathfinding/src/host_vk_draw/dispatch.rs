@@ -73,14 +73,6 @@ macro_rules! entry {
     ($sym:literal, $cpp:literal, $grt:literal, $gl:literal, fn $f:ident($($a:ident: $t:ty),*) $(-> $r:ty)? => $vk:expr) => {
         #[export_name = $sym]
         pub unsafe extern "C" fn $f($($a: $t),*) $(-> $r)? {
-            #[cfg(not(feature = "retired_host_vk_draw"))]
-            if crate::glue::rust_host() == 0 {
-                extern "C" {
-                    #[link_name = $cpp]
-                    fn cpp($($a: $t),*) $(-> $r)?;
-                }
-                return cpp($($a),*);
-            }
             extern "C" {
                 #[link_name = $grt]
                 fn grt($($a: $t),*);
@@ -103,14 +95,6 @@ macro_rules! init_entry {
     ($sym:literal, $cpp:literal, $grt:literal, $gl:literal, fn $f:ident => $vk:ident) => {
         #[export_name = $sym]
         pub unsafe extern "C" fn $f(hwnd: *mut c_void) {
-            #[cfg(not(feature = "retired_host_vk_draw"))]
-            if crate::glue::rust_host() == 0 {
-                extern "C" {
-                    #[link_name = $cpp]
-                    fn cpp(hwnd: *mut c_void);
-                }
-                return cpp(hwnd);
-            }
             extern "C" {
                 #[link_name = $grt]
                 fn grt(hwnd: *mut c_void);

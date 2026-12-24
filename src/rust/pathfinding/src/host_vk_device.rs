@@ -24,16 +24,8 @@ use crate::host_vk_shared::VkBufferRec;
 /// One public name: the C++ (`cpp`) under RustHost=0, else the Rust body.
 macro_rules! public {
     ($name:ident, $cpp:ident, $rs:path, ($($a:ident: $t:ty),*) $(-> $r:ty)?) => {
-        #[cfg(not(feature = "retired_host_vk_device"))]
-        extern "C" {
-            fn $cpp($($a: $t),*) $(-> $r)?;
-        }
         #[no_mangle]
         pub unsafe extern "C" fn $name($($a: $t),*) $(-> $r)? {
-            #[cfg(not(feature = "retired_host_vk_device"))]
-            if crate::glue::rust_host() == 0 {
-                return $cpp($($a),*);
-            }
             $rs($($a),*)
         }
     };

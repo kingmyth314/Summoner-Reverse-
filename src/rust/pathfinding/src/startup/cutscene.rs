@@ -4,7 +4,7 @@
 use super::*;
 
 extern "C" {
-    #[cfg_attr(feature = "retired_startup", link_name = "_ZN8cutsceneC1Ev")] fn startup_c_cutscene(p: *mut core::ffi::c_void);
+    #[link_name = "_ZN8cutsceneC1Ev"] fn startup_c_cutscene(p: *mut core::ffi::c_void);
     static mut the_cutscene: [u8; 6112];
     static mut ccmd_play_cutscene: ConsoleCommand;
     static mut ccmd_play_and_load_cutscene: ConsoleCommand;

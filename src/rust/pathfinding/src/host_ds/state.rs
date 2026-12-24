@@ -20,32 +20,6 @@ extern "C" {
     static exp_repro_frame: c_int;
     static exp_repro_epochs: c_int;
 }
-#[cfg(not(feature = "retired_ds_trace"))]
-extern "C" {
-    fn modern_rust_traces() -> c_int;
-    fn cpp_ds_host_line_begin(pre: *mut c_char, cap: c_int, npre: *mut c_int, rpre: *mut c_char, rcap: c_int, nrpre: *mut c_int) -> c_int;
-    fn cpp_ds_host_line_end(log_cpp: c_int, line: *const c_char, n: c_int, npre: c_int, rpre: *const c_char, nrpre: c_int);
-    fn cpp_ds_host_handle_add(kind: c_char, h: *const c_void);
-    fn cpp_ds_host_handle_remove(kind: c_char, h: *const c_void);
-    fn cpp_ds_host_handle_id(kind: c_char, h: *const c_void) -> c_int;
-    fn cpp_ds_host_hblocks(kind: c_char, h: *const c_void, p: *const c_void, n: usize);
-    fn cpp_ds_host_refill_lock(buffer: *const c_void);
-    fn cpp_ds_host_refill_convert(stream: *const c_void, used: usize);
-    fn cpp_ds_host_refill_unlock(buffer: *const c_void, p1: *const c_void, n1: u32, p2: *const c_void, n2: u32);
-    fn cpp_ds_trace_frame();
-    fn cpp_dt_start();
-    fn cpp_dt_prefix(frame: c_int, epochs: c_int, pre: *mut c_char, cap: c_int) -> c_int;
-    fn cpp_dt_line_locked(epochs: c_int, line: *const c_char);
-    fn cpp_ds_table_add_locked(kind: c_char, h: *const c_void);
-    fn cpp_ds_table_remove_locked(kind: c_char, h: *const c_void);
-    fn cpp_ds_table_id_locked(kind: c_char, h: *const c_void) -> c_int;
-    fn cpp_dt_hblocks_locked(kind: c_char, h: *const c_void, p: *const c_void, n: usize, frame: c_int, epochs: c_int);
-    fn cpp_dt_refill_lock(buffer: *const c_void);
-    fn cpp_dt_refill_convert(stream: *const c_void, used: usize);
-    fn cpp_dt_refill_unlock_locked(buffer: *const c_void, p1: *const c_void, n1: u32, p2: *const c_void, n2: u32, frame: c_int,
-                                   epochs: c_int);
-    fn cpp_dt_flush_locked();
-}
 
 /// ds_shims.cpp's `ds_lock`.
 #[no_mangle]
@@ -54,18 +28,10 @@ pub static rs_ds_lock: Srw = Srw::new();
 /// The C++ side's turn (RustTraces=0).
 macro_rules! cpp_side {
     ($f:ident ( $($a:expr),* )) => {
-        #[cfg(not(feature = "retired_ds_trace"))]
-        if modern_rust_traces() == 0 {
-            return $f($($a),*);
-        }
     };
 }
 macro_rules! cpp {
     ($e:expr) => {
-        #[cfg(not(feature = "retired_ds_trace"))]
-        {
-            $e;
-        }
     };
 }
 
@@ -85,7 +51,6 @@ unsafe fn start() -> bool {
         return s == 2;
     }
     let on = api::host() != 0;
-    #[cfg(feature = "retired_ds_trace")]
     if on {
         rs_ds_trace_init(0); // reads [Debug] DsTrace itself
     }
@@ -105,9 +70,6 @@ pub unsafe extern "C" fn ds_host_line_begin(pre: *mut c_char, cap: c_int, npre: 
     let (frame, epochs) = (exp_repro_frame, exp_repro_epochs);
     let nr = rs_ds_trace_prefix(frame, epochs, rpre, rcap);
     *nrpre = nr;
-    #[cfg(not(feature = "retired_ds_trace"))]
-    let nc = cpp_dt_prefix(frame, epochs, pre, cap);
-    #[cfg(feature = "retired_ds_trace")]
     let nc = 0;
     *npre = nc;
     if nc == 0 && nr > 0 && nr < cap {
@@ -159,17 +121,6 @@ pub unsafe extern "C" fn ds_host_handle_id(kind: c_char, h: *const c_void) -> c_
     cpp_side!(cpp_ds_host_handle_id(kind, h));
     let g = rs_ds_lock.lock();
     let id = rs_ds_trace_handle_id_locked(kind, h);
-    #[cfg(not(feature = "retired_ds_trace"))]
-    {
-        let c = cpp_ds_table_id_locked(kind, h);
-        drop(g);
-        if c != id && rs_ds_state_id_diffs.fetch_add(1, Ordering::Relaxed) == 0 {
-            let mut l = api::Text::<120>::new();
-            l.s(b"ds trace: handle ids differ: kind ").s(&[kind as u8]).s(b", C++ ").d(c as i64).s(b", Rust ").d(id as i64);
-            api::log(l.as_ptr());
-        }
-    }
-    #[cfg(feature = "retired_ds_trace")]
     drop(g);
     id
 }

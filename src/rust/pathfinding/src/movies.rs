@@ -26,26 +26,10 @@ pub mod play;
 
 use core::ffi::{c_char, c_int, c_void};
 
-#[cfg(not(feature = "retired_host_movies"))]
-extern "system" {
-    fn cpp_BinkOpen(name: *const c_char, flags: u32) -> *mut c_void;
-    fn cpp_BinkClose(bink: *mut c_void);
-    fn cpp_BinkCopyToBuffer(bink: *mut c_void, dest: *mut c_void, destpitch: c_int, destheight: u32, destx: u32, desty: u32, flags: u32) -> c_int;
-    fn cpp_BinkNextFrame(bink: *mut c_void);
-    fn cpp_BinkWait(bink: *mut c_void) -> c_int;
-    fn cpp_BinkDoFrame(bink: *mut c_void) -> c_int;
-    fn cpp_BinkOpenDirectSound(param: u32) -> *mut c_void;
-    fn cpp_BinkSetSoundSystem(open: *mut c_void, param: u32) -> c_int;
-}
 
 /// RustHost=0: the C++ host (never under retired_host_movies).
 #[inline(always)]
 fn cpp_side() -> bool {
-    #[cfg(not(feature = "retired_host_movies"))]
-    {
-        crate::glue::rust_host() == 0
-    }
-    #[cfg(feature = "retired_host_movies")]
     {
         false
     }
@@ -53,10 +37,6 @@ fn cpp_side() -> bool {
 
 macro_rules! side {
     ($cpp:ident ( $($a:expr),* ), $rs:expr) => {{
-        #[cfg(not(feature = "retired_host_movies"))]
-        if cpp_side() {
-            return $cpp($($a),*);
-        }
         $rs
     }};
 }

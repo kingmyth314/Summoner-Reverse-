@@ -176,7 +176,6 @@ pub unsafe extern "C" fn path_assets_vfx_channel_relocate(ch: *mut u8, base: *mu
 /// memset(effect_base_stream_users, 0, ...); memset(effects_name_map, 0xff, ...); memset(effect_base_names, 0, ...);` and the order table. The two
 /// file statics effects_name_map and effects_name_order have no reader (the retired build has no such object), so only the other three are set.
 #[no_mangle]
-#[cfg(feature = "data_anim_auto")]
 pub unsafe extern "C" fn path_assets_effects_reset_statics() {
     extern "C" {
         static mut effects_stream_slots: [i32; 8];
@@ -192,7 +191,6 @@ pub unsafe extern "C" fn path_assets_effects_reset_statics() {
 
 /// vsdk/effect_mem.cpp: `effects_string_pool.Init(effects_string_buffer, sizeof(effects_string_buffer), false);`
 #[no_mangle]
-#[cfg(feature = "data_anim_auto")]
 pub unsafe extern "C" fn path_assets_effects_string_pool_init() {
     extern "C" {
         static mut effects_string_pool: [u8; 24];

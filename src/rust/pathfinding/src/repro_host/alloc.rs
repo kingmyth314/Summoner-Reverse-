@@ -4,8 +4,6 @@
 //! The first allocation comes before WinMain, so the keys are read here straight from the ini, `RustTraces` among them (0 the C++
 //! writer, 1 this one, 2 both, into `alloctrace.rs.txt`; both under one lock then, so that another thread's block cannot fall
 //! between the two counts). Win32 and the C runtime only: nothing here may reach the game's operator new.
-#[cfg(not(feature = "retired_harness"))]
-use super::api::Srw;
 use super::api::Text;
 use super::fault;
 use core::cell::UnsafeCell;
@@ -32,13 +30,6 @@ extern "system" {
     fn GetCurrentThreadId() -> u32;
     fn Sleep(ms: u32);
 }
-#[cfg(not(feature = "retired_harness"))]
-extern "C" {
-    /// modern/repro.cpp's (the C++ allocator's macro reads it too).
-    static mut modern_alloc_hooks: c_int;
-    fn cpp_modern_alloc_note(kind: c_int, size: u64, pool: *const c_void, offset: c_uint, p: *mut c_void);
-}
-#[cfg(feature = "retired_harness")]
 #[no_mangle]
 pub static mut modern_alloc_hooks: c_int = -1;
 
@@ -56,8 +47,6 @@ static S: Cell = Cell(UnsafeCell::new(State { fill: -1, file: core::ptr::null_mu
 static OTHERS: AtomicU64 = AtomicU64::new(0);
 /// 0 not read, 1 being read, 2 read.
 static LOADED: AtomicI32 = AtomicI32::new(0);
-#[cfg(not(feature = "retired_harness"))]
-static DUAL: Srw = Srw::new();
 
 unsafe fn load() {
     if LOADED.compare_exchange(0, 1, Ordering::AcqRel, Ordering::Acquire).is_err() {
@@ -91,14 +80,8 @@ unsafe fn read_keys(s: &mut State, dir: &mut [c_char]) {
     let get = |key: *const c_char, def: *const c_char, out: &mut [c_char]| {
         GetPrivateProfileStringA(dbg, key, def, out.as_mut_ptr(), out.len() as u32, ini);
     };
-    #[cfg(feature = "retired_harness")]
     {
         s.traces = 1;
-    }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        let t = GetPrivateProfileIntA(dbg, c"RustTraces".as_ptr(), 0, ini) as c_int;
-        s.traces = if (0..=2).contains(&t) { t } else { 0 };
     }
     // Repeatable runs only (experimental/repro.cpp's keys, read the same way).
     let (mut seed, mut dt, mut buf) = ([0 as c_char; 32], [0 as c_char; 32], [0 as c_char; 64]);
@@ -192,14 +175,6 @@ pub unsafe extern "C" fn modern_alloc_note(kind: c_int, size: u64, pool: *const 
         load();
     }
     match (*S.0.get()).traces {
-        #[cfg(not(feature = "retired_harness"))]
-        0 => cpp_modern_alloc_note(kind, size, pool, offset, p),
-        #[cfg(not(feature = "retired_harness"))]
-        2 => {
-            let _g = DUAL.lock();
-            cpp_modern_alloc_note(kind, size, pool, offset, p);
-            rs_note(kind, size, pool, offset, p);
-        }
         _ => rs_note(kind, size, pool, offset, p),
     }
 }

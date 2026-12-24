@@ -123,18 +123,18 @@ extern "C" {
     fn mem_time_w_leave();
     fn mem_time_w_init_cs();
     fn mem_time_w_delete_cs();
-    #[cfg_attr(feature = "retired_mem_time", link_name = "Sleep")] fn mem_time_w_sleep(ms: c_int);
+    #[link_name = "Sleep"] fn mem_time_w_sleep(ms: c_int);
     fn mem_time_w_atexit_timer_close();
     fn mem_time_w_rdtsc() -> c_int;
     fn mem_time_w_frame_done(reported: f32, ms: *mut c_int) -> bool;
-    #[cfg_attr(feature = "retired_mem_time", link_name = "rs_input_os_timer_wait")] fn mem_time_w_timer_wait(ms: c_int);
-    #[cfg_attr(feature = "retired_mem_time", link_name = "rs_main_loop_mem_time_frametime_wait_us")] fn mem_time_w_wait_us(us: c_int);
-    #[cfg_attr(feature = "retired_mem_time", link_name = "rs_gr2d_deactivate")] fn mem_time_w_gr_deactivate();
+    #[link_name = "rs_input_os_timer_wait"] fn mem_time_w_timer_wait(ms: c_int);
+    #[link_name = "rs_main_loop_mem_time_frametime_wait_us"] fn mem_time_w_wait_us(us: c_int);
+    #[link_name = "rs_gr2d_deactivate"] fn mem_time_w_gr_deactivate();
     fn mem_time_w_messagebox(text: *const c_char);
-    #[cfg_attr(feature = "retired_mem_time", link_name = "exit")] fn mem_time_w_exit(code: c_int);
+    #[link_name = "exit"] fn mem_time_w_exit(code: c_int);
     fn mem_time_w_read_int(f: *mut File) -> c_int;
-    #[cfg_attr(feature = "retired_mem_time", link_name = "rs_vfile_File_write_int")] fn mem_time_w_write_int(f: *mut File, v: c_int);
-    #[cfg_attr(feature = "retired_mem_time", link_name = "rand")] fn mem_time_w_rand() -> c_int;
+    #[link_name = "rs_vfile_File_write_int"] fn mem_time_w_write_int(f: *mut File, v: c_int);
+    #[link_name = "rand"] fn mem_time_w_rand() -> c_int;
 }
 #[cfg(test)]
 use test_env::*;

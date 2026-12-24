@@ -356,62 +356,62 @@ mod game {
         static mut LineFile_eol: *const u8;
 
         // the world (modern/rust_files.cpp)
-        #[cfg_attr(feature = "retired_files", link_name = "fopen")] fn files_w_fopen(path: *const u8, mode: *const u8) -> *mut FILE;
-        #[cfg_attr(feature = "retired_files", link_name = "fclose")] fn files_w_fclose(fp: *mut FILE) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "fread")] fn files_w_fread(buf: *mut c_void, size: usize, count: usize, fp: *mut FILE) -> usize;
-        #[cfg_attr(feature = "retired_files", link_name = "fwrite")] fn files_w_fwrite(buf: *const c_void, size: usize, count: usize, fp: *mut FILE) -> usize;
-        #[cfg_attr(feature = "retired_files", link_name = "fseek")] fn files_w_fseek(fp: *mut FILE, off: c_long, origin: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "setvbuf")] fn files_w_setvbuf(fp: *mut FILE, buf: *mut u8, mode: c_int, size: usize) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "fflush")] fn files_w_fflush(fp: *mut FILE) -> c_int;
+        #[link_name = "fopen"] fn files_w_fopen(path: *const u8, mode: *const u8) -> *mut FILE;
+        #[link_name = "fclose"] fn files_w_fclose(fp: *mut FILE) -> c_int;
+        #[link_name = "fread"] fn files_w_fread(buf: *mut c_void, size: usize, count: usize, fp: *mut FILE) -> usize;
+        #[link_name = "fwrite"] fn files_w_fwrite(buf: *const c_void, size: usize, count: usize, fp: *mut FILE) -> usize;
+        #[link_name = "fseek"] fn files_w_fseek(fp: *mut FILE, off: c_long, origin: c_int) -> c_int;
+        #[link_name = "setvbuf"] fn files_w_setvbuf(fp: *mut FILE, buf: *mut u8, mode: c_int, size: usize) -> c_int;
+        #[link_name = "fflush"] fn files_w_fflush(fp: *mut FILE) -> c_int;
         fn files_w_printf(fmt: *const u8, ...) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_mem_time_timer_get")] fn files_w_timer_get(scale: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "_time64")] fn files_w_time(t: *mut i64) -> i64;
-        #[cfg_attr(feature = "retired_files", link_name = "GetCommandLineA")] fn files_w_GetCommandLineA() -> *mut u8;
-        #[cfg_attr(feature = "retired_files", link_name = "atexit")] fn files_w_atexit(f: unsafe extern "C" fn()) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "_Znay")] fn files_w_new_chars(n: usize) -> *mut u8;
+        #[link_name = "rs_mem_time_timer_get"] fn files_w_timer_get(scale: c_int) -> c_int;
+        #[link_name = "_time64"] fn files_w_time(t: *mut i64) -> i64;
+        #[link_name = "GetCommandLineA"] fn files_w_GetCommandLineA() -> *mut u8;
+        #[link_name = "atexit"] fn files_w_atexit(f: unsafe extern "C" fn()) -> c_int;
+        #[link_name = "_Znay"] fn files_w_new_chars(n: usize) -> *mut u8;
         fn files_w_delete_chars(p: *mut u8, array_form: c_int);
         fn files_w_linefile_new() -> *mut LineFile;
         fn files_w_linefile_delete(f: *mut LineFile);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_allocators_allocate_in_commonblock")] fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_allocators_deallocate_from_commonblock")] fn files_w_deallocate_from_commonblock(p: *mut u8);
-        #[cfg_attr(feature = "retired_files", link_name = "_Z20modern_RegOpenKeyExAP6HKEY__PKcmmPS0_")] fn files_w_RegOpenKeyExA(h: HKEY, sub: *const u8, opt: u32, sam: u32, out: *mut HKEY) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "_Z22modern_RegCreateKeyExAP6HKEY__PKcmPcmmP20_SECURITY_ATTRIBUTESPS0_Pm")] fn files_w_RegCreateKeyExA(h: HKEY, sub: *const u8, res: u32, cls: *mut u8, opt: u32, sam: u32, sa: *mut c_void,
+        #[link_name = "rs_allocators_allocate_in_commonblock"] fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8;
+        #[link_name = "rs_allocators_deallocate_from_commonblock"] fn files_w_deallocate_from_commonblock(p: *mut u8);
+        #[link_name = "_Z20modern_RegOpenKeyExAP6HKEY__PKcmmPS0_"] fn files_w_RegOpenKeyExA(h: HKEY, sub: *const u8, opt: u32, sam: u32, out: *mut HKEY) -> i32;
+        #[link_name = "_Z22modern_RegCreateKeyExAP6HKEY__PKcmPcmmP20_SECURITY_ATTRIBUTESPS0_Pm"] fn files_w_RegCreateKeyExA(h: HKEY, sub: *const u8, res: u32, cls: *mut u8, opt: u32, sam: u32, sa: *mut c_void,
                                    out: *mut HKEY, disp: *mut u32) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "_Z23modern_RegQueryValueExAP6HKEY__PKcPmS3_PhS3_")] fn files_w_RegQueryValueExA(h: HKEY, name: *const u8, reserved: *mut u32, ty: *mut u32, data: *mut u8,
+        #[link_name = "_Z23modern_RegQueryValueExAP6HKEY__PKcPmS3_PhS3_"] fn files_w_RegQueryValueExA(h: HKEY, name: *const u8, reserved: *mut u32, ty: *mut u32, data: *mut u8,
                                     cb: *mut u32) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "_Z21modern_RegSetValueExAP6HKEY__PKcmmPKhm")] fn files_w_RegSetValueExA(h: HKEY, name: *const u8, reserved: u32, ty: u32, data: *const u8, cb: u32) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "_Z18modern_RegCloseKeyP6HKEY__")] fn files_w_RegCloseKey(h: HKEY) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "GetCurrentDirectoryA")] fn files_w_GetCurrentDirectoryA(n: u32, buf: *mut u8) -> u32;
-        #[cfg_attr(feature = "retired_files", link_name = "SetCurrentDirectoryA")] fn files_w_SetCurrentDirectoryA(path: *const u8) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "GetDriveTypeA")] fn files_w_GetDriveTypeA(root: *const u8) -> u32;
-        #[cfg_attr(feature = "retired_files", link_name = "GetVolumeInformationA")] fn files_w_GetVolumeInformationA(root: *const u8, label: *mut u8, n: u32, serial: *mut u32, maxlen: *mut u32,
+        #[link_name = "_Z21modern_RegSetValueExAP6HKEY__PKcmmPKhm"] fn files_w_RegSetValueExA(h: HKEY, name: *const u8, reserved: u32, ty: u32, data: *const u8, cb: u32) -> i32;
+        #[link_name = "_Z18modern_RegCloseKeyP6HKEY__"] fn files_w_RegCloseKey(h: HKEY) -> i32;
+        #[link_name = "GetCurrentDirectoryA"] fn files_w_GetCurrentDirectoryA(n: u32, buf: *mut u8) -> u32;
+        #[link_name = "SetCurrentDirectoryA"] fn files_w_SetCurrentDirectoryA(path: *const u8) -> i32;
+        #[link_name = "GetDriveTypeA"] fn files_w_GetDriveTypeA(root: *const u8) -> u32;
+        #[link_name = "GetVolumeInformationA"] fn files_w_GetVolumeInformationA(root: *const u8, label: *mut u8, n: u32, serial: *mut u32, maxlen: *mut u32,
                                          flags: *mut u32, fs: *mut u8, fsn: u32) -> i32;
-        #[cfg_attr(feature = "retired_files", link_name = "_findfirst64i32")] fn files_w_findfirst(path: *const u8, fd: *mut c_void) -> isize;
-        #[cfg_attr(feature = "retired_files", link_name = "_findclose")] fn files_w_findclose(h: isize) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "MessageBoxA")] fn files_w_MessageBoxA(w: *mut c_void, text: *const c_char, caption: *const c_char, ty: u32) -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "exit")] fn files_w_exit(code: c_int);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_os_poll")] fn files_w_os_poll();
-        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_timer_wait")] fn files_w_timer_wait(ms: c_int);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_input_os_key_inkey")] fn files_w_key_inkey() -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_get_string_size")] fn files_w_gr_get_string_size(w: *mut c_int, h: *mut c_int, text: *const c_char, len: c_int, font: c_int);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_screen_width")] fn files_w_gr_screen_width() -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_screen_height")] fn files_w_gr_screen_height() -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_clear")] fn files_w_gr_clear();
-        #[cfg_attr(feature = "retired_files", link_name = "rs_ui_core_ui_draw_text_box")] fn files_w_ui_draw_text_box(x: c_int, y: c_int, w: c_int, h: c_int);
+        #[link_name = "_findfirst64i32"] fn files_w_findfirst(path: *const u8, fd: *mut c_void) -> isize;
+        #[link_name = "_findclose"] fn files_w_findclose(h: isize) -> c_int;
+        #[link_name = "MessageBoxA"] fn files_w_MessageBoxA(w: *mut c_void, text: *const c_char, caption: *const c_char, ty: u32) -> c_int;
+        #[link_name = "exit"] fn files_w_exit(code: c_int);
+        #[link_name = "rs_input_os_os_poll"] fn files_w_os_poll();
+        #[link_name = "rs_input_os_timer_wait"] fn files_w_timer_wait(ms: c_int);
+        #[link_name = "rs_input_os_key_inkey"] fn files_w_key_inkey() -> c_int;
+        #[link_name = "rs_gr2d_get_string_size"] fn files_w_gr_get_string_size(w: *mut c_int, h: *mut c_int, text: *const c_char, len: c_int, font: c_int);
+        #[link_name = "rs_gr2d_screen_width"] fn files_w_gr_screen_width() -> c_int;
+        #[link_name = "rs_gr2d_screen_height"] fn files_w_gr_screen_height() -> c_int;
+        #[link_name = "rs_gr2d_clear"] fn files_w_gr_clear();
+        #[link_name = "rs_ui_core_ui_draw_text_box"] fn files_w_ui_draw_text_box(x: c_int, y: c_int, w: c_int, h: c_int);
         fn files_w_gr_string(x: c_int, y: c_int, text: *const c_char, len: c_int);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_gr2d_flip")] fn files_w_gr_flip();
-        #[cfg_attr(feature = "retired_files", link_name = "rs_mem_time_DebugError")] fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8);
+        #[link_name = "rs_gr2d_flip"] fn files_w_gr_flip();
+        #[link_name = "rs_mem_time_DebugError"] fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8);
 
         // other units
-        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_get_filename")] fn files_cb_file_get_filename(out: *mut u8, path: *const u8);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_set_cd_root")] fn files_cb_file_set_cd_root(path: *const u8);
-        #[cfg_attr(feature = "retired_files", link_name = "rs_vfile_file_get_full_dir")] fn files_cb_file_get_full_dir(path_id: c_int, out: *mut u8) -> *mut u8;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_parse_strings_ParseString")] fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int;
+        #[link_name = "rs_vfile_file_get_filename"] fn files_cb_file_get_filename(out: *mut u8, path: *const u8);
+        #[link_name = "rs_vfile_file_set_cd_root"] fn files_cb_file_set_cd_root(path: *const u8);
+        #[link_name = "rs_vfile_file_get_full_dir"] fn files_cb_file_get_full_dir(path_id: c_int, out: *mut u8) -> *mut u8;
+        #[link_name = "rs_parse_strings_ParseString"] fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int;
         fn files_cb_xstr(id: c_int) -> *const c_char;
         fn files_cb_install_path() -> *const u8;
         fn files_cb_cd_root_path() -> *const u8;
         fn files_cb_path_models_levels_copy() -> c_int;
-        #[cfg_attr(feature = "retired_files", link_name = "rs_files_cmdline_free")] fn files_cb_cmdline_free_public();
+        #[link_name = "rs_files_cmdline_free"] fn files_cb_cmdline_free_public();
     }
 
     // ---- C strings over raw pointers (the C++'s, unbounded as in the CRT) ------------------------------------------------

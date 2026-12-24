@@ -508,18 +508,18 @@ mod game {
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
 
         // The shims (modern/rust_spells.cpp). Character and the other classes' members:
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_records_is_enemy")] fn rs_spells_cb_is_enemy(c: Ch, other: Ch) -> bool;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_harm_get_skill")] fn rs_spells_cb_get_skill(c: Ch, skill: c_int) -> f32;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_harm_get_max_stat")] fn rs_spells_cb_get_max_stat(c: Ch, stat: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_harm_get_resistance")] fn rs_spells_cb_get_resistance(c: Ch, kind: c_int) -> f32;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_harm_has_status")] fn rs_spells_cb_has_status(c: Ch, status: c_int) -> bool;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_records_get_team")] fn rs_spells_cb_get_team(c: Ch) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_records_set_team")] fn rs_spells_cb_set_team(c: Ch, team: c_int);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_motion_set_ai_active")] fn rs_spells_cb_set_ai_active(c: Ch, on: c_int);
+        #[link_name = "rs_char_records_is_enemy"] fn rs_spells_cb_is_enemy(c: Ch, other: Ch) -> bool;
+        #[link_name = "rs_char_harm_get_skill"] fn rs_spells_cb_get_skill(c: Ch, skill: c_int) -> f32;
+        #[link_name = "rs_char_harm_get_max_stat"] fn rs_spells_cb_get_max_stat(c: Ch, stat: c_int) -> c_int;
+        #[link_name = "rs_char_harm_get_resistance"] fn rs_spells_cb_get_resistance(c: Ch, kind: c_int) -> f32;
+        #[link_name = "rs_char_harm_has_status"] fn rs_spells_cb_has_status(c: Ch, status: c_int) -> bool;
+        #[link_name = "rs_char_records_get_team"] fn rs_spells_cb_get_team(c: Ch) -> c_int;
+        #[link_name = "rs_char_records_set_team"] fn rs_spells_cb_set_team(c: Ch, team: c_int);
+        #[link_name = "rs_char_motion_set_ai_active"] fn rs_spells_cb_set_ai_active(c: Ch, on: c_int);
         fn rs_spells_cb_ai_class_die(c: Ch);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_char_harm_spell_apply_hit_effects")] fn rs_spells_cb_apply_hit_effects(c: Ch, h: *mut Hit);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_mem_time_gt_invalidate")] fn rs_spells_cb_timer_invalidate(t: *mut u8);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_mem_time_gt_SetTimeout")] fn rs_spells_cb_timer_set(t: *mut u8, ms: c_int);
+        #[link_name = "rs_char_harm_spell_apply_hit_effects"] fn rs_spells_cb_apply_hit_effects(c: Ch, h: *mut Hit);
+        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_spells_cb_timer_invalidate(t: *mut u8);
+        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_spells_cb_timer_set(t: *mut u8, ms: c_int);
         fn rs_spells_cb_root_bone(c: Ch) -> c_int;
         fn rs_spells_cb_get_bone_transform(c: Ch, pos: *mut V3, orient: *mut M3, bone: c_int);
         fn rs_spells_cb_vfx_process(fx: Fx);
@@ -527,9 +527,9 @@ mod game {
         fn rs_spells_cb_vfx_get_tag_transform(fx: Fx, tag: c_int);
         fn rs_spells_cb_vfx_get_node_transform(fx: Fx, pos: *mut V3, orient: *mut M3, node: c_int);
         fn rs_spells_cb_vfx_set_node_world(fx: Fx, node: c_int, pos: *const V3, orient: *const M3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_parse_strings_Accept")] fn rs_spells_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
+        #[link_name = "rs_parse_strings_Accept"] fn rs_spells_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
         fn rs_spells_cb_tf_parse_string(tf: *mut u8, buf: *mut c_char, size: c_int);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_parse_strings_ParseFloat")] fn rs_spells_cb_tf_parse_float(tf: *mut u8) -> f32;
+        #[link_name = "rs_parse_strings_ParseFloat"] fn rs_spells_cb_tf_parse_float(tf: *mut u8) -> f32;
         fn rs_spells_cb_pool_add(s: *const c_char) -> *const c_char;
         fn rs_spells_cb_pool_release();
         fn rs_spells_cb_savegame_get_int(level: c_int, name: *const c_char) -> c_int;
@@ -537,63 +537,63 @@ mod game {
         fn rs_spells_cb_ghost_stage() -> c_int;
         fn rs_spells_cb_mp_local_flags() -> i64; // mp_local_player->flags, -1 when there is none
         // The vector and matrix units:
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_vq_distance")] fn rs_spells_cb_distance(a: *const V3, b: *const V3) -> f32;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_vq_v3_normalize_safe")] fn rs_spells_cb_normalize_safe(v: *mut V3);
+        #[link_name = "rs_vq_distance"] fn rs_spells_cb_distance(a: *const V3, b: *const V3) -> f32;
+        #[link_name = "rs_vq_v3_normalize_safe"] fn rs_spells_cb_normalize_safe(v: *mut V3);
         fn rs_spells_cb_unrotated(out: *mut V3, v: *const V3, m: *const M3);
         fn rs_spells_cb_rotated(out: *mut V3, v: *const V3, m: *const M3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_vq_v2_normalize")] fn rs_spells_cb_v2_normalize(v: *mut V2) -> f32;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_object_life_matrix_ctor_ruf")] fn rs_spells_cb_matrix_ruf(m: *mut M3, r: *const V3, u: *const V3, f: *const V3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_forward_up")] fn rs_spells_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_forward")] fn rs_spells_cb_set_from_forward(m: *mut M3, f: *const V3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_matrix_set_from_axis_angle")] fn rs_spells_cb_set_from_axis_angle(m: *mut M3, axis: *const V3, angle: f32);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_gr3d_matrix43_compose")] fn rs_spells_cb_matrix43_compose(oa: *const M3, pa: *const V3, ob: *mut M3, pb: *mut V3);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_vq_angle_and_axis")] fn rs_spells_cb_angle_and_axis(a: *const V3, b: *const V3, axis: *const V3) -> f32;
+        #[link_name = "rs_vq_v2_normalize"] fn rs_spells_cb_v2_normalize(v: *mut V2) -> f32;
+        #[link_name = "rs_object_life_matrix_ctor_ruf"] fn rs_spells_cb_matrix_ruf(m: *mut M3, r: *const V3, u: *const V3, f: *const V3);
+        #[link_name = "rs_matrix_set_from_forward_up"] fn rs_spells_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3);
+        #[link_name = "rs_matrix_set_from_forward"] fn rs_spells_cb_set_from_forward(m: *mut M3, f: *const V3);
+        #[link_name = "rs_matrix_set_from_axis_angle"] fn rs_spells_cb_set_from_axis_angle(m: *mut M3, axis: *const V3, angle: f32);
+        #[link_name = "rs_gr3d_matrix43_compose"] fn rs_spells_cb_matrix43_compose(oa: *const M3, pa: *const V3, ob: *mut M3, pb: *mut V3);
+        #[link_name = "rs_vq_angle_and_axis"] fn rs_spells_cb_angle_and_axis(a: *const V3, b: *const V3, axis: *const V3) -> f32;
         // Free functions of other units:
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_living_from_handle")] fn rs_spells_cb_living_from_handle(h: c_int) -> Ch;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_obj_from_handle")] fn rs_spells_cb_obj_from_handle(h: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_obj_from_handle_b")] fn rs_spells_cb_obj_from_handle_b(h: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_engine_misc_frand")] fn rs_spells_cb_frand() -> f32;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_object_life_spell_spawn_creature")] fn rs_spells_cb_spawn_creature(out: *mut Ch, caster: Ch, spell: c_int);
+        #[link_name = "rs_living_from_handle"] fn rs_spells_cb_living_from_handle(h: c_int) -> Ch;
+        #[link_name = "rs_obj_from_handle"] fn rs_spells_cb_obj_from_handle(h: c_int) -> *mut u8;
+        #[link_name = "rs_fx_obj_from_handle_b"] fn rs_spells_cb_obj_from_handle_b(h: c_int) -> *mut u8;
+        #[link_name = "rs_engine_misc_frand"] fn rs_spells_cb_frand() -> f32;
+        #[link_name = "rs_object_life_spell_spawn_creature"] fn rs_spells_cb_spawn_creature(out: *mut Ch, caster: Ch, spell: c_int);
         fn rs_spells_cb_fx_attach(eff: *const c_char, h: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_set_target")] fn rs_spells_cb_fx_set_target(fx: c_int, target: c_int);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_create_spell_area")] fn rs_spells_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, p: *mut Params) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_create_spell_effect_near")] fn rs_spells_cb_fx_effect_near(spell: c_int, caster: c_int, owner: c_int, ms: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_create_spell_effect_at")] fn rs_spells_cb_fx_effect_at(spell: c_int, caster: c_int, owner: c_int, ms: c_int, pos: *const V3,
+        #[link_name = "rs_fx_fx_set_target"] fn rs_spells_cb_fx_set_target(fx: c_int, target: c_int);
+        #[link_name = "rs_fx_fx_create_spell_area"] fn rs_spells_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, p: *mut Params) -> c_int;
+        #[link_name = "rs_fx_fx_create_spell_effect_near"] fn rs_spells_cb_fx_effect_near(spell: c_int, caster: c_int, owner: c_int, ms: c_int) -> c_int;
+        #[link_name = "rs_fx_fx_create_spell_effect_at"] fn rs_spells_cb_fx_effect_at(spell: c_int, caster: c_int, owner: c_int, ms: c_int, pos: *const V3,
                                      m: *const M3) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_find_spawn_point")] fn rs_spells_cb_fx_find_spawn_point(out: *mut M3, c: Ch, d: f32);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_create_ground_effect")] fn rs_spells_cb_fx_ground_effect(spell: c_int, caster: c_int, pos: *const V3, m: *const M3) -> c_int;
+        #[link_name = "rs_fx_fx_find_spawn_point"] fn rs_spells_cb_fx_find_spawn_point(out: *mut M3, c: Ch, d: f32);
+        #[link_name = "rs_fx_fx_create_ground_effect"] fn rs_spells_cb_fx_ground_effect(spell: c_int, caster: c_int, pos: *const V3, m: *const M3) -> c_int;
         fn rs_spells_cb_fx_add_effect(name: *const c_char, pos: *const V3, m: *const M3, flag: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_create_missile")] fn rs_spells_cb_fx_missile(spell: c_int, start: *const V3, m: *const M3, caster: c_int, target: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_destroy")] fn rs_spells_cb_fx_destroy(h: c_int);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_fx_summon_hook_stub")] fn rs_spells_cb_fx_summon_hook(fx: c_int, arg: c_int);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_fx_summon_spawn_effect")] fn rs_spells_cb_summon_spawn_effect(eff: *const c_char, pos: *const V3, m: *const M3, c: Ch, ms: c_int,
+        #[link_name = "rs_fx_fx_create_missile"] fn rs_spells_cb_fx_missile(spell: c_int, start: *const V3, m: *const M3, caster: c_int, target: c_int) -> c_int;
+        #[link_name = "rs_fx_fx_destroy"] fn rs_spells_cb_fx_destroy(h: c_int);
+        #[link_name = "rs_fx_fx_summon_hook_stub"] fn rs_spells_cb_fx_summon_hook(fx: c_int, arg: c_int);
+        #[link_name = "rs_fx_summon_spawn_effect"] fn rs_spells_cb_summon_spawn_effect(eff: *const c_char, pos: *const V3, m: *const M3, c: Ch, ms: c_int,
                                             radius: f32, layer: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_avoidance_avoid_area_add")] fn rs_spells_cb_avoid_area_add(d: *mut AvoidDesc) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_game_misc_lobj_raycast_all")] fn rs_spells_cb_lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
+        #[link_name = "rs_avoidance_avoid_area_add"] fn rs_spells_cb_avoid_area_add(d: *mut AvoidDesc) -> c_int;
+        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_spells_cb_lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
         fn rs_spells_cb_sound_ref_load(r: *mut u8);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_game_sound_sound_play_3d_at")] fn rs_spells_cb_sound_play_3d_at(h: c_int, pos: *const V3) -> c_int;
+        #[link_name = "rs_game_sound_sound_play_3d_at"] fn rs_spells_cb_sound_play_3d_at(h: c_int, pos: *const V3) -> c_int;
         fn rs_spells_cb_game_play_sound(h: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_hud_dead_clear_popups")] fn rs_spells_cb_hud_dead_clear_popups();
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_party_count_active")] fn rs_spells_cb_party_count_active() -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "_Z14exp_fix_opt_inPKc")] fn rs_spells_cb_exp_fix_opt_in(key: *const c_char) -> c_int;
+        #[link_name = "rs_hud_dead_clear_popups"] fn rs_spells_cb_hud_dead_clear_popups();
+        #[link_name = "rs_party_count_active"] fn rs_spells_cb_party_count_active() -> c_int;
+        #[link_name = "_Z14exp_fix_opt_inPKc"] fn rs_spells_cb_exp_fix_opt_in(key: *const c_char) -> c_int;
         fn rs_spells_cb_skill_is_summon(i: c_int) -> bool;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_characterinfo_summon_find_charinfo")] fn rs_spells_cb_summon_find_charinfo(spell: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_gameplay_xp_for_level")] fn rs_spells_cb_xp_for_level(level: c_int) -> c_int;
+        #[link_name = "rs_characterinfo_summon_find_charinfo"] fn rs_spells_cb_summon_find_charinfo(spell: c_int) -> c_int;
+        #[link_name = "rs_gameplay_xp_for_level"] fn rs_spells_cb_xp_for_level(level: c_int) -> c_int;
         fn rs_spells_cb_living_entity_create(ty: c_int, ci: c_int, p: *const V3, m: *const M3, layer: c_int,
                                              level: c_int, placed: bool) -> Ch;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_characterinfo_charinfo_find_by_species")] fn rs_spells_cb_charinfo_find_by_species(sp: c_int) -> c_int;
+        #[link_name = "rs_characterinfo_charinfo_find_by_species"] fn rs_spells_cb_charinfo_find_by_species(sp: c_int) -> c_int;
         fn rs_spells_cb_unequip_slot(c: Ch, slot: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_item_free")] fn rs_spells_cb_item_free(item: *mut u8);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_shops_item_page_in")] fn rs_spells_cb_item_page_in(ty: c_int, slot: c_int, unused: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_player_alloc_slot")] fn rs_spells_cb_player_alloc_slot() -> *mut u8;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_player_from_handle")] fn rs_spells_cb_player_from_handle(h: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_ai_group_add_member")] fn rs_spells_cb_ai_group_add_member(g: *mut u8, c: Ch);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_cutscene_play")] fn rs_spells_cb_cutscene_play(name: *const c_char);
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_render_scene_levelrender_fade_out_start")] fn rs_spells_cb_fade_out_start();
+        #[link_name = "rs_item_free"] fn rs_spells_cb_item_free(item: *mut u8);
+        #[link_name = "rs_shops_item_page_in"] fn rs_spells_cb_item_page_in(ty: c_int, slot: c_int, unused: c_int) -> c_int;
+        #[link_name = "rs_player_alloc_slot"] fn rs_spells_cb_player_alloc_slot() -> *mut u8;
+        #[link_name = "rs_player_from_handle"] fn rs_spells_cb_player_from_handle(h: c_int) -> *mut u8;
+        #[link_name = "rs_ai_group_add_member"] fn rs_spells_cb_ai_group_add_member(g: *mut u8, c: Ch);
+        #[link_name = "rs_cutscene_play"] fn rs_spells_cb_cutscene_play(name: *const c_char);
+        #[link_name = "rs_render_scene_levelrender_fade_out_start"] fn rs_spells_cb_fade_out_start();
         fn rs_spells_cb_mp_broadcast_summon_handle(h: c_int);
         fn rs_spells_cb_mp_summon_map_handle(h: c_int);
         fn rs_spells_cb_mp_summon_claim_release();
-        #[cfg_attr(feature = "retired_spells", link_name = "rs_console_saves_process_command")] fn rs_spells_cb_process_command(types: c_int);
+        #[link_name = "rs_console_saves_process_command"] fn rs_spells_cb_process_command(types: c_int);
         fn rs_spells_cb_console_unknown_summon(arg: *const c_char);
     }
     use crate::glue::cfmt::{printf, sprintf};

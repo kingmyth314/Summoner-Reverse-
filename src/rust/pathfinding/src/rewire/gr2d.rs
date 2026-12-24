@@ -448,8 +448,7 @@ pub unsafe extern "C" fn gr2d_cb_error(which: i32) -> ! {
 #[no_mangle]
 pub unsafe extern "C" fn gr2d_cb_modern_window(hwnd: *mut c_void) -> u8 {
     extern "C" {
-        #[cfg_attr(not(feature = "retired_host_display"), link_name = "_Z19modern_window_setupP6HWND__")]
-        #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_display_window_setup")]
+        #[link_name = "rs_host_display_window_setup"]
         fn modern_window_setup(hwnd: *mut c_void);
     }
     if crate::host_api::host() == 0 {

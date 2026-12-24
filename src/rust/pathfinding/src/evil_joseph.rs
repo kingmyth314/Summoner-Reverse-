@@ -373,68 +373,68 @@ mod game {
         static mut cutscene_cam_keys12_count: i32;
         static mut cutscene_cam_keys8_count: i32;
 
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_engine_misc_print_to_console")] fn rs_evil_joseph_cb_print_to_console(text: *const c_char, flags: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_characterinfo_charinfo_find_by_species")] fn rs_evil_joseph_cb_charinfo_find_by_species(species: i32) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_living_entity_create")] fn rs_evil_joseph_cb_living_entity_create(type_: i32, info: i32, pos: *const vector3, orient: *const u8, a: bool,
+        #[link_name = "rs_engine_misc_print_to_console"] fn rs_evil_joseph_cb_print_to_console(text: *const c_char, flags: i32);
+        #[link_name = "rs_characterinfo_charinfo_find_by_species"] fn rs_evil_joseph_cb_charinfo_find_by_species(species: i32) -> i32;
+        #[link_name = "rs_living_entity_create"] fn rs_evil_joseph_cb_living_entity_create(type_: i32, info: i32, pos: *const vector3, orient: *const u8, a: bool,
                                                   layer: i32, level: i32, unused: i32, placed: bool) -> *mut Character;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_motion_set_ai_active")] fn rs_evil_joseph_cb_set_ai_active(c: *mut Character, on: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_motion_get_current_move")] fn rs_evil_joseph_cb_get_current_move(c: *mut Character) -> *mut u8;
+        #[link_name = "rs_char_motion_set_ai_active"] fn rs_evil_joseph_cb_set_ai_active(c: *mut Character, on: i32);
+        #[link_name = "rs_char_motion_get_current_move"] fn rs_evil_joseph_cb_get_current_move(c: *mut Character) -> *mut u8;
         fn rs_evil_joseph_cb_find_mesh_tag(c: *mut Character, name: *const c_char) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_characterinfo_offense_point_name")] fn rs_evil_joseph_cb_offense_point_name(i: i32) -> *const c_char;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_item_type_find")] fn rs_evil_joseph_cb_item_type_find(name: *const c_char) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ls_common_navpoint_find")] fn rs_evil_joseph_cb_navpoint_find(name: *const c_char) -> *mut u8;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_tables_game_frame_boss_ai_parse_table")] fn rs_evil_joseph_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut boss_attack, n: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_living_from_handle")] fn rs_evil_joseph_cb_living_from_handle(h: i32) -> *mut Character;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_obj_from_handle")] fn rs_evil_joseph_cb_obj_from_handle(h: i32) -> *mut u8;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ai_enter_combat")] fn rs_evil_joseph_cb_ai_enter_combat(s: *mut ai_state);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ai_go_idle")] fn rs_evil_joseph_cb_ai_go_idle(s: *mut ai_state);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ac_combat_approach")] fn rs_evil_joseph_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ai_path_find_new")] fn rs_evil_joseph_cb_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3,
+        #[link_name = "rs_characterinfo_offense_point_name"] fn rs_evil_joseph_cb_offense_point_name(i: i32) -> *const c_char;
+        #[link_name = "rs_item_type_find"] fn rs_evil_joseph_cb_item_type_find(name: *const c_char) -> i32;
+        #[link_name = "rs_ls_common_navpoint_find"] fn rs_evil_joseph_cb_navpoint_find(name: *const c_char) -> *mut u8;
+        #[link_name = "rs_tables_game_frame_boss_ai_parse_table"] fn rs_evil_joseph_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut boss_attack, n: i32);
+        #[link_name = "rs_living_from_handle"] fn rs_evil_joseph_cb_living_from_handle(h: i32) -> *mut Character;
+        #[link_name = "rs_obj_from_handle"] fn rs_evil_joseph_cb_obj_from_handle(h: i32) -> *mut u8;
+        #[link_name = "rs_ai_enter_combat"] fn rs_evil_joseph_cb_ai_enter_combat(s: *mut ai_state);
+        #[link_name = "rs_ai_go_idle"] fn rs_evil_joseph_cb_ai_go_idle(s: *mut ai_state);
+        #[link_name = "rs_ac_combat_approach"] fn rs_evil_joseph_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
+        #[link_name = "rs_ai_path_find_new"] fn rs_evil_joseph_cb_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3,
                                               to_layer: i32, size: i32, f: f32) -> *mut u8;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ai_set_mode")] fn rs_evil_joseph_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_am_follow_path")] fn rs_evil_joseph_cb_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ac_combat_melee_attack")] fn rs_evil_joseph_cb_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ac_combat_close_in")] fn rs_evil_joseph_cb_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
+        #[link_name = "rs_ai_set_mode"] fn rs_evil_joseph_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
+        #[link_name = "rs_am_follow_path"] fn rs_evil_joseph_cb_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
+        #[link_name = "rs_ac_combat_melee_attack"] fn rs_evil_joseph_cb_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
+        #[link_name = "rs_ac_combat_close_in"] fn rs_evil_joseph_cb_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
         fn rs_evil_joseph_cb_combat_is_busy(c: *mut Character) -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_mem_time_gt_elapsed")] fn rs_evil_joseph_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_mem_time_gt_SetTimeout")] fn rs_evil_joseph_cb_timer_set(t: *mut GameTimer, ms: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_boss_target_list_build")] fn rs_evil_joseph_cb_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_boss_target_list_pick")] fn rs_evil_joseph_cb_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32,
+        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_evil_joseph_cb_timer_elapsed(t: *mut GameTimer) -> bool;
+        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_evil_joseph_cb_timer_set(t: *mut GameTimer, ms: i32);
+        #[link_name = "rs_boss_target_list_build"] fn rs_evil_joseph_cb_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
+        #[link_name = "rs_boss_target_list_pick"] fn rs_evil_joseph_cb_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32,
                                                    exclude_cur: bool, mask: u32) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_harm_get_max_stat")] fn rs_evil_joseph_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rand")] fn rs_evil_joseph_cb_rand() -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_engine_misc_frand")] fn rs_evil_joseph_cb_frand() -> f32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_engine_misc_frand_range")] fn rs_evil_joseph_cb_frand_range(lo: f32, hi: f32) -> f32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_vq_v3_random_direction")] fn rs_evil_joseph_cb_random_direction(v: *mut vector3);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_vq_v3_normalize_safe")] fn rs_evil_joseph_cb_normalize_safe(v: *mut vector3);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_pf_point_is_navigable")] fn rs_evil_joseph_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_harm_perform_spell_cast")] fn rs_evil_joseph_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_motion_get_move_effect")] fn rs_evil_joseph_cb_get_move_effect(c: *mut Character) -> i32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_vfx_get_time_left")] fn rs_evil_joseph_cb_vfx_time_left(inst: *mut u8) -> f32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_harm_resurrect")] fn rs_evil_joseph_cb_resurrect(c: *mut Character);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ci_clear_state_anims")] fn rs_evil_joseph_cb_clear_state_anims(inst: *mut u8);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ci_clear_action_anims")] fn rs_evil_joseph_cb_clear_action_anims(inst: *mut u8);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_char_motion_update_locomotion_anim")] fn rs_evil_joseph_cb_update_locomotion_anim(c: *mut Character);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_ci_process")] fn rs_evil_joseph_cb_instance_process(inst: *mut u8, dt: f32, culled: bool, lod: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_object_life_spell_cast_execute")] fn rs_evil_joseph_cb_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32,
+        #[link_name = "rs_char_harm_get_max_stat"] fn rs_evil_joseph_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
+        #[link_name = "rand"] fn rs_evil_joseph_cb_rand() -> i32;
+        #[link_name = "rs_engine_misc_frand"] fn rs_evil_joseph_cb_frand() -> f32;
+        #[link_name = "rs_engine_misc_frand_range"] fn rs_evil_joseph_cb_frand_range(lo: f32, hi: f32) -> f32;
+        #[link_name = "rs_vq_v3_random_direction"] fn rs_evil_joseph_cb_random_direction(v: *mut vector3);
+        #[link_name = "rs_vq_v3_normalize_safe"] fn rs_evil_joseph_cb_normalize_safe(v: *mut vector3);
+        #[link_name = "rs_pf_point_is_navigable"] fn rs_evil_joseph_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
+        #[link_name = "rs_char_harm_perform_spell_cast"] fn rs_evil_joseph_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
+        #[link_name = "rs_char_motion_get_move_effect"] fn rs_evil_joseph_cb_get_move_effect(c: *mut Character) -> i32;
+        #[link_name = "rs_vfx_get_time_left"] fn rs_evil_joseph_cb_vfx_time_left(inst: *mut u8) -> f32;
+        #[link_name = "rs_char_harm_resurrect"] fn rs_evil_joseph_cb_resurrect(c: *mut Character);
+        #[link_name = "rs_ci_clear_state_anims"] fn rs_evil_joseph_cb_clear_state_anims(inst: *mut u8);
+        #[link_name = "rs_ci_clear_action_anims"] fn rs_evil_joseph_cb_clear_action_anims(inst: *mut u8);
+        #[link_name = "rs_char_motion_update_locomotion_anim"] fn rs_evil_joseph_cb_update_locomotion_anim(c: *mut Character);
+        #[link_name = "rs_ci_process"] fn rs_evil_joseph_cb_instance_process(inst: *mut u8, dt: f32, culled: bool, lod: i32);
+        #[link_name = "rs_object_life_spell_cast_execute"] fn rs_evil_joseph_cb_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32,
                                                 a: i32, source_type: i32, b: i32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_fx_fx_destroy")] fn rs_evil_joseph_cb_fx_destroy(handle: i32);
+        #[link_name = "rs_fx_fx_destroy"] fn rs_evil_joseph_cb_fx_destroy(handle: i32);
         // the camera shot and the blend
         fn rs_evil_joseph_cb_file_read_float(f: *mut File) -> f32;
         fn rs_evil_joseph_cb_file_read_int(f: *mut File) -> i32;
         fn rs_evil_joseph_cb_file_read_vector(f: *mut File, v: *mut vector3);
         fn rs_evil_joseph_cb_file_read_quaternion(f: *mut File, q: *mut quaternion);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_engine_misc_init_tangents")] fn rs_evil_joseph_cb_track_init_tangents(track: *mut u8, looped: bool);
+        #[link_name = "rs_engine_misc_init_tangents"] fn rs_evil_joseph_cb_track_init_tangents(track: *mut u8, looped: bool);
         fn rs_evil_joseph_cb_track_get_position(track: *mut u8, time: i32, out: *mut vector3);
         fn rs_evil_joseph_cb_track_get_rotation(track: *mut u8, time: i32, squad: bool, out: *mut quaternion);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_vq_q_to_matrix_b")] fn rs_evil_joseph_cb_quat_to_matrix_b(q: *const quaternion, m: *mut u8);
+        #[link_name = "rs_vq_q_to_matrix_b"] fn rs_evil_joseph_cb_quat_to_matrix_b(q: *const quaternion, m: *mut u8);
         fn rs_evil_joseph_cb_cutscene_clock() -> u32;
         fn rs_evil_joseph_cb_cutscene_start_time() -> u32;
         fn rs_evil_joseph_cb_cutscene_time_offset() -> f32;
         fn rs_evil_joseph_cb_g3_fixed() -> bool;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_engine_misc_tcb_ease")] fn rs_evil_joseph_cb_tcb_ease(t: f32, a: f32, b: f32) -> f32;
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_matrix_extract_angles")] fn rs_evil_joseph_cb_extract_angles(m: *const u8, p: *mut f32, b: *mut f32, h: *mut f32);
-        #[cfg_attr(feature = "retired_evil_joseph", link_name = "rs_matrix_set_from_angles")] fn rs_evil_joseph_cb_set_from_angles(m: *mut u8, p: f32, b: f32, h: f32);
+        #[link_name = "rs_engine_misc_tcb_ease"] fn rs_evil_joseph_cb_tcb_ease(t: f32, a: f32, b: f32) -> f32;
+        #[link_name = "rs_matrix_extract_angles"] fn rs_evil_joseph_cb_extract_angles(m: *const u8, p: *mut f32, b: *mut f32, h: *mut f32);
+        #[link_name = "rs_matrix_set_from_angles"] fn rs_evil_joseph_cb_set_from_angles(m: *mut u8, p: f32, b: f32, h: f32);
     }
 
     // ---- The counters (the glue's report reads them; the order of evil_joseph_rust.h) ---------------------------------

@@ -231,27 +231,27 @@ mod game {
         static mut spell_cooldowns: u8;
         static mut item_types: u8;
 
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_char_motion_update_footsteps")] fn rs_cb_ob_update_footsteps(c: *mut u8);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_char_motion_move_frame")] fn rs_cb_ob_move_frame(c: *mut u8);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_object_life_process_anim")] fn rs_cb_ob_process_anim(c: *mut u8, frametime: f32);
+        #[link_name = "rs_char_motion_update_footsteps"] fn rs_cb_ob_update_footsteps(c: *mut u8);
+        #[link_name = "rs_char_motion_move_frame"] fn rs_cb_ob_move_frame(c: *mut u8);
+        #[link_name = "rs_object_life_process_anim"] fn rs_cb_ob_process_anim(c: *mut u8, frametime: f32);
         fn rs_cb_ob_deinit(o: *mut u8);
         fn rs_cb_ob_delete(o: *mut u8);
         fn rs_cb_ob_no_free_objects() -> !;
         fn rs_cb_ob_mp_local_flag1() -> bool;
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_items_init_pool")] fn rs_cb_ob_items_init_pool();
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_char_records_reset_tables")] fn rs_cb_ob_living_entity_reset_tables();
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_ai_cast_effect_tracks_reset")] fn rs_cb_ob_cast_effect_tracks_reset();
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_ai_do_frame")] fn rs_cb_ob_ai_do_frame();
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_mem_time_gt_elapsed")] fn rs_cb_ob_timer_elapsed(t: *mut u8) -> bool;
+        #[link_name = "rs_items_init_pool"] fn rs_cb_ob_items_init_pool();
+        #[link_name = "rs_char_records_reset_tables"] fn rs_cb_ob_living_entity_reset_tables();
+        #[link_name = "rs_ai_cast_effect_tracks_reset"] fn rs_cb_ob_cast_effect_tracks_reset();
+        #[link_name = "rs_ai_do_frame"] fn rs_cb_ob_ai_do_frame();
+        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_ob_timer_elapsed(t: *mut u8) -> bool;
         fn rs_cb_ob_num_lobjs() -> i32;
         fn rs_cb_ob_lobj(i: i32) -> *mut u8;
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_goals_doors_pick_layer")] fn rs_cb_ob_pick_layer(l: *mut u8, pos: *const f32, r: i32) -> i32;
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_game_misc_lobj_raycast")] fn rs_cb_ob_lobj_raycast(i: i32, ray: *mut c_void, hit: *mut c_void, clear: bool);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_game_misc_lobj_raycast_all")] fn rs_cb_ob_lobj_raycast_all(ray: *mut c_void, hit: *mut c_void);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_goals_doors_door_update")] fn rs_cb_ob_door_update(l: *mut u8);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_vq_v3_unrotate")] fn rs_cb_ob_unrotate(v: *mut f32, m: *const u8);
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_gr3d_cull_sphere")] fn rs_cb_ob_gr_cull_sphere(pos: *const f32, radius: f32, ignore_far: bool) -> bool;
-        #[cfg_attr(feature = "retired_objects", link_name = "rs_game_misc_container_obj_create")] fn rs_cb_ob_container_obj_create(pos: *const f32, lock: f32) -> *mut u8;
+        #[link_name = "rs_goals_doors_pick_layer"] fn rs_cb_ob_pick_layer(l: *mut u8, pos: *const f32, r: i32) -> i32;
+        #[link_name = "rs_game_misc_lobj_raycast"] fn rs_cb_ob_lobj_raycast(i: i32, ray: *mut c_void, hit: *mut c_void, clear: bool);
+        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_cb_ob_lobj_raycast_all(ray: *mut c_void, hit: *mut c_void);
+        #[link_name = "rs_goals_doors_door_update"] fn rs_cb_ob_door_update(l: *mut u8);
+        #[link_name = "rs_vq_v3_unrotate"] fn rs_cb_ob_unrotate(v: *mut f32, m: *const u8);
+        #[link_name = "rs_gr3d_cull_sphere"] fn rs_cb_ob_gr_cull_sphere(pos: *const f32, radius: f32, ignore_far: bool) -> bool;
+        #[link_name = "rs_game_misc_container_obj_create"] fn rs_cb_ob_container_obj_create(pos: *const f32, lock: f32) -> *mut u8;
         fn _stricmp(a: *const core::ffi::c_char, b: *const core::ffi::c_char) -> i32;
     }
 

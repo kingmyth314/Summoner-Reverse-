@@ -155,20 +155,20 @@ extern "C" {
 
     // console.cpp's tokenizer (C names under RUST_CONSOLE_SAVES).
     fn console_saves_console_statics(v: *mut ConsoleVars);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_engine_misc_get_token")] fn console_saves_get_token();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_engine_misc_set_command_line")] fn console_saves_set_command_line(line: *mut c_char);
+    #[link_name = "rs_engine_misc_get_token"] fn console_saves_get_token();
+    #[link_name = "rs_engine_misc_set_command_line"] fn console_saves_set_command_line(line: *mut c_char);
 
     // The shims (modern/rust_console_saves.cpp).
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_console_saves_process_command")] fn console_saves_cb_process_command(arg_types: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_engine_misc_print_to_console")] fn console_saves_cb_print_to_console(text: *const c_char, flags: c_int);
+    #[link_name = "rs_console_saves_process_command"] fn console_saves_cb_process_command(arg_types: c_int);
+    #[link_name = "rs_engine_misc_print_to_console"] fn console_saves_cb_print_to_console(text: *const c_char, flags: c_int);
     fn console_saves_cb_error_jump() -> !;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_engine_misc_load_script")] fn console_saves_cb_load_script(name: *const c_char);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_living_from_handle")] fn console_saves_cb_living_from_handle(h: c_int) -> *mut c_void;
+    #[link_name = "rs_engine_misc_load_script"] fn console_saves_cb_load_script(name: *const c_char);
+    #[link_name = "rs_living_from_handle"] fn console_saves_cb_living_from_handle(h: c_int) -> *mut c_void;
     fn console_saves_cb_num_target_points(c: *mut c_void) -> c_int;
     fn console_saves_cb_set_mode(c: *mut c_void, mode: c_int, sub: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_cutscene_play")] fn console_saves_cb_cutscene_play(name: *const c_char);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_cutscene_change_level_for")] fn console_saves_cb_cutscene_change_level_for(name: *const c_char);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_file_get_full_dir")] fn console_saves_cb_file_get_full_dir(path_id: c_int, out: *mut c_char) -> *mut c_char;
+    #[link_name = "rs_cutscene_play"] fn console_saves_cb_cutscene_play(name: *const c_char);
+    #[link_name = "rs_cutscene_change_level_for"] fn console_saves_cb_cutscene_change_level_for(name: *const c_char);
+    #[link_name = "rs_vfile_file_get_full_dir"] fn console_saves_cb_file_get_full_dir(path_id: c_int, out: *mut c_char) -> *mut c_char;
     fn console_saves_cb_level_filename() -> *const c_char;
     fn console_saves_cb_level_script_name() -> *const c_char;
     fn console_saves_cb_date_text() -> *const c_char;
@@ -176,7 +176,7 @@ extern "C" {
     fn console_saves_cb_living_next(c: *mut c_void) -> *mut c_void;
     fn console_saves_cb_char_species(c: *mut c_void) -> c_int;
     fn console_saves_cb_species_entry(i: c_int, name: *mut *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_fx_fx_create_world")] fn console_saves_cb_fx_create_world(name: *const c_char, flag: bool) -> c_int;
+    #[link_name = "rs_fx_fx_create_world"] fn console_saves_cb_fx_create_world(name: *const c_char, flag: bool) -> c_int;
 
     // The C runtime.
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
@@ -233,7 +233,7 @@ fn w(x: f32) -> f64 {
 /// reports the error and jumps back into execute_command_line (the glue's setjmp).
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
-    count(F_PROCESS_COMMAND); #[cfg(feature = "retired_console_saves")] { ARG_ERROR = false; }
+    count(F_PROCESS_COMMAND); { ARG_ERROR = false; }
     let v = cv();
     console_saves_get_token();
     rest_of_command_line = *v.command_line_cursor;
@@ -347,7 +347,7 @@ pub unsafe extern "C" fn rs_console_saves_process_command(arg_types: c_int) {
             sprintf!(sb(), c"Error: '%s' invalid type\n".as_ptr(), na());
             pr(sb());
         }
-        #[cfg(not(feature = "retired_console_saves"))] console_saves_cb_error_jump(); #[cfg(feature = "retired_console_saves")] { ARG_ERROR = true; }
+         { ARG_ERROR = true; }
     }
 }
 
@@ -438,7 +438,7 @@ pub unsafe extern "C" fn rs_console_saves_ecl_run() -> c_int {
             }
 
             if let Some(f) = (*Console_commands[i as usize]).callback {
-                f(); #[cfg(feature = "retired_console_saves")] if rs_console_saves_arg_error() { ARG_ERROR = false; return -1; }
+                f(); if rs_console_saves_arg_error() { ARG_ERROR = false; return -1; }
             } else {
                 // The C++ calls through a null pointer (no registered command has one).
                 core::hint::black_box(0);
@@ -871,32 +871,32 @@ const _: () = assert!(core::mem::size_of::<automap_label>() == 0x30);
 
 extern "C" {
     // helper_a's frame objects (module file_objects).
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_File_ctor")] fn file_objects_File_ctor(p: *mut FileStore);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_File_dtor")] fn file_objects_File_dtor(p: *mut FileStore);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_ctor")] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_dtor")] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextFile_Open")] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextBuffer_ctor")] fn file_objects_TextBuffer_ctor(p: *mut TextBufferStore, buf: *mut c_char, size: c_int, max_lines: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_file_objects_TextBuffer_dtor")] fn file_objects_TextBuffer_dtor(p: *mut TextBufferStore);
+    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut FileStore);
+    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut FileStore);
+    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
+    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
+    #[link_name = "rs_file_objects_TextFile_Open"] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
+    #[link_name = "rs_file_objects_TextBuffer_ctor"] fn file_objects_TextBuffer_ctor(p: *mut TextBufferStore, buf: *mut c_char, size: c_int, max_lines: c_int);
+    #[link_name = "rs_file_objects_TextBuffer_dtor"] fn file_objects_TextBuffer_dtor(p: *mut TextBufferStore);
 
     // The members of File, TextFile, TextBuffer and savegame the functions call (shims).
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_open")] fn console_saves_cb_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_read")] fn console_saves_cb_File_read(f: *mut FileStore, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_write")] fn console_saves_cb_File_write(f: *mut FileStore, buf: *const c_void, len: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_write_line")] fn console_saves_cb_File_write_line(f: *mut FileStore, text: *const c_char, len: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_close")] fn console_saves_cb_File_close(f: *mut FileStore) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_find")] fn console_saves_cb_File_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_Delete")] fn console_saves_cb_File_Delete(f: *mut FileStore, name: *const c_char, path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_File_make_backup")] fn console_saves_cb_File_make_backup(f: *mut FileStore, new_name: *const c_char, name: *const c_char, path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_ReadLine")] fn console_saves_cb_TextFile_ReadLine(t: *mut TextFileStore, dest: *mut c_char, size: c_int) -> bool;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_SkipTo")] fn console_saves_cb_TextFile_SkipTo(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_SkipPast")] fn console_saves_cb_TextFile_SkipPast(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_Expect")] fn console_saves_cb_TextFile_Expect(t: *mut TextFileStore, s: *const c_char);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_ParseString")] fn console_saves_cb_TextFile_ParseString(t: *mut TextFileStore, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_Close")] fn console_saves_cb_TextFile_Close(t: *mut TextFileStore);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_parse_strings_TextBuffer_get_text")] fn console_saves_cb_TextBuffer_get_text(t: *mut TextBufferStore) -> *mut c_char;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_input_os_PrintSystemInfo")] fn console_saves_cb_PrintSystemInfo(t: *mut TextBufferStore, unused: c_int, test_ram: bool);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_ls_core_read_header")] fn console_saves_cb_sg_read_header(sg: *mut savegame_head, level_name: *mut c_char, script_name: *mut c_char,
+    #[link_name = "rs_vfile_File_open"] fn console_saves_cb_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
+    #[link_name = "rs_vfile_File_read"] fn console_saves_cb_File_read(f: *mut FileStore, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int;
+    #[link_name = "rs_vfile_File_write"] fn console_saves_cb_File_write(f: *mut FileStore, buf: *const c_void, len: c_int);
+    #[link_name = "rs_vfile_File_write_line"] fn console_saves_cb_File_write_line(f: *mut FileStore, text: *const c_char, len: c_int);
+    #[link_name = "rs_vfile_File_close"] fn console_saves_cb_File_close(f: *mut FileStore) -> c_int;
+    #[link_name = "rs_vfile_File_find"] fn console_saves_cb_File_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool;
+    #[link_name = "rs_vfile_File_Delete"] fn console_saves_cb_File_Delete(f: *mut FileStore, name: *const c_char, path_id: c_int) -> c_int;
+    #[link_name = "rs_vfile_File_make_backup"] fn console_saves_cb_File_make_backup(f: *mut FileStore, new_name: *const c_char, name: *const c_char, path_id: c_int) -> c_int;
+    #[link_name = "rs_parse_strings_ReadLine"] fn console_saves_cb_TextFile_ReadLine(t: *mut TextFileStore, dest: *mut c_char, size: c_int) -> bool;
+    #[link_name = "rs_parse_strings_SkipTo"] fn console_saves_cb_TextFile_SkipTo(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
+    #[link_name = "rs_parse_strings_SkipPast"] fn console_saves_cb_TextFile_SkipPast(t: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
+    #[link_name = "rs_parse_strings_Expect"] fn console_saves_cb_TextFile_Expect(t: *mut TextFileStore, s: *const c_char);
+    #[link_name = "rs_parse_strings_ParseString"] fn console_saves_cb_TextFile_ParseString(t: *mut TextFileStore, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
+    #[link_name = "rs_parse_strings_Close"] fn console_saves_cb_TextFile_Close(t: *mut TextFileStore);
+    #[link_name = "rs_parse_strings_TextBuffer_get_text"] fn console_saves_cb_TextBuffer_get_text(t: *mut TextBufferStore) -> *mut c_char;
+    #[link_name = "rs_input_os_PrintSystemInfo"] fn console_saves_cb_PrintSystemInfo(t: *mut TextBufferStore, unused: c_int, test_ram: bool);
+    #[link_name = "rs_ls_core_read_header"] fn console_saves_cb_sg_read_header(sg: *mut savegame_head, level_name: *mut c_char, script_name: *mut c_char,
                                        unk_a8: *mut c_int, level_time: *mut f32, description: *mut c_char,
                                        version: *mut c_int) -> c_int;
     /// The savegame member `which` with no argument but this (0 chunk_stub, 1 read_items, 2 read_inventory, 3 read_living,
@@ -904,21 +904,21 @@ extern "C" {
     /// 10 write_items, 11 write_inventory, 12 write_living, 13 write_camera, 14 write_item_objects, 15 clear_buffer,
     /// 16..29 layout_header .. layout_hot_buttons in savegame_build_layout's order).
     fn console_saves_cb_sg_member(sg: *mut savegame_head, which: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_ls_core_write_header")] fn console_saves_cb_sg_write_header(sg: *mut savegame_head, description: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_ls_core_init_buffer")] fn console_saves_cb_sg_init_buffer(sg: *mut savegame_head, buffer: *mut u8, size: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_ls_core_level_item_add")] fn console_saves_cb_sg_level_item_add(sg: *mut savegame_head, name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_console_saves_savegame_write")] fn console_saves_cb_sg_write(sg: *mut savegame_head, filename: *const c_char, unk: c_int, description: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_vfile_file_make_path_dirs")] fn console_saves_cb_file_make_path_dirs(path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_gr2d_mark_texture_dirty")] fn console_saves_cb_gr_mark_texture_dirty(bm: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_tables_levels_events_parse_table")] fn console_saves_cb_events_parse_table();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_tables_levels_level_parse_automap_table")] fn console_saves_cb_level_parse_automap_table();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_console_saves_savegame_build_layout")] fn console_saves_cb_savegame_build_layout();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_characterinfo_chain_config_reset_defaults")] fn console_saves_cb_chain_config_reset_defaults();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_bitmaps_create")] fn console_saves_cb_bm_create(format: c_int, w: c_int, h: c_int, data: *mut c_void, palette: *mut c_void, a6: c_int) -> c_int;
+    #[link_name = "rs_ls_core_write_header"] fn console_saves_cb_sg_write_header(sg: *mut savegame_head, description: *const c_char) -> c_int;
+    #[link_name = "rs_ls_core_init_buffer"] fn console_saves_cb_sg_init_buffer(sg: *mut savegame_head, buffer: *mut u8, size: c_int);
+    #[link_name = "rs_ls_core_level_item_add"] fn console_saves_cb_sg_level_item_add(sg: *mut savegame_head, name: *const c_char) -> c_int;
+    #[link_name = "rs_console_saves_savegame_write"] fn console_saves_cb_sg_write(sg: *mut savegame_head, filename: *const c_char, unk: c_int, description: *const c_char) -> c_int;
+    #[link_name = "rs_vfile_file_make_path_dirs"] fn console_saves_cb_file_make_path_dirs(path_id: c_int) -> c_int;
+    #[link_name = "rs_gr2d_mark_texture_dirty"] fn console_saves_cb_gr_mark_texture_dirty(bm: c_int);
+    #[link_name = "rs_tables_levels_events_parse_table"] fn console_saves_cb_events_parse_table();
+    #[link_name = "rs_tables_levels_level_parse_automap_table"] fn console_saves_cb_level_parse_automap_table();
+    #[link_name = "rs_console_saves_savegame_build_layout"] fn console_saves_cb_savegame_build_layout();
+    #[link_name = "rs_characterinfo_chain_config_reset_defaults"] fn console_saves_cb_chain_config_reset_defaults();
+    #[link_name = "rs_bitmaps_create"] fn console_saves_cb_bm_create(format: c_int, w: c_int, h: c_int, data: *mut c_void, palette: *mut c_void, a6: c_int) -> c_int;
     fn console_saves_cb_conversation_save_state();
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_ui_core_ui_message_box_show")] fn console_saves_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: c_int, y: c_int, n: c_int,
+    #[link_name = "rs_ui_core_ui_message_box_show"] fn console_saves_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: c_int, y: c_int, n: c_int,
                                             buttons: *mut *mut c_char, cb: *mut c_void, a8: c_int);
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_saveload_refresh")] fn console_saves_cb_saveload_refresh(save_mode: bool);
+    #[link_name = "rs_saveload_refresh"] fn console_saves_cb_saveload_refresh(save_mode: bool);
     fn console_saves_cb_xstr(id: c_int) -> *mut c_char;
 
     static mut path_savegame: c_int;
@@ -1391,7 +1391,7 @@ extern "C" {
     // vsdk/cmdline.cpp's two statics (accessors under RUST_CONSOLE_SAVES).
     fn console_saves_cmdline_head() -> *mut CmdLineParam;
     fn console_saves_cmdline_initialized() -> *mut bool;
-    #[cfg_attr(feature = "retired_console_saves", link_name = "rs_files_clp_free_arg")] fn console_saves_cb_CmdLineParam_free_arg(p: *mut CmdLineParam);
+    #[link_name = "rs_files_clp_free_arg"] fn console_saves_cb_CmdLineParam_free_arg(p: *mut CmdLineParam);
 }
 
 /// CmdLineParam::CmdLineParam (0x53e3e0): the store order is the binary's (help and has_argument, the initialised
@@ -1467,10 +1467,8 @@ pub unsafe extern "C" fn rs_console_saves_savegame_ctor(this: *mut savegame_head
 // ---- The retired build's error exit (round 15 stage 2, 2026-12-23; notes/console_saves.md) ----------------------------------------------
 // No longjmp over Rust frames: process_command marks the error and returns, the command that called it returns at once (console_stop! of
 // glue.rs, on the line of every call), and ecl_run answers -1 where the C++ came back through its setjmp.
-#[cfg(feature = "retired_console_saves")]
 static mut ARG_ERROR: bool = false;
 /// Whether the last process_command refused its argument.
-#[cfg(feature = "retired_console_saves")]
 #[inline(always)]
 pub unsafe fn rs_console_saves_arg_error() -> bool {
     ARG_ERROR

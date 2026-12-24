@@ -178,37 +178,8 @@ extern "C" {
     static rs_harness_script_var_count: c_int;
 }
 // The C++ trace's script call log, which RustHarness=2 reads (no C++ trace in the --retire harness exe).
-#[cfg(not(feature = "retired_harness"))]
-extern "C" {
-    static harness_script_call_log: *mut [c_char; 40];
-    static harness_script_call_n: *mut c_int;
-}
 // The rand log: this side's own since round 15 (repro_host/rand.rs), under RustHarness=2 beside the C++'s.
-#[cfg(feature = "repro_host")]
 use crate::repro_host::rand as rand_log;
-#[cfg(not(feature = "repro_host"))]
-mod rand_log {
-    use core::ffi::c_int;
-    extern "C" {
-        static harness_rand_log: *mut [u32; 3];
-        static harness_rand_log_n: *mut c_int;
-        static harness_rand_log_tid: *mut u32;
-    }
-    pub unsafe fn log_start() {
-        if *harness_rand_log_tid == 0 {
-            *harness_rand_log_tid = super::GetCurrentThreadId();
-        }
-    }
-    pub fn log_count() -> c_int {
-        unsafe { *harness_rand_log_n }
-    }
-    pub unsafe fn log_entry(i: usize) -> [u32; 3] {
-        *harness_rand_log.add(i)
-    }
-    pub fn log_reset() {
-        unsafe { *harness_rand_log_n = 0 }
-    }
-}
 
 const SCRIPT_CALL_LOG: usize = 32;
 // Fixed bounds for the C++'s array sizes (checked against the constants at start).
@@ -1169,17 +1140,9 @@ unsafe fn sv_hash(h: &mut Fnv, var: &ScriptVar) {
 
 // the script call log: this side's (RustHarness=1) or the C++'s (2)
 unsafe fn call_n() -> i32 {
-    #[cfg(not(feature = "retired_harness"))]
-    if T.dual {
-        return *harness_script_call_n;
-    }
     T.call_n
 }
 unsafe fn call_entry(k: usize) -> *const c_char {
-    #[cfg(not(feature = "retired_harness"))]
-    if T.dual {
-        return (*harness_script_call_log.add(k)).as_ptr();
-    }
     T.call_log[k].as_ptr() as *const c_char
 }
 
@@ -2156,7 +2119,7 @@ unsafe fn trace_frame_body(frame: i32) {
             fputc(b'\n' as c_int, f);
         }
     }
-    if !t.dual || cfg!(feature = "repro_host") {
+    if !t.dual || true {
         rand_log::log_reset(); // (without repro_host the C++ trace resets the one log)
     }
     if frame % 60 == 0 || frame == t.last {
@@ -2179,7 +2142,6 @@ pub extern "C" fn tick(frame: c_int) {
 }
 /// RustHarness=2: the same frame's Rust trace (before the C++ side's).
 pub unsafe fn dual_tick(frame: c_int) {
-    #[cfg(feature = "repro_host")]
     if T.rand {
         rand_log::log_start(); // the C++ tick has just started its own
     }

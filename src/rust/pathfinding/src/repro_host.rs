@@ -40,29 +40,15 @@ use super::host_api as api;
 pub const CPP: i32 = 0;
 pub const RUST: i32 = 1;
 pub const BOTH: i32 = 2;
-#[cfg(not(feature = "retired_harness"))]
-const BOTH_EARLY: i32 = -1;
-#[cfg(not(feature = "retired_harness"))]
-static SIDE: AtomicI32 = AtomicI32::new(BOTH_EARLY);
 
 #[inline(always)]
 pub fn side() -> i32 {
-    #[cfg(feature = "retired_harness")]
     {
         RUST
-    }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        SIDE.load(Ordering::Relaxed)
     }
 }
 
 /// modern/rust_harness.cpp: `[Debug] RustHarness`, once it is read (0 when the host is off).
-#[cfg(not(feature = "retired_harness"))]
-#[no_mangle]
-pub extern "C" fn rs_repro_host_side(side: c_int) {
-    SIDE.store(side, Ordering::Relaxed);
-}
 
 /// The compared calls and the differences (RustHarness=2, and every call before the side is known): rand, the clock.
 pub static COMPARED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
@@ -115,7 +101,6 @@ pub fn fault() -> i32 {
 
 /// operator new[] (src/link/clang_support.cpp, which leaves the `--retire harness` build): the game's operator new, as VC6 compiled
 /// `new[]` (docs/future/modern-port.md, rung L1).
-#[cfg(feature = "retired_harness")]
 #[export_name = "_Znay"]
 pub unsafe extern "C" fn operator_new_array(n: usize) -> *mut core::ffi::c_void {
     extern "C" {

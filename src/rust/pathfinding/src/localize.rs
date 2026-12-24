@@ -216,12 +216,12 @@ extern "C" {
     // The file layer (modern/rust_localize.cpp): a TextFile constructed and opened, its members, closed and destroyed.
     fn rs_cb_localize_tf_open(name: *const u8) -> *mut u8;
     fn rs_cb_localize_tf_close(tf: *mut u8);
-    #[cfg_attr(feature = "retired_localize", link_name = "rs_parse_strings_Rewind")] fn rs_cb_localize_tf_rewind(tf: *mut u8);
+    #[link_name = "rs_parse_strings_Rewind"] fn rs_cb_localize_tf_rewind(tf: *mut u8);
     fn rs_cb_localize_tf_skip_to(tf: *mut u8, s: *const u8) -> i32;
-    #[cfg_attr(feature = "retired_localize", link_name = "rs_parse_strings_SkipToNextLine")] fn rs_cb_localize_tf_skip_to_next_line(tf: *mut u8);
-    #[cfg_attr(feature = "retired_localize", link_name = "rs_parse_strings_Expect")] fn rs_cb_localize_tf_expect(tf: *mut u8, s: *const u8);
+    #[link_name = "rs_parse_strings_SkipToNextLine"] fn rs_cb_localize_tf_skip_to_next_line(tf: *mut u8);
+    #[link_name = "rs_parse_strings_Expect"] fn rs_cb_localize_tf_expect(tf: *mut u8, s: *const u8);
     fn rs_cb_localize_tf_accept(tf: *mut u8, s: *const u8) -> i32;
-    #[cfg_attr(feature = "retired_localize", link_name = "rs_parse_strings_ParseInt")] fn rs_cb_localize_tf_parse_int(tf: *mut u8) -> i32;
+    #[link_name = "rs_parse_strings_ParseInt"] fn rs_cb_localize_tf_parse_int(tf: *mut u8) -> i32;
     fn rs_cb_localize_tf_parse_string(tf: *mut u8, dest: *mut u8, size: i32, open: i32, close: i32) -> i32;
     // printf("Setting language to %s\n") / printf("!!!Not found!!! section: %s in file: %s\n").
     fn rs_cb_localize_print_language(name: *const u8);

@@ -5,15 +5,13 @@
 //! - `c_alloc` (feature host_vulkan): the global allocator ash needs (it uses `alloc`: the `Vec`s of its enumerate calls);
 //! - tests: `layout` and `vk_layout_gen` (tools/host-ffi-check.mjs's Rust side), `win32_check` (every Win32 function the C++ host calls).
 pub mod ffmpeg;
-#[cfg(feature = "host_vulkan")]
 pub mod vk_pilot;
-#[cfg(feature = "host_vulkan")]
 pub mod vk_shaders;
-#[cfg(all(feature = "host_vulkan", not(any(test, feature = "std_host"))))]
+#[cfg(not(any(test, feature = "std_host")))]
 mod c_alloc;
 #[cfg(test)]
 mod layout;
-#[cfg(all(test, feature = "host_vulkan"))]
+#[cfg(test)]
 mod vk_layout_gen;
 #[cfg(test)]
 mod win32_check;

@@ -96,10 +96,10 @@ extern "C" {
     fn sin(x: f64) -> f64;
 
     // modern/rust_vecquat.cpp: the C++ of other units.
-    #[cfg_attr(feature = "retired_vecquat", link_name = "rs_engine_misc_frand")] fn rs_cb_vq_frand() -> f32;
-    #[cfg_attr(feature = "retired_vecquat", link_name = "rs_engine_misc_frand_range")] fn rs_cb_vq_frand_range(lo: f32, hi: f32) -> f32;
-    #[cfg_attr(feature = "retired_vecquat", link_name = "rs_matrix_set_from_forward")] fn rs_cb_vq_matrix_set_from_forward(m: *mut matrix, fwd: *const vector3);
-    #[cfg_attr(feature = "retired_vecquat", link_name = "rs_matrix_set_from_unit_forward")] fn rs_cb_vq_matrix_set_from_unit_forward(m: *mut matrix, fwd: *const vector3);
+    #[link_name = "rs_engine_misc_frand"] fn rs_cb_vq_frand() -> f32;
+    #[link_name = "rs_engine_misc_frand_range"] fn rs_cb_vq_frand_range(lo: f32, hi: f32) -> f32;
+    #[link_name = "rs_matrix_set_from_forward"] fn rs_cb_vq_matrix_set_from_forward(m: *mut matrix, fwd: *const vector3);
+    #[link_name = "rs_matrix_set_from_unit_forward"] fn rs_cb_vq_matrix_set_from_unit_forward(m: *mut matrix, fwd: *const vector3);
     /// matrix(p, b, h): the angles constructor (vsdk/matrix.cpp), into *m.
     fn rs_cb_vq_matrix_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
 }

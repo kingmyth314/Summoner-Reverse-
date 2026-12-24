@@ -148,7 +148,6 @@ const _: () = {
 #[repr(C, align(16))]
 pub struct Align16<T>(pub T);
 
-#[cfg(feature = "host_vk_device")]
 mod defs {
     use super::*;
     #[no_mangle]
@@ -167,20 +166,6 @@ mod defs {
     pub static mut vk_stats: VkFrameStats = VkFrameStats::ZERO;
     #[no_mangle]
     pub static mut vk_timing: bool = false;
-}
-#[cfg(not(feature = "host_vk_device"))]
-mod defs {
-    use super::*;
-    extern "C" {
-        pub static mut vkc: VkContext;
-        pub static mut vk_frames: Align16<[VkFrame; VK_FRAMES]>;
-        pub static mut vk_frame_index: i32;
-        pub static mut vk_image_index: u32;
-        pub static mut vk_recording: bool;
-        pub static mut vk_render_done: Align16<[vk::Semaphore; 8]>;
-        pub static mut vk_stats: VkFrameStats;
-        pub static mut vk_timing: bool;
-    }
 }
 pub use defs::*;
 
@@ -285,7 +270,6 @@ macro_rules! for_each_vk_func {
 }
 pub(crate) use for_each_vk_func;
 
-#[cfg(feature = "host_vk_device")]
 mod fns {
     use ash::vk::*;
     macro_rules! def_fn {
@@ -295,18 +279,6 @@ mod fns {
         };
     }
     super::for_each_vk_func!(def_fn);
-}
-#[cfg(not(feature = "host_vk_device"))]
-mod fns {
-    use ash::vk::*;
-    macro_rules! decl_fn {
-        ($k:ident, $n:ident, $t:ident) => {
-            extern "C" {
-                pub static mut $n: Option<$t>;
-            }
-        };
-    }
-    super::for_each_vk_func!(decl_fn);
 }
 pub use fns::*;
 

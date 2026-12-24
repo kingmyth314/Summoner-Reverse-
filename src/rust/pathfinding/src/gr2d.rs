@@ -577,23 +577,23 @@ mod game {
         fn cosf(x: f32) -> f32;
 
         // The OpenGL slot of the back end (modern/rust_gr2d.cpp).
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z14gr_opengl_initP6HWND__")] fn gr2d_cb_gl_init(hwnd: *mut c_void);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z15gr_opengl_closev")] fn gr2d_cb_gl_close();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z14gr_opengl_flipv")] fn gr2d_cb_gl_flip();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z15gr_opengl_clearv")] fn gr2d_cb_gl_clear();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z23gr_opengl_zbuffer_clearv")] fn gr2d_cb_gl_zbuffer_clear();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z22gr_opengl_set_viewportv")] fn gr2d_cb_gl_set_viewport();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z19gr_opengl_set_colorv")] fn gr2d_cb_gl_set_color();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z17gr_opengl_page_inii")] fn gr2d_cb_gl_page_in(bm: i32, stage: i32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z28gr_opengl_mark_texture_dirtyi")] fn gr2d_cb_gl_mark_texture_dirty(bm: i32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z22gr_opengl_tcache_flushv")] fn gr2d_cb_gl_tcache_flush();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z21gr_opengl_tcache_freei")] fn gr2d_cb_gl_tcache_free(bm: i32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z17gr_opengl_set_fogi")] fn gr2d_cb_gl_set_fog(set_range: i32);
+        #[link_name = "_Z14gr_opengl_initP6HWND__"] fn gr2d_cb_gl_init(hwnd: *mut c_void);
+        #[link_name = "_Z15gr_opengl_closev"] fn gr2d_cb_gl_close();
+        #[link_name = "_Z14gr_opengl_flipv"] fn gr2d_cb_gl_flip();
+        #[link_name = "_Z15gr_opengl_clearv"] fn gr2d_cb_gl_clear();
+        #[link_name = "_Z23gr_opengl_zbuffer_clearv"] fn gr2d_cb_gl_zbuffer_clear();
+        #[link_name = "_Z22gr_opengl_set_viewportv"] fn gr2d_cb_gl_set_viewport();
+        #[link_name = "_Z19gr_opengl_set_colorv"] fn gr2d_cb_gl_set_color();
+        #[link_name = "_Z17gr_opengl_page_inii"] fn gr2d_cb_gl_page_in(bm: i32, stage: i32);
+        #[link_name = "_Z28gr_opengl_mark_texture_dirtyi"] fn gr2d_cb_gl_mark_texture_dirty(bm: i32);
+        #[link_name = "_Z22gr_opengl_tcache_flushv"] fn gr2d_cb_gl_tcache_flush();
+        #[link_name = "_Z21gr_opengl_tcache_freei"] fn gr2d_cb_gl_tcache_free(bm: i32);
+        #[link_name = "_Z17gr_opengl_set_fogi"] fn gr2d_cb_gl_set_fog(set_range: i32);
         fn gr2d_cb_gl_set_antialias(on: u8);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z16gr_opengl_bitmapiiiiiiiiiN2gr4ModeE")] fn gr2d_cb_gl_bitmap(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z14gr_opengl_lineffffN2gr4ModeE")] fn gr2d_cb_gl_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z17gr_opengl_tmapperiPP9gr_vertexN2gr4ModeE")] fn gr2d_cb_gl_tmapper(nv: i32, verts: *mut *mut Vertex, mode: u32);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z25gr_opengl_read_backbufferiiiiPh")] fn gr2d_cb_gl_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
+        #[link_name = "_Z16gr_opengl_bitmapiiiiiiiiiN2gr4ModeE"] fn gr2d_cb_gl_bitmap(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
+        #[link_name = "_Z14gr_opengl_lineffffN2gr4ModeE"] fn gr2d_cb_gl_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
+        #[link_name = "_Z17gr_opengl_tmapperiPP9gr_vertexN2gr4ModeE"] fn gr2d_cb_gl_tmapper(nv: i32, verts: *mut *mut Vertex, mode: u32);
+        #[link_name = "_Z25gr_opengl_read_backbufferiiiiPh"] fn gr2d_cb_gl_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
 
         // The Direct3D and Glide branches.
         fn gr2d_cb_other_init(hwnd: *mut c_void);
@@ -623,16 +623,16 @@ mod game {
         fn gr2d_cb_other_get_video_memory_mb() -> i32;
 
         // Other C++.
-        #[cfg_attr(feature = "retired_gr2d", link_name = "rs_bitmaps_get_dimensions")] fn gr2d_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+        #[link_name = "rs_bitmaps_get_dimensions"] fn gr2d_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
         fn gr2d_cb_bm_create(format: i32, w: i32, h: i32, bits: *mut u16) -> i32;
-        #[cfg_attr(feature = "retired_gr2d", link_name = "rs_gr3d_buf_flush")] fn gr2d_cb_poly_buffer_flush();
-        #[cfg_attr(feature = "retired_gr2d", link_name = "rs_gr3d_scale_by_far_clip")] fn gr2d_cb_scale_by_far_clip(f: f32) -> f32;
+        #[link_name = "rs_gr3d_buf_flush"] fn gr2d_cb_poly_buffer_flush();
+        #[link_name = "rs_gr3d_scale_by_far_clip"] fn gr2d_cb_scale_by_far_clip(f: f32) -> f32;
         fn gr2d_cb_font_read_file(name: *const c_char, f: *mut Font) -> u8;
-        #[cfg_attr(feature = "retired_gr2d", link_name = "_Z14exp_font_hiresP4Font")] fn gr2d_cb_font_hires(f: *mut Font);
+        #[link_name = "_Z14exp_font_hiresP4Font"] fn gr2d_cb_font_hires(f: *mut Font);
         fn gr2d_cb_new_u16(n: i32) -> *mut u16;
         fn gr2d_cb_new_int(n: i32) -> *mut i32;
-        #[cfg_attr(feature = "retired_gr2d", link_name = "rs_allocators_delete")] fn gr2d_cb_delete(p: *mut c_void);
-        #[cfg_attr(feature = "retired_gr2d", link_name = "rs_console_saves_process_command")] fn gr2d_cb_process_command(arg_types: c_int);
+        #[link_name = "rs_allocators_delete"] fn gr2d_cb_delete(p: *mut c_void);
+        #[link_name = "rs_console_saves_process_command"] fn gr2d_cb_process_command(arg_types: c_int);
         fn gr2d_cb_print_to_console(text: *const c_char);
         fn gr2d_cb_cmd_help_float(cmd: *const c_char, var: *const c_char);
         fn gr2d_cb_cmd_status_float(cmd: *const c_char, v: f32);

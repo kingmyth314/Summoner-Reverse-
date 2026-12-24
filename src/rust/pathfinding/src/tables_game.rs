@@ -213,78 +213,78 @@ pub struct GsData {
 // ---- The shims (modern/rust_tables_game.cpp) and the C library ------------------------------------------------------
 
 extern "C" {
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_file_objects_TextFile_Open")] fn rs_tables_game_cb_tf_open(tf: Tf, name: *const c_char, path_id: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_Close")] fn rs_tables_game_cb_tf_close(tf: Tf);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_Rewind")] fn rs_tables_game_cb_tf_rewind(tf: Tf);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_SkipTo")] fn rs_tables_game_cb_tf_skip_to(tf: Tf, s: *const c_char, stop: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_Expect")] fn rs_tables_game_cb_tf_expect(tf: Tf, s: *const c_char);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_Accept")] fn rs_tables_game_cb_tf_accept(tf: Tf, s: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_Peek")] fn rs_tables_game_cb_tf_peek(tf: Tf, s: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_ParseInt")] fn rs_tables_game_cb_tf_parse_int(tf: Tf) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_ParseFloat")] fn rs_tables_game_cb_tf_parse_float(tf: Tf) -> f32;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_ParseString")] fn rs_tables_game_cb_tf_parse_string(tf: Tf, buf: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_ParseTypeString")] fn rs_tables_game_cb_tf_parse_type_string(tf: Tf, names: *const *const c_char, n: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_ReadLine")] fn rs_tables_game_cb_tf_read_line(tf: Tf, buf: *mut c_char, size: c_int) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_file_objects_TextFile_Checksum")] fn rs_tables_game_cb_tf_checksum(tf: Tf) -> u32;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_GetPosition")] fn rs_tables_game_cb_tf_get_position(tf: Tf, pos: *mut c_void);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_SetPosition")] fn rs_tables_game_cb_tf_set_position(tf: Tf, pos: *mut c_void);
+    #[link_name = "rs_file_objects_TextFile_Open"] fn rs_tables_game_cb_tf_open(tf: Tf, name: *const c_char, path_id: c_int) -> c_int;
+    #[link_name = "rs_parse_strings_Close"] fn rs_tables_game_cb_tf_close(tf: Tf);
+    #[link_name = "rs_parse_strings_Rewind"] fn rs_tables_game_cb_tf_rewind(tf: Tf);
+    #[link_name = "rs_parse_strings_SkipTo"] fn rs_tables_game_cb_tf_skip_to(tf: Tf, s: *const c_char, stop: *const c_char) -> bool;
+    #[link_name = "rs_parse_strings_Expect"] fn rs_tables_game_cb_tf_expect(tf: Tf, s: *const c_char);
+    #[link_name = "rs_parse_strings_Accept"] fn rs_tables_game_cb_tf_accept(tf: Tf, s: *const c_char) -> bool;
+    #[link_name = "rs_parse_strings_Peek"] fn rs_tables_game_cb_tf_peek(tf: Tf, s: *const c_char) -> bool;
+    #[link_name = "rs_parse_strings_ParseInt"] fn rs_tables_game_cb_tf_parse_int(tf: Tf) -> c_int;
+    #[link_name = "rs_parse_strings_ParseFloat"] fn rs_tables_game_cb_tf_parse_float(tf: Tf) -> f32;
+    #[link_name = "rs_parse_strings_ParseString"] fn rs_tables_game_cb_tf_parse_string(tf: Tf, buf: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
+    #[link_name = "rs_parse_strings_ParseTypeString"] fn rs_tables_game_cb_tf_parse_type_string(tf: Tf, names: *const *const c_char, n: c_int) -> c_int;
+    #[link_name = "rs_parse_strings_ReadLine"] fn rs_tables_game_cb_tf_read_line(tf: Tf, buf: *mut c_char, size: c_int) -> bool;
+    #[link_name = "rs_file_objects_TextFile_Checksum"] fn rs_tables_game_cb_tf_checksum(tf: Tf) -> u32;
+    #[link_name = "rs_parse_strings_GetPosition"] fn rs_tables_game_cb_tf_get_position(tf: Tf, pos: *mut c_void);
+    #[link_name = "rs_parse_strings_SetPosition"] fn rs_tables_game_cb_tf_set_position(tf: Tf, pos: *mut c_void);
     fn rs_tables_game_cb_tf_parse_int_list(tf: Tf, list: *mut c_int, max: c_int) -> c_int;
 
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_allocators_NoRlsAllocPool_Init")] fn rs_tables_game_cb_pool_init(pool: *mut c_void, buf: *mut c_void, size: c_int);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_allocators_NoRlsAllocPool_Alloc")] fn rs_tables_game_cb_pool_alloc(pool: *mut c_void, size: c_int) -> *mut u8;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_allocators_NoRlsAllocPool_Reset")] fn rs_tables_game_cb_pool_reset(pool: *mut c_void);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_files_sp_reset")] fn rs_tables_game_cb_sp_reset(sp: *mut c_void);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_files_sp_add_unique")] fn rs_tables_game_cb_sp_add_unique(sp: *mut c_void, s: *const c_char) -> *const c_char;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_files_sp_add_quoted")] fn rs_tables_game_cb_sp_add_quoted(sp: *mut c_void, tf: Tf) -> *mut c_char;
+    #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn rs_tables_game_cb_pool_init(pool: *mut c_void, buf: *mut c_void, size: c_int);
+    #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn rs_tables_game_cb_pool_alloc(pool: *mut c_void, size: c_int) -> *mut u8;
+    #[link_name = "rs_allocators_NoRlsAllocPool_Reset"] fn rs_tables_game_cb_pool_reset(pool: *mut c_void);
+    #[link_name = "rs_files_sp_reset"] fn rs_tables_game_cb_sp_reset(sp: *mut c_void);
+    #[link_name = "rs_files_sp_add_unique"] fn rs_tables_game_cb_sp_add_unique(sp: *mut c_void, s: *const c_char) -> *const c_char;
+    #[link_name = "rs_files_sp_add_quoted"] fn rs_tables_game_cb_sp_add_quoted(sp: *mut c_void, tf: Tf) -> *mut c_char;
 
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_mem_time_DebugError")] fn rs_tables_game_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_spells_spell_find_by_name")] fn rs_tables_game_cb_spell_find_by_name(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_vfile_File_find")] fn rs_tables_game_cb_file_find(file: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_vfile_file_strip_ext")] fn rs_tables_game_cb_file_strip_ext(out: *mut c_char, name: *const c_char);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_bitmaps_find")] fn rs_tables_game_cb_bm_find(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_bitmaps_load")] fn rs_tables_game_cb_bm_load(name: *const c_char, path_id: c_int, unk: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_game_sound_surface_sound_table_reset")] fn rs_tables_game_cb_surface_sound_table_reset();
-    #[cfg_attr(feature = "retired_tables_game", link_name = "_Z14snd_get_handlePKcfffib")] fn rs_tables_game_cb_snd_get_handle(name: *const c_char, a: f32, b: f32, c: f32, group: c_int, from_start: bool) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_localize_get_language_name")] fn rs_tables_game_cb_localize_get_language_name() -> *const c_char;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_localize_remap_charset")] fn rs_tables_game_cb_localize_remap_charset(text: *mut c_char, to_font: c_int) -> *mut c_char;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_is_blank")] fn rs_tables_game_cb_is_blank(s: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_spells_damage_type_to_status")] fn rs_tables_game_cb_damage_type_to_status(spell: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_hero_model_index")] fn rs_tables_game_cb_hero_model_index(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_side_screens_credits_exit")] fn rs_tables_game_cb_credits_exit();
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_allocators_set_current_mempool")] fn rs_tables_game_cb_set_current_mempool(pool: *mut c_void);
+    #[link_name = "rs_mem_time_DebugError"] fn rs_tables_game_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+    #[link_name = "rs_spells_spell_find_by_name"] fn rs_tables_game_cb_spell_find_by_name(name: *const c_char) -> c_int;
+    #[link_name = "rs_vfile_File_find"] fn rs_tables_game_cb_file_find(file: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
+    #[link_name = "rs_vfile_file_strip_ext"] fn rs_tables_game_cb_file_strip_ext(out: *mut c_char, name: *const c_char);
+    #[link_name = "rs_bitmaps_find"] fn rs_tables_game_cb_bm_find(name: *const c_char) -> c_int;
+    #[link_name = "rs_bitmaps_load"] fn rs_tables_game_cb_bm_load(name: *const c_char, path_id: c_int, unk: c_int) -> c_int;
+    #[link_name = "rs_game_sound_surface_sound_table_reset"] fn rs_tables_game_cb_surface_sound_table_reset();
+    #[link_name = "_Z14snd_get_handlePKcfffib"] fn rs_tables_game_cb_snd_get_handle(name: *const c_char, a: f32, b: f32, c: f32, group: c_int, from_start: bool) -> c_int;
+    #[link_name = "rs_localize_get_language_name"] fn rs_tables_game_cb_localize_get_language_name() -> *const c_char;
+    #[link_name = "rs_localize_remap_charset"] fn rs_tables_game_cb_localize_remap_charset(text: *mut c_char, to_font: c_int) -> *mut c_char;
+    #[link_name = "rs_parse_strings_is_blank"] fn rs_tables_game_cb_is_blank(s: *const c_char) -> bool;
+    #[link_name = "rs_spells_damage_type_to_status"] fn rs_tables_game_cb_damage_type_to_status(spell: c_int) -> c_int;
+    #[link_name = "rs_hero_model_index"] fn rs_tables_game_cb_hero_model_index(name: *const c_char) -> c_int;
+    #[link_name = "rs_side_screens_credits_exit"] fn rs_tables_game_cb_credits_exit();
+    #[link_name = "rs_allocators_set_current_mempool"] fn rs_tables_game_cb_set_current_mempool(pool: *mut c_void);
     fn rs_tables_game_cb_level_mempool() -> *mut c_void;
     fn rs_tables_game_cb_new_chars(n: usize) -> *mut c_char;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_side_screens_credits_get_line_size")] fn rs_tables_game_cb_credits_get_line_size(w: *mut c_int, h: *mut c_int, s: *mut c_char);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_gr2d_split_str")] fn rs_tables_game_cb_gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int,
+    #[link_name = "rs_side_screens_credits_get_line_size"] fn rs_tables_game_cb_credits_get_line_size(w: *mut c_int, h: *mut c_int, s: *mut c_char);
+    #[link_name = "rs_gr2d_split_str"] fn rs_tables_game_cb_gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int,
                                       ignore: c_char, font: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_vfile_file_add_path")] fn rs_tables_game_cb_file_add_path(dir: *const c_char, exts: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_spells_spells_parse_sound")] fn rs_tables_game_cb_spells_parse_sound(tf: Tf, spell: *mut u8, sref: *mut u8);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_gameplay_experience_parse_level")] fn rs_tables_game_cb_experience_parse_level(tf: Tf, level: *mut u8);
+    #[link_name = "rs_vfile_file_add_path"] fn rs_tables_game_cb_file_add_path(dir: *const c_char, exts: *const c_char) -> c_int;
+    #[link_name = "rs_spells_spells_parse_sound"] fn rs_tables_game_cb_spells_parse_sound(tf: Tf, spell: *mut u8, sref: *mut u8);
+    #[link_name = "rs_gameplay_experience_parse_level"] fn rs_tables_game_cb_experience_parse_level(tf: Tf, level: *mut u8);
     fn rs_tables_game_cb_snd_init_sounds();
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_sound_lib_sounds_parse_entry")] fn rs_tables_game_cb_sounds_parse_entry(tf: Tf, index: c_int);
+    #[link_name = "rs_sound_lib_sounds_parse_entry"] fn rs_tables_game_cb_sounds_parse_entry(tf: Tf, index: c_int);
 
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_has_speaker")] fn rs_tables_game_cb_conv_has_speaker(conv: *mut u8, name: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_has_speaker_hash")] fn rs_tables_game_cb_conv_has_speaker_hash(conv: *mut u8, hash: u32) -> bool;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_ls_core_name_hash_nocase")] fn rs_tables_game_cb_name_hash_nocase(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_find_name")] fn rs_tables_game_cb_conv_find_name(conv: *mut u8, name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_add_name")] fn rs_tables_game_cb_conv_add_name(conv: *mut u8, name: *mut c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_alloc_speaker")] fn rs_tables_game_cb_conv_alloc_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_parse_cflags")] fn rs_tables_game_cb_conv_parse_cflags(conv: *mut u8, tf: Tf) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_alloc_topic")] fn rs_tables_game_cb_conv_alloc_topic(conv: *mut u8, name: *const c_char, text: *const c_char, listed: bool) -> *mut u8;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_find_speaker")] fn rs_tables_game_cb_conv_find_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_conversation_add_speaker")] fn rs_tables_game_cb_conv_add_speaker(conv: *mut u8, spk: *mut u8);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_find_topic")] fn rs_tables_game_cb_speaker_find_topic(spk: *mut u8, name: *const c_char) -> *mut u8;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_add_topic")] fn rs_tables_game_cb_speaker_add_topic(spk: *mut u8, topic: *mut u8);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_add_line")] fn rs_tables_game_cb_topic_add_line(topic: *mut u8, line: *mut u8);
+    #[link_name = "rs_conversation_has_speaker"] fn rs_tables_game_cb_conv_has_speaker(conv: *mut u8, name: *const c_char) -> bool;
+    #[link_name = "rs_conversation_has_speaker_hash"] fn rs_tables_game_cb_conv_has_speaker_hash(conv: *mut u8, hash: u32) -> bool;
+    #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_tables_game_cb_name_hash_nocase(name: *const c_char) -> c_int;
+    #[link_name = "rs_conversation_find_name"] fn rs_tables_game_cb_conv_find_name(conv: *mut u8, name: *const c_char) -> c_int;
+    #[link_name = "rs_conversation_add_name"] fn rs_tables_game_cb_conv_add_name(conv: *mut u8, name: *mut c_char) -> c_int;
+    #[link_name = "rs_conversation_alloc_speaker"] fn rs_tables_game_cb_conv_alloc_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
+    #[link_name = "rs_dialogue_parse_cflags"] fn rs_tables_game_cb_conv_parse_cflags(conv: *mut u8, tf: Tf) -> c_int;
+    #[link_name = "rs_conversation_alloc_topic"] fn rs_tables_game_cb_conv_alloc_topic(conv: *mut u8, name: *const c_char, text: *const c_char, listed: bool) -> *mut u8;
+    #[link_name = "rs_conversation_find_speaker"] fn rs_tables_game_cb_conv_find_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
+    #[link_name = "rs_conversation_add_speaker"] fn rs_tables_game_cb_conv_add_speaker(conv: *mut u8, spk: *mut u8);
+    #[link_name = "rs_dialogue_find_topic"] fn rs_tables_game_cb_speaker_find_topic(spk: *mut u8, name: *const c_char) -> *mut u8;
+    #[link_name = "rs_dialogue_add_topic"] fn rs_tables_game_cb_speaker_add_topic(spk: *mut u8, topic: *mut u8);
+    #[link_name = "rs_dialogue_add_line"] fn rs_tables_game_cb_topic_add_line(topic: *mut u8, line: *mut u8);
     /// kind: the +Add topic: .. +Set hail topic: kind (0..10) whose push member the C++ calls.
     fn rs_tables_game_cb_topic_push(topic: *mut u8, kind: c_int, r: *mut u8);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_line_rec_init")] fn rs_tables_game_cb_line_init(line: *mut u8, text: *const c_char, kind: c_int, who: *const c_char);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_append_action")] fn rs_tables_game_cb_line_append_action(line: *mut u8, a: *mut u8);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_dialogue_action_init")] fn rs_tables_game_cb_action_init(a: *mut u8, name: *const c_char, kind: c_int, value: c_int, species: c_int);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_item_type_find")] fn rs_tables_game_cb_item_type_find(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_ls_core_level_script_find")] fn rs_tables_game_cb_level_script_find(name: *const c_char) -> c_int;
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_parse_strings_trim_whitespace")] fn rs_tables_game_cb_trim_whitespace(dest: *mut c_char, src: *const c_char, max: c_int);
-    #[cfg_attr(feature = "retired_tables_game", link_name = "rs_ls_core_quest_find_by_name")] fn rs_tables_game_cb_quest_find_by_name(name: *const c_char) -> c_int;
+    #[link_name = "rs_dialogue_line_rec_init"] fn rs_tables_game_cb_line_init(line: *mut u8, text: *const c_char, kind: c_int, who: *const c_char);
+    #[link_name = "rs_dialogue_append_action"] fn rs_tables_game_cb_line_append_action(line: *mut u8, a: *mut u8);
+    #[link_name = "rs_dialogue_action_init"] fn rs_tables_game_cb_action_init(a: *mut u8, name: *const c_char, kind: c_int, value: c_int, species: c_int);
+    #[link_name = "rs_item_type_find"] fn rs_tables_game_cb_item_type_find(name: *const c_char) -> c_int;
+    #[link_name = "rs_ls_core_level_script_find"] fn rs_tables_game_cb_level_script_find(name: *const c_char) -> c_int;
+    #[link_name = "rs_parse_strings_trim_whitespace"] fn rs_tables_game_cb_trim_whitespace(dest: *mut c_char, src: *const c_char, max: c_int);
+    #[link_name = "rs_ls_core_quest_find_by_name"] fn rs_tables_game_cb_quest_find_by_name(name: *const c_char) -> c_int;
     fn rs_tables_game_cb_savegame_used() -> c_int;
 
     // the C library (the same CRT functions the C++ calls)
@@ -300,7 +300,6 @@ extern "C" {
     fn cos(x: f64) -> f64;
 
     // the C++'s data
-    #[cfg(not(all(feature = "retired_tables_game", feature = "data_first_auto")))] static tables_game_gs_d: GsData;
     static mut item_types: [u8; IT_SIZE * 0x209];
     static mut num_item_types: i32;
     static mut items_alloc_pool: u8; // NoRlsAllocPool (address only)
@@ -1942,9 +1941,7 @@ pub unsafe extern "C" fn rs_tables_game_frame_conversation_parse_table(conv: *mu
 }
 
 // --retire tables_game (round 15 stage 2, 2026-12-23): gamesound.cpp's pointer table, here, where the data is.
-#[cfg(all(feature = "retired_tables_game", feature = "data_first_auto"))]
 unsafe impl Sync for GsData {}
-#[cfg(all(feature = "retired_tables_game", feature = "data_first_auto"))]
 static tables_game_gs_d: GsData = {
     extern "C" {
         #[link_name = "game_gamesound$_ZL18surface_type_names"]

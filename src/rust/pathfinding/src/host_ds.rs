@@ -50,17 +50,7 @@ const FNV_PRIME: u64 = 1099511628211;
 #[path = "host_ds/state.rs"]
 pub mod state;
 use state::*;
-#[cfg(feature = "retired_ds_trace")]
 use super::host_api::ini_int as ds_trace_host_ini_int;
-#[cfg(not(feature = "retired_ds_trace"))]
-extern "C" {
-    fn ds_trace_host_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-}
-#[cfg(not(feature = "retired_host_ds"))]
-extern "C" {
-    fn ds_shim_mode() -> c_int;
-    fn modern_rust_host() -> c_int;
-}
 extern "C" {
     fn calloc(n: usize, size: usize) -> *mut c_void;
     // the interface ids (dxguid; vsdk/snd/ds.h declares them)
@@ -73,7 +63,7 @@ extern "C" {
 // callback passed through as a pointer.
 extern "system" {
     fn DirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
-    #[cfg_attr(feature = "retired_host_ds", link_name = "DirectSoundCreate")] fn EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
+    #[link_name = "DirectSoundCreate"] fn EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
     fn CoUninitialize();
     fn acmGetVersion() -> u32;
     fn acmDriverEnum(f: *const c_void, instance: usize, flags: u32) -> MMRESULT;
@@ -105,90 +95,12 @@ extern "system" {
 }
 
 // The C++ host (modern/ds_shims.cpp, renamed under RUST_HOST_DS; not in the rehearsal exe).
-#[cfg(not(feature = "retired_host_ds"))]
-extern "C" {
-    fn cpp_ds_shim_DirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_CoUninitialize();
-    fn cpp_ds_shim_query_interface(this: *mut c_void, iid: *const c_void, out: *mut *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_add_ref(this: *mut c_void) -> u32;
-    fn cpp_ds_shim_release(this: *mut c_void) -> u32;
-    fn cpp_ds_shim_ds_create_sound_buffer(this: *mut c_void, desc: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_ds_duplicate_sound_buffer(this: *mut c_void, src: *mut c_void, out: *mut *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_ds_set_cooperative_level(this: *mut c_void, hwnd: *mut c_void, level: u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_get_caps(this: *mut c_void, caps: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_dsb_get_current_position(this: *mut c_void, play: *mut u32, write: *mut u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_get_frequency(this: *mut c_void, freq: *mut u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_get_status(this: *mut c_void, status: *mut u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_lock(this: *mut c_void, offset: u32, bytes: u32, p1: *mut *mut c_void, n1: *mut u32, p2: *mut *mut c_void,
-                            n2: *mut u32, flags: u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_play(this: *mut c_void, reserved1: u32, priority: u32, flags: u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_set_format(this: *mut c_void, fmt: *const c_void) -> HRESULT;
-    fn cpp_ds_shim_dsb_set_volume(this: *mut c_void, v: i32) -> HRESULT;
-    fn cpp_ds_shim_dsb_set_pan(this: *mut c_void, v: i32) -> HRESULT;
-    fn cpp_ds_shim_dsb_set_frequency(this: *mut c_void, v: u32) -> HRESULT;
-    fn cpp_ds_shim_dsb_stop(this: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_dsb_unlock(this: *mut c_void, p1: *mut c_void, n1: u32, p2: *mut c_void, n2: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3db_set_max_distance(this: *mut c_void, d: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3db_set_min_distance(this: *mut c_void, d: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3db_set_mode(this: *mut c_void, mode: u32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3db_set_position(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3db_set_velocity(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_set_doppler_factor(this: *mut c_void, f: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_set_orientation(this: *mut c_void, fx: f32, fy: f32, fz: f32, tx: f32, ty: f32, tz: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_set_position(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_set_rolloff_factor(this: *mut c_void, f: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_set_velocity(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT;
-    fn cpp_ds_shim_ds3dl_commit_deferred_settings(this: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_ksps_get(this: *mut c_void, set: *const c_void, id: u32, inst: *mut c_void, inst_len: u32, data: *mut c_void,
-                            len: u32, returned: *mut u32) -> HRESULT;
-    fn cpp_ds_shim_ksps_set(this: *mut c_void, set: *const c_void, id: u32, inst: *mut c_void, inst_len: u32, data: *mut c_void,
-                            len: u32) -> HRESULT;
-    fn cpp_ds_shim_ksps_query_support(this: *mut c_void, set: *const c_void, id: u32, support: *mut u32) -> HRESULT;
-    fn cpp_ds_unshimmed(this: *mut c_void) -> HRESULT;
-    fn cpp_ds_shim_acmGetVersion() -> u32;
-    fn cpp_ds_shim_acmDriverEnum(f: *const c_void, instance: usize, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmDriverDetailsA(id: *mut c_void, details: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmMetrics(obj: *mut c_void, metric: u32, out: *mut c_void) -> MMRESULT;
-    fn cpp_ds_shim_acmDriverOpen(out: *mut *mut c_void, id: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmDriverPriority(id: *mut c_void, priority: u32, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmDriverClose(h: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamOpen(out: *mut *mut c_void, drv: *mut c_void, src: *mut c_void, dst: *mut c_void, filter: *mut c_void,
-                                 callback: usize, instance: usize, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamClose(s: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamSize(s: *mut c_void, input: u32, output: *mut u32, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamPrepareHeader(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamConvert(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_acmStreamUnprepareHeader(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioOpenA(path: *mut c_char, info: *mut c_void, flags: u32) -> *mut c_void;
-    fn cpp_ds_shim_mmioClose(h: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioSeek(h: *mut c_void, offset: i32, origin: c_int) -> i32;
-    fn cpp_ds_shim_mmioRead(h: *mut c_void, buf: *mut c_char, n: i32) -> i32;
-    fn cpp_ds_shim_mmioDescend(h: *mut c_void, ck: *mut c_void, parent: *const c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioAscend(h: *mut c_void, ck: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioGetInfo(h: *mut c_void, info: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioAdvance(h: *mut c_void, info: *mut c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_mmioSetInfo(h: *mut c_void, info: *const c_void, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_timeSetEvent(delay: u32, resolution: u32, f: *const c_void, user: usize, flags: u32) -> MMRESULT;
-    fn cpp_ds_shim_timeKillEvent(id: u32) -> MMRESULT;
-    fn cpp_ds_shim_timeBeginPeriod(period: u32) -> MMRESULT;
-    fn cpp_ds_shim_timeEndPeriod(period: u32) -> MMRESULT;
-}
 
 /// The C++ host's turn: `[Debug] RustHost=0`, or check mode on this thread (the recorder is C++: a recorded or replayed call
 /// is the C++ shim's whole).
-#[cfg(not(feature = "retired_host_ds"))]
-#[inline]
-unsafe fn cpp_turn() -> bool {
-    modern_rust_host() == 0 || ds_shim_mode() != 0
-}
 /// `if cpp_turn() { return cpp_<name>(args) }`, absent from the rehearsal exe.
 macro_rules! cpp_or_rust {
     ($f:ident ( $($a:expr),* )) => {
-        #[cfg(not(feature = "retired_host_ds"))]
-        if cpp_turn() {
-            return $f($($a),*);
-        }
     };
 }
 

@@ -176,7 +176,7 @@ pub unsafe extern "C" fn rs_host_display_init() {
     };
     HOST_ON = !beside;
     RUST_HOST = 0;
-    MINE = cfg!(feature = "retired_host_display");
+    MINE = true;
     if !HOST_ON {
         return;
     }
@@ -285,26 +285,18 @@ pub extern "C" fn rs_host_display_ini_str(section: *const c_char, key: *const c_
 /// [Debug] RustHost: 0 the C++ host, 1 the Rust host (0 when the host is off).
 #[no_mangle]
 pub extern "C" fn modern_rust_host() -> c_int {
-    unsafe { if cfg!(feature = "retired_host_display") { 1 } else { RUST_HOST } }
+    unsafe { if true { 1 } else { RUST_HOST } }
 }
 
 /// [Debug] RustTraces (0, 1, 2).
 #[no_mangle]
 pub extern "C" fn modern_rust_traces() -> c_int {
-    #[cfg(not(feature = "retired_host_display"))]
-    if !mine() {
-        return unsafe { dh_cpp_rust_traces() };
-    }
-    unsafe { if cfg!(feature = "retired_host_display") { 1 } else { RUST_TRACES } }
+    unsafe { if true { 1 } else { RUST_TRACES } }
 }
 
 /// "dir\\trace.txt" -> "dir\\trace.rs.txt"; the length, or -1 when it does not fit.
 #[no_mangle]
 pub unsafe extern "C" fn modern_rust_trace_path(path: *const c_char, out: *mut c_char, size: c_int) -> c_int {
-    #[cfg(not(feature = "retired_host_display"))]
-    if !mine() {
-        return dh_cpp_rust_trace_path(path, out, size);
-    }
     let n = cstrlen(path);
     if (n + 3 + 1) as i64 > size as i64 {
         return -1;

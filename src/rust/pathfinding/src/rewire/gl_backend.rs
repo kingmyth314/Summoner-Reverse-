@@ -80,8 +80,7 @@ pub unsafe extern "C" fn gl_backend_cb_message(which: i32, n: i32) {
 #[no_mangle]
 pub unsafe extern "C" fn gl_backend_cb_swap_buffers() {
     extern "C" {
-        #[cfg_attr(not(feature = "retired_host_display"), link_name = "_Z19modern_swap_buffersP5HDC__")]
-        #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_display_swap_buffers")]
+        #[link_name = "rs_host_display_swap_buffers"]
         fn modern_swap_buffers(dc: *mut c_void) -> i32;
     }
     modern_swap_buffers(gl_hdc);

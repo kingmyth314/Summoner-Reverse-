@@ -7,7 +7,7 @@ use super::maths;
 use super::*;
 
 extern "C" {
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vq_q_normalize")] fn object_life_cb_quat_normalize(q: *mut f32);
+    #[link_name = "rs_vq_q_normalize"] fn object_life_cb_quat_normalize(q: *mut f32);
 }
 
 // cutscene_camera_sequence (64-bit): vtable, state, the shot fields, pos (+0x44) and orient (+0x50).
@@ -80,19 +80,19 @@ pub unsafe extern "C" fn rs_object_life_fx_summon_hook(_fx: *mut u8, _arg: i32) 
 // ---- gr_screenshot (vsdk/gr.cpp) -----------------------------------------------------------------------------------
 extern "C" {
     static mut gr_screen: u8; // gr__Screen
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_allocators_new")] fn object_life_cb_new_array(n: usize) -> *mut u8;
+    #[link_name = "rs_allocators_new"] fn object_life_cb_new_array(n: usize) -> *mut u8;
     fn object_life_cb_delete_array(p: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_gr2d_read_backbuffer")] fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32;
+    #[link_name = "rs_gr2d_read_backbuffer"] fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32;
     fn object_life_cb_screenshot_error();
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_bitmaps_tga_rle_encode_row")] fn object_life_cb_tga_rle_encode_row(dst: *mut u8, src: *mut u8, dst_bpp: i32, src_bpp: i32, row_bytes: i32) -> i32;
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_bitmaps_jpeg_write_file")] fn object_life_cb_jpeg_write_file(name: *const i8, rgb: *mut u8, w: i32, h: i32);
+    #[link_name = "rs_bitmaps_tga_rle_encode_row"] fn object_life_cb_tga_rle_encode_row(dst: *mut u8, src: *mut u8, dst_bpp: i32, src_bpp: i32, row_bytes: i32) -> i32;
+    #[link_name = "rs_bitmaps_jpeg_write_file"] fn object_life_cb_jpeg_write_file(name: *const i8, rgb: *mut u8, w: i32, h: i32);
     fn file_objects_File_ctor(p: *mut u8);
     fn file_objects_File_dtor(p: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_open")] fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32;
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_write_uint8")] fn object_life_cb_file_write_uint8(f: *mut u8, v: u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_write_uint16")] fn object_life_cb_file_write_uint16(f: *mut u8, v: u16);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_write")] fn object_life_cb_file_write(f: *mut u8, buf: *const u8, len: i32);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_close")] fn object_life_cb_file_close(f: *mut u8) -> i32;
+    #[link_name = "rs_vfile_File_open"] fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32;
+    #[link_name = "rs_vfile_File_write_uint8"] fn object_life_cb_file_write_uint8(f: *mut u8, v: u8);
+    #[link_name = "rs_vfile_File_write_uint16"] fn object_life_cb_file_write_uint16(f: *mut u8, v: u16);
+    #[link_name = "rs_vfile_File_write"] fn object_life_cb_file_write(f: *mut u8, buf: *const u8, len: i32);
+    #[link_name = "rs_vfile_File_close"] fn object_life_cb_file_close(f: *mut u8) -> i32;
     fn strcpy(d: *mut i8, s: *const i8) -> *mut i8;
     fn strcat(d: *mut i8, s: *const i8) -> *mut i8;
 }
@@ -229,7 +229,7 @@ pub unsafe extern "C" fn rs_object_life_cutscene_camera_sequence_ctor(_p: *mut u
 
 // ---- snd_file_exists (vsdk/unnamed_snd_0x5204c0.cpp) ----------------------------------------------------------------
 extern "C" {
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_vfile_File_find")] fn object_life_cb_file_find(f: *mut u8, name: *const i8, path_id: i32) -> bool;
+    #[link_name = "rs_vfile_File_find"] fn object_life_cb_file_find(f: *mut u8, name: *const i8, path_id: i32) -> bool;
     fn strrchr(s: *const i8, c: i32) -> *const i8;
 }
 /// snd_file_exists 0x5219a0: the name after its last backslash, searched in every path (9999999); its File is the C++

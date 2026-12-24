@@ -253,24 +253,24 @@ mod game {
         // The shims (modern/rust_items.cpp).
         fn rs_cb_it_pool_init(buffer: *mut c_void, size: c_int);
         fn rs_cb_it_pool_reset();
-        #[cfg_attr(feature = "retired_items", link_name = "rs_tables_game_frame_materials_parse_table")] fn rs_cb_it_materials_parse_table();
-        #[cfg_attr(feature = "retired_items", link_name = "rs_tables_game_frame_items_parse_table")] fn rs_cb_it_items_parse_table();
-        #[cfg_attr(feature = "retired_items", link_name = "rs_skeleton_vim_free")] fn rs_cb_it_vim_free(mesh: *mut c_void);
-        #[cfg_attr(feature = "retired_items", link_name = "rs_ls_core_name_hash_nocase")] fn rs_cb_it_name_hash_nocase(name: *const c_char) -> c_int;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_char_harm_skill_allowed")] fn rs_cb_it_skill_allowed(c: *mut u8, skill: c_int) -> bool;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_char_harm_get_skill")] fn rs_cb_it_get_skill(c: *mut u8, skill: c_int) -> f32;
+        #[link_name = "rs_tables_game_frame_materials_parse_table"] fn rs_cb_it_materials_parse_table();
+        #[link_name = "rs_tables_game_frame_items_parse_table"] fn rs_cb_it_items_parse_table();
+        #[link_name = "rs_skeleton_vim_free"] fn rs_cb_it_vim_free(mesh: *mut c_void);
+        #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_cb_it_name_hash_nocase(name: *const c_char) -> c_int;
+        #[link_name = "rs_char_harm_skill_allowed"] fn rs_cb_it_skill_allowed(c: *mut u8, skill: c_int) -> bool;
+        #[link_name = "rs_char_harm_get_skill"] fn rs_cb_it_get_skill(c: *mut u8, skill: c_int) -> f32;
         fn rs_cb_it_savegame_get_int(level: c_int, name: *const c_char) -> c_int;
         fn rs_cb_it_savegame_get_flag(level: c_int, name: *const c_char) -> c_int;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_parse_strings_int_to_string_with_commas")] fn rs_cb_it_int_to_string_with_commas(dest: *mut c_char, size: c_int, value: c_int) -> *mut c_char;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_localize_string_or_invalid")] fn rs_cb_it_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_localize_item_name")] fn rs_cb_it_localize_item_name(name: *const c_char) -> *mut c_char;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_gr2d_split_str")] fn rs_cb_it_gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int,
+        #[link_name = "rs_parse_strings_int_to_string_with_commas"] fn rs_cb_it_int_to_string_with_commas(dest: *mut c_char, size: c_int, value: c_int) -> *mut c_char;
+        #[link_name = "rs_localize_string_or_invalid"] fn rs_cb_it_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
+        #[link_name = "rs_localize_item_name"] fn rs_cb_it_localize_item_name(name: *const c_char) -> *mut c_char;
+        #[link_name = "rs_gr2d_split_str"] fn rs_cb_it_gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int,
                                  ignore: c_char, font: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_mem_time_DebugError")] fn rs_cb_it_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
-        #[cfg_attr(feature = "retired_items", link_name = "rs_shops_items_reset_paging")] fn rs_cb_it_items_reset_paging();
-        #[cfg_attr(feature = "retired_items", link_name = "rs_shops_item_page_in")] fn rs_cb_it_item_page_in(type_: c_int, slot: c_int, unused: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_items", link_name = "rs_shops_item_page_out_all")] fn rs_cb_it_item_page_out_all(slot: c_int);
-        #[cfg_attr(feature = "retired_items", link_name = "rs_shops_find_player_slot")] fn rs_cb_it_find_player_slot(c: *mut u8, slot1: *mut c_int, slot2: *mut c_int);
+        #[link_name = "rs_mem_time_DebugError"] fn rs_cb_it_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
+        #[link_name = "rs_shops_items_reset_paging"] fn rs_cb_it_items_reset_paging();
+        #[link_name = "rs_shops_item_page_in"] fn rs_cb_it_item_page_in(type_: c_int, slot: c_int, unused: c_int) -> c_int;
+        #[link_name = "rs_shops_item_page_out_all"] fn rs_cb_it_item_page_out_all(slot: c_int);
+        #[link_name = "rs_shops_find_player_slot"] fn rs_cb_it_find_player_slot(c: *mut u8, slot1: *mut c_int, slot2: *mut c_int);
     }
     use crate::glue::cfmt::{printf, sprintf};
 

@@ -63,7 +63,6 @@ fn ffmpeg_lines(o: &mut String, fault: u32) {
         LIBSWSCALE_VERSION_MAJOR LIBSWRESAMPLE_VERSION_MAJOR AV_NUM_DATA_POINTERS);
 }
 
-#[cfg(feature = "host_vulkan")]
 fn shader_lines(o: &mut String, fault: u32) {
     for (i, (id, w)) in super::vk_shaders::VK_SHADERS.iter().enumerate() {
         let _ = write!(o, "spv {id} {}", w.len());
@@ -81,7 +80,6 @@ fn host_ffi_dump() {
     let fault: u32 = std::env::var("HOST_FFI_FAULT").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
     let mut o = String::new();
     ffmpeg_lines(&mut o, fault);
-    #[cfg(feature = "host_vulkan")]
     {
         let mut v = String::new();
         super::vk_layout_gen::dump(&mut v);

@@ -254,46 +254,46 @@ extern "C" {
     fn listbox_cb_v_send_event(g: *mut c_void, event: i32, value: i32) -> bool;
     fn listbox_cb_v_set_text(e: *mut Entry, s: *const u8);
     // the gadget base's members (qualified: ui_gadget::...), and the element's set_hidden / set_visible
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_is_hidden")] fn listbox_cb_g_is_hidden(g: *mut c_void) -> bool;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_is_mouse_over")] fn listbox_cb_g_is_mouse_over(g: *mut c_void) -> bool;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_has_hotkey")] fn listbox_cb_g_has_hotkey(g: *mut c_void, key: i32) -> bool;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_set_focus")] fn listbox_cb_g_set_focus(g: *mut c_void);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_get_screen_x")] fn listbox_cb_g_screen_x(g: *mut c_void, off: i32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_get_screen_y")] fn listbox_cb_g_screen_y(g: *mut c_void, off: i32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_init")] fn listbox_cb_g_init(g: *mut c_void, window: *mut c_void, ty: i32, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_process")] fn listbox_cb_g_process(g: *mut c_void, key: i32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_draw")] fn listbox_cb_g_draw(g: *mut c_void);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_dtor")] fn listbox_cb_g_dtor(g: *mut c_void);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_g_draw_sunken")] fn listbox_cb_g_draw_sunken(g: *mut c_void, colors: *mut Color, width: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_el_set_hidden")] fn listbox_cb_el_set_hidden(e: *mut c_void, hide: bool);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_el_set_visible")] fn listbox_cb_el_set_visible(e: *mut c_void, show: bool);
+    #[link_name = "rs_ui_gadget_is_hidden"] fn listbox_cb_g_is_hidden(g: *mut c_void) -> bool;
+    #[link_name = "rs_ui_gadget_is_mouse_over"] fn listbox_cb_g_is_mouse_over(g: *mut c_void) -> bool;
+    #[link_name = "rs_ui_gadget_has_hotkey"] fn listbox_cb_g_has_hotkey(g: *mut c_void, key: i32) -> bool;
+    #[link_name = "rs_ui_gadget_set_focus"] fn listbox_cb_g_set_focus(g: *mut c_void);
+    #[link_name = "rs_ui_gadget_get_screen_x"] fn listbox_cb_g_screen_x(g: *mut c_void, off: i32) -> i32;
+    #[link_name = "rs_ui_gadget_get_screen_y"] fn listbox_cb_g_screen_y(g: *mut c_void, off: i32) -> i32;
+    #[link_name = "rs_ui_gadget_init"] fn listbox_cb_g_init(g: *mut c_void, window: *mut c_void, ty: i32, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
+    #[link_name = "rs_ui_gadget_process"] fn listbox_cb_g_process(g: *mut c_void, key: i32) -> i32;
+    #[link_name = "rs_ui_gadget_draw"] fn listbox_cb_g_draw(g: *mut c_void);
+    #[link_name = "rs_ui_gadget_dtor"] fn listbox_cb_g_dtor(g: *mut c_void);
+    #[link_name = "rs_ui_widgets_g_draw_sunken"] fn listbox_cb_g_draw_sunken(g: *mut c_void, colors: *mut Color, width: i32);
+    #[link_name = "rs_ui_widgets_el_set_hidden"] fn listbox_cb_el_set_hidden(e: *mut c_void, hide: bool);
+    #[link_name = "rs_ui_widgets_el_set_visible"] fn listbox_cb_el_set_visible(e: *mut c_void, show: bool);
     // the scroll bars and their buttons
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_set_range")] fn listbox_cb_sl_set_range(s: *mut c_void, content: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_set_pos")] fn listbox_cb_sl_set_pos(s: *mut c_void, pos: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_get_pos")] fn listbox_cb_sl_get_pos(s: *mut c_void) -> i32;
+    #[link_name = "rs_ui_widgets_sl_set_range"] fn listbox_cb_sl_set_range(s: *mut c_void, content: i32);
+    #[link_name = "rs_ui_widgets_sl_set_pos"] fn listbox_cb_sl_set_pos(s: *mut c_void, pos: i32);
+    #[link_name = "rs_ui_widgets_sl_get_pos"] fn listbox_cb_sl_get_pos(s: *mut c_void) -> i32;
     fn listbox_cb_sl_new() -> *mut c_void;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_create_scrollbar")] fn listbox_cb_sl_create_scrollbar(s: *mut c_void, lb: *mut c_void, horizontal: bool, marker: i32, id: i32, flags: i32, owned: bool);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_button_was_clicked")] fn listbox_cb_btn_was_clicked(b: *mut c_void) -> bool;
+    #[link_name = "rs_ui_widgets_sl_create_scrollbar"] fn listbox_cb_sl_create_scrollbar(s: *mut c_void, lb: *mut c_void, horizontal: bool, marker: i32, id: i32, flags: i32, owned: bool);
+    #[link_name = "rs_ui_gadget_button_was_clicked"] fn listbox_cb_btn_was_clicked(b: *mut c_void) -> bool;
     // the entries (new / delete as the unit's types)
     fn listbox_cb_new_entry(preallocated: bool) -> *mut Entry;
     fn listbox_cb_delete_entry(e: *mut Entry, preallocated: bool);
     fn listbox_cb_delete_base(e: *mut Entry);
     // sound, timer, keys, strings
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_play_sound")] fn listbox_cb_play_sound(index: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_mem_time_rt_SetTimeout")] fn listbox_cb_timer_set(t: *mut u32, ms: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_mem_time_rt_GetElapsedTime")] fn listbox_cb_timer_elapsed_ms(t: *mut u32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_input_os_key_to_ascii")] fn listbox_cb_key_to_ascii(key: i32) -> i32;
+    #[link_name = "rs_ui_widgets_play_sound"] fn listbox_cb_play_sound(index: i32);
+    #[link_name = "rs_mem_time_rt_SetTimeout"] fn listbox_cb_timer_set(t: *mut u32, ms: i32);
+    #[link_name = "rs_mem_time_rt_GetElapsedTime"] fn listbox_cb_timer_elapsed_ms(t: *mut u32) -> i32;
+    #[link_name = "rs_input_os_key_to_ascii"] fn listbox_cb_key_to_ascii(key: i32) -> i32;
     fn listbox_cb_tolower(c: i32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_parse_strings_trim_whitespace")] fn listbox_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32);
+    #[link_name = "rs_parse_strings_trim_whitespace"] fn listbox_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32);
     fn listbox_cb_stricmp(a: *const u8, b: *const u8) -> i32;
     // 2D (the widescreen wrappers under FIXED_BUILD; the modes are read on the C++ side)
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_get_font_height")] fn listbox_cb_gr_font_height(font: i32) -> i32;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_font_fit_string")] fn listbox_cb_gr_fit_string(split: *mut i32, s: *mut u8, max_w: i32, font: i32) -> *mut u8;
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_get_string_size")] fn listbox_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_reset_clip")] fn listbox_cb_gr_reset_clip();
-    #[cfg_attr(feature = "retired_listbox", link_name = "_ZN2gr11ui_set_clipEiiii")] fn listbox_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_set_color")] fn listbox_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_set_color_ptr")] fn listbox_cb_gr_set_color_ptr(c: *mut Color);
+    #[link_name = "rs_gr2d_get_font_height"] fn listbox_cb_gr_font_height(font: i32) -> i32;
+    #[link_name = "rs_gr2d_font_fit_string"] fn listbox_cb_gr_fit_string(split: *mut i32, s: *mut u8, max_w: i32, font: i32) -> *mut u8;
+    #[link_name = "rs_gr2d_get_string_size"] fn listbox_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32);
+    #[link_name = "rs_gr2d_reset_clip"] fn listbox_cb_gr_reset_clip();
+    #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn listbox_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
+    #[link_name = "rs_gr2d_set_color"] fn listbox_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
+    #[link_name = "rs_gr2d_set_color_ptr"] fn listbox_cb_gr_set_color_ptr(c: *mut Color);
     fn listbox_cb_gr_bitmap(bm: i32, x: i32, y: i32);
     fn listbox_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32);
 }

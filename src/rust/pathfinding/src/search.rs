@@ -237,17 +237,17 @@ extern "C" {
     // The shims (modern/rust_pathfinding.cpp; the replay harness links the same file).
     fn rs_cb_num_doors() -> i32;
     fn rs_cb_door_is_open(door: i32, fraction: f32) -> bool;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_segment_hits_prim")] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_spline_get")] fn rs_cb_avoid_spline_get(i: i32) -> *mut avoid_spline;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_spline_point_get")] fn rs_cb_avoid_spline_point_get(i: i32) -> *mut avoid_spline_point;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_poly_get")] fn rs_cb_avoid_poly_get(sl: *mut avoid_seglist) -> *mut avoid_poly;
+    #[link_name = "rs_avoidance_avoid_segment_hits_prim"] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
+    #[link_name = "rs_avoidance_avoid_spline_get"] fn rs_cb_avoid_spline_get(i: i32) -> *mut avoid_spline;
+    #[link_name = "rs_avoidance_avoid_spline_point_get"] fn rs_cb_avoid_spline_point_get(i: i32) -> *mut avoid_spline_point;
+    #[link_name = "rs_avoidance_avoid_poly_get"] fn rs_cb_avoid_poly_get(sl: *mut avoid_seglist) -> *mut avoid_poly;
     fn rs_cb_rect2d_overlap(a: *const rect2d, b: *const rect2d) -> bool;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_prim_from_segment")] fn rs_cb_avoid_prim_from_segment(out: *mut avoid_prim, a: *const vector2, b: *const vector2);
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_prim_overlap")] fn rs_cb_avoid_prim_overlap(a: *const avoid_obstacle, b: *const avoid_prim, margin: f32) -> bool;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_avoidance_avoid_poly_add_search_nodes")] fn rs_cb_avoid_poly_add_search_nodes(seg: *const avoid_prim, ob: *const avoid_obstacle) -> f32;
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_visibility_states_determine_point_visibility")] fn rs_cb_determine_point_visibility(pt: *const vector2, layer: i32);
+    #[link_name = "rs_avoidance_avoid_prim_from_segment"] fn rs_cb_avoid_prim_from_segment(out: *mut avoid_prim, a: *const vector2, b: *const vector2);
+    #[link_name = "rs_avoidance_avoid_prim_overlap"] fn rs_cb_avoid_prim_overlap(a: *const avoid_obstacle, b: *const avoid_prim, margin: f32) -> bool;
+    #[link_name = "rs_avoidance_avoid_poly_add_search_nodes"] fn rs_cb_avoid_poly_add_search_nodes(seg: *const avoid_prim, ob: *const avoid_obstacle) -> f32;
+    #[link_name = "rs_visibility_states_determine_point_visibility"] fn rs_cb_determine_point_visibility(pt: *const vector2, layer: i32);
     fn rs_cb_pf_debug_search_step(sx: f32, sy: f32, gx: f32, gy: f32, to: *mut pf_vis_node, from: *mut pf_vis_node, unused: i32, range: f32);
-    #[cfg_attr(feature = "retired_pathfinding", link_name = "rs_mem_time_timer_get")] fn rs_cb_timer_get(scale: i32) -> i32;
+    #[link_name = "rs_mem_time_timer_get"] fn rs_cb_timer_get(scale: i32) -> i32;
     fn rs_cb_path_pool_empty();
 }
 
@@ -300,10 +300,7 @@ rs_counters!(rs_pathfinding_counters, PfCounters, C_COUNT);
 
 /// The precision of the C++'s float expressions: f64 (the feature naive_f32, an experiment only, makes it f32: the
 /// "obvious" port, to measure what the differential tests catch; pfgeom.rs has the same switch).
-#[cfg(not(feature = "naive_f32"))]
 type Wide = f64;
-#[cfg(feature = "naive_f32")]
-type Wide = f32;
 
 #[inline(always)]
 fn w(x: f32) -> Wide {

@@ -6,20 +6,6 @@
 
 use core::ffi::{c_char, c_int};
 
-#[cfg(not(feature = "retired_host_display"))]
-extern "C" {
-    #[link_name = "_Z11modern_hostv"]
-    fn c_host() -> bool;
-    #[link_name = "_Z14modern_ini_intPKcS0_i"]
-    fn c_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    #[link_name = "_Z14modern_ini_strPKcS0_S0_Pci"]
-    fn c_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    #[link_name = "_Z10modern_dirv"]
-    fn c_dir() -> *const c_char;
-    #[link_name = "_Z10modern_logPKcz"]
-    fn c_log(fmt: *const c_char, ...);
-}
-#[cfg(feature = "retired_host_display")]
 extern "C" {
     #[link_name = "rs_host_display_host"]
     fn c_host() -> c_int;
@@ -35,11 +21,6 @@ extern "C" {
 
 /// modern_host(): the in-source host is on (SummonerFix is not loaded).
 pub unsafe fn host() -> c_int {
-    #[cfg(not(feature = "retired_host_display"))]
-    {
-        c_host() as c_int
-    }
-    #[cfg(feature = "retired_host_display")]
     {
         c_host()
     }
@@ -55,9 +36,6 @@ pub unsafe fn dir() -> *const c_char {
 }
 /// modern_log("%s", line).
 pub unsafe fn log(line: *const c_char) {
-    #[cfg(not(feature = "retired_host_display"))]
-    c_log(c"%s".as_ptr(), line);
-    #[cfg(feature = "retired_host_display")]
     c_log(line);
 }
 

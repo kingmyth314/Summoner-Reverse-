@@ -42,16 +42,7 @@ extern "C" {
     fn setvbuf(f: *mut c_void, buf: *mut c_char, mode: c_int, size: usize) -> c_int;
 }
 // Round 15: the --retire build has no ds_shims.cpp; the host's names directly.
-#[cfg(feature = "retired_ds_trace")]
 use super::host_api::{dir as ds_trace_host_dir, ini_int as ds_trace_host_ini_int, ini_str as ds_trace_host_ini_str, log as ds_trace_host_log};
-#[cfg(not(feature = "retired_ds_trace"))]
-extern "C" {
-    // The host's settings and log (modern/modern.h, C++ until stage 2): extern "C" wrappers in modern/ds_shims.cpp.
-    fn ds_trace_host_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    fn ds_trace_host_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    fn ds_trace_host_dir() -> *const c_char;
-    fn ds_trace_host_log(s: *const c_char);
-}
 extern "system" {
     fn GetCurrentThreadId() -> u32;
     fn CreateDirectoryA(name: *const c_char, sa: *mut c_void) -> i32;

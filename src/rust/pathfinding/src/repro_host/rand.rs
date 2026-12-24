@@ -4,7 +4,7 @@
 //! **The per-thread state** is one Win32 TLS slot holding the value itself (stable Rust without std has no `thread_local`): the call
 //! count in the high half, `holdrand ^ 1` in the low half, so a new thread's zero means state 1, 0 calls. The slot's
 //! functions set the thread's last error, which the C++'s `thread_local` did not touch, so it is put back.
-#![cfg_attr(feature = "retired_harness", allow(unused_imports))]
+#![allow(unused_imports)]
 use super::{compared, fault, side, BOTH, CPP, K_RAND, RUST};
 use core::cell::UnsafeCell;
 use core::ffi::{c_int, c_void};
@@ -24,13 +24,6 @@ extern "system" {
 }
 extern "C" {
     fn abort() -> !;
-}
-#[cfg(not(feature = "retired_harness"))]
-extern "C" {
-    fn cpp_repro_rand() -> c_int;
-    fn cpp_repro_srand(seed: u32);
-    fn cpp_repro_rand_get(s: *mut RandState);
-    fn cpp_repro_rand_set(s: *const RandState);
 }
 
 /// include/modern/repro_rand.h `repro_rand_state`.
@@ -143,26 +136,12 @@ pub unsafe extern "C" fn rand() -> c_int {
     if s == RUST {
         return rs_rand();
     }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        // black_box: a call, not a tail jump, so that the C++'s log skips the same frames on every path
-        let c = core::hint::black_box(cpp_repro_rand());
-        if s != CPP {
-            compared(K_RAND, c as i64, rs_rand() as i64);
-        }
-        c
-    }
-    #[cfg(feature = "retired_harness")]
     0 // side() is RUST there
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn srand(seed: u32) {
     let s = side();
-    #[cfg(not(feature = "retired_harness"))]
-    if s != RUST {
-        cpp_repro_srand(seed);
-    }
     if s != CPP {
         rs_srand(seed);
     }
@@ -188,23 +167,10 @@ pub unsafe extern "C" fn repro_rand_get(out: *mut RandState) {
         *out = rs_get();
         return;
     }
-    #[cfg(not(feature = "retired_harness"))]
-    {
-        cpp_repro_rand_get(out);
-        if s == BOTH {
-            let r = rs_get();
-            let c = *out;
-            compared(K_RAND, (c.holdrand as i64) << 31 ^ c.calls as i64, (r.holdrand as i64) << 31 ^ r.calls as i64);
-        }
-    }
 }
 #[no_mangle]
 pub unsafe extern "C" fn repro_rand_set(p: *const RandState) {
     let s = side();
-    #[cfg(not(feature = "retired_harness"))]
-    if s != RUST {
-        cpp_repro_rand_set(p);
-    }
     if s != CPP {
         rs_set(&*p);
     }

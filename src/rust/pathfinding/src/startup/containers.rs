@@ -8,7 +8,7 @@ const CONTAINER_SIZE: usize = 312; // 64-bit sizeof(container) (data/ai/hand_gam
 
 extern "C" {
     static mut containers: [u8; MAX_CONTAINERS * CONTAINER_SIZE];
-    #[cfg_attr(feature = "retired_startup", link_name = "_ZN9containerC1Ev")] fn startup_c_container(p: *mut c_void);
+    #[link_name = "_ZN9containerC1Ev"] fn startup_c_container(p: *mut c_void);
 }
 
 #[no_mangle]

@@ -4,7 +4,7 @@
 use super::*;
 
 extern "C" {
-    #[cfg_attr(feature = "retired_startup", link_name = "_ZN9CharacterC1Ev")] fn startup_c_character(p: *mut core::ffi::c_void);
+    #[link_name = "_ZN9CharacterC1Ev"] fn startup_c_character(p: *mut core::ffi::c_void);
     static mut living_list: [u8; 2088];
     static mut living_list_inactive: [u8; 2088];
     static mut ccmd_immortal: ConsoleCommand;

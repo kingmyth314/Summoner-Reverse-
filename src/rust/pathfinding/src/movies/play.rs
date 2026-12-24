@@ -15,19 +15,19 @@ extern "C" {
     fn mv_bink_handle_ptr() -> *mut *mut c_void;
     fn mv_gl_pixels_ptr() -> *mut *mut u8;
     fn mv_gl_bitmap_ptr() -> *mut c_int;
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_input_os_os_get_main_wnd")] fn mv_main_wnd() -> *mut c_void;
+    #[link_name = "rs_input_os_os_get_main_wnd"] fn mv_main_wnd() -> *mut c_void;
     fn mv_make_movie_path(filename: *const c_char, out: *mut c_char);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_file_objects_File_ctor")] fn mv_file_construct(p: *mut c_void);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_file_objects_File_dtor")] fn mv_file_destruct(p: *mut c_void);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_reset_clip")] fn mv_reset_clip();
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_set_color")] fn mv_set_color(r: c_int, g: c_int, b: c_int, a: c_int);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_clear")] fn mv_clear();
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_flip")] fn mv_flip();
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_input_os_os_poll")] fn mv_os_poll();
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_input_os_key_inkey")] fn mv_key_inkey() -> c_int;
+    #[link_name = "rs_file_objects_File_ctor"] fn mv_file_construct(p: *mut c_void);
+    #[link_name = "rs_file_objects_File_dtor"] fn mv_file_destruct(p: *mut c_void);
+    #[link_name = "rs_gr2d_reset_clip"] fn mv_reset_clip();
+    #[link_name = "rs_gr2d_set_color"] fn mv_set_color(r: c_int, g: c_int, b: c_int, a: c_int);
+    #[link_name = "rs_gr2d_clear"] fn mv_clear();
+    #[link_name = "rs_gr2d_flip"] fn mv_flip();
+    #[link_name = "rs_input_os_os_poll"] fn mv_os_poll();
+    #[link_name = "rs_input_os_key_inkey"] fn mv_key_inkey() -> c_int;
     fn mv_gr_mode() -> c_int;
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_screen_width")] fn mv_screen_width() -> c_int;
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_screen_height")] fn mv_screen_height() -> c_int;
+    #[link_name = "rs_gr2d_screen_width"] fn mv_screen_width() -> c_int;
+    #[link_name = "rs_gr2d_screen_height"] fn mv_screen_height() -> c_int;
     fn mv_gameseq_state() -> c_int;
     fn mv_glide_lock(dest: *mut *mut c_void, pitch: *mut c_int) -> c_int;
     fn mv_glide_unlock();
@@ -36,11 +36,11 @@ extern "C" {
     fn mv_d3d_restore();
     fn mv_d3d_unlock();
     fn mv_d3d_desc(dest: *mut *mut c_void, pitch: *mut c_int, pf: *mut u32);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "_Znay")] fn mv_new_pixels(n: usize) -> *mut u8;
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_allocators_delete_array")] fn mv_delete_pixels(p: *mut u8);
+    #[link_name = "_Znay"] fn mv_new_pixels(n: usize) -> *mut u8;
+    #[link_name = "rs_allocators_delete_array"] fn mv_delete_pixels(p: *mut u8);
     fn mv_bm_create(format: c_int, w: c_int, h: c_int, pixels: *mut u8) -> c_int;
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_bitmaps_release")] fn mv_bm_release(bm: c_int);
-    #[cfg_attr(feature = "retired_host_movies", link_name = "rs_gr2d_mark_texture_dirty")] fn mv_mark_texture_dirty(bm: c_int);
+    #[link_name = "rs_bitmaps_release"] fn mv_bm_release(bm: c_int);
+    #[link_name = "rs_gr2d_mark_texture_dirty"] fn mv_mark_texture_dirty(bm: c_int);
     fn mv_gr_bitmap_ui(bm: c_int, x: c_int, y: c_int);
 }
 

@@ -13,8 +13,8 @@ type Start = unsafe extern "C" fn();
 
 #[rustfmt::skip]
 const LIST: &[Start] = &[
-    #[cfg(feature = "retired_objects")] super::objects::rs_startup_item_obj_pool,
-    #[cfg(feature = "retired_mp_stub")] super::mp_stub::rs_startup_mp_stub,
+    super::objects::rs_startup_item_obj_pool,
+    super::mp_stub::rs_startup_mp_stub,
     super::vfx_mesh::rs_startup_vfx_mesh,
     super::ui_manager::rs_startup_ui_manager,
     super::snd::rs_startup_snd,
@@ -22,8 +22,8 @@ const LIST: &[Start] = &[
     super::movement::rs_startup_movement,
     super::gr_line::rs_startup_gr_line,
     super::gr_3d::rs_startup_gr_3d,
-    #[cfg(feature = "retired_gr_stub")] super::gr_stub::rs_startup_gr_glide,
-    #[cfg(feature = "retired_gr_stub")] super::gr_stub::rs_startup_gr_direct3d,
+    super::gr_stub::rs_startup_gr_glide,
+    super::gr_stub::rs_startup_gr_direct3d,
     super::gr::rs_startup_gr,
     super::effect_mem::rs_startup_effect_mem,
     super::console::rs_startup_console,
@@ -68,7 +68,7 @@ const LIST: &[Start] = &[
     super::objects::rs_startup_objects,
     super::tutorial::rs_startup_tutorial,
     super::automap::rs_startup_automap,
-    #[cfg(feature = "retired_characters")] super::living_entity::rs_startup_living_entity_pool,
+    super::living_entity::rs_startup_living_entity_pool,
     super::living_entity::rs_startup_living_entity,
     super::levelrender::rs_startup_levelrender,
     super::level_scripts_common::rs_startup_level_scripts_common,

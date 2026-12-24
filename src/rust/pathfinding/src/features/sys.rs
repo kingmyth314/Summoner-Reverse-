@@ -74,51 +74,29 @@ pub(crate) use exp_log;
 extern "C" {
     #[link_name = "_Z7exp_logPKcz"]
     pub fn exp_log_text(fmt: *const c_char, ...);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z9gr_bitmapiiiN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_bitmap")] pub fn gr_bitmap(bm: c_int, x: c_int, y: c_int, mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z12gr_bitmap_exiiiiiiiN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_bitmap_ex")] pub fn gr_bitmap_ex(bm: c_int, x: c_int, y: c_int, w: c_int, h: c_int, sx: c_int, sy: c_int, mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z19gr_bitmap_stretchediiiiiiiiiN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_bitmap_stretched")] pub fn gr_bitmap_stretched(bm: c_int, x: c_int, y: c_int, w: c_int, h: c_int, sx: c_int, sy: c_int, sw: c_int, sh: c_int,
+    #[link_name = "rs_gr2d_bitmap"] pub fn gr_bitmap(bm: c_int, x: c_int, y: c_int, mode: u32);
+    #[link_name = "rs_gr2d_bitmap_ex"] pub fn gr_bitmap_ex(bm: c_int, x: c_int, y: c_int, w: c_int, h: c_int, sx: c_int, sy: c_int, mode: u32);
+    #[link_name = "rs_gr2d_bitmap_stretched"] pub fn gr_bitmap_stretched(bm: c_int, x: c_int, y: c_int, w: c_int, h: c_int, sx: c_int, sy: c_int, sw: c_int, sh: c_int,
                                mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z15gr_bitmap_floatiffffN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_bitmap_float")] pub fn gr_bitmap_float(bm: c_int, x: f32, y: f32, scale: f32, angle: f32, mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z9gr_stringiiPKciN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_string")] pub fn gr_string(x: c_int, y: c_int, s: *const c_char, font: c_int, mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z7gr_rectiiiiN2gr4ModeEf")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_rect")] pub fn gr_rect(x: c_int, y: c_int, w: c_int, h: c_int, mode: u32, z: f32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z7gr_lineffffN2gr4ModeE")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_line")] pub fn gr_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_ZN2gr8set_clipEiiii")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_set_clip")] pub fn gr_set_clip(x: c_int, y: c_int, w: c_int, h: c_int);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z11gr_get_clipPiS_S_S_")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_get_clip")] pub fn gr_get_clip(x: *mut c_int, y: *mut c_int, w: *mut c_int, h: *mut c_int);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z15gr_screen_widthv")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_screen_width")] pub fn gr_screen_width() -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z16gr_screen_heightv")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_gr2d_screen_height")] pub fn gr_screen_height() -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z13mouse_get_posPiS_S_")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_input_os_mouse_get_pos")] pub fn mouse_get_pos(x: *mut c_int, y: *mut c_int, z: *mut c_int) -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z17gameseq_get_statev")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_game_misc_gameseq_get_state")] pub fn gameseq_get_state() -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z16hud_show_messagePKc")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_ui_core_hud_show_message")] pub fn hud_show_message(s: *const c_char);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z20bm_get_current_framei")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_bitmaps_get_current_frame")] pub fn bm_get_current_frame(bm: c_int) -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z7bm_loadPKcii")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_bitmaps_load")] pub fn bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z18bm_get_mipmap_infoiPiS_S_S_")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_bitmaps_get_mipmap_info")] pub fn bm_get_mipmap_info(bm: c_int, w: *mut c_int, h: *mut c_int, pixels: *mut c_int, levels: *mut c_int);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z14game_is_pausedv")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_level_load_game_is_paused")] pub fn game_is_paused() -> bool;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z24ui_message_box_is_activev")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_ui_core_ui_message_box_is_active")] pub fn ui_message_box_is_active() -> bool;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z25savegame_location_allowedv")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_ls_core_savegame_location_allowed")] pub fn savegame_location_allowed() -> c_int;
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z25level_format_display_namePci")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_ls_core_level_format_display_name")] pub fn level_format_display_name(out: *mut c_char, level: c_int);
-    #[cfg_attr(not(feature = "retired_host_features"), link_name = "_Z26saveload_capture_thumbnailv")]
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_saveload_capture_thumbnail")] pub fn saveload_capture_thumbnail();
+    #[link_name = "rs_gr2d_bitmap_float"] pub fn gr_bitmap_float(bm: c_int, x: f32, y: f32, scale: f32, angle: f32, mode: u32);
+    #[link_name = "rs_gr2d_string"] pub fn gr_string(x: c_int, y: c_int, s: *const c_char, font: c_int, mode: u32);
+    #[link_name = "rs_gr2d_rect"] pub fn gr_rect(x: c_int, y: c_int, w: c_int, h: c_int, mode: u32, z: f32);
+    #[link_name = "rs_gr2d_line"] pub fn gr_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
+    #[link_name = "rs_gr2d_set_clip"] pub fn gr_set_clip(x: c_int, y: c_int, w: c_int, h: c_int);
+    #[link_name = "rs_gr2d_get_clip"] pub fn gr_get_clip(x: *mut c_int, y: *mut c_int, w: *mut c_int, h: *mut c_int);
+    #[link_name = "rs_gr2d_screen_width"] pub fn gr_screen_width() -> c_int;
+    #[link_name = "rs_gr2d_screen_height"] pub fn gr_screen_height() -> c_int;
+    #[link_name = "rs_input_os_mouse_get_pos"] pub fn mouse_get_pos(x: *mut c_int, y: *mut c_int, z: *mut c_int) -> c_int;
+    #[link_name = "rs_game_misc_gameseq_get_state"] pub fn gameseq_get_state() -> c_int;
+    #[link_name = "rs_ui_core_hud_show_message"] pub fn hud_show_message(s: *const c_char);
+    #[link_name = "rs_bitmaps_get_current_frame"] pub fn bm_get_current_frame(bm: c_int) -> c_int;
+    #[link_name = "rs_bitmaps_load"] pub fn bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int;
+    #[link_name = "rs_bitmaps_get_mipmap_info"] pub fn bm_get_mipmap_info(bm: c_int, w: *mut c_int, h: *mut c_int, pixels: *mut c_int, levels: *mut c_int);
+    #[link_name = "rs_level_load_game_is_paused"] pub fn game_is_paused() -> bool;
+    #[link_name = "rs_ui_core_ui_message_box_is_active"] pub fn ui_message_box_is_active() -> bool;
+    #[link_name = "rs_ls_core_savegame_location_allowed"] pub fn savegame_location_allowed() -> c_int;
+    #[link_name = "rs_ls_core_level_format_display_name"] pub fn level_format_display_name(out: *mut c_char, level: c_int);
+    #[link_name = "rs_saveload_capture_thumbnail"] pub fn saveload_capture_thumbnail();
     #[link_name = "_Z19exp_controller_initv"]
     pub fn exp_controller_init();
     #[link_name = "_Z20exp_controller_framev"]
@@ -236,7 +214,7 @@ extern "C" {
     // levelreverb
     pub fn ft_reverb_read(name: *const c_char, text: *mut c_char, max: c_int, n: *mut c_int) -> c_int;
     pub fn ft_snd_is_eax_enabled() -> c_int;
-    #[cfg_attr(feature = "retired_host_features", link_name = "_Z22eax_set_listener_propsP21EAXLISTENERPROPERTIES")] pub fn ft_eax_set_listener_props(p: *mut c_void);
+    #[link_name = "_Z22eax_set_listener_propsP21EAXLISTENERPROPERTIES"] pub fn ft_eax_set_listener_props(p: *mut c_void);
     // cheats
     pub fn ft_key_parse(name: *const c_char) -> c_int;
     pub fn ft_gameseq_state_cur() -> c_int;
@@ -249,7 +227,7 @@ extern "C" {
     pub fn ft_gr_aspect() -> *mut f32;
     pub fn ft_gr_mode() -> c_int;
     // hires
-    #[cfg_attr(feature = "retired_host_features", link_name = "rs_files_packfile_find")] pub fn ft_packfile_find(filename: *const c_char) -> *mut c_void;
+    #[link_name = "rs_files_packfile_find"] pub fn ft_packfile_find(filename: *const c_char) -> *mut c_void;
     pub fn ft_packfile_read_header(entry: *mut c_void, hdr: *mut u8, n: c_int) -> c_int;
     pub fn ft_bm_real_size(index: c_int, w: *mut c_int, h: *mut c_int);
     pub fn ft_file_find_any(name: *const c_char) -> c_int;

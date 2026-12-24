@@ -6,7 +6,7 @@ use core::ffi::{c_char, c_void};
 extern "C" {
     #[link_name = "vsdk_cmdline$_ZL14cmdline_params"]
     static mut cmdline_params: CmdLineParam;
-    #[cfg_attr(feature = "retired_startup", link_name = "rs_console_saves_cmdlineparam_ctor")] fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
+    #[link_name = "rs_console_saves_cmdlineparam_ctor"] fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
 }
 
 #[no_mangle]

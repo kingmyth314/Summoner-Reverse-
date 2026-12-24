@@ -400,36 +400,36 @@ mod game {
 
     extern "C" {
         // The glue's shims (modern/rust_vfx_lines.cpp). Modes travel as their 32-bit value.
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_vq_q_slerp")] fn vfx_lines_cb_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32);
+        #[link_name = "rs_vq_q_slerp"] fn vfx_lines_cb_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32);
         fn vfx_lines_cb_bone(ci: u32, bone: i32, out: *mut M43);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_matrix43_set")] fn vfx_lines_cb_m43_set(m: *mut M43, q: *const Q4, pos: *const V3);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_matrix43_set_product_4x4")] fn vfx_lines_cb_m43_product(m: *mut M43, a: *const M43, b: *const M43);
+        #[link_name = "rs_matrix43_set"] fn vfx_lines_cb_m43_set(m: *mut M43, q: *const Q4, pos: *const V3);
+        #[link_name = "rs_matrix43_set_product_4x4"] fn vfx_lines_cb_m43_product(m: *mut M43, a: *const M43, b: *const M43);
         fn vfx_lines_cb_quat_from(q: *mut Q4, m: *const M43);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_vq_q_to_matrix_b")] fn vfx_lines_cb_to_matrix_b(q: *const Q4, m: *mut M3);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_vq_v3_unrotate")] fn vfx_lines_cb_unrotate(v: *mut V3, m: *const M3);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_vq_v3_normalize_safe")] fn vfx_lines_cb_normalize_safe(v: *mut V3);
+        #[link_name = "rs_vq_q_to_matrix_b"] fn vfx_lines_cb_to_matrix_b(q: *const Q4, m: *mut M3);
+        #[link_name = "rs_vq_v3_unrotate"] fn vfx_lines_cb_unrotate(v: *mut V3, m: *const M3);
+        #[link_name = "rs_vq_v3_normalize_safe"] fn vfx_lines_cb_normalize_safe(v: *mut V3);
         fn vfx_lines_cb_rotated(v: *const V3, m: *const M3, out: *mut V3);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_engine_misc_reloc_ptr")] fn vfx_lines_cb_reloc_ptr(slot: *mut u32, base: *const u8);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_bitmaps_get_num_frames")] fn vfx_lines_cb_num_frames(bm: i32, secs: *mut f32) -> i32;
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_bitmaps_get_dimensions")] fn vfx_lines_cb_dimensions(bm: i32, bw: *mut i32, bh: *mut i32);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_bitmaps_load")] fn vfx_lines_cb_bm_load(name: *const u8, path: i32, flags: i32) -> i32;
+        #[link_name = "rs_engine_misc_reloc_ptr"] fn vfx_lines_cb_reloc_ptr(slot: *mut u32, base: *const u8);
+        #[link_name = "rs_bitmaps_get_num_frames"] fn vfx_lines_cb_num_frames(bm: i32, secs: *mut f32) -> i32;
+        #[link_name = "rs_bitmaps_get_dimensions"] fn vfx_lines_cb_dimensions(bm: i32, bw: *mut i32, bh: *mut i32);
+        #[link_name = "rs_bitmaps_load"] fn vfx_lines_cb_bm_load(name: *const u8, path: i32, flags: i32) -> i32;
         fn vfx_lines_cb_back_line_3d(a: *mut Vertex, b: *mut Vertex, mode: u32);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_rotate_vertex")] fn vfx_lines_cb_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8;
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_project_vertex")] fn vfx_lines_cb_project_vertex(v: *mut Vertex) -> u8;
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_code_vertex")] fn vfx_lines_cb_code_vertex(v: *mut Vertex) -> u8;
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_scale_by_far_clip")] fn vfx_lines_cb_scale_by_far_clip(f: f32) -> f32;
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_clip_line")] fn vfx_lines_cb_clip_line(a: *mut *mut Vertex, b: *mut *mut Vertex, codes: u8);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_clip_polygon")] fn vfx_lines_cb_clip_polygon(
+        #[link_name = "rs_gr3d_rotate_vertex"] fn vfx_lines_cb_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8;
+        #[link_name = "rs_gr3d_project_vertex"] fn vfx_lines_cb_project_vertex(v: *mut Vertex) -> u8;
+        #[link_name = "rs_gr3d_code_vertex"] fn vfx_lines_cb_code_vertex(v: *mut Vertex) -> u8;
+        #[link_name = "rs_gr3d_scale_by_far_clip"] fn vfx_lines_cb_scale_by_far_clip(f: f32) -> f32;
+        #[link_name = "rs_gr3d_clip_line"] fn vfx_lines_cb_clip_line(a: *mut *mut Vertex, b: *mut *mut Vertex, codes: u8);
+        #[link_name = "rs_gr3d_clip_polygon"] fn vfx_lines_cb_clip_polygon(
             src: *mut *mut Vertex, tmp: *mut *mut Vertex, n: *mut i32, codes: *mut u8,
         ) -> *mut *mut Vertex;
         fn vfx_lines_cb_free_temp_verts();
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_begin")] fn vfx_lines_cb_poly_begin(buffered: bool, z: f32, a2: i32, fixed_depth: bool, depth: f32);
+        #[link_name = "rs_gr3d_poly_begin"] fn vfx_lines_cb_poly_begin(buffered: bool, z: f32, a2: i32, fixed_depth: bool, depth: f32);
         fn vfx_lines_cb_poly_set_texture(mode: u32, bm: i32, r: u8, g: u8, b: u8, a: u8);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_vertex")] fn vfx_lines_cb_poly_vertex(v: *mut Vertex);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_uv")] fn vfx_lines_cb_poly_uv(u: f32, v: f32);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_rgb")] fn vfx_lines_cb_poly_rgb(r: u8, g: u8, b: u8);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_alpha")] fn vfx_lines_cb_poly_alpha(a: u8);
-        #[cfg_attr(feature = "retired_vfx_lines", link_name = "rs_gr3d_poly_end")] fn vfx_lines_cb_poly_end() -> bool;
+        #[link_name = "rs_gr3d_poly_vertex"] fn vfx_lines_cb_poly_vertex(v: *mut Vertex);
+        #[link_name = "rs_gr3d_poly_uv"] fn vfx_lines_cb_poly_uv(u: f32, v: f32);
+        #[link_name = "rs_gr3d_poly_rgb"] fn vfx_lines_cb_poly_rgb(r: u8, g: u8, b: u8);
+        #[link_name = "rs_gr3d_poly_alpha"] fn vfx_lines_cb_poly_alpha(a: u8);
+        #[link_name = "rs_gr3d_poly_end"] fn vfx_lines_cb_poly_end() -> bool;
         fn vfx_lines_cb_sin(angle: f32) -> f32;
         fn vfx_lines_cb_cos(angle: f32) -> f32;
         fn vfx_lines_cb_process_command();

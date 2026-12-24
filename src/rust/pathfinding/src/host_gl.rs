@@ -35,21 +35,8 @@ use pure::{fault_blend, fault_tex_env, fault_tex_param, pixel_format_request};
 
 // ---- the C++ ------------------------------------------------------------------------------------------------------------
 // The C++ record (the C++ GlTrace writer's and the check-mode recorder's); neither is in the `--retire gl_trace` exe.
-#[cfg(not(feature = "retired_gl_trace"))]
-extern "C" {
-    fn gl_shim_rs_fault() -> c_int;
-    fn gl_shim_post_glReadPixels(w: i32, h: i32, format: u32, type_: u32, pixels: *mut c_void);
-    fn gl_shim_post_glGetIntegerv(pname: u32, params: *mut i32);
-    fn gl_shim_pre_glGetString(name: u32, answer: *mut *const u8) -> c_int;
-    fn gl_shim_post_glGetString(s: *const u8);
-    /// modern/gl_shims.cpp: the game's glClear calls so far (modern/pix_trace.cpp and the Rust PixTrace read it).
-    static mut gl_shim_clears: u32;
-    fn cpp_gl_trace_frame();
-}
-#[cfg(feature = "retired_gl_trace")]
 #[no_mangle]
 pub static mut gl_shim_clears: u32 = 0;
-#[cfg(feature = "retired_gl_trace")]
 unsafe fn gl_shim_rs_fault() -> c_int {
     use crate::host_api as api;
     if api::host() != 0 { api::ini_int(c"Debug".as_ptr(), c"RustGlFault".as_ptr(), 0) } else { 0 }
@@ -71,12 +58,6 @@ extern "system" {
     #[link_name = "_Z26modern_choose_pixel_formatP5HDC__PK24tagPIXELFORMATDESCRIPTOR"]
     fn modern_choose_pixel_format(dc: HDC, pfd: *const gl::PIXELFORMATDESCRIPTOR) -> c_int;
 }
-#[cfg(not(feature = "retired_host_gl"))]
-extern "C" {
-    fn cpp_gl_shim_glGetString(name: u32) -> *const u8;
-    #[link_name = "_Z30cpp_gr_opengl_set_pixel_formatP5HDC__"]
-    fn cpp_gr_opengl_set_pixel_format(hdc: HDC) -> c_int;
-}
 
 // ---- the switches ---------------------------------------------------------------------------------------------------------
 /// -1 not read yet; else `[Debug] RustHost` (read once: host.cpp reads the key once at start-up, before any OpenGL call).
@@ -86,19 +67,8 @@ static FAULT: AtomicI32 = AtomicI32::new(-1);
 /// The Rust host (1) or the C++ shims (0). The rehearsal has no C++ shims: always 1.
 #[inline(always)]
 fn rust_host() -> bool {
-    #[cfg(feature = "retired_host_gl")]
     {
         true
-    }
-    #[cfg(not(feature = "retired_host_gl"))]
-    {
-        let h = HOST.load(Ordering::Relaxed);
-        if h >= 0 {
-            return h != 0;
-        }
-        let h = if crate::glue::rust_host() != 0 { 1 } else { 0 };
-        HOST.store(h, Ordering::Relaxed);
-        h != 0
     }
 }
 
@@ -107,7 +77,6 @@ fn rust_host() -> bool {
 /// call (or cpp_gl_trace_frame) has done so in gls_init, by `[Debug] RustTraces`.
 #[inline]
 unsafe fn trace_on() -> bool {
-    #[cfg(feature = "retired_gl_trace")]
     {
         static STARTED: AtomicI32 = AtomicI32::new(0);
         if STARTED.load(Ordering::Relaxed) == 0 {
@@ -121,7 +90,6 @@ unsafe fn trace_on() -> bool {
 /// `[Debug] RustHarnessFault=6` (test only): glBindTexture is not given to the Rust writer.
 #[inline(always)]
 fn left_out(_name: &str) -> bool {
-    #[cfg(feature = "repro_host")]
     if _name == "gl_shim_glBindTexture" {
         return crate::repro_host::fault() == 6;
     }
@@ -131,8 +99,6 @@ fn left_out(_name: &str) -> bool {
 /// `gl_trace_frame`, once per game frame: the C++ writer's line, then the Rust's.
 #[no_mangle]
 pub unsafe extern "C" fn gl_trace_frame() {
-    #[cfg(not(feature = "retired_gl_trace"))]
-    cpp_gl_trace_frame();
     if trace_on() {
         crate::gl_trace::rs_gl_trace_frame();
     }
@@ -154,24 +120,8 @@ fn fault() -> i32 {
 // replay, nothing more), the Rust writer's (rec), then body.
 macro_rules! shim {
     ($name:ident, $cpp:ident, $pre:ident, $rec:ident, ($($p:ident : $t:ty),*), $body:block) => {
-        #[cfg(not(feature = "retired_host_gl"))]
-        extern "C" {
-            fn $cpp($($p: $t),*);
-        }
-        #[cfg(not(feature = "retired_gl_trace"))]
-        extern "C" {
-            fn $pre($($p: $t),*) -> c_int;
-        }
         #[no_mangle]
         pub unsafe extern "C" fn $name($($p: $t),*) {
-            #[cfg(not(feature = "retired_host_gl"))]
-            if !rust_host() {
-                return $cpp($($p),*);
-            }
-            #[cfg(not(feature = "retired_gl_trace"))]
-            if $pre($($p),*) == 0 {
-                return;
-            }
             if trace_on() && !left_out(stringify!($name)) {
                 crate::gl_trace::$rec($($p),*);
             }
@@ -230,8 +180,6 @@ shim!(gl_shim_glFogfv, cpp_gl_shim_glFogfv, gl_shim_pre_glFogfv, rs_gl_trace_glF
 shim!(gl_shim_glFogi, cpp_gl_shim_glFogi, gl_shim_pre_glFogi, rs_gl_trace_glFogi, (pname: u32, param: i32), { gl::glFogi(pname, param) });
 shim!(gl_shim_glGetIntegerv, cpp_gl_shim_glGetIntegerv, gl_shim_pre_glGetIntegerv, rs_gl_trace_glGetIntegerv, (pname: u32, params: *mut i32), {
     gl::glGetIntegerv(pname, params);
-    #[cfg(not(feature = "retired_gl_trace"))]
-    gl_shim_post_glGetIntegerv(pname, params);
 });
 shim!(gl_shim_glHint, cpp_gl_shim_glHint, gl_shim_pre_glHint, rs_gl_trace_glHint, (target: u32, mode: u32), { gl::glHint(target, mode) });
 shim!(gl_shim_glLoadIdentity, cpp_gl_shim_glLoadIdentity, gl_shim_pre_glLoadIdentity, rs_gl_trace_glLoadIdentity, (), { gl::glLoadIdentity() });
@@ -247,8 +195,6 @@ shim!(gl_shim_glReadBuffer, cpp_gl_shim_glReadBuffer, gl_shim_pre_glReadBuffer, 
 shim!(gl_shim_glReadPixels, cpp_gl_shim_glReadPixels, gl_shim_pre_glReadPixels, rs_gl_trace_glReadPixels,
     (x: i32, y: i32, w: i32, h: i32, format: u32, type_: u32, pixels: *mut c_void), {
     modern_gl_read_pixels(x, y, w, h, format, type_, pixels);
-    #[cfg(not(feature = "retired_gl_trace"))]
-    gl_shim_post_glReadPixels(w, h, format, type_, pixels);
 });
 shim!(gl_shim_glRecti, cpp_gl_shim_glRecti, gl_shim_pre_glRecti, rs_gl_trace_glRecti, (x1: i32, y1: i32, x2: i32, y2: i32), {
     gl::glRecti(x1, y1, x2, y2)
@@ -291,23 +237,10 @@ shim!(gl_shim_gl_client_active_texture_arb, cpp_gl_shim_gl_client_active_texture
 /// `glGetString`: the record before the call (a replay's answer from it), the answer noted after it.
 #[no_mangle]
 pub unsafe extern "C" fn gl_shim_glGetString(name: u32) -> *const u8 {
-    #[cfg(not(feature = "retired_host_gl"))]
-    if !rust_host() {
-        return cpp_gl_shim_glGetString(name);
-    }
-    #[cfg(not(feature = "retired_gl_trace"))]
-    {
-        let mut answer: *const u8 = core::ptr::null();
-        if gl_shim_pre_glGetString(name, &mut answer) == 0 {
-            return answer;
-        }
-    }
     if trace_on() {
         crate::gl_trace::rs_gl_trace_glGetString(name);
     }
     let s = gl::glGetString(name) as *const u8;
-    #[cfg(not(feature = "retired_gl_trace"))]
-    gl_shim_post_glGetString(s);
     s
 }
 
@@ -315,10 +248,6 @@ pub unsafe extern "C" fn gl_shim_glGetString(name: u32) -> *const u8 {
 /// `int gr_opengl_set_pixel_format(HDC hdc)`: 1 on success. `ChoosePixelFormat` is the host's (`[Display] Antialiasing`).
 #[export_name = "_Z26gr_opengl_set_pixel_formatP5HDC__"]
 pub unsafe extern "C" fn gr_opengl_set_pixel_format(hdc: HDC) -> c_int {
-    #[cfg(not(feature = "retired_host_gl"))]
-    if !rust_host() {
-        return cpp_gr_opengl_set_pixel_format(hdc);
-    }
     let pfd = pixel_format_request();
     gl_pixel_format = modern_choose_pixel_format(hdc, &pfd);
     if gl_pixel_format == 0 {

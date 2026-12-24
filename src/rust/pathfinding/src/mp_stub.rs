@@ -21,8 +21,8 @@ use data::*;
 extern "C" {
     fn mp_shared_cb_log(text: *const c_char);
     fn mp_stub_cb_registry_read(name: *const c_char, out: *mut u8) -> i32;
-    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_game_misc_gameseq_set_state")] fn mp_stub_cb_gameseq_set_state(state: i32);
-    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_engine_misc_print_to_console")] fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
+    #[link_name = "rs_game_misc_gameseq_set_state"] fn mp_stub_cb_gameseq_set_state(state: i32);
+    #[link_name = "rs_engine_misc_print_to_console"] fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
 }
 
 macro_rules! log_once {

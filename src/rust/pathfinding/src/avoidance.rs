@@ -457,23 +457,23 @@ mod game {
         fn sin(x: f64) -> f64;
 
         // The shims (modern/rust_avoidance.cpp).
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_vq_v2_len")] fn avoidance_cb_vector2_len(v: *const vector2) -> f32;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_vq_v2_len_sq")] fn avoidance_cb_vector2_len_sq(v: *const vector2) -> f32;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_vq_v2_normalize")] fn avoidance_cb_vector2_normalize(v: *mut vector2) -> f32;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_vq_v2_negate")] fn avoidance_cb_vector2_negate(v: *mut vector2);
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_vq_v3_random_direction")] fn avoidance_cb_random_direction(v: *mut vector3);
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_seg2d_intersect_params")] fn avoidance_cb_seg2d_intersect_params(a: *const vector2, b: *const vector2, c: *const vector2, d: *const vector2,
+        #[link_name = "rs_vq_v2_len"] fn avoidance_cb_vector2_len(v: *const vector2) -> f32;
+        #[link_name = "rs_vq_v2_len_sq"] fn avoidance_cb_vector2_len_sq(v: *const vector2) -> f32;
+        #[link_name = "rs_vq_v2_normalize"] fn avoidance_cb_vector2_normalize(v: *mut vector2) -> f32;
+        #[link_name = "rs_vq_v2_negate"] fn avoidance_cb_vector2_negate(v: *mut vector2);
+        #[link_name = "rs_vq_v3_random_direction"] fn avoidance_cb_random_direction(v: *mut vector3);
+        #[link_name = "rs_seg2d_intersect_params"] fn avoidance_cb_seg2d_intersect_params(a: *const vector2, b: *const vector2, c: *const vector2, d: *const vector2,
                                                t: *mut f32, u: *mut f32) -> bool;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_seg2d_point_left_of")] fn avoidance_cb_seg2d_point_left_of(p: *const vector2, s: *const pf_edge, flags: c_int) -> bool;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_pf_node_index")] fn avoidance_cb_pf_node_index(node: *const vector2) -> c_int;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_pf_mark_nodes_visible_from_point")] fn avoidance_cb_pf_mark_nodes_visible_from_point(pt: *const vector2, layer: c_int, walk_flags: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_pf_point_is_navigable")] fn avoidance_cb_pf_point_is_navigable(pos: *const vector3, size: c_int, layer: c_int) -> bool;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_pf_cells_along_segment")] fn avoidance_cb_pf_cells_along_segment(layer: c_int, size: c_int, a: *const vector2, b: *const vector2) -> c_int;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_pf_next_search_id")] fn avoidance_cb_pf_next_search_id() -> c_int;
+        #[link_name = "rs_seg2d_point_left_of"] fn avoidance_cb_seg2d_point_left_of(p: *const vector2, s: *const pf_edge, flags: c_int) -> bool;
+        #[link_name = "rs_pf_node_index"] fn avoidance_cb_pf_node_index(node: *const vector2) -> c_int;
+        #[link_name = "rs_pf_mark_nodes_visible_from_point"] fn avoidance_cb_pf_mark_nodes_visible_from_point(pt: *const vector2, layer: c_int, walk_flags: c_int) -> c_int;
+        #[link_name = "rs_pf_point_is_navigable"] fn avoidance_cb_pf_point_is_navigable(pos: *const vector3, size: c_int, layer: c_int) -> bool;
+        #[link_name = "rs_pf_cells_along_segment"] fn avoidance_cb_pf_cells_along_segment(layer: c_int, size: c_int, a: *const vector2, b: *const vector2) -> c_int;
+        #[link_name = "rs_pf_next_search_id"] fn avoidance_cb_pf_next_search_id() -> c_int;
         fn avoidance_cb_pf_graph(size: c_int, layer: c_int) -> *mut u8;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_mem_time_timer_get")] fn avoidance_cb_timer_get(scale: c_int) -> c_int;
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_console_saves_process_command")] fn avoidance_cb_process_command(arg_types: c_int);
-        #[cfg_attr(feature = "retired_avoidance", link_name = "rs_engine_misc_print_to_console")] fn avoidance_cb_print_to_console(text: *const c_char, flags: c_int);
+        #[link_name = "rs_mem_time_timer_get"] fn avoidance_cb_timer_get(scale: c_int) -> c_int;
+        #[link_name = "rs_console_saves_process_command"] fn avoidance_cb_process_command(arg_types: c_int);
+        #[link_name = "rs_engine_misc_print_to_console"] fn avoidance_cb_print_to_console(text: *const c_char, flags: c_int);
     }
     use crate::glue::cfmt::{printf, puts, sprintf};
 

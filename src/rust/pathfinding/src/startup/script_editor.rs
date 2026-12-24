@@ -198,7 +198,7 @@ const DEFAULTS: [(i32, i32, bool, bool, bool); 33] = [
 pub unsafe extern "C" fn rs_startup_script_editor() {
     // The two constant start values: stored here only while the C++ holds the bytes (RUST_INIT_SCRIPT_EDITOR alone). With the group's
     // HAND on they are the Rust statics' start values (data/editor/hand_game_unnamed_script_editor_0x4de0b0.rs), so a wrong one shows.
-    if !cfg!(feature = "data_editor_hand") {
+    if !true {
         let t = &raw mut script_action_default_table as *mut ScriptActionDefaults;
         for (i, d) in DEFAULTS.iter().enumerate() {
             let e = t.add(i);

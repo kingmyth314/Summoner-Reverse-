@@ -10,7 +10,7 @@
 //! the `any(..)` features below.
 //!
 //! `[Debug] RustHarnessFault=5` (test only): `snd_set_volume`'s volume left out of this side's log.
-#![cfg_attr(feature = "retired_traces_b", allow(unused_imports))]
+#![allow(unused_imports)]
 use super::sound::*;
 use super::sys::tb_rust_traces;
 use core::ffi::{c_char, c_int, c_void};
@@ -72,13 +72,8 @@ macro_rules! result {
 }
 
 fn fault_volume() -> bool {
-    #[cfg(feature = "repro_host")]
     {
         crate::repro_host::fault() == 5
-    }
-    #[cfg(not(feature = "repro_host"))]
-    {
-        false
     }
 }
 
@@ -93,16 +88,6 @@ macro_rules! hook {
                 #[link_name = $body]
                 fn body($($p: $t),*) -> $r;
             }
-            #[cfg(not(feature = "retired_traces_b"))]
-            let (mode, body): (c_int, unsafe extern "C" fn($($t),*) -> $r) = {
-                extern "C" {
-                    #[link_name = $hook]
-                    fn cpp_hook($($p: $t),*) -> $r;
-                }
-                let m = tb_rust_traces();
-                if m == 1 { (m, body) } else { (m, cpp_hook) }
-            };
-            #[cfg(feature = "retired_traces_b")]
             let mode = 1;
             if mode == 0 || rs_tb_snd_begin(concat!($log, "\0").as_ptr() as *const c_char) == 0 {
                 return body($($p),*);
@@ -145,17 +130,13 @@ hook!(snd_stop_all, "_Z12snd_stop_allv", "_Z16cpp_snd_stop_allv", "cpp_hook_snd_
 hook!(snd_stop_fade, "_Z13snd_stop_fadeii", "_Z17cpp_snd_stop_fadeii", "cpp_hook_snd_stop_fade", "snd_stop_fade", (sig: c_int = sig, ms: c_int = i) -> () = none);
 hook!(snd_is_playing, "_Z14snd_is_playingi", "_Z18cpp_snd_is_playingi", "cpp_hook_snd_is_playing", "?snd_is_playing", (sig: c_int = sig) -> bool = b);
 hook!(snd_set_volume, "_Z14snd_set_volumeif", "_Z18cpp_snd_set_volumeif", "cpp_hook_snd_set_volume", "snd_set_volume", (sig: c_int = sig, volume: f32 = vol) -> () = none);
-hook!(#[cfg(not(any(feature = "retired_sound_lib", feature = "retired_traces_b")))]
-    snd_set_volume_in_group, "_Z23snd_set_volume_in_groupiif", "_Z27cpp_snd_set_volume_in_groupiif", "cpp_hook_snd_set_volume_in_group", "snd_set_volume_in_group",
-    (handle: c_int = h, sig: c_int = sig, volume: f32 = f) -> () = none);
+
 hook!(snd_set_pan, "_Z11snd_set_panif", "_Z15cpp_snd_set_panif", "cpp_hook_snd_set_pan", "snd_set_pan", (sig: c_int = sig, pan: f32 = f) -> () = none);
 hook!(snd_set_frequency, "_Z17snd_set_frequencyii", "_Z21cpp_snd_set_frequencyii", "cpp_hook_snd_set_frequency", "snd_set_frequency", (sig: c_int = sig, freq: c_int = i) -> () = none);
 hook!(snd_get_frequency, "_Z17snd_get_frequencyiPj", "_Z21cpp_snd_get_frequencyiPj", "cpp_hook_snd_get_frequency", "?snd_get_frequency", (sig: c_int = sig, freq: *mut u32 = skip) -> c_int = freq);
-hook!(#[cfg(not(any(feature = "retired_sound_lib", feature = "retired_traces_b")))]
-    snd_set_group, "_Z13snd_set_groupii", "_Z17cpp_snd_set_groupii", "cpp_hook_snd_set_group", "snd_set_group", (handle: c_int = h, group: c_int = i) -> () = none);
+
 hook!(snd_set_group_volume, "_Z20snd_set_group_volumeif", "_Z24cpp_snd_set_group_volumeif", "cpp_hook_snd_set_group_volume", "snd_set_group_volume", (group: c_int = i, volume: f32 = f) -> () = none);
-hook!(#[cfg(not(any(feature = "retired_sound_lib", feature = "retired_traces_b")))]
-    snd_get_num_playing_channels, "_Z28snd_get_num_playing_channelsv", "_Z32cpp_snd_get_num_playing_channelsv", "cpp_hook_snd_get_num_playing_channels", "?snd_get_num_playing_channels", () -> c_int = i);
+
 hook!(snd_change_listener, "_Z19snd_change_listenerP7vector3S0_P6matrix", "_Z23cpp_snd_change_listenerP7vector3S0_P6matrix", "cpp_hook_snd_change_listener", "snd_change_listener",
     (pos: M = v3, vel: M = v3, orient: M = mat) -> () = none);
 hook!(snd_do_frame, "_Z12snd_do_framev", "_Z16cpp_snd_do_framev", "cpp_hook_snd_do_frame", "snd_do_frame", () -> () = none);
@@ -173,28 +154,21 @@ hook!(sound_emitter_calc_doppler, "_Z26sound_emitter_calc_doppleriPK7vector3S1_"
 hook!(sound_emitter_calc_doppler_segment, "_Z34sound_emitter_calc_doppler_segmentiPK7vector3S1_S1_", "_Z38cpp_sound_emitter_calc_doppler_segmentiPK7vector3S1_S1_", "cpp_hook_sound_emitter_calc_doppler_segment", "sound_emitter_calc_doppler_segment",
     (freq: c_int = i, a: V = v3, b: V = v3, vel: V = v3) -> c_int = i);
 hook!(snd_is_eax_enabled, "_Z18snd_is_eax_enabledv", "_Z22cpp_snd_is_eax_enabledv", "cpp_hook_snd_is_eax_enabled", "?snd_is_eax_enabled", () -> bool = b);
-hook!(#[cfg(not(any(feature = "retired_sound_lib", feature = "retired_traces_b")))]
-    snd_restore_reverb, "_Z18snd_restore_reverbv", "_Z22cpp_snd_restore_reverbv", "cpp_hook_snd_restore_reverb", "snd_restore_reverb", () -> () = none);
-hook!(#[cfg(not(any(feature = "retired_sound_lib", feature = "retired_traces_b")))]
-    snd_mute_reverb, "_Z15snd_mute_reverbv", "_Z19cpp_snd_mute_reverbv", "cpp_hook_snd_mute_reverb", "snd_mute_reverb", () -> () = none);
+
+
 hook!(snd_set_eax_environment, "_Z23snd_set_eax_environmentPKc", "_Z27cpp_snd_set_eax_environmentPKc", "cpp_hook_snd_set_eax_environment", "snd_set_eax_environment", (name: S = str) -> () = none);
 
 // ---- the emitters ----
 hook!(sound_create_emitter, "_Z20sound_create_emitteriii", "_Z24cpp_sound_create_emitteriii", "cpp_hook_sound_create_emitter", "sound_create_emitter",
     (sound: c_int = h, update_ms: c_int = i, delay_ms: c_int = i) -> c_int = em);
-hook!(#[cfg(not(any(feature = "retired_game_sound", feature = "retired_traces_b")))]
-    sound_emitter_create_segment, "_Z28sound_emitter_create_segmentiPK7vector3S1_ii", "_Z32cpp_sound_emitter_create_segmentiPK7vector3S1_ii", "cpp_hook_sound_emitter_create_segment", "sound_emitter_create_segment",
-    (sound: c_int = h, a: V = v3, b: V = v3, update_ms: c_int = i, delay_ms: c_int = i) -> c_int = em);
+
 hook!(sound_emitter_delete, "_Z20sound_emitter_deleteii", "_Z24cpp_sound_emitter_deleteii", "cpp_hook_sound_emitter_delete", "sound_emitter_delete", (emitter: c_int = em, fade: c_int = i) -> c_int = i);
 hook!(sound_emitter_update_position, "_Z29sound_emitter_update_positioniPK7vector3S1_f", "_Z33cpp_sound_emitter_update_positioniPK7vector3S1_f", "cpp_hook_sound_emitter_update_position", "sound_emitter_update_position",
     (emitter: c_int = em, pos: V = v3, vel: V = v3, scale: f32 = f) -> () = none);
-hook!(#[cfg(not(any(feature = "retired_game_sound", feature = "retired_traces_b")))]
-    sound_emitter_set_pos_vel, "_Z25sound_emitter_set_pos_veliPK7vector3S1_S1_f", "_Z29cpp_sound_emitter_set_pos_veliPK7vector3S1_S1_f", "cpp_hook_sound_emitter_set_pos_vel", "sound_emitter_set_pos_vel",
-    (emitter: c_int = em, a: V = v3, b: V = v3, vel: V = v3, scale: f32 = f) -> () = none);
+
 hook!(sound_emitter_pause, "_Z19sound_emitter_pausei", "_Z23cpp_sound_emitter_pausei", "cpp_hook_sound_emitter_pause", "sound_emitter_pause", (emitter: c_int = em) -> () = none);
 hook!(sound_emitter_unpause, "_Z21sound_emitter_unpausei", "_Z25cpp_sound_emitter_unpausei", "cpp_hook_sound_emitter_unpause", "sound_emitter_unpause", (emitter: c_int = em) -> () = none);
-hook!(#[cfg(not(any(feature = "retired_game_sound", feature = "retired_traces_b")))]
-    sound_emitter_set_frequency, "_Z27sound_emitter_set_frequencyii", "_Z31cpp_sound_emitter_set_frequencyii", "cpp_hook_sound_emitter_set_frequency", "sound_emitter_set_frequency", (emitter: c_int = em, freq: c_int = i) -> () = none);
+
 
 // ---- EAX ----
 hook!(eax_mute_reverb, "_Z15eax_mute_reverbv", "_Z19cpp_eax_mute_reverbv", "cpp_hook_eax_mute_reverb", "eax_mute_reverb", () -> () = none);

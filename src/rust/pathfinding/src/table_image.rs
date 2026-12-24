@@ -58,9 +58,9 @@ extern "C" {
     static rs_ti_global_sizes: [usize; NUM_GLOBALS];
     static rs_ti_global_count: c_int;
     fn ti_rs_host() -> c_int;
-    #[cfg_attr(feature = "retired_table_image", link_name = "rs_host_display_ini_int")] fn ti_rs_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_table_image", link_name = "rs_host_display_ini_str")] fn ti_rs_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    #[cfg_attr(feature = "retired_table_image", link_name = "rs_host_display_dir")] fn ti_rs_dir() -> *const c_char;
+    #[link_name = "rs_host_display_ini_int"] fn ti_rs_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[link_name = "rs_host_display_ini_str"] fn ti_rs_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
+    #[link_name = "rs_host_display_dir"] fn ti_rs_dir() -> *const c_char;
     fn ti_rs_log(s: *const c_char);
 }
 

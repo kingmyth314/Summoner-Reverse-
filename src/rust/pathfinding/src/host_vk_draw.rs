@@ -45,14 +45,6 @@ macro_rules! host_fn {
     ($sym:literal, $cpp:literal, fn $f:ident($($a:ident: $t:ty),*) $(-> $r:ty)? => $body:expr) => {
         #[export_name = $sym]
         pub unsafe extern "C" fn $f($($a: $t),*) $(-> $r)? {
-            #[cfg(not(feature = "retired_host_vk_draw"))]
-            if crate::glue::rust_host() == 0 {
-                extern "C" {
-                    #[link_name = $cpp]
-                    fn cpp($($a: $t),*) $(-> $r)?;
-                }
-                return cpp($($a),*);
-            }
             $body
         }
     };

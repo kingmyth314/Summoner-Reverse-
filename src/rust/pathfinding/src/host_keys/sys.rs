@@ -124,26 +124,26 @@ extern "C" {
     /// `exp_log("%s", s)`.
     pub fn host_keys_c_exp_log(s: *const c_char);
     pub fn host_keys_c_host() -> c_int;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_display_ini_path")] pub fn host_keys_c_ini_path() -> *const c_char;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_display_dir")] pub fn host_keys_c_dir() -> *const c_char;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_display_ini_int")] pub fn host_keys_c_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_display_ini_str")] pub fn host_keys_c_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    #[cfg_attr(feature = "retired_host_keys", link_name = "_Z11exp_ini_intPKcS0_i")] pub fn host_keys_c_exp_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "_Z14exp_ini_stringPKcS0_S0_Pci")] pub fn host_keys_c_exp_ini_string(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, n: c_int) -> c_int;
+    #[link_name = "rs_host_display_ini_path"] pub fn host_keys_c_ini_path() -> *const c_char;
+    #[link_name = "rs_host_display_dir"] pub fn host_keys_c_dir() -> *const c_char;
+    #[link_name = "rs_host_display_ini_int"] pub fn host_keys_c_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[link_name = "rs_host_display_ini_str"] pub fn host_keys_c_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
+    #[link_name = "_Z11exp_ini_intPKcS0_i"] pub fn host_keys_c_exp_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[link_name = "_Z14exp_ini_stringPKcS0_S0_Pci"] pub fn host_keys_c_exp_ini_string(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, n: c_int) -> c_int;
     pub fn host_keys_c_trace_on() -> c_int;
     /// `modern_host_trace("%s", s)`.
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_trace_line")] pub fn host_keys_c_trace(s: *const c_char);
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_input_os_key_mark")] pub fn host_keys_c_key_mark(code: c_int, down: c_int, latency: c_int);
+    #[link_name = "rs_host_trace_line"] pub fn host_keys_c_trace(s: *const c_char);
+    #[link_name = "rs_input_os_key_mark"] pub fn host_keys_c_key_mark(code: c_int, down: c_int, latency: c_int);
     pub fn host_keys_c_mouse_mark_button(button: c_int, down: c_int);
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_input_os_mouse_set_pos")] pub fn host_keys_c_mouse_set_pos(x: c_int, y: c_int);
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_input_os_os_get_main_wnd")] pub fn host_keys_c_main_wnd() -> HWND;
+    #[link_name = "rs_input_os_mouse_set_pos"] pub fn host_keys_c_mouse_set_pos(x: c_int, y: c_int);
+    #[link_name = "rs_input_os_os_get_main_wnd"] pub fn host_keys_c_main_wnd() -> HWND;
     pub fn host_keys_c_foreground() -> c_int;
-    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_input_os_os_add_msg_handler")] pub fn host_keys_c_add_msg_handler(h: MsgHandler);
-    #[cfg_attr(feature = "retired_host_keys", link_name = "_Z20execute_command_linePKc")] pub fn host_keys_c_execute_command_line(line: *const c_char) -> c_int;
+    #[link_name = "rs_input_os_os_add_msg_handler"] pub fn host_keys_c_add_msg_handler(h: MsgHandler);
+    #[link_name = "_Z20execute_command_linePKc"] pub fn host_keys_c_execute_command_line(line: *const c_char) -> c_int;
     /// exp_cheats_load_keys (FIXED_BUILD; empty otherwise).
-    #[cfg_attr(feature = "retired_host_keys", link_name = "_Z20exp_cheats_load_keysv")] pub fn host_keys_c_cheats_load_keys();
+    #[link_name = "_Z20exp_cheats_load_keysv"] pub fn host_keys_c_cheats_load_keys();
     /// exp_cheat_key (FIXED_BUILD; empty otherwise).
-    #[cfg_attr(feature = "retired_host_keys", link_name = "_Z13exp_cheat_keyi")] pub fn host_keys_c_cheat_key(scan: c_int);
+    #[link_name = "_Z13exp_cheat_keyi"] pub fn host_keys_c_cheat_key(scan: c_int);
     pub fn host_keys_c_globals() -> *const HostKeysGlobals;
 }
 

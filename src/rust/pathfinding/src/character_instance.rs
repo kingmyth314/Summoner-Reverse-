@@ -414,15 +414,15 @@ mod game {
     extern "C" {
         static ci_root_to_position: u8;
         static High_lod: u8;
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_vq_q_slerp")] fn rs_cb_ci_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_matrix43_set")] fn rs_cb_ci_m43_set(m: *mut M43, q: *const Quat, p: *const V3);
+        #[link_name = "rs_vq_q_slerp"] fn rs_cb_ci_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
+        #[link_name = "rs_matrix43_set"] fn rs_cb_ci_m43_set(m: *mut M43, q: *const Quat, p: *const V3);
         fn rs_cb_ci_m43_mul(out: *mut M43, a: *const M43, b: *const M43);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_matrix43_get_rotation")] fn rs_cb_ci_m43_get_rotation(m: *const M43, out: *mut Mat);
+        #[link_name = "rs_matrix43_get_rotation"] fn rs_cb_ci_m43_get_rotation(m: *const M43, out: *mut Mat);
         fn rs_cb_ci_m43_inverse(m: *const M43);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_matrix_extract_angles")] fn rs_cb_ci_mat_extract_angles(m: *const Mat, p: *mut f32, b: *mut f32, h: *mut f32);
+        #[link_name = "rs_matrix_extract_angles"] fn rs_cb_ci_mat_extract_angles(m: *const Mat, p: *mut f32, b: *mut f32, h: *mut f32);
         fn rs_cb_ci_mat_mul(out: *mut Mat, a: *const Mat, b: *const Mat);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_vq_v3_is_valid")] fn rs_cb_ci_v3_is_valid(v: *const V3) -> i32;
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_vq_v3_unrotate")] fn rs_cb_ci_v3_unrotate(v: *mut V3, m: *const Mat);
+        #[link_name = "rs_vq_v3_is_valid"] fn rs_cb_ci_v3_is_valid(v: *const V3) -> i32;
+        #[link_name = "rs_vq_v3_unrotate"] fn rs_cb_ci_v3_unrotate(v: *mut V3, m: *const Mat);
         fn rs_cb_ci_track_rotation(track: *mut u8, time: i32, out: *mut Quat);
         fn rs_cb_ci_track_position(track: *mut u8, time: i32, out: *mut V3);
         fn rs_cb_ci_skel_root_velocity(s: *mut Skel, out: *mut V3);
@@ -435,10 +435,10 @@ mod game {
         fn rs_cb_ci_mem_is_verbose() -> i32;
         fn rs_cb_ci_mem_line_empty(label: *const u8);
         fn rs_cb_ci_mem_line_int(label: *const u8, value: i32);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_skeleton_ca_init")] fn rs_cb_ci_ca_init(arg: i32);
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_skeleton_ca_init_globals")] fn rs_cb_ci_ca_init_globals();
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_skeleton_ca_close")] fn rs_cb_ci_ca_close();
-        #[cfg_attr(feature = "retired_character_instance", link_name = "rs_skeleton_ca_close_globals")] fn rs_cb_ci_ca_close_globals();
+        #[link_name = "rs_skeleton_ca_init"] fn rs_cb_ci_ca_init(arg: i32);
+        #[link_name = "rs_skeleton_ca_init_globals"] fn rs_cb_ci_ca_init_globals();
+        #[link_name = "rs_skeleton_ca_close"] fn rs_cb_ci_ca_close();
+        #[link_name = "rs_skeleton_ca_close_globals"] fn rs_cb_ci_ca_close_globals();
         fn rs_cb_ci_new_bone_cache(n: i32) -> *mut BoneCache;
         fn rs_cb_ci_new_m43(n: i32) -> *mut M43;
         fn rs_cb_ci_new_ints(n: i32) -> *mut i32;

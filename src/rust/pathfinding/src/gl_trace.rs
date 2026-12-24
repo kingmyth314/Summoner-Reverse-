@@ -21,32 +21,16 @@ use core::fmt::Write;
 
 // ---- the C++ and the C runtime -----------------------------------------------------------------------------------------
 // Round 15: the --retire build has no rust_gl_trace.cpp; the host's names and the counters directly.
-#[cfg(feature = "retired_gl_trace")]
 use crate::host_api::{dir as gl_trace_rs_dir, host as gl_trace_rs_host, ini_int as gl_trace_rs_ini_int, ini_str as gl_trace_rs_ini_str, log as gl_trace_rs_log};
-#[cfg(feature = "retired_gl_trace")]
 extern "C" {
     static exp_repro_frame: c_int;
     static exp_repro_epochs: c_int;
 }
-#[cfg(feature = "retired_gl_trace")]
 unsafe fn gl_trace_rs_frame() -> c_int {
     exp_repro_frame
 }
-#[cfg(feature = "retired_gl_trace")]
 unsafe fn gl_trace_rs_epochs() -> c_int {
     exp_repro_epochs
-}
-#[cfg(not(feature = "retired_gl_trace"))]
-extern "C" {
-    // modern/rust_gl_trace.cpp: experimental/repro's frame (since the epoch) and epochs (0: none yet); the host's
-    // settings and log (C++ names)
-    fn gl_trace_rs_frame() -> c_int;
-    fn gl_trace_rs_epochs() -> c_int;
-    fn gl_trace_rs_host() -> c_int;
-    fn gl_trace_rs_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    fn gl_trace_rs_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    fn gl_trace_rs_dir() -> *const c_char;
-    fn gl_trace_rs_log(s: *const c_char);
 }
 extern "C" {
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;

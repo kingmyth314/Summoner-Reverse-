@@ -76,12 +76,12 @@ extern "C" {
     fn _stricmp(a: *const u8, b: *const u8) -> i32;
 
     // File (recorded and replayed in --rust-check)
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_File_open")] fn bitmaps_f_open(f: *mut File, name: *const u8, mode: i32, path_id: i32) -> i32;
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_File_close")] fn bitmaps_f_close(f: *mut File) -> i32;
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_File_error")] fn bitmaps_f_error(f: *mut File) -> i32;
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_File_seek")] fn bitmaps_f_seek(f: *mut File, pos: i32, origin: i32) -> i32;
+    #[link_name = "rs_vfile_File_open"] fn bitmaps_f_open(f: *mut File, name: *const u8, mode: i32, path_id: i32) -> i32;
+    #[link_name = "rs_vfile_File_close"] fn bitmaps_f_close(f: *mut File) -> i32;
+    #[link_name = "rs_vfile_File_error"] fn bitmaps_f_error(f: *mut File) -> i32;
+    #[link_name = "rs_vfile_File_seek"] fn bitmaps_f_seek(f: *mut File, pos: i32, origin: i32) -> i32;
     fn bitmaps_f_size(f: *mut File) -> i32;
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_File_tell")] fn bitmaps_f_tell(f: *mut File) -> i32;
+    #[link_name = "rs_vfile_File_tell"] fn bitmaps_f_tell(f: *mut File) -> i32;
     fn bitmaps_f_read(f: *mut File, buf: *mut u8, len: i32) -> i32;
     fn bitmaps_f_read_int(f: *mut File) -> i32;
     fn bitmaps_f_read_int16(f: *mut File) -> i16;
@@ -91,22 +91,22 @@ extern "C" {
     fn bitmaps_f_exists(name: *const u8, path_id: i32) -> i32;
     // the heap
     fn bitmaps_h_new(size: usize) -> *mut u8;
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_allocators_delete_array")] fn bitmaps_h_delete(p: *mut u8);
+    #[link_name = "rs_allocators_delete_array"] fn bitmaps_h_delete(p: *mut u8);
     // the world
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_gr2d_mark_texture_dirty")] fn bitmaps_w_gr_mark_texture_dirty(bm: i32);
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_gr2d_tcache_free")] fn bitmaps_w_gr_tcache_free(bm: i32);
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_gr2d_page_in")] fn bitmaps_w_gr_page_in(bm: i32, flags: i32);
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "_Z24exp_bm_entries_allocatedii")] fn bitmaps_w_exp_bm_entries_allocated(index: i32, count: i32);
+    #[link_name = "rs_gr2d_mark_texture_dirty"] fn bitmaps_w_gr_mark_texture_dirty(bm: i32);
+    #[link_name = "rs_gr2d_tcache_free"] fn bitmaps_w_gr_tcache_free(bm: i32);
+    #[link_name = "rs_gr2d_page_in"] fn bitmaps_w_gr_page_in(bm: i32, flags: i32);
+    #[link_name = "_Z24exp_bm_entries_allocatedii"] fn bitmaps_w_exp_bm_entries_allocated(index: i32, count: i32);
     fn bitmaps_w_exp_bm_loaded(index: i32, count: i32, filename: *const u8, w: i32, h: i32, reduced: i32);
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_console_saves_process_command")] fn bitmaps_w_process_command(types: i32);
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_engine_misc_print_to_console")] fn bitmaps_w_print_to_console(s: *const u8, flags: i32);
+    #[link_name = "rs_console_saves_process_command"] fn bitmaps_w_process_command(types: i32);
+    #[link_name = "rs_engine_misc_print_to_console"] fn bitmaps_w_print_to_console(s: *const u8, flags: i32);
     // made live in every mode
     fn bitmaps_r_exp_bm_nominal_size(index: i32, w: *mut i32, h: *mut i32) -> i32;
     fn bitmaps_r_names_add(s: *const u8) -> *const u8;
     fn bitmaps_r_names_get_length() -> i32;
     fn bitmaps_r_names_set_length(n: u32);
     fn bitmaps_r_names_reset();
-    #[cfg_attr(feature = "retired_bitmaps", link_name = "rs_vfile_file_change_ext")] fn bitmaps_r_file_change_ext(out: *mut u8, name: *const u8, ext: *const u8);
+    #[link_name = "rs_vfile_file_change_ext"] fn bitmaps_r_file_change_ext(out: *mut u8, name: *const u8, ext: *const u8);
     /// VSDK_ERROR: never returns. `unit` 0 = bmpman.cpp, 1 = targautils.cpp.
     fn bitmaps_r_error(unit: i32, line: i32, msg: *const u8) -> !;
     // the frames that own a File: back into this file with it
