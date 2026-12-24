@@ -15,7 +15,7 @@
 // Every call of the Rust out of the units goes through a shim ls_iona_cb_* below: one statement each.
 // Differences go to experimental.log ("rust ls_iona: <name> differs ..."), with counters every 5 s and at exit
 // ([Debug] ExperimentalLog=1).
-#ifdef RUST_LS_IONA
+#if defined(RUST_LS_IONA) && !defined(RUST_LS_IONA_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_iona.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

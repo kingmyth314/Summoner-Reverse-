@@ -25,7 +25,7 @@
 // A call made while a comparison runs goes to the C++ body (the depth guard). Trace-only (the C++ alone): TextFile::Close
 // (frees the common block), TextFile::Error (never returns), file_write_text_block (writes a file) and
 // file_blast_into_buffer (reads the packfile). No ported function draws random numbers.
-#ifdef RUST_PARSE_STRINGS
+#if defined(RUST_PARSE_STRINGS) && !defined(RUST_PARSE_STRINGS_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/parse_strings.rs has the callbacks
 
 #include <string.h>
 #include <stdio.h>

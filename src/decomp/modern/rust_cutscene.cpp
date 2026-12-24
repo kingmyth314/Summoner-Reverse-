@@ -21,7 +21,7 @@
 //   - the 3 check-mode functions run both sides, the Rust first: cutscene::get_fog_distances (it only reads; the
 //     snapshot is its two out floats), cutscene_end_special_cases (Snow_enabled) and cutscene_shutdown_stub (empty).
 //     Only the outermost entry compares (the depth guard). None of them calls another module's code.
-#ifdef RUST_CUTSCENE
+#if defined(RUST_CUTSCENE) && !defined(RUST_CUTSCENE_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/cutscene.rs has the callbacks
 
 #include <windows.h>
 #include <stdio.h>

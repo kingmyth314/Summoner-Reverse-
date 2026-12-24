@@ -24,7 +24,7 @@
 //   instance's to <file>.rust), so the lead can compare the builds and the instances byte for byte over the levels.
 // Differences go to experimental.log ("rust localize: <name> differs ..."; the first 10 per function, then every
 // 1000th), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
-#ifdef RUST_LOCALIZE
+#if defined(RUST_LOCALIZE) && !defined(RUST_LOCALIZE_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/localize.rs has the callbacks
 
 #include <new>
 #include <stdio.h>

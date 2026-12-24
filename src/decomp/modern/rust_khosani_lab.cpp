@@ -25,7 +25,7 @@
 //   side) are |= of the same bits on both sides, into memory outside S0, and the puzzle never reads them back.
 // Differences go to experimental.log ("rust khosani_lab: <name> differs ..."; the first 10 per function, then every
 // 1000th), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
-#ifdef RUST_KHOSANI_LAB
+#if defined(RUST_KHOSANI_LAB) && !defined(RUST_KHOSANI_LAB_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/khosani_lab.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

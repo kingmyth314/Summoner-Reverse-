@@ -155,3 +155,7 @@ pub mod vfile;
 pub mod vfx_lines;
 #[cfg(feature = "retired_visibility_states")]
 pub mod visibility_states;
+#[cfg(feature = "retired_localize")]
+pub mod localize;
+#[cfg(feature = "retired_parse_strings")]
+pub mod parse_strings;

@@ -324,6 +324,11 @@ const retireNames = [...new Set(retireAsked.filter((m) => !m.startsWith("-")).fl
 { const bad = retireWithout.filter((m) => !RETIRE[m]); if (bad.length) { console.error(`--retire: unknown module -${bad.join(", -")}`); process.exit(2); } }
 const retireUnknown = retireNames.filter((m) => !RETIRE[m]);
 if (args.includes("--retire") && !retireNames.length || retireUnknown.length) { console.error(`--retire: unknown module ${retireUnknown.join(", ") || "(none given)"} (${Object.keys(RETIRE).join(", ")})`); process.exit(2); }
+// Round 15 stage 2 (2026-12-23): the rows of tools/retire-aliases.tsv, for modules whose whole glue file leaves the retired build.
+for (const l of readFileSync(join(repo, "tools", "retire-aliases.tsv"), "utf8").split(/\r?\n/)) {
+  const [m, q, sym, rs] = l.split("\t");
+  if (rs && RETIRE[m]) RETIRE[m].aliases.push([q, sym, rs]);
+}
 const retires = retireNames.map((m) => RETIRE[m]), retire = retires.length > 0, retireAliases = retires.flatMap((r) => r.aliases);
 if (retire && flag("--rust-check")) { console.error("--retire cannot go with --rust-check (the retired module has no C++ to compare)"); process.exit(2); }
 const rustCheck = flag("--rust-check"), rust = rustCheck || flag("--rust") || !!retire;
@@ -656,9 +661,10 @@ if (x64) {
   // Round 15 step 0 (2026-12-23): what this link adds for --retire, for tools/spike-build.mjs, which links the same objects with cargo
   // (one source of truth: the RETIRE table stays here). Written for every 64-bit Rust build, empty without --retire.
   const retireLinkArgs = retireAliases.map(([, sym, rs]) => `-Wl,-Xlink=-alternatename:${sym}=${rs}`);
+  if (retireLinkArgs.length) writeFileSync(join(out, "retire-args.rsp"), retireLinkArgs.map((a) => `"${a}"`).join("\n") + "\n");   // a command line holds 32,767 characters
   if (rust) writeFileSync(join(out, "retire.json"), JSON.stringify({ modules: retireNames, features: retireFeatures, aliases: retireAliases, linkArgs: retireLinkArgs }, null, 1) + "\n");
   const r = spawnSync(join(CLANG, "clang++.exe"), ["--target=x86_64-w64-mingw32", "-mwindows", "-static", "-o", `${exeName}.exe`,
-    "@objs-x64.rsp", ...mingwLibs, ...retireLinkArgs, `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
+    "@objs-x64.rsp", ...mingwLibs, ...(retireLinkArgs.length ? ["@retire-args.rsp"] : []), `-Wl,-Map=${exeName}.map`, "-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,-Xlink=-highentropyva:no", ...(profileUnits.length ? ["-fprofile-instr-generate"] : []),
     ...(flag("--force") ? ["-Wl,--unresolved-symbols=ignore-all"] : [])],
     { cwd: out, encoding: "latin1", maxBuffer: 1 << 28 });
   text = (r.stdout || "") + (r.stderr || "") + (r.status ? `\n(exit ${r.status})` : "");

@@ -19,7 +19,7 @@
 //     or read and write the save file through the C++ File code. Their test is the frame-by-frame state trace of the
 //     --rust build against plain (docs/future/repeatable-runs.md, [Debug] StateTraceScripts=1), the save-byte pilot
 //     of round 6, and tools/rust-ls_core-difftest.mjs.
-#ifdef RUST_LS_CORE
+#if defined(RUST_LS_CORE) && !defined(RUST_LS_CORE_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_core.rs has the callbacks
 
 #include <windows.h>
 #include <stdio.h>

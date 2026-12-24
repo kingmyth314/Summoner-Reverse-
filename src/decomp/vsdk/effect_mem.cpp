@@ -163,7 +163,7 @@ int effects_num_bases;                            // 0x2c9f998
 int effects_num_names;                            // 0x2c9f99c
 #endif   // data-to-rust
 
-#ifdef RUST_PATH_ASSETS
+#if defined(RUST_PATH_ASSETS) && !(defined(RUST_PATH_ASSETS_RETIRED) && defined(RUST_DATA_ANIM_AUTO))   // else rewire/path_assets.rs
 // The Rust port, round 12 (src/rust/notes/path_assets.md): effects_load_bases' first statements on this unit's statics
 // (effects_name_order, effects_name_map, effects_string_buffer), which the Rust cannot name: the five memsets and the
 // order table, then the string pool's Init, in the C++ order. Not original code.

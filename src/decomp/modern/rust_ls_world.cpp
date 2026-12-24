@@ -21,7 +21,7 @@
 //   object and character refreshes, which a snapshot cannot hold.
 // Differences go to experimental.log ("rust ls_world: <name> differs ..."; the first 10 per function, then every
 // 1000th), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
-#ifdef RUST_LS_WORLD
+#if defined(RUST_LS_WORLD) && !defined(RUST_LS_WORLD_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_world.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

@@ -29,7 +29,7 @@
 //     script: actors deleted, objects created), effects_load_bases (string pool, effect pools), pathfinding_init
 //     (atexit), pathfinding_atexit_free, and the readers when called outermost (only the loader calls them).
 // Our own buffers are malloc'd, never new / std (operator new takes from the current pool during a load).
-#ifdef RUST_PATH_ASSETS
+#if defined(RUST_PATH_ASSETS) && !defined(RUST_PATH_ASSETS_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/path_assets.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>
