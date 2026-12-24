@@ -497,7 +497,7 @@ const RETIRE = {
   // slot; WinMain's Rust runs the ordered list (startup/order.rs), so it needs main_loop's row and the data groups (checked below).
   // data: the game units' last C++ data objects and src/link/x64_stubs.c (retired_data.rs).
   startup: bodiesOnly("STARTUP", []),
-  data: { ...bodiesOnly("DATA", ["game/gamesound.cpp", "game/new_credits.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_lamp_glow_0x4c0a40.cpp"]), glue: null },
+  data: { ...bodiesOnly("DATA", ["game/new_credits.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_lamp_glow_0x4c0a40.cpp"]), glue: null },
 };
 // Round 15 stage 2 (s2_system): the names of its modules that other C++ and the .addr table still ask for.
 for (const [m, rows] of Object.entries(systemAliases)) RETIRE[m].aliases = [...RETIRE[m].aliases, ...rows];

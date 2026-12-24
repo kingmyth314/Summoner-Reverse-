@@ -251,7 +251,7 @@ the 32-bit and `--retire` builds.
 
 ### Checks of the retired build (Observed, 2026-12-23)
 
-The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The build that was played also had seven tables of `files` and `mem_time` in Rust, which
+The exe: this lane's branch, `--retire all` (122 modules), and the cargo exe made from it. The build that was played also had eight objects of `files`, `mem_time` and `tables_game` in Rust, which
 this lane then left to those modules.
 
 | Check | Result |
