@@ -27,7 +27,7 @@
 // Planted faults (acceptance; never in a normal build): --define DIALOGUE_PLANT_STATE (the Rust's set_rect stores one
 // line more: the screen 13 state hash), --define DIALOGUE_PLANT_DRAW (the Rust draws spoken text 1 px right: the draw
 // hash only).
-#ifdef RUST_DIALOGUE
+#if defined(RUST_DIALOGUE) && !defined(RUST_DIALOGUE_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include <stdio.h>
 #include <string.h>

@@ -17,7 +17,7 @@
 //     the two quaternion constructors, Character::anim_lod_skip (flags, counter) and fill_locomotion_anims (the 18
 //     ids; charinfo_find_anim only reads), cutscene_camera_sequence::get_pos / get_orient, operator*(float,
 //     vector3), Color::Color, empty_function and fx_summon_hook.
-#ifdef RUST_OBJECT_LIFE
+#if defined(RUST_OBJECT_LIFE) && !defined(RUST_OBJECT_LIFE_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #define OL_PART_CHARACTER
 #include "engine/rust/object_life_rust.h"

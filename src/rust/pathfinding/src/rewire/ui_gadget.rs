@@ -23,3 +23,69 @@ pub unsafe extern "C" fn ui_gadget_cb_new_tooltip() -> *mut u8 {
     extern "C" { fn rs_allocators_new(a0: i64) -> *mut u8; }
     rs_allocators_new(312)
 }
+
+// ---- Written by hand (round 15 stage 2, 2026-12-23): read against the C++ line in each comment. ----
+use crate::object_life::whole::vfn;
+
+/// `return g->process(key);`: slot 5 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_process(p: *mut u8, key: i32) -> i32 {
+    let f: unsafe extern "C" fn(*mut u8, i32) -> i32 = core::mem::transmute(vfn(p, 5));
+    f(p, key)
+}
+
+/// `return e->send_event(event, value);`: slot 1 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_send_event(p: *mut u8, event: i32, value: i32) -> bool {
+    let f: unsafe extern "C" fn(*mut u8, i32, i32) -> bool = core::mem::transmute(vfn(p, 1));
+    f(p, event, value)
+}
+
+/// `g->draw();`: slot 7 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_draw(p: *mut u8) {
+    let f: unsafe extern "C" fn(*mut u8) = core::mem::transmute(vfn(p, 7));
+    f(p)
+}
+
+/// `return g->is_selectable();`: slot 8 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_is_selectable(p: *mut u8) -> bool {
+    let f: unsafe extern "C" fn(*mut u8) -> bool = core::mem::transmute(vfn(p, 8));
+    f(p)
+}
+
+/// `return e->is_disabled();`: slot 4 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_is_disabled(p: *mut u8) -> bool {
+    let f: unsafe extern "C" fn(*mut u8) -> bool = core::mem::transmute(vfn(p, 4));
+    f(p)
+}
+
+/// `return g->get_mask_pixel(x, y);`: slot 6 of the object's table.
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_v_get_mask_pixel(p: *mut u8, x: i32, y: i32) -> i32 {
+    let f: unsafe extern "C" fn(*mut u8, i32, i32) -> i32 = core::mem::transmute(vfn(p, 6));
+    f(p, x, y)
+}
+
+/// `gr_string(x, y, s, font, gr_string_mode);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32) {
+    extern "C" { static gr_string_mode: i32; fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32); }
+    _Z12ui_gr_stringiiPKciN2gr4ModeE(x, y, s, font, gr_string_mode)
+}
+
+/// `gr_rect(x, y, w, h, gr_rect_mode, 1.0f);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_gr_rect(x: i32, y: i32, w: i32, h: i32) {
+    extern "C" { static gr_rect_mode: i32; fn _Z10ui_gr_rectiiiiN2gr4ModeEf(x: i32, y: i32, w: i32, h: i32, mode: i32, z: f32); }
+    _Z10ui_gr_rectiiiiN2gr4ModeEf(x, y, w, h, gr_rect_mode, 1.0)
+}
+
+/// `gr_line(x1, y1, x2, y2, gr_line_mode);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_gadget_cb_gr_line(x1: f32, y1: f32, x2: f32, y2: f32) {
+    extern "C" { static gr_line_mode: i32; fn _Z10ui_gr_lineffffN2gr4ModeE(x1: f32, y1: f32, x2: f32, y2: f32, mode: i32); }
+    _Z10ui_gr_lineffffN2gr4ModeE(x1, y1, x2, y2, gr_line_mode)
+}

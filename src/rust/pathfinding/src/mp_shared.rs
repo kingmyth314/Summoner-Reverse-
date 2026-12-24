@@ -123,32 +123,32 @@ extern "C" {
     fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
 
     // The glue's shims (modern/rust_mp_shared.cpp).
-    fn mp_shared_cb_ui_get_scale() -> f32;
-    fn mp_shared_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
-    fn mp_shared_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_ui_core_ui_get_scale")] fn mp_shared_cb_ui_get_scale() -> f32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_bitmaps_load")] fn mp_shared_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_bitmaps_get_dimensions")] fn mp_shared_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     fn mp_shared_cb_progress_update(a: i32);
-    fn mp_shared_cb_pxo_login_reset();
-    fn mp_shared_cb_process_command(arg_types: i32);
-    fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
-    fn mp_shared_cb_game_pause(a: i32, b: i32);
-    fn mp_shared_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
-    fn mp_shared_cb_monster_layout_load(filename: *const c_char) -> i32;
-    fn mp_shared_cb_monster_layout_save(filename: *const c_char) -> i32;
-    fn mp_shared_cb_tf_accept(tf: *mut TextFileStore, s: *const c_char) -> bool;
-    fn mp_shared_cb_tf_parse_string(tf: *mut TextFileStore, buf: *mut c_char, size: i32, open: c_char, close: c_char) -> i32;
-    fn mp_shared_cb_tf_close(tf: *mut TextFileStore);
-    fn mp_shared_cb_f_open(f: *mut FileStore, name: *const c_char, mode: i32, path_id: i32) -> i32;
-    fn mp_shared_cb_f_close(f: *mut FileStore) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_automap_pxo_login_reset")] fn mp_shared_cb_pxo_login_reset();
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_console_saves_process_command")] fn mp_shared_cb_process_command(arg_types: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_engine_misc_print_to_console")] fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_level_load_game_pause")] fn mp_shared_cb_game_pause(a: i32, b: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_file_change_ext")] fn mp_shared_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_mp_shared_monster_layout_load")] fn mp_shared_cb_monster_layout_load(filename: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_mp_shared_monster_layout_save")] fn mp_shared_cb_monster_layout_save(filename: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_parse_strings_Accept")] fn mp_shared_cb_tf_accept(tf: *mut TextFileStore, s: *const c_char) -> bool;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_parse_strings_ParseString")] fn mp_shared_cb_tf_parse_string(tf: *mut TextFileStore, buf: *mut c_char, size: i32, open: c_char, close: c_char) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_parse_strings_Close")] fn mp_shared_cb_tf_close(tf: *mut TextFileStore);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_open")] fn mp_shared_cb_f_open(f: *mut FileStore, name: *const c_char, mode: i32, path_id: i32) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_close")] fn mp_shared_cb_f_close(f: *mut FileStore) -> i32;
     fn mp_shared_cb_f_read_int(f: *mut FileStore) -> i32;
     fn mp_shared_cb_f_read_string_buf(f: *mut FileStore, buf: *mut c_char, max: i32);
     fn mp_shared_cb_f_read_vector(f: *mut FileStore, v: *mut [f32; 3]);
     fn mp_shared_cb_f_read_matrix(f: *mut FileStore, m: *mut [f32; 9]);
-    fn mp_shared_cb_f_set_version(f: *mut FileStore, v: i32);
-    fn mp_shared_cb_f_check_version(f: *mut FileStore, v: i32) -> bool;
-    fn mp_shared_cb_f_write_int(f: *mut FileStore, v: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_set_version")] fn mp_shared_cb_f_set_version(f: *mut FileStore, v: i32);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_check_version")] fn mp_shared_cb_f_check_version(f: *mut FileStore, v: i32) -> bool;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_write_int")] fn mp_shared_cb_f_write_int(f: *mut FileStore, v: i32);
     fn mp_shared_cb_f_write_string(f: *mut FileStore, s: *const c_char);
-    fn mp_shared_cb_f_write_vector(f: *mut FileStore, v: *const [f32; 3]);
-    fn mp_shared_cb_f_write_matrix(f: *mut FileStore, m: *const [f32; 9]);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_write_vector")] fn mp_shared_cb_f_write_vector(f: *mut FileStore, v: *const [f32; 3]);
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_vfile_File_write_matrix")] fn mp_shared_cb_f_write_matrix(f: *mut FileStore, m: *const [f32; 9]);
     fn mp_shared_cb_living_head() -> P;
     fn mp_shared_cb_living_next(c: P) -> P;
     fn mp_shared_cb_char_type(c: P) -> i32;
@@ -157,11 +157,11 @@ extern "C" {
     fn mp_shared_cb_char_orient(c: P) -> *mut [f32; 9];
     fn mp_shared_cb_char_ai_reset(c: P);
     fn mp_shared_cb_char_delete(c: P);
-    fn mp_shared_cb_charinfo_find_by_name(name: *const c_char) -> i32;
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_characterinfo_charinfo_find_by_name")] fn mp_shared_cb_charinfo_find_by_name(name: *const c_char) -> i32;
     fn mp_shared_cb_living_entity_create(ty: i32, info: i32, pos: *const [f32; 3], orient: *const [f32; 9]) -> P;
     fn mp_shared_cb_level_filename() -> *const c_char;
     fn mp_shared_cb_is_host() -> bool;
-    fn mp_shared_cb_mp_broadcast_packet_3e();
+    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_goals_doors_mp_broadcast_packet_3e")] fn mp_shared_cb_mp_broadcast_packet_3e();
     fn mp_shared_cb_mp_send_new_lep(c: P);
 }
 

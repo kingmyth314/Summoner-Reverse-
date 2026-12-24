@@ -133,6 +133,16 @@ mod ctors;
 #[cfg(not(test))]
 pub use ctors::*;
 
+/// The whole constructors and destructors and the virtual tables of the retired build (round 15 stage 2, 2026-12-23).
+#[cfg(all(not(test), any(feature = "retired_object_life", feature = "retired_objects", feature = "retired_characters", feature = "retired_dialogue",
+    feature = "retired_listbox", feature = "retired_ui_gadget", feature = "retired_ui_widgets", feature = "retired_ui_window", feature = "retired_mp_stub")))]
+#[path = "object_life/whole.rs"]
+pub mod whole;
+#[cfg(all(not(test), any(feature = "retired_object_life", feature = "retired_objects", feature = "retired_characters", feature = "retired_dialogue",
+    feature = "retired_listbox", feature = "retired_ui_gadget", feature = "retired_ui_widgets", feature = "retired_ui_window", feature = "retired_mp_stub")))]
+#[path = "object_life/vtables.rs"]
+pub mod vtables;
+
 /// The C++ layouts (64-bit) shared by the submodules.
 #[cfg(not(test))]
 pub(crate) mod lay {

@@ -23,3 +23,12 @@ pub unsafe extern "C" fn dialogue_cb_request_end() {
     extern "C" { static mut conversation_active: u8; fn rs_conversation_request_end(a0: *mut u8); }
     rs_conversation_request_end(&raw mut conversation_active)
 }
+
+// ---- Written by hand (round 15 stage 2, 2026-12-23): read against the C++ line in each comment. ----
+
+/// `return stricmp(a, b);`
+#[no_mangle]
+pub unsafe extern "C" fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32 {
+    extern "C" { fn _stricmp(a: *const u8, b: *const u8) -> i32; }
+    _stricmp(a, b)
+}

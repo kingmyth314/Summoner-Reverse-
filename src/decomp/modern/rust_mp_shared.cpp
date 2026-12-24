@@ -16,7 +16,7 @@
 // --retire mp_stub (RUST_MP_STUB_RETIRED): the multiplayer units are not in the exe; the forwarders and shims here stay, and one
 // start-up slot registers the units' five console commands (rs_startup_mp_stub; the console keeps its commands sorted by name,
 // so the slot's place in the start-up order does not matter).
-#ifdef RUST_MP_SHARED
+#if defined(RUST_MP_SHARED) && !defined(RUST_MP_STUB_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include <string.h>
 #include "vsdk/bmpman/bmpman.h"
@@ -321,3 +321,8 @@ STARTUP_SLOT(mp_stub)
 #endif
 
 #endif // RUST_MP_SHARED
+
+#if defined(RUST_MP_SHARED) && defined(RUST_MP_STUB_RETIRED)   // the start-up slot of Rust data stays in its place in the link order
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(mp_stub)
+#endif

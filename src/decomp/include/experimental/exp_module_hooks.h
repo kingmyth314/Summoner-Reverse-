@@ -79,13 +79,13 @@ static inline void exp_module_frames()
 #if defined(RUST_CHARACTER_INSTANCE) && !defined(RUST_CHARACTER_INSTANCE_RETIRED)
     rust_character_instance_frame();
 #endif
-#ifdef RUST_OBJECTS
+#if defined(RUST_OBJECTS) && !defined(RUST_OBJECTS_RETIRED)
     rust_objects_frame();
 #endif
 #if defined(RUST_AI_GROUPS) && !defined(RUST_AI_GROUPS_RETIRED)
     rust_ai_groups_frame();
 #endif
-#ifdef RUST_CHARACTERS
+#if defined(RUST_CHARACTERS) && !defined(RUST_CHARACTERS_RETIRED)
     rust_characters_frame();
 #endif
 #if defined(RUST_AVOIDANCE) && !defined(RUST_AVOIDANCE_RETIRED)
@@ -193,13 +193,13 @@ static inline void exp_module_frames()
 #if defined(RUST_INPUT_OS) && !defined(RUST_INPUT_OS_RETIRED)
     rust_input_os_frame();
 #endif
-#ifdef RUST_UI_GADGET
+#if defined(RUST_UI_GADGET) && !defined(RUST_UI_GADGET_RETIRED)
     rust_ui_gadget_frame();
 #endif
-#ifdef RUST_UI_WIDGETS
+#if defined(RUST_UI_WIDGETS) && !defined(RUST_UI_WIDGETS_RETIRED)
     rust_ui_widgets_frame();
 #endif
-#ifdef RUST_UI_WINDOW
+#if defined(RUST_UI_WINDOW) && !defined(RUST_UI_WINDOW_RETIRED)
     rust_ui_window_frame();
 #endif
 #if defined(RUST_UI_CORE) && !defined(RUST_UI_CORE_RETIRED)
@@ -208,7 +208,7 @@ static inline void exp_module_frames()
 #if defined(RUST_HUD) && !defined(RUST_HUD_RETIRED)
     rust_hud_frame();
 #endif
-#ifdef RUST_DIALOGUE
+#if defined(RUST_DIALOGUE) && !defined(RUST_DIALOGUE_RETIRED)
     rust_dialogue_frame();
 #endif
 #if defined(RUST_INVENTORY) && !defined(RUST_INVENTORY_RETIRED)
@@ -301,7 +301,7 @@ static inline void exp_module_frames()
 #if defined(RUST_PATH_ASSETS) && !defined(RUST_PATH_ASSETS_RETIRED)
     rust_path_assets_frame();
 #endif
-#ifdef RUST_OBJECT_LIFE
+#if defined(RUST_OBJECT_LIFE) && !defined(RUST_OBJECT_LIFE_RETIRED)
     rust_object_life_frame();
 #endif
 #ifdef RUST_MAIN_LOOP
@@ -313,10 +313,10 @@ static inline void exp_module_frames()
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_frame();
 #endif
-#ifdef RUST_MP_SHARED
+#if defined(RUST_MP_SHARED) && !defined(RUST_MP_STUB_RETIRED)
     rust_mp_shared_frame();
 #endif
-#ifdef RUST_LISTBOX
+#if defined(RUST_LISTBOX) && !defined(RUST_LISTBOX_RETIRED)
     rust_listbox_frame();
 #endif
 #if defined(RUST_EDITOR_FILES) && !defined(RUST_EDITOR_FILES_RETIRED)
@@ -418,13 +418,13 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_CHARACTER_INSTANCE) && !defined(RUST_CHARACTER_INSTANCE_RETIRED)
     rust_character_instance_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_OBJECTS
+#if defined(RUST_OBJECTS) && !defined(RUST_OBJECTS_RETIRED)
     rust_objects_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #if defined(RUST_AI_GROUPS) && !defined(RUST_AI_GROUPS_RETIRED)
     rust_ai_groups_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_CHARACTERS
+#if defined(RUST_CHARACTERS) && !defined(RUST_CHARACTERS_RETIRED)
     rust_characters_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #if defined(RUST_AVOIDANCE) && !defined(RUST_AVOIDANCE_RETIRED)
@@ -532,13 +532,13 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_INPUT_OS) && !defined(RUST_INPUT_OS_RETIRED)
     rust_input_os_level_loaded();
 #endif
-#ifdef RUST_UI_GADGET
+#if defined(RUST_UI_GADGET) && !defined(RUST_UI_GADGET_RETIRED)
     rust_ui_gadget_level_loaded();
 #endif
-#ifdef RUST_UI_WIDGETS
+#if defined(RUST_UI_WIDGETS) && !defined(RUST_UI_WIDGETS_RETIRED)
     rust_ui_widgets_level_loaded();
 #endif
-#ifdef RUST_UI_WINDOW
+#if defined(RUST_UI_WINDOW) && !defined(RUST_UI_WINDOW_RETIRED)
     rust_ui_window_level_loaded();
 #endif
 #if defined(RUST_UI_CORE) && !defined(RUST_UI_CORE_RETIRED)
@@ -547,7 +547,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_HUD) && !defined(RUST_HUD_RETIRED)
     rust_hud_level_loaded();
 #endif
-#ifdef RUST_DIALOGUE
+#if defined(RUST_DIALOGUE) && !defined(RUST_DIALOGUE_RETIRED)
     rust_dialogue_level_loaded();
 #endif
 #if defined(RUST_INVENTORY) && !defined(RUST_INVENTORY_RETIRED)
@@ -640,7 +640,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_PATH_ASSETS) && !defined(RUST_PATH_ASSETS_RETIRED)
     rust_path_assets_level_loaded();
 #endif
-#ifdef RUST_OBJECT_LIFE
+#if defined(RUST_OBJECT_LIFE) && !defined(RUST_OBJECT_LIFE_RETIRED)
     rust_object_life_level_loaded();
 #endif
 #ifdef RUST_MAIN_LOOP
@@ -652,10 +652,10 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_level_loaded();
 #endif
-#ifdef RUST_MP_SHARED
+#if defined(RUST_MP_SHARED) && !defined(RUST_MP_STUB_RETIRED)
     rust_mp_shared_level_loaded();
 #endif
-#ifdef RUST_LISTBOX
+#if defined(RUST_LISTBOX) && !defined(RUST_LISTBOX_RETIRED)
     rust_listbox_level_loaded();
 #endif
 #if defined(RUST_EDITOR_FILES) && !defined(RUST_EDITOR_FILES_RETIRED)
