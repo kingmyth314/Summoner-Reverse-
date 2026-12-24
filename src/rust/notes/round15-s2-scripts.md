@@ -45,3 +45,7 @@ The hook lines of `include/experimental/exp_module_hooks.h` (`rust_<m>_frame`, `
 - **Two faults planted in play**, by patching the exe: `save_prepare` without its thumbnail (caught by `ls_core-save-load`, the drawing calls of frame
   1200), and the level flag reader answering 0 for every level but the first. `khosani-lab` did **not** see the second one; `khosani-rooms` did, from
   frame 1801. Inferred: `khosani-lab` reads only flags that are still 0. A change to flags wants a scenario that sets and reads them back.
+- `glue-rewire --verify`: 0 wrong (5,172 as the machine code says, 202 it cannot decide). `--abi-check` on the retired IR: one disagreement in 22,724
+  calls, not of these modules (`editor_windows.rs` declares `rs_ui_widgets_cb_is_checked` with `u8`, its Rust returns `bool`: the same byte).
+- `tables_game`, `path_assets` and `localize` difftests: 0 differences (without mutants). VC6 sweep: 5,618 match, 0 lost. `docs-check`: 0 problems.
+- Not done: the other 13 modules' difftests, `--rust-check`, a cargo-built exe (`spike-build`) with these aliases, runs on Vulkan or of the editor.
