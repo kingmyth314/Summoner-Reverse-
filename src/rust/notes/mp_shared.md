@@ -147,7 +147,8 @@ frames), pictures and files, and wrote the same `.mlo` byte for byte. **`load_ml
 C++ build as in the Rust one, with identical traces up to the crash; also with a layout that holds only Joseph, so the crash is not in making the
 new characters (Observed). Why is Unknown (Inferred: the deletion of the level's NPCs outside a level change). Not in `game-bugs.md`: a developer command.
 
-**Direct3D, Glide and `-direct3d`** (`--retire` 82, windowed, a 480-frame walk): each logs its line, starts OpenGL and is identical to the plain
+**Direct3D, Glide and `-direct3d`** (Observed 2026-12-23: the `--retire` 82 exe, the settled C++ build and `--rust`, windowed, a 480-frame walk;
+`-direct3d` also on `--retire all`): each logs its line, starts OpenGL and is identical to the plain
 OpenGL run in state and picture. No scenario in `tools/repro` or `testsaves` sets those renderers (searched). For `-direct3d` the test needed
 `SUMMONER_ARGS` in `tools/agent.mjs`: the game splits its command line at spaces before it looks at quotes, so a quoted exe path with spaces in it
 swallows every switch after it. That is the original's `cmdline_split`, the same in both hosts (Observed); no player has reported it, and it is
@@ -163,3 +164,9 @@ globals image (`--globalsimage`) shows it: `gamelist_scrollbar_bm` and its two s
 
 **The difftest** (Observed 2026-12-23, `tools/rust-mp_shared-difftest.mjs`): 280,000 cases over the 14 functions, 0 differences; the data of `mp_stub`
 against the C++ tables, 0 differences; all 14 mutants caught.
+
+**On the merged tree** (main 9393cf7b with stage 1's other lanes; Observed 2026-12-23): `--retire all` and `--rust` link with unresolved 0 and multiply
+defined 0, `tools/align-check.mjs` finds nothing on either exe, the strict sweep ends with 0 lost (5,618). The `--retire all` exe plays the console
+scenario as the golden settled exe does (state, pictures, files, the `.mlo`), and `goals_doors-doors-v2` and `ls_core-save-load` equal golden in every
+instrument that was on (HostTrace was not), the start-up list and the globals image included. The settled build (`SETTLE_UNINIT`) also linked
+with unresolved 0, before the merge.
