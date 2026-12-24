@@ -100,7 +100,8 @@ date, AllocTrace (90 KB) and the filled blocks, HostTrace (50 KB, other threads'
 The three twins of side 2 are byte-identical. Six faults caught: `RustHarnessFault` 1 to 5 and `RustDsTraceFault=4`. Two mistakes of the
 test itself, found on the way: a file of the driver's hid `hosttrace.txt` from the comparison (now an error), and the handle fault was read too late.
 
-**Other difftests on this code (Observed 2026-12-23):** `rust-host_ds-difftest`, `rust-ds_trace-difftest` and `rust-gl_trace-difftest` all passed.
+**Other difftests on this code (Observed 2026-12-23):** `rust-host_ds-difftest`, `rust-ds_trace-difftest`,
+`rust-gl_trace-difftest` and `rust-host_gl-difftest` (6 seeds; the writers under `RustTraces` 0, 1, 2 and the retired form identical, pixels too; 3 faults) all passed.
 
 **Links (Observed 2026-12-23):** `--retire` with 83 modules (round 14's 80, `traces_b` among them, and `harness`, `ds_trace`, `gl_trace`),
 `--rust` and `--rust-check`: unresolved 0, multiply defined 0. In the retired exe no code is left of `agent`, `repro`, `host_trace`, `sound_trace`,
