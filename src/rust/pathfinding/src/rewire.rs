@@ -99,6 +99,10 @@ pub mod ls_temples;
 pub mod ls_wolong;
 #[cfg(feature = "retired_ls_world")]
 pub mod ls_world;
+#[cfg(feature = "retired_mp_stub")]
+pub mod mp_shared;
+#[cfg(feature = "retired_objects")]
+pub mod objects;
 #[cfg(feature = "retired_main_loop")]
 pub mod main_loop;
 #[cfg(feature = "retired_mem_time")]

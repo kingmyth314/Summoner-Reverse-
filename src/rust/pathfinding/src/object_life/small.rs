@@ -80,7 +80,7 @@ pub unsafe extern "C" fn rs_object_life_fx_summon_hook(_fx: *mut u8, _arg: i32) 
 // ---- gr_screenshot (vsdk/gr.cpp) -----------------------------------------------------------------------------------
 extern "C" {
     static mut gr_screen: u8; // gr__Screen
-    fn object_life_cb_new_array(n: usize) -> *mut u8;
+    #[cfg_attr(feature = "retired_object_life", link_name = "rs_allocators_new")] fn object_life_cb_new_array(n: usize) -> *mut u8;
     fn object_life_cb_delete_array(p: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_gr2d_read_backbuffer")] fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32;
     fn object_life_cb_screenshot_error();

@@ -19,7 +19,7 @@
 //   in use and both living lists (length, pool members, the sum of their slots) walked by the Rust with its offsets
 //   and by the C++ through the struct.
 // Differences go to experimental.log ("rust characters: <name> differs ..."), counters every 5 s and at exit.
-#ifdef RUST_CHARACTERS
+#if defined(RUST_CHARACTERS) && !defined(RUST_CHARACTERS_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include <stddef.h>
 #include <string.h>

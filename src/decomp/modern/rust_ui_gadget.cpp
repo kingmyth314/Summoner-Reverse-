@@ -17,7 +17,7 @@
 //   clear_focus, draw (all four), set_disabled, set_enabled, fire_click, set_tooltip (both), draw_arrow,
 //   progress_set_callback, progress_update.
 // Differences go to experimental.log ("rust ui_gadget: <name> differs ..."), counters every 5 s and at exit.
-#ifdef RUST_UI_GADGET
+#if defined(RUST_UI_GADGET) && !defined(RUST_UI_GADGET_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include "engine/rust/ui_gadget_rust.h"   // first (the reference classes of the final ui_button / ui_static)
 #include <string.h>

@@ -235,7 +235,7 @@ mod game {
         #[cfg_attr(feature = "retired_objects", link_name = "rs_char_motion_move_frame")] fn rs_cb_ob_move_frame(c: *mut u8);
         #[cfg_attr(feature = "retired_objects", link_name = "rs_object_life_process_anim")] fn rs_cb_ob_process_anim(c: *mut u8, frametime: f32);
         fn rs_cb_ob_deinit(o: *mut u8);
-        fn rs_cb_ob_delete(o: *mut u8);
+        #[cfg_attr(feature = "retired_objects", link_name = "rs_delete_obj")] fn rs_cb_ob_delete(o: *mut u8);
         fn rs_cb_ob_no_free_objects() -> !;
         fn rs_cb_ob_mp_local_flag1() -> bool;
         #[cfg_attr(feature = "retired_objects", link_name = "rs_items_init_pool")] fn rs_cb_ob_items_init_pool();

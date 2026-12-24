@@ -14,7 +14,7 @@
 // remove_entry, clear, dtor, create, the constructors), draws (draw: GrTrace, GlTrace and the screen trace's draw hash), reads a
 // button's click (sync_scrollbars), and wrap_text with a width callback. A list with more entries than the snapshot holds (56) is
 // trace-only for that call. A call made while a comparison runs goes to the C++ body (the depth guard).
-#ifdef RUST_LISTBOX
+#if defined(RUST_LISTBOX) && !defined(RUST_LISTBOX_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include "engine/rust/listbox_rust.h"
 #include <string.h>

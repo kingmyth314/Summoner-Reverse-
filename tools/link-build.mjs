@@ -16,6 +16,7 @@ import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cargoBuildRust, INSTRUMENTS, HOST_PARTS } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
+import { OBJECTS_ALIASES } from "./retire-aliases-objects.mjs";
 import { parseData, SWITCHES } from "./data-groups.mjs";
 import { createHash } from "node:crypto";
 
@@ -89,7 +90,7 @@ const RETIRE = {
   combat: bodiesOnly("COMBAT", ["game/combat.cpp"]),
   conversation: bodiesOnly("CONVERSATION", ["game/conversation.cpp", "game/conversationctl.cpp"]),
   cutscene: bodiesOnly("CUTSCENE", ["game/unnamed_cutscene_0x434900.cpp"]),
-  dialogue: bodiesOnly("DIALOGUE", ["game/new_dialogue.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp"]),
+  dialogue: { ...bodiesOnly("DIALOGUE", ["game/new_dialogue.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp"]), aliases: OBJECTS_ALIASES.dialogue },
   effect_mem: bodiesOnly("EFFECT_MEM", ["vsdk/effect_mem.cpp"]),
   evil_joseph: bodiesOnly("EVIL_JOSEPH", ["game/unnamed_cutscene_camera_0x493e50.cpp", "game/unnamed_evil_joseph_0x4c3470.cpp"]),
   files: bodiesOnly("FILES", ["game/summoner_cd.cpp", "vsdk/cmdline.cpp", "vsdk/file_packfile.cpp", "vsdk/registry.cpp", "vsdk/stringpool.cpp", "vsdk/unnamed_build_stamp_0x52f450.cpp", "vsdk/unnamed_crc32_0x5520d0.cpp", "vsdk/unnamed_linefile_0x558340.cpp"]),
@@ -105,7 +106,7 @@ const RETIRE = {
   late_bosses: bodiesOnly("LATE_BOSSES", ["game/unnamed_evil_urath_0x4c4170.cpp", "game/unnamed_luminar_0x4c8d10.cpp", "game/unnamed_titus_0x4c20e0.cpp"]),
   level_load: bodiesOnly("LEVEL_LOAD", ["game/s3d.cpp", "game/unnamed_alt_textures_0x4aac10.cpp", "game/unnamed_frame_0x4323e0.cpp"]),
   lights: bodiesOnly("LIGHTS", ["vsdk/unnamed_attached_lights_0x51fb10.cpp", "vsdk/unnamed_ca_render_0x520420.cpp", "vsdk/unnamed_lights_0x51e070.cpp"]),
-  listbox: bodiesOnly("LISTBOX", ["vsdk/unnamed_listbox_0x52ca60.cpp"]),   // round 13 (2026-12-21)
+  listbox: { ...bodiesOnly("LISTBOX", ["vsdk/unnamed_listbox_0x52ca60.cpp"]), aliases: OBJECTS_ALIASES.listbox },   // round 13 (2026-12-21)
   ls_common: bodiesOnly("LS_COMMON", ["game/level_scripts_common.cpp", "game/script_internal.cpp"]),
   ls_core: bodiesOnly("LS_CORE", ["game/level_scripts.cpp"]),
   mainmenu: bodiesOnly("MAINMENU", ["game/new_mainmenu.cpp"]),
@@ -130,7 +131,7 @@ const RETIRE = {
   tiger: bodiesOnly("TIGER", ["game/unnamed_tiger_0x499e50.cpp"]),
   ui_core: bodiesOnly("UI_CORE", ["game/unnamed_icam_0x410760.cpp", "game/unnamed_interface_0x411270.cpp"]),
   ui_screens: bodiesOnly("UI_SCREENS", ["game/new_help.cpp", "game/new_playmenu.cpp"]),
-  ui_widgets: bodiesOnly("UI_WIDGETS", ["vsdk/ui_container.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp"]),
+  ui_widgets: { ...bodiesOnly("UI_WIDGETS", ["vsdk/ui_container.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_manager_0x52f570.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp"]), aliases: OBJECTS_ALIASES.ui_widgets },
   vfx_lines: bodiesOnly("VFX_LINES", ["vsdk/unnamed_gr_line_0x53e520.cpp", "vsdk/unnamed_vfx_channel_0x55b440.cpp", "vsdk/unnamed_vfx_dummy_0x55fc70.cpp", "vsdk/unnamed_vfx_material_0x564d70.cpp"]),
   visibility_states: bodiesOnly("VISIBILITY_STATES", ["game/pathfinding_visibility.cpp", "game/unnamed_states_0x431870.cpp"]),
   khosani_lab: {
@@ -240,7 +241,7 @@ const RETIRE = {
   tables_levels: bodiesOnly("TABLES_LEVELS", ["game/gameplay.cpp", "game/level_scripts.cpp", "game/level_scripts_common.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp"]),
   tables_game: bodiesOnly("TABLES_GAME", ["game/boss_ai.cpp", "game/gamesound.cpp", "game/items.cpp", "game/new_credits.cpp", "game/spells.cpp", "game/unnamed_dialogue_table_0x4feb50.cpp", "game/unnamed_experience_0x489930.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12 (2026-12-20)
   path_assets: bodiesOnly("PATH_ASSETS", ["game/characterinfo.cpp", "game/pathfinding.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_icam_0x410760.cpp", "vsdk/character.cpp", "vsdk/effect_mem.cpp", "vsdk/gr_font.cpp", "vsdk/skeleton.cpp"]),   // round 12
-  object_life: bodiesOnly("OBJECT_LIFE", ["game/spells.cpp", "game/objects.cpp", "game/characterinfo.cpp", "game/unnamed_fx_0x489c40.cpp", "game/combat.cpp", "vsdk/gr.cpp", "vsdk/unnamed_quaternion_0x5225b0.cpp", "game/unnamed_cutscene_camera_0x493e50.cpp", "game/level_script_lenele2aa.cpp", "game/ai.cpp", "game/conversation.cpp", "game/conversationctl.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_decals_0x4bbe80.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_goals_doors_0x475180.cpp", "game/unnamed_projectors_0x4c0250.cpp", "game/unnamed_tentacle_beast_0x4c6480.cpp", "vsdk/character.cpp", "vsdk/character_instance.cpp", "vsdk/matrix.cpp", "vsdk/skeleton.cpp", "vsdk/ui_container.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp", "vsdk/window.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]),   // round 12
+  object_life: { ...bodiesOnly("OBJECT_LIFE", ["game/spells.cpp", "game/objects.cpp", "game/characterinfo.cpp", "game/unnamed_fx_0x489c40.cpp", "game/combat.cpp", "vsdk/gr.cpp", "vsdk/unnamed_quaternion_0x5225b0.cpp", "game/unnamed_cutscene_camera_0x493e50.cpp", "game/level_script_lenele2aa.cpp", "game/ai.cpp", "game/conversation.cpp", "game/conversationctl.cpp", "game/unnamed_cutscene_0x434900.cpp", "game/unnamed_decals_0x4bbe80.cpp", "game/unnamed_dialogue_box_0x4d6660.cpp", "game/unnamed_goals_doors_0x475180.cpp", "game/unnamed_projectors_0x4c0250.cpp", "game/unnamed_tentacle_beast_0x4c6480.cpp", "vsdk/character.cpp", "vsdk/character_instance.cpp", "vsdk/matrix.cpp", "vsdk/skeleton.cpp", "vsdk/ui_container.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_checkbox_0x553ba0.cpp", "vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_inputbox_0x5521a0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_element_0x542cd0.cpp", "vsdk/unnamed_ui_slider_0x55e040.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp", "vsdk/window.cpp", "vsdk/unnamed_snd_0x5204c0.cpp"]), aliases: OBJECTS_ALIASES.object_life },   // round 12
   main_loop: bodiesOnly("MAIN_LOOP", ["game/summoner.cpp", "game/gameplay.cpp", "vsdk/frametime.cpp", "vsdk/unnamed_exceptionhandler_0x5419a0.cpp"]),   // round 12
   console_saves: bodiesOnly("CONSOLE_SAVES", ["vsdk/console.cpp", "game/ai.cpp", "game/combat.cpp", "game/characterinfo.cpp", "game/level_scripts.cpp", "game/pathfinding.cpp", "game/unnamed_ai_move_0x4b1410.cpp", "game/unnamed_camera_0x4778b0.cpp", "game/unnamed_cutscene_0x434900.cpp", "vsdk/character_instance.cpp", "vsdk/unnamed_gr_3d_0x50d9b0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/cmdline.cpp", "game/new_saveload.cpp", "game/unnamed_worldmap_automap_0x42f1e0.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),   // round 12
   editor_files: bodiesOnly("EDITOR_FILES", ["game/unnamed_script_editor_0x4de0b0.cpp", "game/unnamed_editor_dialogs_0x430bc0.cpp"]),   // round 13 (editor_files)
@@ -281,7 +282,7 @@ const RETIRE = {
   ai: bodiesOnly("AI", ["game/ai.cpp"]),
   ai_move: bodiesOnly("AI_MOVE", ["game/unnamed_ai_move_0x4b1410.cpp"]),
   boss_ai: bodiesOnly("BOSS_AI", ["game/boss_ai.cpp"]),
-  objects: bodiesOnly("OBJECTS", ["game/objects.cpp"]),
+  objects: { ...bodiesOnly("OBJECTS", ["game/objects.cpp"]), aliases: OBJECTS_ALIASES.objects },
   game_misc: bodiesOnly("GAME_MISC", ["game/unnamed_containers_0x489730.cpp", "game/unnamed_cutscene_script_0x4ed050.cpp", "game/unnamed_effectstream_0x440400.cpp", "game/unnamed_gameseq_0x401000.cpp", "game/unnamed_handleslots_0x4a3640.cpp", "game/unnamed_level_complete_0x4b0960.cpp", "game/unnamed_lobj_raycast_0x4ae890.cpp", "game/unnamed_rand_levels_0x4ee840.cpp"]),
   ca_mesh: bodiesOnly("CA_MESH", ["vsdk/unnamed_ca_mesh_0x50af80.cpp"]),
   levelrender: bodiesOnly("LEVELRENDER", ["game/levelrender.cpp"]),   // the Direct3D and Glide draw lists stay in the unit; gr_stub takes them out
@@ -289,7 +290,7 @@ const RETIRE = {
   char_harm: bodiesOnly("CHAR_HARM", ["game/living_entity.cpp"]),
   char_motion: bodiesOnly("CHAR_MOTION", ["game/living_entity.cpp"]),
   char_records: bodiesOnly("CHAR_RECORDS", ["game/living_entity.cpp"]),
-  characters: bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]),
+  characters: { ...bodiesOnly("CHARACTERS", ["game/living_entity.cpp"]), aliases: OBJECTS_ALIASES.characters },
   // Round 15 stage 1 (2026-12-23, retire_b): rows of 2026-12-19's "what holds the others" whose blocks are placed by hand (retire.md, round 15).
   pfgeom: bodiesOnly("PFGEOM", ["game/unnamed_pfgeom_0x4a4ee0.cpp"]),
   registry: bodiesOnly("REGISTRY", ["modern/registry.cpp"]),
@@ -298,8 +299,8 @@ const RETIRE = {
   mem_time: bodiesOnly("MEM_TIME", ["vsdk/debug.cpp", "vsdk/frametime.cpp", "vsdk/timer.cpp", "vsdk/timestamp.cpp", "vsdk/unnamed_debug_stubs_0x531c10.cpp"]),
   engine_misc: bodiesOnly("ENGINE_MISC", ["vsdk/console.cpp", "vsdk/unnamed_anim_track_0x550660.cpp", "vsdk/unnamed_bezier_0x558a30.cpp", "vsdk/unnamed_bitarray_0x55bd80.cpp", "vsdk/unnamed_floatmath_0x542500.cpp", "vsdk/unnamed_ix_0x53ac20.cpp", "vsdk/unnamed_lfsr_0x559db0.cpp", "vsdk/unnamed_movement_0x531d20.cpp", "vsdk/unnamed_perlin_0x546d00.cpp", "vsdk/unnamed_vif_0x5329f0.cpp"]),
   input_os: bodiesOnly("INPUT_OS", ["game/unnamed_input_0x4343a0.cpp", "vsdk/unnamed_key_0x5093a0.cpp", "vsdk/unnamed_mouse_0x500a30.cpp", "vsdk/unnamed_os_0x530b90.cpp"]),
-  ui_gadget: bodiesOnly("UI_GADGET", ["vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_progress_0x503dd0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp"]),
-  ui_window: bodiesOnly("UI_WINDOW", ["game/new_pickup.cpp", "vsdk/window.cpp"]),
+  ui_gadget: { ...bodiesOnly("UI_GADGET", ["vsdk/unnamed_gadget_0x52bfe0.cpp", "vsdk/unnamed_progress_0x503dd0.cpp", "vsdk/unnamed_ui_button_0x526940.cpp", "vsdk/unnamed_ui_static_0x527e20.cpp"]), aliases: OBJECTS_ALIASES.ui_gadget },
+  ui_window: { ...bodiesOnly("UI_WINDOW", ["game/new_pickup.cpp", "vsdk/window.cpp"]), aliases: OBJECTS_ALIASES.ui_window },
   vfile: bodiesOnly("VFILE", ["vsdk/unnamed_vfile_0x5128b0.cpp", "vsdk/unnamed_vfile_array_0x544e50.cpp", "vsdk/unnamed_vfile_rw_0x525720.cpp"]),
   parse_strings: bodiesOnly("PARSE_STRINGS", ["vsdk/parse.cpp", "vsdk/plainstring.cpp", "vsdk/unnamed_string_0x5566e0.cpp"]),
   // ---- round 15, harness (2026-12-23, src/rust/notes/harness_r15.md): the harness and the last three instruments. Each compiles its C++
@@ -312,7 +313,7 @@ const RETIRE = {
   // Round 15 stage 1 (2026-12-23, mp_shared; src/rust/notes/mp_shared.md): the multiplayer units compile to nothing (the Rust module
   // mp_stub gives the names left; this also takes out mp_shared's reference bodies, so mp_shared has no row of its own), and the
   // Direct3D and Glide back ends with the two draw lists (gr_stub).
-  mp_stub: { ...bodiesOnly("MP_STUB", ["game/multi_chattracker.cpp", "game/multi_door.cpp", "game/multichat.cpp", "game/multicontainer.cpp", "game/multiendgame.cpp", "game/multiplayerdata.cpp", "game/multisave.cpp", "game/multispell.cpp", "game/multitrade.cpp", "game/new_charselect.cpp", "game/new_gamecreate.cpp", "game/new_gamelist.cpp", "game/new_int_multi_update.cpp", "game/new_itemtrade.cpp", "game/new_levelselect.cpp", "game/new_multi.cpp", "game/new_multichat.cpp", "game/new_pxo_banner.cpp", "game/new_pxochat.cpp", "game/unnamed_equip_packets_0x4878a0.cpp", "game/unnamed_gamelist_0x4705b0.cpp", "game/unnamed_gtrack_0x4ae330.cpp", "game/unnamed_kick_0x471df0.cpp", "game/unnamed_lobby_0x43ef30.cpp", "game/unnamed_mlayout_0x43f9d0.cpp", "game/unnamed_mp_join_0x4ab0f0.cpp", "game/unnamed_mp_objects_0x47f860.cpp", "game/unnamed_mpmenus_0x43eb00.cpp", "game/unnamed_netpackets_0x441820.cpp", "game/unnamed_netsession_0x440b40.cpp", "game/unnamed_swi_0x488230.cpp", "game/unnamed_utrack_0x48d7c0.cpp", "vsdk/unnamed_ftp_0x559ea0.cpp", "vsdk/unnamed_http_0x55a8e0.cpp", "vsdk/unnamed_inetgetfile_0x51b760.cpp", "vsdk/unnamed_net_0x517590.cpp"]), glue: "modern/rust_mp_shared.cpp" },
+  mp_stub: { ...bodiesOnly("MP_STUB", ["game/multi_chattracker.cpp", "game/multi_door.cpp", "game/multichat.cpp", "game/multicontainer.cpp", "game/multiendgame.cpp", "game/multiplayerdata.cpp", "game/multisave.cpp", "game/multispell.cpp", "game/multitrade.cpp", "game/new_charselect.cpp", "game/new_gamecreate.cpp", "game/new_gamelist.cpp", "game/new_int_multi_update.cpp", "game/new_itemtrade.cpp", "game/new_levelselect.cpp", "game/new_multi.cpp", "game/new_multichat.cpp", "game/new_pxo_banner.cpp", "game/new_pxochat.cpp", "game/unnamed_equip_packets_0x4878a0.cpp", "game/unnamed_gamelist_0x4705b0.cpp", "game/unnamed_gtrack_0x4ae330.cpp", "game/unnamed_kick_0x471df0.cpp", "game/unnamed_lobby_0x43ef30.cpp", "game/unnamed_mlayout_0x43f9d0.cpp", "game/unnamed_mp_join_0x4ab0f0.cpp", "game/unnamed_mp_objects_0x47f860.cpp", "game/unnamed_mpmenus_0x43eb00.cpp", "game/unnamed_netpackets_0x441820.cpp", "game/unnamed_netsession_0x440b40.cpp", "game/unnamed_swi_0x488230.cpp", "game/unnamed_utrack_0x48d7c0.cpp", "vsdk/unnamed_ftp_0x559ea0.cpp", "vsdk/unnamed_http_0x55a8e0.cpp", "vsdk/unnamed_inetgetfile_0x51b760.cpp", "vsdk/unnamed_net_0x517590.cpp"]), glue: "modern/rust_mp_shared.cpp", aliases: OBJECTS_ALIASES.mp_stub },
   gr_stub: { ...bodiesOnly("GR_STUB", ["vsdk/gr_direct3d.cpp", "vsdk/gr_glide.cpp", "vsdk/unnamed_d3d_tcache_0x54bb30.cpp", "game/levelrender.cpp"]), glue: "modern/rust_gr2d.cpp" },
 };
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in

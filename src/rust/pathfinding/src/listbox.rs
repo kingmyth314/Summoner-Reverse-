@@ -271,21 +271,21 @@ extern "C" {
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_set_range")] fn listbox_cb_sl_set_range(s: *mut c_void, content: i32);
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_set_pos")] fn listbox_cb_sl_set_pos(s: *mut c_void, pos: i32);
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_get_pos")] fn listbox_cb_sl_get_pos(s: *mut c_void) -> i32;
-    fn listbox_cb_sl_new() -> *mut c_void;
+    #[cfg_attr(feature = "retired_listbox", link_name = "rs_new_ui_slider")] fn listbox_cb_sl_new() -> *mut c_void;
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_sl_create_scrollbar")] fn listbox_cb_sl_create_scrollbar(s: *mut c_void, lb: *mut c_void, horizontal: bool, marker: i32, id: i32, flags: i32, owned: bool);
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_gadget_button_was_clicked")] fn listbox_cb_btn_was_clicked(b: *mut c_void) -> bool;
     // the entries (new / delete as the unit's types)
-    fn listbox_cb_new_entry(preallocated: bool) -> *mut Entry;
+    #[cfg_attr(feature = "retired_listbox", link_name = "rs_new_ui_listbox_entry")] fn listbox_cb_new_entry(preallocated: bool) -> *mut Entry;
     fn listbox_cb_delete_entry(e: *mut Entry, preallocated: bool);
-    fn listbox_cb_delete_base(e: *mut Entry);
+    #[cfg_attr(feature = "retired_listbox", link_name = "rs_delete_ui_listbox_entry")] fn listbox_cb_delete_base(e: *mut Entry);
     // sound, timer, keys, strings
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_ui_widgets_play_sound")] fn listbox_cb_play_sound(index: i32);
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_mem_time_rt_SetTimeout")] fn listbox_cb_timer_set(t: *mut u32, ms: i32);
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_mem_time_rt_GetElapsedTime")] fn listbox_cb_timer_elapsed_ms(t: *mut u32) -> i32;
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_input_os_key_to_ascii")] fn listbox_cb_key_to_ascii(key: i32) -> i32;
-    fn listbox_cb_tolower(c: i32) -> i32;
+    #[cfg_attr(feature = "retired_listbox", link_name = "tolower")] fn listbox_cb_tolower(c: i32) -> i32;
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_parse_strings_trim_whitespace")] fn listbox_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32);
-    fn listbox_cb_stricmp(a: *const u8, b: *const u8) -> i32;
+    #[cfg_attr(feature = "retired_listbox", link_name = "_stricmp")] fn listbox_cb_stricmp(a: *const u8, b: *const u8) -> i32;
     // 2D (the widescreen wrappers under FIXED_BUILD; the modes are read on the C++ side)
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_get_font_height")] fn listbox_cb_gr_font_height(font: i32) -> i32;
     #[cfg_attr(feature = "retired_listbox", link_name = "rs_gr2d_font_fit_string")] fn listbox_cb_gr_fit_string(split: *mut i32, s: *mut u8, max_w: i32, font: i32) -> *mut u8;

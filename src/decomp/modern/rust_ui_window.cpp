@@ -23,7 +23,7 @@
 // gadget under the mouse (state: WN over, and every hover highlight), 3 the pickup count column one pixel right (draw),
 // 4 the window does not draw its first top-level gadget (draw). Only the Rust has them: plain and the C++ side of the
 // check build are unchanged.
-#ifdef RUST_UI_WINDOW
+#if defined(RUST_UI_WINDOW) && !defined(RUST_UI_WINDOW_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include "engine/rust/ui_window_rust.h"   // first (the reference class of the final ui_window)
 #include <string.h>

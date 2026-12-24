@@ -177,9 +177,9 @@ extern "C" {
     static mut skeleton_count_limit: c_int;
     static mut skeleton_mem_used: c_int;
 
-    fn object_life_cb_gametimer_ctor(t: *mut u8);
+    #[cfg_attr(feature = "retired_object_life", link_name = "rs_file_objects_GameTimer_ctor")] fn object_life_cb_gametimer_ctor(t: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_mem_time_gt_invalidate")] fn object_life_cb_gametimer_invalidate(t: *mut u8);
-    fn object_life_cb_combat_reset(c: *mut u8);
+    #[cfg_attr(feature = "retired_object_life", link_name = "rs_combat_reset")] fn object_life_cb_combat_reset(c: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_conversation_clear")] fn object_life_cb_conversation_clear(c: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_conversation_slot_reset")] fn object_life_cb_conversation_slot_reset(s: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_scene_effects_geom_block_clear")] fn object_life_cb_s3d_geom_block_clear(b: *mut u8);

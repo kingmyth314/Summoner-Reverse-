@@ -17,7 +17,7 @@
 // cannot do any of that (set_hidden / set_visible when the focus stays, set_disabled / set_enabled when nothing
 // changes, ui_init once initialised, is_char_allowed without a filter). A call made while a comparison runs goes to the
 // C++ body (the depth guard).
-#ifdef RUST_UI_WIDGETS
+#if defined(RUST_UI_WIDGETS) && !defined(RUST_UI_WIDGETS_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include "engine/rust/ui_widgets_rust.h"   // first (the final-class device)
 #include <string.h>

@@ -21,7 +21,7 @@
 // The 13 trace-only functions run the C++ alone: they delete objects, run other units' frames (AI, movement,
 // animation, doors, sounds), spawn objects and containers (pools), or deinit items (container::add_item's gold merge
 // calls item_obj::deinit -> item_free). Only the outermost call compares (the depth guard).
-#ifdef RUST_OBJECTS
+#if defined(RUST_OBJECTS) && !defined(RUST_OBJECTS_RETIRED)   // round 15 stage 2: nothing of this file is left in the retired build
 
 #include <new>
 #include <stdint.h>
@@ -374,3 +374,8 @@ obj::~obj() { rs_obj_dtor(this); }   // link-build --retire objects (round 15): 
 #endif
 
 #endif // RUST_OBJECTS
+
+#if defined(RUST_OBJECTS) && defined(RUST_OBJECTS_RETIRED)   // the start-up slot of Rust data stays in its place in the link order
+#include "engine/rust/startup_rust.h"
+STARTUP_SLOT(item_obj_pool)
+#endif

@@ -365,8 +365,8 @@ extern "C" {
     fn ui_window_cb_v_gadget_is_selectable(g: *mut UiGadget) -> u8;
     fn ui_window_cb_v_gadget_dtor(g: *mut UiGadget);
     // ui_gadget's and ui_element's members (other modules' units).
-    fn ui_window_cb_gadget_delete(g: *mut UiGadget);
-    fn ui_window_cb_gadget_is_owned(g: *mut UiGadget) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_delete_ui_gadget")] fn ui_window_cb_gadget_delete(g: *mut UiGadget);
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_gadget_is_owned")] fn ui_window_cb_gadget_is_owned(g: *mut UiGadget) -> u8;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_gadget_hit_test")] fn ui_window_cb_gadget_hit_test(g: *mut UiGadget, x: i32, y: i32) -> *mut UiGadget;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_gadget_get_screen_x")] fn ui_window_cb_gadget_get_screen_x(g: *mut UiGadget, offset: i32) -> i32;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_gadget_get_screen_y")] fn ui_window_cb_gadget_get_screen_y(g: *mut UiGadget, offset: i32) -> i32;
@@ -375,8 +375,8 @@ extern "C" {
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_el_get_size")] fn ui_window_cb_element_get_size(e: *mut c_void, w: *mut i32, h: *mut i32);
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_el_init")] fn ui_window_cb_element_init(e: *mut c_void, kind: i32, x: i32, y: i32, w: i32, h: i32, id: i32);
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_el_dtor")] fn ui_window_cb_element_dtor(e: *mut c_void);
-    fn ui_window_cb_element_is_hidden(e: *mut c_void) -> u8;
-    fn ui_window_cb_element_is_disabled(e: *mut c_void) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_el_is_hidden")] fn ui_window_cb_element_is_hidden(e: *mut c_void) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_el_is_disabled")] fn ui_window_cb_element_is_disabled(e: *mut c_void) -> u8;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_widgets_ui_init")] fn ui_window_cb_ui_init();
     // 2D (through the widescreen wrappers, as the units call them).
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_gr2d_reset_clip")] fn ui_window_cb_gr_reset_clip();
@@ -393,23 +393,23 @@ extern "C" {
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_bitmaps_load")] fn ui_window_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_bitmaps_get_dimensions")] fn ui_window_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_core_ui_get_scale")] fn ui_window_cb_ui_get_scale() -> f32;
-    fn ui_window_cb_progress_update(flags: i32);
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_gadget_progress_update")] fn ui_window_cb_progress_update(flags: i32);
     // OS, timers, sounds.
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_input_os_mouse_get_delta")] fn ui_window_cb_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
-    fn ui_window_cb_mouse_is_down(button: i32) -> u8;
-    fn ui_window_cb_mouse_was_pressed(button: i32) -> u8;
-    fn ui_window_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_input_os_mouse_is_down")] fn ui_window_cb_mouse_is_down(button: i32) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_input_os_mouse_was_pressed")] fn ui_window_cb_mouse_was_pressed(button: i32) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_ui_core_point_in_rect")] fn ui_window_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> u8;
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_mem_time_rt_invalidate")] fn ui_window_cb_timer_invalidate(t: *mut i32);
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_mem_time_rt_SetTimeout")] fn ui_window_cb_timer_set(t: *mut i32, ms: i32);
-    fn ui_window_cb_timer_valid(t: *mut i32) -> u8;
-    fn ui_window_cb_timer_elapsed(t: *mut i32) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_mem_time_rt_valid")] fn ui_window_cb_timer_valid(t: *mut i32) -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_mem_time_rt_elapsed")] fn ui_window_cb_timer_elapsed(t: *mut i32) -> u8;
     fn ui_window_cb_game_play_sound(handle: i32);
     fn ui_window_cb_sound_play_2d(sound: i32);
     // The game: pause, the container and its items, the party, the screens, text.
-    fn ui_window_cb_game_is_paused() -> u8;
+    #[cfg_attr(feature = "retired_ui_window", link_name = "rs_level_load_game_is_paused")] fn ui_window_cb_game_is_paused() -> u8;
     fn ui_window_cb_game_pause();
     #[cfg_attr(feature = "retired_ui_window", link_name = "rs_level_load_game_unpause")] fn ui_window_cb_game_unpause();
-    fn ui_window_cb_ui_screen_stop_player();
+    #[cfg_attr(feature = "retired_ui_window", link_name = "_Z21ui_screen_stop_playerv")] fn ui_window_cb_ui_screen_stop_player();
     fn ui_window_cb_mp_send_container_close(c: *mut c_void, num_taken: i32, num_items: i32, items: *mut *mut c_void,
                                             selected: *mut u8);
     fn ui_window_cb_container_num_items(c: *mut c_void) -> i32;
