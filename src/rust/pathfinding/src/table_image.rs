@@ -15,9 +15,6 @@
 //!
 //! The data is read through the glue's address table `rs_ti_globals[]` (modern/rust_table_image.cpp, from
 //! `TI_GLOBALS` in include/engine/rust/table_image_rust.h): by link symbol, whichever side defines it.
-//!
-//! Test-only `[Debug] RustTableImageFault=1..3` plants a fault in this writer (1 a wrong record hash seed, 2 one field
-//! skipped, 3 the point number off by one); a dual-mode run then differs from the C++ file.
 #![allow(clippy::missing_safety_doc, static_mut_refs)]
 
 #[path = "table_image/schema.rs"]

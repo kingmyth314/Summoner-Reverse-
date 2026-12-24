@@ -160,8 +160,7 @@ pub unsafe extern "C" fn rs_main_loop_cb_modern_repro_init() {
     rs_harness_repro_init();
 }
 
-/// `void rs_main_loop_cb_bm_init() { bm_init(); }`; bm_init (rust_bitmaps.cpp): `read_fault(); rs_bitmaps_init();` with
-/// `rs_bitmaps_fault = exp_ini_int("Debug", "RustBitmapsFault", 0)` (a planted fault of the test runs; 0 in every game).
+/// `void rs_main_loop_cb_bm_init() { bm_init(); }`; bm_init (rust_bitmaps.cpp): `rs_bitmaps_init();`.
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_bm_init() {
     extern "C" {
@@ -170,8 +169,7 @@ pub unsafe extern "C" fn rs_main_loop_cb_bm_init() {
     rs_bitmaps_init();
 }
 
-/// `gr_init(w, h, renderer, mode, wnd, cfg34, b);`; gr_init (rust_gr2d.cpp): `read_fault(); return rs_gr2d_init(...);` with
-/// `rs_gr2d_fault = exp_ini_int("Debug", "RustGr2dFault", 0)`. The result is dropped.
+/// `gr_init(w, h, renderer, mode, wnd, cfg34, b);`; gr_init (rust_gr2d.cpp): `return rs_gr2d_init(...);`. The result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_gr_init(w: c_int, h: c_int, renderer: c_int, mode: c_int, wnd: *mut c_void, cfg34: f32, b: bool) {
     extern "C" {

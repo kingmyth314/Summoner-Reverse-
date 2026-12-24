@@ -1,16 +1,15 @@
-//! The Rust port of Summoner's pathfinding (docs/future/rust-port.md), for the 64-bit player build only:
+//! The 64-bit game in Rust: every module of it (docs/future/rust-port.md). The exe is `src/rust/game`, built by `tools/rust-game.mjs`.
+//! The crate is called pathfinding after its first two modules.
+//!
+//! **Reading the comments (2026-12-24, round 16).** The game is Rust alone. Until then each module ran beside its C++, and many comments
+//! describe that time: `--rust`, `--rust-check`, `--retire`, `[Debug] RustHost`, `RustTraces`, `cpp_*` names, the glue `modern/rust_*.cpp` and the
+//! difftests. None of these exists any more; the tag `rust-beside-cpp-2026-12-24` has them. The C++ itself (`src/decomp/`) stays and builds.
+//!
+//! The first two modules, December 2026:
 //! - `pfgeom`: the pathfinding geometry unit (game/unnamed_pfgeom_0x4a4ee0.cpp), the pilot (2026-12-12);
 //! - `search`: the runtime part of the pathfinding unit (game/pathfinding.cpp: the sweeps and the slide, the
 //!   visibility marking, the A* search, the path smoothing and the path-node pool), the second module (2026-12-12).
 //!
-//! One static library (`libpathfinding.a`), so the game links one copy of `core` and one panic handler, and the
-//! search calls the geometry functions as plain Rust calls. The C++ stays the reference for both: `tools/link-build.mjs
-//! --rust` links this library and forwards the C++ names to it, `--rust-check` runs both sides and compares. Until
-//! 2026-12-12 (the pilot) the crate was src/rust/pfgeom with the geometry unit as its root.
-//!
-//! The feature `search` (on by default) builds the second module. The pilot's differential test
-//! (tools/pfgeom-difftest.mjs) builds without it, because the search refers to C++ globals and shims that test does
-//! not link.
 
 #![cfg_attr(not(test), no_std)]
 

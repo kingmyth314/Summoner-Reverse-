@@ -17,7 +17,7 @@ macro_rules! log {
     }};
 }
 
-// ---- [Debug] MovieTrace, MovieSilent and RustMovieFault ----
+// ---- [Debug] MovieTrace and MovieSilent ----
 static mut MT_FILE: *mut File = null_mut();
 static mut MT_TRIED: bool = false;
 static mut MT_SILENT: bool = false;

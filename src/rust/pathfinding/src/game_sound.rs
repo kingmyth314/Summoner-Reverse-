@@ -650,9 +650,7 @@ mod imp {
     #[no_mangle]
     pub unsafe extern "C" fn rs_game_sound_emitter_stub_false() -> bool {
         count(F_EM_STUB_FALSE);
-        // The difftest's --force-3d pass (rustc --cfg gs_force_3d, never the game's build) runs the dead DirectSound3D
-        // branches on both sides.
-        cfg!(gs_force_3d)
+        false
     }
 
     /// 0x546440 sound_emitter_update_volume

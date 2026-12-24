@@ -13,9 +13,6 @@
 //! - `display`, `gamma`: the rest, with raw statics only (Windows re-enters the host from SetWindowPos and the display changes);
 //! - `pure`, `cfmt`: the arithmetic and the printf conversions, unit-tested and difftested against the C++ expressions and the
 //!   C runtime (host_display/difftest.cpp, tools/host-display-difftest.mjs).
-//!
-//! `[Debug] RustDisplayFault=1..3` (test only, under RustHost=1): 1 every mapped viewport one pixel to the right, 2 the window
-//! one pixel narrower, 3 the bars dark blue. All three are in the forwarding (the arguments given to OpenGL and Win32).
 #![allow(non_upper_case_globals, non_snake_case, clippy::missing_safety_doc, static_mut_refs)]
 
 pub mod cfmt;

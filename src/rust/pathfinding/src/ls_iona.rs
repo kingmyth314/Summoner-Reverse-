@@ -18,10 +18,7 @@
 //! `ls_iona_cb_*` in modern/rust_ls_iona.cpp. Each shim is one statement; the logic (the order of the calls, the
 //! tests, the loops) is here.
 //!
-//! Self-contained on purpose (no `crate::` items): tools/rust-ls_iona-difftest.mjs compiles this file alone with
-//! rustc. `--cfg ls_iona_mut` (that test only) adds the per-function mutant switch `rs_ls_iona_mutant`: the function
-//! whose counter index it holds returns at once (its default value), so the trace test shows whether it sees that
-//! function at all.
+//! Self-contained on purpose (no `crate::` items).
 
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, clippy::missing_safety_doc, dead_code)]
 #![allow(unexpected_cfgs)]
@@ -124,21 +121,10 @@ pub const E_LOBJ_NOT_FOUND: usize = 67;
 pub const C_COUNT: usize = 68;
 rs_counters!(rs_ls_iona_counters, LsIonaCounters, C_COUNT);
 
-/// The difftest's mutant switch (`--cfg ls_iona_mut` only): the counter index of the function that returns at once.
-#[cfg(ls_iona_mut)]
-#[no_mangle]
-pub static mut rs_ls_iona_mutant: i32 = -1;
-
-/// Counts the function; in the difftest's mutant build, returns its default value when it is the mutant.
+/// Counts the function.
 macro_rules! enter {
     ($c:expr) => {
         count($c);
-        #[cfg(ls_iona_mut)]
-        {
-            if rs_ls_iona_mutant == $c as i32 {
-                return Default::default();
-            }
-        }
     };
 }
 

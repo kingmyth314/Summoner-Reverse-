@@ -22,8 +22,7 @@ unsafe fn screen_mode() -> i32 {
     (&raw const gr_screen).add(0xc).cast::<i32>().read()
 }
 
-/// `int gr_init(int w, int h, int mode, int window_mode, HWND hwnd, float far_z, bool vsync) { read_fault(); return rs_gr2d_init(w, h, mode, window_mode, hwnd, far_z, vsync); }`
-/// (read_fault: `rs_gr2d_fault = exp_ini_int("Debug", "RustGr2dFault", 0);`)
+/// `int gr_init(int w, int h, int mode, int window_mode, HWND hwnd, float far_z, bool vsync) { return rs_gr2d_init(w, h, mode, window_mode, hwnd, far_z, vsync); }`
 #[export_name = "_Z7gr_initiiiiP6HWND__fb"]
 pub unsafe extern "C" fn gr_init(w: i32, h: i32, mode: i32, window_mode: i32, hwnd: *mut c_void, far_z: f32, vsync: u8) -> i32 {
     extern "C" {

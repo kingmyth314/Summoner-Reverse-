@@ -230,8 +230,7 @@ pub unsafe extern "C" fn char_records_heading(m: *const u8) -> f32 {
     h
 }
 
-/// `int char_records_hero_model_index(const char *name) { int i = hero_model_index(name); return cr_fault == 3 && i >= 0 ? (i + 1) % NUM_HERO_MODELS : i; }`
-/// The C++'s cr_fault ([Debug] RustCharRecordsFault, planted faults) is a check device and is not carried over, here and in the two below.
+/// `int char_records_hero_model_index(const char *name) { int i = hero_model_index(name); return i; }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_hero_model_index(name: *const u8) -> i32 {
     extern "C" { fn rs_hero_model_index(name: *const u8) -> i32; }

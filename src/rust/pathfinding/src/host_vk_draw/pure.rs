@@ -6,22 +6,6 @@
 
 use crate::glue::cvtt;
 
-/// The difftest's mutants (tools/vk-draw-difftest.mjs builds this file with `--cfg vkb_mutants`; the game never does): each
-/// number changes one statement below, and the difftest must catch every one.
-#[cfg(vkb_mutants)]
-pub static MUTANT: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(0);
-#[inline(always)]
-fn m(_n: i32) -> bool {
-    #[cfg(vkb_mutants)]
-    {
-        MUTANT.load(core::sync::atomic::Ordering::Relaxed) == _n
-    }
-    #[cfg(not(vkb_mutants))]
-    {
-        false
-    }
-}
-
 #[inline(always)]
 fn w(x: f32) -> f64 {
     x as f64
@@ -62,7 +46,6 @@ pub const PAIRS: [[i32; 2]; BLEND_PAIRS] = [
     [BF_SRC_ALPHA, BF_ONE_MINUS_SRC_COLOR], // 4
     [BF_DST_COLOR, BF_ZERO],                // 5
 ];
-/// fault: [Debug] RustVkDrawFault=1 (the forwarding only): pair 3's destination factor ONE instead of ONE_MINUS_SRC_ALPHA.
 pub fn blend_factors(p: usize) -> [i32; 4] {
     let pair = PAIRS[p];
     let sa = if pair[0] == BF_DST_COLOR { BF_DST_ALPHA } else { pair[0] };
@@ -124,7 +107,7 @@ pub fn apply_mode(
     };
     match alpha_blend {
         0 => s.blend_pair = 0,
-        1 => s.blend_pair = if blend_add_one_one && !m(2) { 1 } else { 2 },
+        1 => s.blend_pair = if blend_add_one_one { 1 } else { 2 },
         2 => s.blend_pair = 2,
         3 => s.blend_pair = 3,
         4 => s.blend_pair = 4,
@@ -198,7 +181,7 @@ pub fn libm_floorf(x: f32) -> f32 {
 
 /// vk_gr_opengl_set_viewport's arithmetic: the clip rectangle (game pixels) and its viewport in the target.
 /// `x, y` = offset + clip origin, `w, h` = clip size, `max_h` = gr_screen.max_h, (s, ox, oy) = vk_game_to_window,
-/// `target_h` = vkc.target_extent.height. fault 3 ([Debug] RustVkDrawFault=3): the viewport one pixel lower.
+/// `target_h` = vkc.target_extent.height.
 #[allow(clippy::too_many_arguments)]
 pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32, s: f32, ox: f32, oy: f32, target_h: u32) {
     st.clip_x = x as f32;
@@ -213,7 +196,7 @@ pub fn set_viewport(st: &mut State, x: i32, y: i32, wd: i32, h: i32, max_h: i32,
     let mut ch = if target_h != 0 { target_h as f32 } else { max_h as f32 };
 
     // rounded to float either way, Observed in the difftest on 2026-12-22)
-    if s == 1.0 && ox == 0.0 && oy == 0.0 && !m(1) {
+    if s == 1.0 && ox == 0.0 && oy == 0.0 {
         ch = max_h as f32;
     }
     st.view_x = x0;
@@ -237,7 +220,7 @@ pub fn scissor(v: [f32; 4], tw: u32, th: u32) -> (i32, i32, u32, u32) {
     // (uint32_t)(x1 - x0): the difference converted from the double it is evaluated in (no rounding to float before an
     // integer conversion, as levelrender.rs's difftested `(int)(x * 255.0f)` shows).
     let cw = if x1 > x0 { cvtt_u32(w(x1) - w(x0)) } else { 0 };
-    let chh = if y1 > y0 { cvtt_u32(if m(9) { w(x1) - w(x0) } else { w(y1) - w(y0) }) } else { 0 };
+    let chh = if y1 > y0 { cvtt_u32(w(y1) - w(y0)) } else { 0 };
     (cvtt(w(x0)), cvtt(w(y0)), cw, chh)
 }
 /// (uint32_t)d for a non-negative double (cvttsd2si with a 64-bit destination, the low word).
@@ -275,7 +258,7 @@ pub fn push(st: &State, lines: bool, mut bound: impl FnMut(i32) -> (i32, bool)) 
     let mut pc = Push {
         scale: [(2.0 / w(st.clip_w)) as f32, (2.0 / w(st.clip_h)) as f32],
         offset: [
-            if m(3) { -1.0 - (2.0 * w(st.clip_x) / w(st.clip_w)) as f32 } else { (-1.0 - 2.0 * w(st.clip_x) / w(st.clip_w)) as f32 },
+            (-1.0 - 2.0 * w(st.clip_x) / w(st.clip_w)) as f32,
             (-1.0 - 2.0 * w(st.clip_y) / w(st.clip_h)) as f32,
         ],
         ..Default::default()
@@ -311,7 +294,7 @@ pub fn tmapper_color(has: u8, rgba: [u8; 4], color: [u8; 4], vertex_color: bool,
     let mut c = [0u8; 4];
     c[3] = if vertex_alpha {
         255
-    } else if has & 8 != 0 && !m(8) {
+    } else if has & 8 != 0 {
         rgba[3]
     } else {
         color[3]
@@ -347,7 +330,7 @@ pub fn tmapper_uv(has: u8, sw: f32, u: f32, v: f32, u_scale: f32, v_scale: f32) 
 #[inline(always)]
 pub fn vertex_depth(z: f32, depth_scale: f32, zmult: f32, zmax: f32) -> f32 {
     let k = (1.0 / w(z)) as f32;
-    let d = if m(10) { (w(depth_scale) * w(zmult) * (1.0 / w(z))) as f32 } else { (w(depth_scale) * w(zmult) * w(k)) as f32 };
+    let d = (w(depth_scale) * w(zmult) * w(k)) as f32;
     if zmax < d {
         zmax
     } else {
@@ -362,7 +345,7 @@ pub fn bitmap_uv(sx: i32, sy: i32, sw: i32, sh: i32, bw: i32, bh: i32, us: f32, 
         (sx as f32 as f64 * w(us) / bw as f32 as f64) as f32,
         (sy as f32 as f64 * w(vs) / bh as f32 as f64) as f32,
         (sx.wrapping_add(sw) as f32 as f64 * w(us) / bw as f32 as f64) as f32,
-        (sy.wrapping_add(if m(12) { sw } else { sh }) as f32 as f64 * w(vs) / bh as f32 as f64) as f32,
+        (sy.wrapping_add(sh) as f32 as f64 * w(vs) / bh as f32 as f64) as f32,
     ]
 }
 
@@ -400,7 +383,7 @@ pub fn box_filter(src: &[u8], fw: i32, fh: i32, wd: i32, h: i32, out: &mut [u8])
                 sy += 1;
             }
             let d = ((dy as usize) * wd as usize + dx as usize) * 4;
-            out[d] = if n != 0 { (if m(5) { (sum[2] + n / 2) / n } else { sum[2] / n }) as u8 } else { 0 };
+            out[d] = if n != 0 { (sum[2] / n) as u8 } else { 0 };
             out[d + 1] = if n != 0 { (sum[1] / n) as u8 } else { 0 };
             out[d + 2] = if n != 0 { (sum[0] / n) as u8 } else { 0 };
             out[d + 3] = 0xff;
@@ -413,7 +396,7 @@ pub fn box_filter(src: &[u8], fw: i32, fh: i32, wd: i32, h: i32, out: &mut [u8])
 /// gr_opengl_create_texture's power-of-two size of one side: the next power of two from `n`, then clamped to [min, max].
 pub fn tex_size(n: i32, min: i32, max: i32) -> i32 {
     let mut t = n;
-    for i in 0..(if m(6) { 10 } else { 16 }) {
+    for i in 0..16 {
         if n > (1 << i) && n <= (1 << (i + 1)) {
             t = 1 << (i + 1);
             break;
@@ -444,7 +427,7 @@ pub fn tex_levels(w0: i32, h0: i32, tex_w: i32, tex_h: i32, levels: i32) -> (i32
         lh = if lh > 1 { lh / 2 } else { 1 };
         full_levels += 1;
     }
-    (gl_levels, if gl_levels == full_levels || m(11) { gl_levels } else { 1 })
+    (gl_levels, if gl_levels == full_levels { gl_levels } else { 1 })
 }
 /// The bytes of `levels` RGBA8 levels from tex_w x tex_h halving.
 pub fn levels_bytes(tex_w: i32, tex_h: i32, levels: i32) -> u64 {
@@ -478,7 +461,7 @@ pub fn free_insert(list: &mut [Range], count: &mut usize, offset: u64, size: u64
         list.copy_within(i + 2..*count, i + 1);
         *count -= 1;
     }
-    if i > 0 && list[i - 1].offset + list[i - 1].size == list[i].offset && !m(7) {
+    if i > 0 && list[i - 1].offset + list[i - 1].size == list[i].offset {
         list[i - 1].size += list[i].size;
         list.copy_within(i + 1..*count, i);
         *count -= 1;
@@ -514,7 +497,7 @@ pub fn renumber(idx: &[u16], stamp: &mut [u32], slot: &mut [u16], gen: u32, out:
     let mut nv = 0usize;
     for (k, &e) in idx.iter().enumerate() {
         let e = e as usize;
-        if stamp[e] != gen || m(4) {
+        if stamp[e] != gen {
             stamp[e] = gen;
             slot[e] = nv as u16;
             first[nv] = e as u16;
@@ -525,7 +508,6 @@ pub fn renumber(idx: &[u16], stamp: &mut [u32], slot: &mut [u16], gen: u32, out:
     nv
 }
 
-/// The fault of [Debug] RustVkDrawFault=2: a level vertex's red and blue swapped at the conversion.
 #[inline(always)]
 pub fn level_color(c: [u8; 4]) -> u32 {
     pack_color(c)

@@ -70,7 +70,7 @@ pub unsafe extern "C" fn bitmaps_r_names_set_length(a0: i32) {
 
 use core::ffi::{c_char, c_int, c_void};
 
-/// `void bm_init() { read_fault(); rs_bitmaps_init(); }` (read_fault: `rs_bitmaps_fault = exp_ini_int("Debug", "RustBitmapsFault", 0);`)
+/// `void bm_init() { rs_bitmaps_init(); }`
 #[export_name = "_Z7bm_initv"]
 pub unsafe extern "C" fn bm_init() {
     extern "C" {

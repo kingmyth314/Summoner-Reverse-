@@ -231,9 +231,7 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
     let style: u32 = if BORDERLESS { WS_POPUP | WS_VISIBLE } else { WS_OVERLAPPEDWINDOW | WS_VISIBLE };
     SetWindowLongA(hwnd, GWL_STYLE, style as i32);
     SetWindowLongA(hwnd, GWL_EXSTYLE, 0);
-    // RustDisplayFault=2 (test only): the window one pixel narrower (HostTrace's SetWindowPos line, the picture).
-    let fw = 0;
-    let placed = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left - fw, r.bottom - r.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+    let placed = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     SetActiveWindow(hwnd);
     let front = SetForegroundWindow(hwnd);
     if trace_on() {
@@ -243,7 +241,7 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
         trace(&mut b);
         trace_lit(b"SetWindowLongA game GWL_EXSTYLE 0");
         let mut b: Buf<1024> = Buf::new();
-        b.s(b"SetWindowPos game HWND_TOP ").d(r.left as i64).s(b" ").d(r.top as i64).s(b" ").d((r.right - r.left - fw) as i64).s(b" ")
+        b.s(b"SetWindowPos game HWND_TOP ").d(r.left as i64).s(b" ").d(r.top as i64).s(b" ").d((r.right - r.left) as i64).s(b" ")
             .d((r.bottom - r.top) as i64).s(b" SWP_SHOWWINDOW|SWP_FRAMECHANGED -> ").d((placed != 0) as i64);
         trace(&mut b);
         trace_lit(b"SetActiveWindow game");
@@ -429,9 +427,7 @@ pub unsafe extern "C" fn rs_host_display_gl_viewport(x: c_int, y: c_int, w: c_in
         return;
     };
     let (x0, y0, x1, y1) = pure::map_rect(&m, x, y, w, h);
-    // RustDisplayFault=1 (test only): every mapped viewport one pixel to the right (forwarding only: the GL call's argument).
-    let fx = 0;
-    glViewport(x0 + fx, y0, x1 - x0, y1 - y0);
+    glViewport(x0, y0, x1 - x0, y1 - y0);
 }
 
 #[no_mangle]
@@ -575,7 +571,6 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
             let mut old = [0f32; 4];
             let scissor = glIsEnabled(GL_SCISSOR_TEST);
             glGetFloatv(GL_COLOR_CLEAR_VALUE, old.as_mut_ptr());
-            // RustDisplayFault=3 (test only): the bars dark blue instead of black (forwarding only: the clear colour).
             glClearColor(0.0, 0.0, 0.0, 1.0);
             glEnable(GL_SCISSOR_TEST);
             clear_rect(0, 0, m.off_x, m.ch);

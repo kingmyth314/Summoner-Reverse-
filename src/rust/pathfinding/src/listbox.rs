@@ -577,7 +577,6 @@ pub unsafe extern "C" fn rs_listbox_recalc_content_size(this: *mut c_void) {
     let l = lb(this);
     let h = head(l);
 
-    let extra = 0;
     (*l).content_height = 0;
     (*l).content_width = 0;
     let mut e = (*h).next;
@@ -586,13 +585,13 @@ pub unsafe extern "C" fn rs_listbox_recalc_content_size(this: *mut c_void) {
             (*l).content_width = (*e).width;
         }
         (*e).y = (*l).content_height;
-        (*l).content_height = (*e).height + (*l).entry_spacing + extra + (*l).content_height;
+        (*l).content_height = (*e).height + (*l).entry_spacing + (*l).content_height;
         e = (*e).next;
     }
     if (*l).max_content_w != 0 && (*l).content_width > (*l).max_content_w {
         (*l).content_width = (*l).max_content_w;
     }
-    (*l).content_height -= (*l).entry_spacing + extra;
+    (*l).content_height -= (*l).entry_spacing;
 }
 /// 0x52ce20.
 #[no_mangle]

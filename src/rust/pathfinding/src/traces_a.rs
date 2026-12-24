@@ -13,9 +13,6 @@
 //!   own hashers and the C runtime's printf);
 //! - `sys`: the C runtime's stdio, OpenGL, the glue's shims;
 //! - `screen`, `gr`, `pix`: the three writers.
-//!
-//! [Debug] RustTracesAFault=1..3 (test-only) plants a fault in all three Rust writers: 1 a wrong hash seed, 2 a skipped
-//! field, 3 an epoch (screen, Gr) or a frame (Pix) off by one; the file comparison must catch each.
 #![allow(clippy::missing_safety_doc)]
 
 pub mod fields_list;

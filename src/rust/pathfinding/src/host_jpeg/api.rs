@@ -505,7 +505,6 @@ unsafe extern "C" fn empty_output_buffer(c: *mut Compress) -> Boolean {
 unsafe extern "C" fn term_destination(c: *mut Compress) {
     let dest = (*c).dest as *mut StdioDest;
     let datacount = OUTPUT_BUF_SIZE - (*dest).pub_.free_in_buffer;
-    // [Debug] RustJpegFault=3 (test only, the file write alone): the file's last byte is not written
     if datacount > 0 && fwrite((*dest).buffer as *const c_void, 1, datacount, (*dest).outfile) != datacount {
         errexit(c, JERR_FILE_WRITE);
     }

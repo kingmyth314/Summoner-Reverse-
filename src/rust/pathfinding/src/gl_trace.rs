@@ -11,9 +11,6 @@
 //! is written through the C runtime's `fopen("w")` / `fwrite`, so the text-mode line ends are the C++ writer's). Numbers
 //! are printed here, `%.9g` and `%g` included (`fmt_g`, checked against the CRT's `_snprintf` by
 //! tools/rust-gl_trace-difftest.mjs).
-//!
-//! `[Debug] RustGlTraceFault=1..3` (test only, the Rust writer only): 1 a wrong seed of the pixel hash of uploads, 2 the
-//! fog colour's alpha left out, 3 the frame number of the F lines one too high.
 #![allow(non_upper_case_globals, non_snake_case, static_mut_refs, clashing_extern_declarations, dead_code)]
 
 use core::ffi::{c_char, c_int, c_void};

@@ -30,10 +30,6 @@
 //!
 //! **`[Debug] DsReadBack=1`** (test only, both hosts): after each Set call (volume, pan, frequency, format, the 3D buffer's and the
 //! listener's values, a property), the matching Get, written on the Set's line after its result: ` rb 0x<hr>` and the values.
-//!
-//! **Planted faults** `[Debug] RustDsFault=1..3` (test only, this host only): 1 `SetVolume` gets the volume 100 off (the forwarding
-//! only: the line shows the game's value; DsReadBack shows the device's), 2 the value word of `dsb.set_pan` left out of the line,
-//! 3 `mmioSeek` from the start goes 2 bytes further (the forwarding only: the data hashes of the reads after it differ).
 #![allow(non_snake_case, non_upper_case_globals, clippy::missing_safety_doc, clashing_extern_declarations, dead_code)]
 
 use core::ffi::{c_char, c_int, c_void};
@@ -92,17 +88,6 @@ extern "system" {
     fn timeBeginPeriod(period: u32) -> MMRESULT;
     fn timeEndPeriod(period: u32) -> MMRESULT;
 }
-
-// The C++ host (modern/ds_shims.cpp, renamed under RUST_HOST_DS; not in the rehearsal exe).
-
-/// The C++ host's turn: `[Debug] RustHost=0`, or check mode on this thread (the recorder is C++: a recorded or replayed call
-/// is the C++ shim's whole).
-/// `if cpp_turn() { return cpp_<name>(args) }`, absent from the rehearsal exe.
-macro_rules! cpp_or_rust {
-    ($f:ident ( $($a:expr),* )) => {
-    };
-}
-
 
 // ---- the layouts the Rust reads (ds_shims.cpp static_asserts the same numbers against this compiler's headers) ----------
 mod off {
@@ -693,17 +678,14 @@ unsafe fn create(name: &[u8], eax: bool, guid: *const c_void, out: *mut *mut c_v
 }
 #[no_mangle]
 pub unsafe extern "system" fn ds_shim_DirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_DirectSoundCreate(guid, out, outer));
     create(b"DirectSoundCreate", false, guid, out, outer)
 }
 #[no_mangle]
 pub unsafe extern "system" fn ds_shim_EAXDirectSoundCreate(guid: *const c_void, out: *mut *mut c_void, outer: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_EAXDirectSoundCreate(guid, out, outer));
     create(b"EAXDirectSoundCreate", true, guid, out, outer)
 }
 #[no_mangle]
 pub unsafe extern "system" fn ds_shim_CoUninitialize() {
-    cpp_or_rust!(cpp_ds_shim_CoUninitialize());
     let _c = Line::begin(b"CoUninitialize", core::ptr::null());
     CoUninitialize();
 }
@@ -725,7 +707,6 @@ unsafe fn kind_of(iid: *const c_void) -> u8 {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_query_interface(this: *mut c_void, iid: *const c_void, out: *mut *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_query_interface(this, iid, out));
     let mut c = Line::begin(b"query_interface", this);
     let kind = kind_of(iid);
     if kind != 0 {
@@ -754,7 +735,6 @@ pub unsafe extern "C" fn ds_shim_query_interface(this: *mut c_void, iid: *const 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_add_ref(this: *mut c_void) -> u32 {
-    cpp_or_rust!(cpp_ds_shim_add_ref(this));
     let mut c = Line::begin(b"add_ref", this);
     let r = com!(real(this), 1, fn() -> u32);
     c.res(r as i64);
@@ -762,7 +742,6 @@ pub unsafe extern "C" fn ds_shim_add_ref(this: *mut c_void) -> u32 {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_release(this: *mut c_void) -> u32 {
-    cpp_or_rust!(cpp_ds_shim_release(this));
     let mut c = Line::begin(b"release", this);
     let r = com!(real(this), 2, fn() -> u32);
     c.res(r as i64);
@@ -787,7 +766,6 @@ unsafe fn arg_format(c: &mut Line, f: *const c_void) {
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds_create_sound_buffer(this: *mut c_void, desc: *const c_void, out: *mut *mut c_void,
                                                         outer: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds_create_sound_buffer(this, desc, out, outer));
     let mut c = Line::begin(b"ds.create_sound_buffer", this);
     c.ax(if desc.is_null() { 0 } else { rd32(desc, off::BD_FLAGS) as u64 });
     c.ai(if desc.is_null() { -1 } else { rd32(desc, off::BD_BYTES) as i64 });
@@ -806,7 +784,6 @@ pub unsafe extern "C" fn ds_shim_ds_create_sound_buffer(this: *mut c_void, desc:
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds_duplicate_sound_buffer(this: *mut c_void, src: *mut c_void, out: *mut *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds_duplicate_sound_buffer(this, src, out));
     let mut c = Line::begin(b"ds.duplicate_sound_buffer", this);
     c.obj_word(src);
     let mut b: *mut c_void = core::ptr::null_mut();
@@ -823,7 +800,6 @@ pub unsafe extern "C" fn ds_shim_ds_duplicate_sound_buffer(this: *mut c_void, sr
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds_set_cooperative_level(this: *mut c_void, hwnd: *mut c_void, level: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds_set_cooperative_level(this, hwnd, level));
     let mut c = Line::begin(b"ds.set_cooperative_level", this);
     c.ai(level as i64); // the window is hashed for the recorder only, never written
     let r = com!(real(this), 6, fn(*mut c_void, u32) -> HRESULT, hwnd, level);
@@ -834,7 +810,6 @@ pub unsafe extern "C" fn ds_shim_ds_set_cooperative_level(this: *mut c_void, hwn
 // ---- IDirectSoundBuffer ----------------------------------------------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_get_caps(this: *mut c_void, caps: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_get_caps(this, caps));
     let mut c = Line::begin(b"dsb.get_caps", this);
     c.ai(if caps.is_null() { -1 } else { rd32(caps, off::BC_SIZE) as i64 });
     let r = com!(real(this), 3, fn(*mut c_void) -> HRESULT, caps);
@@ -847,7 +822,6 @@ pub unsafe extern "C" fn ds_shim_dsb_get_caps(this: *mut c_void, caps: *mut c_vo
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_get_current_position(this: *mut c_void, play: *mut u32, write: *mut u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_get_current_position(this, play, write));
     let mut c = Line::begin(b"?dsb.get_current_position", this);
     c.ai(!play.is_null() as i64);
     c.ai(!write.is_null() as i64);
@@ -868,7 +842,6 @@ pub unsafe extern "C" fn ds_shim_dsb_get_current_position(this: *mut c_void, pla
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_get_frequency(this: *mut c_void, freq: *mut u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_get_frequency(this, freq));
     let mut c = Line::begin(b"?dsb.get_frequency", this);
     let r = com!(real(this), 8, fn(*mut u32) -> HRESULT, freq);
     c.resx(r);
@@ -879,7 +852,6 @@ pub unsafe extern "C" fn ds_shim_dsb_get_frequency(this: *mut c_void, freq: *mut
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_get_status(this: *mut c_void, status: *mut u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_get_status(this, status));
     let mut c = Line::begin(b"?dsb.get_status", this);
     let r = com!(real(this), 9, fn(*mut u32) -> HRESULT, status);
     c.resx(r);
@@ -891,7 +863,6 @@ pub unsafe extern "C" fn ds_shim_dsb_get_status(this: *mut c_void, status: *mut 
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_lock(this: *mut c_void, offset: u32, bytes: u32, p1: *mut *mut c_void, n1: *mut u32,
                                           p2: *mut *mut c_void, n2: *mut u32, flags: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_lock(this, offset, bytes, p1, n1, p2, n2, flags));
     let mut c = Line::begin(b"dsb.lock", this);
     c.ai(offset as i64);
     c.ai(bytes as i64);
@@ -909,7 +880,6 @@ pub unsafe extern "C" fn ds_shim_dsb_lock(this: *mut c_void, offset: u32, bytes:
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_unlock(this: *mut c_void, p1: *mut c_void, n1: u32, p2: *mut c_void, n2: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_unlock(this, p1, n1, p2, n2));
     let mut c = Line::begin(b"dsb.unlock", this);
     c.ai(n1 as i64);
     c.ai(n2 as i64);
@@ -926,7 +896,6 @@ pub unsafe extern "C" fn ds_shim_dsb_unlock(this: *mut c_void, p1: *mut c_void, 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_play(this: *mut c_void, reserved1: u32, priority: u32, flags: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_play(this, reserved1, priority, flags));
     let mut c = Line::begin(b"dsb.play", this);
     c.ai(reserved1 as i64);
     c.ai(priority as i64);
@@ -937,7 +906,6 @@ pub unsafe extern "C" fn ds_shim_dsb_play(this: *mut c_void, reserved1: u32, pri
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_format(this: *mut c_void, fmt: *const c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_set_format(this, fmt));
     let mut c = Line::begin(b"dsb.set_format", this);
     arg_format(&mut c, fmt);
     let r = com!(real(this), 14, fn(*const c_void) -> HRESULT, fmt);
@@ -977,7 +945,6 @@ unsafe fn set1(c: &mut Line, this: *mut c_void, set: usize, get: usize, v: i64, 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_volume(this: *mut c_void, v: i32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_set_volume(this, v));
     let mut c = Line::begin(b"dsb.set_volume", this);
 
     let fwd = v;
@@ -985,20 +952,17 @@ pub unsafe extern "C" fn ds_shim_dsb_set_volume(this: *mut c_void, v: i32) -> HR
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_pan(this: *mut c_void, v: i32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_set_pan(this, v));
     let mut c = Line::begin(b"dsb.set_pan", this);
 
     set1(&mut c, this, 16, 7, v as i64, v as i64, false, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_set_frequency(this: *mut c_void, v: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_set_frequency(this, v));
     let mut c = Line::begin(b"dsb.set_frequency", this);
     set1(&mut c, this, 17, 8, v as i64, v as i64, true, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_dsb_stop(this: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_dsb_stop(this));
     let mut c = Line::begin(b"dsb.stop", this);
     let r = com!(real(this), 18, fn() -> HRESULT);
     c.resx(r);
@@ -1046,17 +1010,14 @@ unsafe fn f3(name: &[u8], this: *mut c_void, x: f32, y: f32, z: f32, apply: u32,
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_max_distance(this: *mut c_void, d: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3db_set_max_distance(this, d, apply));
     f1(b"ds3db.set_max_distance", this, d, apply, 16, 7)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_min_distance(this: *mut c_void, d: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3db_set_min_distance(this, d, apply));
     f1(b"ds3db.set_min_distance", this, d, apply, 17, 8)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_mode(this: *mut c_void, mode: u32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3db_set_mode(this, mode, apply));
     let mut c = Line::begin(b"ds3db.set_mode", this);
     c.ai(mode as i64);
     c.ai(apply as i64);
@@ -1074,38 +1035,31 @@ pub unsafe extern "C" fn ds_shim_ds3db_set_mode(this: *mut c_void, mode: u32, ap
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_position(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3db_set_position(this, x, y, z, apply));
     f3(b"ds3db.set_position", this, x, y, z, apply, 19, 10, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3db_set_velocity(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3db_set_velocity(this, x, y, z, apply));
     f3(b"ds3db.set_velocity", this, x, y, z, apply, 20, 11, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_set_doppler_factor(this: *mut c_void, f: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_set_doppler_factor(this, f, apply));
     f1(b"ds3dl.set_doppler_factor", this, f, apply, 12, 5)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_set_rolloff_factor(this: *mut c_void, f: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_set_rolloff_factor(this, f, apply));
     f1(b"ds3dl.set_rolloff_factor", this, f, apply, 15, 8)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_set_position(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_set_position(this, x, y, z, apply));
     f3(b"ds3dl.set_position", this, x, y, z, apply, 14, 7, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_set_velocity(this: *mut c_void, x: f32, y: f32, z: f32, apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_set_velocity(this, x, y, z, apply));
     f3(b"ds3dl.set_velocity", this, x, y, z, apply, 16, 9, false)
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_set_orientation(this: *mut c_void, fx: f32, fy: f32, fz: f32, tx: f32, ty: f32, tz: f32,
                                                        apply: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_set_orientation(this, fx, fy, fz, tx, ty, tz, apply));
     let mut c = Line::begin(b"ds3dl.set_orientation", this);
     for v in [fx, fy, fz, tx, ty, tz] {
         c.af(v);
@@ -1128,7 +1082,6 @@ pub unsafe extern "C" fn ds_shim_ds3dl_set_orientation(this: *mut c_void, fx: f3
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ds3dl_commit_deferred_settings(this: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ds3dl_commit_deferred_settings(this));
     let mut c = Line::begin(b"ds3dl.commit_deferred_settings", this);
     let r = com!(real(this), 17, fn() -> HRESULT);
     c.resx(r);
@@ -1139,7 +1092,6 @@ pub unsafe extern "C" fn ds_shim_ds3dl_commit_deferred_settings(this: *mut c_voi
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ksps_get(this: *mut c_void, set: *const c_void, id: u32, inst: *mut c_void, inst_len: u32,
                                           data: *mut c_void, len: u32, returned: *mut u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ksps_get(this, set, id, inst, inst_len, data, len, returned));
     let mut c = Line::begin(b"ksps.get", this);
     c.abytes(set, 16);
     c.ai(id as i64);
@@ -1159,7 +1111,6 @@ pub unsafe extern "C" fn ds_shim_ksps_get(this: *mut c_void, set: *const c_void,
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ksps_set(this: *mut c_void, set: *const c_void, id: u32, inst: *mut c_void, inst_len: u32,
                                           data: *mut c_void, len: u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ksps_set(this, set, id, inst, inst_len, data, len));
     let mut c = Line::begin(b"ksps.set", this);
     c.abytes(set, 16);
     c.ai(id as i64);
@@ -1182,7 +1133,6 @@ pub unsafe extern "C" fn ds_shim_ksps_set(this: *mut c_void, set: *const c_void,
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_ksps_query_support(this: *mut c_void, set: *const c_void, id: u32, support: *mut u32) -> HRESULT {
-    cpp_or_rust!(cpp_ds_shim_ksps_query_support(this, set, id, support));
     let mut c = Line::begin(b"ksps.query_support", this);
     c.abytes(set, 16);
     c.ai(id as i64);
@@ -1198,7 +1148,6 @@ pub unsafe extern "C" fn ds_shim_ksps_query_support(this: *mut c_void, set: *con
 
 /// The slots the sound units never call: a "!unshimmed" line, E_NOTIMPL (extra arguments are harmless on x64).
 pub unsafe extern "C" fn ds_rs_unshimmed(this: *mut c_void) -> HRESULT {
-    cpp_or_rust!(cpp_ds_unshimmed(this));
     let mut c = Line::begin(b"!unshimmed", this);
     c.put(b" = E_NOTIMPL");
     HR_NOTIMPL
@@ -1207,7 +1156,6 @@ pub unsafe extern "C" fn ds_rs_unshimmed(this: *mut c_void) -> HRESULT {
 // ---- ACM -------------------------------------------------------------------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmGetVersion() -> u32 {
-    cpp_or_rust!(cpp_ds_shim_acmGetVersion());
     let mut c = Line::begin(b"acmGetVersion", core::ptr::null());
     let r = acmGetVersion();
     c.resx(r as i32);
@@ -1232,7 +1180,6 @@ unsafe extern "system" fn enum_tramp(id: *mut c_void, instance: usize, support: 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmDriverEnum(f: *const c_void, instance: usize, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmDriverEnum(f, instance, flags));
     let mut c = Line::begin(b"acmDriverEnum", core::ptr::null());
     c.ai(instance as i64);
     c.ax(flags as u64);
@@ -1248,7 +1195,6 @@ pub unsafe extern "C" fn ds_shim_acmDriverEnum(f: *const c_void, instance: usize
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmDriverDetailsA(id: *mut c_void, details: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmDriverDetailsA(id, details, flags));
     let mut c = Line::begin(b"acmDriverDetails", core::ptr::null());
     c.hword(b'i', id);
     c.ai(if details.is_null() { -1 } else { rd32(details, off::DD_STRUCT) as i64 });
@@ -1262,7 +1208,6 @@ pub unsafe extern "C" fn ds_shim_acmDriverDetailsA(id: *mut c_void, details: *mu
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmMetrics(obj: *mut c_void, metric: u32, out: *mut c_void) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmMetrics(obj, metric, out));
     let mut c = Line::begin(b"acmMetrics", core::ptr::null());
     c.hword(b'i', obj);
     c.ai(metric as i64);
@@ -1275,7 +1220,6 @@ pub unsafe extern "C" fn ds_shim_acmMetrics(obj: *mut c_void, metric: u32, out: 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmDriverOpen(out: *mut *mut c_void, id: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmDriverOpen(out, id, flags));
     let mut c = Line::begin(b"acmDriverOpen", core::ptr::null());
     c.hword(b'i', id);
     c.ax(flags as u64);
@@ -1289,7 +1233,6 @@ pub unsafe extern "C" fn ds_shim_acmDriverOpen(out: *mut *mut c_void, id: *mut c
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmDriverPriority(id: *mut c_void, priority: u32, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmDriverPriority(id, priority, flags));
     let mut c = Line::begin(b"acmDriverPriority", core::ptr::null());
     c.hword(b'i', id);
     c.ai(priority as i64);
@@ -1300,7 +1243,6 @@ pub unsafe extern "C" fn ds_shim_acmDriverPriority(id: *mut c_void, priority: u3
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmDriverClose(h: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmDriverClose(h, flags));
     let mut c = Line::begin(b"acmDriverClose", core::ptr::null());
     c.hword(b'r', h);
     c.ax(flags as u64);
@@ -1314,7 +1256,6 @@ pub unsafe extern "C" fn ds_shim_acmDriverClose(h: *mut c_void, flags: u32) -> M
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamOpen(out: *mut *mut c_void, drv: *mut c_void, src: *mut c_void, dst: *mut c_void,
                                                filter: *mut c_void, callback: usize, instance: usize, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamOpen(out, drv, src, dst, filter, callback, instance, flags));
     let mut c = Line::begin(b"acmStreamOpen", core::ptr::null());
     c.hword(b'r', drv);
     arg_format(&mut c, src);
@@ -1333,7 +1274,6 @@ pub unsafe extern "C" fn ds_shim_acmStreamOpen(out: *mut *mut c_void, drv: *mut 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamClose(s: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamClose(s, flags));
     let mut c = Line::begin(b"acmStreamClose", core::ptr::null());
     c.hword(b'a', s);
     c.ax(flags as u64);
@@ -1346,7 +1286,6 @@ pub unsafe extern "C" fn ds_shim_acmStreamClose(s: *mut c_void, flags: u32) -> M
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamSize(s: *mut c_void, input: u32, output: *mut u32, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamSize(s, input, output, flags));
     let mut c = Line::begin(b"acmStreamSize", core::ptr::null());
     c.hword(b'a', s);
     c.ai(input as i64);
@@ -1380,7 +1319,6 @@ unsafe fn header_out(c: &mut Line, h: *const c_void) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamPrepareHeader(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamPrepareHeader(s, h, flags));
     let mut c = Line::begin(b"acmStreamPrepareHeader", core::ptr::null());
     c.hword(b'a', s);
     arg_header(&mut c, h);
@@ -1392,7 +1330,6 @@ pub unsafe extern "C" fn ds_shim_acmStreamPrepareHeader(s: *mut c_void, h: *mut 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamConvert(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamConvert(s, h, flags));
     let mut c = Line::begin(b"acmStreamConvert", core::ptr::null());
     c.hword(b'a', s);
     arg_header(&mut c, h);
@@ -1417,7 +1354,6 @@ pub unsafe extern "C" fn ds_shim_acmStreamConvert(s: *mut c_void, h: *mut c_void
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_acmStreamUnprepareHeader(s: *mut c_void, h: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_acmStreamUnprepareHeader(s, h, flags));
     let mut c = Line::begin(b"acmStreamUnprepareHeader", core::ptr::null());
     c.hword(b'a', s);
     arg_header(&mut c, h);
@@ -1435,7 +1371,6 @@ const MMIO_FINDLIST: u32 = 0x40;
 
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioOpenA(path: *mut c_char, info: *mut c_void, flags: u32) -> *mut c_void {
-    cpp_or_rust!(cpp_ds_shim_mmioOpenA(path, info, flags));
     let mut c = Line::begin(b"mmioOpen", core::ptr::null());
     c.astr(path);
     c.ai(!info.is_null() as i64);
@@ -1452,7 +1387,6 @@ pub unsafe extern "C" fn ds_shim_mmioOpenA(path: *mut c_char, info: *mut c_void,
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioClose(h: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioClose(h, flags));
     let mut c = Line::begin(b"mmioClose", core::ptr::null());
     c.hword(b'm', h);
     c.ax(flags as u64);
@@ -1463,7 +1397,6 @@ pub unsafe extern "C" fn ds_shim_mmioClose(h: *mut c_void, flags: u32) -> MMRESU
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioSeek(h: *mut c_void, offset: i32, origin: c_int) -> i32 {
-    cpp_or_rust!(cpp_ds_shim_mmioSeek(h, offset, origin));
     let mut c = Line::begin(b"mmioSeek", core::ptr::null());
     c.hword(b'm', h);
     c.ai(offset as i64);
@@ -1476,7 +1409,6 @@ pub unsafe extern "C" fn ds_shim_mmioSeek(h: *mut c_void, offset: i32, origin: c
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioRead(h: *mut c_void, buf: *mut c_char, n: i32) -> i32 {
-    cpp_or_rust!(cpp_ds_shim_mmioRead(h, buf, n));
     let mut c = Line::begin(b"mmioRead", core::ptr::null());
     c.hword(b'm', h);
     c.ai(n as i64);
@@ -1500,7 +1432,6 @@ unsafe fn arg_ck(c: &mut Line, ck: *const c_void) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioDescend(h: *mut c_void, ck: *mut c_void, parent: *const c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioDescend(h, ck, parent, flags));
     let mut c = Line::begin(b"mmioDescend", core::ptr::null());
     c.hword(b'm', h);
     c.ax(flags as u64);
@@ -1522,7 +1453,6 @@ pub unsafe extern "C" fn ds_shim_mmioDescend(h: *mut c_void, ck: *mut c_void, pa
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioAscend(h: *mut c_void, ck: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioAscend(h, ck, flags));
     let mut c = Line::begin(b"mmioAscend", core::ptr::null());
     c.hword(b'm', h);
     arg_ck(&mut c, ck);
@@ -1558,7 +1488,6 @@ unsafe fn info_out(c: &mut Line, i: *const c_void, r: MMRESULT) {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioGetInfo(h: *mut c_void, info: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioGetInfo(h, info, flags));
     let mut c = Line::begin(b"mmioGetInfo", core::ptr::null());
     c.hword(b'm', h);
     c.ax(flags as u64);
@@ -1569,7 +1498,6 @@ pub unsafe extern "C" fn ds_shim_mmioGetInfo(h: *mut c_void, info: *mut c_void, 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioAdvance(h: *mut c_void, info: *mut c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioAdvance(h, info, flags));
     let mut c = Line::begin(b"mmioAdvance", core::ptr::null());
     c.hword(b'm', h);
     arg_info(&mut c, info);
@@ -1588,7 +1516,6 @@ pub unsafe extern "C" fn ds_shim_mmioAdvance(h: *mut c_void, info: *mut c_void, 
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_mmioSetInfo(h: *mut c_void, info: *const c_void, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_mmioSetInfo(h, info, flags));
     let mut c = Line::begin(b"mmioSetInfo", core::ptr::null());
     c.hword(b'm', h);
     arg_info(&mut c, info);
@@ -1601,7 +1528,6 @@ pub unsafe extern "C" fn ds_shim_mmioSetInfo(h: *mut c_void, info: *const c_void
 // ---- the multimedia timer ----------------------------------------------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_timeSetEvent(delay: u32, resolution: u32, f: *const c_void, user: usize, flags: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_timeSetEvent(delay, resolution, f, user, flags));
     let mut c = Line::begin(b"timeSetEvent", core::ptr::null());
     c.ai(delay as i64);
     c.ai(resolution as i64);
@@ -1619,7 +1545,6 @@ pub unsafe extern "C" fn ds_shim_timeSetEvent(delay: u32, resolution: u32, f: *c
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_timeKillEvent(id: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_timeKillEvent(id));
     let mut c = Line::begin(b"timeKillEvent", core::ptr::null());
     c.hword(b't', id as usize as *const c_void);
     let r = timeKillEvent(id); // waits for a running callback: no lock is held here
@@ -1629,7 +1554,6 @@ pub unsafe extern "C" fn ds_shim_timeKillEvent(id: u32) -> MMRESULT {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_timeBeginPeriod(period: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_timeBeginPeriod(period));
     let mut c = Line::begin(b"timeBeginPeriod", core::ptr::null());
     c.ai(period as i64);
     let r = timeBeginPeriod(period);
@@ -1638,7 +1562,6 @@ pub unsafe extern "C" fn ds_shim_timeBeginPeriod(period: u32) -> MMRESULT {
 }
 #[no_mangle]
 pub unsafe extern "C" fn ds_shim_timeEndPeriod(period: u32) -> MMRESULT {
-    cpp_or_rust!(cpp_ds_shim_timeEndPeriod(period));
     let mut c = Line::begin(b"timeEndPeriod", core::ptr::null());
     c.ai(period as i64);
     let r = timeEndPeriod(period);

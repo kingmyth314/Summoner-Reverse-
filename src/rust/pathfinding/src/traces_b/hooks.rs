@@ -8,8 +8,6 @@
 //!
 //! Eight have no caller in the game, the C++ or the Rust; their bodies leave with their modules (retire_c), so these hooks do too:
 //! the `any(..)` features below.
-//!
-//! `[Debug] RustHarnessFault=5` (test only): `snd_set_volume`'s volume left out of this side's log.
 #![allow(unused_imports)]
 use super::sound::*;
 use core::ffi::{c_char, c_int, c_void};
@@ -67,9 +65,9 @@ macro_rules! result {
 }
 
 
-// hook!(name, public symbol, body symbol, C++ hook, logged name, (parameters: type = kind) -> type = kind)
+// hook!(name, public symbol, body symbol, logged name, (parameters: type = kind) -> type = kind)
 macro_rules! hook {
-    ($(#[$m:meta])* $name:ident, $public:literal, $body:literal, $hook:literal, $log:literal,
+    ($(#[$m:meta])* $name:ident, $public:literal, $body:literal, $log:literal,
      ($($p:ident : $t:ty = $k:ident),*) -> $r:ty = $rk:ident) => {
         $(#[$m])*
         #[export_name = $public]
@@ -95,73 +93,73 @@ type M = *mut c_void;
 type S = *const c_char;
 
 // ---- the snd_* layer ----
-hook!(snd_init, "_Z8snd_initP6HWND__iiibbbb", "rs_sound_lib_snd_init", "cpp_hook_snd_init", "snd_init",
+hook!(snd_init, "_Z8snd_initP6HWND__iiibbbb", "rs_sound_lib_snd_init", "snd_init",
     (hwnd: M = skip, rate: c_int = i, bits: c_int = i, channels: c_int = i, use_ds3d: bool = b, use_eax: bool = b, no_sound: bool = b, dsinit: bool = b) -> c_int = i);
-hook!(snd_get_handle, "_Z14snd_get_handlePKcfffib", "rs_sound_lib_snd_get_handle", "cpp_hook_snd_get_handle", "snd_get_handle",
+hook!(snd_get_handle, "_Z14snd_get_handlePKcfffib", "rs_sound_lib_snd_get_handle", "snd_get_handle",
     (name: S = str, min_range: f32 = f, volume: f32 = f, rolloff: f32 = f, group: c_int = i, from_start: bool = b) -> c_int = h);
-hook!(snd_load, "_Z8snd_loadib", "rs_sound_lib_snd_load", "cpp_hook_snd_load", "snd_load", (handle: c_int = h, streamed: bool = b) -> c_int = i);
-hook!(snd_unload, "_Z10snd_unloadi", "rs_sound_lib_snd_unload", "cpp_hook_snd_unload", "snd_unload", (handle: c_int = h) -> () = none);
-hook!(snd_free, "_Z8snd_freei", "rs_sound_lib_snd_free", "cpp_hook_snd_free", "snd_free", (handle: c_int = h) -> () = none);
-hook!(snd_level_page_in, "_Z17snd_level_page_inv", "rs_sound_lib_snd_level_page_in", "cpp_hook_snd_level_page_in", "snd_level_page_in", () -> () = none);
-hook!(snd_level_release, "_Z17snd_level_releasev", "rs_sound_lib_snd_level_release", "cpp_hook_snd_level_release", "snd_level_release", () -> () = none);
-hook!(snd_play, "_Z8snd_playiffii", "rs_sound_lib_snd_play", "cpp_hook_snd_play", "snd_play",
+hook!(snd_load, "_Z8snd_loadib", "rs_sound_lib_snd_load", "snd_load", (handle: c_int = h, streamed: bool = b) -> c_int = i);
+hook!(snd_unload, "_Z10snd_unloadi", "rs_sound_lib_snd_unload", "snd_unload", (handle: c_int = h) -> () = none);
+hook!(snd_free, "_Z8snd_freei", "rs_sound_lib_snd_free", "snd_free", (handle: c_int = h) -> () = none);
+hook!(snd_level_page_in, "_Z17snd_level_page_inv", "rs_sound_lib_snd_level_page_in", "snd_level_page_in", () -> () = none);
+hook!(snd_level_release, "_Z17snd_level_releasev", "rs_sound_lib_snd_level_release", "snd_level_release", () -> () = none);
+hook!(snd_play, "_Z8snd_playiffii", "rs_sound_lib_snd_play", "snd_play",
     (handle: c_int = h, volume: f32 = f, pan: f32 = f, a: c_int = i, unused: c_int = i) -> c_int = sig);
-hook!(snd_play_looping, "_Z16snd_play_loopingiffii", "rs_sound_lib_snd_play_looping", "cpp_hook_snd_play_looping", "snd_play_looping",
+hook!(snd_play_looping, "_Z16snd_play_loopingiffii", "rs_sound_lib_snd_play_looping", "snd_play_looping",
     (handle: c_int = h, volume: f32 = f, pan: f32 = f, a: c_int = i, unused: c_int = i) -> c_int = sig);
-hook!(snd_play_streamed, "_Z17snd_play_streamediff", "rs_sound_lib_snd_play_streamed", "cpp_hook_snd_play_streamed", "snd_play_streamed",
+hook!(snd_play_streamed, "_Z17snd_play_streamediff", "rs_sound_lib_snd_play_streamed", "snd_play_streamed",
     (handle: c_int = h, volume: f32 = f, pan: f32 = f) -> c_int = sig);
-hook!(snd_play_streamed_looping, "_Z25snd_play_streamed_loopingiff", "rs_sound_lib_snd_play_streamed_looping", "cpp_hook_snd_play_streamed_looping", "snd_play_streamed_looping",
+hook!(snd_play_streamed_looping, "_Z25snd_play_streamed_loopingiff", "rs_sound_lib_snd_play_streamed_looping", "snd_play_streamed_looping",
     (handle: c_int = h, volume: f32 = f, pan: f32 = f) -> c_int = sig);
-hook!(snd_play_3d, "_Z11snd_play_3diPK7vector3bii", "rs_sound_lib_snd_play_3d", "cpp_hook_snd_play_3d", "snd_play_3d",
+hook!(snd_play_3d, "_Z11snd_play_3diPK7vector3bii", "rs_sound_lib_snd_play_3d", "snd_play_3d",
     (handle: c_int = h, pos: V = v3, looping: bool = b, a: c_int = i, unused: c_int = i) -> c_int = sig);
-hook!(snd_stop, "_Z8snd_stopi", "rs_sound_lib_snd_stop", "cpp_hook_snd_stop", "snd_stop", (sig: c_int = sig) -> () = none);
-hook!(snd_stop_all, "_Z12snd_stop_allv", "rs_sound_lib_snd_stop_all", "cpp_hook_snd_stop_all", "snd_stop_all", () -> () = none);
-hook!(snd_stop_fade, "_Z13snd_stop_fadeii", "rs_sound_lib_snd_stop_fade", "cpp_hook_snd_stop_fade", "snd_stop_fade", (sig: c_int = sig, ms: c_int = i) -> () = none);
-hook!(snd_is_playing, "_Z14snd_is_playingi", "rs_sound_lib_snd_is_playing", "cpp_hook_snd_is_playing", "?snd_is_playing", (sig: c_int = sig) -> bool = b);
-hook!(snd_set_volume, "_Z14snd_set_volumeif", "rs_sound_lib_snd_set_volume", "cpp_hook_snd_set_volume", "snd_set_volume", (sig: c_int = sig, volume: f32 = vol) -> () = none);
+hook!(snd_stop, "_Z8snd_stopi", "rs_sound_lib_snd_stop", "snd_stop", (sig: c_int = sig) -> () = none);
+hook!(snd_stop_all, "_Z12snd_stop_allv", "rs_sound_lib_snd_stop_all", "snd_stop_all", () -> () = none);
+hook!(snd_stop_fade, "_Z13snd_stop_fadeii", "rs_sound_lib_snd_stop_fade", "snd_stop_fade", (sig: c_int = sig, ms: c_int = i) -> () = none);
+hook!(snd_is_playing, "_Z14snd_is_playingi", "rs_sound_lib_snd_is_playing", "?snd_is_playing", (sig: c_int = sig) -> bool = b);
+hook!(snd_set_volume, "_Z14snd_set_volumeif", "rs_sound_lib_snd_set_volume", "snd_set_volume", (sig: c_int = sig, volume: f32 = vol) -> () = none);
 
-hook!(snd_set_pan, "_Z11snd_set_panif", "rs_sound_lib_snd_set_pan", "cpp_hook_snd_set_pan", "snd_set_pan", (sig: c_int = sig, pan: f32 = f) -> () = none);
-hook!(snd_set_frequency, "_Z17snd_set_frequencyii", "rs_sound_lib_snd_set_frequency", "cpp_hook_snd_set_frequency", "snd_set_frequency", (sig: c_int = sig, freq: c_int = i) -> () = none);
-hook!(snd_get_frequency, "_Z17snd_get_frequencyiPj", "rs_sound_lib_snd_get_frequency", "cpp_hook_snd_get_frequency", "?snd_get_frequency", (sig: c_int = sig, freq: *mut u32 = skip) -> c_int = freq);
+hook!(snd_set_pan, "_Z11snd_set_panif", "rs_sound_lib_snd_set_pan", "snd_set_pan", (sig: c_int = sig, pan: f32 = f) -> () = none);
+hook!(snd_set_frequency, "_Z17snd_set_frequencyii", "rs_sound_lib_snd_set_frequency", "snd_set_frequency", (sig: c_int = sig, freq: c_int = i) -> () = none);
+hook!(snd_get_frequency, "_Z17snd_get_frequencyiPj", "rs_sound_lib_snd_get_frequency", "?snd_get_frequency", (sig: c_int = sig, freq: *mut u32 = skip) -> c_int = freq);
 
-hook!(snd_set_group_volume, "_Z20snd_set_group_volumeif", "rs_sound_lib_snd_set_group_volume", "cpp_hook_snd_set_group_volume", "snd_set_group_volume", (group: c_int = i, volume: f32 = f) -> () = none);
+hook!(snd_set_group_volume, "_Z20snd_set_group_volumeif", "rs_sound_lib_snd_set_group_volume", "snd_set_group_volume", (group: c_int = i, volume: f32 = f) -> () = none);
 
-hook!(snd_change_listener, "_Z19snd_change_listenerP7vector3S0_P6matrix", "rs_sound_lib_snd_change_listener", "cpp_hook_snd_change_listener", "snd_change_listener",
+hook!(snd_change_listener, "_Z19snd_change_listenerP7vector3S0_P6matrix", "rs_sound_lib_snd_change_listener", "snd_change_listener",
     (pos: M = v3, vel: M = v3, orient: M = mat) -> () = none);
-hook!(snd_do_frame, "_Z12snd_do_framev", "rs_sound_lib_snd_do_frame", "cpp_hook_snd_do_frame", "snd_do_frame", () -> () = none);
-hook!(snd_pause_all, "_Z13snd_pause_allii", "rs_sound_lib_snd_pause_all", "cpp_hook_snd_pause_all", "snd_pause_all", (a: c_int = i, b: c_int = i) -> () = none);
-hook!(snd_unpause_all, "_Z15snd_unpause_allv", "rs_sound_lib_snd_unpause_all", "cpp_hook_snd_unpause_all", "snd_unpause_all", () -> () = none);
-hook!(snd_calc_volume_3d, "_Z18snd_calc_volume_3diPK7vector3f", "rs_sound_lib_snd_calc_volume_3d", "cpp_hook_snd_calc_volume_3d", "snd_calc_volume_3d",
+hook!(snd_do_frame, "_Z12snd_do_framev", "rs_sound_lib_snd_do_frame", "snd_do_frame", () -> () = none);
+hook!(snd_pause_all, "_Z13snd_pause_allii", "rs_sound_lib_snd_pause_all", "snd_pause_all", (a: c_int = i, b: c_int = i) -> () = none);
+hook!(snd_unpause_all, "_Z15snd_unpause_allv", "rs_sound_lib_snd_unpause_all", "snd_unpause_all", () -> () = none);
+hook!(snd_calc_volume_3d, "_Z18snd_calc_volume_3diPK7vector3f", "rs_sound_lib_snd_calc_volume_3d", "snd_calc_volume_3d",
     (handle: c_int = h, pos: V = v3, scale: f32 = f) -> f32 = f);
-hook!(sound_emitter_calc_volume, "_Z25sound_emitter_calc_volumeiPK7vector3S1_f", "rs_sound_lib_sound_emitter_calc_volume", "cpp_hook_sound_emitter_calc_volume", "sound_emitter_calc_volume",
+hook!(sound_emitter_calc_volume, "_Z25sound_emitter_calc_volumeiPK7vector3S1_f", "rs_sound_lib_sound_emitter_calc_volume", "sound_emitter_calc_volume",
     (handle: c_int = h, a: V = v3, b: V = v3, scale: f32 = f) -> f32 = f);
-hook!(snd_calc_pan, "_Z12snd_calc_panPK7vector3", "rs_sound_lib_snd_calc_pan", "cpp_hook_snd_calc_pan", "snd_calc_pan", (pos: V = v3) -> f32 = f);
-hook!(sound_emitter_calc_pan, "_Z22sound_emitter_calc_panPK7vector3S1_", "rs_sound_lib_sound_emitter_calc_pan", "cpp_hook_sound_emitter_calc_pan", "sound_emitter_calc_pan",
+hook!(snd_calc_pan, "_Z12snd_calc_panPK7vector3", "rs_sound_lib_snd_calc_pan", "snd_calc_pan", (pos: V = v3) -> f32 = f);
+hook!(sound_emitter_calc_pan, "_Z22sound_emitter_calc_panPK7vector3S1_", "rs_sound_lib_sound_emitter_calc_pan", "sound_emitter_calc_pan",
     (a: V = v3, b: V = v3) -> f32 = f);
-hook!(sound_emitter_calc_doppler, "_Z26sound_emitter_calc_doppleriPK7vector3S1_", "rs_sound_lib_sound_emitter_calc_doppler", "cpp_hook_sound_emitter_calc_doppler", "sound_emitter_calc_doppler",
+hook!(sound_emitter_calc_doppler, "_Z26sound_emitter_calc_doppleriPK7vector3S1_", "rs_sound_lib_sound_emitter_calc_doppler", "sound_emitter_calc_doppler",
     (freq: c_int = i, pos: V = v3, vel: V = v3) -> c_int = i);
-hook!(sound_emitter_calc_doppler_segment, "_Z34sound_emitter_calc_doppler_segmentiPK7vector3S1_S1_", "rs_sound_lib_sound_emitter_calc_doppler_segment", "cpp_hook_sound_emitter_calc_doppler_segment", "sound_emitter_calc_doppler_segment",
+hook!(sound_emitter_calc_doppler_segment, "_Z34sound_emitter_calc_doppler_segmentiPK7vector3S1_S1_", "rs_sound_lib_sound_emitter_calc_doppler_segment", "sound_emitter_calc_doppler_segment",
     (freq: c_int = i, a: V = v3, b: V = v3, vel: V = v3) -> c_int = i);
-hook!(snd_is_eax_enabled, "_Z18snd_is_eax_enabledv", "rs_sound_lib_snd_is_eax_enabled", "cpp_hook_snd_is_eax_enabled", "?snd_is_eax_enabled", () -> bool = b);
+hook!(snd_is_eax_enabled, "_Z18snd_is_eax_enabledv", "rs_sound_lib_snd_is_eax_enabled", "?snd_is_eax_enabled", () -> bool = b);
 
 
-hook!(snd_set_eax_environment, "_Z23snd_set_eax_environmentPKc", "rs_sound_lib_snd_set_eax_environment", "cpp_hook_snd_set_eax_environment", "snd_set_eax_environment", (name: S = str) -> () = none);
+hook!(snd_set_eax_environment, "_Z23snd_set_eax_environmentPKc", "rs_sound_lib_snd_set_eax_environment", "snd_set_eax_environment", (name: S = str) -> () = none);
 
 // ---- the emitters ----
-hook!(sound_create_emitter, "_Z20sound_create_emitteriii", "rs_game_sound_create_emitter", "cpp_hook_sound_create_emitter", "sound_create_emitter",
+hook!(sound_create_emitter, "_Z20sound_create_emitteriii", "rs_game_sound_create_emitter", "sound_create_emitter",
     (sound: c_int = h, update_ms: c_int = i, delay_ms: c_int = i) -> c_int = em);
 
-hook!(sound_emitter_delete, "_Z20sound_emitter_deleteii", "rs_game_sound_emitter_delete", "cpp_hook_sound_emitter_delete", "sound_emitter_delete", (emitter: c_int = em, fade: c_int = i) -> c_int = i);
-hook!(sound_emitter_update_position, "_Z29sound_emitter_update_positioniPK7vector3S1_f", "rs_game_sound_emitter_update_position", "cpp_hook_sound_emitter_update_position", "sound_emitter_update_position",
+hook!(sound_emitter_delete, "_Z20sound_emitter_deleteii", "rs_game_sound_emitter_delete", "sound_emitter_delete", (emitter: c_int = em, fade: c_int = i) -> c_int = i);
+hook!(sound_emitter_update_position, "_Z29sound_emitter_update_positioniPK7vector3S1_f", "rs_game_sound_emitter_update_position", "sound_emitter_update_position",
     (emitter: c_int = em, pos: V = v3, vel: V = v3, scale: f32 = f) -> () = none);
 
-hook!(sound_emitter_pause, "_Z19sound_emitter_pausei", "rs_game_sound_emitter_pause", "cpp_hook_sound_emitter_pause", "sound_emitter_pause", (emitter: c_int = em) -> () = none);
-hook!(sound_emitter_unpause, "_Z21sound_emitter_unpausei", "rs_game_sound_emitter_unpause", "cpp_hook_sound_emitter_unpause", "sound_emitter_unpause", (emitter: c_int = em) -> () = none);
+hook!(sound_emitter_pause, "_Z19sound_emitter_pausei", "rs_game_sound_emitter_pause", "sound_emitter_pause", (emitter: c_int = em) -> () = none);
+hook!(sound_emitter_unpause, "_Z21sound_emitter_unpausei", "rs_game_sound_emitter_unpause", "sound_emitter_unpause", (emitter: c_int = em) -> () = none);
 
 
 // ---- EAX ----
-hook!(eax_mute_reverb, "_Z15eax_mute_reverbv", "rs_sound_lib_eax_mute_reverb", "cpp_hook_eax_mute_reverb", "eax_mute_reverb", () -> () = none);
-hook!(eax_restore_reverb, "_Z18eax_restore_reverbv", "rs_sound_lib_eax_restore_reverb", "cpp_hook_eax_restore_reverb", "eax_restore_reverb", () -> () = none);
-hook!(eax_save_props, "_Z14eax_save_propsPKc", "rs_sound_lib_eax_save_props", "cpp_hook_eax_save_props", "eax_save_props", (filename: S = file) -> c_int = i);
-hook!(eax_load_props, "_Z14eax_load_propsPKc", "rs_sound_lib_eax_load_props", "cpp_hook_eax_load_props", "eax_load_props", (filename: S = file) -> c_int = i);
-hook!(eax_set_listener_props, "_Z22eax_set_listener_propsP21EAXLISTENERPROPERTIES", "rs_sound_lib_eax_set_listener_props", "cpp_hook_eax_set_listener_props", "eax_set_listener_props", (props: M = props) -> () = none);
+hook!(eax_mute_reverb, "_Z15eax_mute_reverbv", "rs_sound_lib_eax_mute_reverb", "eax_mute_reverb", () -> () = none);
+hook!(eax_restore_reverb, "_Z18eax_restore_reverbv", "rs_sound_lib_eax_restore_reverb", "eax_restore_reverb", () -> () = none);
+hook!(eax_save_props, "_Z14eax_save_propsPKc", "rs_sound_lib_eax_save_props", "eax_save_props", (filename: S = file) -> c_int = i);
+hook!(eax_load_props, "_Z14eax_load_propsPKc", "rs_sound_lib_eax_load_props", "eax_load_props", (filename: S = file) -> c_int = i);
+hook!(eax_set_listener_props, "_Z22eax_set_listener_propsP21EAXLISTENERPROPERTIES", "rs_sound_lib_eax_set_listener_props", "eax_set_listener_props", (props: M = props) -> () = none);

@@ -15,9 +15,6 @@
 //! - `repro`: experimental/repro.cpp, the repeatable runs' clock and epoch (no file: under 2 the C++ drives and this
 //!   side runs beside it on the same calls and compares, agent\reprocheck.txt);
 //! - `fmt`: the number printing (difftested against the C runtime's printf: tools/rust-traces_b-difftest.mjs).
-//!
-//! `[Debug] RustTracesBFault=1..3` (test only) plants a fault in this side: 1 a wrong FNV seed, 2 a skipped field, 3 a
-//! frame or epoch off by one (what each writer does with it: the notes). Each must make its file differ from the C++'s.
 #![allow(clippy::missing_safety_doc)]
 
 pub mod fmt;

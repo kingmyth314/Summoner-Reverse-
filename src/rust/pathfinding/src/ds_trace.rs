@@ -18,10 +18,6 @@
 //!
 //! **Frames and epochs** come from the C++ (`exp_repro_frame`, `exp_repro_epochs`, read once per event by the caller and
 //! passed to both writers): read twice, a frame that changes between the two writers' reads (the timer thread) would differ.
-//!
-//! Planted faults for the dual-mode check, `[Debug] RustDsTraceFault=1..3` (test only): 1 the block hashes start from a wrong
-//! seed, 2 the `blk` / `wrt` lines leave out their block number, 3 every call line's frame is one too high; 4 (round 15) each handle's
-//! id counts by two (the `blk` / `wrt` lines, the id comparison of host_ds/state.rs).
 #![allow(non_upper_case_globals, clippy::missing_safety_doc)]
 
 use core::cell::UnsafeCell;

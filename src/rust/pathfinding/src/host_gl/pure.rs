@@ -1,5 +1,5 @@
-//! host_gl's pure parts (round 14 stage 2, gl2, 2026-12-22; src/rust/notes/gl_host.md): the planted faults of
-//! `[Debug] RustGlFault` and the pixel format request of `gr_opengl_set_pixel_format`. No C++ here, so `cargo test` runs them.
+//! host_gl's pure parts (round 14 stage 2, gl2, 2026-12-22; src/rust/notes/gl_host.md): the pixel format
+//! request of `gr_opengl_set_pixel_format`.
 use windows_sys::Win32::Graphics::OpenGL as gl;
 
 const GL_ONE: u32 = 1;

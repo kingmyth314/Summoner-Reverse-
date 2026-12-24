@@ -2072,8 +2072,7 @@ pub unsafe extern "C" fn rs_inventory_draw_list_rows() {
         inventory_cb_gr_string(x, y, buf.as_ptr(), -1, gr_string_mode);
         inventory_cb_sprintf_d(buf.as_mut_ptr(), (*entry).count);
         inventory_cb_gr_get_string_size(&mut w, &mut h, buf.as_ptr(), -1, -1);
-        let px = 0;
-        inventory_cb_gr_string(t1(addr_of!(inventory_list_width) as *const i32, ri()).wrapping_sub(w).wrapping_add(x) + px, y,
+        inventory_cb_gr_string(t1(addr_of!(inventory_list_width) as *const i32, ri()).wrapping_sub(w).wrapping_add(x), y,
                                buf.as_ptr(), -1, gr_string_mode);
         y = y.wrapping_add(fh);
     }

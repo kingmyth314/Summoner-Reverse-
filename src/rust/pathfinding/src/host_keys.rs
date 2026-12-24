@@ -8,9 +8,6 @@
 //! between threads is an atomic (relaxed, except the set pointers: release on the swap, acquire on the read), and the game's
 //! `frametime_divisor` is stored through an atomic view of its address. Nothing on the two threads allocates; indexes are
 //! masked, so no bounds check can panic. No `&mut` to a static lives across a Win32 call.
-//!
-//! Faults (`[Debug] RustKeysFault`, test-only): 1 a [KeyBindings] game key one higher; 2 a [ConsoleKeys] command run for
-//! the key one scan code higher; 3 the [Game] SpeedFactor one higher (the badge and the "hotkeys:" log line). 0 = none.
 #![allow(clippy::missing_safety_doc, static_mut_refs)]
 
 #[path = "host_keys/keynames.rs"]

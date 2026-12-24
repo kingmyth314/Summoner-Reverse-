@@ -13,10 +13,6 @@
 //! jpeg_simple_progression), jdatadst, jcinit, jcmaster, jcmarker, jcmainct, jcprepct, jccoefct, jccolor, jcsample,
 //! jchuff, jcdctmgr, jfdctint, jfdctfst, jfdctflt. Not ported: jcphuff.c (progressive JPEG) and jctrans.c
 //! (transcoding), which nothing in the game reaches; a progressive script ends with JERR_NOT_COMPILED.
-//!
-//! Planted faults for the checks, `[Debug] RustJpegFault=1..3` (test only): 1 the luminance table's DC step one larger
-//! (jcparam), 2 the 0x00 stuffed after a 0xFF data byte left out (jchuff), 3 the file's last byte not written (the stdio
-//! destination: the forwarding to the C runtime only).
 
 #![allow(clippy::missing_safety_doc)]
 
@@ -173,22 +169,22 @@ pub unsafe extern "C" fn rs_jpeg_write_tables(c: *mut Compress) {
     api::write_tables(c)
 }
 
-// ---- The public names: RustHost picks the side ---------------------------------------------------------------------------
+// ---- The public names ---------------------------------------------------------------------------
 
 
 macro_rules! public {
-    ($name:ident, $cpp:ident, $rs:ident, ($($a:ident: $t:ty),*) $(-> $r:ty)?) => {
+    ($name:ident, $rs:ident, ($($a:ident: $t:ty),*) $(-> $r:ty)?) => {
         #[no_mangle]
         pub unsafe extern "C" fn $name($($a: $t),*) $(-> $r)? {
             $rs($($a),*)
         }
     };
 }
-public!(jpeg_std_error, cpp_jpeg_std_error, rs_jpeg_std_error, (e: *mut ErrorMgr) -> *mut ErrorMgr);
-public!(jpeg_CreateCompress, cpp_jpeg_CreateCompress, rs_jpeg_CreateCompress, (c: *mut Compress, version: c_int, structsize: usize));
-public!(jpeg_destroy_compress, cpp_jpeg_destroy_compress, rs_jpeg_destroy_compress, (c: *mut Compress));
-public!(jpeg_finish_compress, cpp_jpeg_finish_compress, rs_jpeg_finish_compress, (c: *mut Compress));
-public!(jpeg_start_compress, cpp_jpeg_start_compress, rs_jpeg_start_compress, (c: *mut Compress, write_all_tables: Boolean));
-public!(jpeg_write_scanlines, cpp_jpeg_write_scanlines, rs_jpeg_write_scanlines, (c: *mut Compress, scanlines: JSampArray, num_lines: JDimension) -> JDimension);
-public!(jpeg_set_defaults, cpp_jpeg_set_defaults, rs_jpeg_set_defaults, (c: *mut Compress));
-public!(jpeg_stdio_dest, cpp_jpeg_stdio_dest, rs_jpeg_stdio_dest, (c: *mut Compress, outfile: *mut c_void));
+public!(jpeg_std_error, rs_jpeg_std_error, (e: *mut ErrorMgr) -> *mut ErrorMgr);
+public!(jpeg_CreateCompress, rs_jpeg_CreateCompress, (c: *mut Compress, version: c_int, structsize: usize));
+public!(jpeg_destroy_compress, rs_jpeg_destroy_compress, (c: *mut Compress));
+public!(jpeg_finish_compress, rs_jpeg_finish_compress, (c: *mut Compress));
+public!(jpeg_start_compress, rs_jpeg_start_compress, (c: *mut Compress, write_all_tables: Boolean));
+public!(jpeg_write_scanlines, rs_jpeg_write_scanlines, (c: *mut Compress, scanlines: JSampArray, num_lines: JDimension) -> JDimension);
+public!(jpeg_set_defaults, rs_jpeg_set_defaults, (c: *mut Compress));
+public!(jpeg_stdio_dest, rs_jpeg_stdio_dest, (c: *mut Compress, outfile: *mut c_void));

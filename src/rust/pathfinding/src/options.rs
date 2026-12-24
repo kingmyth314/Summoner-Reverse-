@@ -994,8 +994,7 @@ unsafe fn draw_fill(knob: isize, pos: *const [[i32; 2]; 3], size: *const [[i32; 
 #[no_mangle]
 pub unsafe extern "C" fn rs_options_draw_sfx_slider() {
     count(C_DRAW_SFX_SLIDER);
-    let extra = 0;
-    draw_fill(1, addr_of!(options_sfx_slider_pos), addr_of!(options_sfx_slider_size), extra);
+    draw_fill(1, addr_of!(options_sfx_slider_pos), addr_of!(options_sfx_slider_size), 0);
 }
 
 /// 0x420490 options_draw_music_slider.

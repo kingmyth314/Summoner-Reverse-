@@ -1374,7 +1374,7 @@ mod test_env {
     pub static mut game_flags: i32 = 0;
     pub static mut level_music: i32 = 0;
     pub static mut level_script_event_active: u8 = 0;
-    pub static mut localize_strings: [*const u8; 1000] = [null_mut(); 1000];
+    pub static mut localize_strings: [*const u8; 1000] = [core::ptr::null(); 1000];
 
     std::thread_local! {
         /// Every spline the code created (its points, copied) and every free, in order.
