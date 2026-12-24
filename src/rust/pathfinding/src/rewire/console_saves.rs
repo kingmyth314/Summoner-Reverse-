@@ -104,11 +104,8 @@ extern "C" {
     static mut current_char: u8;
     #[link_name = "vsdk_console$_ZL15lowercase_token"]
     static mut lowercase_token: u8;
-    #[link_name = "vsdk_console$_ZL22char_types_initialized"]
-    static mut char_types_initialized: u8;
     #[link_name = "vsdk_console$_ZL17console_error_jmp"]
     static mut console_error_jmp: u8;
-    static mut console_font: u8;
 }
 
 /// vsdk/console.cpp's console_saves_console_statics: the addresses of the tokenizer's file statics, in the order of
@@ -118,16 +115,6 @@ pub unsafe extern "C" fn console_saves_console_statics(v: *mut [*mut u8; 8]) {
     *v = [
         &raw mut command_line_cursor, &raw mut token, &raw mut token_write_ptr, &raw mut token_type, &raw mut char_types, &raw mut current_char,
         &raw mut lowercase_token, &raw mut console_error_jmp,
-    ];
-}
-
-/// vsdk/console.cpp's engine_misc_console_statics: the same for the module engine_misc (engine_misc_console_vars: the first seven, then
-/// char_types_initialized and console_font).
-#[no_mangle]
-pub unsafe extern "C" fn engine_misc_console_statics(v: *mut [*mut u8; 9]) {
-    *v = [
-        &raw mut command_line_cursor, &raw mut token, &raw mut token_write_ptr, &raw mut token_type, &raw mut char_types, &raw mut current_char,
-        &raw mut lowercase_token, &raw mut char_types_initialized, &raw mut console_font,
     ];
 }
 

@@ -597,7 +597,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_pyrul_machival_cmd_pyrul_stage() {
         count(C_CMD_PYRUL_STAGE);
-        pyrul_machival_cb_process_command(ARG_INT as i32);
+        pyrul_machival_cb_process_command(ARG_INT as i32); console_stop!();
         if arg_type & ARG_INT != 0 {
             if command_argument_int >= 0 && command_argument_int <= 3 {
                 (*py()).target_stage = command_argument_int;

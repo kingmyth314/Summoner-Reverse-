@@ -539,7 +539,7 @@ mod code {
     unsafe fn float_command(var: *mut f32, name: *const c_char, label: *const c_char) {
         let buf = addr_of_mut!(string_buffer) as *mut c_char;
         if calling_a_command_function != 0 {
-            levelrender_cb_process_float_argument();
+            levelrender_cb_process_float_argument(); console_stop!();
             *var = command_argument_float;
         }
         if doing_help_for_comand != 0 {

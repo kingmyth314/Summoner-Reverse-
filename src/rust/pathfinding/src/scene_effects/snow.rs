@@ -393,7 +393,7 @@ const ARG_FALSE: u32 = 0x80;
 #[inline(always)]
 unsafe fn bool_command(var: *mut bool, command: *const u8, name: *const u8) {
     if calling_a_command_function != 0 {
-        scene_effects_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32);
+        scene_effects_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as i32); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             *var = true;
         } else if arg_type & ARG_FALSE != 0 {

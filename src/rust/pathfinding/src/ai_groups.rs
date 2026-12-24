@@ -1049,7 +1049,7 @@ mod game {
     pub unsafe extern "C" fn rs_cmd_party_controller_check() {
         count(C_CMD);
         if calling_a_command_function != 0 {
-            rs_cb_ag_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+            rs_cb_ag_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); console_stop!();
             if arg_type & ARG_TRUE != 0 {
                 Party_controller_check = true;
             } else if arg_type & ARG_FALSE != 0 {

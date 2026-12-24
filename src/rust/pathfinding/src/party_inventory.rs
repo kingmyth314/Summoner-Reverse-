@@ -1072,7 +1072,7 @@ mod game {
     pub unsafe extern "C" fn rs_cmd_add_gold() {
         self::count(C_CMD_ADD_GOLD);
         if calling_a_command_function != 0 {
-            rs_cb_pi_process_command(ARG_INT);
+            rs_cb_pi_process_command(ARG_INT); console_stop!();
             party_gold = party_gold.wrapping_add(command_argument_int);
             // sprintf(string_buffer, "Added %d gold to party.", command_argument_int)
             let buf = addr_of_mut!(string_buffer) as *mut u8;

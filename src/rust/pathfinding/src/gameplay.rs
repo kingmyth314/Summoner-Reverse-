@@ -526,7 +526,7 @@ mod game {
     // cmd_render_3d_obstacles).
     unsafe fn bool_command(var: *mut u8, cmd: &'static [u8], name: &'static [u8]) {
         if calling_a_command_function != 0 {
-            rs_gameplay_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int);
+            rs_gameplay_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int); console_stop!();
             if arg_type & ARG_TRUE != 0 {
                 *var = 1;
             } else if arg_type & ARG_FALSE != 0 {
@@ -565,7 +565,7 @@ mod game {
     pub unsafe extern "C" fn rs_gameplay_cmd_add_xp() {
         count(C_CMD_ADD_XP);
         if calling_a_command_function != 0 {
-            rs_gameplay_cb_process_command(ARG_INT);
+            rs_gameplay_cb_process_command(ARG_INT); console_stop!();
             if !cur_character.is_null() {
                 rs_gameplay_cb_add_xp(cur_character, command_argument_int, false, false);
             } else {
@@ -1355,12 +1355,12 @@ mod game {
         count(C_CMD_CHARACTER);
         let mut name = [0 as c_char; 128];
         if calling_a_command_function != 0 {
-            rs_gameplay_cb_process_command(ARG_STRING);
+            rs_gameplay_cb_process_command(ARG_STRING); console_stop!();
             name[0] = 0;
             while arg_type & ARG_NONE == 0 {
                 strcat(name.as_mut_ptr(), addr_of!(next_arg) as *const c_char);
                 strcat(name.as_mut_ptr(), cs(b" \0"));
-                rs_gameplay_cb_process_command(ARG_STRING | ARG_NONE as c_int);
+                rs_gameplay_cb_process_command(ARG_STRING | ARG_NONE as c_int); console_stop!();
             }
             let n = strlen(name.as_ptr());
             if n == 0 {

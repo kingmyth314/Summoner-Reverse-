@@ -1021,7 +1021,7 @@ mod game {
     unsafe fn float_command(var: *mut f32, name: *const c_char, label: *const c_char) {
         let buf = addr_of_mut!(string_buffer) as *mut c_char;
         if calling_a_command_function != 0 {
-            render_scene_cb_process_command(ARG_FLOAT);
+            render_scene_cb_process_command(ARG_FLOAT); console_stop!();
             *var = command_argument_float;
         }
         if doing_help_for_comand != 0 {
@@ -1036,7 +1036,7 @@ mod game {
     unsafe fn bool_command(var: *mut u8, name: *const c_char, label: *const c_char) {
         let buf = addr_of_mut!(string_buffer) as *mut c_char;
         if calling_a_command_function != 0 {
-            render_scene_cb_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+            render_scene_cb_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); console_stop!();
             if arg_type & ARG_TRUE as u32 != 0 {
                 *var = 1;
             } else if arg_type & ARG_FALSE as u32 != 0 {
@@ -1083,9 +1083,9 @@ mod game {
     pub unsafe extern "C" fn rs_render_scene_cmd_set_fog() {
         count(C_CMD_SET_FOG);
         if calling_a_command_function != 0 {
-            render_scene_cb_process_command(ARG_FLOAT);
+            render_scene_cb_process_command(ARG_FLOAT); console_stop!();
             let far = command_argument_float;
-            render_scene_cb_process_command(ARG_FLOAT | ARG_NONE);
+            render_scene_cb_process_command(ARG_FLOAT | ARG_NONE); console_stop!();
             let near = if arg_type & ARG_FLOAT as u32 != 0 {
                 command_argument_float
             } else if 1.0 > w(far) - 10.0 {

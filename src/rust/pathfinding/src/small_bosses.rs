@@ -1265,7 +1265,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_cmd_gs_stage() {
         count(C_CMD_GS_STAGE);
-        rs_cb_sb_process_command(ARG_INT as i32);
+        rs_cb_sb_process_command(ARG_INT as i32); console_stop!();
         if arg_type & ARG_INT != 0 && command_argument_int > 0 && command_argument_int < 4 {
             (*gs()).forced_stage = command_argument_int;
         }

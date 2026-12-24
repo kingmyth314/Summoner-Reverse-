@@ -612,7 +612,7 @@ mod game {
         let mut buf = [0 as c_char; 512];
         buf[0] = 0;
         if calling_a_command_function != 0 {
-            avoidance_cb_process_command(ARG_NONE | ARG_STRING as c_int);
+            avoidance_cb_process_command(ARG_NONE | ARG_STRING as c_int); console_stop!();
             if arg_type & ARG_STRING != 0 {
                 strcat(buf.as_mut_ptr(), addr_of!(next_arg) as *const c_char);
                 let b = buf.as_ptr();

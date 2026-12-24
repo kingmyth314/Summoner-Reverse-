@@ -700,7 +700,7 @@ unsafe fn name_hash(name: *const u8) -> u32 {
 pub unsafe extern "C" fn rs_ls_core_cmd_preparse_scripts() {
     count(F_CMD_PREPARSE_SCRIPTS);
     if calling_a_command_function != 0 {
-        rs_ls_core_cb_process_command(0xc1);
+        rs_ls_core_cb_process_command(0xc1); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             Preparse_scripts = true;
         } else if arg_type & ARG_FALSE != 0 {
@@ -2913,7 +2913,7 @@ unsafe fn savegame_location_allowed() -> i32 {
 pub unsafe extern "C" fn rs_ls_core_cmd_gamestage() {
     count(F_CMD_GAMESTAGE);
     if calling_a_command_function != 0 {
-        rs_ls_core_cb_process_command(ARG_INT);
+        rs_ls_core_cb_process_command(ARG_INT); console_stop!();
         rs_ls_core_game_stage_set(command_argument_int);
         return;
     }
@@ -2972,7 +2972,7 @@ pub unsafe extern "C" fn rs_ls_core_cmd_savegame() {
         }
         _ => {}
     }
-    rs_ls_core_cb_process_command(ARG_STRING);
+    rs_ls_core_cb_process_command(ARG_STRING); console_stop!();
     if !check_filename() {
         return;
     }
@@ -2999,7 +2999,7 @@ pub unsafe extern "C" fn rs_ls_core_cmd_loadgame() {
     if calling_a_command_function == 0 {
         return;
     }
-    rs_ls_core_cb_process_command(ARG_STRING);
+    rs_ls_core_cb_process_command(ARG_STRING); console_stop!();
     if !check_filename() {
         return;
     }
@@ -3259,7 +3259,7 @@ pub unsafe extern "C" fn rs_ls_core_level_script_use(name: *const u8) -> i8 {
 /// NULL on both sides under RUST_LS_CORE, garbage in the original; counted).
 unsafe fn cmd_door(which: i32, usage: *const u8) {
     if calling_a_command_function != 0 {
-        rs_ls_core_cb_process_command(ARG_STRING);
+        rs_ls_core_cb_process_command(ARG_STRING); console_stop!();
         let l = rs_ls_core_cb_door_find((core::ptr::addr_of!(next_arg) as *const u8));
         if l.is_null() {
             count(E_DOOR_UNKNOWN);

@@ -685,7 +685,7 @@ pub unsafe extern "C" fn rs_ls_world_cmd_iw() {
 pub unsafe extern "C" fn rs_ls_world_cmd_random_encounters() {
     count(C_CMD_RANDOM_ENCOUNTERS);
     if ls_world_cb_console_calling() != 0 {
-        ls_world_cb_process_command(0xc1);
+        ls_world_cb_process_command(0xc1); console_stop!();
         let t = ls_world_cb_arg_type();
         if t & ARG_TRUE != 0 {
             Random_encounters_enabled = 1;

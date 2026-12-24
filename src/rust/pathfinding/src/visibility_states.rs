@@ -1131,7 +1131,7 @@ mod game {
         count(C_CMD_US_OPEN_DEMO);
         let g = rs_visibility_states_cb_globals();
         if calling_a_command_function != 0 {
-            rs_visibility_states_cb_process_command(ARG_TRUE as i32 | ARG_FALSE as i32 | ARG_NONE);
+            rs_visibility_states_cb_process_command(ARG_TRUE as i32 | ARG_FALSE as i32 | ARG_NONE); console_stop!();
             if arg_type & ARG_TRUE != 0 {
                 US_open_demo = 1;
             } else if arg_type & ARG_FALSE != 0 {

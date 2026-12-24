@@ -46,7 +46,7 @@ unsafe fn bool_command(var: *mut u8, name: &[u8], var_name: &[u8]) {
     let sb = addr_of_mut!(string_buffer) as *mut u8;
     let (name, var_name) = (name.as_ptr(), var_name.as_ptr());
     if addr_of!(calling_a_command_function).read_volatile() != 0 {
-        level_load_w_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+        level_load_w_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); console_stop!();
         let a = addr_of!(arg_type).read_volatile() as i32;
         if a & ARG_TRUE != 0 {
             *var = 1;

@@ -1332,7 +1332,7 @@ pub unsafe extern "C" fn rs_char_records_reset_tables() {
 pub unsafe extern "C" fn rs_char_records_cmd_chance_gold() {
     count(C_CMD_CHANCE_GOLD);
     if calling_a_command_function != 0 {
-        char_records_command_float();
+        char_records_command_float(); console_stop!();
         Chance_to_drop_gold = command_argument_float;
     }
     if doing_help_for_comand != 0 {

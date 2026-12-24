@@ -513,7 +513,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_cmd_serpent_stage() {
         count(C_CMD_STAGE);
-        rs_cb_sp_process_command(ARG_INT as i32);
+        rs_cb_sp_process_command(ARG_INT as i32); console_stop!();
         if arg_type & ARG_INT != 0 && command_argument_int >= 0 && command_argument_int <= 3 {
             (*g()).target_stage = command_argument_int;
         }

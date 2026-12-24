@@ -2435,7 +2435,7 @@ pub unsafe extern "C" fn rs_vfx_cmd_dump_mesh_frames() {
     const ARG_FALSE: i32 = 0x80;
     const ARG_NONE: i32 = 0x01;
     if vfx_cb_dump_mesh_frames_command(0) != 0 {
-        let at = vfx_cb_dump_mesh_frames_command(1);
+        let at = vfx_cb_dump_mesh_frames_command(1); console_stop!();
         if at & ARG_TRUE != 0 {
             Dump_mesh_frames = true;
         } else if at & ARG_FALSE != 0 {

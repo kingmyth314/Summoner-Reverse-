@@ -320,7 +320,7 @@ mod game {
     pub unsafe extern "C" fn rs_cmd_max_skills() {
         count(C_CMD_MAX_SKILLS);
         if calling_a_command_function != 0 {
-            rs_cb_pl_process_command(0x40 | 0x80 | ARG_NONE);
+            rs_cb_pl_process_command(0x40 | 0x80 | ARG_NONE); console_stop!();
             let a = arg_type;
             if a & ARG_TRUE != 0 {
                 Max_skills = 1;

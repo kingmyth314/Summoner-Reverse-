@@ -170,7 +170,7 @@ unsafe fn console_text(t: &Text<256>) {
 pub unsafe extern "C" fn rs_bitmaps_cmd_load_mipmaps() {
     count(C_CMD_LOAD_MIPMAPS);
     if calling_a_command_function != 0 {
-        bitmaps_w_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+        bitmaps_w_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); console_stop!();
         let t = addr_of!(arg_type).read_volatile() as i32;
         if t & ARG_TRUE != 0 {
             Load_mipmaps = 1;

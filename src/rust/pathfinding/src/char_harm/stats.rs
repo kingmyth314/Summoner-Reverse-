@@ -215,7 +215,7 @@ unsafe fn console_buf() -> *mut c_char {
 /// The console's bool command macro: `name` is the command, `var` the variable's name.
 unsafe fn bool_command(name: *const c_char, var: *const c_char, v: *mut u8) {
     if calling_a_command_function != 0 {
-        char_harm_w_process_command(0x40 | 0x80 | 1);
+        char_harm_w_process_command(0x40 | 0x80 | 1); console_stop!();
         if arg_type & 0x40 != 0 {
             *v = 1;
         } else if arg_type & 0x80 != 0 {
@@ -273,7 +273,7 @@ pub unsafe extern "C" fn rs_char_harm_cmd_health() {
     hit(C_CMD_HEALTH);
     let c = char_harm_w_living_from_handle(world_mouse_target_handle);
     if calling_a_command_function != 0 {
-        char_harm_w_process_command(0x10);
+        char_harm_w_process_command(0x10); console_stop!();
         let v = command_argument_float;
         if v >= 0.0 && v <= 1.0 {
             if !c.is_null() {

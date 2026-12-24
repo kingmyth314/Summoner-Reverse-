@@ -670,7 +670,7 @@ mod game {
 
     unsafe fn cmd_float(var: *mut f32, cmd: *const c_char, name: *const c_char) {
         if calling_a_command_function != 0 {
-            gr2d_cb_process_command(ARG_FLOAT as c_int);
+            gr2d_cb_process_command(ARG_FLOAT as c_int); console_stop!();
             *var = command_argument_float;
         }
         if doing_help_for_comand != 0 {
@@ -697,7 +697,7 @@ mod game {
     pub unsafe extern "C" fn rs_gr2d_cmd_gr_show_stats() {
         count(C_CMD_GR_SHOW_STATS);
         if calling_a_command_function != 0 {
-            gr2d_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int);
+            gr2d_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int); console_stop!();
             if arg_type & ARG_TRUE != 0 {
                 Gr_show_stats = 1;
             } else if arg_type & ARG_FALSE != 0 {

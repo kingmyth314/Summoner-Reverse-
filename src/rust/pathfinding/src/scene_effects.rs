@@ -315,7 +315,7 @@ pub unsafe extern "C" fn rs_scene_effects_obstacles_debug_render() {
 pub unsafe extern "C" fn rs_scene_effects_cmd_obstacle_height_offset() {
     count(F_CMD_OBSTACLE);
     if calling_a_command_function != 0 {
-        scene_effects_cb_process_command(0x10); // ARG_FLOAT
+        scene_effects_cb_process_command(0x10); console_stop!(); // ARG_FLOAT
         obstacle_height_offset = command_argument_float;
     }
     if checking_status_for_command != 0 {

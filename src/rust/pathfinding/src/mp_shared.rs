@@ -557,11 +557,11 @@ unsafe fn layout_load(f: *mut FileStore, filename: *const c_char) -> i32 {
 /// no word the C++ clears the byte below its buffer; process_command(ARG_STRING) leaves with an error before that.)
 unsafe fn layout_filename(filename: *mut c_char) {
     let mut end = filename;
-    mp_shared_cb_process_command(ARG_STRING);
+    mp_shared_cb_process_command(ARG_STRING); console_stop!();
     while addr_of!(arg_type).read_volatile() & ARG_NONE as u32 == 0 {
         end = c_copy(end, addr_of!(next_arg) as *const c_char);
         end = c_copy(end, c" ".as_ptr());
-        mp_shared_cb_process_command(ARG_NONE | ARG_STRING);
+        mp_shared_cb_process_command(ARG_NONE | ARG_STRING); console_stop!();
     }
     if end != filename {
         *end.sub(1) = 0;
@@ -584,7 +584,7 @@ pub unsafe extern "C" fn rs_mp_shared_cmd_load_mlayout() {
     count(C_CMD_LOAD_MLAYOUT);
     let mut filename = [0 as c_char; MLO_CMD_LINE_LEN];
     if calling() {
-        layout_filename(filename.as_mut_ptr());
+        layout_filename(filename.as_mut_ptr()); console_stop!();
         if mp_shared_cb_monster_layout_load(filename.as_ptr()) < 0 {
             pr(c"Unable to load that monster layout file\n");
             return;
@@ -602,7 +602,7 @@ pub unsafe extern "C" fn rs_mp_shared_cmd_save_mlayout() {
     count(C_CMD_SAVE_MLAYOUT);
     let mut filename = [0 as c_char; MLO_CMD_LINE_LEN];
     if calling() {
-        layout_filename(filename.as_mut_ptr());
+        layout_filename(filename.as_mut_ptr()); console_stop!();
         if mp_shared_cb_monster_layout_save(filename.as_ptr()) < 0 {
             pr(c"Unable to save that monster layout file\n");
         }
@@ -617,7 +617,7 @@ pub unsafe extern "C" fn rs_mp_shared_cmd_save_mlayout() {
 pub unsafe extern "C" fn rs_mp_shared_cmd_all_multi_levels() {
     count(C_CMD_ALL_MULTI_LEVELS);
     if calling() {
-        mp_shared_cb_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE);
+        mp_shared_cb_process_command(ARG_TRUE | ARG_FALSE | ARG_NONE); console_stop!();
         let t = addr_of!(arg_type).read_volatile() as i32;
         if t & ARG_TRUE != 0 {
             All_multi_levels = true;
@@ -643,7 +643,7 @@ pub unsafe extern "C" fn rs_mp_shared_cmd_all_multi_levels() {
 pub unsafe extern "C" fn rs_mp_shared_cmd_Multi_path_type() {
     count(C_CMD_MULTI_PATH_TYPE);
     if calling() {
-        mp_shared_cb_process_command(ARG_INT);
+        mp_shared_cb_process_command(ARG_INT); console_stop!();
         let v = addr_of!(command_argument_int).read_volatile();
         if (0..=2).contains(&v) {
             multi_path_type = v;

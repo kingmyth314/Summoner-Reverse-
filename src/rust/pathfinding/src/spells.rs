@@ -2254,7 +2254,7 @@ mod game {
     pub unsafe extern "C" fn rs_spells_cmd_summon() {
         count(C_CMD_SUMMON);
         let mut spell = -1;
-        rs_spells_cb_process_command(ARG_STRING);
+        rs_spells_cb_process_command(ARG_STRING); console_stop!();
         let arg = addr_of!(next_arg) as *const c_char;
         if strcmp(arg, c"golem".as_ptr()) == 0 {
             spell = 0x26;

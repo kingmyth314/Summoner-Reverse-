@@ -1881,7 +1881,7 @@ mod game {
 
     unsafe fn cmd_topic(available: bool, usage: &[u8]) {
         if calling_a_command_function != 0 {
-            rs_conversation_cb_process_command(2);
+            rs_conversation_cb_process_command(2); console_stop!();
             // _alloca(strlen(next_arg) + 1): next_arg is char[256], so 256 bytes hold any copy
             let mut buf = [0 as c_char; 257];
             let src = addr_of!(next_arg) as *const c_char;
@@ -1924,7 +1924,7 @@ mod game {
     pub unsafe extern "C" fn rs_conversation_cmd_dcamera() {
         count(C_CMD_DCAMERA);
         if calling_a_command_function != 0 {
-            rs_conversation_cb_process_command(8);
+            rs_conversation_cb_process_command(8); console_stop!();
             if command_argument_int >= 0 && command_argument_int <= 2 {
                 *at::<i32>(addr_of_mut!(Summoner_options), OPT_DIALOGUE_CAMERA) = command_argument_int;
             } else {

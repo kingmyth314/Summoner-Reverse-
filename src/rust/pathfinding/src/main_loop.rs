@@ -498,7 +498,7 @@ pub unsafe extern "C" fn rs_main_loop_cmd_gamma() {
     count(C_CMD_GAMMA);
     let d = d();
     if *d.calling_a_command_function != 0 {
-        rs_main_loop_cb_process_command(ARG_FLOAT);
+        rs_main_loop_cb_process_command(ARG_FLOAT); console_stop!();
         (*opts()).gamma_correction = *d.command_argument_float;
     }
     if *d.doing_help_for_comand != 0 {
@@ -522,7 +522,7 @@ pub unsafe extern "C" fn rs_main_loop_cmd_play_sound() {
         let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
         let f = slot.as_mut_ptr();
         file_objects_File_ctor(f);
-        rs_main_loop_cb_process_command(ARG_STRING);
+        rs_main_loop_cb_process_command(ARG_STRING); console_stop!();
         rs_main_loop_cb_file_change_ext(name.as_mut_ptr(), d.next_arg, cs!(".wav"));
         if !rs_main_loop_cb_file_find(f, name.as_ptr(), PATH_ANY) {
             let mut msg = [0 as c_char; 256];

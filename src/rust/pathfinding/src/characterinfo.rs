@@ -2705,7 +2705,7 @@ mod game {
         const ARG_TRUE: u32 = 0x40;
         const ARG_FALSE: u32 = 0x80;
         if calling_a_command_function != 0 {
-            rs_characterinfo_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int);
+            rs_characterinfo_cb_process_command((ARG_TRUE | ARG_FALSE | ARG_NONE) as c_int); console_stop!();
             if arg_type & ARG_TRUE != 0 {
                 *var = 1;
             } else if arg_type & ARG_FALSE != 0 {

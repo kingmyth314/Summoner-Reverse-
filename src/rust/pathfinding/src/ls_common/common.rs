@@ -16,7 +16,7 @@ unsafe fn sb() -> *mut c_char {
 /// The console's bool command body (cmd_dont_load_fx, cmd_do_frame_callback, cmd_No_cutscenes).
 unsafe fn bool_command(var: *mut u8, cmd: *const c_char, name: *const c_char) {
     if calling_a_command_function != 0 {
-        rs_ls_common_cb_process_command(0xc1);
+        rs_ls_common_cb_process_command(0xc1); console_stop!();
         if arg_type & ARG_TRUE != 0 {
             *var = 1;
         } else if arg_type & ARG_FALSE != 0 {

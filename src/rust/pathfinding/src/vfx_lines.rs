@@ -891,7 +891,7 @@ mod game {
     pub unsafe extern "C" fn rs_vfx_lines_cmd_buffered() {
         count(F::CmdBuffered as usize);
         if calling_a_command_function != 0 {
-            vfx_lines_cb_process_command();
+            vfx_lines_cb_process_command(); console_stop!();
             if arg_type & 0x40 != 0 {
                 Use_buffered_alpha_polys = 1;
             } else if arg_type & 0x80 != 0 {
