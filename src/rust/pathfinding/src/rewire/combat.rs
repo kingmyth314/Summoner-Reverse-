@@ -154,8 +154,8 @@ pub unsafe extern "C" fn rsc_chain_message(s: i32) {
 #[no_mangle]
 pub unsafe extern "C" fn rsc_counter_message(c: *mut u8) {
     extern "C" { static mut string_buffer: c_char; }
-    let info = *(c.add(0x788) as *const *const c_char);
-    sprintf!(&raw mut string_buffer, c"Queueing counter attack for %s\n".as_ptr(), info);
+    let name = **(c.add(0x788) as *const *const *const c_char);
+    sprintf!(&raw mut string_buffer, c"Queueing counter attack for %s\n".as_ptr(), name);
 }
 
 /// `void rsc_m3_mul(matrix *out, const matrix *a, const matrix *b) { *out = *a * *b; }`
@@ -201,8 +201,8 @@ pub unsafe extern "C" fn rsc_mug_message(gold: i32, show: bool) {
 #[no_mangle]
 pub unsafe extern "C" fn rsc_print_local_combat(a: *mut u8, b: *mut u8) {
     extern "C" { fn rs_char_records_get_name(c: *mut u8) -> *mut c_char; }
-    let nb = rs_char_records_get_name(b);
     let na = rs_char_records_get_name(a);
+    let nb = rs_char_records_get_name(b);
     printf!(c"Local combat sith %s and %s\n".as_ptr(), na, nb);
 }
 

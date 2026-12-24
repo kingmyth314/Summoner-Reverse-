@@ -146,7 +146,7 @@ pub unsafe extern "C" fn rs_characterinfo_cb_head_height(ci: *mut u8, tag: i32) 
     let mut out_pos = [0f32; 3];
     rs_ci_get_bone_world_transform(ci, tag, &mut orient, &mut pos, &mut out_orient, &mut out_pos);
     let (x, y, z) = (out_pos[0] as f64, out_pos[1] as f64, out_pos[2] as f64);
-    ((x * x + y * y) + z * z).sqrt() as f32
+    crate::glue::sqrt_f64((x * x + y * y) + z * z) as f32
 }
 
 /// `bool rs_characterinfo_cb_heavy_armour(Character *c) { return c->equipment[7] && c->equipment[7]->type->slot == 8; }`
