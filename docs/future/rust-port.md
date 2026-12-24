@@ -2434,3 +2434,64 @@ batch as `--rust` does.
 
 - **Stage 1** took about 3 hours, against 4 to 6 planned. **Stage 2** took about 5 hours to the last merge, against 6 to 9 planned.
 - **The batch** took 9 hours 30 minutes for 421 scenarios on four builds; the two desktop blocks about an hour each.
+
+## Parallel round 15 (2026-12-23 to 24)
+
+**State: everything merged and tested except the block on the owner's desktop (screen modes, brightness, movies with sound, a real controller), which is still to run.**
+
+**Summary (Observed):** the eleventh round of the full rewrite and the last before the switch. Its result is the first Summoner exe without the game's C++: `link-build --retire all` followed by
+`spike-build --no-cpp` builds a cargo exe to which the linker is given none of the C++ objects. `cpp-census --rest` finds no live C++ function, data object or virtual table in it. What is left
+that is not Rust: Windows' and the drivers' DLLs, llvm-mingw's start-up code, C runtime and libunwind, and FFmpeg's DLLs for the movies (a Rust decoder exists, below). That exe played the whole
+golden set, 461 scenarios, and no fault was found in it. Every module's C++ stays in the source and in the normal builds until the switch (owner, 2026-12-17).
+Plan and per-stage results: `src/rust/notes/round15-plan.md`.
+
+**The owner's answers (2026-12-23):** Rust only wherever it can be, number formatting and the movie decoder included; multiplayer a placeholder, with a message on the menu later; Direct3D and Glide
+out of the 64-bit game; a fresh reference tag, `cpp-reference-2026-12-23`; check mode does not outlive the C++, the golden traces take its place.
+
+**Times:** step 0 on 2026-12-23; stage 1 launched 17:12, merged 21:00 to 22:00; stage 2 launched 22:10, merged 2026-12-24 01:00; the full run on the Rust-only exe 01:01 to 02:50; the checks after it
+until 03:09; the speed test 03:12 to 03:53.
+
+**What was made:**
+- **Golden traces** (step 0): the settled build's traces of 417 OpenGL, 14 editor and 30 Vulkan scenarios, kept outside the repository; `tools/golden-diff.mjs` judges any later exe against them.
+- **The rewiring:** `tools/glue-rewire.mjs` binds a Rust module's callback straight to its Rust target (5,005 of 7,637 declarations by the tool; the rest by hand, in `src/rust/pathfinding/src/rewire/`).
+  It sits under the `retired_<module>` features, so `--rust` and `--rust-check` keep their glue.
+- **The start-up list**, `WinMain`, the virtual tables, constructors and the remaining data in Rust; the C runtime's number formatting in Rust.
+- **The parts of the multiplayer units that single player runs** are ported (`mp_shared`); the rest are stubs (`mp_stub.rs`), as are Direct3D and Glide (`gr_stub.rs`).
+- **A Bink decoder in Rust** (`[Debug] MovieDecoder=rust`; the default is still FFmpeg): the picture is bit-exact on all 5,139 frames, and 0.054% of the sound samples differ from FFmpeg's by 1.
+  Whether it replaces FFmpeg is the owner's decision, after a listening test.
+
+**Results:**
+- **The Rust-only exe against golden:** batch 417 played, 389 equal at the first run; editor 14 of 14; Vulkan 30 of 30 with 0 validation errors and warnings. The 28 others:
+  21 in the table image only (20 in bytes nothing writes, by dumps of both exes; one equal on replay, its class **Inferred**), 2 with one stray picture cell, gone on replay, 2 with the window's focus
+  lost, 2 where golden read files after the script's end, and `items-popup` (F2 below).
+- **Check mode** (10 scenarios): 104 modules, 0 differences, 120 trace twins identical. Some sound calls differ from golden there (cause **Unknown**, not traced).
+- **Saves** (a town, a dungeon, late in the story): the Rust-only exe, the settled exe and `Sum-orig.exe` exchange saves with equal fields; the first two write byte-identical files. Not run:
+  `Sum-orig.exe` loading a save of the settled exe.
+- **`summoner.cfg` and the registry dump** byte-identical; the logs differ in measured times and the instruments' start-up lines. `FillAlloc=0xCD`: 3 scenarios equal.
+- **The `--rust` build** of the merged lanes: code and data byte for byte the same as before stage 2 (at c0dcf691; the harness fix F2 and two declarations of the editor came after it).
+- **Speed (nothing else running, 10 rounds after a warm-up), this time the Rust-only exe against the settled C++ exe:** the median of the per-round ratios is `levels48` -0.7%,
+  `writer-pyrul_machival-machival-fight` -1.4%, `writer-ls-wolong2` -0.8%; single rounds spread from -19% to +12% in the last two, so this shows no difference, not a gain.
+- **The sweep:** 5,618 matched, 0 lost; `--rust`, `--rust-check` and `--retire all` link with `unresolved 0; multiply defined 0` and pass `align-check`.
+
+### Found in the round
+
+- **F1, in the retired build only, fixed:** a console command without its argument ended the process. The console's error jump unwinds the stack, and our stub of `rust_eh_personality` returned nothing,
+  so Windows took a leftover register for its answer.
+- **F2, in the test harness only, fixed:** the Rust harness stopped running commands once its 16 KB answer was full. It had been explained on 2026-12-22 as commands falling behind the frames.
+- **`items-popup` tested almost nothing of the popup:** it opened and closed it within one frame, and its script is longer than the 16 KB command buffer. Three scenarios replace it
+  (`items-popup-types-a`, `-types-b`, `-inventory`); they trace the popup's state for all 360 item types.
+- **`glue-rewire --abi-check` had passed without checking** when its IR lacked the retired features; it refuses such an IR now.
+- **A stray picture cell** appears now and then in one frame of a run, with equal OpenGL calls: between the settled exe's own two runs in 9 of 417 scenarios, so it is not the Rust's (cause **Unknown**).
+  Twice nearly a whole picture differed for one frame, once on the retired exe (`levels48`, 5,760) and once on the settled one (`late_bosses-luminar-fight`, 8,700).
+
+### What the checks still cannot see
+
+- The item popup's drawing over all item types.
+- Round 14's list still holds: 3D sound and EAX, a connected controller, the texture pack, Vulkan validation in exclusive mode.
+- Seven scenarios differ between two runs of the same settled exe, so their later frames prove nothing (cause **Unknown**).
+- 101 callbacks of the characters lane never ran against their C++ side by side (the tool's check and play only), and the hand-written bodies of the rewiring have no difftest rows.
+
+### What the round says about the speed of the work (Inferred)
+
+- **The porting** took about 8 hours for both stages, against 10 to 16 planned.
+- **The full run** took under 2 hours, against 9.5 in round 14: the golden traces mean one build plays instead of four.

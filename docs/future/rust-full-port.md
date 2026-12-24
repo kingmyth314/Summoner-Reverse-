@@ -7,12 +7,12 @@ nav_order: 6.1
 # The full Rust port: plan (draft, 2026-12-15)
 
 {: .important }
-**State on 2026-12-23 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
+**State on 2026-12-24 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
 started")*. Rounds 1 to 13 put 103 modules, the game's and the engine's data and the test harness in Rust, 4,899 functions by the rounds' own counts;
 in round 13's batch every Rust build played the 416 non-editor scenarios as the C++ reference does, apart from known classes
 ([round 13](rust-port.md#parallel-round-13-2026-12-21-to-22)). Round 14 put the host in Rust, each part behind `[Debug] RustHost`, and its batch of 421 scenarios
-played the same on every Rust build ([round 14](rust-port.md#parallel-round-14-2026-12-22-to-23)). What remains (**Inferred**): round 15 (the glue, the stubs, the
-harness leftovers), then the switch. Three
+played the same on every Rust build ([round 14](rust-port.md#parallel-round-14-2026-12-22-to-23)). Round 15 (the glue, the stubs, the harness leftovers) made the first exe with none of the game's C++, which
+played the 461 recorded scenarios with no fault found in it ([round 15](rust-port.md#parallel-round-15-2026-12-23-to-24)). What remains: its block on the owner's desktop, then the switch. Three
 answers of the owner replaced parts of this page: one removal of all C++ at the end instead of module by module (2026-12-17), the script
 editor ported (2026-12-15), SummonerFix after the switch and incorporated into the game's own code (2026-12-20). The page stays as written,
 with notes where it was overtaken; the current order is in [Next](#next).
@@ -305,6 +305,10 @@ undone, finished or decided before the project is called done. The lead adds to 
 | Round 14's test-only switches and hooks (`[Debug] RustHost`, `RustTraces=2`, `HostTrace`, `MovieTrace`, `MovieSilent`, `DsReadBack`, `--vkvalidate`, `tools/gamma-ramp.ps1`, `traces_b`'s layout constants and their start-up check, `traces_b`'s thread freeze for the dual globals image, the screen trace's one game-state snapshot) and the FFmpeg and Vulkan layout-check programs (owner, 2026-12-22: allowed for testing) | 2026-12-22 | they go with the harness, or stay as checks that cost nothing when off |
 | libjpeg ported to Rust from the IJG source (round 14, option A; owner 2026-12-22) | 2026-12-22 | the IJG notice is in the docs and the repository's third-party note (AGENTS.md) names it *(2026-12-23: `docs/credits.md` and `host_jpeg/IJG-README` added; `LICENSE` says everything outside `src/decomp/` is MIT and our own work, which `host_jpeg` is not: the owner to decide its wording; owner, 2026-12-23: `LICENSE` now names it as item 2, under the IJG's terms)* |
 | The autosave description reads `modern_repro_time` (round 14 features lane; differs from `time()` only under `FixedFrameTime`), and `repro-run.mjs` keeps a scenario's `[Experimental] Autosave` instead of forcing 0 | 2026-12-23 | confirm the player build's autosave carries the real time; it goes with the harness |
+| Movies are decoded by FFmpeg's DLLs; a Rust decoder is there behind `[Debug] MovieDecoder=rust` (round 15) | 2026-12-23 | the owner decides after the listening test (0.054% of sound samples differ by 1, the picture is exact); then the default changes and FFmpeg goes |
+| Multiplayer is a placeholder (`mp_stub.rs`; round 15) | 2026-12-23 (owner) | a message for a player who picks it on the menu (`mp_stub::multiplayer_menu_message()`) |
+| The retired build's name tables are in five formats (`tools/retire-aliases*`; round 15) | 2026-12-24 | one format, or gone with the C++ names |
+| Some functions have no `.addr` row in the retired exes, so agent commands with their Sum.exe address fail there (round 15) | 2026-12-24 | restore the rows if a test needs them |
 | The check and trace keys of `[Debug]` (`StateTrace`, `ScreenTrace`, `GrTrace`, `GlTrace`, `DsTrace`, `SoundTrace`, `FileTrace`, `PixTrace`, `TableImage`, `GlobalsImage`, `StartupLists`, `RustHarness`, `RustRecord`, `[Hybrid] Dual`; docs/tools.md) | 2026-12-12 onward | they go with the harness, or stay as debug checks that cost nothing when off: the owner decides at the end |
 
 ## Next
@@ -428,3 +432,6 @@ functions) and moved the rest of the data; 108 live game and engine data objects
 slots, 38 type infos, one virtual table, 8 glue tables). The batch of 416 scenarios on four builds and the editor's 14 found no difference
 from the round ([results](rust-port.md#parallel-round-13-2026-12-21-to-22)). Next: the REA upgrade (owner, 2026-12-21), then round 14, the
 host.
+
+*Update (2026-12-24):* round 15 is merged and tested, apart from its block on the owner's desktop ([results](rust-port.md#parallel-round-15-2026-12-23-to-24)). The condition set on 2026-12-20 is half met:
+the census of the Rust-only exe finds no C++ of ours, and the exe has passed the recorded scenarios; the desktop block is open. Then the switch and the list "Before the switch".

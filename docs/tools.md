@@ -493,6 +493,9 @@ Added on the spike branch, 2026-12-15 (round 5; notes: `src/rust/notes/spike.md`
 `tools/addr-table.mjs` too, with the `--retire` alias rows). Observed after the rebase: the spike exe and the `--rust`
 exe play `walk-masad` identically over 4,800 frames, and both `.addr` files have 8,719 rows; the `--std` variant was
 not rerun.
+**`--no-cpp`** (2026-12-24, round 15), with `--from` a `link-build --retire all` folder: the linker is given none of the C++ objects (`game/`, `vsdk/`, `modern/`, `experimental/`,
+`clang_support`), so the link itself proves that the exe needs no C++ of ours; a missing name is a link error (**Observed**: links and plays).
+
 `node tools/spike-build.mjs [--from DIR] [--name NAME] [--std]` builds the 64-bit player exe with cargo. The Rust
 entry is the bin crate `src/rust/game`. It calls the C++ `WinMain`, which comes in as `build/spike/libsumgame.a`: the
 objects of link-build's last `--config experimental --compiler clang --arch x64 --rust` build (DIR, default
