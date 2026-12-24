@@ -57,7 +57,7 @@ pub unsafe extern "C" fn rs_fx_cb_deinit(o: *mut u8) {
 }
 
 /// `void rs_fx_cb_link_hook(effect_object *fx, Character *c) { fx_link_hook(fx, c); }`
-/// fx_link_hook (0x48be50) is an empty function in the original too.
+/// fx_link_hook is empty in the original too (folded into empty_function, 0x4f13e0).
 #[no_mangle]
 pub unsafe extern "C" fn rs_fx_cb_link_hook(_fx: *mut u8, _c: *mut u8) {}
 
