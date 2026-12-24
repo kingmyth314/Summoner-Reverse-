@@ -22,6 +22,9 @@
 // response file, build/spike/NAME.link.rsp, SUMMONER_LINK_RSP for build.rs), to the crate and to the address table. Retired cargo features
 // get their own target dir (build/rust-game-r<hash>), so the normal spike's is not rebuilt. What the retired link leaves out (libjpeg's
 // objects for host_jpeg, the retired units' bodies) is already absent from DIR/objs-x64.rsp.
+//
+// --no-cpp (round 15 stage 2, 2026-12-24; with a --retire all folder): none of the folder's compiled C++ objects goes into the archive. The link then
+// succeeds only if no Rust needs a C++ symbol: the proof that the game is Rust alone. DIR still gives the features and aliases.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, unlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, resolve, dirname, delimiter } from "node:path";
@@ -46,11 +49,13 @@ mkdirSync(out, { recursive: true });
 const rsp = join(from, "objs-x64.rsp");
 if (!existsSync(rsp)) { console.error(`${rsp} missing: run tools/link-build.mjs --config experimental --compiler clang --arch x64 --rust first`); process.exit(2); }
 const objs = readFileSync(rsp, "latin1").split(/\r?\n/).map((l) => l.trim().replace(/^"|"$/g, "")).filter(Boolean);
-const cppObjs = objs.filter((o) => !/libpathfinding\.a$/.test(o));
-console.log(`C++: ${cppObjs.length} objects from ${rsp} (${objs.length - cppObjs.length} Rust library left out)`);
+const noCpp = args.includes("--no-cpp");
+const cppObjs = objs.filter((o) => !/libpathfinding\.a$/.test(o) && !(noCpp && /[\\/]obj[\\/](?:clang_support|(?:game|vsdk|modern|experimental)_[^\\/]*)\.obj$/.test(o)));
+if (noCpp) console.log(`--no-cpp: kept ${cppObjs.join(", ") || "nothing"}`);
+console.log(`C++: ${cppObjs.length} objects from ${rsp} (${objs.length - cppObjs.length} ${noCpp ? "C++ objects and the Rust library" : "Rust library"} left out)`);
 
 // 1. The archive, made new each time (llvm-ar r would keep members of objects no longer listed).
-const lib = join(out, "libsumgame.a");
+const lib = join(out, "libsumgame.a");   // empty with --no-cpp and nothing kept
 if (existsSync(lib)) unlinkSync(lib);
 writeFileSync(join(out, "libsumgame.rsp"), cppObjs.map((o) => `"${o}"`).join("\n") + "\n");
 let r = spawnSync(join(CLANG, "llvm-ar.exe"), ["rcs", lib, `@${join(out, "libsumgame.rsp")}`], { encoding: "latin1" });
