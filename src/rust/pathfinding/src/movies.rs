@@ -17,6 +17,11 @@ use crate::host_ffi::ffmpeg;
 #[macro_use]
 pub mod sys;
 pub mod bink;
+pub mod bink_audio;
+pub mod bink_dec;
+pub mod bink_rgb;
+mod bink_rgb_tables;
+mod bink_tables;
 pub mod play;
 
 use core::ffi::{c_char, c_int, c_void};

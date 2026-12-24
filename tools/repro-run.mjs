@@ -147,7 +147,9 @@ try {
     const mode = /^\[Display\][^[]*?^Mode=(.*)$/m.exec(text);
     if (mode && /^\s*exclusive\s*$/i.test(mode[1])) text = setIni(text, "Display", "Mode", "Window");
   }
-  text = setIni(text, "Game", "SkipIntroMovies", "1");          // frame mode routes key presses to the frame loop
+  // frame mode routes key presses to the frame loop; a scenario's own "#ini Game SkipIntroMovies=0" keeps the intro movies
+  // (round 15, bink lane, 2026-12-23: the intro's MovieTrace; round 14's movies acceptance used a patched copy for this)
+  if (!iniLines.some(([sec, k, v]) => sec.toLowerCase() === "game" && k.toLowerCase() === "skipintromovies" && v === "0")) text = setIni(text, "Game", "SkipIntroMovies", "1");
   // Autosave off, unless the scenario names [Experimental] Autosave itself (round 14 features lane, 2026-12-23:
   // tools/repro/features-autosave-levels.txt; before, every scenario's Autosave=1 was overridden here).
   if (!iniLines.some(([sec, k]) => sec.toLowerCase() === "experimental" && k.toLowerCase() === "autosave")) text = setIni(text, "Experimental", "Autosave", "0");

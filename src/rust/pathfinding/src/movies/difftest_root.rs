@@ -11,6 +11,16 @@ mod ffmpeg;
 mod sys;
 #[path = "bink.rs"]
 mod bink;
+#[path = "bink_audio.rs"]
+mod bink_audio;
+#[path = "bink_dec.rs"]
+mod bink_dec;
+#[path = "bink_rgb.rs"]
+mod bink_rgb;
+#[path = "bink_rgb_tables.rs"]
+mod bink_rgb_tables;
+#[path = "bink_tables.rs"]
+mod bink_tables;
 
 use core::ffi::{c_char, c_int, c_void};
 
