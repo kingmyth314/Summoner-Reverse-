@@ -38,8 +38,8 @@ pub unsafe extern "C" fn gr_init(w: i32, h: i32, mode: i32, window_mode: i32, hw
 /// `void gr2d_cb_gl_set_antialias(bool on) { gr_opengl_set_antialias(on); }`
 #[no_mangle]
 pub unsafe extern "C" fn gr2d_cb_gl_set_antialias(on: u8) {
-    extern "C" { #[link_name = "_Z23gr_opengl_set_antialiasb"] fn gr_opengl_set_antialias(on: u8); }
-    gr_opengl_set_antialias(on)
+    extern "C" { #[link_name = "_Z23gr_opengl_set_antialiasb"] fn gr_opengl_set_antialias(on: bool); }
+    gr_opengl_set_antialias(on != 0)
 }
 
 /// `void gr2d_cb_other_deactivate() { gr_glide_deactivate(); }`
