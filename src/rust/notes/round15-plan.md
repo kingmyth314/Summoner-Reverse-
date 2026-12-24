@@ -193,3 +193,12 @@ left in it that is not Rust: the MinGW start-up and C runtime, and libunwind. Mo
 - **Fault F2, fixed:** the Rust harness evaluated a command inside "does the answer still fit", so commands stopped running once the 16 KB answer was full. Not in the game's code.
 - `glue-rewire --abi-check` had passed without checking (its IR lacked the retired features); it refuses such an IR now. On the merged tree: 27,519 calls, 10 harmless lines.
 - The full acceptance on the Rust-only exe (417 batch, 14 editor, 30 Vulkan scenarios) started at 01:01.
+
+**Full acceptance of the Rust-only exe, 2026-12-24 (cargo exe of b830f234, linked with `--no-cpp`; Observed unless marked):** 417 of 417 batch, 14 of 14 editor and 30 of 30 Vulkan
+scenarios played (Vulkan: 0 validation errors, 0 warnings). No fault found in the exe. Batch: 389 equal golden at the first run, 28 not:
+- 20 table image only: 19 with the same differences in a dump of the settled exe (bytes nothing writes); `writer-ls-lenele3` equal golden on replay.
+- 1 table image, `writer-ls-khosanistrng-act1`: equal golden on replay; no settled dump, so its class is **Inferred**.
+- 2 with one stray picture cell, gone on replay (the settled exe has such cells too; cause **Unknown**).
+- 2 with the focus lost: state equal golden on replay; `gametarget-ground-point` then had one stray cell elsewhere.
+- 2 where golden read files after the script's end (`phoenix-dive`, `writer-spells-hit04-blind-flece-v2`): only the length of the file list differs, the same way twice.
+- 1 `items-popup`: every common frame equal before the 16 KB command buffer cuts the script; it ends at another frame since F2 was fixed. To be split.
