@@ -35,3 +35,16 @@ A glue function is one of five things. The first two need no code of their own i
 ## A trap for later
 The linker folds identical functions to one address in this exe. input_os compared function pointers only in check mode's recorder, which is gone.
 `harness_script_cutscene_done` compares the level's frame function with `rs_ls_common_script_cutscene_done`; its body is unique (Inferred, by reading).
+
+## Proof (2026-12-24)
+- **Observed:** `--rust` is byte for byte the reference build in every section; `--retire all` links with 0 unresolved and 0 multiply defined,
+  `align-check` finds 0 misaligned operands, and the linker map holds no object of these 21 modules' glue.
+- **Observed:** 12 scenarios on the retired exe equal the golden runs (state, pictures, OpenGL calls, screens, sound, files, tables, globals, host).
+- **Observed:** 193 of the bodies were run against the C++ glue objects on random memory, with every game function replaced by a recorder
+  (COM calls on made-up objects). All equal but those that differ by construction: function addresses, `rdtsc`, a `bool` with a value no
+  `bool` has, and the four `fprintf` / `fscanf` ones, which need a real file (read only). Four of four planted faults were found.
+- `glue-rewire.mjs --verify` counts a callback bound straight to Windows or the C runtime as WRONG ("the crate defines no ..."): it knows only
+  targets inside the crate. That wording is not a fault; the link proves the name, and the C++ glue's jump the target.
+- 26 rows of the `.addr` table are gone: functions nobody calls (the memory report's open and close, the unused `CmdLineParam`, `StringPool` and
+  `LineFile` helpers, two pool functions, the `return 0` stubs). An agent `callt` of one of these addresses fails in the retired exe.
+- Not run (needs the owner's screen or speakers): exclusive full screen, the gamma ramp, a movie with sound, a real controller.
