@@ -12,6 +12,7 @@ use std::ffi::{c_char, c_int, c_void, VaList};
 extern "C" {
     fn sprintf(b: *mut c_char, f: *const c_char, ...) -> c_int;
     fn _snprintf(b: *mut c_char, n: usize, f: *const c_char, ...) -> c_int;
+    fn snprintf(b: *mut c_char, n: usize, f: *const c_char, ...) -> c_int;
     fn vsprintf(b: *mut c_char, f: *const c_char, a: VaList<'_>) -> c_int;
     fn fprintf(fp: *mut c_void, f: *const c_char, ...) -> c_int;
     fn sscanf(s: *const c_char, f: *const c_char, ...) -> c_int;
@@ -211,6 +212,12 @@ impl Test {
         let rb = cfmt::snprintf_ms_args(self.b.as_mut_ptr() as *mut c_char, cap, fp, v);
         let bad = ra != rb || self.a[..cap + 64] != self.b[..cap + 64];
         self.row("_snprintf", bad, |t| format!("\"{}\" cap {cap}: C {ra} \"{}\", Rust {rb} \"{}\"", show(f), show(&t.a[..cap + 2]), show(&t.b[..cap + 2])));
+        self.a.fill(0xcc);
+        self.b.fill(0xcc);
+        let ra = snprintf(self.a.as_mut_ptr() as *mut c_char, cap, fp, s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]);
+        let rb = cfmt::snprintf_args(self.b.as_mut_ptr() as *mut c_char, cap, fp, v);
+        let bad = ra != rb || self.a[..cap + 64] != self.b[..cap + 64];
+        self.row("snprintf (C99)", bad, |t| format!("\"{}\" cap {cap}: C {ra} \"{}\", Rust {rb} \"{}\"", show(f), show(&t.a[..cap + 2]), show(&t.b[..cap + 2])));
     }
 
     fn spec(&mut self, convs: &[u8]) -> Vec<u8> {

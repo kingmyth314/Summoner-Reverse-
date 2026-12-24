@@ -772,6 +772,19 @@ pub unsafe fn snprintf_ms_args(buf: *mut c_char, cap: usize, fmt: *const c_char,
     if !ok || !buf.is_null() && n > cap { -1 } else { n as c_int }
 }
 
+/// C99's snprintf: always terminated when `cap` is not 0; the whole text's length. Use `snprintf!`.
+#[inline(never)]
+pub unsafe fn snprintf_args(buf: *mut c_char, cap: usize, fmt: *const c_char, args: &[Arg]) -> c_int {
+    let mut b = Buf { p: buf as *mut u8, cap: if buf.is_null() { 0 } else { cap }, n: 0 };
+    let mut o = Out { s: &mut b, n: 0 };
+    let ok = run(&mut o, fmt, &mut SliceArgs(args));
+    let n = o.n;
+    if !buf.is_null() && cap > 0 {
+        *buf.add(if ok { b.n.min(cap - 1) } else { 0 }) = 0;
+    }
+    if ok { n as c_int } else { -1 }
+}
+
 /// fprintf. Use `fprintf!`.
 #[inline(never)]
 pub unsafe fn fprintf_args(f: *mut c_void, fmt: *const c_char, args: &[Arg]) -> c_int {
@@ -807,6 +820,12 @@ macro_rules! cfmt_snprintf_ms {
     };
 }
 #[allow(unused_macros)]
+macro_rules! cfmt_snprintf {
+    ($buf:expr, $cap:expr, $fmt:expr $(, $a:expr)* $(,)?) => {
+        $crate::glue::cfmt::snprintf_args($buf, $cap, $fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
+    };
+}
+#[allow(unused_macros)]
 macro_rules! cfmt_printf {
     ($fmt:expr $(, $a:expr)* $(,)?) => {
         $crate::glue::cfmt::printf_args($fmt, &[$($crate::glue::cfmt::ToArg::arg($a)),*])
@@ -819,7 +838,7 @@ macro_rules! cfmt_fprintf {
     };
 }
 #[allow(unused_imports)]
-pub(crate) use {cfmt_fprintf as fprintf, cfmt_printf as printf, cfmt_snprintf_ms as snprintf_ms, cfmt_sprintf as sprintf};
+pub(crate) use {cfmt_fprintf as fprintf, cfmt_printf as printf, cfmt_snprintf as snprintf, cfmt_snprintf_ms as snprintf_ms, cfmt_sprintf as sprintf};
 
 // ---- Reading numbers --------------------------------------------------------------------------------------------------
 
