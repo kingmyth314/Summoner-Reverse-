@@ -1,0 +1,729 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav, 2026-12-24, one of three parts of items-popup (2026-12-14). That script is 20 KB as sent; the agent reads at most 16 KB
+# of a script, so its end (the inventory screen) never ran, and its answer passed 16 KB as well. Keep each part, and its answer, under 16 KB.
+# This part: the item info popup of the types 0-179, left open for one frame, so the screen trace has its IP line (items-popup closes it in the same frame, and then no trace sees it) (item_info_popup_open_type 0x418920: item_create, ring_format_info; then
+# item_info_popup_close 0x418c00: item_free). Developer calls, not player input: an equivalence test only. The popup is not drawn (the OpenGL trace does not change). No IP line may follow the last close.
+atframe 300
+calli 418920 0
+atframe 301
+calli 418c00 0
+atframe 303
+calli 418920 1
+atframe 304
+calli 418c00 0
+atframe 306
+calli 418920 2
+atframe 307
+calli 418c00 0
+atframe 309
+calli 418920 3
+atframe 310
+calli 418c00 0
+atframe 312
+calli 418920 4
+atframe 313
+calli 418c00 0
+atframe 315
+calli 418920 5
+atframe 316
+calli 418c00 0
+atframe 318
+calli 418920 6
+atframe 319
+calli 418c00 0
+atframe 321
+calli 418920 7
+atframe 322
+calli 418c00 0
+atframe 324
+calli 418920 8
+atframe 325
+calli 418c00 0
+atframe 327
+calli 418920 9
+atframe 328
+calli 418c00 0
+atframe 330
+calli 418920 10
+atframe 331
+calli 418c00 0
+atframe 333
+calli 418920 11
+atframe 334
+calli 418c00 0
+atframe 336
+calli 418920 12
+atframe 337
+calli 418c00 0
+atframe 339
+calli 418920 13
+atframe 340
+calli 418c00 0
+atframe 342
+calli 418920 14
+atframe 343
+calli 418c00 0
+atframe 345
+calli 418920 15
+atframe 346
+calli 418c00 0
+atframe 348
+calli 418920 16
+atframe 349
+calli 418c00 0
+atframe 351
+calli 418920 17
+atframe 352
+calli 418c00 0
+atframe 354
+calli 418920 18
+atframe 355
+calli 418c00 0
+atframe 357
+calli 418920 19
+atframe 358
+calli 418c00 0
+atframe 360
+calli 418920 20
+atframe 361
+calli 418c00 0
+atframe 363
+calli 418920 21
+atframe 364
+calli 418c00 0
+atframe 366
+calli 418920 22
+atframe 367
+calli 418c00 0
+atframe 369
+calli 418920 23
+atframe 370
+calli 418c00 0
+atframe 372
+calli 418920 24
+atframe 373
+calli 418c00 0
+atframe 375
+calli 418920 25
+atframe 376
+calli 418c00 0
+atframe 378
+calli 418920 26
+atframe 379
+calli 418c00 0
+atframe 381
+calli 418920 27
+atframe 382
+calli 418c00 0
+atframe 384
+calli 418920 28
+atframe 385
+calli 418c00 0
+atframe 387
+calli 418920 29
+atframe 388
+calli 418c00 0
+atframe 390
+calli 418920 30
+atframe 391
+calli 418c00 0
+atframe 393
+calli 418920 31
+atframe 394
+calli 418c00 0
+atframe 396
+calli 418920 32
+atframe 397
+calli 418c00 0
+atframe 399
+calli 418920 33
+atframe 400
+calli 418c00 0
+atframe 402
+calli 418920 34
+atframe 403
+calli 418c00 0
+atframe 405
+calli 418920 35
+atframe 406
+calli 418c00 0
+atframe 408
+calli 418920 36
+atframe 409
+calli 418c00 0
+atframe 411
+calli 418920 37
+atframe 412
+calli 418c00 0
+atframe 414
+calli 418920 38
+atframe 415
+calli 418c00 0
+atframe 417
+calli 418920 39
+atframe 418
+calli 418c00 0
+atframe 420
+calli 418920 40
+atframe 421
+calli 418c00 0
+atframe 423
+calli 418920 41
+atframe 424
+calli 418c00 0
+atframe 426
+calli 418920 42
+atframe 427
+calli 418c00 0
+atframe 429
+calli 418920 43
+atframe 430
+calli 418c00 0
+atframe 432
+calli 418920 44
+atframe 433
+calli 418c00 0
+atframe 435
+calli 418920 45
+atframe 436
+calli 418c00 0
+atframe 438
+calli 418920 46
+atframe 439
+calli 418c00 0
+atframe 441
+calli 418920 47
+atframe 442
+calli 418c00 0
+atframe 444
+calli 418920 48
+atframe 445
+calli 418c00 0
+atframe 447
+calli 418920 49
+atframe 448
+calli 418c00 0
+atframe 450
+calli 418920 50
+atframe 451
+calli 418c00 0
+atframe 453
+calli 418920 51
+atframe 454
+calli 418c00 0
+atframe 456
+calli 418920 52
+atframe 457
+calli 418c00 0
+atframe 459
+calli 418920 53
+atframe 460
+calli 418c00 0
+atframe 462
+calli 418920 54
+atframe 463
+calli 418c00 0
+atframe 465
+calli 418920 55
+atframe 466
+calli 418c00 0
+atframe 468
+calli 418920 56
+atframe 469
+calli 418c00 0
+atframe 471
+calli 418920 57
+atframe 472
+calli 418c00 0
+atframe 474
+calli 418920 58
+atframe 475
+calli 418c00 0
+atframe 477
+calli 418920 59
+atframe 478
+calli 418c00 0
+atframe 480
+calli 418920 60
+atframe 481
+calli 418c00 0
+atframe 483
+calli 418920 61
+atframe 484
+calli 418c00 0
+atframe 486
+calli 418920 62
+atframe 487
+calli 418c00 0
+atframe 489
+calli 418920 63
+atframe 490
+calli 418c00 0
+atframe 492
+calli 418920 64
+atframe 493
+calli 418c00 0
+atframe 495
+calli 418920 65
+atframe 496
+calli 418c00 0
+atframe 498
+calli 418920 66
+atframe 499
+calli 418c00 0
+atframe 501
+calli 418920 67
+atframe 502
+calli 418c00 0
+atframe 504
+calli 418920 68
+atframe 505
+calli 418c00 0
+atframe 507
+calli 418920 69
+atframe 508
+calli 418c00 0
+atframe 510
+calli 418920 70
+atframe 511
+calli 418c00 0
+atframe 513
+calli 418920 71
+atframe 514
+calli 418c00 0
+atframe 516
+calli 418920 72
+atframe 517
+calli 418c00 0
+atframe 519
+calli 418920 73
+atframe 520
+calli 418c00 0
+atframe 522
+calli 418920 74
+atframe 523
+calli 418c00 0
+atframe 525
+calli 418920 75
+atframe 526
+calli 418c00 0
+atframe 528
+calli 418920 76
+atframe 529
+calli 418c00 0
+atframe 531
+calli 418920 77
+atframe 532
+calli 418c00 0
+atframe 534
+calli 418920 78
+atframe 535
+calli 418c00 0
+atframe 537
+calli 418920 79
+atframe 538
+calli 418c00 0
+atframe 540
+calli 418920 80
+atframe 541
+calli 418c00 0
+atframe 543
+calli 418920 81
+atframe 544
+calli 418c00 0
+atframe 546
+calli 418920 82
+atframe 547
+calli 418c00 0
+atframe 549
+calli 418920 83
+atframe 550
+calli 418c00 0
+atframe 552
+calli 418920 84
+atframe 553
+calli 418c00 0
+atframe 555
+calli 418920 85
+atframe 556
+calli 418c00 0
+atframe 558
+calli 418920 86
+atframe 559
+calli 418c00 0
+atframe 561
+calli 418920 87
+atframe 562
+calli 418c00 0
+atframe 564
+calli 418920 88
+atframe 565
+calli 418c00 0
+atframe 567
+calli 418920 89
+atframe 568
+calli 418c00 0
+atframe 570
+calli 418920 90
+atframe 571
+calli 418c00 0
+atframe 573
+calli 418920 91
+atframe 574
+calli 418c00 0
+atframe 576
+calli 418920 92
+atframe 577
+calli 418c00 0
+atframe 579
+calli 418920 93
+atframe 580
+calli 418c00 0
+atframe 582
+calli 418920 94
+atframe 583
+calli 418c00 0
+atframe 585
+calli 418920 95
+atframe 586
+calli 418c00 0
+atframe 588
+calli 418920 96
+atframe 589
+calli 418c00 0
+atframe 591
+calli 418920 97
+atframe 592
+calli 418c00 0
+atframe 594
+calli 418920 98
+atframe 595
+calli 418c00 0
+atframe 597
+calli 418920 99
+atframe 598
+calli 418c00 0
+atframe 600
+calli 418920 100
+atframe 601
+calli 418c00 0
+atframe 603
+calli 418920 101
+atframe 604
+calli 418c00 0
+atframe 606
+calli 418920 102
+atframe 607
+calli 418c00 0
+atframe 609
+calli 418920 103
+atframe 610
+calli 418c00 0
+atframe 612
+calli 418920 104
+atframe 613
+calli 418c00 0
+atframe 615
+calli 418920 105
+atframe 616
+calli 418c00 0
+atframe 618
+calli 418920 106
+atframe 619
+calli 418c00 0
+atframe 621
+calli 418920 107
+atframe 622
+calli 418c00 0
+atframe 624
+calli 418920 108
+atframe 625
+calli 418c00 0
+atframe 627
+calli 418920 109
+atframe 628
+calli 418c00 0
+atframe 630
+calli 418920 110
+atframe 631
+calli 418c00 0
+atframe 633
+calli 418920 111
+atframe 634
+calli 418c00 0
+atframe 636
+calli 418920 112
+atframe 637
+calli 418c00 0
+atframe 639
+calli 418920 113
+atframe 640
+calli 418c00 0
+atframe 642
+calli 418920 114
+atframe 643
+calli 418c00 0
+atframe 645
+calli 418920 115
+atframe 646
+calli 418c00 0
+atframe 648
+calli 418920 116
+atframe 649
+calli 418c00 0
+atframe 651
+calli 418920 117
+atframe 652
+calli 418c00 0
+atframe 654
+calli 418920 118
+atframe 655
+calli 418c00 0
+atframe 657
+calli 418920 119
+atframe 658
+calli 418c00 0
+atframe 660
+calli 418920 120
+atframe 661
+calli 418c00 0
+atframe 663
+calli 418920 121
+atframe 664
+calli 418c00 0
+atframe 666
+calli 418920 122
+atframe 667
+calli 418c00 0
+atframe 669
+calli 418920 123
+atframe 670
+calli 418c00 0
+atframe 672
+calli 418920 124
+atframe 673
+calli 418c00 0
+atframe 675
+calli 418920 125
+atframe 676
+calli 418c00 0
+atframe 678
+calli 418920 126
+atframe 679
+calli 418c00 0
+atframe 681
+calli 418920 127
+atframe 682
+calli 418c00 0
+atframe 684
+calli 418920 128
+atframe 685
+calli 418c00 0
+atframe 687
+calli 418920 129
+atframe 688
+calli 418c00 0
+atframe 690
+calli 418920 130
+atframe 691
+calli 418c00 0
+atframe 693
+calli 418920 131
+atframe 694
+calli 418c00 0
+atframe 696
+calli 418920 132
+atframe 697
+calli 418c00 0
+atframe 699
+calli 418920 133
+atframe 700
+calli 418c00 0
+atframe 702
+calli 418920 134
+atframe 703
+calli 418c00 0
+atframe 705
+calli 418920 135
+atframe 706
+calli 418c00 0
+atframe 708
+calli 418920 136
+atframe 709
+calli 418c00 0
+atframe 711
+calli 418920 137
+atframe 712
+calli 418c00 0
+atframe 714
+calli 418920 138
+atframe 715
+calli 418c00 0
+atframe 717
+calli 418920 139
+atframe 718
+calli 418c00 0
+atframe 720
+calli 418920 140
+atframe 721
+calli 418c00 0
+atframe 723
+calli 418920 141
+atframe 724
+calli 418c00 0
+atframe 726
+calli 418920 142
+atframe 727
+calli 418c00 0
+atframe 729
+calli 418920 143
+atframe 730
+calli 418c00 0
+atframe 732
+calli 418920 144
+atframe 733
+calli 418c00 0
+atframe 735
+calli 418920 145
+atframe 736
+calli 418c00 0
+atframe 738
+calli 418920 146
+atframe 739
+calli 418c00 0
+atframe 741
+calli 418920 147
+atframe 742
+calli 418c00 0
+atframe 744
+calli 418920 148
+atframe 745
+calli 418c00 0
+atframe 747
+calli 418920 149
+atframe 748
+calli 418c00 0
+atframe 750
+calli 418920 150
+atframe 751
+calli 418c00 0
+atframe 753
+calli 418920 151
+atframe 754
+calli 418c00 0
+atframe 756
+calli 418920 152
+atframe 757
+calli 418c00 0
+atframe 759
+calli 418920 153
+atframe 760
+calli 418c00 0
+atframe 762
+calli 418920 154
+atframe 763
+calli 418c00 0
+atframe 765
+calli 418920 155
+atframe 766
+calli 418c00 0
+atframe 768
+calli 418920 156
+atframe 769
+calli 418c00 0
+atframe 771
+calli 418920 157
+atframe 772
+calli 418c00 0
+atframe 774
+calli 418920 158
+atframe 775
+calli 418c00 0
+atframe 777
+calli 418920 159
+atframe 778
+calli 418c00 0
+atframe 780
+calli 418920 160
+atframe 781
+calli 418c00 0
+atframe 783
+calli 418920 161
+atframe 784
+calli 418c00 0
+atframe 786
+calli 418920 162
+atframe 787
+calli 418c00 0
+atframe 789
+calli 418920 163
+atframe 790
+calli 418c00 0
+atframe 792
+calli 418920 164
+atframe 793
+calli 418c00 0
+atframe 795
+calli 418920 165
+atframe 796
+calli 418c00 0
+atframe 798
+calli 418920 166
+atframe 799
+calli 418c00 0
+atframe 801
+calli 418920 167
+atframe 802
+calli 418c00 0
+atframe 804
+calli 418920 168
+atframe 805
+calli 418c00 0
+atframe 807
+calli 418920 169
+atframe 808
+calli 418c00 0
+atframe 810
+calli 418920 170
+atframe 811
+calli 418c00 0
+atframe 813
+calli 418920 171
+atframe 814
+calli 418c00 0
+atframe 816
+calli 418920 172
+atframe 817
+calli 418c00 0
+atframe 819
+calli 418920 173
+atframe 820
+calli 418c00 0
+atframe 822
+calli 418920 174
+atframe 823
+calli 418c00 0
+atframe 825
+calli 418920 175
+atframe 826
+calli 418c00 0
+atframe 828
+calli 418920 176
+atframe 829
+calli 418c00 0
+atframe 831
+calli 418920 177
+atframe 832
+calli 418c00 0
+atframe 834
+calli 418920 178
+atframe 835
+calli 418c00 0
+atframe 837
+calli 418920 179
+atframe 838
+calli 418c00 0
+atframe 870
+info
+party
+atframe 900
+info

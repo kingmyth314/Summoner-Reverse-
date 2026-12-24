@@ -1,0 +1,257 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav, 2026-12-24, one of three parts of items-popup (2026-12-14). That script is 20 KB as sent; the agent reads at most 16 KB
+# of a script, so its end (the inventory screen) never ran, and its answer passed 16 KB as well. Keep each part, and its answer, under 16 KB.
+# This part: party_inventory_add_type (0x46b980) of the types 0-357 in steps of 3, so the sorted list starts with weapons and armour, then the inventory screen (I) for 300 frames:
+# its row colours call character_can_equip_item and character_meets_item_requirements. The close click 1077 44 is inventory-shop's (2560x1440 test window).
+atframe 300
+callt 46b980 0 1 -1 0
+atframe 302
+callt 46b980 3 1 -1 0
+atframe 304
+callt 46b980 6 1 -1 0
+atframe 306
+callt 46b980 9 1 -1 0
+atframe 308
+callt 46b980 12 1 -1 0
+atframe 310
+callt 46b980 15 1 -1 0
+atframe 312
+callt 46b980 18 1 -1 0
+atframe 314
+callt 46b980 21 1 -1 0
+atframe 316
+callt 46b980 24 1 -1 0
+atframe 318
+callt 46b980 27 1 -1 0
+atframe 320
+callt 46b980 30 1 -1 0
+atframe 322
+callt 46b980 33 1 -1 0
+atframe 324
+callt 46b980 36 1 -1 0
+atframe 326
+callt 46b980 39 1 -1 0
+atframe 328
+callt 46b980 42 1 -1 0
+atframe 330
+callt 46b980 45 1 -1 0
+atframe 332
+callt 46b980 48 1 -1 0
+atframe 334
+callt 46b980 51 1 -1 0
+atframe 336
+callt 46b980 54 1 -1 0
+atframe 338
+callt 46b980 57 1 -1 0
+atframe 340
+callt 46b980 60 1 -1 0
+atframe 342
+callt 46b980 63 1 -1 0
+atframe 344
+callt 46b980 66 1 -1 0
+atframe 346
+callt 46b980 69 1 -1 0
+atframe 348
+callt 46b980 72 1 -1 0
+atframe 350
+callt 46b980 75 1 -1 0
+atframe 352
+callt 46b980 78 1 -1 0
+atframe 354
+callt 46b980 81 1 -1 0
+atframe 356
+callt 46b980 84 1 -1 0
+atframe 358
+callt 46b980 87 1 -1 0
+atframe 360
+callt 46b980 90 1 -1 0
+atframe 362
+callt 46b980 93 1 -1 0
+atframe 364
+callt 46b980 96 1 -1 0
+atframe 366
+callt 46b980 99 1 -1 0
+atframe 368
+callt 46b980 102 1 -1 0
+atframe 370
+callt 46b980 105 1 -1 0
+atframe 372
+callt 46b980 108 1 -1 0
+atframe 374
+callt 46b980 111 1 -1 0
+atframe 376
+callt 46b980 114 1 -1 0
+atframe 378
+callt 46b980 117 1 -1 0
+atframe 380
+callt 46b980 120 1 -1 0
+atframe 382
+callt 46b980 123 1 -1 0
+atframe 384
+callt 46b980 126 1 -1 0
+atframe 386
+callt 46b980 129 1 -1 0
+atframe 388
+callt 46b980 132 1 -1 0
+atframe 390
+callt 46b980 135 1 -1 0
+atframe 392
+callt 46b980 138 1 -1 0
+atframe 394
+callt 46b980 141 1 -1 0
+atframe 396
+callt 46b980 144 1 -1 0
+atframe 398
+callt 46b980 147 1 -1 0
+atframe 400
+callt 46b980 150 1 -1 0
+atframe 402
+callt 46b980 153 1 -1 0
+atframe 404
+callt 46b980 156 1 -1 0
+atframe 406
+callt 46b980 159 1 -1 0
+atframe 408
+callt 46b980 162 1 -1 0
+atframe 410
+callt 46b980 165 1 -1 0
+atframe 412
+callt 46b980 168 1 -1 0
+atframe 414
+callt 46b980 171 1 -1 0
+atframe 416
+callt 46b980 174 1 -1 0
+atframe 418
+callt 46b980 177 1 -1 0
+atframe 420
+callt 46b980 180 1 -1 0
+atframe 422
+callt 46b980 183 1 -1 0
+atframe 424
+callt 46b980 186 1 -1 0
+atframe 426
+callt 46b980 189 1 -1 0
+atframe 428
+callt 46b980 192 1 -1 0
+atframe 430
+callt 46b980 195 1 -1 0
+atframe 432
+callt 46b980 198 1 -1 0
+atframe 434
+callt 46b980 201 1 -1 0
+atframe 436
+callt 46b980 204 1 -1 0
+atframe 438
+callt 46b980 207 1 -1 0
+atframe 440
+callt 46b980 210 1 -1 0
+atframe 442
+callt 46b980 213 1 -1 0
+atframe 444
+callt 46b980 216 1 -1 0
+atframe 446
+callt 46b980 219 1 -1 0
+atframe 448
+callt 46b980 222 1 -1 0
+atframe 450
+callt 46b980 225 1 -1 0
+atframe 452
+callt 46b980 228 1 -1 0
+atframe 454
+callt 46b980 231 1 -1 0
+atframe 456
+callt 46b980 234 1 -1 0
+atframe 458
+callt 46b980 237 1 -1 0
+atframe 460
+callt 46b980 240 1 -1 0
+atframe 462
+callt 46b980 243 1 -1 0
+atframe 464
+callt 46b980 246 1 -1 0
+atframe 466
+callt 46b980 249 1 -1 0
+atframe 468
+callt 46b980 252 1 -1 0
+atframe 470
+callt 46b980 255 1 -1 0
+atframe 472
+callt 46b980 258 1 -1 0
+atframe 474
+callt 46b980 261 1 -1 0
+atframe 476
+callt 46b980 264 1 -1 0
+atframe 478
+callt 46b980 267 1 -1 0
+atframe 480
+callt 46b980 270 1 -1 0
+atframe 482
+callt 46b980 273 1 -1 0
+atframe 484
+callt 46b980 276 1 -1 0
+atframe 486
+callt 46b980 279 1 -1 0
+atframe 488
+callt 46b980 282 1 -1 0
+atframe 490
+callt 46b980 285 1 -1 0
+atframe 492
+callt 46b980 288 1 -1 0
+atframe 494
+callt 46b980 291 1 -1 0
+atframe 496
+callt 46b980 294 1 -1 0
+atframe 498
+callt 46b980 297 1 -1 0
+atframe 500
+callt 46b980 300 1 -1 0
+atframe 502
+callt 46b980 303 1 -1 0
+atframe 504
+callt 46b980 306 1 -1 0
+atframe 506
+callt 46b980 309 1 -1 0
+atframe 508
+callt 46b980 312 1 -1 0
+atframe 510
+callt 46b980 315 1 -1 0
+atframe 512
+callt 46b980 318 1 -1 0
+atframe 514
+callt 46b980 321 1 -1 0
+atframe 516
+callt 46b980 324 1 -1 0
+atframe 518
+callt 46b980 327 1 -1 0
+atframe 520
+callt 46b980 330 1 -1 0
+atframe 522
+callt 46b980 333 1 -1 0
+atframe 524
+callt 46b980 336 1 -1 0
+atframe 526
+callt 46b980 339 1 -1 0
+atframe 528
+callt 46b980 342 1 -1 0
+atframe 530
+callt 46b980 345 1 -1 0
+atframe 532
+callt 46b980 348 1 -1 0
+atframe 534
+callt 46b980 351 1 -1 0
+atframe 536
+callt 46b980 354 1 -1 0
+atframe 538
+callt 46b980 357 1 -1 1
+atframe 570
+postkey I
+atframe 630
+info
+items 12
+capture ipi-open
+atframe 870
+click 1077 44
+atframe 930
+info
+capture ipi-closed
+atframe 960
+info
