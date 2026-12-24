@@ -24,15 +24,23 @@ const read = (f, exe) => {
   return lists;
 };
 const [A, B] = files.map((f, i) => read(f, exes[i]));
+// The rule of exe-objects.mjs: two code tokens are the same place when the name or the Sum.exe address is the same. The linker folds
+// functions with the same code to one address (2026-12-23: cmd_whee and two "process_command(16)" helpers), and the name found is any of theirs.
+const FN = /fn:(.*?)@S:([0-9a-f]+)/;
+const same = (x, y) => {
+  if (x === y) return true;
+  const p = FN.exec(x), q = FN.exec(y);
+  return !!p && !!q && p[2] === q[2] && x.replace(FN, "") === y.replace(FN, "");
+};
 let bad = 0;
 for (const name of new Set([...A.keys(), ...B.keys()])) {
   const a = A.get(name) || [], b = B.get(name) || [];
   let i = 0;
-  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  while (i < a.length && i < b.length && same(a[i], b[i])) i++;
   if (i === a.length && i === b.length) { console.log(`${name}: ${a.length - 1} elements, the same in the same order`); continue; }
   bad++;
   console.log(`${name}: differs at element ${i}: ${a[i] ?? "(end)"} | ${b[i] ?? "(end)"}`);
-  const sa = new Set(a), sb = new Set(b), onlyA = a.filter((x) => !sb.has(x)), onlyB = b.filter((x) => !sa.has(x));
+  const onlyA = a.filter((x) => !b.some((y) => same(x, y))), onlyB = b.filter((x) => !a.some((y) => same(x, y)));
   if (!onlyA.length && !onlyB.length) console.log("  the same elements in another order");
   if (onlyA.length) console.log(`  only in A: ${onlyA.slice(0, 10).join("; ")}`);
   if (onlyB.length) console.log(`  only in B: ${onlyB.slice(0, 10).join("; ")}`);

@@ -1,0 +1,37 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-23, round 15 (src/rust/notes/round15-game1.md): console commands with a missing or a
+# wrong argument, and an unknown command. Each argument error leaves process_command by the console's error jump (longjmp over the command
+# and the command line loop; the setjmp is in execute_command_line). A retired Rust exe crashed there on 2026-12-23 (gamestage without
+# an argument, writer-ls-console frame 780). After the errors the party walks, so a damaged state would show. Developer commands, not
+# player input: an equivalence test only. 1,500 frames = 25 s.
+#ini ConsoleKeys Numpad1=gamestage
+#ini ConsoleKeys Numpad2=gamestage abc
+#ini ConsoleKeys Numpad3=door_open
+#ini ConsoleKeys Numpad4=play_sound
+#ini ConsoleKeys Numpad5=Multi_path_type xyz
+#ini ConsoleKeys Numpad6=no_such_command 1 2
+#ini ConsoleKeys Numpad7=gamestage 1 2 3
+#ini ConsoleKeys Numpad8=help gamestage
+atframe 120
+postkey Numpad1
+atframe 180
+postkey Numpad2
+atframe 240
+postkey Numpad3
+atframe 300
+postkey Numpad4
+atframe 360
+postkey Numpad5
+atframe 420
+postkey Numpad6
+atframe 480
+postkey Numpad7
+atframe 540
+postkey Numpad8
+atframe 600
+postkey Numpad1
+atframe 660
+party
+click 470 480
+atframe 1200
+party
+atframe 1500
