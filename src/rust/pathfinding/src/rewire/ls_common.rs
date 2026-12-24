@@ -333,11 +333,20 @@ pub unsafe extern "C" fn rs_ls_common_cb_fx_attach_to_character(name: *const u8,
     rs_fx_fx_attach_to_character(name, h, -1, -1, false, false);
 }
 
-/// `mp_change_level(entry);` (mp_stub.rs has it under its C++ name)
+/// `mp_change_level(entry);` (mp_stub.rs has it under its C++ name, a stub that takes nothing; the C++ without `retired_mp_stub`)
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_common_cb_mp_change_level(entry: i32) {
-    extern "C" { #[link_name = "_Z15mp_change_leveli"] fn mp_change_level(entry: i32); }
-    mp_change_level(entry)
+    #[cfg(feature = "retired_mp_stub")]
+    {
+        extern "C" { #[link_name = "_Z15mp_change_leveli"] fn mp_change_level(); }
+        let _ = entry;
+        mp_change_level()
+    }
+    #[cfg(not(feature = "retired_mp_stub"))]
+    {
+        extern "C" { #[link_name = "_Z15mp_change_leveli"] fn mp_change_level(entry: i32); }
+        mp_change_level(entry)
+    }
 }
 
 /// `return ((game_flags & 2) && mp_local_player && (mp_local_player->flags & 1)) ? true : false;`
