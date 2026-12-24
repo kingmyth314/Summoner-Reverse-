@@ -137,6 +137,11 @@ async function judge(s) {
         if (d.length) differ("editor-files", d.slice(0, 3).join("; "), null); else verdict["editor-files"] = `${fa.length} same`; } }
   } finally { for (const p of written) { try { unlinkSync(p); } catch {} } try { rmdirSync(T); } catch {} }
   for (const [k, v] of Object.entries(verdict)) tsv.push([s, k, v].join("\t"));
+  // the test folder each run was played in (from its summonerfix.log): a scenario that lists the folder's saves differs between folders
+  if (out.length) { const fo = (txt) => { const m = /modern host[^\n]*?[\\/]([^\\/\n]+)[\\/][^\\/\n]+\.exe, 64-bit/.exec(txt || ""); return m ? m[1] : "?"; };
+    let g = "?", r = "?"; try { const z = join(D, "sfx.log.gz"); if (existsSync(z)) g = fo(gunzipSync(readFileSync(z)).toString("latin1")); } catch {}
+    try { const q = mine("sfx.log"); if (existsSync(q)) r = fo(readFileSync(q, "latin1")); else if (existsSync(join(O, `${KIND}-${s}.out`, "summonerfix.log"))) r = fo(readFileSync(join(O, `${KIND}-${s}.out`, "summonerfix.log"), "latin1")); } catch {}
+    info.push(`folders: golden ${g}, run ${r}${g !== r ? " (DIFFERENT folders: a scenario that lists the saves can differ by folder)" : ""}`); }
   return { out, ng, info };
 }
 const res = []; let i = 0;
