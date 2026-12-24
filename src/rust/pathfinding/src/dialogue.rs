@@ -525,7 +525,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_dialogue", link_name = "rs_parse_strings_Accept")] fn dialogue_cb_tf_accept(tf: *mut c_void, s: *const u8) -> bool;
     #[cfg_attr(feature = "retired_dialogue", link_name = "rs_parse_strings_ParseString")] fn dialogue_cb_tf_parse_string(tf: *mut c_void, dest: *mut u8, size: i32, open: c_char, close: c_char) -> i32;
     #[cfg_attr(feature = "retired_dialogue", link_name = "rs_parse_strings_Close")] fn dialogue_cb_tf_close(tf: *mut c_void);
-    #[cfg_attr(feature = "retired_dialogue", link_name = "_stricmp")] fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32;
+    fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32;
 }
 
 macro_rules! cs {

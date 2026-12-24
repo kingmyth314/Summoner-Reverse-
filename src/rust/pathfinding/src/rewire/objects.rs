@@ -41,3 +41,9 @@ pub unsafe extern "C" fn rs_cb_ob_no_free_objects() -> ! {
                                c"No more free objects.  Please increase MAX_OBJECTS".as_ptr());
     }
 }
+
+/// `o->obj::~obj(); ::operator delete(o);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_cb_ob_delete(o: *mut u8) {
+    crate::object_life::whole::rs_delete_obj(o)
+}

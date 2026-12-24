@@ -26,3 +26,10 @@ pub unsafe extern "C" fn rs_cb_characters_error_full() {
     extern "C" { fn rs_mem_time_DebugError(file: *const c_char, line: i32, msg: *const c_char); }
     rs_mem_time_DebugError(c"D:\\projects\\Summoner\\pccode\\Engine\\Objects\\living_entity.cpp".as_ptr(), 8424, c"No more space for living entities.  Please increase MAX_LIVING_ENTIITES in living_entity.cpp".as_ptr())
 }
+
+/// `vector3_to_string_buf(dest, size, *pos, precision);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_cb_characters_pos_to_string(dest: *mut c_char, size: i32, pos: *const u8, precision: i32) {
+    extern "C" { fn rs_parse_strings_vector3_to_string_buf(dest: *mut c_char, size: i32, pos: *const u8, precision: i32) -> *mut c_char; }
+    rs_parse_strings_vector3_to_string_buf(dest, size, pos, precision);
+}

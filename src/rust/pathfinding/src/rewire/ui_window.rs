@@ -170,3 +170,75 @@ pub unsafe extern "C" fn ui_window_cb_message_many(picked: i32) {
     crate::glue::cfmt::sprintf!(msg.as_mut_ptr(), (&raw const localize_strings as *const *const c_char).add(701).read(), picked);
     rs_ui_core_hud_show_message(msg.as_ptr())
 }
+
+/// `delete g;`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_gadget_delete(g: *mut u8) {
+    crate::object_life::whole::rs_delete_ui_gadget(g)
+}
+/// `return g->is_owned();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_gadget_is_owned(g: *mut u8) -> u8 {
+    extern "C" { fn rs_ui_gadget_is_owned(g: *mut u8) -> bool; }
+    rs_ui_gadget_is_owned(g) as u8
+}
+/// `return e->ui_element::is_hidden();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_element_is_hidden(e: *mut u8) -> u8 {
+    extern "C" { fn rs_ui_widgets_el_is_hidden(e: *mut u8) -> bool; }
+    rs_ui_widgets_el_is_hidden(e) as u8
+}
+/// `return e->ui_element::is_disabled();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_element_is_disabled(e: *mut u8) -> u8 {
+    extern "C" { fn rs_ui_widgets_el_is_disabled(e: *mut u8) -> bool; }
+    rs_ui_widgets_el_is_disabled(e) as u8
+}
+/// `progress_update(flags);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_progress_update(flags: i32) {
+    extern "C" { fn rs_ui_gadget_progress_update(flags: i32) -> bool; }
+    rs_ui_gadget_progress_update(flags);
+}
+/// `return mouse_is_down(button);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_mouse_is_down(button: i32) -> u8 {
+    extern "C" { fn rs_input_os_mouse_is_down(button: i32) -> bool; }
+    rs_input_os_mouse_is_down(button) as u8
+}
+/// `return mouse_was_pressed(button);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_mouse_was_pressed(button: i32) -> u8 {
+    extern "C" { fn rs_input_os_mouse_was_pressed(button: i32) -> bool; }
+    rs_input_os_mouse_was_pressed(button) as u8
+}
+/// `return point_in_rect(px, py, x, y, w, h);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> u8 {
+    extern "C" { fn rs_ui_core_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool; }
+    rs_ui_core_point_in_rect(px, py, x, y, w, h) as u8
+}
+/// `return t->valid();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_timer_valid(t: *const i32) -> u8 {
+    extern "C" { fn rs_mem_time_rt_valid(t: *const i32) -> bool; }
+    rs_mem_time_rt_valid(t) as u8
+}
+/// `return t->elapsed();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_timer_elapsed(t: *const i32) -> u8 {
+    extern "C" { fn rs_mem_time_rt_elapsed(t: *const i32) -> bool; }
+    rs_mem_time_rt_elapsed(t) as u8
+}
+/// `return game_is_paused();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_game_is_paused() -> u8 {
+    extern "C" { fn rs_level_load_game_is_paused() -> bool; }
+    rs_level_load_game_is_paused() as u8
+}
+/// `ui_screen_stop_player();`
+#[no_mangle]
+pub unsafe extern "C" fn ui_window_cb_ui_screen_stop_player() {
+    extern "C" { fn _Z21ui_screen_stop_playerv(); }
+    _Z21ui_screen_stop_playerv()
+}

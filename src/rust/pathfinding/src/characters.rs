@@ -75,7 +75,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_characters", link_name = "rs_char_records_set_name")] fn rs_cb_characters_set_name(c: *mut u8, name: *const c_char);
     #[cfg_attr(feature = "retired_characters", link_name = "rs_pf_find_nearest_navigable_point")] fn rs_cb_characters_find_nearest(pos: *mut u8, size: i32, layer: i32) -> bool;
     #[cfg_attr(feature = "retired_characters", link_name = "rs_char_motion_find_ground")] fn rs_cb_characters_find_ground(c: *mut u8);
-    #[cfg_attr(feature = "retired_characters", link_name = "rs_parse_strings_vector3_to_string_buf")] fn rs_cb_characters_pos_to_string(dest: *mut c_char, size: i32, pos: *const u8, precision: i32);
+    fn rs_cb_characters_pos_to_string(dest: *mut c_char, size: i32, pos: *const u8, precision: i32);
     fn rs_cb_characters_error_full();
 }
 

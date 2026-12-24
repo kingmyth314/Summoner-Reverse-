@@ -126,7 +126,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_ui_core_ui_get_scale")] fn mp_shared_cb_ui_get_scale() -> f32;
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_bitmaps_load")] fn mp_shared_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_bitmaps_get_dimensions")] fn mp_shared_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_ui_gadget_progress_update")] fn mp_shared_cb_progress_update(a: i32);
+    fn mp_shared_cb_progress_update(a: i32);
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_automap_pxo_login_reset")] fn mp_shared_cb_pxo_login_reset();
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_console_saves_process_command")] fn mp_shared_cb_process_command(arg_types: i32);
     #[cfg_attr(feature = "retired_mp_stub", link_name = "rs_engine_misc_print_to_console")] fn mp_shared_cb_print_to_console(text: *const c_char, flags: i32);

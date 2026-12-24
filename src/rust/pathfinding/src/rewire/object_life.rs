@@ -183,3 +183,25 @@ pub unsafe extern "C" fn object_life_cb_screenshot_error() {
     extern "C" { fn rs_mem_time_DebugError(file: *const c_char, line: i32, msg: *const c_char); }
     rs_mem_time_DebugError(c"D:\\projects\\Summoner\\pccode\\vsdk\\gr\\gr.cpp".as_ptr(), 0x22f, c"The current screen mode doesn't support print screen... see your graphics guy.\n".as_ptr())
 }
+
+/// `return new character_instance(ca);`
+#[no_mangle]
+pub unsafe extern "C" fn object_life_cb_new_character_instance(ca: *mut u8) -> *mut u8 {
+    crate::object_life::whole::rs_new_character_instance(ca)
+}
+/// `new (c) Character;`
+#[no_mangle]
+pub unsafe extern "C" fn object_life_cb_character_ctor(c: *mut u8) {
+    crate::object_life::whole::rs_ctor_Character(c)
+}
+/// `c->~Character();`
+#[no_mangle]
+pub unsafe extern "C" fn object_life_cb_character_dtor(c: *mut u8) {
+    crate::object_life::whole::rs_dtor_Character(c)
+}
+/// `mp_spell_cast_sync(req);`
+#[no_mangle]
+pub unsafe extern "C" fn object_life_cb_mp_cast_sync(req: *mut u8) {
+    extern "C" { fn _Z18mp_spell_cast_syncP18spell_cast_request(req: *mut u8); }
+    _Z18mp_spell_cast_syncP18spell_cast_request(req)
+}

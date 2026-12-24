@@ -99,7 +99,7 @@ extern "C" {
     fn object_life_cb_fx_attach_vfx(vfx: *const c_char, h: c_int);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_characterinfo_charinfo_select_mempool")] fn object_life_cb_select_mempool(species: c_int, summon: c_int) -> *mut u8;
     fn object_life_cb_character_load(name: *mut *mut c_char, alt_textures: c_int) -> *mut u8;
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_new_character_instance")] fn object_life_cb_new_character_instance(ca: *mut u8) -> *mut u8;
+    fn object_life_cb_new_character_instance(ca: *mut u8) -> *mut u8;
     fn object_life_cb_species_is_hero(species: c_int) -> bool;
     fn object_life_cb_reload_slot_textures(info: *mut u8, ca: *mut u8);
 }

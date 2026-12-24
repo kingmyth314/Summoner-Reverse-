@@ -18,14 +18,14 @@ extern "C" {
     static mut spells: u8; // spell_info[MAX_SPELLS]
 
     #[cfg_attr(feature = "retired_object_life", link_name = "rand")] fn object_life_cb_rand() -> c_int;
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_ctor_Character")] fn object_life_cb_character_ctor(c: Ch);
-    #[cfg_attr(feature = "retired_object_life", link_name = "rs_dtor_Character")] fn object_life_cb_character_dtor(c: Ch);
+    fn object_life_cb_character_ctor(c: Ch);
+    fn object_life_cb_character_dtor(c: Ch);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_char_records_get_team")] fn object_life_cb_get_team(c: Ch) -> c_int;
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_char_motion_has_line_of_sight_to")] fn object_life_cb_has_line_of_sight_to(c: Ch, target: Ch) -> bool;
     fn object_life_cb_prepare_cast(out: *mut u8, caster: Ch, spell: c_int, target: c_int, item: *mut u8,
                                    source_type: c_int, power: f32);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_spells_spell_cast_launch_effects")] fn object_life_cb_launch_effects(req: *mut u8);
-    #[cfg_attr(feature = "retired_object_life", link_name = "_Z18mp_spell_cast_syncP18spell_cast_request")] fn object_life_cb_mp_cast_sync(req: *mut u8);
+    fn object_life_cb_mp_cast_sync(req: *mut u8);
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_living_from_handle")] fn object_life_cb_living_from_handle(h: c_int) -> Ch;
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_characterinfo_skill_is_summon")] fn object_life_cb_skill_is_summon(skill: c_int) -> bool;
     #[cfg_attr(feature = "retired_object_life", link_name = "rs_spells_summon_create")] fn object_life_cb_summon_create(caster: Ch, pos: *mut V3, layer: c_int, spell: c_int, existing: c_int);

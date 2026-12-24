@@ -115,3 +115,10 @@ pub unsafe extern "C" fn mp_stub_cb_registry_read(name: *const u8, out: *mut u8)
 pub unsafe extern "C" fn mp_shared_cb_log(text: *const c_char) {
     crate::host_api::log(text)
 }
+
+/// `progress_update(a);`
+#[no_mangle]
+pub unsafe extern "C" fn mp_shared_cb_progress_update(a: i32) {
+    extern "C" { fn rs_ui_gadget_progress_update(a: i32) -> bool; }
+    rs_ui_gadget_progress_update(a);
+}

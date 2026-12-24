@@ -394,7 +394,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_ui_gadget_is_hidden")] fn ui_widgets_cb_g_is_hidden(g: *mut c_void) -> bool;
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_ui_gadget_is_shown")] fn ui_widgets_cb_g_is_shown(g: *mut c_void) -> bool;
     // ui_button, ui_state_bitmap (the gadget lane)
-    #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_new_ui_button")] fn ui_widgets_cb_btn_new() -> *mut c_void;
+    fn ui_widgets_cb_btn_new() -> *mut c_void;
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_ui_gadget_button_create")] fn ui_widgets_cb_btn_create(b: *mut c_void, window: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_ui_gadget_button_was_clicked")] fn ui_widgets_cb_btn_was_clicked(b: *mut c_void) -> bool;
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_ui_gadget_button_get_flags")] fn ui_widgets_cb_btn_get_flags(b: *mut c_void) -> i32;
@@ -438,8 +438,8 @@ extern "C" {
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_mem_time_rt_elapsed")] fn ui_widgets_cb_timer_elapsed(t: *mut u32) -> bool;
     #[cfg_attr(feature = "retired_ui_widgets", link_name = "rs_input_os_key_to_ascii")] fn ui_widgets_cb_key_to_ascii(key: i32) -> i32;
     fn ui_widgets_cb_isdigit(c: i32) -> i32;
-    #[cfg_attr(feature = "retired_ui_widgets", link_name = "isupper")] fn ui_widgets_cb_isupper(c: i32) -> i32;
-    #[cfg_attr(feature = "retired_ui_widgets", link_name = "islower")] fn ui_widgets_cb_islower(c: i32) -> i32;
+    fn ui_widgets_cb_isupper(c: i32) -> i32;
+    fn ui_widgets_cb_islower(c: i32) -> i32;
     // allocation, bitmaps, the start-up registration
     fn ui_widgets_cb_new_tooltip() -> *mut UiTooltip;
     fn ui_widgets_cb_delete_tooltip(t: *mut UiTooltip);

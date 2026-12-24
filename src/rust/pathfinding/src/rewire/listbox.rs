@@ -46,3 +46,31 @@ pub unsafe extern "C" fn listbox_cb_gr_string(x: i32, y: i32, s: *const u8, font
     extern "C" { static gr_string_mode: i32; fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32); }
     _Z12ui_gr_stringiiPKciN2gr4ModeE(x, y, s, font, gr_string_mode)
 }
+
+/// `return new ui_slider;`
+#[no_mangle]
+pub unsafe extern "C" fn listbox_cb_sl_new() -> *mut u8 {
+    crate::object_life::whole::rs_new_ui_slider()
+}
+/// `return preallocated ? new ui_listbox_entry : new ui_listbox_text_entry;`
+#[no_mangle]
+pub unsafe extern "C" fn listbox_cb_new_entry(preallocated: bool) -> *mut u8 {
+    crate::object_life::whole::rs_new_ui_listbox_entry(preallocated)
+}
+/// `delete e;` (a ui_listbox_entry *; its caller has a pointer)
+#[no_mangle]
+pub unsafe extern "C" fn listbox_cb_delete_base(e: *mut u8) {
+    crate::object_life::whole::rs_delete_ui_listbox_entry(e)
+}
+/// `return tolower(c);`
+#[no_mangle]
+pub unsafe extern "C" fn listbox_cb_tolower(c: i32) -> i32 {
+    extern "C" { fn tolower(c: i32) -> i32; }
+    tolower(c)
+}
+/// `return stricmp(a, b);`
+#[no_mangle]
+pub unsafe extern "C" fn listbox_cb_stricmp(a: *const u8, b: *const u8) -> i32 {
+    extern "C" { fn _stricmp(a: *const u8, b: *const u8) -> i32; }
+    _stricmp(a, b)
+}

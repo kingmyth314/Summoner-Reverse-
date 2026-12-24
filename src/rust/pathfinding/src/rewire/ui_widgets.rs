@@ -120,3 +120,21 @@ pub unsafe extern "C" fn ui_widgets_cb_register_atexit_nop() {
     extern "C" { fn atexit(f: unsafe extern "C" fn()) -> i32; fn rs_ui_widgets_atexit_nop(); }
     atexit(rs_ui_widgets_atexit_nop);
 }
+
+/// `return new ui_button;`
+#[no_mangle]
+pub unsafe extern "C" fn ui_widgets_cb_btn_new() -> *mut u8 {
+    crate::object_life::whole::rs_new_ui_button()
+}
+/// `return isupper(c);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_widgets_cb_isupper(c: i32) -> i32 {
+    extern "C" { fn isupper(c: i32) -> i32; }
+    isupper(c)
+}
+/// `return islower(c);`
+#[no_mangle]
+pub unsafe extern "C" fn ui_widgets_cb_islower(c: i32) -> i32 {
+    extern "C" { fn islower(c: i32) -> i32; }
+    islower(c)
+}
