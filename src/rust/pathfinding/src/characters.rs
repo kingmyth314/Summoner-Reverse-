@@ -315,3 +315,19 @@ pub unsafe extern "C" fn rs_characters_audit(out: *mut i64) -> i32 {
     *out.add(7) = capped;
     8
 }
+
+// ---- The constructor's and the destructor's bodies (round 15, 2026-12-23; link-build --retire characters) -------------
+// Called by the public C++ constructor and destructor (modern/rust_characters.cpp) after the base's and the members'
+// constructors, before the members' destructors (both empty). Without --retire the C++ bodies run (living_entity.cpp).
+
+/// Character::Character 0x44e060: the record is free.
+#[no_mangle]
+pub unsafe extern "C" fn rs_characters_ctor(c: *mut u8) {
+    (c.add(OFF_TYPE) as *mut i32).write_unaligned(0);
+}
+
+/// Character::~Character 0x44e150: the same store.
+#[no_mangle]
+pub unsafe extern "C" fn rs_characters_dtor(c: *mut u8) {
+    (c.add(OFF_TYPE) as *mut i32).write_unaligned(0);
+}

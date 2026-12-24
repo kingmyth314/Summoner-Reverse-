@@ -34,6 +34,7 @@ int fast_sqrt_tables_ready;                          // 0x2ee4518
 
 #define FLOAT_BITS(f) (*(unsigned int *)&(f))
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x542500  Confidence: likely (the expression shape).
 float __stdcall fast_inv_sqrt(float x)
 {
@@ -325,3 +326,4 @@ float float_wrapper::get()
 {
     return value;
 }
+#endif // RUST_ENGINE_MISC_RETIRED

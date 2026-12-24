@@ -22,8 +22,10 @@
 #define ls_rand_desert_init cpp_ls_rand_desert_init
 #endif
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f4910  Confidence: exact. level_script_table init: the music only.
 void ls_rand_desert_init()
 {
     level_music = music_find_by_name("rand-desert");
 }
+#endif // RUST_LS_WORLD_RETIRED

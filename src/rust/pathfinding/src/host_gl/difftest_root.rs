@@ -7,6 +7,10 @@
 #[path = "../glue.rs"]
 pub mod glue;
 
+#[path = "../host_api.rs"]
+pub mod host_api;
+#[path = "../gl_trace.rs"]
+pub mod gl_trace;
 #[path = "../host_gl.rs"]
 pub mod host_gl;
 

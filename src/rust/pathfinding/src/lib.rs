@@ -18,6 +18,12 @@
 // First, so its macro is visible in the modules below.
 #[macro_use]
 pub mod glue;
+// Round 15 stage 1 (2026-12-23, notes/harness_r15.md): the host's settings and log for the instruments; rand, the clock, the alloc
+// note, the planted crash and the host trace.
+#[cfg(feature = "search")]
+pub mod host_api;
+#[cfg(feature = "repro_host")]
+pub mod repro_host;
 pub mod pfgeom;
 #[cfg(feature = "search")]
 pub mod search;
@@ -337,3 +343,6 @@ pub mod host_jpeg;
 // Round 14 stage 2 (2026-12-22, notes/features_host.md): the features of experimental/ (except the controller and repro) in Rust.
 #[cfg(feature = "host_features")]
 pub mod features;
+
+// Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
+pub mod rewire;

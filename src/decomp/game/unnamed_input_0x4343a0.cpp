@@ -87,6 +87,7 @@ bool camera_edge_mouse_held;          // 0x5fccb7 (name ours)
 bool camera_edge_turn_blocked;        // 0x5fccb8 (name ours)
 #endif   // data-to-rust
 
+#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_INPUT_OS
 #define cmd_slew cpp_cmd_slew
 #endif
@@ -328,3 +329,4 @@ void slew_set_enabled(int on)
     }
 }
 #undef slew_set_enabled
+#endif // RUST_INPUT_OS_RETIRED

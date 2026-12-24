@@ -49,6 +49,7 @@ extern int ls_lenele3d_unused_9dc;
 int ls_lenele3d_unused_9dc;                          // 0x257e9dc
 #endif   // data-to-rust
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f0da0  Confidence: exact. level_script_table init (stage 15 at least). From stage 17 Joseph and
 // Flece are gone, door01 is open and the force field is off; in stage 16 they leave the party and walk
 // off; before that the sewer passage is a script-use trigger (ls_lenele3d_use's refusal).
@@ -108,3 +109,4 @@ char ls_lenele3d_use(const char *name)
         script_party_member_say("Joseph", XSTR("A powerful magic holds me back. I can't go any farther.", 504), 5.0f);
     return 0;
 }
+#endif // RUST_LS_LENELE_RETIRED

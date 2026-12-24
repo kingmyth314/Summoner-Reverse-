@@ -64,6 +64,7 @@ static struct {
 static int reg_width, reg_height;   // [Display] GameWidth / GameHeight, read once
 #endif
 
+#ifndef RUST_REGISTRY_RETIRED   // link-build --retire: src/rust/notes/retire.md
 static void read_size()
 {
     if (reg_width)
@@ -328,5 +329,6 @@ LONG WINAPI modern_RegCloseKey(HKEY h)
     fake[fi].used = false;
     return ERROR_SUCCESS;
 }
+#endif // RUST_REGISTRY_RETIRED
 
 #endif

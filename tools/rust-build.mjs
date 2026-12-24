@@ -24,6 +24,7 @@ export const INSTRUMENTS = [
   ["TABLE_IMAGE", "table_image"], // table_image
   ["DS_TRACE", "ds_trace"],       // ds_shims.cpp's DsTrace half
   ["GL_TRACE", "gl_trace"],       // gl_shims.cpp's GlTrace half
+  ["REPRO_HOST", "repro_host"],   // round 15 (harness): repro.cpp's rand, clock, alloc note, planted crash; host_trace.cpp
 ];
 
 // Round 14 stage 2 (2026-12-22, src/rust/notes/round14-plan.md "Stage 2"): the host parts in Rust, [C++ define without RUST_, cargo

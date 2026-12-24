@@ -84,6 +84,7 @@ bool ls_templeint2_act4_played;                      // 0x257e9b7
 bool ls_templeint2_end2_ready;                       // 0x257e9b8
 #endif   // data-to-rust
 
+#ifndef RUST_LS_TEMPLES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ef190  Confidence: exact. level_script_table init: stage 21 (act 4), the lenele3a exit is a
 // script-use trigger (ls_templeint2_use).
 void ls_templeint2_init()
@@ -313,3 +314,4 @@ void ls_templeint2_leave_temple_cs_end()
     ls_templeint2_forge_entered = true;
     script_play_cutscene("End2-Montage", goto_credits);
 }
+#endif // RUST_LS_TEMPLES_RETIRED

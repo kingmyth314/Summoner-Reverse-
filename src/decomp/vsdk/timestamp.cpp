@@ -29,6 +29,7 @@ static int Timestamp_paused;        // 0x257f0ac
 extern "C" const mem_time_ts_data mem_time_ts_d = { &Timestamp_ticker, &Timestamp_realtime_ticker, &Timestamp_paused };
 #endif
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define UpdateTicker cpp_UpdateTicker
 #define IncrementPauseCounter cpp_IncrementPauseCounter
@@ -70,6 +71,7 @@ void DecrementPauseCounter()
 #undef IncrementPauseCounter
 #undef DecrementPauseCounter
 #endif
+#endif // RUST_MEM_TIME_RETIRED
 
 // ==== GameTimer (Timestamp_ticker) ==========================================================
 
@@ -87,6 +89,7 @@ GameTimer::GameTimer()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define GameTimer GameTimer_mt_cpp
 #define reset cpp_reset
@@ -199,6 +202,7 @@ void GameTimer::write(File *f)
 #undef read
 #undef write
 #endif
+#endif // RUST_MEM_TIME_RETIRED
 
 // ==== RealtimeTimer (Timestamp_realtime_ticker) =============================================
 
@@ -216,6 +220,7 @@ RealtimeTimer::RealtimeTimer()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_MEM_TIME
 #define RealtimeTimer RealtimeTimer_mt_cpp
 #define reset cpp_reset
@@ -314,3 +319,4 @@ bool RealtimeTimer::valid()
 #undef read
 #undef write
 #endif
+#endif // RUST_MEM_TIME_RETIRED

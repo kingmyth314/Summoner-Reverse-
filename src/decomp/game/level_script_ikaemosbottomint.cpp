@@ -22,9 +22,11 @@
 #define ls_ikaemosbottomint_init cpp_ls_ikaemosbottomint_init
 #endif
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fa400  Confidence: exact. level_script_table init (stage 5).
 void ls_ikaemosbottomint_init()
 {
     level_music = music_find_by_name("IkaemosPalace");
     game_stage_set(5);
 }
+#endif // RUST_LS_IONA_RETIRED

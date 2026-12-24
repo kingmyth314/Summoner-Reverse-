@@ -398,6 +398,7 @@ mod game {
 
         // The other shims.
         fn sound_lib_nosound_found() -> bool;
+        #[cfg(not(feature = "retired_sound_lib"))]
         fn sound_lib_snd_load(handle: c_int, streamed: bool) -> c_int;
         fn sound_lib_snd_file_exists(name: *const c_char) -> bool;
         fn sound_lib_name_too_long(name: *const c_char);
@@ -625,10 +626,68 @@ mod game {
         free_slot
     }
 
-    /// snd_load (left in C++: a File local), its body, not the public (logged) name.
+    /// snd_load's body, not the public (logged) name: the C++ (a File local) while it is linked, else the Rust below.
     #[inline(always)]
     unsafe fn snd_load(h: i32, streamed: bool) -> i32 {
-        sound_lib_snd_load(h, streamed)
+        #[cfg(not(feature = "retired_sound_lib"))]
+        return sound_lib_snd_load(h, streamed);
+        #[cfg(feature = "retired_sound_lib")]
+        return rs_sound_lib_snd_load(h, streamed);
+    }
+
+    // The File object of snd_load (0x118 bytes, vfile.rs's File), through the Rust that File's members forward to.
+    #[cfg(feature = "retired_sound_lib")]
+    extern "C" {
+        fn strrchr(s: *const c_char, c: c_int) -> *const c_char;
+        fn rs_file_objects_File_ctor(f: *mut c_void);
+        fn rs_file_objects_File_dtor(f: *mut c_void);
+        fn sound_lib_w_ds_load_buffer(name: *const c_char, path: *const c_char, offset: c_int, group: c_int, streamed: bool) -> c_int;
+        fn rs_vfile_File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
+        fn rs_vfile_File_get_full_path(f: *mut c_void) -> *mut c_char;
+        fn rs_vfile_File_get_packfile_path(f: *mut c_void, out: *mut c_char, offset: *mut c_int, max: c_int) -> bool;
+    }
+
+    /// 0x5209c0 snd_load (round 15, 2026-12-23): only with --retire sound_lib, where its C++ is not compiled
+    /// (src/rust/notes/retire.md). modern/rust_sound_lib.cpp's cpp_snd_load forwards here for the sound trace's wrapper.
+    #[cfg(feature = "retired_sound_lib")]
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_sound_lib_snd_load(handle: c_int, streamed: bool) -> c_int {
+        if disabled() || handle < 0 || handle >= SND_MAX_SOUNDS {
+            return -1;
+        }
+        let s = rec(handle);
+        if !is_used(s) || bf_load_failed((*s).bits) {
+            return -1;
+        }
+        if (*s).handle < 0 {
+            #[repr(C, align(8))]
+            struct FileStore([u8; 0x118]);
+            let mut fs = core::mem::MaybeUninit::<FileStore>::uninit();
+            let f = fs.as_mut_ptr() as *mut c_void;
+            let mut filename = [0 as c_char; 0x100];
+            let mut path = [0 as c_char; 0x200];
+            let mut offset: c_int = 0;
+
+            rs_file_objects_File_ctor(f);
+            let name = (*s).name.as_ptr();
+            let p = strrchr(name, b'\\' as c_int);
+            strcpy(filename.as_mut_ptr(), if p.is_null() { name } else { p.add(1) });
+            if !rs_vfile_File_find(f, filename.as_ptr(), 9999999) {
+                rs_file_objects_File_dtor(f);
+                return -1;
+            }
+            strcpy(path.as_mut_ptr(), rs_vfile_File_get_full_path(f));
+            rs_vfile_File_get_packfile_path(f, path.as_mut_ptr(), &mut offset, 0x80);
+            if snd_backend == 1 {
+                (*s).handle = sound_lib_w_ds_load_buffer(name, path.as_ptr(), offset, group_of(s), streamed);
+            }
+            rs_file_objects_File_dtor(f);
+        }
+        if (*s).handle < 0 {
+            (*s).bits = bf_set_load_failed((*s).bits, true);
+        }
+        (*s).bits = bf_set_loaded((*s).bits, true);
+        (*s).handle
     }
 
     /// 0x520bc0 snd_unload.

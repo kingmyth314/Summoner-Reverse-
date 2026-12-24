@@ -5,7 +5,8 @@
 // The unit, under RUST_CAMERA, calls its class cpp_camera and exports each body as extern "C" cpp_camera_<name>
 // (engine/rust/camera_rust.h). This file defines the real camera:: members and the free functions camera_approach_value,
 // camera_level_reset and camera_leave_level:
-// - the constructor, the destructor and camera::free_sequence (left in C++) forward to the C++ bodies in every mode;
+// - the constructor, the destructor and camera::free_sequence (left in C++) forward to the C++ bodies in every mode
+//   (but under RUST_CAMERA_RETIRED, link-build --retire camera, free_sequence is Rust and the other two are gone);
 // - --rust (RUST_CAMERA): the 41 ported functions forward to the Rust exports rs_camera_<name>
 //   (src/rust/pathfinding/src/camera.rs);
 // - --rust-check (RUST_CAMERA_CHECK as well): each ported function runs both sides and the game keeps the C++ result.
@@ -168,6 +169,7 @@ void rs_cb_camera_shot_sample(cutscene_camera_sequence *s)
 float rs_cb_camera_shot_fov(cutscene_camera_sequence *s) { return s->fov; }
 float rs_cb_camera_blend_time_left(camera_blend_sequence *s) { return s->time_left(); }
 void rs_cb_camera_blend_advance(camera_blend_sequence *s, float dt) { s->advance(dt); }
+void rs_cb_camera_seq_delete(camera_sequence *s) { delete s; }
 void rs_cb_camera_free_sequence(camera *c)
 {
 #ifdef RUST_CAMERA_CHECK
@@ -181,7 +183,11 @@ void rs_cb_camera_free_sequence(camera *c)
         return;
     }
 #endif
+#ifdef RUST_CAMERA_RETIRED
+    rs_camera_free_sequence(c);
+#else
     cpp_camera_free_sequence(c);
+#endif
 }
 }
 
@@ -233,9 +239,15 @@ void rust_camera_level_loaded() {}
 
 // ---- The functions left in C++ ---------------------------------------------------------------------------------------
 
+#ifndef RUST_CAMERA_RETIRED
 camera::camera() { cpp_camera_ctor(this); }
 camera::~camera() { cpp_camera_dtor(this); }
 void camera::free_sequence() { cpp_camera_free_sequence(this); }
+#else
+// link-build --retire camera (round 15, 2026-12-23): free_sequence is Rust. The constructor and the destructor have no caller left:
+// game_camera is a Rust static with its start value (round 13), and it was the only camera.
+void camera::free_sequence() { rs_camera_free_sequence(this); }
+#endif
 
 #ifndef RUST_CAMERA_CHECK
 

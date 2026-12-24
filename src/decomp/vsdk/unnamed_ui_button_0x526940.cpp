@@ -28,6 +28,7 @@
 #include "vsdk/math/vector.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_button ui_button_ug_cpp
 #define fire_click cpp_fire_click
@@ -47,6 +48,7 @@ void ui_button::fire_click(int right)
         state = 7;
     }
 }
+#endif // RUST_UI_GADGET_RETIRED
 
 #ifndef RUST_EDITOR_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_EDITOR_WORLD
@@ -104,6 +106,7 @@ bool ui_button::is_latched()
 }
 #endif // RUST_EDITOR_WORLD_RETIRED
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_button ui_button_ug_cpp
 #define can_accept_drop cpp_can_accept_drop
@@ -325,6 +328,7 @@ void ui_button::dtor()
     state_pressed.clear();
     ui_gadget::dtor();
 }
+#endif // RUST_UI_GADGET_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -346,6 +350,7 @@ ui_button::ui_button()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_button ui_button_ug_cpp
 #define create cpp_create
@@ -788,3 +793,4 @@ bool ui_button::is_selectable()
 #endif
     return is_shown() && !is_disabled();
 }
+#endif // RUST_UI_GADGET_RETIRED

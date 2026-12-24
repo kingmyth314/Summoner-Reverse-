@@ -23,6 +23,7 @@
 #define ls_ikaemosext_frame cpp_ls_ikaemosext_frame
 #endif
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f9e50  Confidence: exact. level_script_table init (stage 5).
 void ls_ikaemosext_init()
 {
@@ -38,3 +39,4 @@ void ls_ikaemosext_frame()
         script_play_cutscene("Nar-Ikaemos", 0);
     }
 }
+#endif // RUST_LS_IONA_RETIRED

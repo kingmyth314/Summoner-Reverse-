@@ -64,6 +64,7 @@ bool ls_masad_barb_done;                             // 0x257ed5c the barbarian 
 bool ls_masad_barb_music_done;                       // 0x257ed5d the boss music started
 #endif   // data-to-rust
 
+#ifndef RUST_LS_LENELE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4fd6f0  Confidence: exact. masad_v2 (stage 0): the tutorial fires are out, the barbarian's two flags
 // count as done and the three invisible doors take their saved state (open).
 void ls_masad_reset_fire()
@@ -256,3 +257,4 @@ void ls_masad_action(dialogue_action *action)
     if (!_stricmp(action->name, "KillAesik"))
         script_npc_goto_label("Aesik", 1);
 }
+#endif // RUST_LS_LENELE_RETIRED

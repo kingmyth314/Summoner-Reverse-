@@ -128,6 +128,7 @@ void rs_camera_sync_yaw_to_target(camera *c);
 void rs_camera_set_mode(camera *c, int m);
 bool rs_camera_cycle_mode(camera *c);
 void rs_camera_set_sequence_transform(camera *c, vector3 *origin, matrix3 *orient);
+void rs_camera_free_sequence(camera *c);   // called only under RUST_CAMERA_RETIRED
 }
 
 #endif

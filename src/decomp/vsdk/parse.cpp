@@ -65,6 +65,7 @@ TextFile::TextFile()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x515970  Confidence: exact. TextFile__TextFile_open; error line 191 (0xbf). The members are not
 // cleared first.
 TextFile::TextFile(const char *name, int path_id)
@@ -76,6 +77,7 @@ TextFile::TextFile(const char *name, int path_id)
         VSDK_ERROR(PARSE_CPP, 191, error);
     }
 }
+#endif // RUST_PARSE_STRINGS_RETIRED
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS
@@ -91,6 +93,7 @@ TextFile::~TextFile()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // The Rust port (round 5, module parse_strings): with RUST_PARSE_STRINGS the ported members below are the C++
 // reference bodies, members of TextFile_ps_cpp named cpp_<name> (engine/rust/parse_strings_rust.h); the public names
 // are in modern/rust_parse_strings.cpp. Calls between the bodies of one window stay C++.
@@ -279,6 +282,7 @@ void TextFile::SetPosition(TextFilePosition *pos)
 #undef GetPosition
 #undef SetPosition
 #endif
+#endif // RUST_PARSE_STRINGS_RETIRED
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS
@@ -324,6 +328,7 @@ int TextFile::Open(const char *name, int path_id)
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_PARSE_STRINGS
 #define TextFile TextFile_ps_cpp
 #define Close cpp_Close
@@ -950,6 +955,7 @@ int TextFile::ParseTypeString(const char **types, int count)
 #undef ParseFlags
 #undef ParseTypeString
 #endif
+#endif // RUST_PARSE_STRINGS_RETIRED
 
 #ifndef RUST_FILE_OBJECTS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILE_OBJECTS
@@ -971,6 +977,7 @@ unsigned int TextFile::Checksum()
 #endif
 #endif // RUST_FILE_OBJECTS_RETIRED
 
+#ifndef RUST_PARSE_STRINGS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x516ca0  Confidence: exact. bool_to_String (the [esp] = 0 is the return value's construction flag).
 String bool_to_String(bool b)
 {
@@ -1113,3 +1120,4 @@ void file_blast_into_buffer(char *buf, int size, const char *name)
 #ifdef RUST_PARSE_STRINGS
 #undef file_blast_into_buffer
 #endif
+#endif // RUST_PARSE_STRINGS_RETIRED

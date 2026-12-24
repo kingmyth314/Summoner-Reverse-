@@ -42,6 +42,8 @@ void rs_vfile_file_init(const char *, int);
 void rs_vfile_file_shutdown();
 void rs_vfile_file_find_files(file_find_list *, int, const char *, int, void *);
 void rs_vfile_File_read_String_raw(File *, String *);
+int rs_vfile_File_get_attributes(File *, const char *, int);
+void rs_vfile_file_delete_small_files(const char *, int);
 void rs_vfile_File_read_String(File *, String *, int, const char *);
 }
 enum { F_COUNT = 113 };
@@ -187,10 +189,12 @@ static unsigned rnd(unsigned n)
 }
 static char root[512];
 static int pid_a, pid_b, pid_out, pid_dup;
-static unsigned long long extra_rows_diffs[8], extra_rows_cases[8];
-static const char *const extra_names[8] = { "file_init(direct)", "file_shutdown(direct)", "file_find_files(direct)",
+enum { N_EXTRA = 10 };
+static unsigned long long extra_rows_diffs[N_EXTRA], extra_rows_cases[N_EXTRA];
+static const char *const extra_names[N_EXTRA] = { "file_init(direct)", "file_shutdown(direct)", "file_find_files(direct)",
                                             "read_String_raw(direct)", "read_String(direct)", "hook_open", "hook_close",
-                                            "hook_write" };
+                                            "hook_write", "File_get_attributes(direct)",
+                                            "file_delete_small_files(direct)" };
 
 static void write_file(const char *rel, const void *data, size_t n)
 {
@@ -333,6 +337,78 @@ static void direct_find_files()
             extra_rows_diffs[2]++;
         free_list(&l1);
         free_list(&l2);
+    }
+}
+// Round 15 (retire_b): the two functions that are public Rust in a --retire vfile build only. The C++ body against the Rust,
+// each on its own File: the result, the search's fields, and that the four attribute patterns read as they were set.
+static void direct_attributes()
+{
+    static const DWORD attrs[] = { FILE_ATTRIBUTE_NORMAL, FILE_ATTRIBUTE_READONLY, FILE_ATTRIBUTE_ARCHIVE,
+                                   FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_ARCHIVE, FILE_ATTRIBUTE_HIDDEN };
+    static const int want[] = { 0, 2, 4, 6, 0 };
+    char p[600];
+    snprintf(p, sizeof p, "%sout\\attr.bin", root);
+    write_file("out\\attr.bin", "x", 1);
+    for (int k = 0; k < 9; k++) {
+        const char *name = k < 5 ? "attr.bin" : k == 5 ? "p1.pak" : k == 6 ? "missing.bin" : k == 7 ? pick_name() : NULL;
+        int id = k < 5 || k == 6 ? pid_out : k == 5 ? 0 : pick_id();
+        if (k < 5)
+            SetFileAttributesA(p, attrs[k]);
+        File a, b;
+        memset(a.full_path, 0, sizeof a.full_path);   // the constructor leaves it unwritten; the compare below reads it all
+        memset(b.full_path, 0, sizeof b.full_path);
+        int ra = ((File_vf_cpp *)&a)->get_attributes(name, id);
+        int rb = rs_vfile_File_get_attributes(&b, name, id);
+        extra_rows_cases[8]++;
+        if (ra != rb || (k < 5 && rb != want[k]) || (k == 5 && rb != 3) || strcmp(a.full_path, b.full_path) ||
+            a.path_id != b.path_id || a.found != b.found || a.packentry != b.packentry)
+            extra_rows_diffs[8]++;
+    }
+    SetFileAttributesA(p, FILE_ATTRIBUTE_NORMAL);
+    DeleteFileA(p);
+}
+// The same ten files (0, 9, 10, 11 bytes; a read-only one; one the pattern does not take) and a directory, for each side.
+static unsigned small_files_after(bool rust, const char *pat)
+{
+    static const int len[] = { 0, 1, 9, 10, 11, 4000, 5, 5, 0, 3 };
+    static char buf[4000];
+    char rel[64], p[600];
+    unsigned left = 0;
+    snprintf(p, sizeof p, "%sout\\small_dir.cfg", root);
+    _mkdir(p);
+    for (int i = 0; i < 10; i++) {
+        snprintf(rel, sizeof rel, "out\\small%d.%s", i, i == 7 ? "pcx" : "cfg");
+        write_file(rel, buf, len[i]);
+        snprintf(p, sizeof p, "%s%s", root, rel);
+        if (i == 8)
+            SetFileAttributesA(p, FILE_ATTRIBUTE_READONLY);
+    }
+    if (rust)
+        rs_vfile_file_delete_small_files(pat, pid_out);
+    else
+        file_delete_small_files(pat, pid_out);
+    for (int i = 0; i < 10; i++) {
+        snprintf(p, sizeof p, "%sout\\small%d.%s", root, i, i == 7 ? "pcx" : "cfg");
+        if (GetFileAttributesA(p) != INVALID_FILE_ATTRIBUTES) {
+            left |= 1u << i;
+            SetFileAttributesA(p, FILE_ATTRIBUTE_NORMAL);
+            DeleteFileA(p);
+        }
+    }
+    snprintf(p, sizeof p, "%sout\\small_dir.cfg", root);
+    if (_rmdir(p) == 0)
+        left |= 1u << 10;
+    return left;
+}
+static void direct_delete_small_files()
+{
+    static const char *const pats[] = { "small*.cfg", "small*.pcx", "nothing*.cfg" };
+    static const unsigned want[] = { 1u << 3 | 1u << 4 | 1u << 5 | 1u << 7 | 1u << 10, 0x7ffu & ~(1u << 7), 0x7ffu };
+    for (int k = 0; k < 3; k++) {
+        unsigned a = small_files_after(false, pats[k]), b = small_files_after(true, pats[k]);
+        extra_rows_cases[9]++;
+        if (a != b || b != want[k])
+            extra_rows_diffs[9]++;
     }
 }
 static void direct_init()
@@ -631,6 +707,9 @@ int main(int argc, char **argv)
             close_file(f2);
         }
     }
+    for (int i = 0; i < 20; i++)
+        direct_attributes();
+    direct_delete_small_files();
     // file_shutdown with no file open: the C++ body and the Rust on the same tables.
     {
         static file_path_entry save[FILE_MAX_PATHS], after[FILE_MAX_PATHS];
@@ -667,7 +746,7 @@ int main(int argc, char **argv)
         if (!c && !rs)
             uncalled++;
     }
-    for (int k = 0; k < 8; k++) {
+    for (int k = 0; k < N_EXTRA; k++) {
         printf("%-28s %llu cases %llu differences\n", extra_names[k], extra_rows_cases[k], extra_rows_diffs[k]);
         total += extra_rows_diffs[k];
     }

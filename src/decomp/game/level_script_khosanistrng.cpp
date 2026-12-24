@@ -40,6 +40,7 @@ void lsf_khosani_strng_talked_to_portal();
 #define ls_khosanistrng_action cpp_ls_khosanistrng_action
 #endif
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f3a80  Confidence: exact (VC6 byte match, match11; was likely) (one stack cleanup before the v4 printf is scheduled differently by VC6, D5612;
 // the v2 branch ends in a jump into the v5 branch's identical tail, 0x4f3d10
 // jmp 0x4f3b44: tail merging; each branch's own calls are written out). level_script_table init. The script
@@ -238,3 +239,4 @@ void ls_khosanistrng_action(dialogue_action *action)
         savegame_state.set_flag(LEVEL_TEST, "extra_8", true);
     }
 }
+#endif // RUST_LS_WORLD_RETIRED

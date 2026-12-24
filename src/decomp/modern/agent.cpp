@@ -11,6 +11,8 @@
 // table (modern_sum_va). pad drives the build's own controller code (experimental/controller.cpp, FIXED_BUILD;
 // since 2026-11-03). Not here: hybridcov, k310 and pokecode, which belong to SummonerFix's own features. exitto,
 // join / xpto, dlg, items, talkto and open (the story commands of the test saves) since 2026-11-05.
+// Not compiled under RUST_HARNESS_RETIRED (link-build --retire harness, round 15): the Rust harness alone (harness/agent.rs).
+#ifndef RUST_HARNESS_RETIRED
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1345,3 +1347,4 @@ void modern_agent_init()
     CloseHandle(CreateThread(NULL, 0, agent_thread, NULL, 0, NULL));
     modern_log("modern agent: commands from %s\\cmd.txt", agent_dir);
 }
+#endif // RUST_HARNESS_RETIRED

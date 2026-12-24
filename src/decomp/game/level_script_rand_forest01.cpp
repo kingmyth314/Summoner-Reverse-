@@ -54,6 +54,7 @@ bool ls_rand_forest01_serpent_killed_done;           // 0x257ea69
 bool ls_rand_forest01_exit_pending;                  // 0x257ea6a "EnterTome": to jadetemple_v2
 #endif   // data-to-rust
 
+#ifndef RUST_LS_WORLD_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4f5910  Confidence: exact (VC6 byte match, match11; was likely) (the five-way choice of the _v6 script: the shared tails of the disable lists
 // are the compiler's tail merging of this if / else-if chain; the order of the tests is from the code).
 // level_script_table init. _v6: with page 8 of the Tome the King, the Crone, the traders and Gesualdo's first
@@ -200,3 +201,4 @@ void ls_rand_forest01_action(dialogue_action *action)
     if (!_stricmp(action->name, "EnterTome"))
         ls_rand_forest01_exit_pending = true;
 }
+#endif // RUST_LS_WORLD_RETIRED

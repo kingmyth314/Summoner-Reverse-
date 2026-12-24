@@ -160,6 +160,7 @@ bool key_numlock_fix_enabled;                        // 0x25daa76
 bool key_debug_modifier;                             // 0x25daa77
 #endif   // data-to-rust
 
+#ifndef RUST_INPUT_OS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_INPUT_OS
 #define key_mark cpp_key_mark
 #endif
@@ -739,3 +740,4 @@ bool key_is_modifier(int code)
     }
     return false;
 }
+#endif // RUST_INPUT_OS_RETIRED

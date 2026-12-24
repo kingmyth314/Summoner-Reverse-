@@ -13,6 +13,7 @@
 #include "vsdk/geom/vfx.h"
 #include "vsdk/os/norlsallocpool.h"
 
+#ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x55bd80  Confidence: exact.
 BitArray::BitArray()
 {
@@ -127,3 +128,4 @@ bool BitArray::all_equal(unsigned int bits, bool value)
     }
     return true;
 }
+#endif // RUST_ENGINE_MISC_RETIRED

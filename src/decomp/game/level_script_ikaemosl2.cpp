@@ -50,6 +50,7 @@ extern bool ls_ikaemosbottomint2_titus_intro_done;
 bool ls_ikaemosbottomint2_titus_intro_done;          // 0x257e9b0
 #endif   // data-to-rust
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4eee60  Confidence: exact. level_script_table init (stage 15). Until Titus is trapped the intro is
 // forgotten on every entry (titus_intro cleared), so Titus-Intro plays again on the next frame.
 void ls_ikaemosbottomint2_init()
@@ -125,3 +126,4 @@ void ls_ikaemosbottomint2_jekhar_remark()
         ls_ikaemosbottomint2_timer.SetTimeout(25000);
     }
 }
+#endif // RUST_LS_IONA_RETIRED

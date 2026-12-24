@@ -23,6 +23,7 @@
 #define ls_ikaemosext2_frame cpp_ls_ikaemosext2_frame
 #endif
 
+#ifndef RUST_LS_IONA_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x4ef120  Confidence: exact. level_script_table init (stage 15; the stage is set before the music here).
 void ls_ikaemosext2_init()
 {
@@ -38,3 +39,4 @@ void ls_ikaemosext2_frame()
         script_play_cutscene("Nar-IkaemosAct4", 0);
     }
 }
+#endif // RUST_LS_IONA_RETIRED

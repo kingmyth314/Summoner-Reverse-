@@ -69,6 +69,7 @@ gr::Mode gr_mode_vfx_flat_alpha(0, 0, 0, 3, 1, 0);   // 0x2f91a5c
 
 // ---- inline helpers (COMDATs at the end of the object) -------------------------------------------
 
+#ifndef RUST_VFX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x562550 vfx_particle_get_bitmaps  Confidence: exact. The two layers' bitmaps at the particle's age
 // (life_anim: over its lifetime); returns the material.
 inline vfx_material *fx_recb0::get_bitmaps(vfx_emitter_desc *desc, fx_rec28 *p, int *bitmaps)
@@ -831,6 +832,7 @@ void fx_recb0::render(vfx_emitter_desc *desc, float t)
 #undef render
 #undef fx_recb0
 #endif
+#endif // RUST_VFX_RETIRED
 
 // COMDATs of this object not written above (inline in the headers; one per line, address order). The
 // vfx_emitter_desc members are in vfx.h, fx_rec28 / fx_recb0 in effect_mem.h, the fixed-point helpers in

@@ -7,7 +7,8 @@
 // (modern/gl_shims.cpp).
 #include "modern/gl_shims.h"
 
-#ifdef GL_SHIMS
+// Round 15: not under RUST_GL_TRACE_RETIRED (--retire gl_trace), where gl_trace.rs binds to the host and the counters itself.
+#if defined(GL_SHIMS) && !defined(RUST_GL_TRACE_RETIRED)
 
 #include "modern/modern.h"
 #ifdef FIXED_BUILD

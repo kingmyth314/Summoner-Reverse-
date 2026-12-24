@@ -215,6 +215,7 @@ void cmd_turn_scaler()
 #endif // RUST_CONSOLE_SAVES_RETIRED
 
 // ---- wall probes -----------------------------------------------------------------------------------
+#ifndef RUST_AI_MOVE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_AI_MOVE
 #define ai_find_nearest_wall_hit cpp_ai_find_nearest_wall_hit
 #endif
@@ -1667,3 +1668,4 @@ void ai_state::mode_sneaking_frame()
 #undef mode_sneaking_frame
 #undef ai_state
 #endif
+#endif // RUST_AI_MOVE_RETIRED

@@ -56,6 +56,7 @@ void startup_c_conversation_controller(void *p) { new (p) conversation_controlle
 // an effect object. An array element is built by one call each, in index order.
 void startup_c_container(void *p) { new (p) container; }
 void startup_c_character(void *p) { new (p) Character; }
+void startup_c_item_obj(void *p) { new (p) item_obj; }   // round 15 (rs_startup_item_obj_pool, --retire objects)
 void startup_c_obj(void *p, int type) { new (p) obj(type); }
 void startup_c_cutscene(void *p) { new (p) cutscene; }
 void startup_c_effect_object(void *p) { new (p) effect_object; }

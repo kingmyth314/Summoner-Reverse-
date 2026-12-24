@@ -129,6 +129,7 @@ float gl_scale_2f13360;                               // 0x2f13360
 // of the power-of-two texture (tex_w x tex_h) and the rest is zero. Two styles: the per-texel test
 // (x < bm_w && y < bm_h) and the 16.16 "resampling" loops whose step is a whole texel.
 
+#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54d5c0  Confidence: exact (D14100: the texel is src[y * bm_w + x]; 8966 strength-reduces it into the binary's [esi + ecx]).
 // BM_FORMAT_8_ALPHA: white with the gamma-corrected alpha.
 void gl_convert_a8_to_rgba8888(int tex_h, int tex_w, int bm_h, int bm_w, ubyte *src, ubyte *dst)
@@ -905,6 +906,7 @@ void gr_opengl_set_flag_2f13318(bool on)
 {
     gl_flag_2f13318 = on;
 }
+#endif // RUST_GL_BACKEND_RETIRED
 
 // ---- state ---------------------------------------------------------------------------------------------
 
@@ -917,11 +919,13 @@ extern gr::Mode gr_opengl_current_mode;
 gr::Mode gr_opengl_current_mode;                      // 0x2f1333c
 #endif   // data-to-rust
 
+#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54efd0  Confidence: exact.
 gr::Mode *gr_opengl_get_current_mode()
 {
     return &gr_opengl_current_mode;
 }
+#endif // RUST_GL_BACKEND_RETIRED
 
 // ---- .data, second group (0x5ad854-0x5ad863, after create_texture's literal) --------------------------
 #ifdef RUST_DATA_GR_AUTO   // data-to-rust
@@ -938,6 +942,7 @@ float gr_opengl_texture_u_scale = 1.0f;               // 0x5ad85c
 float gr_opengl_texture_v_scale = 1.0f;               // 0x5ad860
 #endif   // data-to-rust
 
+#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54efe0  Confidence: likely (differs under cl 8966 in match26).
 // Field values as Dash Faction's gr::Mode enums: texture source 0 none, 1 wrap, 2 clamp, 3 clamp without
 // filtering, 4+ two textures; colour source 0 vertex, 1 texture, 2 vertex * texture; alpha source 0
@@ -1184,6 +1189,7 @@ void gr_opengl_init_context(HWND hwnd)
         gr_opengl_texture_init();
     }
 }
+#endif // RUST_GL_BACKEND_RETIRED
 
 // RUST_HOST_GL (round 14 stage 2, gl2; src/rust/notes/gl_host.md): the public name is the Rust's (host_gl.rs), which picks
 // [Debug] RustHost; the body below is then cpp_gr_opengl_set_pixel_format, the C++ reference behind RustHost=0, and leaves
@@ -1214,6 +1220,7 @@ int gr_opengl_set_pixel_format(HDC hdc)
 #undef gr_opengl_set_pixel_format
 #endif
 
+#ifndef RUST_GL_BACKEND_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x54f6f0  Confidence: exact.
 // Only window_mode 200 (windowed) creates the context. 201 (fullscreen) stops with the error SummonerFix
 // works around; 202 (desktop size) falls through without a context, so glGetString returns NULL and the
@@ -1662,3 +1669,4 @@ void clamp_ubyte(ubyte *v, ubyte lo, ubyte hi)
     else if (*v > hi)
         *v = hi;
 }
+#endif // RUST_GL_BACKEND_RETIRED

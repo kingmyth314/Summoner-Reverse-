@@ -69,6 +69,7 @@ int vfx_render_flag;                                 // 0x2dbfd18 (label ours)
 int vfx_render_bitmap = -1;                          // 0x5a9cfc (label ours)
 #endif   // data-to-rust
 
+#ifndef RUST_VFX_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_VFX
 #define clear cpp_clear
 #define vfx_base vfx_base_vfx_cpp
@@ -1161,6 +1162,7 @@ vfx_base::vfx_base()
 {
     clear();
 }
+#endif // RUST_VFX_RETIRED
 
 // ---- COMDATs at the end of the object (inline members, defined in effect_mem.h / vfx.h) -----------------
 // 0x538590 vfx_instance::get_base. Confidence: exact.

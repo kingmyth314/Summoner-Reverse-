@@ -20,6 +20,7 @@
 #include "vsdk/gr/gr.h"
 #include "experimental/ui_shift.h"   // FIXED_BUILD only (widescreen); keep it the last include
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_gadget ui_gadget_ug_cpp
 #define unlink cpp_unlink
@@ -299,6 +300,7 @@ void ui_gadget::dtor()
     window = NULL;
     ui_element::dtor();
 }
+#endif // RUST_UI_GADGET_RETIRED
 
 #ifndef RUST_OBJECT_LIFE_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_OBJECT_LIFE
@@ -320,6 +322,7 @@ ui_gadget::~ui_gadget()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_gadget ui_gadget_ug_cpp
 #define get_screen_x cpp_get_screen_x
@@ -812,6 +815,7 @@ void ui_gadget::clear_window_refs()
     if (is_selected())
         ((ui_window *)window)->selected = NULL;
 }
+#endif // RUST_UI_GADGET_RETIRED
 
 // ---- ui_state_bitmap --------------------------------------------------------------------------------
 
@@ -839,6 +843,7 @@ ui_state_bitmap::~ui_state_bitmap()
 #endif
 #endif // RUST_OBJECT_LIFE_RETIRED
 
+#ifndef RUST_UI_GADGET_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_UI_GADGET
 #define ui_state_bitmap ui_state_bitmap_ug_cpp
 #define link cpp_link
@@ -924,3 +929,4 @@ int ui_state_bitmap::get_bitmap()
 {
     return bm;
 }
+#endif // RUST_UI_GADGET_RETIRED
