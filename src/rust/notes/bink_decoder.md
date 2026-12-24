@@ -1,4 +1,10 @@
-# A Bink decoder in Rust (round 15, lane "bink", 2026-12-23): work in progress
+# A Bink decoder in Rust (round 15, lane "bink", 2026-12-23)
+
+**Summary (Observed 2026-12-23).** `[Debug] MovieDecoder=rust` (Rust host, RUST_HOST_MOVIES; default `ffmpeg`) plays the game's three
+Bink movies with a decoder written in Rust from public descriptions and black-box measurements of FFmpeg, without FFmpeg.
+Video: every plane of all 5,139 frames and both surface types (RGB565, BGR24) identical to FFmpeg + swscale. Audio: the same
+blocks; 8,197 of 15,217,920 samples (0.054 %) differ by exactly 1 (float FFT rounding), so the MovieTrace's audio hashes differ
+and everything else is identical in the game (credits and intro, OpenGL and Vulkan). Three planted faults and 14 mutants caught.
 
 Goal (owner, 2026-12-23): replace FFmpeg's Bink decoding in the movie host (`movies/bink.rs`) with a decoder written in Rust from
 public format descriptions, not from FFmpeg's source, so that it stays under the repository's MIT licence. FFmpeg is used only as
@@ -188,9 +194,9 @@ complete). `AGENT_NO_MOVIE_ESC=1` leaves the movies alone; with it both decoders
 
 ## Sizes (2026-12-23)
 
-`bink_dec.rs` 800 lines (container, bit reader, trees, bundles, the ten block types, coefficient and residue lists, IDCT),
-`bink_tables.rs` 330 (generated: trees, scans, two 16 x 64 dequantisation tables), `bink_audio.rs` 300, `bink_rgb.rs` 100 and
-`bink_rgb_tables.rs` 120 (measured), the host path about 330 lines at the end of `bink.rs`. No new crate, no allocator, no_std.
+`bink_dec.rs` 978 lines (container, bit reader, trees, bundles, the ten block types, coefficient and residue lists, IDCT),
+`bink_tables.rs` 535 (generated: trees, scans, two 16 x 64 dequantisation tables), `bink_audio.rs` 260, `bink_rgb.rs` 80 and
+`bink_rgb_tables.rs` 131 (measured), the host path about 330 lines at the end of `bink.rs`. No new crate, no allocator, no_std.
 
 ## Open
 
