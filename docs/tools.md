@@ -564,9 +564,16 @@ node tools/glue-rewire.mjs --make-ir r.ll --features retired_hud,retired_options
 | `name` | the same, for a public C++ name another module's glue defines | the `link_name` only |
 | `adjust` | sets, shifts or loads arguments, then such a chain | the C++ definition as `jmp`; the same symbol as a Rust function in `src/rust/pathfinding/src/rewire/<m>.rs` |
 | `cpp-also` | as `jmp`, but other C++ calls it too | only when named in `--kinds`: the `link_name`, the C++ stays |
-| `abi` | as `jmp`, but declaration and target disagree in the ABI | never |
+| `abi` | as `jmp`, but declaration and target disagree in the ABI | never bound; a converting Rust function, where the tool can write one, only when named in `--kinds` |
+| `field` | only reads memory (a field, a table entry) | only when named: the proposed Rust body |
+| `table` | the Rust only takes its address, for a function table | only when named: the `link_name` |
 | `hook` | passes a run-time switch or an instrument | never |
 | `work` | does something itself, or its address is taken | never |
+| `done` | bound already, or defined in `src/rewire/` | |
+
+`--verify` derives every bound declaration and every function in `src/rewire/` again and exits 1 when one is not what the machine code says (bodies
+it could not have written are listed as by hand). **Observed 2026-12-23:** it reported both planted faults, a declaration bound to the wrong function
+of the same signature and a wrong member offset.
 
 RUSTDIR is a finished `--rust` build (a `--rust-check` build is refused). The ABI is compared in the crate's unoptimised IR, the callback's
 `declare` against the target's `define`: argument count, types (a bool is `i1`, an `i8` is not), sign and zero extension, struct results.
