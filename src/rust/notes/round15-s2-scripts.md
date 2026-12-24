@@ -31,6 +31,8 @@ The hook lines of `include/experimental/exp_module_hooks.h` (`rust_<m>_frame`, `
 
 - `link-build --retire all`: unresolved 0, multiply defined 0. The 16 glue objects define no symbol. `cpp-census --rest`: 0 live glue functions of
   the 16 modules, 708 before. `align-check`: 0 misaligned.
+- `--rust` against the build before: 0 bytes differ in every section. A first build differed in one byte, the line number of a panic message: 41 lines
+  had been added above it in `tables_game.rs`. New code in a shared Rust file goes below everything that can panic.
 - **Each callback against its C++.** A stub harness (not in the repository) linked the C++ glue objects of the build before beside the Rust bodies,
   gave both the same random arguments and memory, logged every call out and compared the logs, the results and the memory: 359 functions, 352 equal
   in 20,886 calls. The other seven were read: three return a `bool` whose byte the harness had filled with a letter; the two `track_get_*` differ

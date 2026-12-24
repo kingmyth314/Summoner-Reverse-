@@ -472,14 +472,14 @@ pub unsafe extern "C" fn rs_ls_core_cb_ambient_pause(i: i32, pause: bool) {
 
 /// `f(a);`
 #[no_mangle]
-pub unsafe extern "C" fn rs_ls_core_cb_call_action_hook(f: unsafe extern "C" fn(*mut u8), a: *mut u8) {
-    f(a)
+pub unsafe extern "C" fn rs_ls_core_cb_call_action_hook(f: usize, a: *mut u8) {
+    core::mem::transmute::<usize, unsafe extern "C" fn(*mut u8)>(f)(a)
 }
 
 /// `return f(name);`
 #[no_mangle]
-pub unsafe extern "C" fn rs_ls_core_cb_call_use_hook(f: unsafe extern "C" fn(*const u8) -> i8, name: *const u8) -> i8 {
-    f(name)
+pub unsafe extern "C" fn rs_ls_core_cb_call_use_hook(f: usize, name: *const u8) -> i8 {
+    core::mem::transmute::<usize, unsafe extern "C" fn(*const u8) -> i8>(f)(name)
 }
 
 /// `memcpy(state, src, sizeof(state)); game_camera.reset_default(); game_camera.set_state(state); game_camera.set_target(target); game_camera.mode = -1;
