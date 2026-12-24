@@ -180,6 +180,7 @@ void (*const hud_cb_ptr_confirm_level_exit_cb)(int) = hud_confirm_level_exit_cb;
 void (*const hud_cb_ptr_key_h_cb)(int) = hud_key_h_cb;
 void (*const hud_cb_ptr_confirm_quit_cb)(int) = hud_confirm_quit_cb;
 
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float hud_cb_ui_get_scale() { return ui_get_scale(); }
 bool hud_cb_progress_update(int flags) { return progress_update(flags); }
 int hud_cb_bm_load(const char *name, int path_id, int unk) { return bm_load(name, path_id, unk); }
@@ -213,6 +214,7 @@ int hud_cb_char_ap(void *c) { return ((Character *)c)->ap; }
 int hud_cb_char_get_max_stat(void *c, int i) { return CHAR_M((Character *)c)->get_max_stat(i); }
 void *hud_cb_char_get_current_move(void *c) { return CHAR_HM((Character *)c)->get_current_move(); }
 void hud_cb_char_get_display_name(void *c, char *out) { CHAR_HM((Character *)c)->get_display_name(out); }
+#endif
 // hud_level_exit_step_back after its first store: each statement reloads cur_character, as the C++.
 void hud_cb_char_step_back()
 {
@@ -226,6 +228,7 @@ void hud_cb_char_step_back()
     AI_HM(cur_character)->goals_clear();
     AI_HM(cur_character)->go_idle();
 }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool hud_cb_ai_is_mode(void *c, int a, int b) { return AI_HM((Character *)c)->is_mode(a, b); }
 int hud_cb_ai_get_mode(void *c) { return AI_HM((Character *)c)->get_mode(); }
 bool hud_cb_ai_is_combat_e_or_sneak_attack(void *c) { return AI_HM((Character *)c)->is_combat_e_or_sneak_attack(); }
@@ -243,11 +246,13 @@ int hud_cb_mp_player_state(void *mp) { return MP_PLAYER_STATE((mp_player *)mp); 
 int hud_cb_mp_player_id(void *mp) { return MP_PLAYER_ID((mp_player *)mp); }
 const char *hud_cb_mp_player_name(void *mp) { return MP_PLAYER_NAME((mp_player *)mp); }
 int hud_cb_mp_netgame_state() { return mp_netgame_state; }
+#endif
 void hud_cb_mp_remove_player(void *mp, int reason) { mp_remove_player((mp_player *)mp, reason); }
 void hud_cb_mp_respawn_and_notify(int id) { mp_respawn_and_notify(id); }
 void hud_cb_mp_player_disconnected(int reason, bool quit) { mp_player_disconnected(reason, quit); }
 bool hud_cb_hot_button_get(int *kind, int *id, int member, int slot) { return SAVEGAME_HM->hot_button_get(kind, id, member, slot); }
 void hud_cb_hot_button_set(int kind, int id, int member, int slot) { SAVEGAME_HM->hot_button_set(kind, id, member, slot); }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_hot_button_clear(int member, int slot) { SAVEGAME_HM->hot_button_clear(member, slot); }
 bool hud_cb_skill_is_usable(int id, void *c) { return skill_is_usable(id, (Character *)c); }
 bool hud_cb_skill_is_available(int id, void *c) { return skill_is_available(id, (Character *)c); }
@@ -286,6 +291,7 @@ void hud_cb_combat_mode_set(bool on) { combat_mode_set(on); }
 bool hud_cb_game_is_paused() { return game_is_paused(); }
 void hud_cb_game_pause(int a, int b) { game_pause(a, b); }
 void hud_cb_game_unpause() { game_unpause(); }
+#endif
 // hud_key_pause's request record: only the type is written (the C++ leaves the other two words unwritten; only a
 // multiplayer client sends it).
 void hud_cb_ai_service_request(int type)
@@ -294,10 +300,12 @@ void hud_cb_ai_service_request(int type)
     req.type = type;
     ai_service_request(&req);
 }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int hud_cb_level_script_find(const char *trigger) { return level_script_find(trigger); }
 void hud_cb_level_format_display_name(char *out, int level) { level_format_display_name(out, level); }
 int hud_cb_level_table_find_id(int level) { return level_table_find_id(level); }
 const char *hud_cb_level_table_display_name(int i) { return level_table_display_name(i); }
+#endif
 int hud_cb_sprintf_s(char *out, const char *f, const char *s) { return sprintf(out, f, s); }
 int hud_cb_sprintf_sis(char *out, const char *f, const char *a, int i, const char *b) { return sprintf(out, f, a, i, b); }
 int hud_cb_sprintf_s4i(char *out, const char *f, const char *s, int a, int b, int c, int d)
@@ -305,14 +313,18 @@ int hud_cb_sprintf_s4i(char *out, const char *f, const char *s, int a, int b, in
     return sprintf(out, f, s, a, b, c, d);
 }
 int hud_cb_stricmp(const char *a, const char *b) { return _stricmp(a, b); }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int hud_cb_savegame_location_allowed() { return savegame_location_allowed(); }
 void hud_cb_open_saveload_screen() { open_saveload_screen(); }
+#endif
 bool hud_cb_savegame_read_info(const char *name, char *level_file, char *level_name, int *a, float *b, char *desc)
 {
     return SAVEGAME_HM->read_info(name, level_file, level_name, a, b, desc, 0) != 0;
 }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_savegame_set_pending_load(const char *name, int n) { SAVEGAME_HM->set_pending_load(name, n); }
 void hud_cb_game_change_level(const char *level_file, char *level_name) { game_change_level(level_file, level_name); }
+#endif
 // quicksave's count of the savegames: the list filled, counted and freed as the C++ does it.
 int hud_cb_quicksave_count_files()
 {
@@ -333,14 +345,19 @@ int hud_cb_quicksave_count_files()
     files.prev = (file_entry *)&files;
     return count;
 }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_saveload_capture_thumbnail() { saveload_capture_thumbnail(); }
 void hud_cb_conversation_save_state() { conversation_db.save_state(); }
+#endif
 bool hud_cb_savegame_write(const char *name, int n, const char *desc) { return SAVEGAME_HM->write(name, n, desc) != 0; }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_hud_show_message(const char *msg) { hud_show_message(msg); }
 void hud_cb_camera_cycle_mode() { CAMERA_HM->cycle_mode(); }
 int hud_cb_camera_mode() { return game_camera.mode; }
 int hud_cb_camera_prev_mode() { return game_camera.prev_mode; }
+#endif
 bool hud_cb_camera_high_view_suppressed() { return game_camera.high_view_suppressed != 0; }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 int hud_cb_num_lobjs() { return num_lobjs; }
 void *hud_cb_lobj(int i) { return &lobjs[i]; }
 unsigned hud_cb_lobj_flags(void *l) { return ((lobj *)l)->flags; }
@@ -358,18 +375,22 @@ int hud_cb_lc_gold(int i) { return lc_entries[i].gold; }
 void hud_cb_gameseq_set_state(int state) { gameseq_set_state(state); }
 void hud_cb_clear_frame_flag_5bd77c() { ClearFrameFlag5bd77c(); }
 void hud_cb_clear_frame_flag_5bd504() { ClearFrameFlag5bd504(); }
+#endif
 // The drawing calls: the names below are the unit's (experimental/ui_shift.h maps them to the ui_* wrappers).
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_gr_get_clip(int *x, int *y, int *w, int *h) { gr_get_clip(x, y, w, h); }
 void hud_cb_gr_set_clip(int x, int y, int w, int h) { gr__set_clip(x, y, w, h); }
 int hud_cb_gr_screen_width() { return gr_screen_width(); }
 int hud_cb_gr_screen_height() { return gr_screen_height(); }
 void hud_cb_gr_set_color(int r, int g, int b, int a) { gr_set_color(r, g, b, a); }
 void hud_cb_gr_set_color_ptr(void *c) { gr_set_color_ptr((Color *)c); }
+#endif
 void hud_cb_color_ctor(unsigned char *c, int r, int g, int b, int a)
 {
     Color k(r, g, b, a);
     memcpy(c, &k, sizeof k);
 }
+#ifndef RUST_HUD_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void hud_cb_ui_bitmap_scaled(int bm, int x, int y, unsigned mode) { ui_bitmap_scaled(bm, x, y, mode_of(mode)); }
 void hud_cb_gr_bitmap_stretched(int bm, int x, int y, int w, int h, int sx, int sy, int sw, int sh, unsigned mode)
 {
@@ -384,6 +405,7 @@ void hud_cb_ui_draw_panel_frame(int x, int y, int w, int h) { ui_draw_panel_fram
 void hud_cb_color_pulse_scale(float *r, float *g, float *b, float bias) { color_pulse_scale(r, g, b, bias); }
 void hud_cb_ui_apply_pulse_rgb(float *r, float *g, float *b, float offset) { ui_apply_pulse_rgb(r, g, b, offset); }
 char *hud_cb_localize_string_or_invalid(char **p) { return localize_string_or_invalid(p); }
+#endif
 }
 
 static Color color_of(unsigned u)

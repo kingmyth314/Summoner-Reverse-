@@ -617,9 +617,9 @@ extern "C" {
 // ---- The shims (modern/rust_ls_common.cpp; one per call the C++ bodies make into other code) ----
 extern "C" {
     // console, files, errors
-    pub fn rs_ls_common_cb_process_command(types: c_int);
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_console_saves_process_command")] pub fn rs_ls_common_cb_process_command(types: c_int);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_engine_misc_print_to_console")] pub fn rs_ls_common_cb_print_to_console(text: *const c_char, flags: c_int);
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_vfile_file_make_path")] pub fn rs_ls_common_cb_file_make_path(path: c_int, name: *const c_char, out: *mut c_char);
+    pub fn rs_ls_common_cb_file_make_path(path: c_int, name: *const c_char, out: *mut c_char);
     pub fn rs_ls_common_cb_eax_save_props(path: *const c_char) -> bool;
     pub fn rs_ls_common_cb_vsdk_error(file: c_int, line: c_int, text: *const c_char);
     pub fn rs_ls_common_cb_xstr(id: c_int) -> *const c_char;
@@ -643,7 +643,7 @@ extern "C" {
     pub fn rs_ls_common_cb_ai_set_combat_mode_goal(c: P, on: bool, prio: c_int) -> c_int;
     pub fn rs_ls_common_cb_ai_goals_remove_unmarked(c: P);
     pub fn rs_ls_common_cb_ai_go_idle(c: P);
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ai_group_create")] pub fn rs_ls_common_cb_ai_group_create(c: P);
+    pub fn rs_ls_common_cb_ai_group_create(c: P);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ai_group_add_member")] pub fn rs_ls_common_cb_ai_group_add_member(group: P, c: P);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ai_group_remove_member")] pub fn rs_ls_common_cb_ai_group_remove_member(c: P);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_motion_place_at_party_start")] pub fn rs_ls_common_cb_place_at_party_start(c: P, slot: c_int);
@@ -665,9 +665,9 @@ extern "C" {
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_motion_size_height")] pub fn rs_ls_common_cb_size_height(c: P) -> f32;
     pub fn rs_ls_common_cb_walk_to_point(c: P, pos: *const V3, prio: c_int);
     pub fn rs_ls_common_cb_set_state_weight(c: P, anim: c_int, w: f32);
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_motion_play_move")] pub fn rs_ls_common_cb_play_move(c: P, m: P, speed: f32, a: bool, b: bool, hold: bool);
+    pub fn rs_ls_common_cb_play_move(c: P, m: P, speed: f32, a: bool, b: bool, hold: bool);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_motion_find_ground")] pub fn rs_ls_common_cb_find_ground(c: P);
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_harm_kill")] pub fn rs_ls_common_cb_kill(c: P, id: c_int);
+    pub fn rs_ls_common_cb_kill(c: P, id: c_int);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_harm_resurrect")] pub fn rs_ls_common_cb_resurrect(c: P);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_records_set_team")] pub fn rs_ls_common_cb_set_team(c: P, team: c_int);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_char_records_set_name")] pub fn rs_ls_common_cb_set_name(c: P, name: *const c_char);
@@ -678,7 +678,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_characterinfo_charinfo_find_by_name")] pub fn rs_ls_common_cb_charinfo_find_by_name(name: *const c_char) -> c_int;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_characterinfo_charinfo_find_move")] pub fn rs_ls_common_cb_charinfo_find_move(info: P, a: c_int, n: c_int, b: bool) -> P;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_characterinfo_charinfo_find_move_any")] pub fn rs_ls_common_cb_charinfo_find_move_any(info: P, id: c_int, b: bool) -> P;
-    pub fn rs_ls_common_cb_charinfo_load_script_anim(info: P, text: *const c_char, path: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_path_assets_charinfo_load_script_anim")] pub fn rs_ls_common_cb_charinfo_load_script_anim(info: P, text: *const c_char, path: c_int) -> c_int;
     pub fn rs_ls_common_cb_cutscene_path_id() -> c_int;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_boss_set_ride_anims")] pub fn rs_ls_common_cb_boss_set_ride_anims(c: P);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_boss_set_foot_anims")] pub fn rs_ls_common_cb_boss_set_foot_anims(c: P);
@@ -710,9 +710,9 @@ extern "C" {
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ls_core_level_script_find")] pub fn rs_ls_common_cb_level_script_find(name: *const c_char) -> c_int;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ls_core_level_script_find_index")] pub fn rs_ls_common_cb_level_script_find_index(level: c_int, name: *const c_char) -> c_int;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_ls_core_level_table_find_id")] pub fn rs_ls_common_cb_level_table_find_id(level: c_int) -> c_int;
-    pub fn rs_ls_common_cb_level_script_parse_table() -> c_int;
-    pub fn rs_ls_common_cb_level_items_parse_table();
-    pub fn rs_ls_common_cb_level_parse_table();
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_tables_levels_level_script_parse_table")] pub fn rs_ls_common_cb_level_script_parse_table() -> c_int;
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_tables_levels_level_items_parse_table")] pub fn rs_ls_common_cb_level_items_parse_table();
+    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_tables_levels_level_parse_table")] pub fn rs_ls_common_cb_level_parse_table();
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_goals_doors_level_trigger_record_find")] pub fn rs_ls_common_cb_level_trigger_record_find(name: *const c_char) -> P;
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_goals_doors_level_marker_find")] pub fn rs_ls_common_cb_level_marker_find(name: *const c_char, pos: *mut V3, m: *mut M3) -> bool;
     pub fn rs_ls_common_cb_mp_is_host() -> bool;
@@ -742,7 +742,7 @@ extern "C" {
     pub fn rs_ls_common_cb_fx_attach_to_character(name: *const c_char, h: c_int);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_engine_misc_frand_range")] pub fn rs_ls_common_cb_frand_range(lo: f32, hi: f32) -> f32;
     pub fn rs_ls_common_cb_conversation_is_idle() -> bool;
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_conversation_begin")] pub fn rs_ls_common_cb_conversation_begin(name: *const c_char, c: P);
+    pub fn rs_ls_common_cb_conversation_begin(name: *const c_char, c: P);
     pub fn rs_ls_common_cb_set_topic_available(speaker: *const c_char, topic: *const c_char, on: bool);
     pub fn rs_ls_common_cb_savegame_two_stage_set(a: bool, b: bool, l: P);
     pub fn rs_ls_common_cb_savegame_two_stage_get(open: *mut bool, locked: *mut bool, l: P);
@@ -780,7 +780,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_parse_strings_ParseVector")] pub fn rs_ls_common_cb_tf_parse_vector(tf: P, v: *mut V3);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_parse_strings_ParseMatrix")] pub fn rs_ls_common_cb_tf_parse_matrix(tf: P, m: *mut M3);
     #[cfg_attr(feature = "retired_ls_common", link_name = "rs_parse_strings_SkipTo")] pub fn rs_ls_common_cb_tf_skip_to(tf: P, a: *const c_char, b: *const c_char) -> bool;
-    #[cfg_attr(feature = "retired_ls_common", link_name = "rs_localize_remap_charset")] pub fn rs_ls_common_cb_localize_remap_charset(text: *mut c_char, a: c_int);
+    pub fn rs_ls_common_cb_localize_remap_charset(text: *mut c_char, a: c_int);
     pub fn rs_ls_common_cb_level_stringpool_add(text: *const c_char) -> *const c_char;
     pub fn rs_ls_common_cb_cutscene_stringpool_add(text: *const c_char) -> *const c_char;
     // timers (GameTimer methods on the record's timer)

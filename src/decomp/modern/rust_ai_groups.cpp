@@ -61,12 +61,15 @@ static const unsigned char fn_checked[F_COUNT] = { 1, 1, 1, 1, 1, 0, 0, 1, 1, 1,
 // ---- The shims (the Rust's calls out of the unit) -------------------------------------------------------------------
 
 extern "C" {
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 Character *rs_cb_ag_living_from_handle(int h) { return living_from_handle(h); }
 void rs_cb_ag_timer_invalidate(GameTimer *t) { t->invalidate(); }
 void rs_cb_ag_timer_set(GameTimer *t, int ms) { t->SetTimeout(ms); }
 void rs_cb_ag_timer_set_random(GameTimer *t, int min_ms, int max_ms) { t->SetRandomTimeout(min_ms, max_ms); }
 bool rs_cb_ag_timer_elapsed(GameTimer *t) { return t->elapsed(); }
+#endif
 bool rs_cb_ag_mp_local_flag1() { return mp_local_player && (mp_local_player->flags & 1); }
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_ag_has_status(Character *c, int id) { return c->has_status(id); }
 int rs_cb_ag_get_combat_style(ai_state *s) { return s->get_combat_style(); }
 int rs_cb_ag_get_max_stat(Character *c, int stat) { return c->get_max_stat(stat); }
@@ -87,17 +90,24 @@ int rs_cb_ag_choose_support_spell(ai_state *s, boss_target *list, int n, boss_ta
 }
 int rs_cb_ag_add_cast_spell(ai_state *s, int spell, int priority) { return s->add_cast_spell(spell, priority); }
 int rs_cb_ag_add_cast_at_target(ai_state *s, int spell, Character *t, int priority) { return s->add_cast_at_target(spell, t, priority); }
+#endif
 float rs_cb_ag_attack_rating(living_combat *c) { return c->attack_rating(); }
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 float rs_cb_ag_frand() { return frand(); }
+#endif
 bool rs_cb_ag_player_flag4(int h)
 {
     Player *p = player_from_handle(h);
     return p && (p->flags & 4);
 }
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 bool rs_cb_ag_is_enemy(Character *c, Character *o) { return c->is_enemy(o); }
 void rs_cb_ag_normalize(vector3 *v) { v->normalize(); }
+#endif
 int rs_cb_ag_rand() { return rand(); }
+#ifndef RUST_AI_GROUPS_RETIRED   // tools/glue-rewire.mjs: retired, the Rust calls the target's Rust directly
 void rs_cb_ag_process_command(unsigned int mask) { process_command(mask); }
+#endif
 // The console macro's help and status texts, as the C++ prints them.
 void rs_cb_ag_cmd_help()
 {
