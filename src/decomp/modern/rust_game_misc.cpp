@@ -22,6 +22,7 @@
 // Differences go to experimental.log ("rust game_misc: <name> differs ..."; the first 10 per function, then every
 // 1000th), with counters every 5 s and at exit ([Debug] ExperimentalLog=1).
 #ifdef RUST_GAME_MISC
+#ifndef RUST_GAME_MISC_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/game_misc.rs, the public names tools/retire-aliases/game_misc.txt
 
 #include <stdio.h>
 #include <string.h>
@@ -761,4 +762,5 @@ void rust_game_misc_frame() {}
 
 void rust_game_misc_level_loaded() {}
 
+#endif // RUST_GAME_MISC_RETIRED
 #endif // RUST_GAME_MISC

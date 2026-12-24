@@ -38,6 +38,7 @@
 // outermost call of ai_path_find, pf_check_direct_walk, pf_slide_move and pf_find_nearest_navigable_point (inputs, the
 // doors asked and their answers, the C++ result), into rust_pathfinding.rec next to the exe.
 #ifdef RUST_PATHFINDING
+#ifndef RUST_PATHFINDING_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/pathfinding.rs, the public names tools/retire-aliases/pathfinding.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -1158,4 +1159,5 @@ int pf_node_index(const vector2 *node)
 }
 
 #endif // RUST_PATHFINDING_CHECK
+#endif // RUST_PATHFINDING_RETIRED
 #endif // RUST_PATHFINDING

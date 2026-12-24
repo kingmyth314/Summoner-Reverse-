@@ -23,6 +23,7 @@
 //     modules that call into this unit): those reach this unit from outside (goal handlers through process_goals),
 //     where this unit's functions are trace-only or compare what their own snapshot holds.
 #ifdef RUST_AI_THINK
+#ifndef RUST_AI_THINK_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ai_think.rs, the public names tools/retire-aliases/ai_think.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -486,4 +487,5 @@ EMPTY_HOOK(F_THINK_COMBAT, think_combat)
 
 #endif // RUST_AI_THINK_CHECK
 
+#endif // RUST_AI_THINK_RETIRED
 #endif // RUST_AI_THINK

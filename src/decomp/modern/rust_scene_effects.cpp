@@ -19,6 +19,7 @@
 // it filled and gives the same value), and the function-local statics of the C++ (shadow_project_face's vertex buffer is
 // handled in its wrapper, projector_collect_lobj_faces' single-face word is written before each read).
 #ifdef RUST_SCENE_EFFECTS
+#ifndef RUST_SCENE_EFFECTS_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/scene_effects.rs, the public names tools/retire-aliases/scene_effects.txt
 
 #define RG_SNAP_BYTES (96 * 1024)   // snow_update: the flake pool is 51,200 bytes
 #include <string.h>
@@ -587,4 +588,5 @@ void snow_render() SE_TRACE(F_SNOW_RENDER, rs_scene_effects_snow_render(), cpp_s
 void cmd_snow() SE_TRACE(F_CMD_SNOW, rs_scene_effects_cmd_snow(), cpp_cmd_snow())
 void cmd_snow_render() SE_TRACE(F_CMD_SNOW_RENDER, rs_scene_effects_cmd_snow_render(), cpp_cmd_snow_render())
 
+#endif // RUST_SCENE_EFFECTS_RETIRED
 #endif // RUST_SCENE_EFFECTS

@@ -24,6 +24,7 @@
 //     normalize / negate (the vector unit: write only the vector passed), seg2d_intersect_params (its two out
 //     floats, locals here), seg2d_point_left_of and pf_node_index (reads). None draws a random number.
 #ifdef RUST_AVOIDANCE
+#ifndef RUST_AVOIDANCE_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/avoidance.rs, the public names tools/retire-aliases/avoidance.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -577,4 +578,5 @@ void avoid_reset() { CK_VOID(F_RESET, add_all_tables(), rs_avoidance_avoid_reset
 
 #endif // RUST_AVOIDANCE_CHECK
 
+#endif // RUST_AVOIDANCE_RETIRED
 #endif // RUST_AVOIDANCE

@@ -27,6 +27,7 @@
 //   random_direction) and characters (status_time_left, distance_between_edges): all either read only or write only
 //   what the snapshot holds (the rand state, a local of the caller).
 #ifdef RUST_SERPENT
+#ifndef RUST_SERPENT_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/serpent.rs, the public names tools/retire-aliases/serpent.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -670,4 +671,5 @@ bool serpent_move_in_range(Character *boss, Character *target)
 
 #endif // RUST_SERPENT_CHECK
 
+#endif // RUST_SERPENT_RETIRED
 #endif // RUST_SERPENT

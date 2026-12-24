@@ -28,6 +28,7 @@
 //   own check mode inside one side restores what it changed before returning, and its writes fall inside this
 //   module's snapshot (the boss state objects, the characters), so both sides see the same world.
 #ifdef RUST_BOSS_AI
+#ifndef RUST_BOSS_AI_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/boss_ai.rs, the public names tools/retire-aliases/boss_ai.txt
 
 // The snapshot of the widest check (every boss state object) is about 14 KB in the 64-bit build, three copies.
 #define RG_SNAP_BYTES 65536
@@ -777,4 +778,5 @@ void boss_rider_sound_timer_reset()
 
 #endif // RUST_BOSS_AI_CHECK
 
+#endif // RUST_BOSS_AI_RETIRED
 #endif // RUST_BOSS_AI

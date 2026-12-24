@@ -27,6 +27,7 @@
 // saved and written back like the rest (the two timers, ghost_choose_attack, ghost_choose_move_target,
 // ghost_attack_test); ghost_wander_start stays trace-only (path_find_new). Until then all six were trace-only.
 #ifdef RUST_GHOST_RIDER
+#ifndef RUST_GHOST_RIDER_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/ghost_rider.rs, the public names the rows of tools/link-build.mjs
 
 #include <string.h>
 #include <stdio.h>
@@ -641,4 +642,5 @@ void ghost_minions_deactivate()
 
 #endif // RUST_GHOST_RIDER_CHECK
 
+#endif // RUST_GHOST_RIDER_RETIRED
 #endif // RUST_GHOST_RIDER

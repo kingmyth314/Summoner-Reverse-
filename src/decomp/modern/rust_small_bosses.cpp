@@ -31,6 +31,7 @@
 //   get_bone_world_transform (the character_instance module; writes the out-parameters, which are inside the
 //   snapshot or locals). Other modules nested in a small_bosses comparison run under their own depth guards.
 #ifdef RUST_SMALL_BOSSES
+#ifndef RUST_SMALL_BOSSES_RETIRED   // round 15: the whole file, stage 2 (2026-12-23): retired, the callbacks are src/rust/pathfinding/src/rewire/small_bosses.rs, the public names tools/retire-aliases/small_bosses.txt
 
 #include <string.h>
 #include <stdio.h>
@@ -554,4 +555,5 @@ bool giant_salamanka_stage_attack_enabled(int index)
 
 #endif // RUST_SMALL_BOSSES_CHECK
 
+#endif // RUST_SMALL_BOSSES_RETIRED
 #endif // RUST_SMALL_BOSSES

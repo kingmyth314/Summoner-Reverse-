@@ -13,13 +13,13 @@ static inline void exp_module_frames()
 #ifdef RUST_PFGEOM_CHECK
     rust_pfgeom_frame();
 #endif
-#ifdef RUST_PATHFINDING
+#if defined(RUST_PATHFINDING) && !defined(RUST_PATHFINDING_RETIRED)
     rust_pathfinding_frame();
 #endif
 #ifdef RUST_COMBAT
     rust_combat_frame();
 #endif
-#ifdef RUST_GHOST_RIDER
+#if defined(RUST_GHOST_RIDER) && !defined(RUST_GHOST_RIDER_RETIRED)
     rust_ghost_rider_frame();
 #endif
 #ifdef RUST_CAMERA
@@ -37,34 +37,34 @@ static inline void exp_module_frames()
 #ifdef RUST_PARTY_INVENTORY
     rust_party_inventory_frame();
 #endif
-#ifdef RUST_AI_THINK
+#if defined(RUST_AI_THINK) && !defined(RUST_AI_THINK_RETIRED)
     rust_ai_think_frame();
 #endif
-#ifdef RUST_GAMETARGET
+#if defined(RUST_GAMETARGET) && !defined(RUST_GAMETARGET_RETIRED)
     rust_gametarget_frame();
 #endif
-#ifdef RUST_PHOENIX
+#if defined(RUST_PHOENIX) && !defined(RUST_PHOENIX_RETIRED)
     rust_phoenix_frame();
 #endif
-#ifdef RUST_AI
+#if defined(RUST_AI) && !defined(RUST_AI_RETIRED)
     rust_ai_frame();
 #endif
-#ifdef RUST_AI_COMBAT
+#if defined(RUST_AI_COMBAT) && !defined(RUST_AI_COMBAT_RETIRED)
     rust_ai_combat_frame();
 #endif
-#ifdef RUST_AI_MOVE
+#if defined(RUST_AI_MOVE) && !defined(RUST_AI_MOVE_RETIRED)
     rust_ai_move_frame();
 #endif
-#ifdef RUST_BOSS_AI
+#if defined(RUST_BOSS_AI) && !defined(RUST_BOSS_AI_RETIRED)
     rust_boss_ai_frame();
 #endif
-#ifdef RUST_SERPENT
+#if defined(RUST_SERPENT) && !defined(RUST_SERPENT_RETIRED)
     rust_serpent_frame();
 #endif
-#ifdef RUST_TIGER
+#if defined(RUST_TIGER) && !defined(RUST_TIGER_RETIRED)
     rust_tiger_frame();
 #endif
-#ifdef RUST_SMALL_BOSSES
+#if defined(RUST_SMALL_BOSSES) && !defined(RUST_SMALL_BOSSES_RETIRED)
     rust_small_bosses_frame();
 #endif
 #ifdef RUST_PLAYER
@@ -82,16 +82,16 @@ static inline void exp_module_frames()
 #ifdef RUST_OBJECTS
     rust_objects_frame();
 #endif
-#ifdef RUST_AI_GROUPS
+#if defined(RUST_AI_GROUPS) && !defined(RUST_AI_GROUPS_RETIRED)
     rust_ai_groups_frame();
 #endif
 #ifdef RUST_CHARACTERS
     rust_characters_frame();
 #endif
-#ifdef RUST_AVOIDANCE
+#if defined(RUST_AVOIDANCE) && !defined(RUST_AVOIDANCE_RETIRED)
     rust_avoidance_frame();
 #endif
-#ifdef RUST_GOALS_DOORS
+#if defined(RUST_GOALS_DOORS) && !defined(RUST_GOALS_DOORS_RETIRED)
     rust_goals_doors_frame();
 #endif
 #ifdef RUST_SPELLS
@@ -100,13 +100,13 @@ static inline void exp_module_frames()
 #ifdef RUST_GAMEPLAY
     rust_gameplay_frame();
 #endif
-#ifdef RUST_PYRUL_MACHIVAL
+#if defined(RUST_PYRUL_MACHIVAL) && !defined(RUST_PYRUL_MACHIVAL_RETIRED)
     rust_pyrul_machival_frame();
 #endif
-#ifdef RUST_LATE_BOSSES
+#if defined(RUST_LATE_BOSSES) && !defined(RUST_LATE_BOSSES_RETIRED)
     rust_late_bosses_frame();
 #endif
-#ifdef RUST_TENTACLE
+#if defined(RUST_TENTACLE) && !defined(RUST_TENTACLE_RETIRED)
     rust_tentacle_frame();
 #endif
 #ifdef RUST_EVIL_JOSEPH
@@ -121,7 +121,7 @@ static inline void exp_module_frames()
 #ifdef RUST_CHARACTERINFO
     rust_characterinfo_frame();
 #endif
-#ifdef RUST_VISIBILITY_STATES
+#if defined(RUST_VISIBILITY_STATES) && !defined(RUST_VISIBILITY_STATES_RETIRED)
     rust_visibility_states_frame();
 #endif
 #ifdef RUST_CONVERSATION
@@ -175,7 +175,7 @@ static inline void exp_module_frames()
 #if defined(RUST_UI_SCREENS) && !defined(RUST_UI_SCREENS_RETIRED)
     rust_ui_screens_frame();
 #endif
-#ifdef RUST_GAME_MISC
+#if defined(RUST_GAME_MISC) && !defined(RUST_GAME_MISC_RETIRED)
     rust_game_misc_frame();
 #endif
 #ifdef RUST_ENGINE_MISC
@@ -250,10 +250,10 @@ static inline void exp_module_frames()
 #ifdef RUST_RENDER_SCENE
     rust_render_scene_frame();
 #endif
-#ifdef RUST_SCENE_EFFECTS
+#if defined(RUST_SCENE_EFFECTS) && !defined(RUST_SCENE_EFFECTS_RETIRED)
     rust_scene_effects_frame();
 #endif
-#ifdef RUST_LEVEL_LOAD
+#if defined(RUST_LEVEL_LOAD) && !defined(RUST_LEVEL_LOAD_RETIRED)
     rust_level_load_frame();
 #endif
 #ifdef RUST_LIGHTS
@@ -351,14 +351,14 @@ static inline void exp_instrument_frames()
 static inline void exp_module_level_loaded(bool ok)
 {
     (void)ok;
-#ifdef RUST_PATHFINDING
+#if defined(RUST_PATHFINDING) && !defined(RUST_PATHFINDING_RETIRED)
     if (ok)
         rust_pathfinding_level_loaded();
 #endif
 #ifdef RUST_COMBAT
     rust_combat_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_GHOST_RIDER
+#if defined(RUST_GHOST_RIDER) && !defined(RUST_GHOST_RIDER_RETIRED)
     rust_ghost_rider_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef RUST_CAMERA
@@ -376,34 +376,34 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_PARTY_INVENTORY
     rust_party_inventory_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AI_THINK
+#if defined(RUST_AI_THINK) && !defined(RUST_AI_THINK_RETIRED)
     rust_ai_think_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_GAMETARGET
+#if defined(RUST_GAMETARGET) && !defined(RUST_GAMETARGET_RETIRED)
     rust_gametarget_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_PHOENIX
+#if defined(RUST_PHOENIX) && !defined(RUST_PHOENIX_RETIRED)
     rust_phoenix_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AI
+#if defined(RUST_AI) && !defined(RUST_AI_RETIRED)
     rust_ai_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AI_COMBAT
+#if defined(RUST_AI_COMBAT) && !defined(RUST_AI_COMBAT_RETIRED)
     rust_ai_combat_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AI_MOVE
+#if defined(RUST_AI_MOVE) && !defined(RUST_AI_MOVE_RETIRED)
     rust_ai_move_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_BOSS_AI
+#if defined(RUST_BOSS_AI) && !defined(RUST_BOSS_AI_RETIRED)
     rust_boss_ai_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_SERPENT
+#if defined(RUST_SERPENT) && !defined(RUST_SERPENT_RETIRED)
     rust_serpent_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_TIGER
+#if defined(RUST_TIGER) && !defined(RUST_TIGER_RETIRED)
     rust_tiger_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_SMALL_BOSSES
+#if defined(RUST_SMALL_BOSSES) && !defined(RUST_SMALL_BOSSES_RETIRED)
     rust_small_bosses_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef RUST_PLAYER
@@ -421,16 +421,16 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_OBJECTS
     rust_objects_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AI_GROUPS
+#if defined(RUST_AI_GROUPS) && !defined(RUST_AI_GROUPS_RETIRED)
     rust_ai_groups_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef RUST_CHARACTERS
     rust_characters_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_AVOIDANCE
+#if defined(RUST_AVOIDANCE) && !defined(RUST_AVOIDANCE_RETIRED)
     rust_avoidance_level_loaded();
 #endif
-#ifdef RUST_GOALS_DOORS
+#if defined(RUST_GOALS_DOORS) && !defined(RUST_GOALS_DOORS_RETIRED)
     rust_goals_doors_level_loaded();
 #endif
 #ifdef RUST_SPELLS
@@ -439,13 +439,13 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_GAMEPLAY
     rust_gameplay_level_loaded();
 #endif
-#ifdef RUST_PYRUL_MACHIVAL
+#if defined(RUST_PYRUL_MACHIVAL) && !defined(RUST_PYRUL_MACHIVAL_RETIRED)
     rust_pyrul_machival_level_loaded();
 #endif
-#ifdef RUST_LATE_BOSSES
+#if defined(RUST_LATE_BOSSES) && !defined(RUST_LATE_BOSSES_RETIRED)
     rust_late_bosses_level_loaded();
 #endif
-#ifdef RUST_TENTACLE
+#if defined(RUST_TENTACLE) && !defined(RUST_TENTACLE_RETIRED)
     rust_tentacle_level_loaded();
 #endif
 #ifdef RUST_EVIL_JOSEPH
@@ -460,7 +460,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_CHARACTERINFO
     rust_characterinfo_level_loaded();
 #endif
-#ifdef RUST_VISIBILITY_STATES
+#if defined(RUST_VISIBILITY_STATES) && !defined(RUST_VISIBILITY_STATES_RETIRED)
     rust_visibility_states_level_loaded();
 #endif
 #ifdef RUST_CONVERSATION
@@ -514,7 +514,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_UI_SCREENS) && !defined(RUST_UI_SCREENS_RETIRED)
     rust_ui_screens_level_loaded();
 #endif
-#ifdef RUST_GAME_MISC
+#if defined(RUST_GAME_MISC) && !defined(RUST_GAME_MISC_RETIRED)
     rust_game_misc_level_loaded();
 #endif
 #ifdef RUST_ENGINE_MISC
@@ -589,10 +589,10 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_RENDER_SCENE
     rust_render_scene_level_loaded();
 #endif
-#ifdef RUST_SCENE_EFFECTS
+#if defined(RUST_SCENE_EFFECTS) && !defined(RUST_SCENE_EFFECTS_RETIRED)
     rust_scene_effects_level_loaded();
 #endif
-#ifdef RUST_LEVEL_LOAD
+#if defined(RUST_LEVEL_LOAD) && !defined(RUST_LEVEL_LOAD_RETIRED)
     rust_level_load_level_loaded();
 #endif
 #ifdef RUST_LIGHTS
