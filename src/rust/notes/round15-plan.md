@@ -202,3 +202,13 @@ scenarios played (Vulkan: 0 validation errors, 0 warnings). No fault found in th
 - 2 with the focus lost: state equal golden on replay; `gametarget-ground-point` then had one stray cell elsewhere.
 - 2 where golden read files after the script's end (`phoenix-dive`, `writer-spells-hit04-blind-flece-v2`): only the length of the file list differs, the same way twice.
 - 1 `items-popup`: every common frame equal before the 16 KB command buffer cuts the script; it ends at another frame since F2 was fixed. To be split.
+- Correction, 2026-12-24 03:10: `writer-ls-lenele3` has a dump now and belongs to the same class, so 20 scenarios are of that class by dump (not 19).
+
+**After the full run (Observed; details in [round15-game1.md](round15-game1.md)):**
+- Check mode (`--rust-check`, 10 scenarios): 104 modules, 0 differences; 120 trace twins identical. Some sound calls differ from golden there, cause not traced.
+- Saves (a town, a dungeon, late in the story): the Rust-only exe, the settled exe and `Sum-orig.exe` read each other's saves with equal fields (clock and description apart); the first two write
+  byte-identical saves from the same source. Not run: `Sum-orig.exe` loading a save the settled exe wrote.
+- `summoner.cfg` and the registry dump byte-identical; the logs differ only in measured times and the instruments' start-up lines. `FillAlloc=0xCD`: 3 scenarios equal.
+- `items-popup` split into three parts. The old scenario's popup part tested almost nothing (it opened and closed the popup within one frame). The new parts trace the popup's state for all 360
+  item types, but **the popup is still not drawn there**: its drawing over all types is not covered.
+- Not run: PlantCrash on this exe (it passed on the exe before it), the five scenarios that change the desktop, five without a golden run.
