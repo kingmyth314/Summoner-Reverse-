@@ -11,7 +11,7 @@
 // - --rust-check: a parser runs once per game start or per level and writes pools, sound handles, bitmaps and paths,
 //   so it cannot run twice: all ten are trace-only and the check build runs the C++ (cpp_<name>). Their checks are the
 //   table image ([Debug] TableImage, helper_b), FileTrace and the difftest (tools/rust-tables_game-difftest.mjs).
-#ifdef RUST_TABLES_GAME
+#if defined(RUST_TABLES_GAME) && !defined(RUST_TABLES_GAME_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/tables_game.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

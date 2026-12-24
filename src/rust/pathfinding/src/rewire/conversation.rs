@@ -121,3 +121,129 @@ pub unsafe extern "C" fn rs_conversation_cb_stopping_distance(a0: *mut u8) -> f3
     extern "C" { fn rs_char_motion_stopping_distance(a0: *mut u8, a1: *mut u8) -> f32; }
     rs_char_motion_stopping_distance(a0, core::ptr::null_mut())
 }
+
+/// `const char *rs_conversation_cb_level_script_name() { return level_script_name; }`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_level_script_name() -> *mut u8 {
+    extern "C" { static mut level_info: u8; }
+    ((&raw const level_info as i64) + 0x20) as *mut u8
+}
+
+/// `const char *rs_conversation_cb_xstr(int id) { return localize_strings[id]; }`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_xstr(a0: i32) -> *mut u8 {
+    extern "C" { static mut localize_strings: u8; }
+    ((((&raw const localize_strings as i64) + ((a0 as u32 as i64) as i32 as i64) * 8) as *const i64).read()) as *mut u8
+}
+
+/// `void rs_conversation_cb_status_effect_update_fx(int handle, int status) { status_effect_update_fx(handle, status); }`: the result is dropped.
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_status_effect_update_fx(a0: i32, a1: i32) {
+    extern "C" { fn rs_fx_status_effect_update_fx(a0: i32, a1: i32) -> i32; }
+    rs_fx_status_effect_update_fx(a0, a1);
+}
+
+// ---- Written by hand (round 15 stage 2, 2026-12-23): the C++ line stands above each; offsets from the compiler (offsetof, the retired build's defines) ----
+
+/// `return c->ai.goal_find(mask, type, 0, 0, -1, 0, 0, 0x6c);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_ai_goal_find(c: *mut u8, mask: i32, ty: i32) -> i32 {
+    extern "C" { fn rs_goals_doors_goal_find(ai: *mut u8, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *const f32, e: i32, f: i32) -> i32; }
+    rs_goals_doors_goal_find(c.add(0x348), mask, ty, 0, 0, -1, core::ptr::null(), 0, 0x6c)
+}
+
+/// `return ai_path_find(from, from_layer, to, to_layer, size, 0);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_ai_path_find(from: *mut u8, from_layer: i32, to: *mut u8, to_layer: i32, size: i32) -> *mut u8 {
+    extern "C" { fn rs_ai_path_find(from: *const u8, from_layer: i32, to: *mut u8, to_layer: i32, size: i32, cost_bias: f32) -> *mut u8; }
+    rs_ai_path_find(from, from_layer, to, to_layer, size, 0.0)
+}
+
+extern "C" { static mut game_camera: [u8; 696]; }
+
+/// `return &game_camera.get_orient();` (eye_orient)
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_camera_eye_orient() -> *const f32 {
+    (&raw const game_camera).cast::<u8>().add(0x1c0).cast()
+}
+
+/// `return &game_camera.get_pos();` (eye_pos)
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_camera_eye_pos() -> *const u8 {
+    (&raw const game_camera).cast::<u8>().add(0x1b4)
+}
+
+/// `return &game_camera.view_pos;`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_view_pos() -> *mut u8 {
+    (&raw mut game_camera).cast::<u8>().add(0x288)
+}
+
+/// `game_camera.view_orient.set_from_forward(*dir);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_view_orient_set_from_forward(dir: *const u8) {
+    extern "C" { fn rs_matrix_set_from_forward(s: *mut u8, fwd: *const u8); }
+    rs_matrix_set_from_forward((&raw mut game_camera).cast::<u8>().add(0x294), dir)
+}
+
+/// `return level_shopkeeper_find(name) != 0;`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_level_shopkeeper_find(name: *const u8) -> bool {
+    extern "C" { fn rs_ls_common_level_shopkeeper_find(name: *const u8) -> *mut u8; }
+    !rs_ls_common_level_shopkeeper_find(name).is_null()
+}
+
+/// `return pf_trace_edge_crossings(p, layer, *dest);` (the last argument by value: a copy)
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_pf_trace_edge_crossings(p: *const u8, layer: i32, dest: *const [u32; 3]) -> i32 {
+    extern "C" { fn rs_pf_trace_edge_crossings(pos: *const u8, layer: i32, dest: *const [u32; 3]) -> i32; }
+    let d = *dest;
+    rs_pf_trace_edge_crossings(p, layer, &d)
+}
+
+extern "C" { static mut savegame_state: [u8; 7704]; }
+
+/// `return savegame_state.get_speaker_bit(level, slot, s, kind);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_sg_get_speaker_bit(level: i32, slot: i32, s: *const u8, kind: i32) -> i32 {
+    extern "C" { fn rs_ls_core_get_speaker_bit(sg: *mut u8, level: i32, slot: i32, speaker: *const u8, kind: i32) -> i32; }
+    rs_ls_core_get_speaker_bit((&raw mut savegame_state).cast::<u8>(), level, slot, s, kind)
+}
+
+/// `return savegame_state.get_topic_bit(level, slot, s, t, kind);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_sg_get_topic_bit(level: i32, slot: i32, s: *const u8, t: *const u8, kind: i32) -> i32 {
+    extern "C" { fn rs_ls_core_get_topic_bit(sg: *mut u8, level: i32, slot: i32, speaker: *const u8, topic: *const u8, kind: i32) -> i32; }
+    rs_ls_core_get_topic_bit((&raw mut savegame_state).cast::<u8>(), level, slot, s, t, kind)
+}
+
+/// `savegame_state.set_speaker_bit(level, slot, s, kind, v, p);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_sg_set_speaker_bit(level: i32, slot: i32, s: *const u8, kind: i32, v: bool, p: bool) {
+    extern "C" { fn rs_ls_core_set_speaker_bit(sg: *mut u8, level: i32, slot: i32, speaker: *const u8, kind: i32, value: bool, propagate: bool); }
+    rs_ls_core_set_speaker_bit((&raw mut savegame_state).cast::<u8>(), level, slot, s, kind, v, p)
+}
+
+/// `savegame_state.set_topic_bit(level, slot, s, t, kind, v, p);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_sg_set_topic_bit(level: i32, slot: i32, s: *const u8, t: *const u8, kind: i32, v: bool, p: bool) {
+    extern "C" { fn rs_ls_core_set_topic_bit(sg: *mut u8, level: i32, slot: i32, speaker: *const u8, topic: *const u8, kind: i32, value: bool, propagate: bool); }
+    rs_ls_core_set_topic_bit((&raw mut savegame_state).cast::<u8>(), level, slot, s, t, kind, v, p)
+}
+
+/// `DebugError("D:\\projects\\Summoner\\pccode\\levelscripts\\conversation.cpp", 305, "Unable to allocate space for conversation storage");`
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_storage_error() {
+    use core::ffi::c_char;
+    extern "C" { fn rs_mem_time_DebugError(file: *const c_char, line: i32, msg: *const c_char); }
+    rs_mem_time_DebugError(c"D:\\projects\\Summoner\\pccode\\levelscripts\\conversation.cpp".as_ptr(), 305,
+                           c"Unable to allocate space for conversation storage".as_ptr())
+}
+
+/// `c->walk_to_point(*p, priority);` (the point by value: a copy)
+#[no_mangle]
+pub unsafe extern "C" fn rs_conversation_cb_walk_to_point(c: *mut u8, p: *const [u32; 3], priority: i32) {
+    extern "C" { fn rs_char_motion_walk_to_point(c: *mut u8, p: *const [u32; 3], priority: i32); }
+    let to = *p;
+    rs_char_motion_walk_to_point(c, &to, priority)
+}

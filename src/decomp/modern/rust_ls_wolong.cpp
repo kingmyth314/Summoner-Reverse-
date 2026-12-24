@@ -13,7 +13,7 @@
 //
 // The shims rs_ls_wolong_cb_* below are the Rust's calls out of the units, one per game function or member (the
 // arguments the C++ passes are kept; constant arguments the units always pass are written here, as noted).
-#ifdef RUST_LS_WOLONG
+#if defined(RUST_LS_WOLONG) && !defined(RUST_LS_WOLONG_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_wolong.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

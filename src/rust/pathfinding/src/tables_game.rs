@@ -300,7 +300,7 @@ extern "C" {
     fn cos(x: f64) -> f64;
 
     // the C++'s data
-    static tables_game_gs_d: GsData;
+    #[cfg(not(all(feature = "retired_tables_game", feature = "data_first_auto")))] static tables_game_gs_d: GsData;
     static mut item_types: [u8; IT_SIZE * 0x209];
     static mut num_item_types: i32;
     static mut items_alloc_pool: u8; // NoRlsAllocPool (address only)
@@ -1940,3 +1940,43 @@ pub unsafe extern "C" fn rs_tables_game_frame_conversation_parse_table(conv: *mu
     allocators_NoRlsAllocPool_dtor(pp);
     r
 }
+
+// --retire tables_game (round 15 stage 2, 2026-12-23): gamesound.cpp's pointer table, here, where the data is.
+#[cfg(all(feature = "retired_tables_game", feature = "data_first_auto"))]
+unsafe impl Sync for GsData {}
+#[cfg(all(feature = "retired_tables_game", feature = "data_first_auto"))]
+static tables_game_gs_d: GsData = {
+    extern "C" {
+        #[link_name = "game_gamesound$_ZL18surface_type_names"]
+        static surface_type_names: [*const c_char; 5];
+        #[link_name = "game_gamesound$_ZL13surface_types"]
+        static mut surface_types: [i32; 128];
+        #[link_name = "game_gamesound$_ZL17num_surface_types"]
+        static mut num_surface_types: i32;
+        #[link_name = "game_gamesound$_ZL20feedback_event_names"]
+        static feedback_event_names: *const c_char;
+        #[link_name = "game_gamesound$_ZL20feedback_first_sound"]
+        static mut feedback_first_sound: u8;
+        #[link_name = "game_gamesound$_ZL20feedback_sound_count"]
+        static mut feedback_sound_count: u8;
+        #[link_name = "game_gamesound$_ZL15feedback_chance"]
+        static mut feedback_chance: u8;
+        #[link_name = "game_gamesound$_ZL19num_feedback_sounds"]
+        static mut num_feedback_sounds: u32;
+        #[link_name = "game_gamesound$_ZL15feedback_sounds"]
+        static mut feedback_sounds: i32;
+    }
+    unsafe {
+        GsData {
+            surface_type_names: (&raw const surface_type_names).cast(),
+            surface_types: (&raw mut surface_types).cast(),
+            num_surface_types: &raw mut num_surface_types,
+            feedback_event_names: &raw const feedback_event_names,
+            feedback_first_sound: &raw mut feedback_first_sound,
+            feedback_sound_count: &raw mut feedback_sound_count,
+            feedback_chance: &raw mut feedback_chance,
+            num_feedback_sounds: &raw mut num_feedback_sounds,
+            feedback_sounds: &raw mut feedback_sounds,
+        }
+    }
+};

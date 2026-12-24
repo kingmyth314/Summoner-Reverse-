@@ -28,10 +28,10 @@ static inline void exp_module_frames()
 #ifdef RUST_MATRIX
     rust_matrix_frame();
 #endif
-#ifdef RUST_KHOSANI_LAB
+#if defined(RUST_KHOSANI_LAB) && !defined(RUST_KHOSANI_LAB_RETIRED)
     rust_khosani_lab_frame();
 #endif
-#ifdef RUST_LOCALIZE
+#if defined(RUST_LOCALIZE) && !defined(RUST_LOCALIZE_RETIRED)
     rust_localize_frame();
 #endif
 #ifdef RUST_PARTY_INVENTORY
@@ -109,13 +109,13 @@ static inline void exp_module_frames()
 #if defined(RUST_TENTACLE) && !defined(RUST_TENTACLE_RETIRED)
     rust_tentacle_frame();
 #endif
-#ifdef RUST_EVIL_JOSEPH
+#if defined(RUST_EVIL_JOSEPH) && !defined(RUST_EVIL_JOSEPH_RETIRED)
     rust_evil_joseph_frame();
 #endif
 #ifdef RUST_SKELETON
     rust_skeleton_frame();
 #endif
-#ifdef RUST_CUTSCENE
+#if defined(RUST_CUTSCENE) && !defined(RUST_CUTSCENE_RETIRED)
     rust_cutscene_frame();
 #endif
 #ifdef RUST_CHARACTERINFO
@@ -124,7 +124,7 @@ static inline void exp_module_frames()
 #if defined(RUST_VISIBILITY_STATES) && !defined(RUST_VISIBILITY_STATES_RETIRED)
     rust_visibility_states_frame();
 #endif
-#ifdef RUST_CONVERSATION
+#if defined(RUST_CONVERSATION) && !defined(RUST_CONVERSATION_RETIRED)
     rust_conversation_frame();
 #endif
 #ifdef RUST_FX
@@ -136,7 +136,7 @@ static inline void exp_module_frames()
 #ifdef RUST_VFX
     rust_vfx_frame();
 #endif
-#ifdef RUST_PARSE_STRINGS
+#if defined(RUST_PARSE_STRINGS) && !defined(RUST_PARSE_STRINGS_RETIRED)
     rust_parse_strings_frame();
 #endif
 #ifdef RUST_CA_MESH
@@ -148,25 +148,25 @@ static inline void exp_module_frames()
 #if defined(RUST_REGISTRY) && !defined(RUST_REGISTRY_RETIRED)
     rust_registry_frame();
 #endif
-#ifdef RUST_LS_CORE
+#if defined(RUST_LS_CORE) && !defined(RUST_LS_CORE_RETIRED)
     rust_ls_core_frame();
 #endif
-#ifdef RUST_LS_COMMON
+#if defined(RUST_LS_COMMON) && !defined(RUST_LS_COMMON_RETIRED)
     rust_ls_common_frame();
 #endif
-#ifdef RUST_LS_LENELE
+#if defined(RUST_LS_LENELE) && !defined(RUST_LS_LENELE_RETIRED)
     rust_ls_lenele_frame();
 #endif
-#ifdef RUST_LS_WORLD
+#if defined(RUST_LS_WORLD) && !defined(RUST_LS_WORLD_RETIRED)
     rust_ls_world_frame();
 #endif
-#ifdef RUST_LS_IONA
+#if defined(RUST_LS_IONA) && !defined(RUST_LS_IONA_RETIRED)
     rust_ls_iona_frame();
 #endif
-#ifdef RUST_LS_WOLONG
+#if defined(RUST_LS_WOLONG) && !defined(RUST_LS_WOLONG_RETIRED)
     rust_ls_wolong_frame();
 #endif
-#ifdef RUST_LS_TEMPLES
+#if defined(RUST_LS_TEMPLES) && !defined(RUST_LS_TEMPLES_RETIRED)
     rust_ls_temples_frame();
 #endif
 #ifdef RUST_HARNESS
@@ -292,13 +292,13 @@ static inline void exp_module_frames()
 #ifdef RUST_FILE_OBJECTS
     rust_file_objects_frame();
 #endif
-#ifdef RUST_TABLES_GAME
+#if defined(RUST_TABLES_GAME) && !defined(RUST_TABLES_GAME_RETIRED)
     rust_tables_game_frame();
 #endif
-#ifdef RUST_TABLES_LEVELS
+#if defined(RUST_TABLES_LEVELS) && !defined(RUST_TABLES_LEVELS_RETIRED)
     rust_tables_levels_frame();
 #endif
-#ifdef RUST_PATH_ASSETS
+#if defined(RUST_PATH_ASSETS) && !defined(RUST_PATH_ASSETS_RETIRED)
     rust_path_assets_frame();
 #endif
 #ifdef RUST_OBJECT_LIFE
@@ -367,10 +367,10 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_MATRIX
     rust_matrix_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_KHOSANI_LAB
+#if defined(RUST_KHOSANI_LAB) && !defined(RUST_KHOSANI_LAB_RETIRED)
     rust_khosani_lab_level_loaded(); // called with the result: ok or not, the module decides
 #endif
-#ifdef RUST_LOCALIZE
+#if defined(RUST_LOCALIZE) && !defined(RUST_LOCALIZE_RETIRED)
     rust_localize_level_loaded(); // called with the result: ok or not, the module decides
 #endif
 #ifdef RUST_PARTY_INVENTORY
@@ -448,13 +448,13 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_TENTACLE) && !defined(RUST_TENTACLE_RETIRED)
     rust_tentacle_level_loaded();
 #endif
-#ifdef RUST_EVIL_JOSEPH
+#if defined(RUST_EVIL_JOSEPH) && !defined(RUST_EVIL_JOSEPH_RETIRED)
     rust_evil_joseph_level_loaded();
 #endif
 #ifdef RUST_SKELETON
     rust_skeleton_level_loaded();
 #endif
-#ifdef RUST_CUTSCENE
+#if defined(RUST_CUTSCENE) && !defined(RUST_CUTSCENE_RETIRED)
     rust_cutscene_level_loaded();
 #endif
 #ifdef RUST_CHARACTERINFO
@@ -463,7 +463,7 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_VISIBILITY_STATES) && !defined(RUST_VISIBILITY_STATES_RETIRED)
     rust_visibility_states_level_loaded();
 #endif
-#ifdef RUST_CONVERSATION
+#if defined(RUST_CONVERSATION) && !defined(RUST_CONVERSATION_RETIRED)
     rust_conversation_level_loaded();
 #endif
 #ifdef RUST_FX
@@ -475,7 +475,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_VFX
     rust_vfx_level_loaded();
 #endif
-#ifdef RUST_PARSE_STRINGS
+#if defined(RUST_PARSE_STRINGS) && !defined(RUST_PARSE_STRINGS_RETIRED)
     rust_parse_strings_level_loaded();
 #endif
 #ifdef RUST_CA_MESH
@@ -487,25 +487,25 @@ static inline void exp_module_level_loaded(bool ok)
 #if defined(RUST_REGISTRY) && !defined(RUST_REGISTRY_RETIRED)
     rust_registry_level_loaded();
 #endif
-#ifdef RUST_LS_CORE
+#if defined(RUST_LS_CORE) && !defined(RUST_LS_CORE_RETIRED)
     rust_ls_core_level_loaded();
 #endif
-#ifdef RUST_LS_COMMON
+#if defined(RUST_LS_COMMON) && !defined(RUST_LS_COMMON_RETIRED)
     rust_ls_common_level_loaded();
 #endif
-#ifdef RUST_LS_LENELE
+#if defined(RUST_LS_LENELE) && !defined(RUST_LS_LENELE_RETIRED)
     rust_ls_lenele_level_loaded();
 #endif
-#ifdef RUST_LS_WORLD
+#if defined(RUST_LS_WORLD) && !defined(RUST_LS_WORLD_RETIRED)
     rust_ls_world_level_loaded();
 #endif
-#ifdef RUST_LS_IONA
+#if defined(RUST_LS_IONA) && !defined(RUST_LS_IONA_RETIRED)
     rust_ls_iona_level_loaded();
 #endif
-#ifdef RUST_LS_WOLONG
+#if defined(RUST_LS_WOLONG) && !defined(RUST_LS_WOLONG_RETIRED)
     rust_ls_wolong_level_loaded();
 #endif
-#ifdef RUST_LS_TEMPLES
+#if defined(RUST_LS_TEMPLES) && !defined(RUST_LS_TEMPLES_RETIRED)
     rust_ls_temples_level_loaded();
 #endif
 #ifdef RUST_HARNESS
@@ -631,13 +631,13 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_FILE_OBJECTS
     rust_file_objects_level_loaded();
 #endif
-#ifdef RUST_TABLES_GAME
+#if defined(RUST_TABLES_GAME) && !defined(RUST_TABLES_GAME_RETIRED)
     rust_tables_game_level_loaded();
 #endif
-#ifdef RUST_TABLES_LEVELS
+#if defined(RUST_TABLES_LEVELS) && !defined(RUST_TABLES_LEVELS_RETIRED)
     rust_tables_levels_level_loaded();
 #endif
-#ifdef RUST_PATH_ASSETS
+#if defined(RUST_PATH_ASSETS) && !defined(RUST_PATH_ASSETS_RETIRED)
     rust_path_assets_level_loaded();
 #endif
 #ifdef RUST_OBJECT_LIFE

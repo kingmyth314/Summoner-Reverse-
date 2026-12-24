@@ -17,7 +17,7 @@
 //
 // The shims ls_lenele_* below are the Rust's only way out: every game function the 13 units call, and every field of a
 // game structure they touch (no structure is mirrored in Rust: the 64-bit layouts have PTR32 / POOL64 fields).
-#ifdef RUST_LS_LENELE
+#if defined(RUST_LS_LENELE) && !defined(RUST_LS_LENELE_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_lenele.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

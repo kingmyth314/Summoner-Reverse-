@@ -24,7 +24,7 @@
 //     camera_begin, conversation_begin), script objects, the shop, the console. Their test is the frame-by-frame
 //     state trace of the --rust build against the plain build (docs/future/repeatable-runs.md) and the module's
 //     difftest (tools/rust-conversation-difftest.mjs).
-#ifdef RUST_CONVERSATION
+#if defined(RUST_CONVERSATION) && !defined(RUST_CONVERSATION_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/conversation.rs has the callbacks
 
 #include <windows.h>
 #include <stdio.h>

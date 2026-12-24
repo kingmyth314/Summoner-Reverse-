@@ -40,7 +40,7 @@
 //   set_from_angles (the blend's orientation, in the snapshot). Other modules nested in a comparison run under their
 //   own depth guards. Round 1's camera module calls get_state, sample, time_left and advance through these public
 //   names, also inside its own comparisons (its snapshot holds the sequence objects).
-#ifdef RUST_EVIL_JOSEPH
+#if defined(RUST_EVIL_JOSEPH) && !defined(RUST_EVIL_JOSEPH_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/evil_joseph.rs has the callbacks
 
 #include <string.h>
 #include <stdio.h>

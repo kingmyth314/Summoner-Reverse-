@@ -65,3 +65,49 @@ pub unsafe extern "C" fn rs_cutscene_cb_vfx_preload(a0: *mut u8) {
     extern "C" { fn rs_effect_mem_vfx_preload(a0: *mut u8, a1: *mut u8) -> *mut u8; }
     rs_effect_mem_vfx_preload(a0, core::ptr::null_mut());
 }
+
+/// `void rs_cutscene_cb_gr_set_vsync(bool on) { gr_set_vsync(on); }`: argument 1: zeroext i1 to zeroext i8.
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_gr_set_vsync(a0: bool) {
+    extern "C" { fn rs_gr2d_set_vsync(a0: u8); }
+    rs_gr2d_set_vsync(a0 as u8)
+}
+
+// ---- Written by hand (round 15 stage 2, 2026-12-23): the C++ line stands above each; offsets from the compiler (offsetof, the retired build's defines) ----
+
+/// `return exp_repro_time_ms();` (modern/rust_traces_b.cpp: `return rs_tb_rp_time_ms(1, 0);` in the retired build).
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_time_ms() -> u32 {
+    extern "C" { fn rs_tb_rp_time_ms(drive: i32, cpp: u32) -> u32; }
+    rs_tb_rp_time_ms(1, 0)
+}
+
+/// `hover_tint_set_object(0, 0, 0, 0); hover_tint_set_character(0, 0, 0, 0);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_hover_tints_clear() {
+    extern "C" {
+        fn rs_render_scene_hover_tint_set_object(o: *mut u8, r: f32, g: f32, b: f32);
+        fn rs_render_scene_hover_tint_set_character(l: *mut u8, r: f32, g: f32, b: f32);
+    }
+    rs_render_scene_hover_tint_set_object(core::ptr::null_mut(), 0.0, 0.0, 0.0);
+    rs_render_scene_hover_tint_set_character(core::ptr::null_mut(), 0.0, 0.0, 0.0);
+}
+
+/// `printf(fmt);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_printf(fmt: *const core::ffi::c_char) {
+    crate::glue::cfmt::printf!(fmt);
+}
+
+/// `printf(fmt, v);`
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_printf_int(fmt: *const core::ffi::c_char, v: i32) {
+    crate::glue::cfmt::printf!(fmt, v);
+}
+
+/// `return snd_get_handle(name, 1.0f, 1.0f, 1.0f, 0, true);` (by its C++ name: the sound trace's entry).
+#[no_mangle]
+pub unsafe extern "C" fn rs_cutscene_cb_snd_get_handle(name: *const u8) -> i32 {
+    extern "C" { #[link_name = "_Z14snd_get_handlePKcfffib"] fn snd_get_handle(name: *const u8, a: f32, b: f32, c: f32, d: i32, e: bool) -> i32; }
+    snd_get_handle(name, 1.0, 1.0, 1.0, 0, true)
+}

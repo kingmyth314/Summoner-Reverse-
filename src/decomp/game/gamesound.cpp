@@ -551,7 +551,7 @@ extern "C" const game_sound_data game_sound_gs_d = {
 };
 #endif
 
-#ifdef RUST_TABLES_GAME
+#if defined(RUST_TABLES_GAME) && !(defined(RUST_TABLES_GAME_RETIRED) && defined(RUST_DATA_FIRST_AUTO))   // else the Rust's own
 // The Rust port, round 12 (src/rust/notes/tables_game.md): the file statics the two parsers write
 // (surfaces_parse_table, music_feedback_parse_tables), for src/rust/pathfinding/src/tables_game.rs.
 extern "C" const tables_game_gs_data tables_game_gs_d = {

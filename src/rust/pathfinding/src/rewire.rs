@@ -177,3 +177,7 @@ pub mod registry;
 pub mod editor_files;
 #[cfg(any(feature = "retired_game_misc", feature = "retired_gametarget", feature = "retired_ai_think", feature = "retired_boss_ai", feature = "retired_late_bosses", feature = "retired_tentacle", feature = "retired_pyrul_machival"))]
 pub mod world;
+#[cfg(feature = "retired_localize")]
+pub mod localize;
+#[cfg(feature = "retired_parse_strings")]
+pub mod parse_strings;

@@ -23,7 +23,7 @@
 //     (docs/future/repeatable-runs.md, src/rust/notes/scripts-check.md) and the module's difftest
 //     (tools/rust-ls_common-difftest.mjs), whose ordered call log checks the Rust makes the same calls in the same
 //     order with the same arguments.
-#ifdef RUST_LS_COMMON
+#if defined(RUST_LS_COMMON) && !defined(RUST_LS_COMMON_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_common.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

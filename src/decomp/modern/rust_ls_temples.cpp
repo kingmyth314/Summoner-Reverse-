@@ -19,7 +19,7 @@
 // continuation is set, never which: scripts-check.md).
 // Differences go to experimental.log ("rust ls_temples: <name> differs ..."), with counters every 5 s and at exit
 // ([Debug] ExperimentalLog=1).
-#ifdef RUST_LS_TEMPLES
+#if defined(RUST_LS_TEMPLES) && !defined(RUST_LS_TEMPLES_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/ls_temples.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>

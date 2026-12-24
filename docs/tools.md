@@ -546,6 +546,15 @@ node tools/glue-collapse.mjs build/link-exp-clang-x64-rust-retire-56modules ls_c
 Checked (Observed, 2026-12-20): `ls_common`, 108 of 167 callbacks collapsed; the rehearsal exe links with unresolved 0, the census
 shows them gone, and 4 level-script scenarios play identically to the settled build.
 
+## `tools/retire-aliases.tsv` (round 15)
+
+Added 2026-12-23 (`src/rust/notes/round15-s2-scripts.md`). When a module's whole glue file leaves the `--retire` build, its public C++ names
+stay linkable as linker aliases onto the Rust exports. The rows stand in this table, one a line, tab separated: module, name as lld's map prints it
+(`-` for an overloaded name), mangled symbol, Rust export. `link-build.mjs` adds them to the module's row of its `RETIRE` table, so `retire.json`
+(for `spike-build.mjs`) and the `.addr` file have them too. A function that returns a structure through a hidden pointer cannot stand here: its
+Rust export takes the arguments in another order. The linker gets all aliases in a response file, `retire-args.rsp` in the output folder: a
+Windows command line holds 32,767 characters.
+
 ## `tools/glue-rewire.mjs` (round 15)
 
 Added 2026-12-23 (design `src/rust/notes/round15-rewire-design.md`, results `src/rust/notes/round15-rewire.md`). `glue-collapse.mjs`

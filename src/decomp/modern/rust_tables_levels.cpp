@@ -16,7 +16,7 @@
 //
 // The Rust's calls out of the module go through the extern "C" shims tables_levels_cb_* below; the frame objects
 // (TextFile, File) through helper_a's device 1 (file_objects_*); the cutscene pool through NoRlsAllocPool's members.
-#ifdef RUST_TABLES_LEVELS
+#if defined(RUST_TABLES_LEVELS) && !defined(RUST_TABLES_LEVELS_RETIRED)   // --retire: src/rust/pathfinding/src/rewire/tables_levels.rs has the callbacks
 
 #include <stdio.h>
 #include <string.h>
