@@ -31,3 +31,26 @@ Two stores that clang left out are left out here, too (`~Character`, `~ui_listbo
 
 - `spell_prepare_cast`'s result: the C++ callback copied 13 words of which some stayed unwritten stack; the Rust has 0 there.
 - `[Debug] Rust<Module>Fault` of these modules is not read in the retired build (its reader was in the glue). A planted fault there is a source edit.
+
+## Checks (Observed, 2026-12-23)
+
+| Check | Result |
+|---|---|
+| `--rust` exe against the round's base build (every section, byte for byte) | 0 bytes differ |
+| strict sweep | 5,618 match, 0 lost |
+| `--retire all` link | unresolved 0, multiply defined 0; the nine glue objects hold no code or data but the start-up slots of `objects` and `mp_stub` |
+| `vtable-diff.mjs` | 26 tables, 125 slots, 0 differ (8 by rule); the planted wrong slot is reported |
+| `align-check.mjs` | 0 misaligned |
+| AllocTrace, `--rust` against retired | identical: `characters-levels` 35,189 blocks, `writer-spells-summons-b-v4` 2,068 (AllocTrace logs no frees) |
+| play against the golden traces | 8 of 8 scenarios of the batch and 2 of 2 of the editor (the list box): no difference beyond the listed ones |
+| `mp_shared-console`, `--rust` against retired (no golden run) | the same up to the scenario's last frame |
+| planted fault: `effect_object`'s table slot set to `obj::deinit` | caught in play by the state, picture, screen, GL, GrTrace and sound traces and the captures |
+
+The hand-written callback bodies (`src/rewire/`, "Written by hand") were compared with the C++ ones by the machine code of both exes, read side by side.
+No existing difftest reaches them: they exist in the retired build only. **Not run** in any scenario: `object_life_cb_reload_slot_textures` (multiplayer), the error boxes, `pure_virtual`.
+
+## Left in the retired exe
+
+- The start-up slots (`item_obj_pool`, `mp_stub`, and those in the units) belong to the start-up lane.
+- Dead code of the original in the units themselves (`ui_listbox::set_vscroll_fraction`, `ui_find_gadget_by_name`, ...): nothing calls it (census: unreachable), it was never ported,
+  and it goes when the units leave the build.
