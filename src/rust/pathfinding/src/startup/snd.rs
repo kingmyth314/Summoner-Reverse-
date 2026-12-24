@@ -7,7 +7,7 @@ extern "C" {
     static mut cmdline_param_nosound: CmdLineParam;
     #[link_name = "vsdk_unnamed_snd_0x5204c0$_ZL16snd_nosound_help"]
     static mut snd_nosound_help: [c_char; 4];
-    fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
+    #[cfg_attr(feature = "retired_startup", link_name = "rs_console_saves_cmdlineparam_ctor")] fn startup_c_cmdline_param(p: *mut c_void, name: *const c_char, help: *const c_char, has_argument: bool);
 }
 
 #[no_mangle]

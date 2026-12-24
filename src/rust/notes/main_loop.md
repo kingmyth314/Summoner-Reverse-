@@ -217,3 +217,13 @@ All Observed, 2026-12-20, on this branch.
   (ASLR moves module bases between them: mask the hex addresses).
 - `--rust-check`'s RecordExceptionInfo comparison runs inside a crash: if the Rust's dry run itself faulted, the process
   would end in the filter (the C++ report is already written by then).
+
+## The retired build (round 15 stage 2, 2026-12-23)
+
+Under `RUST_MAIN_LOOP_RETIRED` `modern/rust_main_loop.cpp` compiles to nothing.
+- The 19 public names are alias rows in link-build's `RETIRE.main_loop`; `WinMain` is a Rust function (`src/rewire/main_loop.rs`), called by the C runtime's
+  `main` in link-build's exe and by `src/rust/game`'s in the cargo exe. The command line passes through as before, the original parser's split of a quoted path included.
+- The callbacks: 14 declarations in `main_loop.rs` bind to the target's export; the rest are bodies in `src/rewire/main_loop.rs`, each under its C++ line.
+- `main_loop_d` (85 addresses) is `retired_data.rs`'s, written from the relocations of the C++ object file.
+- Gone with the glue: the check mode, the counters and the at-exit report. Also not carried over: `SUMMONER_LOCALIZE_DUMP`, a test aid of localize's glue that GameInit's call passed through.
+- `mem_time_frametime_wait_us`, the crash filter and the report (`wsprintfA`, `wvsprintfA`) were Rust already; the filter is set through `SetUnhandledExceptionFilter` directly.

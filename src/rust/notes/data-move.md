@@ -261,3 +261,15 @@ script editor 1 (Observed with `llvm-nm`: `startup_slot_script_editor`, counted 
 - **The build configuration.** The values are those of the experimental 64-bit build (`FIXED_BUILD`, `EXPERIMENTAL_BUILD`). A `--config
   fixed` Rust build with a group on would take them too; none was found that differs, but it was not searched (Unknown).
 - **Padding:** a padded object is larger in Rust than in C++; nothing reads past a C++ object's end on purpose (Inferred).
+
+## The retired build (round 15 stage 2, 2026-12-23)
+
+The last data objects of the game's units leave C++ under `RUST_DATA_RETIRED` (row `data` of `--retire`, cargo feature `retired_data`);
+`src/rust/pathfinding/src/retired_data.rs` defines them under the same symbols:
+- the address tables `tables_game_gs_d`, `mem_time_ft_d`, `mem_time_timer_d`, `mem_time_ts_d`, `files_cmdline_head`, `tables_game_credits_text_width`,
+  and the names `tables_game_dlg_names`;
+- `lamp_glow_bitmap`, `lamp_glows`, `lamp_glow_count`, `build_stamp_checksum`, `build_stamp_expiry`, `build_stamp_name`;
+- `EAXDirectSoundCreate` of `src/link/x64_stubs.c`, which the retired link leaves out.
+
+The tables' entries were generated from the relocations of the C++ objects. The `startup_slot_*` flags go with the slots ([startup.md](startup.md), section 7).
+The data tables' function pointers (`gameseq_state_table`, the level script tables, the tutorial's conditions) name the C++ symbols; the owners' alias rows resolve them.

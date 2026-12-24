@@ -233,3 +233,18 @@ copied with its `.map`). The reference: this branch's settled build.
 
 **Not covered:** an exit with an effect stream open (`effect_stream_file`, section 4: `FileTrace` would log its close), the editor at exit, and
 the 32-bit and `--retire` builds.
+
+## 7. The retired build (round 15 stage 2, 2026-12-23)
+
+`link-build --retire all` has no C++ initialiser of the game's any more. `--rust`, `--rust-check` and the plain builds keep their slots.
+- **The list:** `src/rust/pathfinding/src/startup/order.rs`, a table of the start-up functions in the order `init-trace.mjs` observed on the retired exe
+  before the change. It is written by hand from now on: a new unit gets a row.
+- **When it runs:** first thing in `rs_main_loop_WinMain`. Before, the C runtime ran the slots before `main`. Between the two lies only the runtime's own
+  `main` (it cuts the command line), which touches nothing of the game (Inferred from crtexewin.c and `src/rust/game/src/main.rs`).
+- **The switches:** row `startup` of `--retire` (`RUST_STARTUP_RETIRED`, cargo feature `retired_startup`): `STARTUP_SLOT` is empty, `modern/rust_startup.cpp`
+  compiles to nothing, the `startup_c_*` constructors bind to the classes' own. The row needs `main_loop` (its WinMain runs the list) and every data
+  group; link-build refuses the list otherwise.
+- **`ui_radio_button`** has no constructor of its own: `startup_c_ui_radio_button` in order.rs runs the check box's and sets the radio button's table.
+- **No exit destructor** is registered (section 4: none is seen by a player or a file).
+- **Checking the order:** `init-order.mjs OLD NEW` reads the table `rs_startup_order` from the exe and compares it with the slots of the old one;
+  `init-trace.mjs` puts breakpoints on the table's functions and ends at `rs_host_display_init`, WinMain's next call.
