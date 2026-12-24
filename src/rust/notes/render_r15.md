@@ -22,7 +22,8 @@ in every other build nothing changed.
 
 ## Proof (2026-12-23, all Observed; the exe is `--retire all` of this branch)
 
-- 259 units, `unresolved 0; multiply defined 0`; `align-check`: 20,824 aligned memory operands, 0 misaligned.
+- `--rust` against the base build: 0 bytes differ in every section. Sweep: 5,618 match, 0 lost. The retired exe also links without `VULKAN_SDK` (not played).
+- 259 units, `unresolved 0; multiply defined 0`; `align-check`: 20,754 aligned memory operands, 0 misaligned.
 - `cpp-census --rest`: no function and no data of the 17 glue files is in the exe (host_gl and gr_stub have none of their own). Of the modules' original units, 8 start-up
   slots of 5 instructions are live (levelrender, render_scene, bmpman, effect_mem, gr, gr_3d, gr_line, vfx_mesh: the start-up lane's), and the functions the game never
   calls (dead in the original as well) stay in the units, unreachable.
@@ -37,3 +38,11 @@ in every other build nothing changed.
 - **The `.addr` table has 459 rows fewer** than the base retired build: the public C++ names that nothing uses any more have no alias. No scenario in `tools/repro/`
   and no tool that runs on a retired exe names one of them. An agent command with such an address waits 10 s and fails; an alias row brings the address back.
 - **Aliases are for C++ callers and the table only.** Rust calls the `rs_*` exports.
+
+## Checks that were empty at first (2026-12-24)
+
+- **`glue-rewire --make-ir` without `--features` compiles no `retired_*` feature**, so `--abi-check` saw none of `src/rewire/` and reported 0. With all of them: 58 of 22,055 calls
+  disagreed. 54 were the Direct3D and Glide stubs of `gr_stub.rs`, which declared no arguments (never reached); they declare them now. Four rows are left: `vk_log` (variadic on
+  both sides, the tool misreads it), `editor_world.rs`'s `matrix_mul` and `vector3_rotated` (no result declared) and `rs_ui_widgets_cb_is_checked` (u8 against bool), the
+  last three in other modules and harmless on x64 (Inferred).
+- `--verify` (on the `--rust` build, with the plain IR): 5,024 as the machine code says, 0 wrong, 181 it cannot decide (hand-written bodies and public C++ names, all lanes).
