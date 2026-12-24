@@ -222,6 +222,7 @@ pub mod host_jpeg;
 pub mod features;
 
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
+#[cfg(not(test))]
 pub mod rewire;
 
 // Round 15 stage 2 (2026-12-23, notes/data-move.md): the data objects the retired build no longer takes from C++.

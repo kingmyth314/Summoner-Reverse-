@@ -346,12 +346,13 @@ mod tests {
     }
 }
 
-/// Behind every call of the console's process_command (round 15 stage 2, 2026-12-23): in the retired build a wrong or missing argument does
-/// not jump over the caller's frame any more, so the command returns here, at the point the jump left it. Nothing in every other build. Only
+/// Behind every call of the console's process_command (round 15 stage 2, 2026-12-23): a wrong or missing argument does
+/// not jump over the caller's frame any more, so the command returns here, at the point where the original's jump left it. Only
 /// for functions without a result.
 #[allow(unused_macros)]
 macro_rules! console_stop {
     () => {
+        #[cfg(not(test))]
         if crate::console_saves::rs_console_saves_arg_error() {
             return;
         }

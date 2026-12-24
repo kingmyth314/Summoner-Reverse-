@@ -6,7 +6,6 @@
 
 use super::*;
 
-#[no_mangle]
 pub static Homogeneous_column: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
 
 fn tlen(v: &vector3) -> f32 {
@@ -50,11 +49,11 @@ pub unsafe extern "C" fn rs_cb_matrix_negated_b(v: *const vector3, out: *mut vec
 pub unsafe extern "C" fn rs_cb_matrix_near_equal(a: *const vector3, b: *const vector3) -> i32 {
     (((*a).x - (*b).x).abs() < 1e-4 && ((*a).y - (*b).y).abs() < 1e-4 && ((*a).z - (*b).z).abs() < 1e-4) as i32
 }
-#[no_mangle]
+#[export_name = "rs_engine_misc_atan2_fast"]
 pub extern "C" fn rs_cb_matrix_atan2_fast(y: f32, x: f32) -> f32 {
     y.atan2(x)
 }
-#[no_mangle]
+#[export_name = "rs_engine_misc_cross_2d"]
 pub extern "C" fn rs_cb_matrix_cross_2d(ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
     ax * by - ay * bx
 }

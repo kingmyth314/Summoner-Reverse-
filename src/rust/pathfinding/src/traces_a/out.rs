@@ -431,7 +431,7 @@ mod tests {
     fn fnv() {
         let mut h = Fnv::new();
         h.bytes(b"a");
-        assert_eq!(h.h, 0xaf63dc4c8601ec8c);
+        assert_eq!(h.h, 4953267810257967366); // with the traces' own basis (FNV_BASIS), not the published one
         let mut a = Fnv::new();
         a.fbits(0xffc0_0001);
         let mut b = Fnv::new();

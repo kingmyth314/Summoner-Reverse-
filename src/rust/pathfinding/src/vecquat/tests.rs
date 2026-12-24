@@ -8,11 +8,11 @@ use super::*;
 
 static mut FRAND_NEXT: f32 = 0.5;
 
-#[no_mangle]
+#[export_name = "rs_engine_misc_frand"]
 pub unsafe extern "C" fn rs_cb_vq_frand() -> f32 {
     FRAND_NEXT
 }
-#[no_mangle]
+#[export_name = "rs_engine_misc_frand_range"]
 pub unsafe extern "C" fn rs_cb_vq_frand_range(lo: f32, hi: f32) -> f32 {
     lo + FRAND_NEXT * (hi - lo)
 }

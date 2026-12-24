@@ -75,8 +75,11 @@ const _: () = assert!(size_of::<quaternion>() == 16);
 
 // ---- What the C++ owns, and the shims -----------------------------------------------------------------------------
 
+#[cfg(test)]
+use tests::Homogeneous_column;
 extern "C" {
     /// matrix.cpp's {0, 0, 0, 1} (0x5a7480), the implicit fourth column of matrix43::operator*.
+    #[cfg(not(test))]
     static Homogeneous_column: [f32; 4];
 
     // The C runtime's, as the C++ calls them.
