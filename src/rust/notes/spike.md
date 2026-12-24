@@ -253,3 +253,38 @@ lane (Inferred): the 87 initialisers (of which the start-up slots) can become on
 Game folders `rebuilt-test` and `rebuilt-test2` (two runs at a time), 16:39 to 17:02; exes copied in as `Sum-spikeret-<a..d>`, `Sum-spikecar-<a..d>`
 with their `.addr` and removed by those names after each scenario; `ls_core-save-load`'s `quicksave.sav` put back after each build. The
 `init-trace` runs held a game slot but used no folder. Runs from before the crash of 16:15 were discarded; all of the above is from after it.
+
+## Round 15 stage 2: the cargo exe from the start-up lane's retired build (2026-12-23)
+
+`spike-build --from` the `--retire all` folder links and starts with no C++ initialiser slot and no C++ `WinMain`: the Rust `main` of `src/rust/game` calls the Rust
+`WinMain` (`rewire/main_loop.rs`), which runs the start-up list first (Observed, `init-trace.mjs --main`: `main` after 5 initialisers, then `WinMain`, then the 67 of
+the table in order).
+
+**What it still takes from C++ (Observed, `llvm-nm` on the 415 objects of `objs-x64.rsp`, on this lane's branch alone).** 260 objects define nothing and can be left
+out now. 155 define something:
+- the glue of 113 modules, which the other lanes of stage 2 empty:
+  `ai`, `ai_combat`, `ai_groups`, `ai_move`, `ai_think`, `allocators`, `automap`, `avoidance`, `bitmaps`, `boss_ai`, `ca_mesh`, `camera`,
+  `char_harm`, `char_motion`, `char_records`, `character_instance`, `characterinfo`, `characters`, `combat`, `console_saves`, `conversation`,
+  `cutscene`, `dialogue`, `ds_layer`, `editor_files`, `editor_windows`, `editor_world`, `effect_mem`, `engine_misc`, `evil_joseph`, `features`,
+  `file_objects`, `files`, `fx`, `game_misc`, `game_sound`, `gameplay`, `gametarget`, `ghost_rider`, `gl_backend`, `goals_doors`, `gr2d`, `gr3d`,
+  `harness`, `host_display`, `host_jpeg`, `host_keys`, `host_vk_device`, `hud`, `input_os`, `inventory`, `items`, `khosani_lab`, `late_bosses`,
+  `level_load`, `levelrender`, `lights`, `listbox`, `localize`, `ls_common`, `ls_core`, `ls_iona`, `ls_lenele`, `ls_temples`, `ls_wolong`,
+  `ls_world`, `mainmenu`, `matrix`, `mem_time`, `movies`, `mp_shared`, `object_life`, `objects`, `options`, `parse_strings`, `party_inventory`,
+  `path_assets`, `pathfinding`, `pfgeom`, `phoenix`, `player`, `pyrul_machival`, `registry`, `render_scene`, `saveload`, `scene_effects`, `serpent`,
+  `shops`, `side_screens`, `skeleton`, `skill_spell`, `small_bosses`, `sndstream`, `sound_lib`, `spells`, `status`, `table_image`, `tables_game`,
+  `tables_levels`, `tentacle`, `tiger`, `traces_a`, `traces_b`, `ui_core`, `ui_gadget`, `ui_screens`, `ui_widgets`, `ui_window`, `vecquat`, `vfile`,
+  `vfx`, `vfx_lines`, `visibility_states`;
+- 42 other objects. The census finds live functions only in 7 of the game's units among them (marked with a star; 19 functions, 88 instructions); the other game units hold
+  dead code only, so the merge can drop those objects as soon as the link needs no name of theirs:
+  `experimental_repro`, `game_combat *`, `game_conversation`, `game_s3d`, `game_unnamed_decals_0x4bbe80`, `game_unnamed_fx_0x489c40 *`,
+  `game_unnamed_states_0x431870`, `modern_registry`, `modern_repro`, `vsdk_character`, `vsdk_cmdline *`, `vsdk_console *`, `vsdk_effect_mem *`,
+  `vsdk_gr`, `vsdk_gr_font`, `vsdk_matrix`, `vsdk_memory`, `vsdk_norlsallocpool`, `vsdk_registry`, `vsdk_skeleton`, `vsdk_stringpool`,
+  `vsdk_unnamed_attached_lights_0x51fb10`, `vsdk_unnamed_bezier_0x558a30`, `vsdk_unnamed_build_stamp_0x52f450`, `vsdk_unnamed_clip_0x5590b0`,
+  `vsdk_unnamed_debug_stubs_0x531c10`, `vsdk_unnamed_gr_3d_0x50d9b0`, `vsdk_unnamed_gr_line_0x53e520`, `vsdk_unnamed_lights_0x51e070`,
+  `vsdk_unnamed_linefile_0x558340`, `vsdk_unnamed_listbox_0x52ca60`, `vsdk_unnamed_movie_0x5172f0 *`, `vsdk_unnamed_os_0x531bf0`,
+  `vsdk_unnamed_poly_clip_0x5519c0`, `vsdk_unnamed_poly_split_0x55f110`, `vsdk_unnamed_string_0x5566e0 *`, `vsdk_unnamed_time_format_0x532660`,
+  `vsdk_unnamed_ui_manager_0x52f570`, `vsdk_unnamed_ui_slider_0x55e040`, `vsdk_unnamed_vfx_channel_0x55b440`, `vsdk_unnamed_vfx_material_0x564d70`,
+  `vsdk_window`.
+
+`clang_support.obj` and `x64_stubs.c` are out (`harness` and `data` rows). `build.rs` links the C++ archive whole; with an empty object list the archive, `libc++` and its one
+initialiser (`chrono`) can go too.
