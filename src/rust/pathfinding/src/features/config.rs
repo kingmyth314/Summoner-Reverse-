@@ -1,7 +1,6 @@
 //! experimental/exp_config.cpp: summonerfix.ini next to the exe and experimental.log. The public exp_log is variadic and stays in
 //! the glue (Rust cannot define one); it formats the line and hands it to `rs_ft_log_line` here when the Rust host runs.
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int};
 
 static mut INI_PATH: [c_char; MAX_PATH] = [0; MAX_PATH];
@@ -45,26 +44,17 @@ pub unsafe fn ini_string(section: *const c_char, key: *const c_char, def: *const
 
 #[export_name = "_Z11exp_ini_intPKcS0_i"]
 pub unsafe extern "C" fn exp_ini_int(section: *const c_char, key: *const c_char, def: c_int) -> c_int {
-    if host_cpp() {
-        return (ft_cpp.exp_ini_int.unwrap())(section, key, def);
-    }
     ini_int(section, key, def)
 }
 
 #[export_name = "_Z14exp_ini_stringPKcS0_S0_Pci"]
 pub unsafe extern "C" fn exp_ini_string(section: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char,
                                         n: c_int) -> c_int {
-    if host_cpp() {
-        return (ft_cpp.exp_ini_string.unwrap())(section, key, def, out, n);
-    }
     ini_string(section, key, def, out, n)
 }
 
 #[export_name = "_Z14exp_fix_opt_inPKc"]
 pub unsafe extern "C" fn exp_fix_opt_in(key: *const c_char) -> c_int {
-    if host_cpp() {
-        return (ft_cpp.exp_fix_opt_in.unwrap())(key);
-    }
     (ini_int(cs!("Fixes"), cs!("Enabled"), 1) != 0 && ini_int(cs!("Fixes"), key, 0) != 0) as c_int
 }
 

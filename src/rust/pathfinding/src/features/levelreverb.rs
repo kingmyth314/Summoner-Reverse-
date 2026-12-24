@@ -3,16 +3,12 @@
 use super::config::ini_int;
 use super::pure;
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int, c_void};
 
 static mut ENABLED: c_int = -1;
 
 #[export_name = "_Z16exp_level_reverbPKc"]
 pub unsafe extern "C" fn exp_level_reverb(name: *const c_char) {
-    if host_cpp() {
-        return (ft_cpp.exp_level_reverb.unwrap())(name);
-    }
     if ENABLED < 0 {
         ENABLED = ini_int(cs!("Experimental"), cs!("LevelReverb"), 0);
     }

@@ -3,7 +3,6 @@
 use super::config::{ini_int, ini_string};
 use super::pure;
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int, c_void};
 
 /// Read by FrameDone (vsdk/frametime.cpp, and the Rust mem_time through its table): nonzero = carry the millisecond fraction.
@@ -181,16 +180,10 @@ pub unsafe fn frame() {
 
 #[export_name = "_Z16exp_display_initv"]
 pub unsafe extern "C" fn exp_display_init() {
-    if host_cpp() {
-        return (ft_cpp.exp_display_init.unwrap())();
-    }
     init();
 }
 
 #[export_name = "_Z17exp_display_framev"]
 pub unsafe extern "C" fn exp_display_frame() {
-    if host_cpp() {
-        return (ft_cpp.exp_display_frame.unwrap())();
-    }
     frame();
 }

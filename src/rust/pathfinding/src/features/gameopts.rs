@@ -3,7 +3,6 @@
 use super::config::{ini_int, ini_string};
 use super::pure;
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::c_char;
 
 /// Read by hud_interact_nearest (new_hud.cpp), 5.0. The data of both hosts (the C++ declares it extern under RUST_HOST_FEATURES).
@@ -21,9 +20,6 @@ unsafe fn gameopts_float(key: *const c_char) -> f32 {
 
 #[export_name = "_Z21exp_game_options_initv"]
 pub unsafe extern "C" fn exp_game_options_init() {
-    if host_cpp() {
-        return (ft_cpp.exp_game_options_init.unwrap())();
-    }
     let mut v = gameopts_float(cs!("CameraZoomMax"));
     if pure::gameopts_zoom_ok(v) {
         ft_set_camera_zoom_max(v);

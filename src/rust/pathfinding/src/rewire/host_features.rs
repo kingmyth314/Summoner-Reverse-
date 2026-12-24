@@ -173,22 +173,8 @@ pub unsafe extern "C" fn ft_ui_input_locked() -> i32 {
 //
 // The rest of modern/rust_features.cpp. The File objects are 0x118 bytes (FileStore); the constants and the offsets are the C++ object's.
 
-use crate::features::sys::{FtCpp, EaxListenerProps, FT_CPP_COUNT, K_END, K_END_MARK};
+use crate::features::sys::{EaxListenerProps, K_END, K_END_MARK};
 use core::ffi::{c_char, c_int, c_void, VaList};
-
-/// `const FtCpp ft_cpp = {...}` without the C++ reference: the count, then every entry NULL.
-#[no_mangle]
-pub static ft_cpp: FtCpp = {
-    let mut t: FtCpp = unsafe { core::mem::zeroed() };
-    t.count = FT_CPP_COUNT;
-    t
-};
-
-/// `[Debug] RustHost`: `return 1;` when the C++ is retired.
-#[no_mangle]
-pub unsafe extern "C" fn ft_host() -> c_int {
-    1
-}
 
 /// `const long long ft_consts[]`: GF_SINGLE_PLAYER, GF_MULTIPLAYER, GF_CUTSCENE, GF_CONVERSATION, GF_NO_INPUT, GF_PARTY_DEAD,
 /// GF_ESCAPE_CUTSCENE, GF_NO_RENDER, GF_NO_CLEAR, GF_NO_FLIP, GF_SCREENSHOT, MAX_BITMAPS, GR_OPENGL, GR_DIRECT3D, GR_GLIDE, MAX_TIME,

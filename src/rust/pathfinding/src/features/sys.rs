@@ -1,6 +1,6 @@
 //! The features' calls out: the C runtime (the same functions the C++ calls: sscanf, sprintf, _snprintf, atof, fopen ...), Win32,
-//! the game's functions by their C++ names, and the glue (src/decomp/modern/rust_features.cpp): the table of the C++ reference
-//! (`ft_cpp`), the constants (`ft_consts`) and the game's values that need C++ types.
+//! the game's functions by their C++ names, and the glue (src/decomp/modern/rust_features.cpp): the
+//! constants (`ft_consts`) and the game's values that need C++ types.
 #![allow(dead_code)]
 
 use core::ffi::{c_char, c_int, c_void};
@@ -106,58 +106,6 @@ extern "C" {
                                                              fv: *const f32, nf: c_int, mode: *const u32)>;
 }
 
-/// The C++ reference's entry points (rust_features.cpp's ft_cpp; the same field order). All NULL when retired.
-#[repr(C)]
-pub struct FtCpp {
-    pub count: i64,
-    pub exp_ini_int: Option<unsafe extern "C" fn(*const c_char, *const c_char, c_int) -> c_int>,
-    pub exp_ini_string: Option<unsafe extern "C" fn(*const c_char, *const c_char, *const c_char, *mut c_char, c_int) -> c_int>,
-    pub exp_fix_opt_in: Option<unsafe extern "C" fn(*const c_char) -> c_int>,
-    pub exp_game_options_init: Option<unsafe extern "C" fn()>,
-    pub exp_level_reverb: Option<unsafe extern "C" fn(*const c_char)>,
-    pub exp_cheats_load_keys: Option<unsafe extern "C" fn()>,
-    pub exp_cheats_init: Option<unsafe extern "C" fn()>,
-    pub exp_cheat_scale_xp: Option<unsafe extern "C" fn(c_int) -> c_int>,
-    pub exp_cheat_key: Option<unsafe extern "C" fn(c_int)>,
-    pub exp_ws_full_panel: Option<unsafe extern "C" fn() -> bool>,
-    pub ui_gr_bitmap: Option<unsafe extern "C" fn(c_int, c_int, c_int, u32)>,
-    pub ui_gr_bitmap_ex: Option<unsafe extern "C" fn(c_int, c_int, c_int, c_int, c_int, c_int, c_int, u32)>,
-    pub ui_gr_bitmap_stretched: Option<unsafe extern "C" fn(c_int, c_int, c_int, c_int, c_int, c_int, c_int, c_int, c_int, u32)>,
-    pub ui_gr_bitmap_float: Option<unsafe extern "C" fn(c_int, f32, f32, f32, f32, u32)>,
-    pub ui_gr_string: Option<unsafe extern "C" fn(c_int, c_int, *const c_char, c_int, u32)>,
-    pub ui_gr_rect: Option<unsafe extern "C" fn(c_int, c_int, c_int, c_int, u32, f32)>,
-    pub ui_gr_line: Option<unsafe extern "C" fn(f32, f32, f32, f32, u32)>,
-    pub ui_set_clip: Option<unsafe extern "C" fn(c_int, c_int, c_int, c_int)>,
-    pub ui_gr_get_clip: Option<unsafe extern "C" fn(*mut c_int, *mut c_int, *mut c_int, *mut c_int)>,
-    pub ui_gr_screen_width: Option<unsafe extern "C" fn() -> c_int>,
-    pub ui_gr_screen_height: Option<unsafe extern "C" fn() -> c_int>,
-    pub exp_ws_real_screen_height: Option<unsafe extern "C" fn() -> c_int>,
-    pub ui_mouse_get_pos: Option<unsafe extern "C" fn(*mut c_int, *mut c_int, *mut c_int) -> c_int>,
-    pub exp_ws_mouse_tick: Option<unsafe extern "C" fn(*mut c_int, *mut c_int, *mut c_int) -> c_int>,
-    pub exp_ws_side_panel_begin: Option<unsafe extern "C" fn(bool) -> c_int>,
-    pub exp_ws_side_panel_end: Option<unsafe extern "C" fn(c_int)>,
-    pub exp_ws_view_width: Option<unsafe extern "C" fn() -> c_int>,
-    pub exp_ws_view_height: Option<unsafe extern "C" fn() -> c_int>,
-    pub exp_ws_panel_width: Option<unsafe extern "C" fn(c_int) -> c_int>,
-    pub exp_bm_entries_allocated: Option<unsafe extern "C" fn(c_int, c_int)>,
-    pub exp_bm_loaded: Option<unsafe extern "C" fn(c_int, c_int, *const c_char, c_int, c_int, bool)>,
-    pub exp_bm_nominal_size: Option<unsafe extern "C" fn(c_int, *mut c_int, *mut c_int) -> bool>,
-    pub exp_font_hires: Option<unsafe extern "C" fn(*mut c_void)>,
-    pub exp_bm_real_point: Option<unsafe extern "C" fn(c_int, *mut c_int, *mut c_int, c_int) -> c_int>,
-    pub exp_autosave_init: Option<unsafe extern "C" fn()>,
-    pub exp_autosave_frame: Option<unsafe extern "C" fn()>,
-    pub exp_autosave_level_loaded: Option<unsafe extern "C" fn(bool)>,
-    pub exp_autosave_enabled: Option<unsafe extern "C" fn() -> bool>,
-    pub exp_display_init: Option<unsafe extern "C" fn()>,
-    pub exp_display_frame: Option<unsafe extern "C" fn()>,
-    pub exp_frame_begin: Option<unsafe extern "C" fn()>,
-    pub exp_frame_end: Option<unsafe extern "C" fn()>,
-    pub exp_level_loaded: Option<unsafe extern "C" fn(bool)>,
-}
-/// The entry points in FtCpp (its count field says the C++'s).
-pub const FT_CPP_COUNT: i64 = 43;
-const _: () = assert!(core::mem::size_of::<FtCpp>() == 8 * (1 + FT_CPP_COUNT as usize));
-
 // ft_consts' indices (rust_features.cpp, the same order).
 pub const K_GF_SINGLE_PLAYER: usize = 0;
 pub const K_GF_MULTIPLAYER: usize = 1;
@@ -201,9 +149,7 @@ pub struct EaxListenerProps {
 const _: () = assert!(core::mem::size_of::<EaxListenerProps>() == 0x38);
 
 extern "C" {
-    pub static ft_cpp: FtCpp;
     pub static ft_consts: [i64; K_END + 1];
-    pub fn ft_host() -> c_int;
     pub fn ft_experimental() -> c_int;
     // gameopts
     pub fn ft_set_camera_zoom_max(v: f32);

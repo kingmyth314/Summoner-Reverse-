@@ -4,7 +4,6 @@
 use super::config::ini_int;
 use super::pure::{self, AUTOSAVE_MAX_SAVES, AUTOSAVE_MAX_SLOTS, AUTOSAVE_SETTLE_SECONDS};
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int, c_void};
 
 static mut ON: bool = false;
@@ -264,32 +263,20 @@ pub unsafe fn level_loaded(ok: bool) {
 
 #[export_name = "_Z17exp_autosave_initv"]
 pub unsafe extern "C" fn exp_autosave_init() {
-    if host_cpp() {
-        return (ft_cpp.exp_autosave_init.unwrap())();
-    }
     init();
 }
 
 #[export_name = "_Z18exp_autosave_framev"]
 pub unsafe extern "C" fn exp_autosave_frame() {
-    if host_cpp() {
-        return (ft_cpp.exp_autosave_frame.unwrap())();
-    }
     frame();
 }
 
 #[export_name = "_Z25exp_autosave_level_loadedb"]
 pub unsafe extern "C" fn exp_autosave_level_loaded(ok: bool) {
-    if host_cpp() {
-        return (ft_cpp.exp_autosave_level_loaded.unwrap())(ok);
-    }
     level_loaded(ok);
 }
 
 #[export_name = "_Z20exp_autosave_enabledv"]
 pub unsafe extern "C" fn exp_autosave_enabled() -> bool {
-    if host_cpp() {
-        return (ft_cpp.exp_autosave_enabled.unwrap())();
-    }
     ON
 }

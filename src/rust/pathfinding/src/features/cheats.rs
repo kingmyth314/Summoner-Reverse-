@@ -3,7 +3,6 @@
 use super::config::{ini_int, ini_string};
 use super::pure;
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int};
 
 static mut XP_MULT: f32 = 1.0;
@@ -35,9 +34,6 @@ unsafe fn load_keys() {
 
 #[export_name = "_Z20exp_cheats_load_keysv"]
 pub unsafe extern "C" fn exp_cheats_load_keys() {
-    if host_cpp() {
-        return (ft_cpp.exp_cheats_load_keys.unwrap())();
-    }
     load_keys();
 }
 
@@ -57,25 +53,16 @@ pub unsafe fn init() {
 
 #[export_name = "_Z15exp_cheats_initv"]
 pub unsafe extern "C" fn exp_cheats_init() {
-    if host_cpp() {
-        return (ft_cpp.exp_cheats_init.unwrap())();
-    }
     init();
 }
 
 #[export_name = "_Z18exp_cheat_scale_xpi"]
 pub unsafe extern "C" fn exp_cheat_scale_xp(xp: c_int) -> c_int {
-    if host_cpp() {
-        return (ft_cpp.exp_cheat_scale_xp.unwrap())(xp);
-    }
     pure::cheat_scale_xp(xp, XP_MULT)
 }
 
 #[export_name = "_Z13exp_cheat_keyi"]
 pub unsafe extern "C" fn exp_cheat_key(scan: c_int) {
-    if host_cpp() {
-        return (ft_cpp.exp_cheat_key.unwrap())(scan);
-    }
     let mut msg = [0 as c_char; 64];
     if scan == 0 || (scan != GOLD_SCAN && scan != SKILL_SCAN) || ft_gameseq_state_cur() != 4 {
         return;

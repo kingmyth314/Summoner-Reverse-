@@ -4,7 +4,6 @@
 use super::config::ini_int;
 use super::pure;
 use super::sys::*;
-use super::host_cpp;
 use core::ffi::{c_char, c_int, c_void};
 
 /// bm_bitmaps' entries (vsdk/bmpman/bmpman.h MAX_BITMAPS; features.rs checks it against the glue's).
@@ -58,17 +57,11 @@ unsafe fn entries_allocated(index: c_int, count: c_int) {
 
 #[export_name = "_Z24exp_bm_entries_allocatedii"]
 pub unsafe extern "C" fn exp_bm_entries_allocated(index: c_int, count: c_int) {
-    if host_cpp() {
-        return (ft_cpp.exp_bm_entries_allocated.unwrap())(index, count);
-    }
     entries_allocated(index, count);
 }
 
 #[export_name = "_Z13exp_bm_loadediiPKciib"]
 pub unsafe extern "C" fn exp_bm_loaded(index: c_int, count: c_int, filename: *const c_char, w: c_int, h: c_int, reduced: bool) {
-    if host_cpp() {
-        return (ft_cpp.exp_bm_loaded.unwrap())(index, count, filename, w, h, reduced);
-    }
     entries_allocated(index, count);
     if !hires_on() || reduced {
         return;
@@ -100,17 +93,11 @@ unsafe fn nominal_size(index: c_int, w: *mut c_int, h: *mut c_int) -> bool {
 
 #[export_name = "_Z19exp_bm_nominal_sizeiPiS_"]
 pub unsafe extern "C" fn exp_bm_nominal_size(index: c_int, w: *mut c_int, h: *mut c_int) -> bool {
-    if host_cpp() {
-        return (ft_cpp.exp_bm_nominal_size.unwrap())(index, w, h);
-    }
     nominal_size(index, w, h)
 }
 
 #[export_name = "_Z14exp_font_hiresP4Font"]
 pub unsafe extern "C" fn exp_font_hires(f: *mut c_void) {
-    if host_cpp() {
-        return (ft_cpp.exp_font_hires.unwrap())(f);
-    }
     if !hires_on() || ft_gr_mode() as i64 != k(K_GR_OPENGL) {
         return;
     }
@@ -150,9 +137,6 @@ pub unsafe extern "C" fn exp_font_hires(f: *mut c_void) {
 
 #[export_name = "_Z17exp_bm_real_pointiPiS_i"]
 pub unsafe extern "C" fn exp_bm_real_point(bm: c_int, x: *mut c_int, y: *mut c_int, nominal_w: c_int) -> c_int {
-    if host_cpp() {
-        return (ft_cpp.exp_bm_real_point.unwrap())(bm, x, y, nominal_w);
-    }
     let index = bm_get_current_frame(bm);
     let (mut nw, mut nh) = (0, 0);
     if index < 0 || !nominal_size(index, &mut nw, &mut nh) {
