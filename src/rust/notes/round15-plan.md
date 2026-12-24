@@ -169,3 +169,16 @@ inventory of every C runtime function the crate uses). The game agent follows wh
 Windows has neither Direct3D 7 nor Glide, so it would be a new renderer, which Vulkan already is. The 64-bit builds, C++ and Rust alike, answer OpenGL
 for `Renderer=Direct3D` or `Glide` and for `-direct3d`, and log one line; the back ends become stubs in the retired build (lane `mp_shared`). The original 32-bit
 game keeps both through dgVoodoo 2, so SummonerFixConfig still lists them, marked "32-bit games only".
+
+**Stage 1 merged, 2026-12-23 21:00 to 22:00 (Observed unless marked):** all seven lanes, the Bink decoder (`[Debug] MovieDecoder=rust`, default still FFmpeg) and the
+golden traces (461 scenarios; `tools/golden-diff.mjs`). `--retire all`, `--rust` and `--rust-check` link with unresolved 0 and multiply defined 0; the strict sweep
+5,618, 0 lost; align-check 0. Then the rewiring tool was applied to every module at once (5,005 of 7,637 declarations bound; the `--rust` exe's
+code and data sections stay byte for byte the same), so stage 2's lanes start with what needs a hand.
+- **Fault F1, found by the game agent and fixed:** in the retired build a console command without its argument ended the process. The console's error jump
+  (`longjmp`) unwinds, Windows asked `rust_eh_personality`, and the stub returned nothing, so Windows took a leftover register for its answer. It returns
+  ExceptionContinueSearch now. The search for a crash's handler goes through the same stub (Inferred: crash reports could have been lost).
+- **Bink:** the picture is bit-exact on all 5,139 frames; 0.054% of the sound samples differ from FFmpeg's by 1 (the owner is asked).
+- **Left in the retired exe:** 91 small functions of the game's units, 3,738 of glue, 26 virtual tables, about 575 data objects.
+
+**Stage 2 launched 2026-12-23 22:10 from edc85a1c, 8 lanes:** scripts, render, screens, characters, world, system (the glue by module), objects (virtual tables, constructors,
+the widget classes), startdata (the start-up list, `WinMain`, the data). The acceptance batch of stage 1 goes on beside it on the bulk-rewired exe.
