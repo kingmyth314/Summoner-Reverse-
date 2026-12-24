@@ -68,6 +68,7 @@ int Common_block_index;                 // 0x2693050
 void *Common_block_allocations[2];      // 0x2693054
 #endif   // data-to-rust
 
+#ifndef RUST_ALLOCATORS_RETIRED   // round 15 stage 2: retired, the rest of this unit is Rust or was never reached
 #ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ALLOCATORS
 // The global operators cannot be renamed by a #define of their name: under RUST_ALLOCATORS the five below become
@@ -327,4 +328,5 @@ void deallocate_from_commonblock(void *p)
 #ifdef RUST_ALLOCATORS
 #undef deallocate_from_commonblock
 #endif
+#endif // RUST_ALLOCATORS_RETIRED
 #endif // RUST_ALLOCATORS_RETIRED

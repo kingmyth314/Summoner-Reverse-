@@ -22,6 +22,7 @@
 #include "engine/rust/mem_time_rust.h"
 #endif
 
+#ifndef RUST_MEM_TIME_RETIRED   // round 15 stage 2: retired, the rest of this unit is Rust or was never reached
 #ifndef RUST_MEM_TIME_RETIRED   // link-build --retire: src/rust/notes/retire.md
 // 0x531c10  Confidence: exact (no direct caller found in the code; the signature from its body).
 int stricmp_wrapper(const char *a, const char *b)
@@ -76,4 +77,5 @@ void debug_noop_disp_rate(int a, const char *name, unsigned char display)
 #undef debug_noop_cleanup
 #undef debug_noop_disp_rate
 #endif
+#endif // RUST_MEM_TIME_RETIRED
 #endif // RUST_MEM_TIME_RETIRED

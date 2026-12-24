@@ -18,7 +18,7 @@
 //     GameTimer::read / write: the file int is read (written) once by the glue; the C++ side is the body's
 //     SetTimeout(int) (write_int(GetRemainingTime())). DebugError: the C++ never returns; the comparison is made in
 //     its exit recorder, before the real exit.
-#ifdef RUST_MEM_TIME
+#if defined(RUST_MEM_TIME) && !defined(RUST_MEM_TIME_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

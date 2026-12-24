@@ -1320,3 +1320,17 @@ macro_rules! cfmt_sscanf {
 }
 #[allow(unused_imports)]
 pub(crate) use cfmt_sscanf as sscanf;
+
+/// `_vsnprintf`, for a Rust variadic of a retired build (at the end: a line added above moves the panic locations of every build).
+#[cfg(any(feature = "retired_files", feature = "retired_host_display"))]
+#[inline(never)]
+pub unsafe fn vsnprintf_ms(buf: *mut c_char, cap: usize, fmt: *const c_char, args: VaList<'_>) -> c_int {
+    let mut b = Buf { p: buf as *mut u8, cap: if buf.is_null() { 0 } else { cap }, n: 0 };
+    let mut o = Out { s: &mut b, n: 0 };
+    let ok = run(&mut o, fmt, &mut ListArgs(args));
+    let n = o.n;
+    if !buf.is_null() && b.n < cap {
+        *buf.add(if ok { b.n } else { 0 }) = 0;
+    }
+    if !ok || !buf.is_null() && n > cap { -1 } else { n as c_int }
+}

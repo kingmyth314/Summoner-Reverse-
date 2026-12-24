@@ -187,7 +187,7 @@ static inline void exp_module_frames()
 #ifdef RUST_FILES
     rust_files_frame();
 #endif
-#ifdef RUST_MEM_TIME
+#if defined(RUST_MEM_TIME) && !defined(RUST_MEM_TIME_RETIRED)
     rust_mem_time_frame();
 #endif
 #ifdef RUST_INPUT_OS
@@ -286,7 +286,7 @@ static inline void exp_module_frames()
 #ifdef RUST_CHAR_RECORDS
     rust_char_records_frame();
 #endif
-#ifdef RUST_ALLOCATORS
+#if defined(RUST_ALLOCATORS) && !defined(RUST_ALLOCATORS_RETIRED)
     rust_allocators_frame();
 #endif
 #ifdef RUST_FILE_OBJECTS
@@ -526,7 +526,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_FILES
     rust_files_level_loaded();
 #endif
-#ifdef RUST_MEM_TIME
+#if defined(RUST_MEM_TIME) && !defined(RUST_MEM_TIME_RETIRED)
     rust_mem_time_level_loaded();
 #endif
 #ifdef RUST_INPUT_OS
@@ -625,7 +625,7 @@ static inline void exp_module_level_loaded(bool ok)
 #ifdef RUST_CHAR_RECORDS
     rust_char_records_level_loaded();
 #endif
-#ifdef RUST_ALLOCATORS
+#if defined(RUST_ALLOCATORS) && !defined(RUST_ALLOCATORS_RETIRED)
     rust_allocators_level_loaded();
 #endif
 #ifdef RUST_FILE_OBJECTS

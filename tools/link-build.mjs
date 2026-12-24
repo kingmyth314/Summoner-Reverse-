@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { cargoBuildRust, INSTRUMENTS, HOST_PARTS } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
 import { parseData, SWITCHES } from "./data-groups.mjs";
+import systemAliases from "./retire-aliases-system.mjs";
 import { createHash } from "node:crypto";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -315,6 +316,8 @@ const RETIRE = {
   mp_stub: { ...bodiesOnly("MP_STUB", ["game/multi_chattracker.cpp", "game/multi_door.cpp", "game/multichat.cpp", "game/multicontainer.cpp", "game/multiendgame.cpp", "game/multiplayerdata.cpp", "game/multisave.cpp", "game/multispell.cpp", "game/multitrade.cpp", "game/new_charselect.cpp", "game/new_gamecreate.cpp", "game/new_gamelist.cpp", "game/new_int_multi_update.cpp", "game/new_itemtrade.cpp", "game/new_levelselect.cpp", "game/new_multi.cpp", "game/new_multichat.cpp", "game/new_pxo_banner.cpp", "game/new_pxochat.cpp", "game/unnamed_equip_packets_0x4878a0.cpp", "game/unnamed_gamelist_0x4705b0.cpp", "game/unnamed_gtrack_0x4ae330.cpp", "game/unnamed_kick_0x471df0.cpp", "game/unnamed_lobby_0x43ef30.cpp", "game/unnamed_mlayout_0x43f9d0.cpp", "game/unnamed_mp_join_0x4ab0f0.cpp", "game/unnamed_mp_objects_0x47f860.cpp", "game/unnamed_mpmenus_0x43eb00.cpp", "game/unnamed_netpackets_0x441820.cpp", "game/unnamed_netsession_0x440b40.cpp", "game/unnamed_swi_0x488230.cpp", "game/unnamed_utrack_0x48d7c0.cpp", "vsdk/unnamed_ftp_0x559ea0.cpp", "vsdk/unnamed_http_0x55a8e0.cpp", "vsdk/unnamed_inetgetfile_0x51b760.cpp", "vsdk/unnamed_net_0x517590.cpp"]), glue: "modern/rust_mp_shared.cpp" },
   gr_stub: { ...bodiesOnly("GR_STUB", ["vsdk/gr_direct3d.cpp", "vsdk/gr_glide.cpp", "vsdk/unnamed_d3d_tcache_0x54bb30.cpp", "game/levelrender.cpp"]), glue: "modern/rust_gr2d.cpp" },
 };
+// Round 15 stage 2 (s2_system): the names of its modules that other C++ and the .addr table still ask for.
+for (const [m, rows] of Object.entries(systemAliases)) RETIRE[m].aliases = [...RETIRE[m].aliases, ...rows];
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
 // the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
 const retireAsked = String(opt("--retire", "")).split(",").map((m) => m.trim()).filter(Boolean), retireAll = retireAsked.includes("all");
