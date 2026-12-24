@@ -6,7 +6,8 @@
 //! Most are tables of pointers that once told the Rust where the C++'s file statics lie. The Rust owns those since round 13, so each
 //! entry here is that object's own symbol. The entries were written from the relocations of the C++ object files, not by hand
 //! (offsets into a structure are the machine code's). The tables of cmdline, frametime, timer and
-//! timestamp and the build stamp belong to their modules: rewire/ under retired_files and retired_mem_time.
+//! timestamp and the build stamp belong to their modules: rewire/ under retired_files and retired_mem_time;
+//! gamesound's is in tables_game.rs.
 #![allow(non_upper_case_globals, non_snake_case, dead_code)]
 use crate::data::{Al16, S};
 use core::ffi::{c_char, c_int, c_void};
@@ -154,37 +155,6 @@ pub mod main_loop {
         string_buffer: &raw mut string_buffer as _,
         next_arg: &raw mut next_arg as _,
         cmdline: [&raw mut cmdline_param_port as _, &raw mut cmdline_param_directsound3d as _, &raw mut cmdline_param_eax as _, &raw mut cmdline_param_pack as _, &raw mut cmdline_param_glide as _, &raw mut cmdline_param_direct3d as _, &raw mut cmdline_param_800 as _, &raw mut cmdline_param_1024 as _, &raw mut cmdline_param_dsinit as _],
-    });
-}
-
-/// game/gamesound.cpp's `tables_game_gs_d`.
-#[cfg(feature = "retired_data")]
-#[rustfmt::skip]
-pub mod tables_game_gs {
-    use super::*;
-    use crate::tables_game::GsData;
-    extern "C" {
-        #[link_name = "game_gamesound$_ZL18surface_type_names"] static mut surface_type_names: u8;
-        #[link_name = "game_gamesound$_ZL13surface_types"] static mut surface_types: u8;
-        #[link_name = "game_gamesound$_ZL17num_surface_types"] static mut num_surface_types: u8;
-        #[link_name = "game_gamesound$_ZL20feedback_event_names"] static mut feedback_event_names: u8;
-        #[link_name = "game_gamesound$_ZL20feedback_first_sound"] static mut feedback_first_sound: u8;
-        #[link_name = "game_gamesound$_ZL20feedback_sound_count"] static mut feedback_sound_count: u8;
-        #[link_name = "game_gamesound$_ZL15feedback_chance"] static mut feedback_chance: u8;
-        #[link_name = "game_gamesound$_ZL19num_feedback_sounds"] static mut num_feedback_sounds: u8;
-        #[link_name = "game_gamesound$_ZL15feedback_sounds"] static mut feedback_sounds: u8;
-    }
-    #[no_mangle]
-    pub static tables_game_gs_d: S<GsData> = S(GsData {
-        surface_type_names: &raw mut surface_type_names as _,
-        surface_types: &raw mut surface_types as _,
-        num_surface_types: &raw mut num_surface_types as _,
-        feedback_event_names: &raw mut feedback_event_names as _,
-        feedback_first_sound: &raw mut feedback_first_sound as _,
-        feedback_sound_count: &raw mut feedback_sound_count as _,
-        feedback_chance: &raw mut feedback_chance as _,
-        num_feedback_sounds: &raw mut num_feedback_sounds as _,
-        feedback_sounds: &raw mut feedback_sounds as _,
     });
 }
 

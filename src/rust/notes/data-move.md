@@ -266,12 +266,11 @@ script editor 1 (Observed with `llvm-nm`: `startup_slot_script_editor`, counted 
 
 The last data objects of the game's units leave C++ under `RUST_DATA_RETIRED` (row `data` of `--retire`, cargo feature `retired_data`);
 `src/rust/pathfinding/src/retired_data.rs` defines them under the same symbols:
-- the address tables `tables_game_gs_d`, `tables_game_credits_text_width`
-  and the names `tables_game_dlg_names`;
+- the address `tables_game_credits_text_width` and the names `tables_game_dlg_names`;
 - `lamp_glow_bitmap`, `lamp_glows`, `lamp_glow_count`;
 - `EAXDirectSoundCreate` of `src/link/x64_stubs.c`, which the retired link leaves out.
 
-The tables of `vsdk/cmdline.cpp`, `frametime.cpp`, `timer.cpp` and `timestamp.cpp` and the build stamp go with their modules' rows (`files`, `mem_time`; [s2_system.md](s2_system.md)).
+The table of `game/gamesound.cpp` is in `tables_game.rs` (row `tables_game`). The tables of `vsdk/cmdline.cpp`, `frametime.cpp`, `timer.cpp` and `timestamp.cpp` and the build stamp go with their modules' rows (`files`, `mem_time`; [s2_system.md](s2_system.md)).
 
-The tables' entries were generated from the relocations of the C++ objects. The `startup_slot_*` flags go with the slots ([startup.md](startup.md), section 7).
+The `startup_slot_*` flags go with the slots ([startup.md](startup.md), section 7).
 The data tables' function pointers (`gameseq_state_table`, the level script tables, the tutorial's conditions) name the C++ symbols; the owners' alias rows resolve them.
