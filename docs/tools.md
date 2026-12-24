@@ -1148,8 +1148,8 @@ every run, trace and result from before it was discarded):
   540, `avoidance-console` 3960, `player-console` 420, `writer-gameplay-character` 300; kept as a `crash` set) and `save_check-load` (its
   header names no save: it is a save-check-pair scenario). The five scenarios that move the gamma value or the display mode were not run
   (step 0 rule; left to the owner's desk block).
-- Run 1 against run 2: DsTrace differs in most scenarios (unpaced: listed for every scenario). Beyond it, 31 OpenGL scenarios and 2 Vulkan
-  ones differ somewhere: single picture cells in 12 (AGAIN or one frame), the state itself from a frame on in 7 OpenGL scenarios
+- Run 1 against run 2: DsTrace differs in most scenarios (unpaced: listed for every scenario). Beyond it, 18 OpenGL scenarios and 2 Vulkan
+  ones differ somewhere: only pictures in 10 (one cell, or one frame), the state itself from a frame on in 7 OpenGL scenarios
   (`camera-modes` 901, `items-popup`, `writer-fxs-palace-lamps` 727, `writer-lights-titus` 2613, `writer-tour-khosanistrng` 732,
   `writer-wave-console` 1047, `writer-wave-iona` 352) and in `writer-tex-formats` 341 and `writer-wave-iona-vulkan` 169 under Vulkan
   (**Unknown** why two settled runs part there), the table image's `pf_grid` in `writer-ls-lpalaceint-sneak-v2`. The host traces are
