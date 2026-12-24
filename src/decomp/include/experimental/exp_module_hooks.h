@@ -313,6 +313,9 @@ static inline void exp_module_frames()
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_frame();
 #endif
+#ifdef RUST_MP_SHARED
+    rust_mp_shared_frame();
+#endif
 #ifdef RUST_LISTBOX
     rust_listbox_frame();
 #endif
@@ -648,6 +651,9 @@ static inline void exp_module_level_loaded(bool ok)
 #endif
 #ifdef RUST_DATA_PILOT
     rust_data_pilot_level_loaded();
+#endif
+#ifdef RUST_MP_SHARED
+    rust_mp_shared_level_loaded();
 #endif
 #ifdef RUST_LISTBOX
     rust_listbox_level_loaded();

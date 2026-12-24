@@ -17,6 +17,7 @@
 // plus the type name and pass it to debug_return_zero, a compiled-out hook that returns 0, so the "Unable
 // to add net rate info" sprintf runs for every packet of a type with rate info (the SWI_* types).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/os/console.h"
@@ -488,3 +489,4 @@ void cmd_disp_rate()
         }
     }
 }
+#endif // RUST_MP_STUB_RETIRED

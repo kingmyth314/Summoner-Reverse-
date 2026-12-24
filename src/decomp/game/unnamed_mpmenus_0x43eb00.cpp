@@ -12,6 +12,7 @@
 // "Usage: %s [bool]...", "%s is %s\n", "TRUE" / "FALSE" are pooled copies of earlier units, /Gf), .bss
 // 0x60ae58-0x60ae64. See NOTES.md.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <stdio.h>
 #include "vsdk/os/console.h"
@@ -110,6 +111,9 @@ void mp_levelselect_start_if_ready()
 // Confidence: exact (compiler-generated).
 console_command ccmd_all_multi_levels("all_multi_levels", "Toggles All_multi_levels", cmd_all_multi_levels);   // 0x60ae58
 
+#ifdef RUST_MP_SHARED
+#define cmd_all_multi_levels cpp_cmd_all_multi_levels
+#endif
 // 0x43ecc0  Confidence: exact. The console's bool command macro (as cmd_map_mask in new_automap.cpp).
 void cmd_all_multi_levels()
 {
@@ -132,6 +136,9 @@ void cmd_all_multi_levels()
         print_to_console(string_buffer, 0);
     }
 }
+#ifdef RUST_MP_SHARED
+#undef cmd_all_multi_levels
+#endif
 
 // 0x43ed80  Confidence: exact. State 13: the game creation screen.
 void state_mp_gamecreate_enter()
@@ -201,3 +208,4 @@ void state_mp_gamelist_leave()
 {
     mp_gamelist_free();
 }
+#endif // RUST_MP_STUB_RETIRED

@@ -225,6 +225,8 @@ void rs_main_loop_cb_snd_init(HWND wnd, int rate, int bits, int ch, bool ds3d, b
 void rs_main_loop_cb_sounds_parse_table() { sounds_parse_table(); }
 void rs_main_loop_cb_ca_system_init(int n) { ca_system_init(n); }
 void rs_main_loop_cb_init_char_types(int n) { init_char_types(n); }
+// The line is a literal here as in LoadSettings, so that the difftest compares its text.
+void rs_main_loop_cb_log_direct3d(void) { modern_log("display: -direct3d: the 64-bit game has no Direct3D or Glide; OpenGL is used"); }
 int rs_main_loop_cb_exp_ini_int(const char *s, const char *k, int def) { return exp_ini_int(s, k, def); }
 void rs_main_loop_cb_gr_init(int w, int h, int renderer, int mode, HWND wnd, float cfg34, bool b)
 {

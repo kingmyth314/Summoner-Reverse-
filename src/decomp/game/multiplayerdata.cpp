@@ -12,6 +12,7 @@
 // the records of the others, one packet per player, the last one flagged; PLY_DAT (7) carries a party
 // member's equipment, skills and stats. A record is {id, char_info, profile_flags, type, name\0}.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include "vsdk/os/console.h"
@@ -311,3 +312,4 @@ void mp_page_in_player_items(Character *c)
             item_page_in(c->equipment[i]->type - item_types, equip_page_slots[i], 0);
     }
 }
+#endif // RUST_MP_STUB_RETIRED

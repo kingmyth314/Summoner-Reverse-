@@ -253,6 +253,14 @@ pub mod editor_files;
 pub mod editor_windows;
 #[cfg(feature = "search")]
 pub mod editor_world;
+// Round 15 (2026-12-23, notes/mp_shared.md): what the multiplayer units do in a single-player game; and, only with --retire mp_stub /
+// gr_stub, the placeholders of multiplayer and of Direct3D and Glide.
+#[cfg(feature = "search")]
+pub mod mp_shared;
+#[cfg(all(feature = "retired_mp_stub", not(test)))]
+pub mod mp_stub;
+#[cfg(all(feature = "retired_gr_stub", not(test)))]
+pub mod gr_stub;
 // Round 14 stage 1 (2026-12-22): the instruments. gl_trace: the Rust GlTrace writer (notes/gl_trace.md).
 #[cfg(feature = "gl_trace")]
 pub mod gl_trace;

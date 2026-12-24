@@ -1,0 +1,34 @@
+# testsaves/01-barbarian-fighter.sav (Masad), 2026-12-23, round 15 module mp_shared (src/rust/notes/mp_shared.md): the console
+# commands whose code lies in the multiplayer units. save_mlayout writes data\internal\mpshared.mlo (the living entities of the
+# level) and makes that folder; the party then walks; load_mlayout of a file that is not there; all_multi_levels, Multi_path_type and
+# disp_rate (refused in a single-player game). Loading the saved file is left out: it crashes the C++ build too (Observed
+# 2026-12-23, src/rust/notes/mp_shared.md). Developer commands, not player
+# input: an equivalence test only. Delete data\internal\mpshared.mlo and the empty folder from the test folder afterwards.
+# 1,200 frames = 20 s. Run 2026-12-23.
+#ini Debug ExperimentalLog=1
+#ini ConsoleKeys Numpad1=save_mlayout mpshared
+#ini ConsoleKeys Numpad3=load_mlayout notthere
+#ini ConsoleKeys Numpad4=all_multi_levels
+#ini ConsoleKeys Numpad5=Multi_path_type 0
+#ini ConsoleKeys Numpad6=disp_rate SWI_PTH
+atframe 120
+postkey Numpad1
+atframe 200
+party
+atframe 240
+click 470 480
+atframe 480
+party
+atframe 520
+postkey Numpad4
+atframe 560
+postkey Numpad5
+atframe 600
+postkey Numpad6
+atframe 640
+postkey Numpad3
+atframe 800
+party
+atframe 900
+click 700 400
+atframe 1200

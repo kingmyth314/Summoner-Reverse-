@@ -934,6 +934,7 @@ earlier ones they run outside the game and need only the compilers; `--mutate` i
 | `node tools/rust-object_life-difftest.mjs [--cases N] [--seed S] [--only NAME] [--no-run] [--mutate NAME\|all]` | the spell cast, constructors, destructors and the small rest (78 rows; 60 mutants) |
 | `node tools/rust-main_loop-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | the main loop and the crash handler (23; 23 mutants): frames, timer waits, made-up crash records |
 | `node tools/rust-console_saves-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | the console and the saves (45; 44 mutants) |
+| `node tools/rust-mp_shared-difftest.mjs [--cases N] [--seed S] [--no-run] [--mutate NAME\|all]` | round 15 (2026-12-23): what the multiplayer units do in a single-player game (14; 14 mutants), and the data of the multiplayer placeholder (`mp_stub`) against the C++ tables |
 | `node tools/rust-editor_world-difftest.mjs [--cases N] [--seed S] [--no-run] [--stubs] [--mutate NAME\|all]` | round 13 (2026-12-21): the script editor's frame, input, picking, drawing, placing and deleting, the ray tests, spheres and boxes, the small widget helpers (43; 43 mutants), each function alone against stand-ins (its own lane's callees included), a crash in one side counted as a difference (src/rust/notes/editor_world.md) |
 
 Planted faults, in the Rust side only, off unless the key is set:

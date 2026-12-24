@@ -9,6 +9,7 @@
 // Callers: pxo_read_login / pxo_login_step (the interface's PXO login, 0x42f230 / 0x42f290) and
 // tracker_init (0x4ab930).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include <winsock.h>
 #include "vsdk/os/timer.h"
@@ -145,3 +146,4 @@ void pxo_login_poll()
         }
     }
 }
+#endif // RUST_MP_STUB_RETIRED

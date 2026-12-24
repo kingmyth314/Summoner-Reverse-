@@ -13,6 +13,7 @@
 // mp_handle_unequip_item (0x487b10-0x487b83), outside decomp63's range, was added at the end of the file
 // by decomp76.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <string.h>
 #include "engine/objects/objects.h"
 #include "engine/objects/items.h"
@@ -118,3 +119,4 @@ void mp_handle_unequip_item(ubyte *data, void *from)
     if (MP_IS_HOST())
         mp_forward_cur_packet(from);
 }
+#endif // RUST_MP_STUB_RETIRED

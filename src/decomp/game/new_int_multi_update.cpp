@@ -15,6 +15,7 @@
 // download goes to multicache\version.nfo through InetGetFile, and the last non-comment line of the file is
 // "major minor build". A "SkipVerify" DWORD under the application key turns the check off.
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
@@ -191,3 +192,4 @@ int version_read_nfo_file(const char *path)
         return -1;
     return (major * 100 + minor) * 100 + build <= VERSION_CHECK_OWN_VERSION;
 }
+#endif // RUST_MP_STUB_RETIRED

@@ -12,6 +12,7 @@
 // "TradeGold-Bkgrnd", whose buttons carry def flag 8). Packets: IT_ADDI / IT_RMVI / IT_OKAY / IT_CNCL
 // (docs/sum-exe/multiplayer.md).
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -130,6 +131,9 @@ bool itemtrade_cursor_on;                                     // 0x5c1881
 // 0x4191a0 init_realtimetimer_5c1860 (itemtrade_cursor_timer). Confidence: exact.
 // Confidence: exact (no source of their own).
 
+#ifdef RUST_MP_SHARED
+#define itemtrade_load_bitmaps cpp_itemtrade_load_bitmaps
+#endif
 // 0x4191b0  Confidence: exact (VC6 byte match) (VC6 walks the records with pointers and tests i == 0 / 21 as pointer
 // compares). Unlike the journal / buysell loaders the position is set for every record, a nameless one
 // gets bitmap -1 explicitly, and the size is only taken when the bitmap loaded. Records 0 and 21 (the two
@@ -180,6 +184,9 @@ void itemtrade_load_bitmaps()
     itemtrade_scrollbar_bm_w = (int)(itemtrade_scrollbar_bm_w * scale);
     itemtrade_scrollbar_bm_h = (int)(itemtrade_scrollbar_bm_h * scale);
 }
+#ifdef RUST_MP_SHARED
+#undef itemtrade_load_bitmaps
+#endif
 
 // 0x419380  Confidence: exact (VC6 byte match) (store order around the item_type_find call is the scheduler's).
 // "Trading with %s" names the partner's player.
@@ -946,3 +953,4 @@ bool itemtrade_mouse_in_panel(int x, int y)
         return true;
     return false;
 }
+#endif // RUST_MP_STUB_RETIRED

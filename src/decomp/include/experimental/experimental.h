@@ -554,6 +554,11 @@ void rust_console_saves_level_loaded();
 void rust_data_pilot_frame();
 void rust_data_pilot_level_loaded();
 #endif
+#ifdef RUST_MP_SHARED
+// modern/rust_mp_shared.cpp (Rust port round 15, what the multiplayer units do in a single-player game: the screens' start-up bitmaps, multi.cfg, four console commands): counters every 5 s from exp_frame_end, level hook.
+void rust_mp_shared_frame();
+void rust_mp_shared_level_loaded();
+#endif
 #ifdef RUST_LISTBOX
 // modern/rust_listbox.cpp (Rust port round 13, the list box: vsdk/unnamed_listbox_0x52ca60.cpp): counters every 5 s from exp_frame_end, level hook.
 void rust_listbox_frame();

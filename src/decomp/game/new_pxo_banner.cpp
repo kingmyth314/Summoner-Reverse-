@@ -9,6 +9,7 @@
 // at 0x58f6f8 (nothing references them by address; they precede the unit's literal "open" 0x58f718, where
 // VC6 puts a unit's variables, so they are probably this unit's: unsure) and "open".
 
+#ifndef RUST_MP_STUB_RETIRED   // link-build --retire mp_stub: src/rust/notes/mp_shared.md
 #include <windows.h>
 #include <shellapi.h>
 #include "vsdk/localize/localize.h"
@@ -50,3 +51,4 @@ void open_url(const char *url)
         }
     }
 }
+#endif // RUST_MP_STUB_RETIRED

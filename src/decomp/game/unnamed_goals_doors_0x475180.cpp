@@ -298,6 +298,7 @@ void mp_broadcast_packet_3e()
 #endif
 #endif // RUST_GOALS_DOORS_RETIRED
 
+#ifndef RUST_MP_STUB_RETIRED   // multiplayer only: link-build --retire mp_stub (src/rust/notes/mp_shared.md)
 // 0x475610  Confidence: exact. NEW_MON: the local NPCs and monsters (types 4, 5, 9) are deleted before the
 // host sends its own.
 void mp_handle_new_mon(ubyte *data, void *from)
@@ -317,6 +318,7 @@ void mp_handle_new_mon(ubyte *data, void *from)
         }
     }
 }
+#endif // RUST_MP_STUB_RETIRED
 
 #ifndef RUST_GOALS_DOORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_GOALS_DOORS
