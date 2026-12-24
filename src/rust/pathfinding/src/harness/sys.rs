@@ -78,15 +78,15 @@ pub(crate) use crate::glue::cfmt::{snprintf, snprintf_ms};
 extern "C" {
     pub fn harness_log(s: *const c_char);
     pub fn harness_host() -> c_int;
-    pub fn harness_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    pub fn harness_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    pub fn harness_dir() -> *const c_char;
-    pub fn harness_sum_va(addr: u32) -> *mut c_void;
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_ini_int")] pub fn harness_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_ini_str")] pub fn harness_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_dir")] pub fn harness_dir() -> *const c_char;
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_sum_va")] pub fn harness_sum_va(addr: u32) -> *mut c_void;
     pub fn harness_key_parse(s: *const c_char) -> c_int;
-    pub fn harness_key_mark_raw(code: c_int, down: c_int);
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_keys_mark_raw")] pub fn harness_key_mark_raw(code: c_int, down: c_int);
     pub fn harness_mouse_mark_button(b: c_int, down: c_int);
-    pub fn harness_set_cursor(x: c_int, y: c_int);
-    pub fn harness_get_cursor(x: *mut c_int, y: *mut c_int);
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_set_agent_cursor")] pub fn harness_set_cursor(x: c_int, y: c_int);
+    #[cfg_attr(feature = "retired_harness", link_name = "rs_host_display_get_agent_cursor")] pub fn harness_get_cursor(x: *mut c_int, y: *mut c_int);
     pub fn harness_request_capture(path: *const c_char, full: c_int);
     pub fn harness_capture_pending() -> c_int;
     pub fn harness_agent_speed(on: c_int);
@@ -106,7 +106,7 @@ extern "C" {
     #[cfg_attr(feature = "retired_harness", link_name = "rs_ls_core_level_script_find_index")] pub fn harness_level_script_find_index(level: c_int, name: *const c_char) -> c_int;
     pub fn harness_set_flag(level: c_int, name: *const c_char, v: c_int);
     pub fn harness_get_flag(level: c_int, name: *const c_char) -> c_int;
-    pub fn harness_epoch();
+    #[cfg_attr(feature = "retired_harness", link_name = "_Z15exp_repro_epochv")] pub fn harness_epoch();
     #[cfg_attr(feature = "retired_harness", link_name = "rs_ls_common_script_object_find_character")] pub fn harness_find_character(name: *const c_char) -> *mut u8;
     #[cfg_attr(feature = "retired_harness", link_name = "rs_ls_common_script_object_find")] pub fn harness_script_object_find(name: *const c_char) -> c_int;
     pub fn harness_npc_is_dead(name: *const c_char) -> c_int;
@@ -125,8 +125,8 @@ extern "C" {
     pub fn harness_get_rand(state: *mut u32, calls: *mut u32);
     pub fn harness_script_cutscene_done() -> *mut c_void;
     pub fn harness_bits(which: c_int, record: *const u8) -> c_int;
-    pub fn ExpControllerSetSynthetic(lx: c_int, ly: c_int, rx: c_int, ry: c_int, buttons: u32, ms: u32);
-    pub fn ExpControllerSyntheticDone() -> c_int;
+    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_keys_set_synthetic")] pub fn ExpControllerSetSynthetic(lx: c_int, ly: c_int, rx: c_int, ry: c_int, buttons: u32, ms: u32);
+    #[cfg_attr(feature = "retired_host_keys", link_name = "rs_host_keys_synthetic_done")] pub fn ExpControllerSyntheticDone() -> c_int;
 }
 
 /// A C string literal.

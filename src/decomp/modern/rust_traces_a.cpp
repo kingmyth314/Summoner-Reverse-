@@ -11,7 +11,7 @@
 //      extension (agent\screentrace.rs.txt, agent\grtrace.rs.txt, agent\pixtrace.rs.txt). The files must be equal.
 // The game's data is read by the Rust through rs_traces_a_fields[] (include/engine/rust/traces_a_rust.h); the C++
 // functions it needs (the ini, the log, the bitmap manager, a timer member) through the ta_* shims below.
-#ifdef RUST_TRACES_A
+#if defined(RUST_TRACES_A) && !defined(RUST_TRACES_A_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

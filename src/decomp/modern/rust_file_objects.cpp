@@ -11,7 +11,7 @@
 // - --rust-check: the seven constructors that only write their object, and TextFile::Checksum, are compared (Rust,
 //   restore, the C++ reference, compare, keep the C++); the rest is trace-only (file opens, the common block, the heap,
 //   the console text: they cannot run twice), covered by tools/rust-file_objects-difftest.mjs.
-#ifdef RUST_FILE_OBJECTS
+#if defined(RUST_FILE_OBJECTS) && !defined(RUST_FILE_OBJECTS_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <stdio.h>
 #include <stdarg.h>

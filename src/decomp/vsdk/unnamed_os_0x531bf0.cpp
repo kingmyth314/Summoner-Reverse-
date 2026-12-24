@@ -11,6 +11,7 @@
 
 #include "vsdk/os/os.h"
 
+#ifndef RUST_INPUT_OS_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md): no caller
 // 0x531bf0  Confidence: exact (or eax, -1 / ret; no reference anywhere, so the signature is unknown).
 int os_stub_ret_m1_531bf0()
 {
@@ -22,3 +23,4 @@ int os_stub_ret_m1_531c00()
 {
     return -1;
 }
+#endif // RUST_INPUT_OS_RETIRED

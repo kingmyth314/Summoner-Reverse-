@@ -20,7 +20,7 @@
 //      (none missing, none extra). Then the C++'s state is written back, so the game always goes on with the C++.
 // Frees (delete, deallocate_from_commonblock) are not recorded: the Rust's are skipped in replay (notes).
 // No function of the module draws a random number. Differences go to experimental.log ("rust files: <name> differs").
-#ifdef RUST_FILES
+#if defined(RUST_FILES) && !defined(RUST_FILES_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

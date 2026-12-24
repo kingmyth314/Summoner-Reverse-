@@ -20,6 +20,7 @@
 #include "engine/rust/allocators_rust.h"  // round 12, allocators: the reference windows below
 #endif
 
+#ifndef RUST_ALLOCATORS_RETIRED   // round 15 stage 2: retired, the rest of this unit is Rust or was never reached
 #ifndef RUST_ALLOCATORS_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_ALLOCATORS
 #define NoRlsAllocPool NoRlsAllocPool_al_cpp
@@ -282,3 +283,4 @@ void NoRlsAllocPool::SetOffset(int offset)
         remaining = block_size - offset;
     }
 }
+#endif // RUST_ALLOCATORS_RETIRED

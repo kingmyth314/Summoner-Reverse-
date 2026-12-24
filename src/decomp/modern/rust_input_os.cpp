@@ -21,7 +21,7 @@
 //      the C++'s).
 // The context stack (one record list and one snapshot per level) carries the nesting. Calls from other threads (the
 // host's hot-key thread reads os_get_main_wnd every 15 ms) run the C++ alone and are not recorded.
-#ifdef RUST_INPUT_OS
+#if defined(RUST_INPUT_OS) && !defined(RUST_INPUT_OS_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

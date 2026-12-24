@@ -10,7 +10,7 @@
 // It also gives the Rust its calls into the C++ side (host_keys_c_*): the host's settings, log and HostTrace (modern/host.cpp,
 // host_trace.cpp), exp_log and exp_ini_* (experimental/exp_config.cpp), the game's input (key_mark, mouse_mark_button,
 // mouse_set_pos, os_*), the console, the cheat keys, and the addresses of the globals it reads and writes.
-#if defined(MODERN_BUILD) && (defined(RUST_HOST_KEYS) || defined(RUST_HOST_KEYS_RETIRED))
+#if defined(MODERN_BUILD) && defined(RUST_HOST_KEYS) && !defined(RUST_HOST_KEYS_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>

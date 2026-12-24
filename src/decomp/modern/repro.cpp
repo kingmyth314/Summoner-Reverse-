@@ -79,8 +79,8 @@
 // Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): rand / srand, the accessors, the clock, the file dates, the
 // alloc note and the planted crash are also Rust (src/rust/pathfinding/src/repro_host/), RUST_REPRO_HOST; the public names are the
 // Rust's and these are its reference side, cpp_*. [Debug] RustHarness picks the side of all but the alloc note (0 this C++, 1 the
-// Rust, 2 both compared), RustTraces that of the alloc note. Under RUST_HARNESS_RETIRED (--retire harness) only the script
-// variables' table stays (data, stage 2). REPRO_HOST_ONLY: tools/rust-harness_r15-difftest.mjs, these parts without the trace.
+// Rust, 2 both compared), RustTraces that of the alloc note. Under RUST_HARNESS_RETIRED (--retire harness) all of it is Rust, since
+// round 15 stage 2 the script variables' table too (rewire/tables_harness.rs). REPRO_HOST_ONLY: tools/rust-harness_r15-difftest.mjs, these parts without the trace.
 #ifdef RUST_REPRO_HOST
 #define rand cpp_repro_rand
 #define srand cpp_repro_srand
@@ -712,7 +712,6 @@ static void dump_world(FILE *f, int frame)
 // ls_lpalaceint_sneak_frame_timer 0x257ea08, ls_wolongcaverns_demilich_timer 0x257ea7c, ls_ionaext_elevator_timer
 // 0x257eb00): they have no name outside their function. Their effects reach the hashes above.
 static int trace_scripts;
-#endif // RUST_HARNESS_RETIRED
 
 // The level script units' globals (game/level_script_*.cpp; addresses in their files and symbols/sum.symbols).
 
@@ -855,7 +854,6 @@ static_assert(sizeof(script_var) == 32 && offsetof(script_var, kind) == 24, "har
 extern "C" const script_var *const rs_harness_script_vars_p = script_vars;
 extern "C" const int rs_harness_script_var_count = NUM_SCRIPT_VARS;
 #endif
-#ifndef RUST_HARNESS_RETIRED
 
 // A variable's comparable bytes: pointers and sound handles reduced to set / not set (heap addresses and the sound
 // system's handles differ between runs); timers raw (they change only when the script sets them).

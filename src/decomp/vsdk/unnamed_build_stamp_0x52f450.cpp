@@ -27,11 +27,13 @@
 #endif
 #endif
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // ---- .data (0x5a9604-0x5a966f) --------------------------------------------------------------------
 int build_stamp_checksum = 0x01010101;   // 0x5a9604
 long build_stamp_expiry = 0x02020202;    // 0x5a9608
 // 0x5a960c. The size is 69 to 72 (the first literal follows at 0x5a9654, 4-aligned); 72 assumed (D4204).
 char build_stamp_name[72] = "Read the Foundation Novels from Asimov.  I liked them.";
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
@@ -77,11 +79,13 @@ int build_stamp_check()
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x52f530  Confidence: exact. No caller.
 void build_stamp_get_name_String(String *out)
 {
     *out = build_stamp_name;
 }
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES

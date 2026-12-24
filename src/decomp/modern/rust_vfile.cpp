@@ -22,7 +22,7 @@
 // the C++. Trace-only (the C++ alone): file_init and file_shutdown (atexit, every open file), file_find_files (heap
 // nodes), File::read_String_raw and File::read_String (String allocation).
 // A call made while a comparison runs goes to the C++ body (the depth guard).
-#ifdef RUST_VFILE
+#if defined(RUST_VFILE) && !defined(RUST_VFILE_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <string.h>

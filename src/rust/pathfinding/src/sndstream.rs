@@ -348,14 +348,14 @@ mod game {
         #[cfg_attr(feature = "retired_sndstream", link_name = "ds_shim_acmDriverOpen")] fn sndstream_w_acmDriverOpen(out: *mut Handle, id: Handle, flags: u32) -> u32;
         #[cfg_attr(feature = "retired_sndstream", link_name = "ds_shim_acmDriverPriority")] fn sndstream_w_acmDriverPriority(id: Handle, prio: u32, flags: u32) -> u32;
         #[cfg_attr(feature = "retired_sndstream", link_name = "ds_shim_acmDriverClose")] fn sndstream_w_acmDriverClose(had: Handle, flags: u32) -> u32;
-        fn sndstream_w_EnterCriticalSection(cs: *mut u8);
-        fn sndstream_w_LeaveCriticalSection(cs: *mut u8);
-        fn sndstream_w_InitializeCriticalSection(cs: *mut u8);
-        fn sndstream_w_DeleteCriticalSection(cs: *mut u8);
-        fn sndstream_w_LoadLibraryA(name: *const c_char) -> Handle;
-        fn sndstream_w_FreeLibrary(h: Handle) -> i32;
-        fn sndstream_w_malloc(n: usize) -> *mut c_void;
-        fn sndstream_w_free(p: *mut c_void);
+        #[cfg_attr(feature = "retired_sndstream", link_name = "EnterCriticalSection")] fn sndstream_w_EnterCriticalSection(cs: *mut u8);
+        #[cfg_attr(feature = "retired_sndstream", link_name = "LeaveCriticalSection")] fn sndstream_w_LeaveCriticalSection(cs: *mut u8);
+        #[cfg_attr(feature = "retired_sndstream", link_name = "InitializeCriticalSection")] fn sndstream_w_InitializeCriticalSection(cs: *mut u8);
+        #[cfg_attr(feature = "retired_sndstream", link_name = "DeleteCriticalSection")] fn sndstream_w_DeleteCriticalSection(cs: *mut u8);
+        #[cfg_attr(feature = "retired_sndstream", link_name = "LoadLibraryA")] fn sndstream_w_LoadLibraryA(name: *const c_char) -> Handle;
+        #[cfg_attr(feature = "retired_sndstream", link_name = "FreeLibrary")] fn sndstream_w_FreeLibrary(h: Handle) -> i32;
+        #[cfg_attr(feature = "retired_sndstream", link_name = "malloc")] fn sndstream_w_malloc(n: usize) -> *mut c_void;
+        #[cfg_attr(feature = "retired_sndstream", link_name = "free")] fn sndstream_w_free(p: *mut c_void);
     }
 
     // ---- element access (no index check, as the C++'s array indexing) ----

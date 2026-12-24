@@ -25,7 +25,7 @@
 // A call while a comparison of this module runs (the depth guard), from another thread that did not get the module's
 // claim in time (rust_glue.h), or while helper_sound's shims record or replay for another module runs the C++ alone and
 // is counted (nested, off-thread, foreign).
-#ifdef RUST_DS_LAYER
+#if defined(RUST_DS_LAYER) && !defined(RUST_DS_LAYER_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <mmsystem.h>

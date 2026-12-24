@@ -92,6 +92,7 @@ int factorial(int n)
 #endif
 
 #endif // RUST_ENGINE_MISC_RETIRED (kept: ca_mesh's unit and glue name it)
+#ifndef RUST_ENGINE_MISC_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x558c00  Confidence: exact.
 bezier::bezier()
 {
@@ -101,6 +102,7 @@ bezier::bezier()
         points[i] = vector3_zero;
     count = 0;
 }
+#endif // RUST_ENGINE_MISC_RETIRED
 #ifndef RUST_ENGINE_MISC_RETIRED   // link-build --retire: src/rust/notes/retire.md
 
 // 0x558c50  Confidence: exact.

@@ -285,7 +285,7 @@ pub extern "C" fn rs_host_display_ini_str(section: *const c_char, key: *const c_
 /// [Debug] RustHost: 0 the C++ host, 1 the Rust host (0 when the host is off).
 #[no_mangle]
 pub extern "C" fn modern_rust_host() -> c_int {
-    unsafe { RUST_HOST }
+    unsafe { if cfg!(feature = "retired_host_display") { 1 } else { RUST_HOST } }
 }
 
 /// [Debug] RustTraces (0, 1, 2).
@@ -295,7 +295,7 @@ pub extern "C" fn modern_rust_traces() -> c_int {
     if !mine() {
         return unsafe { dh_cpp_rust_traces() };
     }
-    unsafe { RUST_TRACES }
+    unsafe { if cfg!(feature = "retired_host_display") { 1 } else { RUST_TRACES } }
 }
 
 /// "dir\\trace.txt" -> "dir\\trace.rs.txt"; the length, or -1 when it does not fit.

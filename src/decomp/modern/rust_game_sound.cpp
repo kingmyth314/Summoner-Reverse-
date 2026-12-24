@@ -21,7 +21,7 @@
 //     4. results, the snapshot and the record lists are compared, and the C++'s end state is written back.
 //   The helpers run for real on both sides (they change only the snapshot's state: the timers live in the emitter
 //   records; rand is in the snapshot). A call on another thread than the game's runs the C++ alone and is counted.
-#ifdef RUST_GAME_SOUND
+#if defined(RUST_GAME_SOUND) && !defined(RUST_GAME_SOUND_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <stdio.h>

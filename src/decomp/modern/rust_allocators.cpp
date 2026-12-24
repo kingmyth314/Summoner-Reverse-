@@ -10,7 +10,7 @@
 //   C++): Mempool::Copy, set / get / is_mempool_active, the pool's constructor, Init, Reset, Align, and Alloc when the
 //   block has room. The rest hands out or frees heap memory (one side only can), so it is trace-only; the difftest
 //   (tools/rust-allocators-difftest.mjs) and the allocation log (AllocTrace, settled against --rust) cover it.
-#ifdef RUST_ALLOCATORS
+#if defined(RUST_ALLOCATORS) && !defined(RUST_ALLOCATORS_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <stdio.h>
 #include <string.h>

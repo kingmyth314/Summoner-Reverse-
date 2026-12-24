@@ -215,6 +215,7 @@ int os_registry_set_app_key(const char *company, const char *app)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x5121c0  Confidence: exact. No callers in Sum.exe.
 int os_registry_read_String(const char *subkey, const char *name, String *out)
 {
@@ -226,6 +227,7 @@ int os_registry_read_String(const char *subkey, const char *name, String *out)
     }
     return -1;
 }
+#endif // RUST_FILES_RETIRED
 
 #ifndef RUST_FILES_RETIRED   // link-build --retire: src/rust/notes/retire.md
 #ifdef RUST_FILES
@@ -311,6 +313,7 @@ int os_registry_write_dword(const char *subkey, const char *name, DWORD value)
 #endif
 #endif // RUST_FILES_RETIRED
 
+#ifndef RUST_FILES_RETIRED   // round 15 stage 2 (src/rust/notes/s2_system.md)
 // 0x512390  Confidence: exact. Same code as os_registry_read_dword.
 int os_registry_read_int(const char *subkey, const char *name, int *out, int default_value)
 {
@@ -358,3 +361,4 @@ int os_registry_delete(const char *subkey, const char *name)
         RegCloseKey(hkey);
     return rval;
 }
+#endif // RUST_FILES_RETIRED

@@ -16,7 +16,7 @@
 //      state written back. All check state is per thread (thread_local), so the stream timer's thread compares
 //      `snd_timer_proc` on its own thread, under snd_stream_lock (taken here first, the order the game already uses);
 //   4. the report (rust sndstream: ... lines) from the frame hook.
-#ifdef RUST_SNDSTREAM
+#if defined(RUST_SNDSTREAM) && !defined(RUST_SNDSTREAM_RETIRED)   // retired: src/rust/pathfinding/src/rewire/ and link-build's aliases
 
 #include <windows.h>
 #include <mmsystem.h>

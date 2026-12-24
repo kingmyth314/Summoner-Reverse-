@@ -60,9 +60,9 @@ extern "system" {
 // The glue (modern/rust_traces_a.cpp).
 extern "C" {
     pub fn ta_host() -> c_int;
-    pub fn ta_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
-    pub fn ta_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
-    pub fn ta_dir() -> *const c_char;
+    #[cfg_attr(feature = "retired_traces_a", link_name = "rs_host_display_ini_int")] pub fn ta_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+    #[cfg_attr(feature = "retired_traces_a", link_name = "rs_host_display_ini_str")] pub fn ta_ini_str(sec: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: c_int);
+    #[cfg_attr(feature = "retired_traces_a", link_name = "rs_host_display_dir")] pub fn ta_dir() -> *const c_char;
     pub fn ta_log(line: *const c_char);
     pub fn ta_gl_shim_mode() -> c_int;
     #[cfg_attr(feature = "retired_traces_a", link_name = "rs_bitmaps_get_filename")] pub fn ta_bm_filename(bm: c_int) -> *const c_char;
