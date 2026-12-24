@@ -9,6 +9,9 @@
 //! whole); otherwise it makes the device call itself. Under `--retire host_ds` (feature `retired_host_ds`) there is no C++
 //! forwarding and only this body runs.
 //!
+//! **Since round 15** (2026-12-23) the handle table, the lock and the writers' entry points are Rust too: `host_ds/state.rs`. The next
+//! two paragraphs are round 14's; "the C++" in them is now `state.rs`, which has the same rules.
+//!
 //! **What stays C++** (ds_shims.cpp, behind `RustHost=0`, `RustTraces` and check mode): the recorder, the handle table (the ids of
 //! mmio files, ACM streams, drivers and timers: `ds_host_handle_*`, which also feeds the Rust writer's table), the lock (`ds_lock`)
 //! and the two writers (`ds_host_line_*` hands this module's line to the C++ writer and to ds_trace.rs, exactly as the C++ shims'
@@ -43,19 +46,22 @@ const FNV0: u64 = 1469598103934665603;
 const FNV_PRIME: u64 = 1099511628211;
 
 // ---- the C++ side (modern/ds_shims.cpp, RUST_HOST_DS) and the C runtime ------------------------------------------------
+// Round 15 (harness): the writers' entry points, the handle table and the lock are Rust (host_ds/state.rs).
+#[path = "host_ds/state.rs"]
+pub mod state;
+use state::*;
+#[cfg(feature = "retired_ds_trace")]
+use super::host_api::ini_int as ds_trace_host_ini_int;
+#[cfg(not(feature = "retired_ds_trace"))]
 extern "C" {
-    fn ds_host_line_begin(pre: *mut c_char, cap: c_int, npre: *mut c_int, rpre: *mut c_char, rcap: c_int, nrpre: *mut c_int) -> c_int;
-    fn ds_host_line_end(log_cpp: c_int, line: *const c_char, n: c_int, npre: c_int, rpre: *const c_char, nrpre: c_int);
-    fn ds_host_handle_add(kind: c_char, h: *const c_void);
-    fn ds_host_handle_remove(kind: c_char, h: *const c_void);
-    fn ds_host_handle_id(kind: c_char, h: *const c_void) -> c_int;
-    fn ds_host_hblocks(kind: c_char, h: *const c_void, p: *const c_void, n: usize);
-    fn ds_host_refill_lock(buffer: *const c_void);
-    fn ds_host_refill_convert(stream: *const c_void, used: usize);
-    fn ds_host_refill_unlock(buffer: *const c_void, p1: *const c_void, n1: u32, p2: *const c_void, n2: u32);
-    fn ds_shim_mode() -> c_int;
     fn ds_trace_host_ini_int(sec: *const c_char, key: *const c_char, def: c_int) -> c_int;
+}
+#[cfg(not(feature = "retired_host_ds"))]
+extern "C" {
+    fn ds_shim_mode() -> c_int;
     fn modern_rust_host() -> c_int;
+}
+extern "C" {
     fn calloc(n: usize, size: usize) -> *mut c_void;
     // the interface ids (dxguid; vsdk/snd/ds.h declares them)
     static IID_IDirectSound3DBuffer: [u8; 16];
@@ -171,6 +177,7 @@ extern "C" {
 
 /// The C++ host's turn: `[Debug] RustHost=0`, or check mode on this thread (the recorder is C++: a recorded or replayed call
 /// is the C++ shim's whole).
+#[cfg(not(feature = "retired_host_ds"))]
 #[inline]
 unsafe fn cpp_turn() -> bool {
     modern_rust_host() == 0 || ds_shim_mode() != 0

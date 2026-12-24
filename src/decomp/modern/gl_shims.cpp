@@ -25,9 +25,17 @@
 // The recorder for check mode (round 11, 2026-12-19; gl_shims.h has the interface, gl_trace.md the rules): per thread, the
 // C++ side's calls are made and recorded, then the Rust side's are matched against the record and answered from it, and
 // none of them reaches OpenGL or the log.
+//
+// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): under RUST_HOST_GL the Rust shims feed the Rust GlTrace
+// writer themselves (host_gl.rs, after gl_shim_pre_*, which keeps the C++ writer's record and the recorder's) and gl_trace_frame
+// is theirs, this file's being cpp_gl_trace_frame. Under RUST_GL_TRACE_RETIRED (link-build --retire gl_trace, with host_gl) this
+// whole file is compiled out, the check-mode recorder with it (it serves --rust-check only).
 #include "modern/gl_shims.h"
 
-#ifdef GL_SHIMS
+#if defined(RUST_GL_TRACE_RETIRED) && !defined(RUST_HOST_GL_RETIRED)
+#error "--retire gl_trace needs host_gl in the list too: the C++ host's shims are recorded by this file"
+#endif
+#if defined(GL_SHIMS) && !defined(RUST_GL_TRACE_RETIRED)
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -813,11 +821,14 @@ static void glt_gl_client_active_texture_arb(GLenum unit)
     ints("ClientActiveTexture", T_STATE, 1, unit);
 }
 
+#ifdef RUST_HOST_GL
+#define gl_trace_frame cpp_gl_trace_frame       // the public name is the Rust's, which writes its own line after this one
+#endif
 extern "C" void gl_trace_frame(void)
 {
     if (gls_active < 0)
         gls_init();
-#ifdef RUST_GL_TRACE
+#if defined(RUST_GL_TRACE) && !defined(RUST_HOST_GL)
     if (glt_rs)
         rs_gl_trace_frame();
 #endif
@@ -863,7 +874,11 @@ extern "C" void gl_trace_frame(void)
 #define GLT_BODY(record, rs, ret)
 #define GLT(record, rs)
 extern "C" {
+#ifdef RUST_HOST_GL
+void cpp_gl_trace_frame(void) {}
+#else
 void gl_trace_frame(void) {}
+#endif
 int gl_shim_mode(void) { return 0; }
 void gl_shim_track(void) {}
 void gl_shim_rec_begin(void) {}
@@ -896,7 +911,7 @@ unsigned gl_shim_clears;
 #define GL_SHIM_PRE(name, params, args) \
     extern "C" int gl_shim_pre_##name params \
     { \
-        GLT_BODY(glt_##name args, rs_gl_trace_##name args, 0) \
+        GLT_BODY(glt_##name args, (void)0, 0) \
         return 1; \
     }
 GL_SHIM_VOID_ENTRIES(GL_SHIM_PRE)
@@ -926,9 +941,6 @@ extern "C" int gl_shim_pre_glGetString(GLenum name, const GLubyte **answer)
     if (gls_active > 0) {
         gls_enter();
         ints("GetString", T_QUERY, 1, name);
-#ifdef RUST_GL_TRACE
-        GLT_RS(rs_gl_trace_glGetString(name))
-#endif
         if (gls_m == 2) {
             const GLubyte *s = NULL;
             gls_answer(&s, sizeof s);
@@ -1020,4 +1032,4 @@ extern "C" const GLubyte *GL_SHIM_PUBLIC(glGetString)(GLenum name)
 }
 #endif // RUST_HOST_GL_RETIRED
 
-#endif // GL_SHIMS
+#endif // GL_SHIMS, not RUST_GL_TRACE_RETIRED

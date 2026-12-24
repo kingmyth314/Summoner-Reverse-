@@ -1188,6 +1188,21 @@ trace, the file trace, the globals image, the start-up lists and `experimental/r
 | `[Debug] RustTracesBFault=1..3` (test only) | a planted fault in this lane's Rust writers (a wrong seed, a skipped field, an off-by-one; the table in the notes); each must make the Rust file differ from the C++'s (or `reprocheck` report differences). Logged when set |
 | `node tools/rust-traces_b-difftest.mjs [--cases N] [--seed S] [--mutate NAME\|all]` | the Rust number printing (`traces_b/fmt.rs`: `%.9g`, `%.6f`, `%d`, `%u`, `%lld`, `%x`, `%016llx`, FNV-1a, the two word sanitisers) against the C runtime's `printf` with the game build's flags, out of the game; `--mutate` runs the negative controls. Output `build/traces_b-difftest` |
 
+### Round 15, the rest of the harness in Rust (harness, added 2026-12-23)
+
+Notes: [src/rust/notes/harness_r15.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/harness_r15.md). The call
+hooks of the sound trace, `rand` / `srand`, the save screen's clock, the alloc note, the planted crash, the host trace, and the entry
+points of the device log and the OpenGL log are Rust in the `--rust` builds; the C++ stays behind the switches below.
+
+| Key or tool | What |
+|---|---|
+| `[Debug] RustTraces=0\|1\|2` | now also picks the side of `HostTrace` (2: `agent\hosttrace.rs.txt` beside the C++'s) and `AllocTrace` (2: `agent\alloctrace.rs.txt`; the key is read from the ini by the first allocation, before WinMain), of the sound trace's hooks (2: the Rust hook around the C++ hook, each with its own arguments and depth) and of the device log's handle table and entry points. Each pair must be byte-identical (`cmp`) |
+| `[Debug] RustHarness=0\|1\|2` | now also picks the side of `rand` / `srand`, of the save screen's clock, the written files' dates and `PlantCrash`. 2 runs both generators on every call and logs what it compared: `rust harness: at exit: rand compared N, differences D; clock compared ...` in `summonerfix.log` |
+| `[Debug] RustHarnessFault=1..6` (test only, the Rust side only) | a planted fault: 1 `srand` seeds with one more (the state trace under `RustHarness=1`, the counts under 2); 2 `HostTrace`'s frame one too high; 3 `AllocTrace`'s sizes one too high; 4 the fixed clock one second late; 5 the sound trace's `snd_set_volume` without its volume; 6 `glBindTexture` not given to the Rust GlTrace |
+| `[Debug] RustDsTraceFault=4` (test only) | the Rust handle table counts its ids by two (the `blk` / `wrt` lines and the id comparison, logged as `ds trace: handle ids differ`) |
+| `node tools/rust-harness_r15-difftest.mjs [--seeds N (4)] [--count N (4000)] [--no-run]` | the real `repro.cpp` (without the trace), `host_trace.cpp`, `ds_shims.cpp` and `sound_trace.cpp` against the Rust, out of the game: the generator on five threads with its accessor and its log of callers, the clock and the file dates, the alloc note, the host trace, the handle table past its 512 slots, all 51 sound hooks. Sides 0, 1, 2 and an exe of the `--retire` form write the same files; the planted faults are caught. Links two exes: run it through the build lock. Output `build/h15-difftest` |
+| `link-build --retire harness,traces_b,host_ds,ds_trace,host_gl,gl_trace` | the rehearsal without any C++ instrument and without the two check-mode recorders. `ds_trace` needs `host_ds` in the list, `gl_trace` needs `host_gl` (an `#error` says so) |
+
 ### Round 14, the table image in Rust (added 2026-12-22, table_image)
 
 Notes: [src/rust/notes/table_image.md](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/table_image.md), section "The table image in Rust".

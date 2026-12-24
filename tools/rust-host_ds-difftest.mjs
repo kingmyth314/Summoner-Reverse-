@@ -11,7 +11,8 @@
 // without [Debug] DsReadBack, and each host's RustTraces=2 pair identical; 4 the planted faults [Debug] RustDsFault=1..3, each
 // caught by the log (1 and 3 are in the forwarding only: 1 by DsReadBack, 3 by the data hashes); 5 runs with the timer thread
 // (real time: each RustTraces=2 pair identical, both hosts); 6 the rehearsal form (RUST_HOST_DS_RETIRED, the Rust alone) against
-// RustHost=1. Needs CLANG_DIR and rustc (x86_64-pc-windows-gnullvm); no crate, no download. Output: build/host_ds-difftest.
+// RustHost=1 (since round 15 with RUST_DS_TRACE_RETIRED: ds_shims.cpp empty, the writer, the table and the lock Rust alone);
+// 7 (round 15) the Rust writers' entry points: RustTraces 0 against 1. Needs CLANG_DIR and rustc (x86_64-pc-windows-gnullvm); no crate, no download. Output: build/host_ds-difftest.
 import { mkdirSync, existsSync, readFileSync, unlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
@@ -71,11 +72,11 @@ const flags = ["--target=x86_64-w64-mingw32", "-fms-extensions", "-g", "-ffp-eva
 function build(tag, retired) {
   const lib = join(out, `libhost_ds-${tag}.a`);
   const rr = spawnSync(rustc, ["--edition", "2021", "--crate-type", "staticlib", "--crate-name", "host_ds", "--target", RUST_TARGET,
-    "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", ...(retired ? ["--cfg", 'feature="retired_host_ds"'] : []),
+    "-C", "opt-level=2", "-C", "panic=abort", "-C", "codegen-units=1", ...(retired ? ["--cfg", 'feature="retired_host_ds"', "--cfg", 'feature="retired_ds_trace"'] : []),
     "-o", lib, join(rsDir, "host_ds", "difftest_root.rs")], { encoding: "latin1" });
   if (rr.status) { console.error(`rustc failed\n${rr.stdout}${rr.stderr}`); process.exit(1); }
   const compile = (u, obj, lang = "clang++.exe") => {
-    const f = [...(lang === "clang.exe" ? flags.filter((x) => !/^-std=|^-f(no-)?(cxx-)?exceptions|sized-dealloc/.test(x)) : flags), ...(retired ? ["-DRUST_HOST_DS_RETIRED"] : [])];
+    const f = [...(lang === "clang.exe" ? flags.filter((x) => !/^-std=|^-f(no-)?(cxx-)?exceptions|sized-dealloc/.test(x)) : flags), ...(retired ? ["-DRUST_HOST_DS_RETIRED", "-DRUST_DS_TRACE_RETIRED"] : [])];
     const r = spawnSync(join(CLANG, lang), [...f, "-c", u, "-o", obj], { encoding: "latin1" });
     if (r.status) { console.error(`compile failed: ${u}\n${r.stdout}${r.stderr}`); process.exit(1); }
     return obj;
@@ -178,6 +179,13 @@ for (let k = 0; k < 2; k++) {
   const same = a && b && a.a && b.a && a.a.equals(b.a);
   if (!same) bad++;
   console.log(`retired (the Rust alone) against RustHost=1, readback ${k}: ${same ? "identical" : "DIFFER " + (a && b && a.a && b.a ? firstDiff(a.a, b.a) : "missing")}`);
+}
+// ---- 7: the entry points of either language (host_ds/state.rs, round 15) ------------------------------------------------------------
+for (let k = 0; k < 2; k++) {
+  const a = run(exe, { host: 1, traces: 0, readback: k, seed: seed0 + 70 + k }), b = run(exe, { host: 1, traces: 1, readback: k, seed: seed0 + 70 + k });
+  const same = a && b && a.a && b.a && a.a.equals(b.a);
+  if (!same) bad++;
+  console.log(`RustTraces 0 against 1, readback ${k}: ${same ? "identical" : "DIFFER " + (a && b && a.a && b.a ? firstDiff(a.a, b.a) : "missing")}`);
 }
 console.log(`host_ds difftest: ${bad ? bad + " failures" : "all passed"}`);
 process.exit(bad ? 1 : 0);

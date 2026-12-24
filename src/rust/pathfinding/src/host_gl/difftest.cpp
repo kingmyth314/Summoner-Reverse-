@@ -58,7 +58,8 @@ void modern_log(const char *fmt, ...)
     va_end(ap);
     fputc('\n', stderr);
 }
-extern "C" int modern_rust_traces() { return 0; }
+// Round 15 (harness_r15.md): the Rust GlTrace writer too, by HOST_GL_TRACES (0, 1, 2 as [Debug] RustTraces).
+extern "C" int modern_rust_traces() { const char *e = getenv("HOST_GL_TRACES"); return e ? atoi(e) : 0; }
 // display.cpp's three, as they are without a scaled window: the call itself
 void modern_gl_viewport(int x, int y, int w, int h) { glViewport(x, y, w, h); }
 void modern_gl_read_pixels(int x, int y, int w, int h, unsigned format, unsigned type, void *data) { glReadPixels(x, y, w, h, format, type, data); }
@@ -331,6 +332,15 @@ int main(int argc, char **argv)
             // module's comparison does; the replay's differences must be 0
             unsigned long long keep = rs;
             int keep_pushes = pushes;
+#ifdef RUST_GL_TRACE_RETIRED         // no recorder: the block made once, nothing replayed
+#define gl_shim_rec_begin() ((void)0)
+#define gl_shim_rec_end() ((void)0)
+#define gl_shim_replay_begin() ((void)0)
+#define gl_shim_replay_end(why, cap) (0)
+#define REPLAY_OPS 0
+#else
+#define REPLAY_OPS 12
+#endif
             gl_shim_rec_begin();
             for (int k = 0; k < 12; k++)
                 one_op();
@@ -342,7 +352,7 @@ int main(int argc, char **argv)
             int after_pushes = pushes;
             pushes = keep_pushes;
             gl_shim_replay_begin();
-            for (int k = 0; k < 12; k++)
+            for (int k = 0; k < REPLAY_OPS; k++)
                 one_op();
             char why[400];
             int d = gl_shim_replay_end(why, sizeof why);

@@ -88,7 +88,12 @@ void dh_vk_window_active(int active) { vk_window_active(active != 0); }
 float dh_keys_speed_active() { return modern_keys_speed_active(); }
 int dh_keys_speed_badge() { return modern_keys_speed_badge() ? 1 : 0; }
 int dh_host_trace_on() { return modern_host_trace_on() ? 1 : 0; }
+#ifdef RUST_HARNESS_RETIRED     // round 15: the Rust writer's own entry (repro_host/host_trace.rs)
+void rs_host_trace_line(const char *line);
+void dh_host_trace(const char *line) { rs_host_trace_line(line); }
+#else
 void dh_host_trace(const char *line) { modern_host_trace("%s", line); }
+#endif
 void dh_host_trace_init() { modern_host_trace_init(); }
 void dh_globals_image_winmain() { modern_globals_image_winmain(); }
 void dh_startup_lists_winmain() { modern_startup_lists_winmain(); }

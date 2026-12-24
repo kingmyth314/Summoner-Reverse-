@@ -203,7 +203,12 @@ const char *host_keys_c_dir() { return modern_dir(); }
 int host_keys_c_ini_int(const char *sec, const char *key, int def) { return modern_ini_int(sec, key, def); }
 void host_keys_c_ini_str(const char *sec, const char *key, const char *def, char *out, int size) { modern_ini_str(sec, key, def, out, size); }
 int host_keys_c_trace_on() { return modern_host_trace_on() ? 1 : 0; }
+#ifdef RUST_HARNESS_RETIRED     // round 15: the Rust writer's own entry (repro_host/host_trace.rs)
+void rs_host_trace_line(const char *line);
+void host_keys_c_trace(const char *s) { rs_host_trace_line(s); }
+#else
 void host_keys_c_trace(const char *s) { modern_host_trace("%s", s); }
+#endif
 void host_keys_c_key_mark(int code, int down, int latency) { key_mark(code, down, latency); }
 void host_keys_c_mouse_mark_button(int button, int down) { mouse_mark_button(button, down != 0); }
 void host_keys_c_mouse_set_pos(int x, int y) { mouse_set_pos(x, y); }

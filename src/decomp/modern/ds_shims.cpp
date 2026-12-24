@@ -21,9 +21,19 @@
 // With the key off each shim tests a flag (and, for check mode, one thread-local pointer).
 //
 // Check mode (ds_shim_rec_* / ds_shim_replay_*): see the header and ds_trace.md.
+//
+// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): the entry points of the writers, the handle table and
+// the lock that the Rust host calls (ds_host_*, ds_trace_frame) are the Rust's (src/rust/pathfinding/src/host_ds/state.rs)
+// under RUST_HOST_DS. [Debug] RustTraces=0 calls the C++ ones here, renamed cpp_ds_host_* and whole; 1 and 2 run the Rust's own
+// table and writer, and hand the C++ table and writer the same events through the cpp_dt_*_locked pieces. One lock, the Rust's
+// rs_ds_lock, orders both. Under RUST_DS_TRACE_RETIRED (link-build --retire ds_trace, with host_ds) this whole file is
+// compiled out, the check-mode recorder with it (it serves --rust-check only).
 #include "modern/ds_shims.h"
 
-#ifdef DS_SHIMS
+#if defined(RUST_DS_TRACE_RETIRED) && !defined(RUST_HOST_DS_RETIRED)
+#error "--retire ds_trace needs host_ds in the list too: the C++ host's shims write their lines through this file"
+#endif
+#if defined(DS_SHIMS) && !defined(RUST_DS_TRACE_RETIRED)
 
 #include <stdio.h>
 #include <string.h>
@@ -91,7 +101,13 @@ struct ds_proxy {
 static_assert(sizeof(ds_proxy) == 24 && offsetof(ds_proxy, real) == 8 && offsetof(ds_proxy, kind) == 16 &&
               offsetof(ds_proxy, id) == 20, "ds_proxy layout");
 
+#ifdef RUST_HOST_DS
+// Round 15: the lock is the Rust's (host_ds/state.rs), so that the entry points of either side take the same one.
+extern "C" SRWLOCK rs_ds_lock;
+#define ds_lock rs_ds_lock
+#else
 static SRWLOCK ds_lock = SRWLOCK_INIT;      // the proxy and handle tables, the log file
+#endif
 static int ds_kind_count[128];
 
 #ifdef RUST_HOST_DS
@@ -146,11 +162,8 @@ struct ds_handle {
 static ds_handle ds_handles[DS_HANDLES];
 static void dt_rs_handle_locked(char kind, const void *h, bool add);     // round 14: the Rust writer's table (below)
 
-static void ds_handle_add(char kind, const void *h)     // a handle already in the table keeps its id
+static void ds_table_add_locked(char kind, const void *h)     // a handle already in the table keeps its id
 {
-    if (!h)
-        return;
-    AcquireSRWLockExclusive(&ds_lock);
     int free_at = -1;
     bool known = false;
     for (int k = 0; k < DS_HANDLES; k++) {
@@ -164,29 +177,42 @@ static void ds_handle_add(char kind, const void *h)     // a handle already in t
         ds_handles[free_at].kind = kind;
         ds_handles[free_at].id = ++ds_kind_count[(int)kind];
     }
+}
+static void ds_table_remove_locked(char kind, const void *h)
+{
+    for (int k = 0; k < DS_HANDLES; k++)
+        if (ds_handles[k].h == h && ds_handles[k].kind == kind) {
+            ds_handles[k].h = NULL;
+            break;
+        }
+}
+static int ds_table_id_locked(char kind, const void *h)
+{
+    for (int k = 0; k < DS_HANDLES; k++)
+        if (ds_handles[k].h == h && ds_handles[k].kind == kind)
+            return ds_handles[k].id;
+    return 0;
+}
+static void ds_handle_add(char kind, const void *h)
+{
+    if (!h)
+        return;
+    AcquireSRWLockExclusive(&ds_lock);
+    ds_table_add_locked(kind, h);
     dt_rs_handle_locked(kind, h, true);
     ReleaseSRWLockExclusive(&ds_lock);
 }
 static void ds_handle_remove(char kind, const void *h)
 {
     AcquireSRWLockExclusive(&ds_lock);
-    for (int k = 0; k < DS_HANDLES; k++)
-        if (ds_handles[k].h == h && ds_handles[k].kind == kind) {
-            ds_handles[k].h = NULL;
-            break;
-        }
+    ds_table_remove_locked(kind, h);
     dt_rs_handle_locked(kind, h, false);
     ReleaseSRWLockExclusive(&ds_lock);
 }
 static int ds_handle_id(char kind, const void *h)
 {
-    int id = 0;
     AcquireSRWLockShared(&ds_lock);
-    for (int k = 0; k < DS_HANDLES; k++)
-        if (ds_handles[k].h == h && ds_handles[k].kind == kind) {
-            id = ds_handles[k].id;
-            break;
-        }
+    int id = ds_table_id_locked(kind, h);
     ReleaseSRWLockShared(&ds_lock);
     return id;
 }
@@ -420,12 +446,35 @@ static void dt_hblocks(char kind, const void *h, const void *p, size_t n)
 // copy into the locked parts, Unlock. The converter's count says how many of the unlocked bytes the refill wrote.
 static thread_local struct { const void *buffer; HACMSTREAM stream; size_t used; } dt_refill;
 
-static void dt_refill_lock(const void *buffer)          // a successful Lock
+// The C++ writer's parts of the three (the unlock's with the lock held).
+static void dt_refill_lock_cpp(const void *buffer)
 {
     if (dt_on == 1) {
         dt_refill.buffer = buffer;
         dt_refill.stream = NULL;
     }
+}
+static void dt_refill_convert_cpp(HACMSTREAM s, size_t used)
+{
+    if (dt_refill.buffer) {
+        dt_refill.stream = s;
+        dt_refill.used = used;
+    }
+}
+static void dt_refill_unlock_cpp_locked(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2, int frame, int epochs)
+{
+    if (dt_refill.buffer == buffer && dt_refill.stream) {
+        size_t a = dt_refill.used < n1 ? dt_refill.used : n1, b = dt_refill.used - a;
+        dt_hblocks_locked('a', dt_refill.stream, p1, a, true, frame, epochs);
+        dt_hblocks_locked('a', dt_refill.stream, p2, b < n2 ? b : n2, true, frame, epochs);
+    }
+    dt_refill.buffer = NULL;
+    dt_refill.stream = NULL;
+}
+
+static void dt_refill_lock(const void *buffer)          // a successful Lock
+{
+    dt_refill_lock_cpp(buffer);
 #ifdef RUST_DS_TRACE
     if (dt_rs) {
         AcquireSRWLockExclusive(&ds_lock);
@@ -436,10 +485,7 @@ static void dt_refill_lock(const void *buffer)          // a successful Lock
 }
 static void dt_refill_convert(HACMSTREAM s, size_t used)   // a successful acmStreamConvert
 {
-    if (dt_refill.buffer) {
-        dt_refill.stream = s;
-        dt_refill.used = used;
-    }
+    dt_refill_convert_cpp(s, used);
 #ifdef RUST_DS_TRACE
     if (dt_rs) {
         AcquireSRWLockExclusive(&ds_lock);
@@ -453,13 +499,7 @@ static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const
 {
     AcquireSRWLockExclusive(&ds_lock);
     int frame = dt_frame(), epochs = dt_epochs();
-    if (dt_refill.buffer == buffer && dt_refill.stream) {
-        size_t a = dt_refill.used < n1 ? dt_refill.used : n1, b = dt_refill.used - a;
-        dt_hblocks_locked('a', dt_refill.stream, p1, a, true, frame, epochs);
-        dt_hblocks_locked('a', dt_refill.stream, p2, b < n2 ? b : n2, true, frame, epochs);
-    }
-    dt_refill.buffer = NULL;
-    dt_refill.stream = NULL;
+    dt_refill_unlock_cpp_locked(buffer, p1, n1, p2, n2, frame, epochs);
 #ifdef RUST_DS_TRACE
     if (dt_rs)
         rs_ds_trace_refill_unlock_locked(buffer, p1, n1, p2, n2, frame, epochs);
@@ -467,6 +507,9 @@ static void dt_refill_unlock(const void *buffer, const void *p1, DWORD n1, const
     ReleaseSRWLockExclusive(&ds_lock);
 }
 
+#ifdef RUST_HOST_DS
+#define ds_trace_frame cpp_ds_trace_frame       // round 15: the public name is the Rust's (host_ds/state.rs)
+#endif
 extern "C" void ds_trace_frame(void)
 {
     if (!dt_any())
@@ -856,6 +899,16 @@ struct dsc {
 // The Rust shims (host_ds.rs) make the device calls and the argument words of each line themselves; the handle table (its
 // ids), the lock and the two writers (the C++ dt_* and, through it, the Rust ds_trace.rs) stay here, so one table and one
 // lock serve both hosts and both writers. The Rust host runs outside check mode only (mode 0: no replay, no record).
+// Round 15 (harness, 2026-12-23): the public names are host_ds/state.rs's; these are its [Debug] RustTraces=0 side.
+#define ds_host_line_begin cpp_ds_host_line_begin
+#define ds_host_line_end cpp_ds_host_line_end
+#define ds_host_handle_add cpp_ds_host_handle_add
+#define ds_host_handle_remove cpp_ds_host_handle_remove
+#define ds_host_handle_id cpp_ds_host_handle_id
+#define ds_host_hblocks cpp_ds_host_hblocks
+#define ds_host_refill_lock cpp_ds_host_refill_lock
+#define ds_host_refill_convert cpp_ds_host_refill_convert
+#define ds_host_refill_unlock cpp_ds_host_refill_unlock
 extern "C" {
 // A call line begins: the writers' frame and thread words (the C++ writer's into pre, the Rust writer's into rpre, as the
 // dsc constructor). Returns bit 0: the C++ writer logs it, bit 1: either writer does, bit 2: [Debug] DsReadBack.
@@ -905,6 +958,44 @@ void ds_host_refill_unlock(const void *buffer, const void *p1, DWORD n1, const v
 {
     if (dt_any())
         dt_refill_unlock(buffer, p1, n1, p2, n2);
+}
+// The C++ table's and writer's pieces for state.rs under RustTraces 1 and 2, which takes the lock and feeds the Rust writer
+// itself. cpp_dt_start opens both writers' files (dt_init, once; it takes the lock).
+void cpp_dt_start(void)
+{
+    if (dt_on < 0)
+        dt_init();
+}
+// The C++ writer's frame and thread words of a line into pre (0: it does not log this call).
+int cpp_dt_prefix(int frame, int epochs, char *pre, int cap)
+{
+    if (dt_on != 1 || !dt_window(frame, epochs))
+        return 0;
+    int k = snprintf(pre, cap, "%d %c ", frame, GetCurrentThreadId() == dt_main ? 'm' : 't');
+    return k < 0 ? 0 : k < cap ? k : cap - 1;
+}
+void cpp_dt_line_locked(int epochs, const char *line)
+{
+    dt_epoch_locked(epochs);
+    fputs(line, dt_file);
+}
+void cpp_ds_table_add_locked(char kind, const void *h) { ds_table_add_locked(kind, h); }
+void cpp_ds_table_remove_locked(char kind, const void *h) { ds_table_remove_locked(kind, h); }
+int cpp_ds_table_id_locked(char kind, const void *h) { return ds_table_id_locked(kind, h); }
+void cpp_dt_hblocks_locked(char kind, const void *h, const void *p, size_t n, int frame, int epochs)
+{
+    dt_hblocks_locked(kind, h, p, n, false, frame, epochs);
+}
+void cpp_dt_refill_lock(const void *buffer) { dt_refill_lock_cpp(buffer); }
+void cpp_dt_refill_convert(const void *stream, size_t used) { dt_refill_convert_cpp((HACMSTREAM)stream, used); }
+void cpp_dt_refill_unlock_locked(const void *buffer, const void *p1, DWORD n1, const void *p2, DWORD n2, int frame, int epochs)
+{
+    dt_refill_unlock_cpp_locked(buffer, p1, n1, p2, n2, frame, epochs);
+}
+void cpp_dt_flush_locked(void)
+{
+    if (dt_on == 1)
+        fflush(dt_file);
 }
 }
 // The offsets the Rust reads (host_ds.rs asserts the same numbers on its side): this compiler's Windows headers.
@@ -1977,4 +2068,4 @@ extern "C" MMRESULT DS_NAME(ds_shim_timeEndPeriod)(UINT period)
 
 #endif // !RUST_HOST_DS_RETIRED
 
-#endif // DS_SHIMS
+#endif // DS_SHIMS, not RUST_DS_TRACE_RETIRED

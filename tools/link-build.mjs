@@ -248,10 +248,7 @@ const RETIRE = {
   // Round 14 stage 1 (2026-12-22, helper_a): the instruments' C++ writers. Each lane puts its C++ writer under #ifndef RUST_<NAME>_RETIRED
   // when it says the writer can leave the rehearsal exe; until then retiring it changes nothing.
   traces_a: { ...bodiesOnly("TRACES_A", ["modern/screen_trace.cpp", "modern/gr_trace.cpp", "modern/pix_trace.cpp"]) },
-  traces_b: { ...bodiesOnly("TRACES_B", ["modern/sound_trace.cpp", "modern/file_trace.cpp", "modern/globals_image.cpp", "modern/startup_lists.cpp", "experimental/repro.cpp"]) },
   table_image: { ...bodiesOnly("TABLE_IMAGE", ["modern/table_image.cpp"]) },
-  ds_trace: { ...bodiesOnly("DS_TRACE", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
-  gl_trace: { ...bodiesOnly("GL_TRACE", ["modern/gl_shims.cpp"]), glue: "modern/gl_shims.cpp" },
   // Round 14 stage 2 (2026-12-22, helper): the host parts (rust-build.mjs HOST_PARTS). Each lane puts its C++ (the cpp_* functions) under
   // #ifndef RUST_HOST_<PART>_RETIRED; the row's cargo feature retired_host_<part> makes its Rust call no cpp_* (notes/host-cnames.md rule 5).
   // host_jpeg also leaves libjpeg's objects out of the link (the Rust then defines the eight entry points gr.cpp calls).
@@ -305,6 +302,13 @@ const RETIRE = {
   ui_window: bodiesOnly("UI_WINDOW", ["game/new_pickup.cpp", "vsdk/window.cpp"]),
   vfile: bodiesOnly("VFILE", ["vsdk/unnamed_vfile_0x5128b0.cpp", "vsdk/unnamed_vfile_array_0x544e50.cpp", "vsdk/unnamed_vfile_rw_0x525720.cpp"]),
   parse_strings: bodiesOnly("PARSE_STRINGS", ["vsdk/parse.cpp", "vsdk/plainstring.cpp", "vsdk/unnamed_string_0x5566e0.cpp"]),
+  // ---- round 15, harness (2026-12-23, src/rust/notes/harness_r15.md): the harness and the last three instruments. Each compiles its C++
+  // out whole and has a cargo feature. ds_trace needs host_ds in the list, gl_trace host_gl (an #error says so): the C++ hosts write
+  // their lines through those files. The check-mode recorders of ds_shims.cpp and gl_shims.cpp go with them.
+  harness: { ...bodiesOnly("HARNESS", ["modern/agent.cpp", "modern/repro.cpp", "modern/host_trace.cpp"]) },
+  traces_b: { ...bodiesOnly("TRACES_B", ["modern/sound_trace.cpp", "modern/file_trace.cpp", "modern/globals_image.cpp", "modern/startup_lists.cpp", "experimental/repro.cpp"]) },
+  ds_trace: { ...bodiesOnly("DS_TRACE", ["modern/ds_shims.cpp"]), glue: "modern/ds_shims.cpp" },
+  gl_trace: { ...bodiesOnly("GL_TRACE", ["modern/gl_shims.cpp"]), glue: "modern/rust_gl_trace.cpp" },
 };
 // Round 15 (2026-12-23, rewire): `--retire all` = every module that has a row (without VULKAN_SDK the Vulkan rows are left out); `-NAME` in
 // the list takes a module out again (`--retire all,-hud`, for bisecting a retired build).
@@ -616,7 +620,7 @@ for (const c of stubs) {
 if (useClang) {
   const obj = join(objDir, "clang_support.obj"), cpp = join(support, "clang_support.cpp");
   objs.push(obj);
-  if (!fresh(obj, cpp)) { const t = runClang(cpp, obj, [], []); if (t) { failed++; console.log(`compile failed: clang_support.cpp\n${t}`); } }
+  if (!fresh(obj, cpp)) { const t = runClang(cpp, obj, defines.filter((d) => d === "RUST_HARNESS_RETIRED"), []); if (t) { failed++; console.log(`compile failed: clang_support.cpp\n${t}`); } }
 }
 const stubDir = join(out, "stubs");
 mkdirSync(stubDir, { recursive: true });

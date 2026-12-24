@@ -76,6 +76,8 @@ traces_b = ["search"]
 table_image = ["search"]
 ds_trace = ["search"]
 gl_trace = ["search"]
+# Round 15 stage 1 (2026-12-23, notes/harness_r15.md): repro.cpp's rand, clock, alloc note and planted crash, and HostTrace.
+repro_host = ["search"]
 # Round 14 stage 2 (2026-12-22, notes/round14-plan.md "Stage 2"): the host parts, one feature per lane, each with the C++ define
 # RUST_<NAME> (tools/rust-build.mjs HOST_PARTS); link-build sets them with --rust, --rust-check and --retire. The two Vulkan parts
 # (ash and the C-heap allocator, host_vulkan) only in builds with the Vulkan SDK, as the C++ renderer. ds and gl build on their
@@ -155,7 +157,6 @@ retired_ls_world = []
 retired_ls_iona = []
 retired_ls_wolong = []
 retired_ls_temples = []
-retired_harness = []
 retired_ui_screens = []
 retired_game_misc = []
 retired_engine_misc = []
@@ -207,11 +208,13 @@ retired_editor_files = []
 retired_editor_windows = []
 retired_editor_world = []
 retired_traces_a = ["traces_a"]
-retired_traces_b = ["traces_b"]
 retired_table_image = ["table_image"]
-retired_ds_trace = ["ds_trace"]
-retired_gl_trace = ["gl_trace"]
 retired_host_features = ["host_features"]
+# Round 15 (harness): --retire harness, traces_b, ds_trace, gl_trace: no C++ instrument, no check-mode recorder (notes/harness_r15.md).
+retired_harness = ["repro_host"]
+retired_traces_b = ["traces_b"]
+retired_ds_trace = ["retired_host_ds"]
+retired_gl_trace = ["retired_host_gl"]
 
 # host_keys_difftest: tools/rust-host_keys-difftest.mjs compiles src/host_keys/ alone with rustc --cfg host_keys_difftest.
 [lints.rust]

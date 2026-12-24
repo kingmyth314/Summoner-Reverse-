@@ -21,9 +21,15 @@
 // no limit; by default [Debug] StateTraceLast). eax_load_props / eax_save_props log the file name without its folder.
 // With the key off this file opens no file and each wrapper only tests a flag.
 // tools/sound-trace-diff.mjs compares two logs.
+//
+// Round 15 stage 1 (harness, 2026-12-23; src/rust/notes/harness_r15.md): under RUST_TRACES_B the public names are the Rust's hooks
+// (src/rust/pathfinding/src/traces_b/hooks.rs); the wrappers here are cpp_hook_<name>, whole. [Debug] RustTraces 0: the Rust hook
+// calls the C++ one, which logs and calls the body; 1: the Rust logs and calls the body; 2: the Rust logs around a call of the
+// C++ hook, so each side takes its own arguments, depth and result, and the two files must be equal. Under RUST_TRACES_B_RETIRED
+// (--retire traces_b) this file is compiled out and the Rust hooks call the bodies.
 #include "modern/sound_trace.h"
 
-#ifdef SOUND_TRACE_WRAPPED
+#if defined(SOUND_TRACE_WRAPPED) && !defined(RUST_TRACES_B_RETIRED)
 
 #include <windows.h>
 #include <stdio.h>
@@ -93,27 +99,6 @@ int  sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b,
 void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, const vector3 *vel, float scale);
 void sound_emitter_set_frequency(int emitter, int freq);
 
-// ---- the Rust writer (round 14, stage 1; src/rust/notes/traces_b.md) -----------------------------------------------
-// Under RUST_TRACES_B every sl_call also hands its name, arguments and result to the Rust writer
-// (src/rust/pathfinding/src/traces_b/sound.rs) when [Debug] RustTraces is 1 (the Rust writer alone: this one opens no
-// file) or 2 (both, the Rust into <file>.rs.txt). The Rust decides by itself whether it writes the call.
-#ifdef RUST_TRACES_B
-extern "C" {
-int  rs_tb_snd_begin(const char *name);
-void rs_tb_snd_end();
-void rs_tb_snd_arg(int kind, long long i, float f, const void *p, size_t n);
-void rs_tb_snd_result(int kind, long long i, float f, const void *p);
-int  tb_rust_traces();
-}
-enum { TB_A_I, TB_A_B, TB_A_F, TB_A_SIG, TB_A_EM, TB_A_H, TB_A_V3, TB_A_STR, TB_A_FILE, TB_A_BYTES };
-enum { TB_R_START, TB_R_I, TB_R_B, TB_R_F, TB_R_SIG, TB_R_EM, TB_R_FREQ, TB_R_H };
-#define TB_ARG(k, i, f, p, n) do { if (ract) rs_tb_snd_arg(k, (long long)(i), f, p, n); } while (0)
-#define TB_RES(k, i, f, p) do { if (ract) rs_tb_snd_result(k, (long long)(i), f, p); } while (0)
-#else
-#define TB_ARG(k, i, f, p, n) do { } while (0)
-#define TB_RES(k, i, f, p) do { } while (0)
-#endif
-
 // ---- the log ------------------------------------------------------------------------------------------------------
 static int sl_on = -1;          // -1: the keys not read yet (read on the game thread's first frame end)
 static FILE *sl_file;
@@ -174,23 +159,10 @@ static void sl_word(const char *t, size_t max)
 // One logged call: the constructor writes the start of the line, the argument writers append, ret() / the destructor
 // end it.
 struct sl_call {
-#ifdef RUST_TRACES_B_RETIRED
-    static const bool act = false;   // --retire traces_b: the C++ writer's lines are compiled out (only the Rust's are written)
-#else
     bool act;
-#endif
     int depth;
-#ifdef RUST_TRACES_B
-    bool ract;          // the Rust writer logs this call
-#else
-    static const bool ract = false;
-#endif
     sl_call(const char *name)
     {
-#ifdef RUST_TRACES_B
-        ract = tb_rust_traces() != 0 && rs_tb_snd_begin(name);
-#endif
-#ifndef RUST_TRACES_B_RETIRED
         act = sl_active();
         if (!act)
             return;
@@ -198,27 +170,21 @@ struct sl_call {
         sl_begin(depth);
         fputs(name, sl_file);
         sl_open = true;
-#endif
     }
     ~sl_call()
     {
-#ifdef RUST_TRACES_B
-        if (ract)
-            rs_tb_snd_end();
-#endif
         if (!act)
             return;
         sl_close_line();
         sl_depth--;
     }
     void sep() { fputc(' ', sl_file); }
-    void i(int v) { TB_ARG(TB_A_I, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "%d", v); } }
-    void b(bool v) { TB_ARG(TB_A_B, v, 0, 0, 0); if (act) { sep(); fputc(v ? '1' : '0', sl_file); } }
-    void f(float v) { TB_ARG(TB_A_F, 0, v, 0, 0); if (act) { sep(); fprintf(sl_file, "%.9g", (double)v); } }
-    void sig(int v) { TB_ARG(TB_A_SIG, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "s%d", v); } }
-    void em(int v) { TB_ARG(TB_A_EM, v, 0, 0, 0); if (act) { sep(); fprintf(sl_file, "e%d", v); } }
-    void h(int v) { TB_ARG(TB_A_H, v, 0, 0, 0); h_cpp(v); }
-    void h_cpp(int v)
+    void i(int v) { if (act) { sep(); fprintf(sl_file, "%d", v); } }
+    void b(bool v) { if (act) { sep(); fputc(v ? '1' : '0', sl_file); } }
+    void f(float v) { if (act) { sep(); fprintf(sl_file, "%.9g", (double)v); } }
+    void sig(int v) { if (act) { sep(); fprintf(sl_file, "s%d", v); } }
+    void em(int v) { if (act) { sep(); fprintf(sl_file, "e%d", v); } }
+    void h(int v)
     {
         if (!act)
             return;
@@ -231,7 +197,6 @@ struct sl_call {
     }
     void v3(const vector3 *p)
     {
-        TB_ARG(TB_A_V3, 0, 0, p, 0);
         if (!act)
             return;
         sep();
@@ -240,8 +205,7 @@ struct sl_call {
         else
             fputs("null", sl_file);
     }
-    void str(const char *t) { TB_ARG(TB_A_STR, 0, 0, t, 0); str_cpp(t); }
-    void str_cpp(const char *t)
+    void str(const char *t)
     {
         if (act) {
             sep();
@@ -250,13 +214,11 @@ struct sl_call {
     }
     void file(const char *t)                // a path's last part: the folder differs between test folders
     {
-        TB_ARG(TB_A_FILE, 0, 0, t, 0);
         const char *p = t ? strrchr(t, '\\') : NULL;
-        str_cpp(p ? p + 1 : t);
+        str(p ? p + 1 : t);
     }
     void bytes(const void *p, size_t n)     // an FNV-1a hash of a structure
     {
-        TB_ARG(TB_A_BYTES, 0, 0, p, n);
         if (!act)
             return;
         unsigned long long x = 1469598103934665603ull;
@@ -276,12 +238,11 @@ struct sl_call {
             sl_open = true;
         }
     }
-    int ri(int r) { TB_RES(TB_R_I, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " %d", r); } return r; }
-    bool rb(bool r) { TB_RES(TB_R_B, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " %d", r ? 1 : 0); } return r; }
-    float rf(float r) { TB_RES(TB_R_F, 0, r, 0); if (act) { result_start(); fprintf(sl_file, " %.9g", (double)r); } return r; }
+    int ri(int r) { if (act) { result_start(); fprintf(sl_file, " %d", r); } return r; }
+    bool rb(bool r) { if (act) { result_start(); fprintf(sl_file, " %d", r ? 1 : 0); } return r; }
+    float rf(float r) { if (act) { result_start(); fprintf(sl_file, " %.9g", (double)r); } return r; }
     int rsig(int r)
     {
-        TB_RES(TB_R_SIG, r, 0, 0);
         if (act) {
             result_start();
             fprintf(sl_file, " s%d", r);
@@ -290,9 +251,12 @@ struct sl_call {
         }
         return r;
     }
-    int rem(int r) { TB_RES(TB_R_EM, r, 0, 0); if (act) { result_start(); fprintf(sl_file, " e%d", r); } return r; }
+    int rem(int r) { if (act) { result_start(); fprintf(sl_file, " e%d", r); } return r; }
 };
 
+#ifdef RUST_TRACES_B
+extern "C" int tb_rust_traces();        // modern/rust_traces_b.cpp
+#endif
 static void sl_init()
 {
     sl_on = 0;
@@ -300,7 +264,7 @@ static void sl_init()
         return;
 #ifdef RUST_TRACES_B
     if (tb_rust_traces() == 1)
-        return;     // the Rust writer alone
+        return;     // the Rust writer alone (its hooks do not come here)
 #endif
     // SoundTraceLast: by default StateTraceLast (tools/repro-run.mjs sets it to the scenario's last frame; the game runs
     // on until it is stopped).
@@ -325,7 +289,6 @@ static void sl_init()
     sl_on = 1;
 }
 
-#ifndef RUST_TRACES_B_RETIRED
 // Once per frame from exp_frame_end (experimental/exp_hooks.cpp), on the game thread. Under RUST_TRACES_B this is
 // cpp_modern_sound_trace_frame and modern/rust_traces_b.cpp's modern_sound_trace_frame calls it, then the Rust writer's.
 #ifdef RUST_TRACES_B
@@ -346,8 +309,61 @@ void modern_sound_trace_frame()
     sl_close_line();
     fflush(sl_file);    // every frame: the run may end by the process being stopped
 }
-#endif // RUST_TRACES_B_RETIRED
 
+#ifdef RUST_TRACES_B
+#define snd_init cpp_hook_snd_init
+#define snd_get_handle cpp_hook_snd_get_handle
+#define snd_load cpp_hook_snd_load
+#define snd_unload cpp_hook_snd_unload
+#define snd_free cpp_hook_snd_free
+#define snd_level_page_in cpp_hook_snd_level_page_in
+#define snd_level_release cpp_hook_snd_level_release
+#define snd_play cpp_hook_snd_play
+#define snd_play_looping cpp_hook_snd_play_looping
+#define snd_play_streamed cpp_hook_snd_play_streamed
+#define snd_play_streamed_looping cpp_hook_snd_play_streamed_looping
+#define snd_play_3d cpp_hook_snd_play_3d
+#define snd_stop cpp_hook_snd_stop
+#define snd_stop_all cpp_hook_snd_stop_all
+#define snd_stop_fade cpp_hook_snd_stop_fade
+#define snd_is_playing cpp_hook_snd_is_playing
+#define snd_set_volume cpp_hook_snd_set_volume
+#define snd_set_volume_in_group cpp_hook_snd_set_volume_in_group
+#define snd_set_pan cpp_hook_snd_set_pan
+#define snd_set_frequency cpp_hook_snd_set_frequency
+#define snd_get_frequency cpp_hook_snd_get_frequency
+#define snd_set_group cpp_hook_snd_set_group
+#define snd_set_group_volume cpp_hook_snd_set_group_volume
+#define snd_get_num_playing_channels cpp_hook_snd_get_num_playing_channels
+#define snd_change_listener cpp_hook_snd_change_listener
+#define snd_do_frame cpp_hook_snd_do_frame
+#define snd_pause_all cpp_hook_snd_pause_all
+#define snd_unpause_all cpp_hook_snd_unpause_all
+#define snd_calc_volume_3d cpp_hook_snd_calc_volume_3d
+#define sound_emitter_calc_volume cpp_hook_sound_emitter_calc_volume
+#define snd_calc_pan cpp_hook_snd_calc_pan
+#define sound_emitter_calc_pan cpp_hook_sound_emitter_calc_pan
+#define sound_emitter_calc_doppler cpp_hook_sound_emitter_calc_doppler
+#define sound_emitter_calc_doppler_segment cpp_hook_sound_emitter_calc_doppler_segment
+#define snd_is_eax_enabled cpp_hook_snd_is_eax_enabled
+#define snd_restore_reverb cpp_hook_snd_restore_reverb
+#define snd_mute_reverb cpp_hook_snd_mute_reverb
+#define snd_set_eax_environment cpp_hook_snd_set_eax_environment
+#define sound_create_emitter cpp_hook_sound_create_emitter
+#define sound_emitter_create_segment cpp_hook_sound_emitter_create_segment
+#define sound_emitter_delete cpp_hook_sound_emitter_delete
+#define sound_emitter_update_position cpp_hook_sound_emitter_update_position
+#define sound_emitter_set_pos_vel cpp_hook_sound_emitter_set_pos_vel
+#define sound_emitter_pause cpp_hook_sound_emitter_pause
+#define sound_emitter_unpause cpp_hook_sound_emitter_unpause
+#define sound_emitter_set_frequency cpp_hook_sound_emitter_set_frequency
+#define eax_mute_reverb cpp_hook_eax_mute_reverb
+#define eax_restore_reverb cpp_hook_eax_restore_reverb
+#define eax_save_props cpp_hook_eax_save_props
+#define eax_load_props cpp_hook_eax_load_props
+#define eax_set_listener_props cpp_hook_eax_set_listener_props
+extern "C" {
+#endif
 // ---- the wrappers: the snd_* layer ---------------------------------------------------------------------------------
 int snd_init(HWND hwnd, int rate, int bits, int channels, bool use_ds3d, bool use_eax, bool no_sound, bool dsinit)
 {
@@ -360,10 +376,9 @@ int snd_get_handle(const char *name, float min_range, float volume, float rollof
     sl_call c("snd_get_handle");
     c.str(name); c.f(min_range); c.f(volume); c.f(rolloff); c.i(group); c.b(from_start);
     int r = cpp_snd_get_handle(name, min_range, volume, rolloff, group, from_start);
-    { bool ract = c.ract; TB_RES(TB_R_H, r, 0, 0); }
     if (c.act) {
         c.result_start();
-        c.h_cpp(r);
+        c.h(r);
     }
     return r;
 }
@@ -417,12 +432,14 @@ bool snd_is_playing(int sig)
     return c.rb(cpp_snd_is_playing(sig));
 }
 void snd_set_volume(int sig, float volume) { sl_call c("snd_set_volume"); c.sig(sig); c.f(volume); cpp_snd_set_volume(sig, volume); }
+#ifndef RUST_SOUND_LIB_RETIRED      // no caller; the body leaves with its module (retire_c, 2026-12-23), as the seven marked below
 void snd_set_volume_in_group(int handle, int sig, float volume)
 {
     sl_call c("snd_set_volume_in_group");
     c.h(handle); c.sig(sig); c.f(volume);
     cpp_snd_set_volume_in_group(handle, sig, volume);
 }
+#endif
 void snd_set_pan(int sig, float pan) { sl_call c("snd_set_pan"); c.sig(sig); c.f(pan); cpp_snd_set_pan(sig, pan); }
 void snd_set_frequency(int sig, int freq) { sl_call c("snd_set_frequency"); c.sig(sig); c.i(freq); cpp_snd_set_frequency(sig, freq); }
 int snd_get_frequency(int sig, unsigned int *freq)
@@ -430,7 +447,6 @@ int snd_get_frequency(int sig, unsigned int *freq)
     sl_call c("?snd_get_frequency");
     c.sig(sig);
     int r = cpp_snd_get_frequency(sig, freq);
-    { bool ract = c.ract; TB_RES(TB_R_FREQ, r, 0, freq); }
     if (c.act) {
         c.result_start();
         // The frequency only when the call wrote it: on failure (-1) it is the caller's unwritten local (living_entity.cpp's
@@ -442,18 +458,22 @@ int snd_get_frequency(int sig, unsigned int *freq)
     }
     return r;
 }
+#ifndef RUST_SOUND_LIB_RETIRED
 void snd_set_group(int handle, int group) { sl_call c("snd_set_group"); c.h(handle); c.i(group); cpp_snd_set_group(handle, group); }
+#endif
 void snd_set_group_volume(int group, float volume)
 {
     sl_call c("snd_set_group_volume");
     c.i(group); c.f(volume);
     cpp_snd_set_group_volume(group, volume);
 }
+#ifndef RUST_SOUND_LIB_RETIRED
 int snd_get_num_playing_channels()
 {
     sl_call c("?snd_get_num_playing_channels");
     return c.ri(cpp_snd_get_num_playing_channels());
 }
+#endif
 void snd_change_listener(vector3 *pos, vector3 *vel, matrix *orient)
 {
     sl_call c("snd_change_listener");
@@ -508,8 +528,10 @@ bool snd_is_eax_enabled()
     sl_call c("?snd_is_eax_enabled");
     return c.rb(cpp_snd_is_eax_enabled());
 }
+#ifndef RUST_SOUND_LIB_RETIRED
 void snd_restore_reverb() { sl_call c("snd_restore_reverb"); cpp_snd_restore_reverb(); }
 void snd_mute_reverb() { sl_call c("snd_mute_reverb"); cpp_snd_mute_reverb(); }
+#endif
 void snd_set_eax_environment(const char *name) { sl_call c("snd_set_eax_environment"); c.str(name); cpp_snd_set_eax_environment(name); }
 
 // ---- the emitters --------------------------------------------------------------------------------------------------
@@ -519,12 +541,14 @@ int sound_create_emitter(int sound, int update_ms, int delay_ms)
     c.h(sound); c.i(update_ms); c.i(delay_ms);
     return c.rem(cpp_sound_create_emitter(sound, update_ms, delay_ms));
 }
+#ifndef RUST_GAME_SOUND_RETIRED
 int sound_emitter_create_segment(int sound, const vector3 *a, const vector3 *b, int update_ms, int delay_ms)
 {
     sl_call c("sound_emitter_create_segment");
     c.h(sound); c.v3(a); c.v3(b); c.i(update_ms); c.i(delay_ms);
     return c.rem(cpp_sound_emitter_create_segment(sound, a, b, update_ms, delay_ms));
 }
+#endif
 int sound_emitter_delete(int emitter, int fade)
 {
     sl_call c("sound_emitter_delete");
@@ -537,20 +561,24 @@ void sound_emitter_update_position(int emitter, const vector3 *pos, const vector
     c.em(emitter); c.v3(pos); c.v3(vel); c.f(scale);
     cpp_sound_emitter_update_position(emitter, pos, vel, scale);
 }
+#ifndef RUST_GAME_SOUND_RETIRED
 void sound_emitter_set_pos_vel(int emitter, const vector3 *a, const vector3 *b, const vector3 *vel, float scale)
 {
     sl_call c("sound_emitter_set_pos_vel");
     c.em(emitter); c.v3(a); c.v3(b); c.v3(vel); c.f(scale);
     cpp_sound_emitter_set_pos_vel(emitter, a, b, vel, scale);
 }
+#endif
 void sound_emitter_pause(int emitter) { sl_call c("sound_emitter_pause"); c.em(emitter); cpp_sound_emitter_pause(emitter); }
 void sound_emitter_unpause(int emitter) { sl_call c("sound_emitter_unpause"); c.em(emitter); cpp_sound_emitter_unpause(emitter); }
+#ifndef RUST_GAME_SOUND_RETIRED
 void sound_emitter_set_frequency(int emitter, int freq)
 {
     sl_call c("sound_emitter_set_frequency");
     c.em(emitter); c.i(freq);
     cpp_sound_emitter_set_frequency(emitter, freq);
 }
+#endif
 
 // ---- EAX (the reverb; the level reverb of the fixed build, experimental/levelreverb.cpp, calls eax_load_props and
 // eax_set_listener_props) ------------------------------------------------------------------------------------------
@@ -574,5 +602,8 @@ void eax_set_listener_props(EAXLISTENERPROPERTIES *props)
     c.bytes(props, sizeof(EAXLISTENERPROPERTIES));
     cpp_eax_set_listener_props(props);
 }
+#ifdef RUST_TRACES_B
+}   // extern "C"
+#endif
 
 #endif // SOUND_TRACE_WRAPPED
