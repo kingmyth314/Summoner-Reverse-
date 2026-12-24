@@ -290,11 +290,16 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 }
 
 /// The precompiled core of the stable toolchain is built for unwinding and its unwind tables name this personality
-/// routine; with panic = "abort" nothing unwinds, so it is never called. (A no_std staticlib on stable Rust needs it
-/// to link; the alternative, -Zbuild-std, needs nightly.)
+/// routine. (A no_std staticlib on stable Rust needs it to link; the alternative, -Zbuild-std, needs nightly.)
+/// Corrected 2026-12-23: "never called" was wrong. Windows calls it for every frame that names it when it looks for the
+/// handler of a crash and when a longjmp unwinds (the console's error jump), and the compiler gives it to some of our own
+/// functions. It returned nothing, so Windows read a leftover register as its answer and the process died without a crash report
+/// (round 15 fault F1: `gamestage` without an argument in the --retire build). 1 = ExceptionContinueSearch: nothing to do here.
 #[cfg(not(any(test, feature = "std_host")))]
 #[no_mangle]
-pub extern "C" fn rust_eh_personality() {}
+pub extern "C" fn rust_eh_personality() -> i32 {
+    1
+}
 
 // Round 13 (2026-12-21, notes/data-move.md): the game's data objects, per unit group (link-build --data). At the end of the file, so
 // that the lines above, and with them the library without features, stay as they were.

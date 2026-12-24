@@ -23,6 +23,7 @@ for await (const l of createInterface({ input: p.stdout })) {
   const d = full(rest.split(",")[0].trim()); let e;
   if (op === "mov" && (e = rest.match(/# 0x[0-9a-f]+ <\.refptr\.(.+)>$/)) && sym.has(e[1])) regs.set(d, { addr: sym.get(e[1]), name: e[1] });
   else if (op === "lea" && (e = rest.match(/\[rip [+-] 0x[0-9a-f]+\]\s+# 0x([0-9a-f]+) <(.+)>$/))) regs.set(d, { addr: parseInt(e[1], 16), name: e[2] });
+  else if (op === "jmp" || op === "ret") regs.clear();   // what follows is reached by a jump from elsewhere (2026-12-23: a loop body's false alarm)
   else if (op === "call") for (const r of vol) regs.delete(r);
   else if (!/^(cmp|test|push|j\w+|ucomis\w*|comis\w*)$/.test(op)) regs.delete(d);
 }
