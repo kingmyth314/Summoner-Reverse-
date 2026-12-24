@@ -19,3 +19,21 @@ in every other build nothing changed.
   (`ca_mesh_cb_vb_lock`, `.._vb_unlock`, `.._d3d_draw`, `.._glide_draw`, `levelrender_cb_create_vertex_buffer`, `.._release_vertex_buffer`) log one line and do nothing.
   The C++ would have called through a NULL pointer; no 64-bit build reaches them, because `gr_screen.mode` is OpenGL's there (Inferred from gr_stub.rs and the settings).
 
+
+## Proof (2026-12-23, all Observed; the exe is `--retire all` of this branch)
+
+- 259 units, `unresolved 0; multiply defined 0`; `align-check`: 20,824 aligned memory operands, 0 misaligned.
+- `cpp-census --rest`: no function and no data of the 17 glue files is in the exe (host_gl and gr_stub have none of their own). Of the modules' original units, 8 start-up
+  slots of 5 instructions are live (levelrender, render_scene, bmpman, effect_mem, gr, gr_3d, gr_line, vfx_mesh: the start-up lane's), and the functions the game never
+  calls (dead in the original as well) stay in the units, unreachable.
+- 22 bodies with branches, loops or arithmetic against the C++ glue objects of the base build: 20,000,080 comparisons, 0 differences; 6 of 6 planted faults caught.
+  69 callbacks also ran equal on stubs with every outgoing call logged. The one-line forwarders whose C++ leads to a constructor or to Windows were only read, twice.
+- In the game against the golden set: 13 OpenGL scenarios and 4 Vulkan ones, no new difference (state, screen, picture, OpenGL, `Gr`, sound, tables). The 4 Vulkan runs:
+  0 validation errors, 0 warnings. `writer-shot-jpeg`: the six pictures have the golden hashes; the names' numbers depend on the files in the folder.
+  Planted faults caught in play: `RustGr2dFault=1` (picture, OpenGL and `Gr` traces), `RustVkFault=2` (picture).
+
+## What is different in the retired build
+
+- **The `.addr` table has 459 rows fewer** than the base retired build: the public C++ names that nothing uses any more have no alias. No scenario in `tools/repro/`
+  and no tool that runs on a retired exe names one of them. An agent command with such an address waits 10 s and fails; an alias row brings the address back.
+- **Aliases are for C++ callers and the table only.** Rust calls the `rs_*` exports.
