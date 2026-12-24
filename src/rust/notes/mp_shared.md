@@ -170,3 +170,5 @@ defined 0, `tools/align-check.mjs` finds nothing on either exe, the strict sweep
 scenario as the golden settled exe does (state, pictures, files, the `.mlo`), and `goals_doors-doors-v2` and `ls_core-save-load` equal golden in every
 instrument that was on (HostTrace was not), the start-up list and the globals image included. The settled build (`SETTLE_UNINIT`) also linked
 with unresolved 0, before the merge.
+`--rust-check` links as well (unresolved 0); in the console scenario its mp_shared line reads 0 differences in 7 compared calls (each loader and
+`chat_reset` once; the other seven are trace-only).
