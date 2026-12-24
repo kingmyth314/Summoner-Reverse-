@@ -28,7 +28,7 @@ in every other build nothing changed.
   calls (dead in the original as well) stay in the units, unreachable.
 - 22 bodies with branches, loops or arithmetic against the C++ glue objects of the base build: 20,000,080 comparisons, 0 differences; 6 of 6 planted faults caught.
   69 callbacks also ran equal on stubs with every outgoing call logged. The one-line forwarders whose C++ leads to a constructor or to Windows were only read, twice.
-- In the game against the golden set: 13 OpenGL scenarios and 4 Vulkan ones, no new difference (state, screen, picture, OpenGL, `Gr`, sound, tables). The 4 Vulkan runs:
+- In the game against the golden set: 17 OpenGL scenarios and 4 Vulkan ones, no new difference (state, screen, picture, OpenGL, `Gr`, sound, tables). The 4 Vulkan runs:
   0 validation errors, 0 warnings. `writer-shot-jpeg`: the six pictures have the golden hashes; the names' numbers depend on the files in the folder.
   Planted faults caught in play: `RustGr2dFault=1` (picture, OpenGL and `Gr` traces), `RustVkFault=2` (picture).
 

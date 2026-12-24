@@ -219,8 +219,8 @@ extern "C" {
     pub fn modern_ini_int(section: *const c_char, key: *const c_char, def: i32) -> i32;
     #[cfg_attr(not(feature = "retired_host_display"), link_name = "_Z14modern_ini_strPKcS0_S0_Pci")] #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_display_ini_str")]
     pub fn modern_ini_str(section: *const c_char, key: *const c_char, def: *const c_char, out: *mut c_char, size: i32);
-    #[cfg_attr(not(feature = "retired_host_display"), link_name = "_Z10modern_logPKcz")] #[cfg_attr(feature = "retired_host_display", link_name = "rs_host_display_log")] // one plain text at each call, which is what the Rust one takes
-    pub fn modern_log(fmt: *const c_char, ...);
+    #[cfg(feature = "retired_host_display")] #[link_name = "rs_host_display_log"] pub fn modern_log(msg: *const c_char); // the C++ one formats; the only call passes a plain text
+    #[cfg(not(feature = "retired_host_display"))] #[link_name = "_Z10modern_logPKcz"] pub fn modern_log(fmt: *const c_char, ...);
     #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z17bm_get_dimensionsiPiS_")]
     #[cfg_attr(feature = "retired_host_vk_draw", link_name = "rs_bitmaps_get_dimensions")] pub fn bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[cfg_attr(not(feature = "retired_host_vk_draw"), link_name = "_Z7bm_lockiPPhS0_")]
