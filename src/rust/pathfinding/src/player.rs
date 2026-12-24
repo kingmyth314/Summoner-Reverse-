@@ -256,7 +256,7 @@ mod game {
         #[cfg_attr(feature = "retired_player", link_name = "rs_characterinfo_skill_is_summon")] fn rs_cb_pl_skill_is_summon(skill: i32) -> bool;
         fn rs_cb_pl_get_flag(level: i32, name: *const c_char) -> i32;
         #[cfg_attr(feature = "retired_player", link_name = "rs_gameplay_xp_level_skill_cap")] fn rs_cb_pl_xp_level_skill_cap(level: i32) -> f32;
-        #[cfg_attr(feature = "retired_player", link_name = "atexit")] fn rs_cb_pl_atexit(f: unsafe extern "C" fn()) -> c_int;
+        fn rs_cb_pl_atexit(f: unsafe extern "C" fn()) -> c_int;
         #[cfg_attr(feature = "retired_player", link_name = "rs_ui_core_interface_refresh_cur_screen")] fn rs_cb_pl_interface_refresh_cur_screen();
         #[cfg_attr(feature = "retired_player", link_name = "rs_ui_core_ui_clear_pick_overrides")] fn rs_cb_pl_ui_clear_pick_overrides();
         #[cfg_attr(feature = "retired_player", link_name = "rs_world_pick_clear_filter")] fn rs_cb_pl_world_pick_clear_filter();

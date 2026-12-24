@@ -854,3 +854,11 @@ void cmd_chance_gold() { RG_TRACE_ONLY(&M, CR_CMD_CHANCE_GOLD, cpp_cmd_chance_go
 
 #endif // RUST_CHAR_RECORDS_CHECK
 #endif // RUST_CHAR_RECORDS
+
+// Character::deinit is where clang emits Character's virtual table; when object_life is retired too, the table is Rust's (rewire/object_life).
+#if defined(RUST_CHAR_RECORDS_RETIRED) && !defined(RUST_OBJECT_LIFE_RETIRED)
+#include "engine/objects/objects.h"
+#include "engine/objects/living_entity.h"
+extern "C" void rs_char_records_deinit(Character *c);
+void Character::deinit() { rs_char_records_deinit(this); }
+#endif

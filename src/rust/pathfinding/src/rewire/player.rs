@@ -34,3 +34,12 @@ pub unsafe extern "C" fn rs_cb_pl_deinit(o: *mut u8) {
     let vt = *(o as *const *const unsafe extern "C" fn(*mut u8));
     (*vt)(o)
 }
+
+/// `int rs_cb_pl_atexit(void (*f)()) { return atexit(f); }` (the check mode's count of requests is not carried over)
+#[no_mangle]
+pub unsafe extern "C" fn rs_cb_pl_atexit(f: unsafe extern "C" fn()) -> i32 {
+    extern "C" {
+        fn atexit(f: unsafe extern "C" fn()) -> i32;
+    }
+    atexit(f)
+}
