@@ -580,6 +580,14 @@ RUSTDIR is a finished `--rust` build (a `--rust-check` build is refused). The AB
 `--verify` names a rewire bound to another function than the C++ reaches; `--abi-check` compares every direct call in the crate, hand-written
 bodies included. Both exit with 1 when something is wrong.
 
+## `tools/vtable-diff.mjs` (round 15)
+
+Added 2026-12-23 (round 15 stage 2; `src/rust/notes/objects_r15.md`). Compares the virtual tables of a `--rust` exe, which clang wrote, with those of a
+`--retire` exe, which are Rust statics: `node tools/vtable-diff.mjs OLD.exe NEW.exe [--list] [--fault CLASS:SLOT]`. From every slot of both tables it follows
+the jumps to the Rust export and compares the names; it checks the offset to the top, the number of slots and that the Rust table's type information is 0. The
+pure virtual slots and the destructors that clang wrote have no Rust name in OLD; they are matched by rule and counted. `--list` prints every slot,
+`--fault` compares as if one slot of NEW were wrong. Needs `CLANG_DIR` (`llvm-nm`). Exit 1 on a difference.
+
 ## The data move: `data-to-rust.mjs --write`, `data-check.mjs`, `data-guards-check.mjs` (round 13)
 
 Added 2026-12-21 (round 13, stage 1; `src/rust/notes/data-move.md`). The C++ data objects of the game and engine units move to Rust
