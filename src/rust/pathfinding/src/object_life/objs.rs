@@ -4,6 +4,7 @@
 
 use super::lay::*;
 use super::*;
+use super::maths::start_with_triggers_fired;
 use core::ffi::{c_char, c_int, c_uint};
 use core::ptr::{addr_of_mut, null_mut};
 
@@ -28,6 +29,7 @@ const SL_OBJECT: usize = 0x10;
 // move_info, char_info, character_instance, ca_character, Mempool, item_info, ItemType.
 const MV_ANIM: usize = 0x10;
 const MV_TRIGGERS: usize = 0x24;
+const CH_MOVE_START_TIME: usize = 172;
 const CI_NAME: usize = 0x0;
 const CI_VFX: usize = 0x18;
 const CI_ALT_TEXTURES: usize = 0x310;
@@ -81,7 +83,6 @@ extern "C" {
     fn object_life_cb_ai_begin_emerge(c: Ch);
     #[link_name = "rs_ci_get_anim_length"] fn object_life_cb_get_anim_length(ci: *mut u8, anim: c_int) -> f32;
     #[link_name = "rs_ci_process"] fn object_life_cb_instance_process3(ci: *mut u8, t: f32, visible: bool, lod: c_int);
-    #[link_name = "rs_char_motion_move_trigger_time_left"] fn object_life_cb_move_trigger_time_left(c: Ch, id: c_int) -> f32;
     fn object_life_cb_ai_summon_emerge_update(c: Ch);
     #[link_name = "rs_fx_fx_destroy"] fn object_life_cb_fx_destroy(h: c_int);
     #[link_name = "rs_characterinfo_charinfo_unload_anims"] fn object_life_cb_charinfo_unload_anims(info: *mut u8);
@@ -368,13 +369,12 @@ pub unsafe extern "C" fn rs_object_life_summon_stash_for_cutscene() {
             if !mv.is_null() {
                 let t = object_life_cb_get_anim_length(rd(cur_summon, CH_INSTANCE), rd(mv, MV_ANIM));
                 object_life_cb_instance_process3(rd(cur_summon, CH_INSTANCE), t - 0.01, false, 0);
-                for i in 0..3usize {
-                    let id: c_int = rd(mv, MV_TRIGGERS + i * 8);
-                    let left = object_life_cb_move_trigger_time_left(cur_summon, id);
-                    let tm: f32 = rd(mv, MV_TRIGGERS + i * 8 + 4);
-                    // time -= left + 0.1f: in double, rounded once
-                    wr::<f32>(mv, MV_TRIGGERS + i * 8 + 4, (tm as f64 - (left as f64 + 0.1f32 as f64)) as f32);
-                }
+                // RUST_FIX: G70. The original takes the time left (+ 0.1 s) off the three trigger times of `mv`, the record that
+                // every creature of the type shares, so each later one ended its emerge at once. Here the summon's own start
+                // of the move goes back instead: the triggers have fired for it alone.
+                let times = [0, 1, 2usize].map(|i| rd::<f32>(mv, MV_TRIGGERS + i * 8 + 4));
+                let start: f32 = rd(cur_summon, CH_MOVE_START_TIME);
+                wr::<f32>(cur_summon, CH_MOVE_START_TIME, start_with_triggers_fired(start, times));
             }
             object_life_cb_ai_summon_emerge_update(cur_summon);
             let head = addr_of_mut!(fx_active_list);

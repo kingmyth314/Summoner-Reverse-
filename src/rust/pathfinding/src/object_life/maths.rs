@@ -136,9 +136,28 @@ pub fn scale(s: f32, v: [f32; 3]) -> [f32; 3] {
     [s * v[0], s * v[1], s * v[2]]
 }
 
+/// The start time that makes a move's three triggers count as fired now, when the move has just started at `start`: the
+/// latest trigger lies 0.1 s in the past (RUST_FIX G70, summon_stash_for_cutscene).
+pub fn start_with_triggers_fired(start: f32, times: [f32; 3]) -> f32 {
+    let last = times.iter().fold(0.0f64, |a, &t| if t as f64 > a { t as f64 } else { a });
+    (start as f64 - (last + 0.1)) as f32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn all_triggers_fired() {
+        // move_trigger_time_left: time - (now - start), fired at 0.0001 or less; also after 20 hours of play
+        for now in [0.0f32, 12.5, 72000.0] {
+            for times in [[0.0f32, 0.0, 0.0], [10.13, 2.7, 0.0], [1.0, 16.6, -1.0]] {
+                let start = start_with_triggers_fired(now, times);
+                for t in times {
+                    assert!((t as f64 - (now as f64 - start as f64)) as f32 <= 0.0001);
+                }
+            }
+        }
+    }
     #[test]
     fn identity_and_turns() {
         let id: M = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
