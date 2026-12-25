@@ -277,6 +277,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         } else {
             4
         };
+        let file_type = ty;
         let mut miniboss = false;
         if rs_ls_common_cb_tf_accept(tf, c"+Miniboss".as_ptr()) {
             miniboss = true;
@@ -319,6 +320,8 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         rs_ls_common_cb_tf_parse_string(tf, navname.as_mut_ptr(), 0xf);
         let np = rs_ls_common_navpoint_find(navname.as_ptr());
         let cc = rs_ls_common_cb_living_from_handle(rs_ls_common_script_object_spawn_at_navpoint(ci, ty, np, char_level));
+        // EDITOR_FIX: (new) the script editor's Save writes these two, not what the running game makes of them (editor_values.rs)
+        crate::editor_values::values().parsed(ch_handle(cc), file_type, if level_set { Some(char_level) } else { None });
         if level_set {
             wr::<u32>(cc, CH_FLAGS, ch_flags(cc) | 0x400000);
         }
