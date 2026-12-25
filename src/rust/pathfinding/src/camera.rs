@@ -220,30 +220,20 @@ extern "C" {
     fn rs_cb_camera_obj_centre_offset(o: *mut c_void) -> *const cam_vector3;
     fn rs_cb_camera_obj_bound_radius(o: *mut c_void) -> f32;
     fn rs_cb_camera_obj_orient(o: *mut c_void) -> *const cam_matrix;
-    #[link_name = "rs_obj_is_living"] fn rs_cb_camera_obj_is_living(o: *mut c_void) -> bool;
     fn rs_cb_camera_char_forward_speed(c: *mut c_void) -> f32;
     fn rs_cb_camera_char_ai_target(c: *mut c_void) -> i32;
     fn rs_cb_camera_char_type(c: *mut c_void) -> i32;
-    #[link_name = "rs_char_records_is_enemy"] fn rs_cb_camera_char_is_enemy(c: *mut c_void, other: *mut c_void) -> bool;
-    #[link_name = "rs_living_from_handle"] fn rs_cb_camera_living_from_handle(h: i32) -> *mut c_void;
     fn rs_cb_camera_living_list() -> *mut c_void;
     fn rs_cb_camera_live_next(c: *mut c_void) -> *mut c_void;
     #[link_name = "rs_vq_v3_is_zero"] fn rs_cb_camera_vector3_is_zero(v: *const cam_vector3) -> i32;
-    #[link_name = "rs_vq_v3_unrotate"] fn rs_cb_camera_vector3_unrotate(v: *mut cam_vector3, m: *const cam_matrix);
-    #[link_name = "rs_vq_distance"] fn rs_cb_camera_distance(a: *const cam_vector3, b: *const cam_vector3) -> f32;
     #[link_name = "rs_vq_distance_squared"] fn rs_cb_camera_distance_squared(a: *const cam_vector3, b: *const cam_vector3) -> f32;
     #[link_name = "rs_object_life_matrix_ctor_copy"] fn rs_cb_camera_matrix_copy(out: *mut cam_matrix, m: *const cam_matrix);
     #[link_name = "rs_object_life_matrix_ctor_angles"] fn rs_cb_camera_matrix_from_angles(out: *mut cam_matrix, p: f32, b: f32, h: f32);
     fn rs_cb_camera_matrix_mul(out: *mut cam_matrix, a: *const cam_matrix, b: *const cam_matrix);
-    #[link_name = "rs_matrix_set_from_forward"] fn rs_cb_camera_matrix_set_from_forward(m: *mut cam_matrix, fwd: *const cam_vector3);
-    #[link_name = "rs_matrix_set_from_forward_up"] fn rs_cb_camera_matrix_set_from_forward_up(m: *mut cam_matrix, fwd: *const cam_vector3, up: *const cam_vector3);
     #[link_name = "rs_matrix_orthogonalize"] fn rs_cb_camera_matrix_orthogonalize(m: *mut cam_matrix);
-    #[link_name = "rs_matrix_extract_angles"] fn rs_cb_camera_matrix_extract_angles(m: *const cam_matrix, p: *mut f32, b: *mut f32, h: *mut f32);
-    #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_camera_timer_elapsed(t: *mut i32) -> bool;
     #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_camera_timer_set_timeout(t: *mut i32, ms: i32);
     #[link_name = "rs_render_scene_fog_set_high_camera_default"] fn rs_cb_camera_fog_high();
     #[link_name = "rs_render_scene_fog_set_low_camera_default"] fn rs_cb_camera_fog_low();
-    #[link_name = "rs_scene_effects_lobj_raycast_draw_lists"] fn rs_cb_camera_raycast(ray: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, index: *mut i32, blocked: *mut u8, attach_only: bool) -> i32;
     #[link_name = "rs_input_os_key_is_down"] fn rs_cb_camera_key_is_down(key: i32) -> bool;
     #[link_name = "rs_input_os_mouse_get_delta"] fn rs_cb_camera_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
     #[link_name = "rs_engine_misc_movement_read_controls"] fn rs_cb_camera_movement_read_controls(pos: *mut cam_vector3, orient: *mut cam_matrix, dt: f32);
@@ -257,6 +247,36 @@ extern "C" {
     #[link_name = "rs_camera_free_sequence"] fn rs_cb_camera_free_sequence(c: *mut camera);
     fn rs_cb_camera_seq_delete(s: *mut c_void);
 }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_obj_is_living(o: *mut c_void) -> bool { crate::objects::rs_obj_is_living(o.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_char_is_enemy(c: *mut c_void, other: *mut c_void) -> bool { crate::char_records::game::rs_char_records_is_enemy(c.cast(), other.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_living_from_handle(h: i32) -> *mut c_void { crate::objects::rs_living_from_handle(h).cast() }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_vector3_unrotate(v: *mut cam_vector3, m: *const cam_matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_distance(a: *const cam_vector3, b: *const cam_vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_matrix_set_from_forward(m: *mut cam_matrix, fwd: *const cam_vector3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), fwd.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_matrix_set_from_forward_up(m: *mut cam_matrix, fwd: *const cam_vector3, up: *const cam_vector3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), fwd.cast(), up.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_matrix_extract_angles(m: *const cam_matrix, p: *mut f32, b: *mut f32, h: *mut f32) { crate::matrix::rs_matrix_extract_angles(m.cast(), p, b, h) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_camera_raycast(ray: *mut cam_lobj_ray, hit: *mut cam_lobj_hit, index: *mut i32, blocked: *mut u8, attach_only: bool) -> i32 { crate::scene_effects::rs_scene_effects_lobj_raycast_draw_lists(ray.cast(), hit.cast(), index, blocked.cast(), attach_only) }
 
 // ---- Counters -----------------------------------------------------------------------------------------------------
 

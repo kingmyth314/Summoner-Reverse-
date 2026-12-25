@@ -8,21 +8,27 @@ use crate::glue::cfmt::{fprintf, printf, sprintf};
 /// `const char *skeleton_cb_add_unique(const char *s) { return ca_string_pool.AddUnique(s); }`: argument 1 = &ca_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn skeleton_cb_add_unique(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut ca_string_pool: u8; fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut ca_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add_unique(a0.cast(), a1.cast_const()).cast_mut() }
     rs_files_sp_add_unique(&raw mut ca_string_pool, a0)
 }
 
 /// `void skeleton_cb_pool_allocate(int n) { ca_string_pool.Allocate(n); }`: argument 1 = &ca_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn skeleton_cb_pool_allocate(a0: i32) {
-    extern "C" { static mut ca_string_pool: u8; fn rs_files_sp_allocate(a0: *mut u8, a1: i32); }
+    extern "C" { static mut ca_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_allocate(a0: *mut u8, a1: i32) { crate::files::rs_files_sp_allocate(a0.cast(), a1) }
     rs_files_sp_allocate(&raw mut ca_string_pool, a0)
 }
 
 /// `void skeleton_cb_pool_release() { ca_string_pool.Release(); }`: argument 1 = &ca_string_pool.
 #[no_mangle]
 pub unsafe extern "C" fn skeleton_cb_pool_release() {
-    extern "C" { static mut ca_string_pool: u8; fn rs_files_sp_release(a0: *mut u8); }
+    extern "C" { static mut ca_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_release(a0: *mut u8) { crate::files::rs_files_sp_release(a0.cast()) }
     rs_files_sp_release(&raw mut ca_string_pool)
 }
 
@@ -170,7 +176,9 @@ pub unsafe extern "C" fn skeleton_cb_new_vec_keys(n: i32) -> *mut u8 { new_array
 /// `vim *skeleton_cb_new_vim() { return new vim; }`
 #[no_mangle]
 pub unsafe extern "C" fn skeleton_cb_new_vim() -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; fn rs_object_life_vim_ctor(p: *mut u8); }
+    extern "C" {  fn rs_object_life_vim_ctor(p: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     let v = rs_allocators_new(0x68);
     rs_object_life_vim_ctor(v);
     v
@@ -209,13 +217,15 @@ pub unsafe extern "C" fn skeleton_cb_track_init_tangents(t: *mut u8, looped: i32
 
 /// `new T[n]`: the count is sign-extended, and a size that does not fit 64 bits asks for the largest one (clang's code for the C++).
 pub(super) unsafe fn new_array(n: i32, size: u64) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     rs_allocators_new((n as i64 as u64).checked_mul(size).unwrap_or(u64::MAX))
 }
 
 /// `delete p` of a type without a destructor.
 pub(super) unsafe fn delete(p: *mut u8) {
-    extern "C" { fn rs_allocators_delete(p: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
     if !p.is_null() {
         rs_allocators_delete(p)
     }

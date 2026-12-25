@@ -451,14 +451,12 @@ extern "C" {
     fn ui_core_cb_item_type_name(i: i32) -> *const c_char;
     fn ui_core_cb_charinfo_name(i: i32) -> *const c_char;
     fn ui_core_cb_stricmp(a: *const c_char, b: *const c_char) -> i32;
-    #[link_name = "rs_matrix_set_from_angles"] fn ui_core_cb_matrix_set_from_angles(m: *mut Matrix, p: f32, b: f32, h: f32);
     fn ui_core_cb_matrix_mul(out: *mut Matrix, a: *const Matrix, b: *const Matrix);
     // characters and players
     fn ui_core_cb_char_handle(c: *mut c_void) -> i32;
     fn ui_core_cb_char_flags(c: *mut c_void) -> u32;
     fn ui_core_cb_char_type(c: *mut c_void) -> i32;
     fn ui_core_cb_char_live_next(c: *mut c_void) -> *mut c_void;
-    #[link_name = "rs_char_records_is_main_hero"] fn ui_core_cb_char_is_main_hero(c: *mut c_void) -> i32;
     fn ui_core_cb_char_anim_statscreen(c: *mut c_void) -> i32;
     fn ui_core_cb_char_loco_anim(c: *mut c_void, i: i32) -> i32;
     fn ui_core_cb_char_equipment(c: *mut c_void, i: i32) -> *mut c_void;
@@ -471,28 +469,16 @@ extern "C" {
     fn ui_core_cb_char_set_instance(c: *mut c_void, ci: *mut c_void);
     fn ui_core_cb_char_vim_textures(c: *mut c_void) -> *mut i32;
     fn ui_core_cb_char_vim_num_textures(c: *mut c_void) -> i32;
-    #[link_name = "rs_char_motion_update_locomotion_anim"] fn ui_core_cb_char_update_locomotion_anim(c: *mut c_void);
-    #[link_name = "rs_characterinfo_charinfo_get_multi_appearance"] fn ui_core_cb_charinfo_get_multi_appearance(info: *mut c_void) -> *mut i32;
     #[link_name = "rs_bitmaps_set_reduced"] fn ui_core_cb_bm_set_reduced(bm: i32, reduce: bool);
     #[link_name = "rs_characterinfo_statscreen_load_anim"] fn ui_core_cb_statscreen_load_anim(c: *mut c_void, heavy: i32);
     #[link_name = "rs_characterinfo_statscreen_unload_anim"] fn ui_core_cb_statscreen_unload_anim(c: *mut c_void);
     fn ui_core_cb_ci_assign(dst: *mut c_void, src: *mut c_void);
-    #[link_name = "rs_ci_clear_action_anims"] fn ui_core_cb_ci_clear_action_anims(ci: *mut c_void);
-    #[link_name = "rs_ci_clear_state_anims"] fn ui_core_cb_ci_clear_state_anims(ci: *mut c_void);
-    #[link_name = "rs_ci_set_state_weight"] fn ui_core_cb_ci_set_state_weight(ci: *mut c_void, anim: i32, weight: f32);
-    #[link_name = "rs_ci_process"] fn ui_core_cb_ci_process(ci: *mut c_void, t: f32, b: bool, i: i32);
-    #[link_name = "rs_player_from_handle"] fn ui_core_cb_player_from_handle(h: i32) -> *mut c_void;
-    #[link_name = "rs_living_from_handle"] fn ui_core_cb_living_from_handle(h: i32) -> *mut c_void;
     fn ui_core_cb_player_next(p: *mut c_void) -> *mut c_void;
     fn ui_core_cb_player_prev(p: *mut c_void) -> *mut c_void;
     fn ui_core_cb_player_handle(p: *mut c_void) -> i32;
     fn ui_core_cb_player_mp_owner(p: *mut c_void) -> *mut c_void;
-    #[link_name = "rs_gameplay_party_select_member"] fn ui_core_cb_party_select_member(p: *mut c_void);
     // lights
-    #[link_name = "rs_effect_mem_vfx_load"] fn ui_core_cb_vfx_load(name: *const c_char, a: i32) -> *mut c_void;
-    #[link_name = "rs_effect_mem_vfx_instance_free"] fn ui_core_cb_vfx_instance_free(v: *mut c_void);
     fn ui_core_cb_vfx_lights(v: *mut c_void) -> *mut c_void;
-    #[link_name = "rs_effect_mem_effect_get_base"] fn ui_core_cb_effect_get_base(id: i32) -> *mut c_void;
     fn ui_core_cb_base_light_tracks(base: *mut c_void) -> *mut u8;
     fn ui_core_cb_light_pos(l: *mut c_void, out: *mut f32);
     #[link_name = "rs_lights_sample"] fn ui_core_cb_light_sample(l: *mut c_void, track: *mut u8, t: f32);
@@ -503,16 +489,11 @@ extern "C" {
     #[link_name = "rs_lights_set_all_enabled"] fn ui_core_cb_light_set_all_enabled(on: bool);
     #[link_name = "rs_lights_set_max_per_object"] fn ui_core_cb_lights_set_max_per_object(n: i32);
     // timers
-    #[link_name = "rs_mem_time_gt_elapsed"] fn ui_core_cb_gametimer_elapsed(t: *mut i32) -> bool;
     #[link_name = "rs_mem_time_gt_invalidate"] fn ui_core_cb_gametimer_invalidate(t: *mut i32);
-    #[link_name = "rs_mem_time_gt_valid"] fn ui_core_cb_gametimer_valid(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_GetRemainingTime"] fn ui_core_cb_gametimer_remaining(t: *mut i32) -> i32;
     #[link_name = "rs_mem_time_gt_SetTimeout"] fn ui_core_cb_gametimer_set_timeout(t: *mut i32, ms: i32);
     #[link_name = "rs_mem_time_rt_SetTimeout"] fn ui_core_cb_realtimer_set_timeout(t: *mut i32, ms: i32);
-    #[link_name = "rs_mem_time_rt_elapsed"] fn ui_core_cb_realtimer_elapsed(t: *mut i32) -> bool;
     // the renderer (the widescreen wrappers where ui_shift.h puts them)
     #[link_name = "rs_gr2d_set_color"] fn ui_core_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn ui_core_cb_gr_set_color_ptr(c: *mut u8);
     #[link_name = "_Z10ui_gr_rectiiiiN2gr4ModeEf"] fn ui_core_cb_gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
     #[link_name = "_Z10ui_gr_lineffffN2gr4ModeE"] fn ui_core_cb_gr_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn ui_core_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
@@ -527,13 +508,11 @@ extern "C" {
                                font: i32) -> i32;
     #[link_name = "_Z22ui_gr_bitmap_stretchediiiiiiiiiN2gr4ModeE"] fn ui_core_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
     #[link_name = "rs_bitmaps_get_dimensions"] fn ui_core_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    #[link_name = "rs_bitmaps_load"] fn ui_core_cb_bm_load(name: *const c_char, path: i32, unk: i32) -> i32;
     #[link_name = "rs_gr2d_clear"] fn ui_core_cb_gr_clear();
     #[link_name = "rs_gr2d_flip"] fn ui_core_cb_gr_flip();
     fn ui_core_cb_gr_setup_3d_camera(fov: f32);
     #[link_name = "rs_gr3d_get_view_fov"] fn ui_core_cb_gr_get_view_fov(h: *mut f32, v: *mut f32);
     #[link_name = "rs_gr3d_fov_to_vertical"] fn ui_core_cb_gr_fov_to_vertical(fov: f32) -> f32;
-    #[link_name = "rs_scene_effects_place_ground_decal"] fn ui_core_cb_place_ground_decal(bm: i32, pos: *mut f32, yaw: f32, w: f32, h: f32);
     // interface_set_view_clip's forms (the raw clip and the 3D view's sizes)
     #[link_name = "rs_gr2d_set_clip"] fn ui_core_cb_view_set_clip(x: i32, y: i32, w: i32, h: i32);
     #[link_name = "_Z17exp_ws_view_widthv"] fn ui_core_cb_view_width() -> i32;
@@ -564,7 +543,6 @@ extern "C" {
     #[link_name = "rs_side_screens_tutorial_is_active"] fn ui_core_cb_tutorial_is_active() -> bool;
     #[link_name = "rs_side_screens_tutorial_mouse_in_panel"] fn ui_core_cb_tutorial_mouse_in_panel(x: i32, y: i32) -> bool;
     #[link_name = "rs_hud_mouse_in_panel"] fn ui_core_cb_hud_mouse_in_panel(x: i32, y: i32) -> bool;
-    #[link_name = "rs_engine_misc_print_to_console"] fn ui_core_cb_print_to_console(s: *const c_char, flags: i32);
     #[link_name = "rs_party_inventory_clear"] fn ui_core_cb_party_inventory_clear();
     // the frame's other parts
     #[link_name = "rs_automap_worldmap_frame"] fn ui_core_cb_worldmap_frame(key: i32) -> i32;
@@ -585,6 +563,50 @@ extern "C" {
     fn ui_core_cb_global_init(fnid: i32);
     fn ui_core_cb_load_all(fnid: i32);
 }
+#[inline(always)]
+unsafe fn ui_core_cb_matrix_set_from_angles(m: *mut Matrix, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+#[inline(always)]
+unsafe fn ui_core_cb_char_is_main_hero(c: *mut c_void) -> i32 { crate::char_records::game::rs_char_records_is_main_hero(c.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_char_update_locomotion_anim(c: *mut c_void) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_charinfo_get_multi_appearance(info: *mut c_void) -> *mut i32 { crate::characterinfo::rs_characterinfo_charinfo_get_multi_appearance(info.cast()).cast() }
+#[inline(always)]
+unsafe fn ui_core_cb_ci_clear_action_anims(ci: *mut c_void) { crate::character_instance::rs_ci_clear_action_anims(ci.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_ci_clear_state_anims(ci: *mut c_void) { crate::character_instance::rs_ci_clear_state_anims(ci.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_ci_set_state_weight(ci: *mut c_void, anim: i32, weight: f32) { crate::character_instance::rs_ci_set_state_weight(ci.cast(), anim, weight) }
+#[inline(always)]
+unsafe fn ui_core_cb_ci_process(ci: *mut c_void, t: f32, b: bool, i: i32) { crate::character_instance::rs_ci_process(ci.cast(), t, b, i) }
+#[inline(always)]
+unsafe fn ui_core_cb_player_from_handle(h: i32) -> *mut c_void { crate::player::rs_player_from_handle(h).cast() }
+#[inline(always)]
+unsafe fn ui_core_cb_living_from_handle(h: i32) -> *mut c_void { crate::objects::rs_living_from_handle(h).cast() }
+#[inline(always)]
+unsafe fn ui_core_cb_party_select_member(p: *mut c_void) { crate::gameplay::rs_gameplay_party_select_member(p.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_vfx_load(name: *const c_char, a: i32) -> *mut c_void { crate::effect_mem::rs_effect_mem_vfx_load(name, a).cast() }
+#[inline(always)]
+unsafe fn ui_core_cb_vfx_instance_free(v: *mut c_void) { crate::effect_mem::rs_effect_mem_vfx_instance_free(v.cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_effect_get_base(id: i32) -> *mut c_void { crate::effect_mem::rs_effect_mem_effect_get_base(id).cast() }
+#[inline(always)]
+unsafe fn ui_core_cb_gametimer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn ui_core_cb_gametimer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const()) }
+#[inline(always)]
+unsafe fn ui_core_cb_gametimer_remaining(t: *mut i32) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const()) }
+#[inline(always)]
+unsafe fn ui_core_cb_realtimer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn ui_core_cb_gr_set_color_ptr(c: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ui_core_cb_bm_load(name: *const c_char, path: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path, unk) }
+#[inline(always)]
+unsafe fn ui_core_cb_place_ground_decal(bm: i32, pos: *mut f32, yaw: f32, w: f32, h: f32) { crate::scene_effects::rs_scene_effects_place_ground_decal(bm, pos.cast_const().cast(), yaw, w, h) }
+#[inline(always)]
+unsafe fn ui_core_cb_print_to_console(s: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(s.cast(), flags) }
 
 // The screen functions' ids for the dispatch shims: each id names exactly one C++ function (the glue's tables), so
 // the switch over screens is the Rust's; the glue only turns an id into a call.

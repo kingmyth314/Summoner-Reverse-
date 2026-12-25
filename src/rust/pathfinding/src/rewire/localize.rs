@@ -16,18 +16,25 @@ static mut TF_STORE: TfStore = TfStore([[0; TEXTFILE / 8]; 2]);
 static mut TF_USED: [bool; 2] = [false; 2];
 
 extern "C" {
-    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut c_void);
-    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut c_void);
-    fn rs_file_objects_TextFile_Open(t: *mut c_void, name: *const u8, path_id: c_int) -> c_int;
-    fn rs_parse_strings_Close(t: *mut c_void);
-    fn rs_parse_strings_SkipTo(t: *mut c_void, s: *const u8, stop: *const u8) -> bool;
-    fn rs_parse_strings_Accept(t: *mut c_void, s: *const u8) -> bool;
-    fn rs_parse_strings_ParseString(t: *mut c_void, dest: *mut u8, size: c_int, open_quote: c_char, close_quote: c_char) -> c_int;
     fn rs_mem_time_DebugError(file: *const c_char, line: c_int, msg: *const c_char);
     fn getenv(name: *const c_char) -> *const c_char;
     fn fopen(name: *const c_char, mode: *const c_char) -> *mut c_void;
     fn fclose(f: *mut c_void) -> c_int;
 }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_TextFile_ctor(p: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_ctor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_TextFile_dtor(p: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_dtor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_file_objects_TextFile_Open(t: *mut c_void, name: *const u8, path_id: c_int) -> c_int { crate::file_objects::rs_file_objects_TextFile_Open(t.cast(), name.cast(), path_id) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_parse_strings_Close(t: *mut c_void) { crate::parse_strings::rs_parse_strings_Close(t.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_parse_strings_SkipTo(t: *mut c_void, s: *const u8, stop: *const u8) -> bool { crate::parse_strings::rs_parse_strings_SkipTo(t.cast(), s.cast(), stop.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_parse_strings_Accept(t: *mut c_void, s: *const u8) -> bool { crate::parse_strings::rs_parse_strings_Accept(t.cast(), s.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_parse_strings_ParseString(t: *mut c_void, dest: *mut u8, size: c_int, open_quote: c_char, close_quote: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest.cast(), size, open_quote, close_quote) }
 
 /// `int k = tf_used[0] ? 1 : 0; tf_used[k] = true; TextFile *tf = new (tf_store[k]) TextFile; tf->Open(name, 9999999); return tf;`
 #[no_mangle]

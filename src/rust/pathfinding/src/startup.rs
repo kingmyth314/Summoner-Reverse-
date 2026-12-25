@@ -24,7 +24,6 @@ extern "C" {
     #[link_name = "rs_ctor_ui_static"] pub fn startup_c_ui_static(p: *mut c_void);
     #[link_name = "rs_ctor_ui_checkbox"] pub fn startup_c_ui_checkbox(p: *mut c_void);
     pub fn startup_c_ui_radio_button(p: *mut c_void);
-    #[link_name = "rs_allocators_NoRlsAllocPool_ctor"] pub fn startup_c_norlsallocpool(p: *mut c_void);
     #[link_name = "rs_file_objects_StringPool_ctor_size"] pub fn startup_c_string_pool_size(p: *mut c_void, max_length: c_int);
     #[link_name = "rs_ctor_dialogue_box"] pub fn startup_c_dialogue_box(p: *mut c_void);
     #[link_name = "rs_ctor_dialogue_topic_list"] pub fn startup_c_dialogue_topic_list(p: *mut c_void);
@@ -38,6 +37,8 @@ extern "C" {
     #[link_name = "rs_ctor_cutscene"] pub fn startup_c_cutscene(p: *mut c_void);
     #[link_name = "rs_ctor_effect_object"] pub fn startup_c_effect_object(p: *mut c_void);
 }
+#[inline(always)]
+pub unsafe fn startup_c_norlsallocpool(p: *mut c_void) { crate::allocators::rs_allocators_NoRlsAllocPool_ctor(p.cast()) }
 
 /// The objects as bytes: only their addresses and sizes are used here (x64 sizes; modern/rust_startup.cpp asserts them).
 #[repr(C, align(8))]

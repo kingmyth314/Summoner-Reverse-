@@ -72,12 +72,15 @@ extern "C" {
     fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
     fn rs_cb_characters_init(c: *mut u8, type_: i32, info_index: i32, pos: *const u8, orient: *const u8, a: bool, level: i32);
     fn rs_cb_characters_ai_reset(c: *mut u8);
-    #[link_name = "rs_char_records_set_name"] fn rs_cb_characters_set_name(c: *mut u8, name: *const c_char);
-    #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_cb_characters_find_nearest(pos: *mut u8, size: i32, layer: i32) -> bool;
-    #[link_name = "rs_char_motion_find_ground"] fn rs_cb_characters_find_ground(c: *mut u8);
     fn rs_cb_characters_pos_to_string(dest: *mut c_char, size: i32, pos: *const u8, precision: i32);
     fn rs_cb_characters_error_full();
 }
+#[inline(always)]
+unsafe fn rs_cb_characters_set_name(c: *mut u8, name: *const c_char) { crate::char_records::game::rs_char_records_set_name(c.cast(), name) }
+#[inline(always)]
+unsafe fn rs_cb_characters_find_nearest(pos: *mut u8, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(pos.cast(), size, layer) }
+#[inline(always)]
+unsafe fn rs_cb_characters_find_ground(c: *mut u8) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
 
 #[inline(always)]
 unsafe fn pool() -> *mut u8 {

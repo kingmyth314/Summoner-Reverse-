@@ -19,13 +19,14 @@ extern "C" {
     fn rs_files_lf_read_line(lf: *mut u8, buf: *mut u8, n: i32) -> *mut u8;
     fn rs_files_lf_close(lf: *mut u8);
     fn rs_file_objects_LineFile_dtor(lf: *mut u8);
-    fn rs_allocators_delete(p: *mut u8);
     fn rs_ui_gadget_get_type(g: *mut c_void) -> i32;
     fn rs_engine_misc_get_position(t: *mut c_void, time: i32, out: *mut c_void);
     fn rs_engine_misc_get_rotation(t: *mut c_void, time: i32, squad: bool, out: *mut c_void);
     fn rs_engine_misc_get_scale(t: *mut c_void, time: i32, out: *mut c_void);
     fn rs_engine_misc_seg2d_intersect(a: *const u64, b: *const u64, c: *const u64, d: *const u64) -> bool;
 }
+#[inline(always)]
+unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
 
 /// `*out = ci->compute_bone_matrix(bone);`: the Rust writes the result itself (a matrix43 the caller owns).
 #[no_mangle]

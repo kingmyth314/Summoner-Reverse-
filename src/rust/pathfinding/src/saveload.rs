@@ -289,9 +289,7 @@ extern "C" {
     static saveload_cb_ptr_confirm_overwrite_cb: extern "C" fn(i32);
     static saveload_cb_ptr_delete_save: extern "C" fn(i32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn saveload_cb_ui_get_scale() -> f32;
-    #[link_name = "rs_bitmaps_load"] fn saveload_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn saveload_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
-    #[link_name = "rs_bitmaps_create"] fn saveload_cb_bm_create(format: i32, w: i32, h: i32, data: *mut c_void, palette: *mut c_void, a6: i32) -> i32;
     #[link_name = "rs_level_load_game_is_paused"] fn saveload_cb_game_is_paused() -> bool;
     #[link_name = "rs_level_load_game_pause"] fn saveload_cb_game_pause(a: i32, b: i32);
     #[link_name = "rs_level_load_game_unpause"] fn saveload_cb_game_unpause();
@@ -331,14 +329,12 @@ extern "C" {
     fn saveload_cb_timer_valid(t: i32) -> bool;
     fn saveload_cb_timer_elapsed(t: i32) -> bool;
     #[link_name = "rs_game_sound_game_play_sound"] fn saveload_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
-    #[link_name = "rs_localize_string_or_invalid"] fn saveload_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     fn saveload_cb_sprintf_ii(out: *mut c_char, fmt: *const c_char, a: i32, b: i32) -> i32;
     fn saveload_cb_sprintf_iis(out: *mut c_char, fmt: *const c_char, a: i32, b: i32, s: *const c_char) -> i32;
     fn saveload_cb_sprintf_sii(out: *mut c_char, fmt: *const c_char, s: *const c_char, a: i32, b: i32) -> i32;
     fn saveload_cb_sprintf_s(out: *mut c_char, fmt: *const c_char, s: *const c_char) -> i32;
     #[link_name = "rs_parse_strings_gr_string_truncate_ellipsis"] fn saveload_cb_gr_string_truncate_ellipsis(dest: *mut c_char, s: *const c_char, max_w: i32, font: i32) -> *mut c_char;
     #[link_name = "rs_gr2d_set_color"] fn saveload_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn saveload_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_gr2d_get_font_height"] fn saveload_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_string_size"] fn saveload_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn saveload_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
@@ -353,12 +349,21 @@ extern "C" {
     fn saveload_cb_camera_fov() -> f32;
     fn saveload_cb_camera_view_orient() -> *mut c_void;
     fn saveload_cb_camera_view_pos() -> *mut c_void;
-    #[link_name = "rs_gr3d_setup_3d"] fn saveload_cb_gr_setup_3d(orient: *mut c_void, pos: *mut c_void, fov: f32, zbuffer: bool, a5: i32);
     #[link_name = "rs_gr2d_clear"] fn saveload_cb_gr_clear();
     #[link_name = "rs_render_scene_levelrender_render_scene"] fn saveload_cb_levelrender_render_scene();
     #[link_name = "rs_gr2d_read_backbuffer"] fn saveload_cb_gr_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut c_void) -> i32;
     #[link_name = "rs_gr2d_mark_texture_dirty"] fn saveload_cb_gr_mark_texture_dirty(bm: i32);
 }
+#[inline(always)]
+unsafe fn saveload_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn saveload_cb_bm_create(format: i32, w: i32, h: i32, data: *mut c_void, palette: *mut c_void, a6: i32) -> i32 { crate::bitmaps::rs_bitmaps_create(format, w, h, data.cast(), palette.cast(), a6) }
+#[inline(always)]
+unsafe fn saveload_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+#[inline(always)]
+unsafe fn saveload_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn saveload_cb_gr_setup_3d(orient: *mut c_void, pos: *mut c_void, fov: f32, zbuffer: bool, a5: i32) { crate::gr3d::rs_gr3d_setup_3d(orient.cast_const().cast(), pos.cast_const().cast(), fov, zbuffer, a5) }
 
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------

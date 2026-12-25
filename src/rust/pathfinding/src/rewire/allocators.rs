@@ -3,12 +3,13 @@
 //! one text. The comment above each body is the C++ line.
 use core::ffi::{c_char, c_int, c_void};
 extern "C" {
-    fn rs_allocators_new(size: usize) -> *mut c_void;
     fn rs_allocators_new_dbg(size: usize, file: *const c_char, line: c_int) -> *mut c_void;
     fn rs_allocators_new_array_dbg(size: usize, file: *const c_char, line: c_int) -> *mut c_void;
     fn rs_allocators_delete(p: *mut c_void);
     fn rs_allocators_delete_array(p: *mut c_void);
 }
+#[inline(always)]
+unsafe fn rs_allocators_new(size: usize) -> *mut c_void { crate::allocators::rs_allocators_new(size as _) }
 /// `void *operator new(size_t size) { return rs_allocators_new(size); }`
 #[export_name = "_Znwy"]
 pub unsafe extern "C" fn operator_new(size: usize) -> *mut c_void {

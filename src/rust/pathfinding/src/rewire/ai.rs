@@ -7,21 +7,25 @@ use crate::glue::cfmt;
 /// `void rs_cb_ai_get_bounding_sphere(Character *c, vector3 *centre, float *radius) { c->instance->get_bounding_sphere(centre, radius); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ai_get_bounding_sphere(a0: *mut u8, a1: *mut u8, a2: *mut u8) {
-    extern "C" { fn rs_ci_get_bounding_sphere(a0: *mut u8, a1: *mut u8, a2: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bounding_sphere(a0: *mut u8, a1: *mut u8, a2: *mut u8) { crate::character_instance::rs_ci_get_bounding_sphere(a0.cast(), a1.cast(), a2.cast()) }
     rs_ci_get_bounding_sphere((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2)
 }
 
 /// `void rs_cb_ai_hud_knocked_down() { hud_show_message(XSTR("Knocked Down!", 6)); }`: argument 1 = *(&localize_strings + 0x30).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ai_hud_knocked_down() {
-    extern "C" { static mut localize_strings: u8; fn rs_ui_core_hud_show_message(a0: *mut u8); }
+    extern "C" { static mut localize_strings: u8;  }
+    #[inline(always)]
+    unsafe fn rs_ui_core_hud_show_message(a0: *mut u8) { crate::ui_core::rs_ui_core_hud_show_message(a0.cast_const().cast()) }
     rs_ui_core_hud_show_message(((&raw mut localize_strings).wrapping_offset(0x30)).cast::<*mut u8>().read())
 }
 
 /// `void rs_cb_ai_unrotate(vector3 *v, Character *c) { v->unrotate(c->orient); }`: argument 2 = argument 2 + 0x48.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ai_unrotate(a0: *mut u8, a1: *mut u8) {
-    extern "C" { fn rs_vq_v3_unrotate(a0: *mut u8, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_vq_v3_unrotate(a0: *mut u8, a1: *mut u8) { crate::vecquat::rs_vq_v3_unrotate(a0.cast(), a1.cast_const().cast()) }
     rs_vq_v3_unrotate(a0, a1.wrapping_offset(0x48))
 }
 
@@ -77,7 +81,8 @@ pub unsafe extern "C" fn rs_cb_ai_mp_send_swi_ndir() {
 /// `int rs_cb_ai_play_move_emerge(Character *c, move_info *m) { return c->play_move((int)(intptr_t)m, 1.0f, 0, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ai_play_move_emerge(c: *mut u8, m: *mut u8) -> i32 {
-    extern "C" { fn rs_char_motion_play_move(c: *mut u8, m: i32, speed: f32, keep: bool, clear: bool, held: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_play_move(c: *mut u8, m: i32, speed: f32, keep: bool, clear: bool, held: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(c.cast(), m, speed, keep, clear, held) }
     rs_char_motion_play_move(c, m as usize as i32, 1.0, false, false, false)
 }
 

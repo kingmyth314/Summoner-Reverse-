@@ -43,7 +43,8 @@ pub unsafe extern "C" fn char_records_ai_shutdown(a0: *mut u8) {
 /// `int char_records_bm_load(const char *name) { return bm_load(name, -1, -1); }`: argument 2 = 4294967295; argument 3 = 4294967295.
 #[no_mangle]
 pub unsafe extern "C" fn char_records_bm_load(a0: *mut u8) -> i32 {
-    extern "C" { fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(a0.cast_const(), a1, a2) }
     rs_bitmaps_load(a0, -1, -1)
 }
 
@@ -106,14 +107,16 @@ pub unsafe extern "C" fn char_records_save_set(a0: *mut u8, a1: i32) {
 /// `float char_records_summon_level(Character *c) { return c->get_skill(SKILL_SUMMON); }`: argument 2 = 27.
 #[no_mangle]
 pub unsafe extern "C" fn char_records_summon_level(a0: *mut u8) -> f32 {
-    extern "C" { fn rs_char_harm_get_skill(a0: *mut u8, a1: i32) -> f32; }
+    #[inline(always)]
+    unsafe fn rs_char_harm_get_skill(a0: *mut u8, a1: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(a0.cast(), a1) }
     rs_char_harm_get_skill(a0, 27)
 }
 
 /// `item_info *char_records_unequip(Character *c, int slot) { return crw_character_unequip_slot(c, slot, 1); }`: argument 3 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn char_records_unequip(a0: *mut u8, a1: i32) -> *mut u8 {
-    extern "C" { fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8 { crate::party_inventory::rs_character_unequip_slot(a0, a1, a2).cast() }
     rs_character_unequip_slot(a0, a1, true)
 }
 
@@ -172,7 +175,9 @@ pub unsafe extern "C" fn char_records_combat_set_owner(c: *mut u8) {
 /// spells[0x24].misc_effect is at +0x17e8 of the table.
 #[no_mangle]
 pub unsafe extern "C" fn char_records_attach_coffin(handle: i32) -> i32 {
-    extern "C" { static mut spells: u8; fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32; }
+    extern "C" { static mut spells: u8;  }
+    #[inline(always)]
+    unsafe fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32 { crate::fx::rs_fx_fx_attach_to_character(effect.cast(), h, tag, source, a, b) }
     rs_fx_fx_attach_to_character(((&raw const spells).wrapping_add(0x17e8) as *const *const u8).read(), handle, -1, -1, true, true)
 }
 
@@ -182,9 +187,11 @@ pub unsafe extern "C" fn char_records_attach_vfx(name: *const u8, handle: i32, s
     extern "C" {
         static mut summon_mempool: u8;
         static mut level_mempool: u8;
-        fn rs_allocators_set_current_mempool(pool: *mut u8);
-        fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
     }
+    #[inline(always)]
+    unsafe fn rs_allocators_set_current_mempool(pool: *mut u8) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32 { crate::fx::rs_fx_fx_attach_to_character(effect.cast(), h, tag, source, a, b) }
     rs_allocators_set_current_mempool(if summon != 0 { &raw mut summon_mempool } else { &raw mut level_mempool });
     rs_fx_fx_attach_to_character(name, handle, -1, -1, true, false);
     rs_allocators_set_current_mempool(core::ptr::null_mut())
@@ -193,14 +200,17 @@ pub unsafe extern "C" fn char_records_attach_vfx(name: *const u8, handle: i32, s
 /// `void char_records_bone_world(Character *c, int bone, matrix *orient, vector3 *pos) { c->instance->get_bone_world_transform(bone, &c->orient, &c->pos, orient, pos); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_bone_world(c: *mut u8, bone: i32, orient: *mut u8, pos: *mut u8) {
-    extern "C" { fn rs_ci_get_bone_world_transform(ci: *mut u8, b: i32, inst_orient: *mut u8, inst_pos: *mut u8, out_orient: *mut u8, out_pos: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_world_transform(ci: *mut u8, b: i32, inst_orient: *mut u8, inst_pos: *mut u8, out_orient: *mut u8, out_pos: *mut u8) { crate::character_instance::rs_ci_get_bone_world_transform(ci.cast(), b, inst_orient.cast(), inst_pos.cast(), out_orient.cast(), out_pos.cast()) }
     rs_ci_get_bone_world_transform(*(c.add(0x328) as *const *mut u8), bone, c.add(0x48), c.add(0x1c), orient, pos)
 }
 
 /// `void char_records_command_help() { sprintf(string_buffer, "Usage: %s [float]\nSets %s to the specified value.\n", "chance_gold", "Chance_to_drop_gold"); print_to_console(string_buffer, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_command_help() {
-    extern "C" { static mut string_buffer: c_char; fn rs_engine_misc_print_to_console(_text: *const c_char, _flags: i32); }
+    extern "C" { static mut string_buffer: c_char;  }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(_text: *const c_char, _flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(_text.cast(), _flags) }
     sprintf!(&raw mut string_buffer, c"Usage: %s [float]\nSets %s to the specified value.\n".as_ptr(), c"chance_gold".as_ptr(), c"Chance_to_drop_gold".as_ptr());
     rs_engine_misc_print_to_console(&raw const string_buffer, 0)
 }
@@ -208,7 +218,9 @@ pub unsafe extern "C" fn char_records_command_help() {
 /// `void char_records_command_status(float value) { sprintf(string_buffer, "%s is %f\n", "chance_gold", value); print_to_console(string_buffer, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_command_status(value: f32) {
-    extern "C" { static mut string_buffer: c_char; fn rs_engine_misc_print_to_console(_text: *const c_char, _flags: i32); }
+    extern "C" { static mut string_buffer: c_char;  }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(_text: *const c_char, _flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(_text.cast(), _flags) }
     sprintf!(&raw mut string_buffer, c"%s is %f\n".as_ptr(), c"chance_gold".as_ptr(), value);
     rs_engine_misc_print_to_console(&raw const string_buffer, 0)
 }
@@ -223,7 +235,8 @@ pub unsafe extern "C" fn char_records_container_spawn_loot(n: i32, items: *mut u
 /// `float char_records_heading(const matrix *m) { float p, b, h; m->extract_angles(&p, &b, &h); return h; }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_heading(m: *const u8) -> f32 {
-    extern "C" { fn rs_matrix_extract_angles(s: *const u8, p: *mut f32, b: *mut f32, h: *mut f32); }
+    #[inline(always)]
+    unsafe fn rs_matrix_extract_angles(s: *const u8, p: *mut f32, b: *mut f32, h: *mut f32) { crate::matrix::rs_matrix_extract_angles(s.cast(), p, b, h) }
     let (mut p, mut b, mut h) = (0f32, 0f32, 0f32);
     rs_matrix_extract_angles(m, &mut p, &mut b, &mut h);
     h
@@ -336,7 +349,8 @@ pub unsafe extern "C" fn char_records_replace_texture(c: *mut u8, slot: i32, tex
 /// `void char_records_set_heading(matrix *m, float h) { m->set_from_angles(0.0f, 0.0f, h); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_set_heading(m: *mut u8, h: f32) {
-    extern "C" { fn rs_matrix_set_from_angles(s: *mut u8, p: f32, b: f32, h: f32); }
+    #[inline(always)]
+    unsafe fn rs_matrix_set_from_angles(s: *mut u8, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(s.cast(), p, b, h) }
     rs_matrix_set_from_angles(m, 0.0, 0.0, h)
 }
 
@@ -350,7 +364,8 @@ pub unsafe extern "C" fn char_records_split(lens: *mut i32, offsets: *mut i32, t
 /// `int char_records_timer_remaining(GameTimer *t) { return t->GetRemainingTime() + (cr_fault == 1 ? 1000 : 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_records_timer_remaining(t: *mut u8) -> i32 {
-    extern "C" { fn rs_mem_time_gt_GetRemainingTime(t: *const u8) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_mem_time_gt_GetRemainingTime(t: *const u8) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast()) }
     rs_mem_time_gt_GetRemainingTime(t)
 }
 

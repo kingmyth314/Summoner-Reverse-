@@ -330,29 +330,17 @@ mod game {
 
         // the shims (modern/rust_gameplay.cpp)
         #[link_name = "rs_console_saves_process_command"] fn rs_gameplay_cb_process_command(types: c_int);
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_gameplay_cb_print_to_console(text: *const c_char, flags: c_int);
         #[link_name = "rs_living_from_handle"] fn rs_gameplay_cb_living_from_handle(handle: i32) -> *mut u8;
-        #[link_name = "rs_player_from_handle"] fn rs_gameplay_cb_player_from_handle(handle: i32) -> *mut u8;
-        #[link_name = "rs_char_records_add_xp"] fn rs_gameplay_cb_add_xp(c: *mut u8, xp: i32, quiet: bool, from_net: bool);
-        #[link_name = "rs_char_harm_clear_all_effects"] fn rs_gameplay_cb_clear_all_effects(c: *mut u8);
         fn rs_gameplay_cb_ai_reset_party_member(c: *mut u8);
-        #[link_name = "rs_char_harm_summon_return_lent_max_hp"] fn rs_gameplay_cb_summon_return_lent_max_hp(c: *mut u8);
-        #[link_name = "rs_char_harm_resurrect"] fn rs_gameplay_cb_resurrect(c: *mut u8);
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_gameplay_cb_get_max_stat(c: *mut u8, stat: i32) -> i32;
-        #[link_name = "rs_char_motion_place_at_party_start"] fn rs_gameplay_cb_place_at_party_start(c: *mut u8, slot: i32);
         fn rs_gameplay_cb_ai_set_combat_mode_goal(c: *mut u8, on: bool, priority: i32);
         fn rs_gameplay_cb_ai_process_goals(c: *mut u8);
         fn rs_gameplay_cb_ai_is_mode(c: *mut u8, mode: i32, sub: i32) -> bool;
         fn rs_gameplay_cb_ai_go_idle(c: *mut u8);
         fn rs_gameplay_cb_ai_reset(c: *mut u8);
-        #[link_name = "rs_char_records_deinit"] fn rs_gameplay_cb_char_deinit(c: *mut u8);
-        #[link_name = "rs_char_motion_find_ground"] fn rs_gameplay_cb_find_ground(c: *mut u8);
         #[link_name = "rs_char_motion_update_layer"] fn rs_gameplay_cb_update_layer(c: *mut u8);
-        #[link_name = "rs_char_records_get_name"] fn rs_gameplay_cb_get_name(c: *mut u8) -> *const c_char;
         fn rs_gameplay_cb_main_character_name() -> *const c_char;
         fn rs_gameplay_cb_obj_deinit(o: *mut u8);
         #[link_name = "rs_party_remove_all"] fn rs_gameplay_cb_party_remove_all();
-        #[link_name = "rs_party_set_leader"] fn rs_gameplay_cb_party_set_leader(p: *mut u8);
         #[link_name = "rs_player_make_leader"] fn rs_gameplay_cb_player_make_leader(p: *mut u8) -> bool;
         #[link_name = "rs_player_drop_leader"] fn rs_gameplay_cb_player_drop_leader(p: *mut u8) -> bool;
         #[link_name = "rs_player_is_leader"] fn rs_gameplay_cb_player_is_leader(p: *mut u8) -> bool;
@@ -364,12 +352,10 @@ mod game {
         #[link_name = "rs_ai_group_add_member"] fn rs_gameplay_cb_ai_group_add_member(g: *mut u8, c: *mut u8);
         #[link_name = "rs_tables_levels_level_script_read_town_characters"] fn rs_gameplay_cb_level_script_read_town_characters(script: *const c_char, is_town: *mut u8, num_characters: *mut i32, num_models: *mut i32);
         fn rs_gameplay_cb_mp_player_file_load(c: *mut u8, name: *const c_char);
-        #[link_name = "rs_vfile_file_change_ext"] fn rs_gameplay_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
         fn rs_gameplay_cb_xstr_joined() -> *const c_char;
         #[link_name = "rs_ui_core_hud_show_message"] fn rs_gameplay_cb_hud_show_message(text: *const c_char);
         #[link_name = "rs_game_sound_game_play_sound"] fn rs_gameplay_cb_game_play_sound(handle: i32, volume: f32, pan: f32, a: i32, b: i32) -> i32;
         #[link_name = "rs_gr2d_tcache_flush"] fn rs_gameplay_cb_gr_tcache_flush();
-        #[link_name = "rs_bitmaps_load"] fn rs_gameplay_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32;
         #[link_name = "rs_gr2d_page_in"] fn rs_gameplay_cb_gr_page_in(bm: i32, flags: i32);
         fn rs_gameplay_cb_progress_set_callback(loading_screen: bool, num_steps: i32, abortable: bool) -> i32;
         #[link_name = "rs_mem_time_timer_get"] fn rs_gameplay_cb_timer_get(scale: i32) -> i32;
@@ -431,8 +417,6 @@ mod game {
         fn rs_gameplay_cb_read_automap_labels();
         #[link_name = "rs_ls_common_level_script_init"] fn rs_gameplay_cb_level_script_init(fresh: bool);
         #[link_name = "rs_party_inventory_add_by_name"] fn rs_gameplay_cb_party_inventory_add_by_name(name: *const c_char, count: i32, charges: i32, sort: i32);
-        #[link_name = "rs_item_create_by_name"] fn rs_gameplay_cb_item_create_by_name(name: *const c_char) -> *mut u8;
-        #[link_name = "rs_party_inventory_add_item"] fn rs_gameplay_cb_party_inventory_add_item(item: *mut u8, count: i32, sort: i32);
         fn rs_gameplay_cb_set_flag(level: i32, name: *const c_char, value: bool);
         fn rs_gameplay_cb_set_int(level: i32, name: *const c_char, value: i32);
         fn rs_gameplay_cb_inc_visit_count(level: i32);
@@ -478,10 +462,44 @@ mod game {
         #[link_name = "rs_gr2d_get_string_size"] fn rs_gameplay_cb_gr_get_string_size(w: *mut i32, h: *mut i32, text: *const c_char, len: i32, font: i32);
         #[link_name = "rs_gr2d_reset_clip"] fn rs_gameplay_cb_gr_reset_clip();
         fn rs_gameplay_cb_ui_poll_and_process_help(flag: bool);
-        #[link_name = "rs_parse_strings_ParseInt"] fn rs_gameplay_cb_tf_parse_int(tf: *mut u8) -> i32;
-        #[link_name = "rs_parse_strings_Accept"] fn rs_gameplay_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
         #[link_name = "rs_engine_misc_frand"] fn rs_gameplay_cb_frand() -> f32;
     }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_print_to_console(text: *const c_char, flags: c_int) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_player_from_handle(handle: i32) -> *mut u8 { crate::player::rs_player_from_handle(handle).cast() }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_add_xp(c: *mut u8, xp: i32, quiet: bool, from_net: bool) { crate::char_records::game::rs_char_records_add_xp(c.cast(), xp, quiet, from_net) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_clear_all_effects(c: *mut u8) { crate::char_harm::status::rs_char_harm_clear_all_effects(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_summon_return_lent_max_hp(c: *mut u8) { crate::char_harm::life::rs_char_harm_summon_return_lent_max_hp(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_resurrect(c: *mut u8) { crate::char_harm::life::rs_char_harm_resurrect(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_get_max_stat(c: *mut u8, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_place_at_party_start(c: *mut u8, slot: i32) { crate::char_motion::rs_char_motion_place_at_party_start(c.cast(), slot) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_char_deinit(c: *mut u8) { crate::char_records::game::rs_char_records_deinit(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_find_ground(c: *mut u8) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_get_name(c: *mut u8) -> *const c_char { crate::char_records::game::rs_char_records_get_name(c.cast()).cast_const() }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_party_set_leader(p: *mut u8) { crate::player::rs_party_set_leader(p.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char) { crate::vfile::rs_vfile_file_change_ext(out.cast(), name.cast(), ext.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_item_create_by_name(name: *const c_char) -> *mut u8 { crate::items::rs_item_create_by_name(name).cast() }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_party_inventory_add_item(item: *mut u8, count: i32, sort: i32) { crate::party_inventory::rs_party_inventory_add_item(item.cast(), count, sort) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_tf_parse_int(tf: *mut u8) -> i32 { crate::parse_strings::rs_parse_strings_ParseInt(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gameplay_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
     use crate::glue::cfmt::sprintf;
 
     // ---- Small helpers ----

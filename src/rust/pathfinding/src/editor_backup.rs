@@ -739,8 +739,9 @@ pub mod game {
         #[link_name = "rs_vfile_file_add_path"] fn file_add_path(dir: *const c_char, exts: *const c_char) -> c_int;
         #[link_name = "rs_vfile_file_remove_path"] fn file_remove_path(path_id: c_int);
         #[link_name = "rs_vfile_File_get_packfile_path"] fn File_get_packfile_path(f: *mut c_void, out: *mut c_char, offset: *mut c_int, max: c_int) -> bool;
-        #[link_name = "rs_vfile_File_size"] fn File_size(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
     }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn File_size(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_size(f.cast(), name.cast(), path_id) }
 
     /// The game folder, as the virtual files have it.
     unsafe fn game_root() -> Root {

@@ -400,22 +400,16 @@ mod game {
 
     extern "C" {
         // The glue's shims (modern/rust_vfx_lines.cpp). Modes travel as their 32-bit value.
-        #[link_name = "rs_vq_q_slerp"] fn vfx_lines_cb_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32);
         fn vfx_lines_cb_bone(ci: u32, bone: i32, out: *mut M43);
         #[link_name = "rs_matrix43_set"] fn vfx_lines_cb_m43_set(m: *mut M43, q: *const Q4, pos: *const V3);
         #[link_name = "rs_matrix43_set_product_4x4"] fn vfx_lines_cb_m43_product(m: *mut M43, a: *const M43, b: *const M43);
         fn vfx_lines_cb_quat_from(q: *mut Q4, m: *const M43);
-        #[link_name = "rs_vq_q_to_matrix_b"] fn vfx_lines_cb_to_matrix_b(q: *const Q4, m: *mut M3);
-        #[link_name = "rs_vq_v3_unrotate"] fn vfx_lines_cb_unrotate(v: *mut V3, m: *const M3);
         #[link_name = "rs_vq_v3_normalize_safe"] fn vfx_lines_cb_normalize_safe(v: *mut V3);
         fn vfx_lines_cb_rotated(v: *const V3, m: *const M3, out: *mut V3);
-        #[link_name = "rs_engine_misc_reloc_ptr"] fn vfx_lines_cb_reloc_ptr(slot: *mut u32, base: *const u8);
         #[link_name = "rs_bitmaps_get_num_frames"] fn vfx_lines_cb_num_frames(bm: i32, secs: *mut f32) -> i32;
         #[link_name = "rs_bitmaps_get_dimensions"] fn vfx_lines_cb_dimensions(bm: i32, bw: *mut i32, bh: *mut i32);
         #[link_name = "rs_bitmaps_load"] fn vfx_lines_cb_bm_load(name: *const u8, path: i32, flags: i32) -> i32;
         fn vfx_lines_cb_back_line_3d(a: *mut Vertex, b: *mut Vertex, mode: u32);
-        #[link_name = "rs_gr3d_rotate_vertex"] fn vfx_lines_cb_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8;
-        #[link_name = "rs_gr3d_project_vertex"] fn vfx_lines_cb_project_vertex(v: *mut Vertex) -> u8;
         #[link_name = "rs_gr3d_code_vertex"] fn vfx_lines_cb_code_vertex(v: *mut Vertex) -> u8;
         #[link_name = "rs_gr3d_scale_by_far_clip"] fn vfx_lines_cb_scale_by_far_clip(f: f32) -> f32;
         #[link_name = "rs_gr3d_clip_line"] fn vfx_lines_cb_clip_line(a: *mut *mut Vertex, b: *mut *mut Vertex, codes: u8);
@@ -425,7 +419,6 @@ mod game {
         fn vfx_lines_cb_free_temp_verts();
         #[link_name = "rs_gr3d_poly_begin"] fn vfx_lines_cb_poly_begin(buffered: bool, z: f32, a2: i32, fixed_depth: bool, depth: f32);
         fn vfx_lines_cb_poly_set_texture(mode: u32, bm: i32, r: u8, g: u8, b: u8, a: u8);
-        #[link_name = "rs_gr3d_poly_vertex"] fn vfx_lines_cb_poly_vertex(v: *mut Vertex);
         #[link_name = "rs_gr3d_poly_uv"] fn vfx_lines_cb_poly_uv(u: f32, v: f32);
         #[link_name = "rs_gr3d_poly_rgb"] fn vfx_lines_cb_poly_rgb(r: u8, g: u8, b: u8);
         #[link_name = "rs_gr3d_poly_alpha"] fn vfx_lines_cb_poly_alpha(a: u8);
@@ -449,6 +442,20 @@ mod game {
         static mut checking_status_for_command: i32;
         static mut arg_type: u32;
     }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_slerp(out: *mut Q4, a: *const Q4, b: *const Q4, t: f32) { crate::vecquat::rs_vq_q_slerp(out.cast(), a.cast(), b.cast(), t) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_to_matrix_b(q: *const Q4, m: *mut M3) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), m.cast()) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_unrotate(v: *mut V3, m: *const M3) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_reloc_ptr(slot: *mut u32, base: *const u8) { crate::engine_misc::vif::rs_engine_misc_reloc_ptr(slot, base.cast_mut()) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(out.cast(), p.cast()) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_project_vertex(v: *mut Vertex) -> u8 { crate::gr3d::rs_gr3d_project_vertex(v.cast()) }
+    #[inline(always)]
+    unsafe fn vfx_lines_cb_poly_vertex(v: *mut Vertex) { crate::gr3d::rs_gr3d_poly_vertex(v.cast()) }
     /// The fields of gr__Screen (0xa8) this module reads.
     #[repr(C)]
     struct Screen {

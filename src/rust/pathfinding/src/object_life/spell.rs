@@ -20,7 +20,6 @@ extern "C" {
     #[link_name = "rand"] fn object_life_cb_rand() -> c_int;
     fn object_life_cb_character_ctor(c: Ch);
     fn object_life_cb_character_dtor(c: Ch);
-    #[link_name = "rs_char_records_get_team"] fn object_life_cb_get_team(c: Ch) -> c_int;
     #[link_name = "rs_char_motion_has_line_of_sight_to"] fn object_life_cb_has_line_of_sight_to(c: Ch, target: Ch) -> bool;
     fn object_life_cb_prepare_cast(out: *mut u8, caster: Ch, spell: c_int, target: c_int, item: *mut u8,
                                    source_type: c_int, power: f32);
@@ -30,19 +29,12 @@ extern "C" {
     #[link_name = "rs_characterinfo_skill_is_summon"] fn object_life_cb_skill_is_summon(skill: c_int) -> bool;
     #[link_name = "rs_spells_summon_create"] fn object_life_cb_summon_create(caster: Ch, pos: *mut V3, layer: c_int, spell: c_int, existing: c_int);
     #[link_name = "rs_spells_summon_dismiss"] fn object_life_cb_summon_dismiss(handle: c_int);
-    #[link_name = "rs_char_harm_get_hit_by_spell"] fn object_life_cb_get_hit_by_spell(c: Ch, spell: c_int, source: c_int, pos: *mut V3, orient: *mut M3,
-                                       source_type: c_int, item: *mut u8, power: f32, preloaded: c_int);
     #[link_name = "rs_spells_spell_get_cast_effect"] fn object_life_cb_spell_get_cast_effect(spell: c_int) -> *const c_char;
     fn object_life_cb_fx_attach(eff: *const c_char, handle: c_int) -> c_int;
     #[link_name = "rs_fx_fx_set_target"] fn object_life_cb_fx_set_target(fx: c_int, target: c_int);
-    #[link_name = "rs_fx_fx_create_spell_area"] fn object_life_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, params: *mut u8) -> c_int;
     fn object_life_cb_root_bone(c: Ch) -> c_int;
     fn object_life_cb_get_bone_transform(c: Ch, pos: *mut V3, orient: *mut M3, bone: c_int);
     #[link_name = "rs_vq_v3_normalize_safe"] fn object_life_cb_normalize_safe(v: *mut V3);
-    #[link_name = "rs_vq_v3_normalize"] fn object_life_cb_normalize(v: *mut V3);
-    #[link_name = "rs_spells_spell_fire_missile"] fn object_life_cb_fire_missile(spell: c_int, missile: c_int, caster: Ch, target: Ch, start: *const V3,
-                                   orient: *const M3) -> c_int;
-    #[link_name = "rs_matrix_set_from_forward_up"] fn object_life_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3);
     #[link_name = "rs_spells_spell_place_ground_effect"] fn object_life_cb_place_ground_effect(spell: c_int, caster: c_int, pos: *const V3, owner: c_int,
                                           orient: *const M3) -> c_int;
     #[link_name = "rs_spells_spell_spawn_hit_fx"] fn object_life_cb_spawn_hit_fx(caster: c_int, pos: *const V3, owner: c_int, orient: *const M3) -> c_int;
@@ -54,6 +46,18 @@ extern "C" {
     #[link_name = "rs_vq_distance_squared"] fn object_life_cb_distance_squared(a: *const V3, b: *const V3) -> f32;
     #[link_name = "rs_spells_spell_play_hit_sound"] fn object_life_cb_play_hit_sound(spell: c_int, pos: *const V3);
 }
+#[inline(always)]
+unsafe fn object_life_cb_get_team(c: Ch) -> c_int { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+#[inline(always)]
+unsafe fn object_life_cb_get_hit_by_spell(c: Ch, spell: c_int, source: c_int, pos: *mut V3, orient: *mut M3, source_type: c_int, item: *mut u8, power: f32, preloaded: c_int) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
+#[inline(always)]
+unsafe fn object_life_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, params: *mut u8) -> c_int { crate::fx::rs_fx_fx_create_spell_area(spell, caster, pos.cast(), params) }
+#[inline(always)]
+unsafe fn object_life_cb_normalize(v: *mut V3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+#[inline(always)]
+unsafe fn object_life_cb_fire_missile(spell: c_int, missile: c_int, caster: Ch, target: Ch, start: *const V3, orient: *const M3) -> c_int { crate::spells::rs_spells_spell_fire_missile(spell, missile, caster, target, start.cast(), orient.cast()) }
+#[inline(always)]
+unsafe fn object_life_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), f.cast(), u.cast()) }
 
 #[inline(always)]
 unsafe fn live_next(c: Ch) -> Ch {

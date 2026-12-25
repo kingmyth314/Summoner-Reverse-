@@ -13,21 +13,25 @@ pub unsafe extern "C" fn ui_window_cb_game_pause() {
 /// `void ui_window_cb_gr_set_color_text() { gr_set_color_ptr(&ui_color_text); }`: argument 1 = &ui_color_text.
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_gr_set_color_text() {
-    extern "C" { static mut ui_color_text: u8; fn rs_gr2d_set_color_ptr(a0: *mut u8); }
+    extern "C" { static mut ui_color_text: u8;  }
+    #[inline(always)]
+    unsafe fn rs_gr2d_set_color_ptr(a0: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(a0.cast_const().cast()) }
     rs_gr2d_set_color_ptr(&raw mut ui_color_text)
 }
 
 /// `void ui_window_cb_interface_close_to_play() { interface_set_screen(0, 0); }`: argument 1 = 0; argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_interface_close_to_play() {
-    extern "C" { fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8) { crate::ui_core::rs_ui_core_interface_set_screen(a0, a1.cast()) }
     rs_ui_core_interface_set_screen(0, core::ptr::null_mut())
 }
 
 /// `void ui_window_cb_item_display_name(char *buf, item_obj *it) { item_get_display_name(buf, it->item->type); }`: argument 2 = *(*(argument 2 + 0xa8) + 0x8).
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_item_display_name(a0: *mut u8, a1: *mut u8) {
-    extern "C" { fn rs_item_get_display_name(a0: *mut u8, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_item_get_display_name(a0: *mut u8, a1: *mut u8) { crate::items::rs_item_get_display_name(a0.cast(), a1) }
     rs_item_get_display_name(a0, ((a1.wrapping_offset(0xa8)).cast::<*mut u8>().read().wrapping_offset(0x8)).cast::<*mut u8>().read())
 }
 
@@ -117,13 +121,16 @@ pub unsafe extern "C" fn ui_window_cb_gr_rect(x: i32, y: i32, w: i32, h: i32) {
 /// `gr_string(x, y, s, -1, gr_string_mode);`
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_gr_string(x: i32, y: i32, s: *const u8) {
-    extern "C" { static gr_string_mode: i32; fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32); }
+    extern "C" { static gr_string_mode: i32;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32) { crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode as _) }
     _Z12ui_gr_stringiiPKciN2gr4ModeE(x, y, s, -1, gr_string_mode)
 }
 /// `gr_get_string_size(w, h, s, -1, -1);`
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8) {
-    extern "C" { fn rs_gr2d_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32); }
+    #[inline(always)]
+    unsafe fn rs_gr2d_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
     rs_gr2d_get_string_size(w, h, s, -1, -1)
 }
 /// `game_play_sound(handle, 1.0f, 0, 0, 0);`

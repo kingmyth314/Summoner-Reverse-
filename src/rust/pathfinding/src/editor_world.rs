@@ -452,43 +452,24 @@ use crate::glue::cfmt::sprintf;
 
 // The C++ functions (by mangled name; sret first, then `this`, for the two that return a struct).
 extern "C" {
-    #[link_name = "rs_ui_window_is_disabled"] fn ui_window_is_disabled(w: *mut u8) -> bool;
     #[link_name = "rs_ui_window_get_flags"] fn ui_window_get_flags(w: *mut u8) -> i32;
-    #[link_name = "rs_ui_widgets_el_is_shown"] fn ui_element_is_shown(e: *mut u8) -> bool;
-    #[link_name = "rs_ui_widgets_el_set_hidden"] fn ui_element_set_hidden(e: *mut u8, hide: bool);
-    #[link_name = "rs_ui_widgets_el_set_visible"]
-    fn ui_element_set_visible(e: *mut u8, show: bool);
-    #[link_name = "rs_ui_widgets_el_set_enabled"] fn ui_element_set_enabled(e: *mut u8, enabled: bool);
-    #[link_name = "rs_ui_gadget_is_disabled"] fn ui_gadget_is_disabled(g: *mut u8) -> bool;
-    #[link_name = "rs_ui_gadget_set_focus"] fn ui_gadget_set_focus(g: *mut u8);
-    #[link_name = "rs_ui_gadget_clear_focus"] fn ui_gadget_clear_focus(g: *mut u8);
-    #[link_name = "rs_ui_widgets_ib_set_text"] fn ui_inputbox_set_text(b: *mut u8, s: *const c_char) -> i32;
-    #[link_name = "rs_ui_widgets_ib_get_text"] fn ui_inputbox_get_text(b: *mut u8) -> *const c_char;
-    #[link_name = "rs_mem_time_rt_SetTimeout"] fn realtime_timer_set_timeout(t: *mut u8, ms: i32);
-    #[link_name = "rs_mem_time_rt_elapsed"] fn realtime_timer_elapsed(t: *mut u8) -> bool;
     #[link_name = "rs_gr3d_screen_to_world_ray"] fn gr_screen_to_world_ray(r: *mut IxRay, sx: f32, sy: f32);
     #[link_name = "rs_gr2d_set_color"] fn gr_set_color(r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_gr2d_string"] fn gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
     #[link_name = "rs_gr2d_rect"] fn gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
     #[link_name = "rs_gr2d_get_string_size"] fn gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
-    #[link_name = "rs_gr3d_rotate_vertex"] fn gr_rotate_vertex(out: *mut GrVertex, p: *const V3) -> u8;
-    #[link_name = "rs_gr3d_project_vertex"] fn gr_project_vertex(v: *mut GrVertex) -> u8;
     #[link_name = "rs_vfx_lines_line_3d"] fn gr_line_3d(a: *mut GrVertex, b: *mut GrVertex, mode: u32) -> bool;
     #[link_name = "rs_vfx_lines_line_3d_world"] fn gr_line_3d_world(a: *const V3, b: *const V3, mode: u32);
     #[link_name = "rs_gr3d_project_size"] fn gr_project_size(v: *const GrVertex, size: *const f32) -> f32;
     #[link_name = "rs_input_os_clamp_int"] fn clamp_int(v: *mut i32, lo: i32, hi: i32);
     #[link_name = "rs_matrix_set_from_unit_forward"] fn matrix_set_from_unit_forward(m: *mut Mat, fwd: *const V3);
-    #[link_name = "rs_matrix_set_from_angles"] fn matrix_set_from_angles(m: *mut Mat, p: f32, b: f32, h: f32);
     #[link_name = "_ZNK6matrixmlERKS_"]
     fn matrix_mul(ret: *mut Mat, this: *const Mat, m: *const Mat) -> *mut Mat;
     #[link_name = "_ZNK7vector37rotatedERK6matrix"]
     fn vector3_rotated(ret: *mut V3, this: *const V3, m: *const Mat) -> *mut V3;
     #[link_name = "rs_vq_v3_rotate"] fn vector3_rotate(this: *mut V3, m: *const Mat);
-    #[link_name = "rs_vq_v3_unrotate"] fn vector3_unrotate(this: *mut V3, m: *const Mat);
     #[link_name = "rs_vq_v3_is_zero"] fn vector3_is_zero(this: *const V3) -> i32;
-    #[link_name = "rs_vq_distance"] fn distance(a: *const V3, b: *const V3) -> f32;
     #[link_name = "rs_engine_misc_ix_ray_plane"] fn ix_ray_plane(r: *mut IxRay, pl: *mut Plane, out: *mut V3) -> bool;
-    #[link_name = "rs_camera_set_target"] fn camera_set_target(cam: *mut u8, c: *mut u8);
     #[link_name = "rs_camera_pop_state"] fn camera_pop_state(cam: *mut u8);
     #[link_name = "rs_camera_push_state"] fn camera_push_state(cam: *mut u8);
     #[link_name = "rs_camera_set_follow_flags"] fn camera_set_follow_flags(cam: *mut u8, a: bool, b: bool);
@@ -500,41 +481,93 @@ extern "C" {
     #[link_name = "rs_level_load_game_pause"] fn game_pause(a: i32, b: i32);
     #[link_name = "rs_level_load_game_unpause"] fn game_unpause();
     #[link_name = "rs_level_load_game_is_paused"] fn game_is_paused() -> bool;
-    #[link_name = "rs_character_is_serpent_part"] fn character_is_serpent_part(c: *mut u8) -> bool;
-    #[link_name = "rs_char_motion_size_radius"] fn character_size_radius(c: *mut u8) -> f32;
     #[link_name = "rs_char_motion_size_height"] fn character_size_height(c: *mut u8) -> f32;
-    #[link_name = "rs_char_records_get_name"] fn character_get_name(c: *mut u8) -> *mut c_char;
-    #[link_name = "rs_char_records_set_name"] fn character_set_name(c: *mut u8, name: *const c_char);
-    #[link_name = "rs_char_records_set_team"] fn character_set_team(c: *mut u8, t: i32);
-    #[link_name = "rs_char_records_deinit"] fn character_deinit(c: *mut u8);
-    #[link_name = "rs_char_harm_resurrect"] fn character_resurrect(c: *mut u8);
     #[link_name = "rs_obj_is_living"] fn obj_is_living(o: *mut u8) -> bool;
     #[link_name = "rs_ai_reset"] fn ai_state_reset(ai: *mut u8);
     #[link_name = "rs_world_pick_lobj"] fn world_pick_lobj(origin: *mut V3, dir: *mut V3, hit: *mut V3, face: *mut i32) -> i32;
     #[link_name = "rs_goals_doors_lobj_from_index"] fn lobj_from_index(i: i32) -> *mut u8;
-    #[link_name = "rs_game_misc_lobj_raycast_all"] fn lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
     #[link_name = "rs_goals_doors_get_layer_n"] fn lobj_get_layer_n(l: *mut u8, n: i32) -> i32;
-    #[link_name = "rs_goals_doors_pick_layer"] fn lobj_pick_layer(l: *mut u8, pos: *const V3, r: i32) -> i32;
     #[link_name = "rs_parse_strings_trim_whitespace"] fn trim_whitespace(d: *mut c_char, s: *const c_char, max: i32);
     #[link_name = "rs_ls_common_navpoint_find"] fn navpoint_find(name: *const c_char) -> *mut u8;
-    #[link_name = "rs_ls_common_level_ambient_find_at"] fn level_ambient_find_at(pos: *const V3) -> i32;
     #[link_name = "rs_ls_common_level_ambient_remove"] fn level_ambient_remove(i: i32);
     #[link_name = "_Z29sound_emitter_update_positioniPK7vector3S1_f"]
     fn sound_emitter_update_position(e: i32, pos: *const V3, vel: *const V3, f: f32);
     #[link_name = "rs_ls_common_lc_entry_exists"] fn lc_entry_exists(l: *mut u8) -> bool;
     #[link_name = "rs_ls_common_lc_entry_add"] fn lc_entry_add(l: *mut u8);
     #[link_name = "rs_species_is_boss"] fn species_is_boss(s: i32) -> bool;
-    #[link_name = "rs_living_entity_create"] fn living_entity_create(t: i32, ci: i32, pos: *const V3, orient: *const Mat, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8;
-    #[link_name = "rs_pf_point_is_navigable"] fn pf_point_is_navigable(pos: *const V3, size: i32, layer: i32) -> bool;
     #[link_name = "rs_ls_common_script_object_find"] fn script_object_find(name: *const c_char) -> i32;
     #[link_name = "rs_living_from_handle"] fn living_from_handle(h: i32) -> *mut u8;
     #[link_name = "rs_ls_common_level_script_restart"] fn level_script_restart();
-    #[link_name = "rs_character_equip_item"] fn character_equip_item(o1: *mut *mut u8, o2: *mut *mut u8, c: *mut u8, slot: i32, item: *mut u8);
-    #[link_name = "rs_character_unequip_slot"] fn character_unequip_slot(c: *mut u8, slot: i32, update: bool) -> *mut u8;
-    #[link_name = "rs_item_free"] fn item_free(i: *mut u8);
     #[link_name = "rs_console_saves_process_command"] fn process_command(t: i32);
-    #[link_name = "rs_engine_misc_print_to_console"] fn print_to_console(text: *const c_char, flags: i32);
 }
+#[inline(always)]
+unsafe fn ui_window_is_disabled(w: *mut u8) -> bool { crate::ui_window::rs_ui_window_is_disabled(w.cast()) }
+#[inline(always)]
+unsafe fn ui_element_is_shown(e: *mut u8) -> bool { crate::ui_widgets::rs_ui_widgets_el_is_shown(e.cast()) }
+#[inline(always)]
+unsafe fn ui_element_set_hidden(e: *mut u8, hide: bool) { crate::ui_widgets::rs_ui_widgets_el_set_hidden(e.cast(), hide) }
+#[inline(always)]
+unsafe fn ui_element_set_visible(e: *mut u8, show: bool) { crate::ui_widgets::rs_ui_widgets_el_set_visible(e.cast(), show) }
+#[inline(always)]
+unsafe fn ui_element_set_enabled(e: *mut u8, enabled: bool) { crate::ui_widgets::rs_ui_widgets_el_set_enabled(e.cast(), enabled) }
+#[inline(always)]
+unsafe fn ui_gadget_is_disabled(g: *mut u8) -> bool { crate::ui_gadget::rs_ui_gadget_is_disabled(g.cast()) }
+#[inline(always)]
+unsafe fn ui_gadget_set_focus(g: *mut u8) { crate::ui_gadget::rs_ui_gadget_set_focus(g.cast()) }
+#[inline(always)]
+unsafe fn ui_gadget_clear_focus(g: *mut u8) { crate::ui_gadget::rs_ui_gadget_clear_focus(g.cast()) }
+#[inline(always)]
+unsafe fn ui_inputbox_set_text(b: *mut u8, s: *const c_char) -> i32 { crate::ui_widgets::rs_ui_widgets_ib_set_text(b.cast(), s.cast()) }
+#[inline(always)]
+unsafe fn ui_inputbox_get_text(b: *mut u8) -> *const c_char { crate::ui_widgets::rs_ui_widgets_ib_get_text(b.cast()).cast_const().cast() }
+#[inline(always)]
+unsafe fn realtime_timer_set_timeout(t: *mut u8, ms: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+unsafe fn realtime_timer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn gr_rotate_vertex(out: *mut GrVertex, p: *const V3) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(out.cast(), p.cast()) }
+#[inline(always)]
+unsafe fn gr_project_vertex(v: *mut GrVertex) -> u8 { crate::gr3d::rs_gr3d_project_vertex(v.cast()) }
+#[inline(always)]
+unsafe fn matrix_set_from_angles(m: *mut Mat, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+#[inline(always)]
+unsafe fn vector3_unrotate(this: *mut V3, m: *const Mat) { crate::vecquat::rs_vq_v3_unrotate(this.cast(), m.cast()) }
+#[inline(always)]
+unsafe fn distance(a: *const V3, b: *const V3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+#[inline(always)]
+unsafe fn camera_set_target(cam: *mut u8, c: *mut u8) { crate::camera::rs_camera_set_target(cam.cast(), c.cast()) }
+#[inline(always)]
+unsafe fn character_is_serpent_part(c: *mut u8) -> bool { crate::boss_ai::rs_character_is_serpent_part(c.cast()) }
+#[inline(always)]
+unsafe fn character_size_radius(c: *mut u8) -> f32 { crate::char_motion::rs_char_motion_size_radius(c.cast()) }
+#[inline(always)]
+unsafe fn character_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+#[inline(always)]
+unsafe fn character_set_name(c: *mut u8, name: *const c_char) { crate::char_records::game::rs_char_records_set_name(c.cast(), name) }
+#[inline(always)]
+unsafe fn character_set_team(c: *mut u8, t: i32) { crate::char_records::game::rs_char_records_set_team(c.cast(), t) }
+#[inline(always)]
+unsafe fn character_deinit(c: *mut u8) { crate::char_records::game::rs_char_records_deinit(c.cast()) }
+#[inline(always)]
+unsafe fn character_resurrect(c: *mut u8) { crate::char_harm::life::rs_char_harm_resurrect(c.cast()) }
+#[inline(always)]
+unsafe fn lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
+#[inline(always)]
+unsafe fn lobj_pick_layer(l: *mut u8, pos: *const V3, r: i32) -> i32 { crate::goals_doors::rs_goals_doors_pick_layer(l, pos.cast(), r) }
+#[inline(always)]
+unsafe fn level_ambient_find_at(pos: *const V3) -> i32 { crate::ls_common::common::rs_ls_common_level_ambient_find_at(pos.cast()) }
+#[inline(always)]
+unsafe fn living_entity_create(t: i32, ci: i32, pos: *const V3, orient: *const Mat, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8 { crate::characters::rs_living_entity_create(t, ci, pos.cast(), orient.cast(), a, layer, level, unused, placed) }
+#[inline(always)]
+unsafe fn pf_point_is_navigable(pos: *const V3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+#[inline(always)]
+unsafe fn character_equip_item(o1: *mut *mut u8, o2: *mut *mut u8, c: *mut u8, slot: i32, item: *mut u8) { crate::party_inventory::rs_character_equip_item(o1.cast(), o2.cast(), c, slot, item.cast()) }
+#[inline(always)]
+unsafe fn character_unequip_slot(c: *mut u8, slot: i32, update: bool) -> *mut u8 { crate::party_inventory::rs_character_unequip_slot(c, slot, update).cast() }
+#[inline(always)]
+unsafe fn item_free(i: *mut u8) { crate::items::rs_item_free(i.cast()) }
+#[inline(always)]
+unsafe fn print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
 
 // ---- Small helpers -----------------------------------------------------------------------------------------------
 #[inline(always)]

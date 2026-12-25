@@ -194,7 +194,6 @@ extern "C" {
     fn parse_strings_delete(p: *mut c_void);
     #[link_name = "rs_mem_time_DebugError"] fn parse_strings_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
     #[link_name = "rs_gr2d_get_string_size"] fn parse_strings_gr_get_string_size(w: *mut c_int, h: *mut c_int, s: *const c_char, len: c_int, font: c_int);
-    #[link_name = "rs_vfile_File_write_line"] fn parse_strings_file_write_line(f: *mut c_void, text: *const c_char, len: c_int);
     #[link_name = "rs_files_packfile_read_whole_file"] fn parse_strings_packfile_read_whole_file(buf: *mut c_char, size: c_int, name: *const c_char) -> c_int;
     #[link_name = "rs_allocators_deallocate_from_commonblock"] fn parse_strings_deallocate_from_commonblock(p: *mut c_void);
 
@@ -204,6 +203,9 @@ extern "C" {
     static mut file_blast_buffer: *mut c_char;
     static mut file_blast_filename: [c_char; 0x30];
 }
+#[allow(improper_ctypes)]
+#[inline(always)]
+unsafe fn parse_strings_file_write_line(f: *mut c_void, text: *const c_char, len: c_int) { crate::vfile::rs_vfile_File_write_line(f.cast(), text.cast(), len) }
 use crate::glue::cfmt::{atof, printf, sprintf};
 
 const PARSE_CPP: *const c_char = c"D:\\projects\\Summoner\\pccode\\vsdk\\parse\\parse.cpp".as_ptr();

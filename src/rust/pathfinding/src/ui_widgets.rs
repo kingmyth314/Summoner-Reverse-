@@ -374,12 +374,9 @@ extern "C" {
     #[link_name = "rs_ui_gadget_draw"] fn ui_widgets_cb_g_draw(g: *mut c_void);
     #[link_name = "rs_ui_gadget_dtor"] fn ui_widgets_cb_g_dtor(g: *mut c_void);
     #[link_name = "rs_ui_gadget_init"] fn ui_widgets_cb_g_init(g: *mut c_void, window: *mut c_void, ty: i32, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
-    #[link_name = "rs_ui_gadget_get_screen_x"] fn ui_widgets_cb_g_screen_x(g: *mut c_void, off: i32) -> i32;
-    #[link_name = "rs_ui_gadget_get_screen_y"] fn ui_widgets_cb_g_screen_y(g: *mut c_void, off: i32) -> i32;
     #[link_name = "rs_ui_gadget_is_mouse_over"] fn ui_widgets_cb_g_is_mouse_over(g: *mut c_void) -> bool;
     #[link_name = "rs_ui_gadget_is_selected"] fn ui_widgets_cb_g_is_selected(g: *mut c_void) -> bool;
     #[link_name = "rs_ui_gadget_has_hotkey"] fn ui_widgets_cb_g_has_hotkey(g: *mut c_void, key: i32) -> bool;
-    #[link_name = "rs_ui_gadget_set_focus"] fn ui_widgets_cb_g_set_focus(g: *mut c_void);
     #[link_name = "rs_ui_gadget_set_parent"] fn ui_widgets_cb_g_set_parent(g: *mut c_void, parent: *mut c_void);
     #[link_name = "rs_ui_gadget_get_window"] fn ui_widgets_cb_g_get_window(g: *mut c_void) -> *mut c_void;
     #[link_name = "rs_ui_gadget_get_type"] fn ui_widgets_cb_g_get_type(g: *mut c_void) -> i32;
@@ -403,18 +400,15 @@ extern "C" {
     #[link_name = "rs_ui_window_draw"] fn ui_widgets_cb_win_draw(w: *mut c_void);
     #[link_name = "rs_ui_window_process"] fn ui_widgets_cb_win_process(w: *mut c_void, key: i32) -> i32;
     #[link_name = "rs_ui_window_gadget_at"] fn ui_widgets_cb_win_gadget_at(w: *mut c_void, x: i32, y: i32) -> *mut c_void;
-    #[link_name = "rs_ui_window_get_mask_pixel"] fn ui_widgets_cb_win_mask_pixel(w: *mut c_void, x: i32, y: i32) -> i32;
     fn ui_widgets_cb_win_is_disabled(w: *mut c_void) -> bool;
     // 2D (the widescreen wrappers under FIXED_BUILD; the modes are read on the C++ side)
     #[link_name = "rs_gr2d_reset_clip"] fn ui_widgets_cb_gr_reset_clip();
     #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn ui_widgets_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn ui_widgets_cb_gr_set_color_ptr(c: *mut Color);
     #[link_name = "rs_gr2d_set_color"] fn ui_widgets_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
     fn ui_widgets_cb_gr_rect(x: i32, y: i32, w: i32, h: i32);
     fn ui_widgets_cb_gr_line(x1: f32, y1: f32, x2: f32, y2: f32);
     fn ui_widgets_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32);
     fn ui_widgets_cb_gr_bitmap(bm: i32, x: i32, y: i32);
-    #[link_name = "rs_gr2d_get_string_size"] fn ui_widgets_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32);
     #[link_name = "rs_gr2d_get_font_height"] fn ui_widgets_cb_gr_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_font_height2"] fn ui_widgets_cb_gr_font_height2(font: i32) -> i32;
     #[link_name = "_Z18ui_gr_screen_widthv"] fn ui_widgets_cb_gr_screen_width() -> i32;
@@ -428,8 +422,6 @@ extern "C" {
     #[link_name = "rs_input_os_mouse_get_delta"] fn ui_widgets_cb_mouse_get_delta(x: *mut i32, y: *mut i32, wheel: *mut i32);
     #[link_name = "rs_input_os_mouse_clear_clicks"] fn ui_widgets_cb_mouse_clear_clicks();
     fn ui_widgets_cb_snd_play(handle: i32);
-    #[link_name = "rs_mem_time_rt_SetTimeout"] fn ui_widgets_cb_timer_set(t: *mut u32, ms: i32);
-    #[link_name = "rs_mem_time_rt_elapsed"] fn ui_widgets_cb_timer_elapsed(t: *mut u32) -> bool;
     #[link_name = "rs_input_os_key_to_ascii"] fn ui_widgets_cb_key_to_ascii(key: i32) -> i32;
     fn ui_widgets_cb_isdigit(c: i32) -> i32;
     fn ui_widgets_cb_isupper(c: i32) -> i32;
@@ -444,8 +436,25 @@ extern "C" {
     fn ui_widgets_cb_mask_load_error(name: *const u8) -> !;
     #[link_name = "_Z17exp_bm_real_pointiPiS_i"] fn ui_widgets_cb_bm_real_point(bm: i32, x: *mut i32, y: *mut i32, w: i32) -> i32;
     fn ui_widgets_cb_register_atexit_nop();
-    #[link_name = "rs_gr2d_color_set"] fn ui_widgets_cb_color_set(c: *mut Color, r: i32, g: i32, b: i32, a: i32);
 }
+#[inline(always)]
+unsafe fn ui_widgets_cb_g_screen_x(g: *mut c_void, off: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_x(g.cast(), off) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_g_screen_y(g: *mut c_void, off: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_y(g.cast(), off) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_g_set_focus(g: *mut c_void) { crate::ui_gadget::rs_ui_gadget_set_focus(g.cast()) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_win_mask_pixel(w: *mut c_void, x: i32, y: i32) -> i32 { crate::ui_window::rs_ui_window_get_mask_pixel(w.cast(), x, y) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_gr_set_color_ptr(c: *mut Color) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_timer_set(t: *mut u32, ms: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_timer_elapsed(t: *mut u32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ui_widgets_cb_color_set(c: *mut Color, r: i32, g: i32, b: i32, a: i32) { crate::gr2d::rs_gr2d_color_set(c.cast(), r, g, b, a) }
 
 // ---- Small things -----------------------------------------------------------------------------------------------------
 

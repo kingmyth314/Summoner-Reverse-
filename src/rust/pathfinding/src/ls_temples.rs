@@ -234,7 +234,6 @@ mod game {
         fn ls_temples_cb_level_str(id: c_int) -> *mut c_char;
         fn ls_temples_cb_frametime() -> f32;
         fn ls_temples_cb_xstr(id: c_int) -> *mut c_char;
-        #[link_name = "rs_localize_string_or_invalid"] fn ls_temples_cb_localize_or_invalid(p: *mut *mut c_char) -> *mut c_char;
         fn ls_temples_cb_get_flag(level: c_int, name: *const c_char) -> c_int;
         fn ls_temples_cb_set_flag(level: c_int, name: *const c_char, value: bool);
         fn ls_temples_cb_get_int(level: c_int, name: *const c_char) -> c_int;
@@ -256,12 +255,10 @@ mod game {
         #[link_name = "rs_ls_common_level_trigger_set_script_use"] fn ls_temples_cb_trigger_set_script_use(name: *const c_char, script: *const c_char);
         #[link_name = "rs_party_remove_member"] fn ls_temples_cb_party_remove_member(name: *const c_char) -> bool;
         #[link_name = "rs_party_add_member"] fn ls_temples_cb_party_add_member(name: *const c_char) -> *mut Player;
-        #[link_name = "rs_party_set_leader"] fn ls_temples_cb_party_set_leader(p: *mut Player);
         fn ls_temples_cb_party_member_join(name: *const c_char, level: c_int, leader: bool, place: bool, index: c_int);
         #[link_name = "rs_ls_common_party_count_item_by_name"] fn ls_temples_cb_party_count_item_by_name(name: *const c_char) -> c_int;
         fn ls_temples_cb_camera(op: c_int);
         fn ls_temples_cb_camera_set_target(c: *mut Character);
-        #[link_name = "rs_ls_common_script_play_cutscene"] fn ls_temples_cb_play_cutscene(name: *const c_char, done: unsafe extern "C" fn());
         #[link_name = "rs_ls_common_script_player_near_navpoint"] fn ls_temples_cb_player_near_navpoint(name: *const c_char, dist: f32) -> bool;
         #[link_name = "rs_ls_common_script_party_member_say"] fn ls_temples_cb_party_member_say(name: *const c_char, text: *const c_char, time: f32);
         #[link_name = "rs_ls_common_script_object_find"] fn ls_temples_cb_object_find(name: *const c_char) -> c_int;
@@ -276,7 +273,6 @@ mod game {
         #[link_name = "rs_game_misc_gameseq_set_state"] fn ls_temples_cb_gameseq_set_state(state: c_int);
         #[link_name = "rs_evil_joseph_destroy_effects"] fn ls_temples_cb_evil_joseph_destroy_effects();
         #[link_name = "rs_fx_fx_end_owned"] fn ls_temples_cb_fx_end_owned(handle: c_int, destroy: c_int);
-        #[link_name = "rs_character_wearing_servant_disguise"] fn ls_temples_cb_wearing_servant_disguise(c: *mut Character) -> bool;
         #[link_name = "rs_ls_common_script_avoid_spline_in_use"] fn ls_temples_cb_avoid_spline_in_use(key: c_int) -> bool;
         #[link_name = "rs_ls_common_script_free_avoid_spline"] fn ls_temples_cb_free_avoid_spline(handle: c_int);
         #[link_name = "rs_ls_common_script_alloc_avoid_spline"] fn ls_temples_cb_alloc_avoid_spline(handle: c_int, target: c_int);
@@ -286,16 +282,10 @@ mod game {
         #[link_name = "rs_gr2d_fade_out"] fn ls_temples_cb_gr_fade_out(ms: c_int);
         #[link_name = "rs_gr2d_fade_in"] fn ls_temples_cb_gr_fade_in(ms: c_int);
         #[link_name = "rs_gr2d_get_fade_level"] fn ls_temples_cb_gr_get_fade_level() -> f32;
-        #[link_name = "rs_ls_common_navpoint_find"] fn ls_temples_cb_navpoint_find(name: *const c_char) -> *mut navpoint;
         fn ls_temples_cb_navpoint_get(np: *mut navpoint, pos: *mut vector3, heading: *mut f32, layer: *mut c_int);
-        #[link_name = "rs_living_from_handle"] fn ls_temples_cb_living_from_handle(handle: c_int) -> *mut Character;
         #[link_name = "rs_ls_common_script_eleh_strip_party_gear"] fn ls_temples_cb_eleh_strip_party_gear(strip: bool);
         fn ls_temples_cb_tiger_rider_hp() -> f32;
         #[link_name = "rs_engine_misc_frand"] fn ls_temples_cb_frand() -> f32;
-        #[link_name = "rs_mem_time_gt_invalidate"] fn ls_temples_cb_timer_invalidate(t: *mut GameTimer);
-        #[link_name = "rs_mem_time_gt_valid"] fn ls_temples_cb_timer_valid(t: *mut GameTimer) -> bool;
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn ls_temples_cb_timer_set_timeout(t: *mut GameTimer, ms: c_int);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn ls_temples_cb_timer_elapsed(t: *mut GameTimer) -> bool;
         fn ls_temples_cb_action_name(a: *mut dialogue_action) -> *const c_char;
         // the lists
         fn ls_temples_cb_living_sentinel() -> *mut Character;
@@ -316,26 +306,57 @@ mod game {
         fn ls_temples_cb_char_orient_from_angles(c: *mut Character, p: f32, b: f32, h: f32);
         fn ls_temples_cb_char_start_navpoint(c: *mut Character) -> *mut navpoint;
         fn ls_temples_cb_char_name_field(c: *mut Character) -> *const c_char;
-        #[link_name = "rs_char_records_get_name"] fn ls_temples_cb_char_get_name(c: *mut Character) -> *const c_char;
         fn ls_temples_cb_char_flags(c: *mut Character) -> c_int;
         fn ls_temples_cb_char_set_flags(c: *mut Character, flags: c_int);
         fn ls_temples_cb_char_ai_flags(c: *mut Character) -> c_int;
         fn ls_temples_cb_char_set_ai_flags(c: *mut Character, flags: c_int);
         fn ls_temples_cb_char_set_hp(c: *mut Character, hp: f32);
-        #[link_name = "rs_char_records_say"] fn ls_temples_cb_char_say(c: *mut Character, text: *const c_char, time: f32);
         fn ls_temples_cb_char_predict_owner_position(c: *mut Character, out: *mut vector3, seconds: f32);
-        #[link_name = "rs_char_motion_ai_add_goal9"] fn ls_temples_cb_char_ai_add_goal9(c: *mut Character, pos: *mut vector3, layer: c_int, priority: c_int, a: bool);
-        #[link_name = "rs_char_motion_place_at_party_start"] fn ls_temples_cb_char_place_at_party_start(c: *mut Character, slot: c_int);
-        #[link_name = "rs_char_records_add_xp"] fn ls_temples_cb_char_add_xp(c: *mut Character, xp: c_int, quiet: bool, from_net: bool);
-        #[link_name = "rs_char_harm_resurrect"] fn ls_temples_cb_char_resurrect(c: *mut Character);
-        #[link_name = "rs_char_harm_get_max_stat"] fn ls_temples_cb_char_get_max_stat(c: *mut Character, stat: c_int) -> c_int;
         fn ls_temples_cb_char_anim(c: *mut Character, op: c_int);
         fn ls_temples_cb_char_instance_process(c: *mut Character, t: f32, a: bool, b: c_int);
-        #[link_name = "rs_char_motion_is_in_view"] fn ls_temples_cb_char_is_in_view(c: *mut Character, radius_scale: f32) -> bool;
-        #[link_name = "rs_char_motion_set_ai_active"] fn ls_temples_cb_char_set_ai_active(c: *mut Character, on: c_int);
-        #[link_name = "rs_char_harm_summon_return_lent_max_hp"] fn ls_temples_cb_char_summon_return_lent_max_hp(c: *mut Character);
-        #[link_name = "rs_char_records_deinit"] fn ls_temples_cb_char_deinit(c: *mut Character);
     }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_localize_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_party_set_leader(p: *mut Player) { crate::player::rs_party_set_leader(p.cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_play_cutscene(name: *const c_char, done: unsafe extern "C" fn()) { crate::ls_common::common::rs_ls_common_script_play_cutscene(name, core::mem::transmute(done)) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_wearing_servant_disguise(c: *mut Character) -> bool { crate::party_inventory::rs_character_wearing_servant_disguise(c.cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_navpoint_find(name: *const c_char) -> *mut navpoint { crate::ls_common::internal::rs_ls_common_navpoint_find(name).cast() }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_living_from_handle(handle: c_int) -> *mut Character { crate::objects::rs_living_from_handle(handle).cast() }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_timer_set_timeout(t: *mut GameTimer, ms: c_int) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_get_name(c: *mut Character) -> *const c_char { crate::char_records::game::rs_char_records_get_name(c.cast()).cast_const() }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_say(c: *mut Character, text: *const c_char, time: f32) { crate::char_records::game::rs_char_records_say(c.cast(), text, time) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_ai_add_goal9(c: *mut Character, pos: *mut vector3, layer: c_int, priority: c_int, a: bool) { crate::char_motion::rs_char_motion_ai_add_goal9(c.cast(), pos.cast(), layer, priority, a) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_place_at_party_start(c: *mut Character, slot: c_int) { crate::char_motion::rs_char_motion_place_at_party_start(c.cast(), slot) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_add_xp(c: *mut Character, xp: c_int, quiet: bool, from_net: bool) { crate::char_records::game::rs_char_records_add_xp(c.cast(), xp, quiet, from_net) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_resurrect(c: *mut Character) { crate::char_harm::life::rs_char_harm_resurrect(c.cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_get_max_stat(c: *mut Character, stat: c_int) -> c_int { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_is_in_view(c: *mut Character, radius_scale: f32) -> bool { crate::char_motion::rs_char_motion_is_in_view(c.cast(), radius_scale) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_set_ai_active(c: *mut Character, on: c_int) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_summon_return_lent_max_hp(c: *mut Character) { crate::char_harm::life::rs_char_harm_summon_return_lent_max_hp(c.cast()) }
+    #[inline(always)]
+    unsafe fn ls_temples_cb_char_deinit(c: *mut Character) { crate::char_records::game::rs_char_records_deinit(c.cast()) }
     use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small helpers ----

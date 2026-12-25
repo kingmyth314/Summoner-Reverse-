@@ -55,14 +55,18 @@ pub unsafe extern "C" fn automap_cb_sg_set_bit(a0: i32, a1: i32, a2: bool) {
 /// `bool automap_cb_timer_elapsed() { return automap_label_blink_timer.elapsed(); }`: argument 1 = &automap_label_blink_timer.
 #[no_mangle]
 pub unsafe extern "C" fn automap_cb_timer_elapsed() -> bool {
-    extern "C" { static mut automap_label_blink_timer: u8; fn rs_mem_time_rt_elapsed(a0: *mut u8) -> bool; }
+    extern "C" { static mut automap_label_blink_timer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_mem_time_rt_elapsed(a0: *mut u8) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(a0.cast_const().cast()) }
     rs_mem_time_rt_elapsed(&raw mut automap_label_blink_timer)
 }
 
 /// `void automap_cb_timer_set_timeout(int ms) { automap_label_blink_timer.SetTimeout(ms); }`: argument 1 = &automap_label_blink_timer; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn automap_cb_timer_set_timeout(a0: i32) {
-    extern "C" { static mut automap_label_blink_timer: u8; fn rs_mem_time_rt_SetTimeout(a0: *mut u8, a1: i32); }
+    extern "C" { static mut automap_label_blink_timer: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_mem_time_rt_SetTimeout(a0: *mut u8, a1: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(a0.cast(), a1) }
     rs_mem_time_rt_SetTimeout(&raw mut automap_label_blink_timer, a0)
 }
 

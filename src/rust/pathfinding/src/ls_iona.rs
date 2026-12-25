@@ -263,24 +263,17 @@ extern "C" {
     #[link_name = "rs_ls_common_script_npc_send_go"] fn ls_iona_cb_npc_send_go(name: *const c_char);
     #[link_name = "rs_ls_common_script_npc_talk"] fn ls_iona_cb_npc_talk(name: *const c_char);
     #[link_name = "rs_ls_common_script_player_near_navpoint"] fn ls_iona_cb_player_near_navpoint(name: *const c_char, dist: f32) -> bool;
-    #[link_name = "rs_ls_common_navpoint_get_position"] fn ls_iona_cb_navpoint_get_position(name: *const c_char, pos: *mut vector3, orient: *mut matrix) -> bool;
     fn ls_iona_cb_camera_cut_to_view_stub(pos: *mut vector3, orient: *mut matrix, distance: f32, a: f32, b: f32);
     fn ls_iona_cb_camera_set_target_cur_character();
     fn ls_iona_cb_camera_snap_to_target(update_target: bool, full: bool);
     fn ls_iona_cb_camera_set_mode(mode: i32);
     #[link_name = "rs_ls_common_script_play_cutscene"] fn ls_iona_cb_play_cutscene(name: *const c_char, done: CsDone);
-    #[link_name = "rs_gameplay_party_member_join"] fn ls_iona_cb_party_member_join(name: *const c_char, level: i32, leader: bool, place: bool, index: i32)
-        -> *mut Character;
     fn ls_iona_cb_character_equipment(c: *mut Character, slot: i32) -> *mut c_void;
     fn ls_iona_cb_item_type_index(item: *mut c_void) -> i32;
     #[link_name = "rs_shops_item_page_in"] fn ls_iona_cb_item_page_in(item_type: i32, slot: i32, unused: i32) -> i32;
     fn ls_iona_cb_set_topic_available(speaker: *const c_char, topic: *const c_char, available: bool) -> i32;
     #[link_name = "rs_level_load_script_disable_player_input"] fn ls_iona_cb_disable_player_input();
     #[link_name = "rs_level_load_script_enable_player_input"] fn ls_iona_cb_enable_player_input();
-    #[link_name = "rs_mem_time_gt_invalidate"] fn ls_iona_cb_timer_invalidate(t: *mut GameTimer);
-    #[link_name = "rs_mem_time_gt_valid"] fn ls_iona_cb_timer_valid(t: *mut GameTimer) -> bool;
-    #[link_name = "rs_mem_time_gt_elapsed"] fn ls_iona_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-    #[link_name = "rs_mem_time_gt_SetTimeout"] fn ls_iona_cb_timer_set_timeout(t: *mut GameTimer, ms: i32);
     #[link_name = "rs_gr2d_fade_out"] fn ls_iona_cb_gr_fade_out(ms: i32);
     #[link_name = "rs_gr2d_fade_in"] fn ls_iona_cb_gr_fade_in(ms: i32);
     #[link_name = "rs_gr2d_get_fade_level"] fn ls_iona_cb_gr_get_fade_level() -> f32;
@@ -299,12 +292,10 @@ extern "C" {
     fn ls_iona_cb_set_titus_combat_enabled(on: bool);
     #[link_name = "rs_goals_doors_lobj_find_by_name"] fn ls_iona_cb_lobj_find_by_name(name: *const c_char) -> i32;
     fn ls_iona_cb_lobj_at(index: i32) -> *mut Lobj;
-    #[link_name = "rs_goals_doors_lobj_from_index"] fn ls_iona_cb_lobj_from_index(index: i32) -> *mut Lobj;
     fn ls_iona_cb_lobj_pos(l: *mut Lobj) -> *mut vector3;
     fn ls_iona_cb_two_stage_get(open: *mut bool, locked: *mut bool, l: *mut Lobj);
     #[link_name = "rs_fx_fx_create_world"] fn ls_iona_cb_fx_create_world(effect: *const c_char, flag: bool) -> i32;
     fn ls_iona_cb_obj_pos_from_handle(handle: i32) -> *mut vector3;
-    #[link_name = "rs_avoidance_avoid_spline_create"] fn ls_iona_cb_avoid_spline_create(def: *mut avoid_spline_def) -> i32;
     #[link_name = "rs_avoidance_avoid_spline_free"] fn ls_iona_cb_avoid_spline_free(index: i32);
     fn ls_iona_cb_empty_frame_hook_40acc0();
     #[link_name = "rs_tentacle_beast_battle_update"] fn ls_iona_cb_tentacle_beast_battle_update();
@@ -323,6 +314,22 @@ extern "C" {
     #[link_name = "rs_ls_iona_ls_catacombs_lobj_state"] fn ls_iona_cb_catacombs_lobj_state(name: *const c_char) -> bool;
     #[link_name = "rs_ls_iona_ls_sewerboss_golems_dead"] fn ls_iona_cb_sewerboss_golems_dead() -> bool;
 }
+#[inline(always)]
+unsafe fn ls_iona_cb_navpoint_get_position(name: *const c_char, pos: *mut vector3, orient: *mut matrix) -> bool { crate::ls_common::internal::rs_ls_common_navpoint_get_position(name, pos.cast(), orient.cast()) }
+#[inline(always)]
+unsafe fn ls_iona_cb_party_member_join(name: *const c_char, level: i32, leader: bool, place: bool, index: i32) -> *mut Character { crate::gameplay::rs_gameplay_party_member_join(name, level, leader, place, index).cast() }
+#[inline(always)]
+unsafe fn ls_iona_cb_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+#[inline(always)]
+unsafe fn ls_iona_cb_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ls_iona_cb_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ls_iona_cb_timer_set_timeout(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+unsafe fn ls_iona_cb_lobj_from_index(index: i32) -> *mut Lobj { crate::goals_doors::rs_goals_doors_lobj_from_index(index).cast() }
+#[inline(always)]
+unsafe fn ls_iona_cb_avoid_spline_create(def: *mut avoid_spline_def) -> i32 { crate::avoidance::rs_avoidance_avoid_spline_create(def.cast()) }
 
 /// CF_COMBAT_READY (engine/objects/living_entity.h); ls_iona_rust.h asserts it.
 const CF_COMBAT_READY: u32 = 0x1;

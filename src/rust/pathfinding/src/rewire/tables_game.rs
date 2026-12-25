@@ -29,7 +29,8 @@ pub unsafe extern "C" fn rs_tables_game_cb_savegame_used() -> i32 {
 /// `return new char[n];`
 #[no_mangle]
 pub unsafe extern "C" fn rs_tables_game_cb_new_chars(n: usize) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     rs_allocators_new(n as u64)
 }
 

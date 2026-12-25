@@ -232,11 +232,9 @@ extern "C" {
 
     // Other units (not the world): the game's string helpers, the string pool, the packfile lookup, the cipher, the
     // String class, the defaults' setters, atexit and operator new.
-    #[link_name = "rs_parse_strings_stristr"] fn vfile_stristr(s: *const u8, t: *const u8) -> *mut u8;
     #[link_name = "rs_parse_strings_strlwr"] fn vfile_strlwr(s: *mut u8) -> *mut u8;
     fn vfile_pool_add(s: *const u8) -> *mut u8;
     fn vfile_pool_add_unique(s: *const u8) -> *mut u8;
-    #[link_name = "rs_files_packfile_find"] fn vfile_packfile_find(path: *const u8) -> *mut PackfileEntry;
     #[link_name = "rs_files_packfile_init"] fn vfile_packfile_init();
     #[link_name = "rs_files_packfile_release_string_pool"] fn vfile_packfile_release_string_pool();
     #[link_name = "rs_engine_misc_lfsr_crypt"] fn vfile_cipher_crypt(cipher: *mut u32, buf: *mut c_void, len: i32);
@@ -255,6 +253,10 @@ extern "C" {
     #[link_name = "_strlwr"]
     fn crt_strlwr(s: *mut core::ffi::c_char) -> *mut core::ffi::c_char;
 }
+#[inline(always)]
+unsafe fn vfile_stristr(s: *const u8, t: *const u8) -> *mut u8 { crate::parse_strings::rs_parse_strings_stristr(s.cast(), t.cast()).cast() }
+#[inline(always)]
+unsafe fn vfile_packfile_find(path: *const u8) -> *mut PackfileEntry { crate::files::rs_files_packfile_find(path).cast() }
 #[inline]
 unsafe fn _stricmp(a: *const u8, b: *const u8) -> i32 {
     crt_stricmp(a as *const core::ffi::c_char, b as *const core::ffi::c_char)

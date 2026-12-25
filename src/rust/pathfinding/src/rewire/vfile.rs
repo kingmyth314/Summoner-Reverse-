@@ -6,21 +6,26 @@
 /// `file_find_node *vfile_new_find_node() { return new file_find_node; }`: argument 1 = 72.
 #[no_mangle]
 pub unsafe extern "C" fn vfile_new_find_node() -> *mut u8 {
-    extern "C" { fn rs_allocators_new(a0: i64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(a0: i64) -> *mut u8 { crate::allocators::rs_allocators_new(a0 as _).cast() }
     rs_allocators_new(72)
 }
 
 /// `char *vfile_pool_add(const char *s) { return file_string_pool.Add(s); }`: argument 1 = &file_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn vfile_pool_add(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut file_string_pool: u8; fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut file_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add(a0.cast(), a1.cast_const()) }
     rs_files_sp_add(&raw mut file_string_pool, a0)
 }
 
 /// `char *vfile_pool_add_unique(const char *s) { return (char *)file_string_pool.AddUnique(s); }`: argument 1 = &file_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn vfile_pool_add_unique(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut file_string_pool: u8; fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut file_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add_unique(a0.cast(), a1.cast_const()).cast_mut() }
     rs_files_sp_add_unique(&raw mut file_string_pool, a0)
 }
 
@@ -32,7 +37,6 @@ extern "C" {
     static mut file_default_matrix: u8;
     fn rs_vq_v3_zero(v: *mut u8);
     fn rs_vq_q_make_identity(q: *mut u8);
-    fn rs_matrix_make_identity(m: *mut u8);
     fn rs_vfile_file_shutdown();
     fn rs_files_packfile_fclose(e: *mut u8);
     fn rs_ui_gadget_progress_update(flags: i32) -> bool;
@@ -40,6 +44,8 @@ extern "C" {
     fn GetModuleFileNameA(m: *mut u8, buf: *mut u8, size: u32) -> u32;
     fn _stat64i32(path: *const u8, st: *mut u8) -> i32;
 }
+#[inline(always)]
+unsafe fn rs_matrix_make_identity(m: *mut u8) { crate::matrix::rs_matrix_make_identity(m.cast()) }
 /// `file_zero_vector.zero(); file_identity_quaternion.make_identity(); file_default_matrix.make_identity();`
 #[no_mangle]
 pub unsafe extern "C" fn vfile_init_defaults() {

@@ -226,10 +226,12 @@ pub unsafe extern "C" fn vfx_cb_gr_flat_triangle(va: *const V3, vb: *const V3, v
     #[repr(C, align(16))]
     struct Vertex(MaybeUninit<[u8; 0x30]>);
     extern "C" {
-        fn rs_gr3d_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8;
-        fn rs_gr3d_project_vertex(v: *mut Vertex) -> u8;
         fn rs_vfx_lines_poly(n: i32, verts: *const *mut Vertex, mode: u32, fixed_depth: bool, depth: f32) -> bool;
     }
+    #[inline(always)]
+    unsafe fn rs_gr3d_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(out.cast(), p.cast()) }
+    #[inline(always)]
+    unsafe fn rs_gr3d_project_vertex(v: *mut Vertex) -> u8 { crate::gr3d::rs_gr3d_project_vertex(v.cast()) }
     let mut v = [const { Vertex(MaybeUninit::uninit()) }; 3];
     let p = v.as_mut_ptr();
     let verts = [p, p.add(1), p.add(2)];
@@ -276,8 +278,9 @@ pub unsafe extern "C" fn vfx_cb_dump_mesh_frames_command(which: i32) -> i32 {
         static Dump_mesh_frames: u8;
         static mut string_buffer: [c_char; 0];
         #[link_name = "rs_console_saves_process_command"] fn process_command(mask: c_int);
-        fn rs_engine_misc_print_to_console(text: *const c_char, flags: i32);
     }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
     let buffer: *mut c_char = (&raw mut string_buffer).cast();
     match which {
         0 => return calling_a_command_function,

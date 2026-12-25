@@ -89,7 +89,6 @@ extern "C" {
     #[link_name = "rs_game_misc_gameseq_get_state"] pub fn gameseq_get_state() -> c_int;
     #[link_name = "rs_ui_core_hud_show_message"] pub fn hud_show_message(s: *const c_char);
     #[link_name = "rs_bitmaps_get_current_frame"] pub fn bm_get_current_frame(bm: c_int) -> c_int;
-    #[link_name = "rs_bitmaps_load"] pub fn bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int;
     #[link_name = "rs_bitmaps_get_mipmap_info"] pub fn bm_get_mipmap_info(bm: c_int, w: *mut c_int, h: *mut c_int, pixels: *mut c_int, levels: *mut c_int);
     #[link_name = "rs_level_load_game_is_paused"] pub fn game_is_paused() -> bool;
     #[link_name = "rs_ui_core_ui_message_box_is_active"] pub fn ui_message_box_is_active() -> bool;
@@ -105,6 +104,8 @@ extern "C" {
     pub static mut exp_ui_draw_hook: Option<unsafe extern "C" fn(kind: c_char, bm: c_int, text: *const c_char, iv: *const c_int, ni: c_int,
                                                              fv: *const f32, nf: c_int, mode: *const u32)>;
 }
+#[inline(always)]
+pub unsafe fn bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
 
 // ft_consts' indices (rust_features.cpp, the same order).
 pub const K_GF_SINGLE_PLAYER: usize = 0;
@@ -172,7 +173,6 @@ extern "C" {
     pub fn ft_gr_aspect() -> *mut f32;
     pub fn ft_gr_mode() -> c_int;
     // hires
-    #[link_name = "rs_files_packfile_find"] pub fn ft_packfile_find(filename: *const c_char) -> *mut c_void;
     pub fn ft_packfile_read_header(entry: *mut c_void, hdr: *mut u8, n: c_int) -> c_int;
     pub fn ft_bm_real_size(index: c_int, w: *mut c_int, h: *mut c_int);
     pub fn ft_file_find_any(name: *const c_char) -> c_int;
@@ -209,6 +209,8 @@ extern "C" {
     pub fn ft_module_level_loaded(ok: c_int);
     pub fn ft_instrument_level_loaded(ok: c_int);
 }
+#[inline(always)]
+pub unsafe fn ft_packfile_find(filename: *const c_char) -> *mut c_void { crate::files::rs_files_packfile_find(filename.cast()).cast() }
 
 /// A C string literal.
 macro_rules! cs {

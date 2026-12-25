@@ -283,10 +283,8 @@ extern "C" {
     #[link_name = "rs_vq_cq_multiply"] pub(crate) fn engine_misc_cb_cquat_multiply(a: *const Cquat, b: *const Cquat, out: *mut Cquat);
     #[link_name = "rs_vq_cq_squad"] pub(crate) fn engine_misc_cb_cquat_squad(out: *mut Quat, a: *const Cquat, b: *const Cquat, c: *const Cquat, d: *const Cquat, t: f32);
     #[link_name = "rs_vq_cq_slerp"] pub(crate) fn engine_misc_cb_cquat_slerp(out: *mut Cquat, a: *const Cquat, b: *const Cquat, t: f32);
-    #[link_name = "rs_vq_v3_normalize"] pub(crate) fn engine_misc_cb_vector3_normalize(v: *mut V3);
     #[link_name = "rs_vq_v3_zero"] pub(crate) fn engine_misc_cb_vector3_zero(v: *mut V3);
     #[link_name = "rs_vq_v3_random_unit_vector"] pub(crate) fn engine_misc_cb_vector3_random_unit_vector(v: *mut V3);
-    #[link_name = "rs_vq_v3_unrotate"] pub(crate) fn engine_misc_cb_vector3_unrotate(v: *mut V3, m: *const Matrix);
     #[link_name = "rs_vq_v3_unrotated"] pub(crate) fn engine_misc_cb_vector3_unrotated(v: *const V3, m: *const Matrix, out: *mut V3);
     #[link_name = "rs_vq_project_onto_plane"] pub(crate) fn engine_misc_cb_project_onto_plane(out: *mut V3, v: *const V3, n: *const V3, p: *const V3);
     #[link_name = "rs_gr3d_bbox_from_points"] pub(crate) fn engine_misc_cb_bbox_from_points(mn: *mut V3, mx: *mut V3, a: *const V3, b: *const V3);
@@ -294,9 +292,7 @@ extern "C" {
     #[link_name = "rs_matrix_mul"] pub(crate) fn engine_misc_cb_matrix_mul(a: *const Matrix, b: *const Matrix, out: *mut Matrix);
     #[link_name = "rs_object_life_matrix_ctor_angles"] pub(crate) fn engine_misc_cb_matrix_from_angles(out: *mut Matrix, p: f32, b: f32, h: f32);
     #[link_name = "rs_matrix_orthogonalize"] pub(crate) fn engine_misc_cb_matrix_orthogonalize(m: *mut Matrix);
-    #[link_name = "rs_matrix_make_identity"] pub(crate) fn engine_misc_cb_matrix_make_identity(m: *mut Matrix);
     #[link_name = "rs_object_life_matrix43_ctor_pos_rot"] pub(crate) fn engine_misc_cb_matrix43_from(out: *mut Matrix43, pos: *const V3, orient: *const Matrix);
-    #[link_name = "rs_matrix43_get_rotation"] pub(crate) fn engine_misc_cb_matrix43_get_rotation(m: *const Matrix43, out: *mut Matrix);
     pub(crate) fn engine_misc_cb_compute_bone_matrix(ci: *mut u8, bone: i32, out: *mut Matrix43);
     #[link_name = "rs_input_os_key_down_time"] pub(crate) fn engine_misc_cb_key_down_time(key: i32) -> f32;
     pub(crate) fn engine_misc_cb_key_is_down(key: i32) -> i32;
@@ -307,16 +303,28 @@ extern "C" {
     #[link_name = "rs_gr2d_set_texture"] pub(crate) fn engine_misc_cb_gr_set_texture(bm: i32, bm2: i32);
     pub(crate) fn engine_misc_cb_gr_bitmap_3d(pos: *mut V3, angle: f32, size: f32, additive: i32);
     #[link_name = "rs_bitmaps_load"] pub(crate) fn engine_misc_cb_bm_load(name: *const u8, path_id: i32, flag: i32) -> i32;
-    #[link_name = "rs_allocators_new"] pub(crate) fn engine_misc_cb_operator_new(n: usize) -> *mut u8;
-    #[link_name = "rs_allocators_delete"] pub(crate) fn engine_misc_cb_operator_delete(p: *mut u8);
     #[link_name = "rs_vfile_file_get_full_dir"] pub(crate) fn engine_misc_cb_file_get_full_dir(path_id: i32, out: *mut u8) -> *mut u8;
     #[link_name = "rs_files_linefile_open"] pub(crate) fn engine_misc_cb_linefile_open(name: *const u8, size: i32) -> *mut u8;
     pub(crate) fn engine_misc_cb_linefile_read_line(lf: *mut u8, buf: *mut u8, n: i32) -> i32;
     pub(crate) fn engine_misc_cb_linefile_close_delete(lf: *mut u8);
-    #[link_name = "rs_parse_strings_trim_whitespace"] pub(crate) fn engine_misc_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32);
-    #[link_name = "_Z20execute_command_linePKc"] pub(crate) fn engine_misc_cb_execute_command_line(line: *const u8) -> i32;
     pub(crate) fn engine_misc_cb_string_buffer() -> *mut u8;
 }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_vector3_normalize(v: *mut V3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_vector3_unrotate(v: *mut V3, m: *const Matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_matrix_make_identity(m: *mut Matrix) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_matrix43_get_rotation(m: *const Matrix43, out: *mut Matrix) { crate::matrix::rs_matrix43_get_rotation(m.cast(), out.cast()) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_operator_new(n: usize) -> *mut u8 { crate::allocators::rs_allocators_new(n as _).cast() }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_operator_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32) { crate::parse_strings::rs_parse_strings_trim_whitespace(dest.cast(), src.cast(), max) }
+#[inline(always)]
+pub(crate) unsafe fn engine_misc_cb_execute_command_line(line: *const u8) -> i32 { crate::rewire::console_saves::execute_command_line(line.cast()) }
 pub(crate) use crate::glue::cfmt::{printf, sprintf};
 
 #[allow(unused_imports)]

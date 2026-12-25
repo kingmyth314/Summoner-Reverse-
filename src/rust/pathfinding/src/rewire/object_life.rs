@@ -27,14 +27,17 @@ pub unsafe extern "C" fn object_life_cb_ai_summon_emerge_update(a0: *mut u8) {
 /// `char *object_life_cb_ca_pool_add_unique(const char *name) { return (char *)ca_string_pool.AddUnique(name); }`: argument 1 = &ca_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_ca_pool_add_unique(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut ca_string_pool: u8; fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut ca_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add_unique(a0.cast(), a1.cast_const()).cast_mut() }
     rs_files_sp_add_unique(&raw mut ca_string_pool, a0)
 }
 
 /// `void object_life_cb_get_bone_transform(Character *c, vector3 *pos, matrix *orient, int bone) { c->instance->get_bone_transform(pos, orient, bone); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) {
-    extern "C" { fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) { crate::character_instance::rs_ci_get_bone_transform(a0.cast(), a1.cast(), a2.cast(), a3) }
     rs_ci_get_bone_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3)
 }
 
@@ -48,7 +51,9 @@ pub unsafe extern "C" fn object_life_cb_load_party_anims(a0: *mut u8, a1: i32) {
 /// `void object_life_cb_script_anim_pool_reset() { charinfo_script_anim_pool.Reset(); }`: argument 1 = &charinfo_script_anim_pool.
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_script_anim_pool_reset() {
-    extern "C" { static mut charinfo_script_anim_pool: u8; fn rs_files_sp_reset(a0: *mut u8); }
+    extern "C" { static mut charinfo_script_anim_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_reset(a0: *mut u8) { crate::files::rs_files_sp_reset(a0.cast()) }
     rs_files_sp_reset(&raw mut charinfo_script_anim_pool)
 }
 
@@ -123,13 +128,17 @@ pub unsafe extern "C" fn object_life_cb_reload_slot_textures(info: *mut u8, ca: 
 /// `party_remove_member(c->get_name());`
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_party_remove_member(c: *mut u8) {
-    extern "C" { fn rs_char_records_get_name(c: *mut u8) -> *mut c_char; fn rs_party_remove_member(name: *const c_char) -> bool; }
+    extern "C" {  fn rs_party_remove_member(name: *const c_char) -> bool; }
+    #[inline(always)]
+    unsafe fn rs_char_records_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
     rs_party_remove_member(rs_char_records_get_name(c));
 }
 /// `party_add_member(c->get_name());`
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_party_add_member(c: *mut u8) {
-    extern "C" { fn rs_char_records_get_name(c: *mut u8) -> *mut c_char; fn rs_party_add_member(name: *const c_char) -> *mut u8; }
+    extern "C" {  fn rs_party_add_member(name: *const c_char) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_char_records_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
     rs_party_add_member(rs_char_records_get_name(c));
 }
 /// `return &level_mempool;`
@@ -157,7 +166,8 @@ pub unsafe extern "C" fn object_life_cb_printf_destroying_aa() {
 /// `delete[] (unsigned char *)p;`: nothing for a null pointer.
 #[no_mangle]
 pub unsafe extern "C" fn object_life_cb_delete_array(p: *mut u8) {
-    extern "C" { fn rs_allocators_delete_array(p: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_allocators_delete_array(p: *mut u8) { crate::allocators::rs_allocators_delete_array(p.cast()) }
     if !p.is_null() {
         rs_allocators_delete_array(p)
     }

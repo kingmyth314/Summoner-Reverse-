@@ -6,21 +6,25 @@
 /// `extern "C" void ls_temples_cb_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn ls_temples_cb_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
 /// `extern "C" void ls_temples_cb_char_instance_process(Character *c, float t, bool a, int b) { c->instance->process(t, a, b); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn ls_temples_cb_char_instance_process(a0: *mut u8, a1: f32, a2: bool, a3: i32) {
-    extern "C" { fn rs_ci_process(a0: *mut u8, a1: f32, a2: bool, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_process(a0: *mut u8, a1: f32, a2: bool, a3: i32) { crate::character_instance::rs_ci_process(a0.cast(), a1, a2, a3) }
     rs_ci_process((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3)
 }
 
 /// `extern "C" void ls_temples_cb_char_orient_from_angles(Character *c, float p, float b, float h) { c->orient.set_from_angles(p, b, h); }`: argument 1 = argument 1 + 0x48.
 #[no_mangle]
 pub unsafe extern "C" fn ls_temples_cb_char_orient_from_angles(a0: *mut u8, a1: f32, a2: f32, a3: f32) {
-    extern "C" { fn rs_matrix_set_from_angles(a0: *mut u8, a1: f32, a2: f32, a3: f32); }
+    #[inline(always)]
+    unsafe fn rs_matrix_set_from_angles(a0: *mut u8, a1: f32, a2: f32, a3: f32) { crate::matrix::rs_matrix_set_from_angles(a0.cast(), a1, a2, a3) }
     rs_matrix_set_from_angles(a0.wrapping_offset(0x48), a1, a2, a3)
 }
 
@@ -210,7 +214,8 @@ pub unsafe extern "C" fn ls_temples_cb_xstr(a0: i32) -> *mut u8 {
 /// `extern "C" void ls_temples_cb_party_member_join(const char *name, int level, bool leader, bool place, int index) { party_member_join(name, level, leader, place, index); }`: the result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn ls_temples_cb_party_member_join(a0: *mut u8, a1: i32, a2: bool, a3: bool, a4: i32) {
-    extern "C" { fn rs_gameplay_party_member_join(a0: *mut u8, a1: i32, a2: bool, a3: bool, a4: i32) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_gameplay_party_member_join(a0: *mut u8, a1: i32, a2: bool, a3: bool, a4: i32) -> *mut u8 { crate::gameplay::rs_gameplay_party_member_join(a0.cast_const().cast(), a1, a2, a3, a4) }
     rs_gameplay_party_member_join(a0, a1, a2, a3, a4);
 }
 
@@ -237,11 +242,12 @@ pub unsafe extern "C" fn ls_temples_cb_camera(op: i32) {
 /// `case 0: c->instance->clear_state_anims(); case 1: c->instance->clear_action_anims(); case 2: c->update_locomotion_anim();`
 #[no_mangle]
 pub unsafe extern "C" fn ls_temples_cb_char_anim(c: *mut u8, op: i32) {
-    extern "C" {
-        fn rs_ci_clear_state_anims(ci: *mut u8);
-        fn rs_ci_clear_action_anims(ci: *mut u8);
-        fn rs_char_motion_update_locomotion_anim(c: *mut u8);
-    }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_state_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(ci.cast()) }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(ci.cast()) }
+    #[inline(always)]
+    unsafe fn rs_char_motion_update_locomotion_anim(c: *mut u8) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
     match op {
         0 => rs_ci_clear_state_anims(c.add(0x328).cast::<*mut u8>().read()),
         1 => rs_ci_clear_action_anims(c.add(0x328).cast::<*mut u8>().read()),

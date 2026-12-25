@@ -1123,9 +1123,8 @@ pub unsafe extern "C" fn rs_ls_common_lc_find_by_name(name: *const c_char) -> c_
     -1
 }
 
-extern "C" {
-    #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_ls_common_cb_name_hash_nocase(s: *const c_char) -> u32;
-}
+#[inline(always)]
+unsafe fn rs_ls_common_cb_name_hash_nocase(s: *const c_char) -> u32 { crate::ls_core::rs_ls_core_name_hash_nocase(s.cast()) as _ }
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_common_lc_find_by_hash(hash: u32) -> c_int {

@@ -394,14 +394,10 @@ extern "C" {
     static hud_cb_ptr_confirm_quit_cb: extern "C" fn(i32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn hud_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn hud_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn hud_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn hud_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     fn hud_cb_bm_get_num_frames(bm: i32) -> i32;
     #[link_name = "rs_mem_time_gt_SetTimeout"] fn hud_cb_timer_set_timeout(t: *mut i32, ms: i32);
     #[link_name = "rs_mem_time_gt_invalidate"] fn hud_cb_timer_invalidate(t: *mut i32);
-    #[link_name = "rs_mem_time_gt_valid"] fn hud_cb_timer_valid(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_elapsed"] fn hud_cb_timer_elapsed(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_GetRemainingTime"] fn hud_cb_timer_remaining(t: *mut i32) -> i32;
     #[link_name = "rs_ui_core_statscreen_refresh_anim"] fn hud_cb_statscreen_refresh_anim(c: P);
     #[link_name = "rs_side_screens_tutorial_frame"] fn hud_cb_tutorial_frame(key: i32) -> bool;
     #[link_name = "rs_side_screens_tutorial_draw"] fn hud_cb_tutorial_draw();
@@ -410,8 +406,6 @@ extern "C" {
     #[link_name = "rs_ui_core_interface_input_ready"] fn hud_cb_interface_input_ready() -> bool;
     fn hud_cb_cur_character() -> P;
     fn hud_cb_cur_summon() -> P;
-    #[link_name = "rs_living_from_handle"] fn hud_cb_living_from_handle(handle: i32) -> P;
-    #[link_name = "rs_player_from_handle"] fn hud_cb_player_from_handle(handle: i32) -> P;
     fn hud_cb_char_flags(c: P) -> u32;
     fn hud_cb_obj_flags(c: P) -> u32;
     fn hud_cb_obj_type(c: P) -> i32;
@@ -422,15 +416,10 @@ extern "C" {
     fn hud_cb_char_species(c: P) -> i32;
     fn hud_cb_char_hp(c: P) -> f32;
     fn hud_cb_char_ap(c: P) -> i32;
-    #[link_name = "rs_char_harm_get_max_stat"] fn hud_cb_char_get_max_stat(c: P, i: i32) -> i32;
-    #[link_name = "rs_char_motion_get_current_move"] fn hud_cb_char_get_current_move(c: P) -> P;
-    #[link_name = "rs_char_records_display_name"] fn hud_cb_char_get_display_name(c: P, out: *mut c_char);
     fn hud_cb_char_step_back();
     fn hud_cb_ai_is_mode(c: P, a: i32, b: i32) -> bool;
     fn hud_cb_ai_get_mode(c: P) -> i32;
     fn hud_cb_ai_is_combat_e_or_sneak_attack(c: P) -> bool;
-    #[link_name = "rs_item_obj_is_in_view"] fn hud_cb_item_is_in_view(o: P) -> bool;
-    #[link_name = "rs_goals_doors_character_is_locally_controlled"] fn hud_cb_character_is_locally_controlled(c: P) -> bool;
     fn hud_cb_party_head() -> P;
     fn hud_cb_player_next(p: P) -> P;
     fn hud_cb_player_handle(p: P) -> i32;
@@ -472,7 +461,6 @@ extern "C" {
     #[link_name = "rs_ui_core_ui_choice_popup_draw"] fn hud_cb_ui_choice_popup_draw();
     fn hud_cb_party_cycle(dir: i32);
     fn hud_cb_party_toggle_hold();
-    #[link_name = "rs_gameplay_party_select_member"] fn hud_cb_party_select_member(p: P);
     fn hud_cb_solo_confirm() -> bool;
     #[link_name = "rs_gameplay_combat_mode_set"] fn hud_cb_combat_mode_set(on: bool);
     #[link_name = "rs_level_load_game_is_paused"] fn hud_cb_game_is_paused() -> bool;
@@ -492,7 +480,6 @@ extern "C" {
     fn hud_cb_savegame_read_info(name: *const c_char, level_file: *mut c_char, level_name: *mut c_char, a: *mut i32,
                                  b: *mut f32, desc: *mut c_char) -> bool;
     fn hud_cb_savegame_set_pending_load(name: *const c_char, n: i32);
-    #[link_name = "rs_visibility_states_game_change_level"] fn hud_cb_game_change_level(level_file: *const c_char, level_name: *mut c_char);
     fn hud_cb_quicksave_count_files() -> i32;
     #[link_name = "rs_saveload_capture_thumbnail"] fn hud_cb_saveload_capture_thumbnail();
     fn hud_cb_conversation_save_state();
@@ -510,8 +497,6 @@ extern "C" {
     fn hud_cb_lobj_bbox_min(l: P) -> *mut f32;
     fn hud_cb_lobj_bbox_max(l: P) -> *mut f32;
     #[link_name = "rs_goals_doors_lobj_get_bbox"] fn hud_cb_lobj_get_bbox(i: i32, mins: *mut f32, maxs: *mut f32);
-    #[link_name = "rs_gr3d_cull_bounding_box"] fn hud_cb_gr_cull_bounding_box(mins: *mut f32, maxs: *mut f32) -> bool;
-    #[link_name = "rs_goals_doors_door_in_use_range"] fn hud_cb_door_in_use_range(c: P, l: P) -> bool;
     fn hud_cb_lc_entry_count() -> i32;
     fn hud_cb_lc_object(i: i32) -> P;
     fn hud_cb_lc_flags(i: i32) -> u32;
@@ -524,7 +509,6 @@ extern "C" {
     #[link_name = "_Z18ui_gr_screen_widthv"] fn hud_cb_gr_screen_width() -> i32;
     #[link_name = "_Z19ui_gr_screen_heightv"] fn hud_cb_gr_screen_height() -> i32;
     #[link_name = "rs_gr2d_set_color"] fn hud_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn hud_cb_gr_set_color_ptr(c: *mut c_void);
     fn hud_cb_color_ctor(c: *mut u8, r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn hud_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
     #[link_name = "_Z22ui_gr_bitmap_stretchediiiiiiiiiN2gr4ModeE"] fn hud_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
@@ -536,8 +520,41 @@ extern "C" {
     #[link_name = "rs_ui_core_ui_draw_panel_frame"] fn hud_cb_ui_draw_panel_frame(x: i32, y: i32, w: i32, h: i32);
     #[link_name = "rs_ui_core_color_pulse_scale"] fn hud_cb_color_pulse_scale(r: *mut f32, g: *mut f32, b: *mut f32, bias: f32);
     #[link_name = "rs_ui_core_ui_apply_pulse_rgb"] fn hud_cb_ui_apply_pulse_rgb(r: *mut f32, g: *mut f32, b: *mut f32, offset: f32);
-    #[link_name = "rs_localize_string_or_invalid"] fn hud_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
 }
+#[inline(always)]
+unsafe fn hud_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn hud_cb_timer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const()) }
+#[inline(always)]
+unsafe fn hud_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn hud_cb_timer_remaining(t: *mut i32) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const()) }
+#[inline(always)]
+unsafe fn hud_cb_living_from_handle(handle: i32) -> P { crate::objects::rs_living_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn hud_cb_player_from_handle(handle: i32) -> P { crate::player::rs_player_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn hud_cb_char_get_max_stat(c: P, i: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), i) }
+#[inline(always)]
+unsafe fn hud_cb_char_get_current_move(c: P) -> P { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+#[inline(always)]
+unsafe fn hud_cb_char_get_display_name(c: P, out: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), out) }
+#[inline(always)]
+unsafe fn hud_cb_item_is_in_view(o: P) -> bool { crate::objects::rs_item_obj_is_in_view(o.cast()) }
+#[inline(always)]
+unsafe fn hud_cb_character_is_locally_controlled(c: P) -> bool { crate::goals_doors::rs_goals_doors_character_is_locally_controlled(c.cast()) }
+#[inline(always)]
+unsafe fn hud_cb_party_select_member(p: P) { crate::gameplay::rs_gameplay_party_select_member(p.cast()) }
+#[inline(always)]
+unsafe fn hud_cb_game_change_level(level_file: *const c_char, level_name: *mut c_char) { crate::visibility_states::rs_visibility_states_game_change_level(level_file, level_name.cast()) }
+#[inline(always)]
+unsafe fn hud_cb_gr_cull_bounding_box(mins: *mut f32, maxs: *mut f32) -> bool { crate::gr3d::rs_gr3d_cull_bounding_box(mins.cast_const().cast(), maxs.cast_const().cast()) }
+#[inline(always)]
+unsafe fn hud_cb_door_in_use_range(c: P, l: P) -> bool { crate::goals_doors::rs_goals_doors_door_in_use_range(c.cast(), l.cast()) }
+#[inline(always)]
+unsafe fn hud_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn hud_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
 
 // ---- Helpers --------------------------------------------------------------------------------------------------------
 

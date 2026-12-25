@@ -129,7 +129,6 @@ extern "C" {
     pub fn rs_ls_wolong_cb_party_first() -> *mut Player;
     pub fn rs_ls_wolong_cb_party_sentinel() -> *mut Player;
     pub fn rs_ls_wolong_cb_player_next(p: *mut Player) -> *mut Player;
-    #[link_name = "rs_living_from_handle"] pub fn rs_ls_wolong_cb_living_from_handle(handle: i32) -> *mut Character;
     #[link_name = "rs_ls_common_script_npc_set_disabled"] pub fn rs_ls_wolong_cb_npc_set_disabled(name: *const c_char, disabled: bool);
     #[link_name = "rs_ls_common_script_npc_goto_label"] pub fn rs_ls_wolong_cb_npc_goto_label(name: *const c_char, label: i32);
     #[link_name = "rs_ls_common_script_npc_talk"] pub fn rs_ls_wolong_cb_npc_talk(name: *const c_char);
@@ -140,36 +139,25 @@ extern "C" {
     #[link_name = "rs_ls_common_script_player_near_navpoint"] pub fn rs_ls_wolong_cb_player_near_navpoint(name: *const c_char, dist: f32) -> bool;
     #[link_name = "rs_ls_common_script_check_navpoint"] pub fn rs_ls_wolong_cb_check_navpoint(index: i32, name: *const c_char, dist: f32) -> bool;
     #[link_name = "rs_ls_common_script_object_find"] pub fn rs_ls_wolong_cb_object_find(name: *const c_char) -> i32;
-    #[link_name = "rs_ls_common_script_object_find_character"] pub fn rs_ls_wolong_cb_object_find_character(name: *const c_char) -> *mut Character;
     #[link_name = "rs_ls_common_script_party_member_say"] pub fn rs_ls_wolong_cb_party_member_say(name: *const c_char, text: *const c_char, time: f32);
     #[link_name = "rs_ls_common_script_play_cutscene"] pub fn rs_ls_wolong_cb_play_cutscene(name: *const c_char, done: Callback);
     #[link_name = "rs_ls_common_level_trigger_set_exit"] pub fn rs_ls_wolong_cb_trigger_set_exit(name: *const c_char, script: *const c_char);
     #[link_name = "rs_ls_common_level_trigger_set_script_use"] pub fn rs_ls_wolong_cb_trigger_set_script_use(name: *const c_char, script: *const c_char);
     pub fn rs_ls_wolong_cb_set_level_entry_point(entry: i32);
-    #[link_name = "rs_ls_common_navpoint_find"] pub fn rs_ls_wolong_cb_navpoint_find(name: *const c_char) -> *mut navpoint;
     #[link_name = "rs_char_motion_place_at_marker"] pub fn rs_ls_wolong_cb_place_at_marker(c: *mut Character, nav: *mut navpoint);
     #[link_name = "rs_ls_common_party_count_item_by_name"] pub fn rs_ls_wolong_cb_party_count_item_by_name(name: *const c_char) -> i32;
     pub fn rs_ls_wolong_cb_set_topic_available(speaker: *const c_char, topic: *const c_char, available: bool);
     pub fn rs_ls_wolong_cb_conversation_is_idle() -> bool;
     #[link_name = "rs_ui_core_hud_show_message"] pub fn rs_ls_wolong_cb_hud_show_message(text: *const c_char);
-    #[link_name = "rs_char_harm_resurrect"] pub fn rs_ls_wolong_cb_resurrect(c: *mut Character);
     pub fn rs_ls_wolong_cb_living_sentinel() -> *mut Character;
     pub fn rs_ls_wolong_cb_living_next(c: *mut Character) -> *mut Character;
     pub fn rs_ls_wolong_cb_character_type(c: *mut Character) -> i32;
     pub fn rs_ls_wolong_cb_character_flags(c: *mut Character) -> u32;
     pub fn rs_ls_wolong_cb_character_pos(c: *mut Character, out: *mut vector3);
     pub fn rs_ls_wolong_cb_character_handle(c: *mut Character) -> i32;
-    #[link_name = "rs_char_harm_add_hp"] pub fn rs_ls_wolong_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
     #[link_name = "rs_char_harm_play_flinch"] pub fn rs_ls_wolong_cb_play_flinch(c: *mut Character, variant: i32);
-    #[link_name = "rs_char_harm_status_effect_add"] pub fn rs_ls_wolong_cb_status_effect_add(c: *mut Character, status: i32, ms: i32, spell: i32, value: f32, source: i32,
-                                             permanent: bool);
-    #[link_name = "rs_char_harm_has_status"] pub fn rs_ls_wolong_cb_has_status(c: *mut Character, status: i32) -> bool;
     pub fn rs_ls_wolong_cb_get_hit_by_spell_cure(c: *mut Character, source: i32);
     pub fn rs_ls_wolong_cb_cur_character() -> *mut Character;
-    #[link_name = "rs_mem_time_gt_invalidate"] pub fn rs_ls_wolong_cb_timer_invalidate(t: *mut GameTimer);
-    #[link_name = "rs_mem_time_gt_elapsed"] pub fn rs_ls_wolong_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-    #[link_name = "rs_mem_time_gt_valid"] pub fn rs_ls_wolong_cb_timer_valid(t: *mut GameTimer) -> bool;
-    #[link_name = "rs_mem_time_gt_SetTimeout"] pub fn rs_ls_wolong_cb_timer_set_timeout(t: *mut GameTimer, ms: i32);
     pub fn rs_ls_wolong_cb_navpoint_get_position(name: *const c_char, pos: *mut vector3) -> bool;
     #[link_name = "rs_fx_fx_disable_by_effect_name"] pub fn rs_ls_wolong_cb_fx_disable_by_effect_name(name: *const c_char);
     #[link_name = "rs_fx_fx_create_world"] pub fn rs_ls_wolong_cb_fx_create_world(name: *const c_char, flag: bool) -> i32;
@@ -203,14 +191,38 @@ extern "C" {
     pub fn rs_ls_wolong_cb_action_name(action: *mut dialogue_action) -> *const c_char;
     #[link_name = "rs_item_type_find"] pub fn rs_ls_wolong_cb_item_type_find(name: *const c_char) -> i32;
     pub fn rs_ls_wolong_cb_item_type_ptr(index: i32) -> *mut ItemType;
-    #[link_name = "rs_party_inventory_find_type"] pub fn rs_ls_wolong_cb_party_inventory_find_type(t: *mut ItemType) -> i32;
     pub fn rs_ls_wolong_cb_inventory_count(slot: i32) -> i32;
     pub fn rs_ls_wolong_cb_inventory_set_count(slot: i32, count: i32);
     #[link_name = "rs_party_inventory_remove"] pub fn rs_ls_wolong_cb_party_inventory_remove(slot: i32, free_item: bool, sort: i32);
-    #[link_name = "rs_item_get_display_name"] pub fn rs_ls_wolong_cb_item_get_display_name(buf: *mut c_char, t: *mut ItemType);
     pub fn rs_ls_wolong_cb_sprintf_s(buf: *mut c_char, fmt: *const c_char, arg: *const c_char);
     pub fn rs_ls_wolong_cb_dialogue_show_line(text: *const c_char, kind: i32);
 }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_living_from_handle(handle: i32) -> *mut Character { crate::objects::rs_living_from_handle(handle).cast() }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_object_find_character(name: *const c_char) -> *mut Character { crate::ls_common::common::rs_ls_common_script_object_find_character(name).cast() }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_navpoint_find(name: *const c_char) -> *mut navpoint { crate::ls_common::internal::rs_ls_common_navpoint_find(name).cast() }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_resurrect(c: *mut Character) { crate::char_harm::life::rs_char_harm_resurrect(c.cast()) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool { crate::char_harm::life::rs_char_harm_add_hp(c.cast(), delta, source, a, from_net) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_status_effect_add(c: *mut Character, status: i32, ms: i32, spell: i32, value: f32, source: i32, permanent: bool) { crate::char_harm::status::rs_char_harm_status_effect_add(c.cast(), status, ms, spell, value, source, permanent) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_has_status(c: *mut Character, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_timer_set_timeout(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_party_inventory_find_type(t: *mut ItemType) -> i32 { crate::party_inventory::rs_party_inventory_find_type(t.cast()) }
+#[inline(always)]
+pub unsafe fn rs_ls_wolong_cb_item_get_display_name(buf: *mut c_char, t: *mut ItemType) { crate::items::rs_item_get_display_name(buf, t.cast()) }
 
 // ---- Small helpers shared by the levels ------------------------------------------------------------------------
 

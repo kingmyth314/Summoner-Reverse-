@@ -204,35 +204,16 @@ extern "C" {
 
     #[link_name = "rs_char_records_set_floating_text"] pub fn char_harm_w_set_floating_text(c: Ch, text: *const c_char, seconds: f32, r: u8, g: u8, b: u8);
     pub fn char_harm_w_play_move(c: Ch, m: i32, speed: f32, keep: u8, clear: u8, held: u8) -> i32;
-    #[link_name = "rs_char_motion_update_locomotion_anim"] pub fn char_harm_w_update_locomotion_anim(c: Ch);
     pub fn char_harm_w_set_speed_scale(c: Ch, speed: f32, now: u8);
-    #[link_name = "rs_char_records_monster_drop_loot"] pub fn char_harm_w_monster_drop_loot(c: Ch);
     pub fn char_harm_w_add_xp(c: Ch, xp: i32, quiet: u8, from_net: u8);
-    #[link_name = "rs_char_records_set_team"] pub fn char_harm_w_set_team(c: Ch, team: i32);
-    #[link_name = "rs_char_records_clear_flag"] pub fn char_harm_w_clear_flag_2_4(c: Ch);
-    #[link_name = "rs_char_records_set_flag"] pub fn char_harm_w_set_flag_2_4(c: Ch, arg: i32);
-    #[link_name = "rs_char_records_scale_stats"] pub fn char_harm_w_scale_stats_to_level(c: Ch);
-    #[link_name = "rs_object_life_process_anim"] pub fn char_harm_w_process_anim(c: Ch, ft: f32);
-    #[link_name = "rs_char_motion_find_move"] pub fn char_harm_w_find_move(c: Ch, category: i32, id: i32) -> *mut move_info;
-    #[link_name = "rs_char_motion_get_mount"] pub fn char_harm_w_get_mount(c: Ch) -> Ch;
     pub fn char_harm_w_move_has_trigger(c: Ch, t: i32) -> u8;
-    #[link_name = "rs_char_motion_move_trigger_time_left"] pub fn char_harm_w_move_trigger_time_left(c: Ch, t: i32) -> f32;
     pub fn char_harm_w_move_playing(c: Ch, anim: i32) -> u8;
-    #[link_name = "rs_ai_go_idle"] pub fn char_harm_w_ai_go_idle(a: *mut ai_state);
     #[link_name = "rs_ai_go_inactive"] pub fn char_harm_w_ai_go_inactive(a: *mut ai_state);
     pub fn char_harm_w_ai_is_mode(a: *mut ai_state, mode: i32, sub: i32) -> u8;
-    #[link_name = "rs_ai_add_sneak"] pub fn char_harm_w_ai_add_sneak(a: *mut ai_state) -> i32;
-    #[link_name = "rs_ai_disable_2f"] pub fn char_harm_w_ai_disable_2f(a: *mut ai_state);
-    #[link_name = "rs_ai_knock_down"] pub fn char_harm_w_ai_knock_down(a: *mut ai_state, ms: i32);
-    #[link_name = "rs_retaliate_on_hit"] pub fn char_harm_w_ai_retaliate_on_hit(a: *mut ai_state, attacker: i32);
     #[link_name = "rs_combat_flinch_if_idle"] pub fn char_harm_w_flinch_if_idle(lc: *mut living_combat, variant: i32);
-    #[link_name = "rs_ci_clear_action_anims"] pub fn char_harm_w_inst_clear_action_anims(ci: *mut u8);
-    #[link_name = "rs_ci_clear_state_anims"] pub fn char_harm_w_inst_clear_state_anims(ci: *mut u8);
     pub fn char_harm_w_inst_process(ci: *mut u8, ft: f32, culled: u8, lod: i32);
     #[link_name = "rs_ci_set_tint"] pub fn char_harm_w_inst_set_tint(ci: *mut u8, r: u8, g: u8, b: u8);
     pub fn char_harm_w_inst_set_b4(ci: *mut u8, v: u8);
-    #[link_name = "rs_living_from_handle"] pub fn char_harm_w_living_from_handle(h: i32) -> Ch;
-    #[link_name = "rs_player_from_handle"] pub fn char_harm_w_player_from_handle(h: i32) -> *mut Player;
     #[link_name = "rs_obj_from_handle"] pub fn char_harm_w_obj_from_handle(h: i32) -> *mut u8;
     #[link_name = "rs_fx_obj_from_handle_b"] pub fn char_harm_w_obj_from_handle_b(h: i32) -> *mut u8;
     pub fn char_harm_w_fx_active_list() -> *mut u8;
@@ -244,15 +225,10 @@ extern "C" {
     pub fn char_harm_w_hot_buttons_clear_member(member: i32);
     pub fn char_harm_w_fx_remove_missiles_from(h: i32) -> u8;
     #[link_name = "rs_fx_fx_end_owned"] pub fn char_harm_w_fx_end_owned(h: i32, destroy: i32);
-    #[link_name = "rs_ai_group_remove_member"] pub fn char_harm_w_ai_group_remove_member(c: Ch);
-    #[link_name = "rs_ai_group_create"] pub fn char_harm_w_ai_group_create(c: Ch) -> *mut u8;
-    #[link_name = "rs_ai_group_add_member"] pub fn char_harm_w_ai_group_add_member(g: *mut u8, c: Ch);
     pub fn char_harm_w_party_remove_player(p: *mut Player, delete_obj: u8);
-    #[link_name = "rs_game_sound_feedback_play"] pub fn char_harm_w_feedback_play(species: i32, event: i32, pos: *const vector3);
     #[link_name = "rs_ui_core_interface_get_screen"] pub fn char_harm_w_interface_get_screen() -> i32;
     #[link_name = "rs_ui_core_hud_show_message"] pub fn char_harm_w_hud_show_message(text: *const c_char);
     #[link_name = "rs_hud_mode_reset"] pub fn char_harm_w_hud_mode_reset();
-    #[link_name = "rs_player_start_skill_cooldown"] pub fn char_harm_w_player_start_skill_cooldown(c: Ch, skill: i32);
     pub fn char_harm_w_mp_summon_claim_release();
     #[link_name = "rs_fx_fx_create_status_effect"] pub fn char_harm_w_fx_create_status_effect(h: i32) -> i32;
     #[link_name = "rs_fx_status_effect_update_fx"] pub fn char_harm_w_status_effect_update_fx(h: i32, status: i32) -> i32;
@@ -265,12 +241,10 @@ extern "C" {
     #[link_name = "rs_fx_status_stone_fx"] pub fn char_harm_w_status_stone_fx(h: i32) -> i32;
     #[link_name = "rs_fx_fx_get_status_holder"] pub fn char_harm_w_fx_get_status_holder(h: i32) -> i32;
     #[link_name = "rs_fx_fx_create_spell_effect_facing"] pub fn char_harm_w_fx_create_spell_effect_facing(spell: i32, caster: i32, target: i32) -> i32;
-    #[link_name = "rs_object_life_spell_cast_execute"] pub fn char_harm_w_spell_cast_execute(c: Ch, spell: i32, target: i32, pos: *mut vector3, layer: i32, a: i32, st: i32, b: i32);
     #[link_name = "rs_spells_spell_play_cast_sound"] pub fn char_harm_w_spell_play_cast_sound(spell: i32, c: Ch);
     #[link_name = "rs_spells_spell_play_hit_sound"] pub fn char_harm_w_spell_play_hit_sound(spell: i32, pos: *const vector3);
     #[link_name = "rs_spells_spell_launch_missile"] pub fn char_harm_w_spell_launch_missile(c: Ch, fx: i32);
     #[link_name = "rs_spells_spell_effect_obj_set_timer"] pub fn char_harm_w_spell_effect_obj_set_timer(caster: i32, h: i32, pos: *const vector3, owner: i32, orient: *const matrix);
-    #[link_name = "rs_spells_spell_target_value"] pub fn char_harm_w_spell_target_value(c: Ch, spell: i32) -> f32;
     #[link_name = "rs_spells_spell_roll_amount"] pub fn char_harm_w_spell_roll_amount(c: Ch, spell: i32, count: i32, die: i32, resist: f32) -> f32;
     #[link_name = "rs_effect_mem_effect_get_base"] pub fn char_harm_w_effect_get_base(id: i32) -> *mut u8;
     #[link_name = "rs_ai_cast_effect_track_add"] pub fn char_harm_w_cast_effect_track_add(spell: i32, fx: i32);
@@ -281,21 +255,16 @@ extern "C" {
     #[link_name = "rs_rand_int_range"] pub fn char_harm_w_rand_int_range(lo: i32, hi: i32) -> i32;
     #[link_name = "rs_pyrul_machival_random_stun_duration"] pub fn char_harm_w_random_stun_duration() -> i32;
     pub fn char_harm_w_character_unequip_slot(c: Ch, slot: i32, update_model: u8) -> *mut item_info;
-    #[link_name = "rs_item_free"] pub fn char_harm_w_item_free(it: *mut item_info);
     #[link_name = "rs_game_misc_lighting_sample_stub"] pub fn char_harm_w_lighting_sample(lobj: i32, face: i32, point: *const f32, r: *mut u8, g: *mut u8, b: *mut u8);
     #[link_name = "rs_console_saves_process_command"] pub fn char_harm_w_process_command(types: i32);
-    #[link_name = "rs_engine_misc_print_to_console"] pub fn char_harm_w_print_to_console(text: *const c_char, flags: i32);
     pub fn char_harm_w_print(text: *const c_char);
 
-    #[link_name = "rs_mem_time_gt_SetTimeout"] pub fn char_harm_p_timer_set(t: *mut GameTimer, ms: i32);
     pub fn char_harm_p_timer_elapsed(t: *mut GameTimer) -> u8;
-    #[link_name = "rs_mem_time_gt_GetRemainingTime"] pub fn char_harm_p_timer_remaining(t: *mut GameTimer) -> i32;
     pub fn char_harm_p_skill_unlocked(p: *mut Player, skill: i32) -> u8;
     #[link_name = "rs_player_skill_unlocked_at_level"] pub fn char_harm_p_skill_unlocked_at_level(p: *mut Player, skill: i32) -> i32;
     pub fn char_harm_p_skill_is_summon(skill: i32) -> u8;
     #[link_name = "rs_characterinfo_resistance_level_damage_mult"] pub fn char_harm_p_resistance_level_damage_mult(level: i32) -> f32;
     #[link_name = "rs_characterinfo_species_is_hero"] pub fn char_harm_p_species_is_hero(species: i32) -> i32;
-    #[link_name = "rs_char_records_get_team"] pub fn char_harm_p_get_team(c: Ch) -> i32;
     #[link_name = "rs_spells_damage_type_to_status"] pub fn char_harm_p_damage_type_to_status(spell: i32) -> i32;
     #[link_name = "rs_spells_status_effect_modifier"] pub fn char_harm_p_status_effect_modifier(status: i32, level: i32) -> f32;
     #[link_name = "rs_spells_status_effect_duration"] pub fn char_harm_p_status_effect_duration(status: i32) -> i32;
@@ -303,9 +272,6 @@ extern "C" {
     #[link_name = "rs_spells_spell_get_group"] pub fn char_harm_p_spell_get_group(spell: i32) -> i32;
     #[link_name = "rs_spells_spell_get_cast_effect"] pub fn char_harm_p_spell_get_cast_effect(spell: i32) -> *const c_char;
     #[link_name = "rs_spells_spell_get_hit_effect"] pub fn char_harm_p_spell_get_hit_effect(spell: i32) -> *const c_char;
-    #[link_name = "rs_vq_distance"] pub fn char_harm_p_distance(a: *const vector3, b: *const vector3) -> f32;
-    #[link_name = "rs_vq_v3_normalize"] pub fn char_harm_p_normalize(v: *mut vector3);
-    #[link_name = "rs_matrix_set_from_forward"] pub fn char_harm_p_set_from_forward(m: *mut matrix, f: *const vector3);
     pub fn char_harm_p_num_players() -> i32;
     pub fn char_harm_p_ghost_stage() -> i32;
     pub fn char_harm_p_num_lobjs() -> i32;
@@ -313,6 +279,74 @@ extern "C" {
     pub fn char_harm_p_base_num_frames(b: *mut u8) -> i32;
     pub fn char_harm_p_vfx_id_bits(v: *mut u8) -> u32;
 }
+#[inline(always)]
+pub unsafe fn char_harm_w_update_locomotion_anim(c: Ch) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_monster_drop_loot(c: Ch) { crate::char_records::game::rs_char_records_monster_drop_loot(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_set_team(c: Ch, team: i32) { crate::char_records::game::rs_char_records_set_team(c.cast(), team) }
+#[inline(always)]
+pub unsafe fn char_harm_w_clear_flag_2_4(c: Ch) { crate::char_records::game::rs_char_records_clear_flag(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_set_flag_2_4(c: Ch, arg: i32) { crate::char_records::game::rs_char_records_set_flag(c.cast(), arg) }
+#[inline(always)]
+pub unsafe fn char_harm_w_scale_stats_to_level(c: Ch) { crate::char_records::game::rs_char_records_scale_stats(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_process_anim(c: Ch, ft: f32) { crate::object_life::rs_object_life_process_anim(c.cast(), ft) }
+#[inline(always)]
+pub unsafe fn char_harm_w_find_move(c: Ch, category: i32, id: i32) -> *mut move_info { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+#[inline(always)]
+pub unsafe fn char_harm_w_get_mount(c: Ch) -> Ch { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+#[inline(always)]
+pub unsafe fn char_harm_w_move_trigger_time_left(c: Ch, t: i32) -> f32 { crate::char_motion::rs_char_motion_move_trigger_time_left(c.cast(), t) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_go_idle(a: *mut ai_state) { crate::ai::rs_ai_go_idle(a.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_add_sneak(a: *mut ai_state) -> i32 { crate::ai::rs_ai_add_sneak(a.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_disable_2f(a: *mut ai_state) { crate::ai::rs_ai_disable_2f(a.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_knock_down(a: *mut ai_state, ms: i32) { crate::ai::rs_ai_knock_down(a.cast(), ms) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_retaliate_on_hit(a: *mut ai_state, attacker: i32) { crate::ai_think::rs_retaliate_on_hit(a.cast(), attacker) }
+#[inline(always)]
+pub unsafe fn char_harm_w_inst_clear_action_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(ci.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_inst_clear_state_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(ci.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_living_from_handle(h: i32) -> Ch { crate::objects::rs_living_from_handle(h).cast() }
+#[inline(always)]
+pub unsafe fn char_harm_w_player_from_handle(h: i32) -> *mut Player { crate::player::rs_player_from_handle(h).cast() }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_group_remove_member(c: Ch) { crate::ai_groups::rs_ai_group_remove_member(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_group_create(c: Ch) -> *mut u8 { crate::ai_groups::rs_ai_group_create(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_ai_group_add_member(g: *mut u8, c: Ch) { crate::ai_groups::rs_ai_group_add_member(g, c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_feedback_play(species: i32, event: i32, pos: *const vector3) { crate::game_sound::rs_game_sound_feedback_play(species, event, pos.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_player_start_skill_cooldown(c: Ch, skill: i32) { crate::player::rs_player_start_skill_cooldown(c.cast(), skill) }
+#[inline(always)]
+pub unsafe fn char_harm_w_spell_cast_execute(c: Ch, spell: i32, target: i32, pos: *mut vector3, layer: i32, a: i32, st: i32, b: i32) { crate::object_life::rs_object_life_spell_cast_execute(c.cast(), spell, target, pos.cast(), layer, a, st, b) }
+#[inline(always)]
+pub unsafe fn char_harm_w_spell_target_value(c: Ch, spell: i32) -> f32 { crate::spells::rs_spells_spell_target_value(c.cast(), spell) }
+#[inline(always)]
+pub unsafe fn char_harm_w_item_free(it: *mut item_info) { crate::items::rs_item_free(it.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_w_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+#[inline(always)]
+pub unsafe fn char_harm_p_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+pub unsafe fn char_harm_p_timer_remaining(t: *mut GameTimer) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const().cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_p_get_team(c: Ch) -> i32 { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_p_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_p_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+#[inline(always)]
+pub unsafe fn char_harm_p_set_from_forward(m: *mut matrix, f: *const vector3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), f.cast()) }
 pub(crate) use crate::glue::cfmt::sprintf;
 
 // ---- Small things --------------------------------------------------------------------------------------------------------

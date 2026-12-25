@@ -13,7 +13,9 @@ pub unsafe extern "C" fn tables_levels_cb_sg_get_flag(a0: i32, a1: *mut u8) -> i
 /// `int tables_levels_cb_sg_level_item_add(const char *name) { return savegame_state.level_item_add(name); }`: argument 1 = &savegame_state; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn tables_levels_cb_sg_level_item_add(a0: *mut u8) -> i32 {
-    extern "C" { static mut savegame_state: u8; fn rs_ls_core_level_item_add(a0: *mut u8, a1: *mut u8) -> i32; }
+    extern "C" { static mut savegame_state: u8;  }
+    #[inline(always)]
+    unsafe fn rs_ls_core_level_item_add(a0: *mut u8, a1: *mut u8) -> i32 { crate::ls_core::rs_ls_core_level_item_add(a0.cast(), a1.cast_const()) }
     rs_ls_core_level_item_add(&raw mut savegame_state, a0)
 }
 

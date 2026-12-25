@@ -55,7 +55,8 @@ pub unsafe extern "C" fn rs_main_loop_cb_effects_load_bases() {
 /// `void rs_main_loop_cb_file_close(File *f) { f->close(); }`: the result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_file_close(a0: *mut u8) {
-    extern "C" { fn rs_vfile_File_close(a0: *mut u8) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_close(a0: *mut u8) -> i32 { crate::vfile::rs_vfile_File_close(a0.cast()) }
     rs_vfile_File_close(a0);
 }
 
@@ -188,14 +189,18 @@ pub unsafe extern "C" fn rs_main_loop_cb_log_direct3d() {
 /// `void rs_main_loop_cb_ui_button_color_set(int i, int r, int g, int b, int a) { ui_button_colors[i].set(r, g, b, a); }` (a Color is 4 bytes)
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_ui_button_color_set(i: c_int, r: c_int, g: c_int, b: c_int, a: c_int) {
-    extern "C" { static mut ui_button_colors: u8; fn rs_gr2d_color_set(c: *mut u8, r: i32, g: i32, b: i32, a: i32); }
+    extern "C" { static mut ui_button_colors: u8;  }
+    #[inline(always)]
+    unsafe fn rs_gr2d_color_set(c: *mut u8, r: i32, g: i32, b: i32, a: i32) { crate::gr2d::rs_gr2d_color_set(c.cast(), r, g, b, a) }
     rs_gr2d_color_set((&raw mut ui_button_colors).wrapping_offset(i as isize * 4), r, g, b, a);
 }
 
 /// `void rs_main_loop_cb_ui_window_color_set(int i, int r, int g, int b, int a) { ui_window_colors[i].set(r, g, b, a); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_ui_window_color_set(i: c_int, r: c_int, g: c_int, b: c_int, a: c_int) {
-    extern "C" { static mut ui_window_colors: u8; fn rs_gr2d_color_set(c: *mut u8, r: i32, g: i32, b: i32, a: i32); }
+    extern "C" { static mut ui_window_colors: u8;  }
+    #[inline(always)]
+    unsafe fn rs_gr2d_color_set(c: *mut u8, r: i32, g: i32, b: i32, a: i32) { crate::gr2d::rs_gr2d_color_set(c.cast(), r, g, b, a) }
     rs_gr2d_color_set((&raw mut ui_window_colors).wrapping_offset(i as isize * 4), r, g, b, a);
 }
 
@@ -210,7 +215,10 @@ pub unsafe extern "C" fn rs_main_loop_cb_exp_repro_game_seed() -> c_int {
 unsafe fn with_text_file(parse: unsafe extern "C" fn(*mut u8)) {
     #[repr(C, align(8))]
     struct Store([u8; 0x58]);
-    extern "C" { fn rs_file_objects_TextFile_ctor(t: *mut u8); fn rs_file_objects_TextFile_dtor(t: *mut u8); }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_ctor(t: *mut u8) { crate::file_objects::rs_file_objects_TextFile_ctor(t.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_dtor(t: *mut u8) { crate::file_objects::rs_file_objects_TextFile_dtor(t.cast()) }
     let mut tf = MaybeUninit::<Store>::uninit();
     let p = tf.as_mut_ptr() as *mut u8;
     rs_file_objects_TextFile_ctor(p);
@@ -254,7 +262,8 @@ unsafe fn hero_model_pool(k: usize) -> *mut u8 {
 /// `void rs_main_loop_cb_set_current_mempool_hero(int k) { set_current_mempool(k < 0 ? NULL : hero_char_pools[k]); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_cb_set_current_mempool_hero(k: c_int) {
-    extern "C" { fn rs_allocators_set_current_mempool(pool: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_allocators_set_current_mempool(pool: *mut u8) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
     rs_allocators_set_current_mempool(if k < 0 { core::ptr::null_mut() } else { hero_char_pool(k as usize) });
 }
 

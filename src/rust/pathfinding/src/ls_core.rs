@@ -384,7 +384,6 @@ extern "C" {
     fn rs_ls_core_cb_level_filename() -> *mut u8;
     fn rs_ls_core_cb_level_script_name() -> *mut u8;
     // characters
-    #[link_name = "rs_char_records_get_name"] fn rs_ls_core_cb_char_get_name(c: *mut u8) -> *const u8;
     fn rs_ls_core_cb_char_name_field(c: *mut u8) -> *const u8;
     fn rs_ls_core_cb_char_type(c: *mut u8) -> i32;
     fn rs_ls_core_cb_char_flags(c: *mut u8) -> u32;
@@ -395,15 +394,12 @@ extern "C" {
     #[link_name = "rs_char_records_save_state"] fn rs_ls_core_cb_char_save_state(c: *mut u8, buf: *mut u8) -> i32;
     #[link_name = "rs_char_records_load_state"] fn rs_ls_core_cb_char_load_state(c: *mut u8, buf: *mut u8) -> i32;
     #[link_name = "rs_char_records_state_size"] fn rs_ls_core_cb_character_save_state_size() -> i32;
-    #[link_name = "rs_char_motion_set_ai_active"] fn rs_ls_core_cb_char_set_ai_active(c: *mut u8, on: i32);
-    #[link_name = "rs_char_records_set_name"] fn rs_ls_core_cb_char_set_name(c: *mut u8, name: *const u8);
     fn rs_ls_core_cb_char_ai_reset(c: *mut u8);
     fn rs_ls_core_cb_char_ai_is_mode(c: *mut u8, mode: i32) -> bool;
     fn rs_ls_core_cb_char_ai_target(c: *mut u8) -> i32;
     fn rs_ls_core_cb_char_add_xp(c: *mut u8, xp: i32);
     fn rs_ls_core_cb_char_ai_goals_clear(c: *mut u8);
     fn rs_ls_core_cb_char_ai_go_idle(c: *mut u8);
-    #[link_name = "rs_char_motion_get_current_move"] fn rs_ls_core_cb_char_get_current_move(c: *mut u8) -> *mut u8;
     fn rs_ls_core_cb_char_clear_action_anims(c: *mut u8);
     fn rs_ls_core_cb_living_first(list: i32) -> *mut u8;
     fn rs_ls_core_cb_living_end(list: i32) -> *mut u8;
@@ -417,7 +413,6 @@ extern "C" {
     fn rs_ls_core_cb_player_end(list: i32) -> *mut u8;
     fn rs_ls_core_cb_player_next(p: *mut u8) -> *mut u8;
     fn rs_ls_core_cb_player_handle(p: *mut u8) -> i32;
-    #[link_name = "rs_player_from_handle"] fn rs_ls_core_cb_player_from_handle(h: i32) -> *mut u8;
     #[link_name = "rs_player_alloc_slot"] fn rs_ls_core_cb_player_alloc_slot() -> *mut u8;
     #[link_name = "rs_player_init_from_character"] fn rs_ls_core_cb_player_init_from_character(p: *mut u8, c: *mut u8);
     fn rs_ls_core_cb_player_lent_max_hp(p: *mut u8) -> f32;
@@ -427,7 +422,6 @@ extern "C" {
     fn rs_ls_core_cb_player_set_skill_cap(p: *mut u8, level: i32);
     fn rs_ls_core_cb_party_remove_member(name: *const u8);
     #[link_name = "rs_party_sort_by_species"] fn rs_ls_core_cb_party_sort_by_species();
-    #[link_name = "rs_party_set_leader"] fn rs_ls_core_cb_party_set_leader(p: *mut u8);
     fn rs_ls_core_cb_party_toggle_hold();
     fn rs_ls_core_cb_party_member_join(name: *const u8);
     #[link_name = "rs_ls_common_party_set_level"] fn rs_ls_core_cb_party_set_level(level: i32);
@@ -467,8 +461,6 @@ extern "C" {
     fn rs_ls_core_cb_cont_lock(c: *mut u8) -> f32;
     fn rs_ls_core_cb_cont_set_lock(c: *mut u8, v: f32);
     fn rs_ls_core_cb_container_create(pos: *const f32) -> *mut u8;
-    #[link_name = "rs_item_create"] fn rs_ls_core_cb_item_create(type_: i32) -> *mut u8;
-    #[link_name = "rs_item_create_by_name"] fn rs_ls_core_cb_item_create_by_name(name: *const u8) -> *mut u8;
     fn rs_ls_core_cb_item_obj_spawn(item: *mut u8, pos: *const f32, num: i32) -> *mut u8;
     fn rs_ls_core_cb_num_item_types() -> i32;
     fn rs_ls_core_cb_item_type_name(i: i32) -> *const u8;
@@ -488,7 +480,6 @@ extern "C" {
     fn rs_ls_core_cb_cam_reset_default();
     fn rs_ls_core_cb_cam_restore(st: *const u32, target: *mut u8);
     // script objects, doors, level containers, labels, navpoints
-    #[link_name = "rs_ls_common_script_object_find"] fn rs_ls_core_cb_script_object_find(name: *const u8) -> i32;
     fn rs_ls_core_cb_so_trigger(so: i32, level: *mut i32) -> *const u8;
     fn rs_ls_core_cb_so_handle(so: i32) -> i32;
     fn rs_ls_core_cb_so_suspended(so: i32) -> i32;
@@ -527,7 +518,6 @@ extern "C" {
     fn rs_ls_core_cb_savegame_write(filename: *const u8, desc: *const u8) -> i32;
     fn rs_ls_core_cb_savegame_read(filename: *const u8, slot: i32) -> i32;
     fn rs_ls_core_cb_savegame_read_info(filename: *const u8, level_name: *mut u8, script_name: *mut u8, unk: *mut i32, t: *mut f32, desc: *mut u8) -> i32;
-    #[link_name = "rs_visibility_states_game_change_level"] fn rs_ls_core_cb_game_change_level(level: *const u8, script: *const u8);
     fn rs_ls_core_cb_effect_name_slot() -> *mut u8;
     #[link_name = "rs_console_saves_level_create_world_effects"] fn rs_ls_core_cb_create_world_effects();
     #[link_name = "rs_ls_common_level_script_reparse"] fn rs_ls_core_cb_level_script_reparse();
@@ -536,6 +526,26 @@ extern "C" {
     fn rs_ls_core_cb_ambient_count() -> i32;
     fn rs_ls_core_cb_ambient_pause(i: i32, pause: bool);
 }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_char_get_name(c: *mut u8) -> *const u8 { crate::char_records::game::rs_char_records_get_name(c.cast()).cast_const().cast() }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_char_set_ai_active(c: *mut u8, on: i32) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_char_set_name(c: *mut u8, name: *const u8) { crate::char_records::game::rs_char_records_set_name(c.cast(), name.cast()) }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_char_get_current_move(c: *mut u8) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_player_from_handle(h: i32) -> *mut u8 { crate::player::rs_player_from_handle(h).cast() }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_party_set_leader(p: *mut u8) { crate::player::rs_party_set_leader(p.cast()) }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_item_create(type_: i32) -> *mut u8 { crate::items::rs_item_create(type_).cast() }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_item_create_by_name(name: *const u8) -> *mut u8 { crate::items::rs_item_create_by_name(name.cast()).cast() }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_script_object_find(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_script_object_find(name.cast()) }
+#[inline(always)]
+unsafe fn rs_ls_core_cb_game_change_level(level: *const u8, script: *const u8) { crate::visibility_states::rs_visibility_states_game_change_level(level.cast(), script.cast_mut().cast()) }
 
 // ---- C string and memory helpers (the CRT's, for the C locale) -------------------------------------------------
 #[inline]

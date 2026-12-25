@@ -321,15 +321,10 @@ mod game {
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
 
         // The animation instance.
-        #[link_name = "rs_ci_get_bounding_sphere"] fn char_motion_cb_bounding_sphere(i: Ci, centre: *mut vector3, r: *mut f32);
         #[link_name = "rs_ci_start_anim"] fn char_motion_cb_start_anim(i: Ci, anim: i32, weight: f32, held: bool, speed: f32);
         fn char_motion_cb_process(i: Ci, dt: f32);
         #[link_name = "rs_ci_get_anim_time_left"] fn char_motion_cb_anim_time_left(i: Ci, anim: i32) -> f32;
         #[link_name = "rs_ci_get_anim_length"] fn char_motion_cb_anim_length(i: Ci, anim: i32) -> f32;
-        #[link_name = "rs_ci_get_bone_world_transform"] fn char_motion_cb_bone_world(i: Ci, bone: i32, orient: *mut matrix, pos: *mut vector3, out_m: *mut matrix, out: *mut vector3);
-        #[link_name = "rs_ci_clear_state_anims"] fn char_motion_cb_clear_state_anims(i: Ci);
-        #[link_name = "rs_ci_clear_action_anims"] fn char_motion_cb_clear_action_anims(i: Ci);
-        #[link_name = "rs_ci_set_state_weight"] fn char_motion_cb_set_state_weight(i: Ci, anim: i32, weight: f32);
         #[link_name = "rs_ci_get_anim_root_speed"] fn char_motion_cb_anim_root_speed(i: Ci, anim: i32) -> f32;
         fn char_motion_cb_root_velocity(i: Ci, out: *mut vector3);
         fn char_motion_cb_sum_root_velocity(i: Ci, out: *mut vector3);
@@ -340,15 +335,9 @@ mod game {
         #[link_name = "rs_ci_anim_trigger_hit"] fn char_motion_cb_trigger_hit(i: Ci, name: *const c_char) -> bool;
         #[link_name = "rs_skeleton_find_mesh_tag"] fn char_motion_cb_find_mesh_tag(ch: *mut u8, name: *const c_char) -> i32;
         // Vectors and matrices (the out-of-line ones).
-        #[link_name = "rs_vq_v3_unrotate"] fn char_motion_cb_unrotate(v: *mut vector3, m: *const matrix);
         #[link_name = "rs_vq_v3_is_zero"] fn char_motion_cb_is_zero(v: *const vector3) -> i32;
-        #[link_name = "rs_vq_v3_normalize"] fn char_motion_cb_normalize(v: *mut vector3);
         #[link_name = "rs_vq_v3_normalize_safe"] fn char_motion_cb_normalize_safe(v: *mut vector3);
-        #[link_name = "rs_vq_distance"] fn char_motion_cb_distance(a: *const vector3, b: *const vector3) -> f32;
         #[link_name = "rs_engine_misc_atan2_fast"] fn char_motion_cb_atan2(y: f32, x: f32) -> f32;
-        #[link_name = "rs_matrix_set_from_angles"] fn char_motion_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
-        #[link_name = "rs_matrix_extract_angles"] fn char_motion_cb_extract_angles(m: *const matrix, p: *mut f32, b: *mut f32, h: *mut f32);
-        #[link_name = "rs_matrix_set_from_axis_angle"] fn char_motion_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
         fn char_motion_cb_mul(out: *mut matrix, a: *const matrix, b: *const matrix);
         // The AI.
         #[link_name = "rs_formation_slot_position"] fn char_motion_cb_formation_slot_position(
@@ -363,14 +352,9 @@ mod game {
         fn char_motion_cb_add_travel(ai: *mut ai_state, p: *mut vector3, layer: i32, priority: i32, walk: bool);
         #[link_name = "rs_ai_is_traveling_sub0"] fn char_motion_cb_is_traveling_sub0(ai: *mut ai_state) -> bool;
         #[link_name = "rs_ai_is_traveling_sub1"] fn char_motion_cb_is_traveling_sub1(ai: *mut ai_state) -> bool;
-        #[link_name = "rs_ai_go_idle"] fn char_motion_cb_go_idle(ai: *mut ai_state);
         #[link_name = "rs_ai_go_inactive"] fn char_motion_cb_go_inactive(ai: *mut ai_state);
-        #[link_name = "rs_ai_is_mode"] fn char_motion_cb_is_mode(ai: *mut ai_state, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_ai_is_combat_e_or_sneak_attack"] fn char_motion_cb_is_combat_e_or_sneak_attack(ai: *mut ai_state) -> bool;
-        #[link_name = "rs_ai_get_combat_style"] fn char_motion_cb_get_combat_style(ai: *mut ai_state) -> i32;
         fn char_motion_cb_goal_find(ai: *mut ai_state, mask: i32, type_: i32, f: i32) -> i32;
         fn char_motion_cb_conversation_is_idle() -> bool;
-        #[link_name = "rs_goals_doors_character_is_locally_controlled"] fn char_motion_cb_locally_controlled(c: Ch) -> bool;
         // Bosses.
         #[link_name = "rs_charinfo_boss_radius"] fn char_motion_cb_boss_radius(info: *mut char_info) -> f32;
         #[link_name = "rs_charinfo_boss_height"] fn char_motion_cb_boss_height(info: *mut char_info) -> f32;
@@ -381,17 +365,13 @@ mod game {
         #[link_name = "rs_render_scene_char_fog_get_far"] fn char_motion_cb_fog_far() -> f32;
         fn char_motion_cb_cull_sphere(pos: *const vector3, radius: f32) -> bool;
         fn char_motion_cb_raycast_draw_lists(ray: *mut lobj_ray, hit: *mut lobj_hit, index: *mut i32, blocked: *mut bool);
-        #[link_name = "rs_game_misc_lobj_raycast_all"] fn char_motion_cb_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
         fn char_motion_cb_raycast(index: i32, ray: *mut lobj_ray, hit: *mut lobj_hit);
         #[link_name = "rs_goals_doors_lobj_get_layer"] fn char_motion_cb_lobj_get_layer(index: i32) -> i32;
         fn char_motion_cb_layer_error(lobj_index: i32);
         #[link_name = "rs_game_sound_lobj_face_get_surface"] fn char_motion_cb_face_surface(index: i32, face: i32) -> i32;
-        #[link_name = "rs_pf_point_is_navigable"] fn char_motion_cb_pf_navigable(p: *const vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_pf_slide_move"] fn char_motion_cb_pf_slide(from: *const vector3, to: *const vector3, out: *mut vector3, size: i32, layer: i32) -> bool;
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn char_motion_cb_pf_nearest(p: *mut vector3, size: i32, layer: i32) -> bool;
         fn char_motion_cb_pf_trace(p: *const vector3, layer: i32, dest: *const vector3) -> i32;
         // Objects, effects, sounds.
-        #[link_name = "rs_living_from_handle"] fn char_motion_cb_living_from_handle(handle: i32) -> Ch;
         #[link_name = "rs_obj_from_handle"] fn char_motion_cb_obj_from_handle(handle: i32) -> *mut u8;
         fn char_motion_cb_effect_time_left(effect_object: *mut u8) -> f32;
         fn char_motion_cb_fx_remove_missiles_from(anim: i32);
@@ -406,17 +386,61 @@ mod game {
         #[link_name = "rand"] fn char_motion_cb_rand() -> i32;
         #[link_name = "rs_engine_misc_frand_range"] fn char_motion_cb_frand_range(lo: f32, hi: f32) -> f32;
         // The character functions of the other lanes, and the rest.
-        #[link_name = "rs_char_harm_is_badly_hurt"] fn char_motion_cb_is_badly_hurt(c: Ch) -> bool;
-        #[link_name = "rs_char_harm_has_status"] fn char_motion_cb_has_status(c: Ch, status: i32) -> bool;
-        #[link_name = "rs_char_harm_get_max_stat"] fn char_motion_cb_get_max_stat(c: Ch, stat: i32) -> i32;
         #[link_name = "rs_char_harm_update_regen_and_status"] fn char_motion_cb_update_regen_and_status(c: Ch);
-        #[link_name = "rs_object_life_process_anim"] fn char_motion_cb_process_anim(c: Ch, dt: f32);
         fn char_motion_cb_find_move(info: *mut char_info, category: i32, id: i32) -> *mut move_info;
         fn char_motion_cb_find_move_alt(info: *mut char_info, category: i32, id: i32) -> *mut move_info;
         #[link_name = "rs_weapon_is_ranged"] fn char_motion_cb_weapon_is_ranged(weapon: *mut weapon_info) -> bool;
         fn char_motion_cb_ini_boss_height() -> i32;
         fn char_motion_cb_print_blend(name: *const i8, blend: f32);
     }
+    #[inline(always)]
+    unsafe fn char_motion_cb_bounding_sphere(i: Ci, centre: *mut vector3, r: *mut f32) { crate::character_instance::rs_ci_get_bounding_sphere(i.cast(), centre.cast(), r) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_bone_world(i: Ci, bone: i32, orient: *mut matrix, pos: *mut vector3, out_m: *mut matrix, out: *mut vector3) { crate::character_instance::rs_ci_get_bone_world_transform(i.cast(), bone, orient.cast(), pos.cast(), out_m.cast(), out.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_clear_state_anims(i: Ci) { crate::character_instance::rs_ci_clear_state_anims(i.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_clear_action_anims(i: Ci) { crate::character_instance::rs_ci_clear_action_anims(i.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_set_state_weight(i: Ci, anim: i32, weight: f32) { crate::character_instance::rs_ci_set_state_weight(i.cast(), anim, weight) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_unrotate(v: *mut vector3, m: *const matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_extract_angles(m: *const matrix, p: *mut f32, b: *mut f32, h: *mut f32) { crate::matrix::rs_matrix_extract_angles(m.cast(), p, b, h) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32) { crate::matrix::rs_matrix_set_from_axis_angle(m.cast(), axis.cast(), angle) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_go_idle(ai: *mut ai_state) { crate::ai::rs_ai_go_idle(ai.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_is_mode(ai: *mut ai_state, mode: i32, sub: i32) -> bool { crate::ai::rs_ai_is_mode(ai.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_is_combat_e_or_sneak_attack(ai: *mut ai_state) -> bool { crate::ai::rs_ai_is_combat_e_or_sneak_attack(ai.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_get_combat_style(ai: *mut ai_state) -> i32 { crate::ai::rs_ai_get_combat_style(ai.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_locally_controlled(c: Ch) -> bool { crate::goals_doors::rs_goals_doors_character_is_locally_controlled(c.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_pf_navigable(p: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(p.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_pf_nearest(p: *mut vector3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(p.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_living_from_handle(handle: i32) -> Ch { crate::objects::rs_living_from_handle(handle).cast() }
+    #[inline(always)]
+    unsafe fn char_motion_cb_is_badly_hurt(c: Ch) -> bool { crate::char_harm::stats::rs_char_harm_is_badly_hurt(c.cast()) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_has_status(c: Ch, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_get_max_stat(c: Ch, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn char_motion_cb_process_anim(c: Ch, dt: f32) { crate::object_life::rs_object_life_process_anim(c.cast(), dt) }
 
     // ---- Small accessors ----
     #[inline(always)]

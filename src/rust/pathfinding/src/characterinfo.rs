@@ -531,13 +531,10 @@ mod game {
         fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
         fn strcat(d: *mut c_char, s: *const c_char) -> *mut c_char;
         fn strlen(s: *const c_char) -> usize;
-        #[link_name = "rs_allocators_set_current_mempool"] fn rs_characterinfo_cb_set_current_mempool(pool: *mut u8);
         #[link_name = "rs_path_assets_ca_load_preload_index"] fn rs_characterinfo_cb_ca_load_preload_index(name: *const c_char);
         fn rs_characterinfo_cb_vfx_preload(name: *const c_char);
         fn rs_characterinfo_cb_reset_anims(c: *mut u8);
-        #[link_name = "rs_allocators_new"] fn rs_characterinfo_cb_operator_new(size: u64) -> *mut u8;
         #[link_name = "rs_object_life_charinfo_create_character_instance"] fn rs_characterinfo_cb_create_character_instance(info: *mut u8, summon: c_int) -> *mut u8;
-        #[link_name = "rs_char_records_apply_hero_model"] fn rs_characterinfo_cb_apply_hero_model(c: *mut u8, heavy: c_int);
         fn rs_characterinfo_cb_heavy_armour(c: *mut u8) -> bool;
         fn rs_characterinfo_cb_weapon_class(c: *mut u8) -> c_int;
         fn rs_characterinfo_cb_rewind_anim(c: *mut u8, anim: c_int);
@@ -556,25 +553,14 @@ mod game {
         fn rs_characterinfo_cb_level_script_name() -> *const c_char;
         #[link_name = "rs_species_is_boss"] fn rs_characterinfo_cb_species_is_boss(species: c_int) -> bool;
         #[link_name = "rs_engine_misc_frand"] fn rs_characterinfo_cb_frand() -> f32;
-        #[link_name = "rs_localize_string_or_invalid"] fn rs_characterinfo_cb_localize_or_invalid(slot: *mut *mut c_char) -> *const c_char;
         #[link_name = "rs_ls_common_party_count_item_by_name"] fn rs_characterinfo_cb_party_count_item(name: *const c_char) -> c_int;
         fn rs_characterinfo_cb_savegame_get_flag(level: c_int, name: *const c_char) -> c_int;
         fn rs_characterinfo_cb_savegame_get_int(level: c_int, name: *const c_char) -> c_int;
         fn rs_characterinfo_cb_savegame_set_int(level: c_int, name: *const c_char, value: c_int);
         #[link_name = "rs_living_from_handle"] fn rs_characterinfo_cb_living_from_handle(handle: c_int) -> *mut u8;
         #[link_name = "rs_ui_core_hud_show_message"] fn rs_characterinfo_cb_hud_show_message(text: *const c_char);
-        #[link_name = "rs_char_harm_add_ap"] fn rs_characterinfo_cb_add_ap(c: *mut u8, ap: f32);
-        #[link_name = "rs_char_records_display_name"] fn rs_characterinfo_cb_get_display_name(c: *mut u8, out: *mut c_char);
         fn rs_characterinfo_cb_message_box(title: *const c_char, text: *const c_char, buttons: *mut *mut c_char);
         fn rs_characterinfo_cb_tf_open(tf: *mut u8, name: *const c_char) -> c_int;
-        #[link_name = "rs_parse_strings_Close"] fn rs_characterinfo_cb_tf_close(tf: *mut u8);
-        #[link_name = "rs_parse_strings_Expect"] fn rs_characterinfo_cb_tf_expect(tf: *mut u8, s: *const c_char);
-        #[link_name = "rs_parse_strings_Accept"] fn rs_characterinfo_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Peek"] fn rs_characterinfo_cb_tf_peek(tf: *mut u8, s: *const c_char) -> bool;
-        #[link_name = "rs_file_objects_TextFile_Checksum"] fn rs_characterinfo_cb_tf_checksum(tf: *mut u8) -> u32;
-        #[link_name = "rs_parse_strings_ParseTypeString"] fn rs_characterinfo_cb_tf_parse_type_string(tf: *mut u8, names: *const *const c_char, n: c_int) -> c_int;
-        #[link_name = "rs_parse_strings_ParseInt"] fn rs_characterinfo_cb_tf_parse_int(tf: *mut u8) -> c_int;
-        #[link_name = "rs_parse_strings_ParseFloat"] fn rs_characterinfo_cb_tf_parse_float(tf: *mut u8) -> f32;
         fn rs_characterinfo_cb_tf_parse_string(tf: *mut u8, buf: *mut c_char, size: c_int);
         fn rs_characterinfo_cb_tf_read_line(tf: *mut u8, buf: *mut c_char, size: c_int);
         fn rs_characterinfo_cb_tf_parse_float_list(tf: *mut u8, out: *mut f32, n: c_int);
@@ -589,7 +575,6 @@ mod game {
         #[link_name = "rs_level_load_alt_textures_find"] fn rs_characterinfo_cb_alt_textures_find(name: *const c_char, count: *mut c_int) -> *mut u8;
         #[link_name = "rs_level_load_alt_textures_find_entry"] fn rs_characterinfo_cb_alt_textures_find_entry(base: *const c_char, name: *const c_char) -> *mut u8;
         #[link_name = "rs_allocators_Mempool_Copy"] fn rs_characterinfo_cb_mempool_copy(pool: *mut u8, buf: *mut u8, size: c_int, name: *const c_char);
-        #[link_name = "rs_skeleton_ca_find_character"] fn rs_characterinfo_cb_ca_find_character(name: *const c_char) -> *mut u8;
         fn rs_characterinfo_cb_ca_add_skeleton(ca: *mut u8, file: *const c_char, name: *const c_char, is_state: bool,
                                                 folder: c_int) -> c_int;
         #[link_name = "rs_skeleton_add_skeleton_trigger"] fn rs_characterinfo_cb_ca_add_skeleton_trigger(ca: *mut u8, anim: c_int, name: *const c_char, frame: f32);
@@ -606,6 +591,36 @@ mod game {
         /// The public characterinfo_parse_table (the glue's frame: File + TextFile, then the body).
         fn rs_characterinfo_cb_parse_table(filename: *const c_char) -> *mut u8;
     }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_set_current_mempool(pool: *mut u8) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_operator_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_apply_hero_model(c: *mut u8, heavy: c_int) { crate::char_records::game::rs_char_records_apply_hero_model(c.cast(), heavy) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_localize_or_invalid(slot: *mut *mut c_char) -> *const c_char { crate::localize::rs_localize_string_or_invalid(slot.cast()).cast_const().cast() }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_add_ap(c: *mut u8, ap: f32) { crate::char_harm::life::rs_char_harm_add_ap(c.cast(), ap) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_get_display_name(c: *mut u8, out: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), out) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_close(tf: *mut u8) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_expect(tf: *mut u8, s: *const c_char) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_peek(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_checksum(tf: *mut u8) -> u32 { crate::file_objects::rs_file_objects_TextFile_Checksum(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_parse_type_string(tf: *mut u8, names: *const *const c_char, n: c_int) -> c_int { crate::parse_strings::rs_parse_strings_ParseTypeString(tf.cast(), names, n) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_parse_int(tf: *mut u8) -> c_int { crate::parse_strings::rs_parse_strings_ParseInt(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_tf_parse_float(tf: *mut u8) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_characterinfo_cb_ca_find_character(name: *const c_char) -> *mut u8 { crate::skeleton::rs_skeleton_ca_find_character(name).cast() }
     use crate::glue::cfmt::{atoi, printf, sprintf};
 
     #[inline(always)]

@@ -6,7 +6,9 @@
 /// `void ls_lenele_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn ls_lenele_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
@@ -27,7 +29,8 @@ pub unsafe extern "C" fn ls_lenele_conversation_idle() -> bool {
 /// `void ls_lenele_door_orient_to_lobj(door_info *door, lobj *l) { door->open_orient.to_matrix_b(&l->orient); }`: argument 1 = argument 1 + 0x34; argument 2 = argument 2 + 0x34.
 #[no_mangle]
 pub unsafe extern "C" fn ls_lenele_door_orient_to_lobj(a0: *mut u8, a1: *mut u8) {
-    extern "C" { fn rs_vq_q_to_matrix_b(a0: *mut u8, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_vq_q_to_matrix_b(a0: *mut u8, a1: *mut u8) { crate::vecquat::rs_vq_q_to_matrix_b(a0.cast_const().cast(), a1.cast()) }
     rs_vq_q_to_matrix_b(a0.wrapping_offset(0x34), a1.wrapping_offset(0x34))
 }
 

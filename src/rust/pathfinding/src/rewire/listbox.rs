@@ -43,7 +43,9 @@ pub unsafe extern "C" fn listbox_cb_delete_entry(e: *mut u8, _preallocated: bool
 /// `gr_string(x, y, s, font, gr_string_mode);`
 #[no_mangle]
 pub unsafe extern "C" fn listbox_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32) {
-    extern "C" { static gr_string_mode: i32; fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32); }
+    extern "C" { static gr_string_mode: i32;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32) { crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode as _) }
     _Z12ui_gr_stringiiPKciN2gr4ModeE(x, y, s, font, gr_string_mode)
 }
 

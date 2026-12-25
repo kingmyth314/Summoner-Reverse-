@@ -10,8 +10,9 @@ extern "C" {
     fn ui_gadget_dtor(p: *mut u8);
     #[link_name = "rs_object_life_ui_state_bitmap_dtor"]
     fn ui_state_bitmap_dtor(p: *mut u8);
-    fn rs_allocators_delete(p: *mut u8);
 }
+#[inline(always)]
+unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
 
 /// `void editor_files_cb_delete_window(ui_window *w) { delete w; }`
 #[no_mangle]

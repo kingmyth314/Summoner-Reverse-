@@ -13,7 +13,8 @@ pub unsafe extern "C" fn rs_effect_mem_cb_init_nodes(vi: *mut u8, base: *mut u8,
 /// `char *rs_effect_mem_cb_new_chars(int n) { return new char[n]; }` (n sign-extended to size_t)
 #[no_mangle]
 pub unsafe extern "C" fn rs_effect_mem_cb_new_chars(n: c_int) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     rs_allocators_new(n as i64 as u64)
 }
 

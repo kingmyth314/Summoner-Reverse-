@@ -211,14 +211,18 @@ pub unsafe extern "C" fn ft_set_print_screen_targa() {
 /// `File` (vsdk/vfile/file.h): 0x118 bytes, constructed and destroyed by the calls below.
 #[repr(C, align(16))]
 struct FileStore([u8; 0x120]);
-extern "C" {
-    fn rs_file_objects_File_ctor(f: *mut FileStore);
-    fn rs_file_objects_File_dtor(f: *mut FileStore);
-    fn rs_vfile_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
-    fn rs_vfile_File_read(f: *mut FileStore, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int;
-    fn rs_vfile_File_close(f: *mut FileStore) -> c_int;
-    fn rs_vfile_File_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool;
-}
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_file_objects_File_ctor(f: *mut FileStore) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_file_objects_File_dtor(f: *mut FileStore) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_vfile_File_open(f: *mut FileStore, name: *const c_char, mode: c_int, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_open(f.cast(), name.cast(), mode, path_id) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_vfile_File_read(f: *mut FileStore, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int { crate::vfile::rs_vfile_File_read(f.cast(), buf, len, min_ver, unused) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_vfile_File_close(f: *mut FileStore) -> c_int { crate::vfile::rs_vfile_File_close(f.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_vfile_File_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path_id) }
 
 /// `File f; if (f.open(name, 1, path_internal_copy) < 0) return 0; *n = f.read(text, max, 0, 0); f.close(); return 1;`
 #[no_mangle]
@@ -253,7 +257,9 @@ pub unsafe extern "C" fn ft_key_parse(name: *const c_char) -> c_int {
 /// `if (!cur_character) return NULL; Player *p = player_from_handle(cur_character->handle); return p ? &p->skill_points : NULL;`
 #[no_mangle]
 pub unsafe extern "C" fn ft_cur_player_skill_points() -> *mut c_int {
-    extern "C" { static cur_character: *const u8; fn rs_player_from_handle(handle: c_int) -> *mut u8; }
+    extern "C" { static cur_character: *const u8;  }
+    #[inline(always)]
+    unsafe fn rs_player_from_handle(handle: c_int) -> *mut u8 { crate::player::rs_player_from_handle(handle).cast() }
     if cur_character.is_null() {
         return core::ptr::null_mut();
     }
@@ -375,9 +381,10 @@ pub unsafe extern "C" fn ft_find_saves(each: unsafe extern "C" fn(ctx: *mut c_vo
     const _: () = assert!(core::mem::size_of::<Node>() == 0x48 && core::mem::offset_of!(Node, time) == 0x40);
     extern "C" {
         static path_savegame: c_int;
-        fn rs_vfile_file_find_files(list: *mut Node, path_id: c_int, pattern: *const c_char, flags: c_int, cb: *const c_void);
         fn rs_allocators_delete(p: *mut c_void);
     }
+    #[inline(always)]
+    unsafe fn rs_vfile_file_find_files(list: *mut Node, path_id: c_int, pattern: *const c_char, flags: c_int, cb: *const c_void) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(cb)) }
     let mut store = core::mem::MaybeUninit::<Node>::uninit();
     let list = store.as_mut_ptr();
     let mut count = 0;

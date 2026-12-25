@@ -414,15 +414,11 @@ mod game {
     extern "C" {
         static ci_root_to_position: u8;
         static High_lod: u8;
-        #[link_name = "rs_vq_q_slerp"] fn rs_cb_ci_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
         #[link_name = "rs_matrix43_set"] fn rs_cb_ci_m43_set(m: *mut M43, q: *const Quat, p: *const V3);
         fn rs_cb_ci_m43_mul(out: *mut M43, a: *const M43, b: *const M43);
-        #[link_name = "rs_matrix43_get_rotation"] fn rs_cb_ci_m43_get_rotation(m: *const M43, out: *mut Mat);
         fn rs_cb_ci_m43_inverse(m: *const M43);
-        #[link_name = "rs_matrix_extract_angles"] fn rs_cb_ci_mat_extract_angles(m: *const Mat, p: *mut f32, b: *mut f32, h: *mut f32);
         fn rs_cb_ci_mat_mul(out: *mut Mat, a: *const Mat, b: *const Mat);
         #[link_name = "rs_vq_v3_is_valid"] fn rs_cb_ci_v3_is_valid(v: *const V3) -> i32;
-        #[link_name = "rs_vq_v3_unrotate"] fn rs_cb_ci_v3_unrotate(v: *mut V3, m: *const Mat);
         fn rs_cb_ci_track_rotation(track: *mut u8, time: i32, out: *mut Quat);
         fn rs_cb_ci_track_position(track: *mut u8, time: i32, out: *mut V3);
         fn rs_cb_ci_skel_root_velocity(s: *mut Skel, out: *mut V3);
@@ -448,6 +444,14 @@ mod game {
         fn rs_cb_ci_delete_bone_cache(p: *mut BoneCache);
         fn rs_cb_ci_delete_m43(p: *mut M43);
     }
+    #[inline(always)]
+    unsafe fn rs_cb_ci_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32) { crate::vecquat::rs_vq_q_slerp(out.cast(), a.cast(), b.cast(), t) }
+    #[inline(always)]
+    unsafe fn rs_cb_ci_m43_get_rotation(m: *const M43, out: *mut Mat) { crate::matrix::rs_matrix43_get_rotation(m.cast(), out.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ci_mat_extract_angles(m: *const Mat, p: *mut f32, b: *mut f32, h: *mut f32) { crate::matrix::rs_matrix_extract_angles(m.cast(), p, b, h) }
+    #[inline(always)]
+    unsafe fn rs_cb_ci_v3_unrotate(v: *mut V3, m: *const Mat) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
 
     // ---- Small helpers ----------------------------------------------------------------------------------------------
 
