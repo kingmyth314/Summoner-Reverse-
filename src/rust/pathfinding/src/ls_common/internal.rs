@@ -331,7 +331,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         rs_ls_common_cb_set_team(cc, team);
         // EDITOR_FIX: G226 the file's own type, team and level, which the game changes and Save must write
         let author = crate::editor_author::Author { ty, team: file_team, level: level_set.then_some(char_level) };
-        crate::editor_author::set(ch_handle(cc), author, &|h| !rs_ls_common_cb_living_from_handle(h).is_null());
+        crate::editor_author::set(ch_handle(cc), author);
         rs_ls_common_cb_set_name(cc, name.as_ptr());
         if rs_ls_common_cb_species_is_hero(rd::<i32>(ch_info(cc), CI_SPECIES)) != 0 {
             for list in [party, lsg!(player_list_other)] {

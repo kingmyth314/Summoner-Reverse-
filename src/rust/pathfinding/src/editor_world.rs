@@ -1542,7 +1542,7 @@ pub unsafe extern "C" fn rs_editor_world_place_creature() {
     character_set_name(nc, name.as_ptr());
     // EDITOR_FIX: G226 what Save writes of it (editor_author.rs)
     let author = crate::editor_author::Author { ty: t, team: character_get_team(nc), level: None };
-    crate::editor_author::set(rd::<i32>(nc, CH_HANDLE), author, &|h| !living_from_handle(h).is_null());
+    crate::editor_author::set(rd::<i32>(nc, CH_HANDLE), author);
     set_latched(obj!(script_editor_new_button), false);
 }
 

@@ -18,6 +18,7 @@ click 662 391
 wait 500
 peek 255b4d8 1
 peek 24904a8 32
+peek 2cb7398 64
 peek 2491a58 4
 click 689 156   # @at -183.17 -17.44 139.68
 wait 500
@@ -31,7 +32,12 @@ click 546 241
 wait 600
 peek 255b4d8 1
 peek 24904a8 32
+peek 2cb7398 64
 peek 2491a58 4
+poke 2cb73c2 40
+poke 2cb73c1 00
+poke 2cb73c0 00
+wait 100
 click 689 156   # @at -183.17 -17.44 139.68
 wait 500
 move 689 156   # @at -183.17 -17.44 139.68
@@ -65,6 +71,7 @@ click 546 241
 wait 600
 peek 255b4d8 1
 peek 24904a8 32
+peek 2cb7398 64
 peek 2491a58 4
 keydown LCtrl
 wait 100

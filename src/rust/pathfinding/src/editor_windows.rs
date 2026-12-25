@@ -330,7 +330,6 @@ extern "C" {
     #[link_name = "rs_gr2d_color_set"] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_char_records_get_team"] fn character_get_team(this: P) -> i32;
     #[link_name = "rs_char_records_set_team"] fn character_set_team(this: P, team: i32);
-    #[link_name = "rs_living_from_handle"] fn living_from_handle(h: i32) -> P;
     #[link_name = "rs_char_records_scale_stats"] fn character_scale_stats_to_level(this: P);
     #[link_name = "rs_gameplay_xp_for_level"] fn xp_for_level(level: i32) -> i32;
     #[link_name = "rs_ls_core_level_script_find_index"] fn level_script_find_index(level: i32, name: *const c_char) -> i32;
@@ -1863,7 +1862,7 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
     if author == old {
         return true;
     }
-    crate::editor_author::set(rd::<i32>(sel_object(), CH_HANDLE), author, &|h| !living_from_handle(h).is_null());
+    crate::editor_author::set(rd::<i32>(sel_object(), CH_HANDLE), author);
     if same_level && level > 0 {
         return true;
     }

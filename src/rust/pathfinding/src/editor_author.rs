@@ -6,6 +6,16 @@
 #[cfg(not(test))]
 use alloc::vec::Vec;
 
+#[cfg(not(test))]
+extern "C" {
+    #[link_name = "rs_obj_from_handle"]
+    fn obj_from_handle(handle: i32) -> *mut u8;
+}
+#[cfg(test)]
+unsafe fn obj_from_handle(_: i32) -> *mut u8 {
+    core::ptr::dangling_mut()
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Author {
     /// 4 villager, 5 monster, 9 boss.
@@ -17,9 +27,9 @@ pub struct Author {
 
 struct Table(Vec<(i32, Author)>);
 impl Table {
-    /// The entry replaced or added; those of creatures that are gone go.
-    fn set(&mut self, handle: i32, a: Author, alive: &dyn Fn(i32) -> bool) {
-        self.0.retain(|&(h, _)| h != handle && alive(h));
+    /// The entry replaced or added; those of creatures that are gone go (not the dead ones': Save writes them too).
+    fn set(&mut self, handle: i32, a: Author, exists: &dyn Fn(i32) -> bool) {
+        self.0.retain(|&(h, _)| h != handle && exists(h));
         self.0.push((handle, a));
     }
     fn find(&self, handle: i32) -> Option<Author> {
@@ -30,8 +40,8 @@ static mut TABLE: Table = Table(Vec::new());
 
 /// # Safety
 /// Main thread only.
-pub unsafe fn set(handle: i32, a: Author, alive: &dyn Fn(i32) -> bool) {
-    TABLE.set(handle, a, alive);
+pub unsafe fn set(handle: i32, a: Author) {
+    TABLE.set(handle, a, &|h| !obj_from_handle(h).is_null());
 }
 /// # Safety
 /// Main thread only.
