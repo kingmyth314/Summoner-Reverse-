@@ -120,3 +120,8 @@ Before = the exe of the merged tree without these changes, after = with them; bo
 lost a member or its leader.
 
 **Found, not changed (Inferred, code):** a new ambient navpoint without a sound that takes a name another script's line uses gets that sound at the next load.
+
+**The last exe:** all of the scenarios of this note again. The 14 golden ones wrote the same files as before this set, except `editor-objects`: it deletes `$ambient006`, so `masad.tbl` is now written too, with
+the same content as the game's (other scripts of the level have the name). Ordinary play, `writer-hud-keys` (Ctrl+S and Ctrl+L included), `hud-hotbutton`, `keys-editor-console`: state, pictures, OpenGL calls,
+renderer calls, screens, tables and files identical before and after, and identical to the golden set's own exe played in the same test folder (**Observed**). They differ from the stored golden traces in this
+folder, and so does the golden exe: the folder, not the game.
