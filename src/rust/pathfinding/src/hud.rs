@@ -1086,10 +1086,11 @@ pub unsafe extern "C" fn rs_hud_confirm_level_exit_cb(button: i32) {
 }
 
 /// The keys of rs_hud_handle_keys that the script editor uses as well: its buttons' (Ctrl+S, Ctrl+L, Q, C, Space), its windows' (Enter,
-/// Esc, Tab), and the letters and digits of its text boxes. Not F1-F9, F12 and Num Lock, which the editor does not know.
+/// Esc, Tab), and the letters and digits of its text boxes; and F1 to F4, whose screens (help, options, save, load) would open undrawn behind
+/// the editor. Not F5-F9 (the party), F12 (the camera) and Num Lock (pause), which work beside it.
 fn is_editor_key(key: i32) -> bool {
     matches!(key & !(key::CTRLED | key::SHIFTED), key::K1..=key::K6 | key::Q | key::R | key::I | key::S | key::H | key::L | key::X | key::C | key::M
-        | key::TAB | key::ENTER | key::ESC | key::SPACE)
+        | key::TAB | key::ENTER | key::ESC | key::SPACE | key::F1..=key::F4)
 }
 
 /// 0x40d930 hud_handle_keys.

@@ -1,0 +1,48 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_v2_script.tbl masad.tbl level_items.tbl
+#noc221
+# Round 18 (2026-12-25): a new ambient navpoint WITHOUT a sound in masad_v2, Save, load again. Its first free name, $ambient001, is that of a line of
+# masad's in the table the two scripts share: at the next load it played that sound. Now it is saved under a name no line has.
+atframe 60
+poke 2493a16 1
+atframe 300
+level masad masad_v2
+atframe 900
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 692 404
+wait 500
+click 659 345
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 400 320
+wait 600
+capture a
+wait 200
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture b
+wait 200
+click 186 440
+wait 500
+poke 5fbfd8 01
+level masad masad_v2
+wait 8000
+capture c
+wait 200
+waitframes 60
+atframe 3000

@@ -2615,4 +2615,4 @@ SummonerFix and its settings program stay for the original `Sum.exe`. The plan w
 - A real controller (last of all, by the owner's wish).
 - A real keyboard in the editor: its keys were sent as window messages. Fights and cutscenes were not played through in levels the editor saved.
 - Other graphics cards, two monitors, Windows 10, real monitor scaling of the settings window.
-- Two small things found and left: `F1` to `F4` can probably still open a game screen unseen behind the editor, and a new sound navpoint without a sound can take over one of another script's by name (both **Inferred**).
+- *(Both fixed later the same day, round 18.)* Two small things found and left: `F1` to `F4` can probably still open a game screen unseen behind the editor, and a new sound navpoint without a sound can take over one of another script's by name (both **Inferred**).

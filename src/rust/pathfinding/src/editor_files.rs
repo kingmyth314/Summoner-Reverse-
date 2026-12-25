@@ -2112,7 +2112,7 @@ unsafe fn write_record(f: *mut c_void, r: &[u8]) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *const c_char, level: bool) -> c_int {
     count(F_SCRIPT_WRITE_LEVEL_SCRIPT);
-    if level && script_ambients_dirty {
+    if level {
         rename_borrowed_ambients();
     }
     let mut st = MaybeUninit::<FileStore>::uninit();
@@ -2595,11 +2595,12 @@ unsafe fn has_ambient(np: *mut c_void) -> bool {
 }
 
 /// EDITOR_FIX: G221 a new ambient navpoint gets the first name free in the open script, which can be the name of another script's line in
-/// the level table they share ("$ambient001" in masad_v2). With a sound of its own it gets a name that no line has.
+/// the level table they share ("$ambient001" in masad_v2). It gets a name that no line has: with a sound of its own that would overwrite the
+/// other script's line, and without one it would play the other script's sound at the next load.
 unsafe fn rename_borrowed_ambients() {
     for np in ambient_navpoints() {
         let name = c_bytes(at::<c_char>(np, NP_NAME));
-        if !keep().is_foreign(&name) || !has_ambient(np) {
+        if !keep().is_foreign(&name) {
             continue;
         }
         let taken = |n: &[u8]| (0..navpoint_count).any(|i| c_bytes(at::<c_char>(navpoint_at(i), NP_NAME)).eq_ignore_ascii_case(n))

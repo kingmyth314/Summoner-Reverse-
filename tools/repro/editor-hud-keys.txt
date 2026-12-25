@@ -3,7 +3,7 @@
 #loose masad_script.tbl masad.tbl level_items.tbl
 #noc221
 # Round 17 (2026-12-25), edbug1: the HUD's keys with the editor open: none may open a screen (info: screen 0), then the same letters typed into the
-# name box, then I with the editor closed: the inventory (screen 1).
+# name box, F1 to F4 (help, options, save, load; round 18), then I with the editor closed: the inventory (screen 1).
 atframe 300
 poke 5fbfd8 81
 wait 1500
@@ -46,6 +46,18 @@ key Space
 wait 700
 info
 key 1
+wait 700
+info
+key F1
+wait 700
+info
+key F2
+wait 700
+info
+key F3
+wait 700
+info
+key F4
 wait 700
 info
 capture a
