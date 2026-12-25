@@ -1346,8 +1346,9 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_delete_action_cb(event: c
     true
 }
 
-/// 0x4e7cd0. The removal of an emptied script works on the level table even for a cutscene script (the original's
-/// bug, kept: the index from the wrong base is out of range, so nothing moves and the count still drops).
+/// 0x4e7cd0. An emptied script leaves its table.
+/// EDITOR_FIX: G224 a cutscene script leaves the cutscene table (the original dropped the last script of the level table instead), and the
+/// characters' record numbers follow the records that move down.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_editor_delete_selected_action() {
     count(F_DELETE_SELECTED_ACTION);
@@ -1363,19 +1364,25 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_delete_selected_action() 
     }
     wr::<c_int>(so, SO_NUM_ACTIONS, rd::<c_int>(so, SO_NUM_ACTIONS) - 1);
     if rd::<c_int>(so, SO_NUM_ACTIONS) == 0 {
-        // The emptied script removed from script_objects only when it is one of its records; a cutscene record moves nothing
-        // (Sum.exe's truncating division gives it index 378 + k, past any count: the original's bug, kept; the C++'s MODERN_BUILD
-        // form codes the same outcome, independent of the arrays' layout).
-        let base = g!(script_objects) as usize;
-        let p = so as usize;
-        if p >= base && p < base + SO_SIZE * MAX_SCRIPT_OBJECTS as usize {
-            let mut i = ((p - base) / SO_SIZE) as c_int + 1;
-            while i < script_object_count {
-                core::ptr::copy(script_object_at(i) as *const u8, script_object_at(i - 1) as *mut u8, SO_SIZE);
-                i += 1;
+        let cutscene = so as usize >= g!(cutscene_script_objects) as usize
+            && (so as usize) < cutscene_script_object_at(MAX_CUTSCENE_SCRIPT_OBJECTS) as usize;
+        let (base, count, field) = if cutscene {
+            (g!(cutscene_script_objects), addr_of_mut!(cutscene_script_object_count), CH_CUTSCENE_OBJECT)
+        } else {
+            (g!(script_objects), addr_of_mut!(script_object_count), CH_SCRIPT_OBJECT)
+        };
+        let index = ((so as usize - base as usize) / SO_SIZE) as c_int;
+        if index + 1 < *count {
+            core::ptr::copy(at::<u8>(so, SO_SIZE), so as *mut u8, SO_SIZE * (*count - index - 1) as usize);
+        }
+        *count -= 1;
+        for head in [g!(living_list), g!(living_list_inactive)] {
+            let mut c = live_next(head);
+            while c != head {
+                wr::<c_int>(c, field, crate::editor_logic::index_after_removal(rd::<c_int>(c, field), index));
+                c = live_next(c);
             }
         }
-        script_object_count -= 1;
         script_editor_cur_script = null_mut();
     }
 }

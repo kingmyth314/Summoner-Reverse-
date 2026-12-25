@@ -141,6 +141,7 @@ pub mod startup;
 // Round 13 of the parallel port (2026-12-21): the list box and the script editor; editor_shared declares what the lanes call of each other.
 pub mod editor_shared;
 pub mod listbox;
+pub mod editor_logic;
 pub mod editor_files;
 // Round 17 (2026-12-25): a Save a player can use (backups, packed files, undo); not in the original.
 pub mod editor_backup;

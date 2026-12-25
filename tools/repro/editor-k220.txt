@@ -1,0 +1,100 @@
+#save testsaves/playthrough/pt-11-khosani-lab-arrival.sav
+#level KhosaniLab
+#loose khosanilab_script.tbl KhosaniLab.tbl level_items.tbl
+# Round 17 (2026-12-25): K220, K221, K222. A door with sounds: the volume box alone changed to 0.5; Enter in the sound name box, then X: the box
+# was left, so the name stays; OK; the window again (closing sound), OK: the door must be saved with both sounds, the opening one's volume 0.5
+# and all else as it was. Then the same object hovered in Click object mode with nothing selected (the white marker). Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+keydown Left
+wait 700
+keyup Left
+wait 1000
+keydown Left
+wait 700
+keyup Left
+wait 1000
+keydown Left
+wait 700
+keyup Left
+wait 1000
+click 692 404
+wait 500
+click 659 358
+wait 450
+click 662 391
+wait 500
+click right 714 217   # @at -37.86 39.82 91.63
+wait 800
+capture j1
+wait 200
+click 487 173
+wait 450
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+click 450 84
+wait 450
+capture j2
+wait 200
+key Enter
+wait 300
+key X
+wait 300
+capture j3
+wait 200
+click 546 308
+wait 600
+click right 714 217   # @at -37.86 39.82 91.63
+wait 800
+capture j4
+wait 200
+click 463 69
+wait 500
+capture j5
+wait 200
+click 546 308
+wait 600
+# K221: Click object mode, nothing selected, the door object hovered
+click 692 404
+wait 500
+click 659 371
+wait 450
+click 662 391
+wait 500
+move 714 217   # @at -37.86 39.82 91.63
+wait 500
+capture j6
+wait 200
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture j7
+wait 200
+waitframes 60
+atframe 9000

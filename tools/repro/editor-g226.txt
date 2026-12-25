@@ -1,0 +1,152 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+# Round 17 (2026-12-25): G226. The Rat of editor-masad; its window: hostile and level 0 (the leader's), OK; the window again: level 9, OK. After
+# each the creature's type, base HP and HP, AP, level, XP and skills are read from its record. Save. (A later window opens only after a left click.)
+# Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+waitframes 60
+click 690 403
+wait 500
+click 659 319
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 900 560
+wait 600
+move 905 555
+wait 300
+click right 905 555
+wait 800
+click 330 183
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 677 345
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 1000 470
+wait 600
+move 1003 466
+wait 300
+click right 1003 466
+wait 800
+click 460 128
+wait 800
+key M
+wait 100
+key A
+key S
+key A
+key D
+key Minus
+key N
+key O
+key Minus
+key P
+key E
+key O
+key P
+key L
+key E
+key Period
+key W
+key A
+key V
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 659 306
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 800
+click 580 288
+wait 300
+click 590 377
+wait 500
+move 905 555
+wait 300
+click 905 555
+wait 800
+move 905 545
+wait 300
+click right 905 545
+wait 800
+capture r1
+wait 200
+click 464 145
+wait 400
+click 344 171
+wait 300
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+wait 200
+capture r2
+wait 200
+click 546 241
+wait 600
+# level 0
+peek 90b2a8 4
+peek 90b8e8 20
+peek 90b908 84
+click 905 545
+wait 500
+move 905 545
+wait 300
+click right 905 545
+wait 800
+click 344 171
+wait 300
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 9   #t
+wait 60   #t
+wait 200
+capture r3
+wait 200
+click 546 241
+wait 600
+# level 9
+peek 90b2a8 4
+peek 90b8e8 20
+peek 90b908 84
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture r4
+wait 200
+waitframes 60
+atframe 12000

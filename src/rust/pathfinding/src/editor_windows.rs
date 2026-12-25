@@ -104,6 +104,7 @@ const SO_SIZE: usize = 1800;
 const NP_NAME: usize = 0;
 const NP_POS: usize = 20;
 const NP_LEVEL_ITEM: usize = 44;
+const NP_SIZE: usize = 48;
 const LI_NAME: usize = 0;
 const LI_SCRIPT: usize = 32;
 const LI_TYPE: usize = 64;
@@ -190,6 +191,7 @@ const SE_NUM_MODES: i32 = 6;
 const MAX_SCRIPT_OBJECTS: i32 = 200;
 const MAX_LEVEL_ITEMS: i32 = 32;
 const NUM_LOCO_ANIMS: i32 = 18;
+const CH_TYPE_PARTY: i32 = 7;
 const OBJ_TYPE_ITEM: i32 = 3;
 
 // ---- The C++ data ------------------------------------------------------------------------------------------------
@@ -253,7 +255,7 @@ cpp_objects!(
     level_info, cutscene_script_object_count, cutscene_script_objects, script_object_count, script_objects,
     string_buffer, level_items, level_item_count, sounds, level_ambients, lc_entries, lc_entry_count, ui_key,
     cur_character, savegame_state, level_script_stringpool, cur_level_index, level_script_table, obj_active_list,
-    script_level_items_dirty, script_ambients_dirty, locomotion_anim_names, the_cutscene,
+    script_level_items_dirty, script_ambients_dirty, locomotion_anim_names, the_cutscene, navpoints, navpoint_count,
 );
 
 /// The address of a C++ global.
@@ -328,8 +330,9 @@ extern "C" {
     #[link_name = "rs_gr2d_color_set"] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_char_records_get_team"] fn character_get_team(this: P) -> i32;
     #[link_name = "rs_char_records_set_team"] fn character_set_team(this: P, team: i32);
-    #[link_name = "rs_char_harm_get_max_stat"] fn character_get_max_stat(this: P, stat: i32) -> i32;
+    #[link_name = "rs_char_records_scale_stats"] fn character_scale_stats_to_level(this: P);
     #[link_name = "rs_gameplay_xp_for_level"] fn xp_for_level(level: i32) -> i32;
+    #[link_name = "rs_ls_core_level_script_find_index"] fn level_script_find_index(level: i32, name: *const c_char) -> i32;
     #[link_name = "rs_characterinfo_charinfo_find_move"] fn charinfo_find_move(info: P, kind: i32, id: i32, loaded_only: bool) -> P;
     #[link_name = "rs_character_species_can_use_type"] fn character_species_can_use_type(c: P, t: P) -> bool;
     #[link_name = "rs_vfile_file_find_files"] fn file_find_files(list: P, path_id: i32, pattern: *const c_char, flags: i32, filter: P);
@@ -1332,8 +1335,7 @@ pub unsafe extern "C" fn rs_editor_windows_door_sound_radio_cb(event: i32, value
     true
 }
 
-/// 0x4ebb20 The sound name box: type-ahead in the active sound list; Tab goes to the active Min range box. Game bug
-/// kept: Enter clears the focus of the key item box, not of this box.
+/// 0x4ebb20 The sound name box: type-ahead in the active sound list; Tab goes to the active Min range box, Enter leaves the box.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_door_sound_inputbox_cb(event: i32, value: i32) -> bool {
     count(F_DOOR_SOUND_INPUTBOX_CB);
@@ -1351,7 +1353,8 @@ pub unsafe extern "C" fn rs_editor_windows_door_sound_inputbox_cb(event: i32, va
                 return true;
             }
             if ui_key_v() == KEY_ENTER {
-                ui_gadget_clear_focus(g!(script_editor_door_key_inputbox));
+                // EDITOR_FIX: K222 this box (the original cleared the focus of the key item box)
+                ui_gadget_clear_focus(g!(script_editor_door_sound_inputbox));
             }
             true
         }
@@ -1572,19 +1575,65 @@ pub unsafe extern "C" fn rs_editor_windows_door_lock_item_listbox_cb(event: i32,
     false
 }
 
+/// A door sound's parameter bytes in the order of the boxes (min range, volume, roll-off): the byte's place in SR_PARAMS and what 1.0 in
+/// the box stands for.
+const DOOR_PARAMS: [(usize, f64); 3] = [(1, 1.0), (0, 255.0), (2, 1.0)];
+
+/// A door sound's file name: what follows the folder ("Doors\").
+unsafe fn door_sound_file(name: *const c_char) -> *const c_char {
+    let slash = strchr(name, b'\\' as c_int);
+    if slash.is_null() {
+        name
+    } else {
+        slash.add(1)
+    }
+}
+
+/// A parameter byte as its box shows it.
+unsafe fn door_param_text(buf: &mut [c_char; 0x20], r: P, (k, scale): (usize, f64)) {
+    sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), rd::<u8>(r, SR_PARAMS + k) as f64 / scale);
+}
+
+/// The door's own sound chosen in its list, added at the end when the folder has no such file (the sounds in the game's packs).
+unsafe fn select_door_sound(list: P, file: *const c_char) {
+    if !sh::ui_listbox_select_by_text(list, file as *mut c_char, true) {
+        let e = add_entry(list, file);
+        sh::ui_listbox_entry_set_font(e, font_small_v());
+        sh::ui_listbox_select_entry(list, e, true);
+    }
+}
+
 /// SE_DOOR_SOUND: one door sound from the window ("Doors\<file>" in the level script string pool, the three parameter
 /// bytes, the sound loaded); none clears the reference.
-unsafe fn door_sound(r: P, list: P, min_box: P, volume_box: P, rolloff_box: P) {
+/// EDITOR_FIX: K220 what the player did not change stays as it was: the name when the same file is chosen, each byte while its box shows it.
+unsafe fn door_sound(r: P, list: P, boxes: [P; 3]) {
     let e = sh::ui_listbox_get_selected(list);
     if !e.is_null() {
-        let mut name = [0 as c_char; 0x100];
-        strcpy(name.as_mut_ptr(), c"Doors\\".as_ptr());
-        strcat(name.as_mut_ptr(), entry_text(e));
-        wr::<*const c_char>(r, SR_NAME, string_pool_add_unique(g!(level_script_stringpool), name.as_ptr()));
-        wr::<u8>(r, SR_PARAMS + 1, crate::glue::cvtt(atof(ui_inputbox_get_text(min_box))) as u8);
-        wr::<u8>(r, SR_PARAMS, crate::glue::cvtt(atof(ui_inputbox_get_text(volume_box)) * 255.0) as u8);
-        wr::<u8>(r, SR_PARAMS + 2, crate::glue::cvtt(atof(ui_inputbox_get_text(rolloff_box))) as u8);
-        sound_ref_load(r, false);
+        let old = rd::<*const c_char>(r, SR_NAME);
+        let mut changed = false;
+        if old.is_null() || _stricmp(door_sound_file(old), entry_text(e)) != 0 {
+            let mut name = [0 as c_char; 0x100];
+            strcpy(name.as_mut_ptr(), c"Doors\\".as_ptr());
+            strcat(name.as_mut_ptr(), entry_text(e));
+            wr::<*const c_char>(r, SR_NAME, string_pool_add_unique(g!(level_script_stringpool), name.as_ptr()));
+            changed = true;
+        }
+        for (b, param) in boxes.into_iter().zip(DOOR_PARAMS) {
+            let text = ui_inputbox_get_text(b);
+            let mut shown = [0 as c_char; 0x20];
+            door_param_text(&mut shown, r, param);
+            let current = rd::<u8>(r, SR_PARAMS + param.0);
+            // (a door without a sound has no bytes to keep: its boxes show the window's defaults)
+            let same = !old.is_null() && strcmp(text, shown.as_ptr()) == 0;
+            let new = crate::editor_logic::sound_byte(current, same, atof(text), param.1);
+            wr::<u8>(r, SR_PARAMS + param.0, new);
+            changed |= new != current;
+        }
+        if changed {
+            // Loaded anew: the old handle has the old file and numbers.
+            wr::<i32>(r, SR_HANDLE, -1);
+            sound_ref_load(r, false);
+        }
     } else {
         wr::<*const c_char>(r, SR_NAME, core::ptr::null());
         wr::<i32>(r, SR_HANDLE, -1);
@@ -1601,19 +1650,23 @@ pub unsafe extern "C" fn rs_editor_windows_door_ok(event: i32, value: i32) -> bo
     }
     let d = door_from_lobj(sel_object());
     door_sound(at(d, DI_OPEN_SOUND), g!(script_editor_door_open_sound_listbox),
-               g!(script_editor_door_open_min_range_inputbox), g!(script_editor_door_open_volume_inputbox),
-               g!(script_editor_door_open_rolloff_inputbox));
+               [g!(script_editor_door_open_min_range_inputbox), g!(script_editor_door_open_volume_inputbox),
+                g!(script_editor_door_open_rolloff_inputbox)]);
     door_sound(at(d, DI_CLOSE_SOUND), g!(script_editor_door_close_sound_listbox),
-               g!(script_editor_door_close_min_range_inputbox), g!(script_editor_door_close_volume_inputbox),
-               g!(script_editor_door_close_rolloff_inputbox));
+               [g!(script_editor_door_close_min_range_inputbox), g!(script_editor_door_close_volume_inputbox),
+                g!(script_editor_door_close_rolloff_inputbox)]);
     let mut open = false;
     let mut locked = false;
     savegame_two_stage_get(g!(savegame_state), &mut open, &mut locked, sel_object());
     if ui_checkbox_is_checked(g!(script_editor_door_locked_checkbox)) {
+        let was_locked = rd::<u32>(d, DI_STATE) & 8 != 0;
         wr::<u32>(d, DI_STATE, rd::<u32>(d, DI_STATE) | 8);
         savegame_two_stage_set(g!(savegame_state), open, true, sel_object());
         let skill = atoi(ui_inputbox_get_text(g!(script_editor_door_skill_inputbox)));
-        wr::<f32>(d, DI_LOCK, (skill as f64 * 0.01f32 as f64) as f32);
+        // EDITOR_FIX: K220 the pick skill stays while its box shows it (0.29 shows as 28: whole percent, cut off)
+        if !was_locked || skill != lock_percent(d) {
+            wr::<f32>(d, DI_LOCK, (skill as f64 * 0.01f32 as f64) as f32);
+        }
         let e = sh::ui_listbox_get_selected(g!(script_editor_door_key_listbox));
         if !e.is_null() {
             let t = at(g!(item_types), (item_type_find(entry_text(e)) as isize as usize).wrapping_mul(IT_SIZE));
@@ -1629,6 +1682,11 @@ pub unsafe extern "C" fn rs_editor_windows_door_ok(event: i32, value: i32) -> bo
     }
     ui_element_set_disabled(g!(script_editor_door_window), true);
     true
+}
+
+/// The door's pick skill as its box shows it.
+unsafe fn lock_percent(d: P) -> i32 {
+    crate::glue::cvtt(rd::<f32>(d, DI_LOCK) as f64 * 100.0f32 as f64)
 }
 
 /// The lc_entries record of an object (the last one, as the C++'s loop), or null.
@@ -1713,67 +1771,61 @@ pub unsafe extern "C" fn rs_editor_windows_creature_level_cb(event: i32, value: 
 }
 
 /// 0x4ec730 OK of the creature window: team and object type, the level (0 = the party leader's) with its XP, and the
-/// stats scaled by level / char_info level. Game bugs kept: with level 0 the scale is 0; every skill but skill 2
-/// becomes 100 (the MODERN_BUILD form of the original's always-true test: `v == v`).
+/// stats scaled to it.
+/// EDITOR_FIX: G226 the stats are the loader's own (Character::scale_stats_to_level on the level the creature now has: the original scaled by
+/// the box's 0 to no health at all and made every skill but one 100); a team that was not changed leaves the type alone (OK made a
+/// monster of a boss and of a hostile villager); a party member keeps its type, experience and stats.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -> bool {
     count(F_CREATURE_OK);
     if value != id_of(g!(script_editor_creature_ok_button)) || event != UI_EVENT_PRESSED {
         return false;
     }
-    let (team, ty) = if ui_checkbox_is_checked(g!(script_editor_creature_friendly_radio)) {
-        (0, 4)
+    let team = if ui_checkbox_is_checked(g!(script_editor_creature_friendly_radio)) {
+        0
     } else if ui_checkbox_is_checked(g!(script_editor_creature_neutral_radio)) {
-        (1, 4)
+        1
     } else if ui_checkbox_is_checked(g!(script_editor_creature_hostile_radio)) {
-        (2, 5)
+        2
     } else if ui_checkbox_is_checked(g!(script_editor_creature_evil_radio)) {
-        (3, 5)
+        3
     } else {
         return false;
     };
-    character_set_team(sel_object(), team);
-    wr::<i32>(sel_object(), CH_TYPE, ty);
-    let level = atoi(ui_inputbox_get_text(g!(script_editor_creature_level_inputbox)));
+    if team != character_get_team(sel_object()) {
+        character_set_team(sel_object(), team);
+        let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
+        wr::<i32>(sel_object(), CH_TYPE, ty);
+    }
+    if rd::<i32>(sel_object(), CH_TYPE) == CH_TYPE_PARTY {
+        ui_element_set_disabled(g!(script_editor_creature_window), true);
+        return true;
+    }
+    let level = atoi(ui_inputbox_get_text(g!(script_editor_creature_level_inputbox))).min(i16::MAX as i32);
     if level > 0 {
         wr::<i16>(sel_object(), CH_LEVEL, level as i16);
         wr::<i32>(sel_object(), CH_XP, xp_for_level(level));
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) | 0x400000);
     } else {
-        let leader = rd::<P>(g!(cur_character), 0);
-        wr::<i16>(sel_object(), CH_LEVEL, rd::<i16>(leader, CH_LEVEL));
-        let leader = rd::<P>(g!(cur_character), 0);
-        wr::<i32>(sel_object(), CH_XP, xp_for_level(rd::<i16>(leader, CH_LEVEL) as i32));
+        // The leader's, at most the level script's cap, as level_script_init gives it (there times 0.8 to 1.2 at random).
+        let leader = rd::<i16>(rd::<P>(g!(cur_character), 0), CH_LEVEL) as i32;
+        let slot = level_script_find_index(gi(g!(cur_level_index)), at(g!(level_info), LV_SCRIPT_NAME) as *const c_char);
+        let level = leader.min(level_cap(gi(g!(cur_level_index)), slot)).max(1);
+        wr::<i16>(sel_object(), CH_LEVEL, level as i16);
+        wr::<i32>(sel_object(), CH_XP, xp_for_level(level));
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) & !0x400000);
     }
-    let c = sel_object();
-    let info = rd::<P>(c, CH_INFO);
-    // (float)level / info->level: the int divisor straight to double.
-    let scale = ((level as f32) as f64 / rd::<i32>(info, CI_LEVEL) as f64) as f32;
-    let hp = crate::glue::cvtt(rd::<i16>(info, CI_MAX_HP) as f64 * scale as f64 + 0.5);
-    wr::<f32>(c, CH_BASE_MAX_HP, hp as f32);
-    wr::<f32>(sel_object(), CH_HP, character_get_max_stat(sel_object(), 0) as f32);
-    let c = sel_object();
-    let info = rd::<P>(c, CH_INFO);
-    let ap = crate::glue::cvtt(rd::<i16>(info, CI_MAX_AP) as f64 * scale as f64 + 0.5);
-    wr::<i16>(c, CH_BASE_MAX_AP, ap as i16);
-    wr::<i16>(sel_object(), CH_AP, character_get_max_stat(sel_object(), 1) as i16);
-    let c = sel_object();
-    let info = rd::<P>(c, CH_INFO);
-    core::ptr::copy_nonoverlapping(at(info, CI_SKILL) as *const u8, at(c, CH_SKILL) as *mut u8, 0x54);
-    for i in 0..0x54usize {
-        if i == 2 {
-            continue;
-        }
-        let mut v = (rd::<u8>(sel_object(), CH_SKILL + i) as f64 * scale as f64) as f32;
-        #[allow(clippy::eq_op)]
-        if v == v {
-            v = 100.0;
-        }
-        wr::<u8>(sel_object(), CH_SKILL + i, crate::glue::cvtt(v as f64) as u8);
-    }
+    character_scale_stats_to_level(sel_object());
     ui_element_set_disabled(g!(script_editor_creature_window), true);
     true
+}
+
+/// The "+Levelcap" of a level's script (levels.tbl; 100 without one).
+unsafe fn level_cap(level: i32, slot: i32) -> i32 {
+    if level < 0 || slot < 0 {
+        return 100;
+    }
+    rd::<i32>(crate::ls_common::defs::conv_save_info(level, slot) as P, crate::ls_common::defs::CSI_LEVEL_CAP)
 }
 
 /// 0x4ec9d0
@@ -1874,9 +1926,27 @@ unsafe fn spawn_level_item(li: P, index: i32) {
     level_item_spawn(item, pos.as_mut_ptr() as P, orient.as_mut_ptr() as P, rd::<i32>(li, LI_COUNT), index, -1);
 }
 
+/// The record numbers of the navpoints and of the item objects after level_items lost record `index`.
+unsafe fn level_item_removed(index: i32) {
+    use crate::editor_logic::index_after_removal;
+    for i in 0..gi(g!(navpoint_count)) {
+        let np = at(g!(navpoints), i as usize * NP_SIZE);
+        wr::<i32>(np, NP_LEVEL_ITEM, index_after_removal(rd::<i32>(np, NP_LEVEL_ITEM), index));
+    }
+    let head = g!(obj_active_list);
+    let mut o = rd::<P>(head, OBJ_NEXT);
+    while o != head {
+        if rd::<i32>(o, OBJ_TYPE) == OBJ_TYPE_ITEM {
+            wr::<i32>(o, IO_LEVEL_ITEM, index_after_removal(rd::<i32>(o, IO_LEVEL_ITEM), index));
+        }
+        o = rd::<P>(o, OBJ_NEXT);
+    }
+}
+
 /// 0x4ecbe0 OK of the level item window for a level navpoint: an item and count change the navpoint's level item (its
 /// object respawned), a new one is added ("<level>-000", bumped past the index of a clash until free; 32 at most), an
-/// empty choice or count 0 removes it. Game bug kept: removing a record does not fix the indices that point past it.
+/// empty choice or count 0 removes it.
+/// EDITOR_FIX: G225 the navpoints and the item objects that name a later record follow it down.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_level_item_ok(event: i32, value: i32) -> bool {
     count(F_LEVEL_ITEM_OK);
@@ -1946,7 +2016,7 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_ok(event: i32, value: i32)
                 memmove(li, at(li, LI_SIZE), i as usize * LI_SIZE);
             }
             wr::<i32>(g!(level_item_count), 0, gi(g!(level_item_count)) - 1);
-            wr::<i32>(sel_object(), NP_LEVEL_ITEM, -1);
+            level_item_removed(index);
             changed = true;
         }
     }
@@ -2092,9 +2162,10 @@ pub unsafe extern "C" fn rs_editor_windows_list_ambient_sounds(np: P) {
 }
 
 /// 0x4e53a0 The door window: the .wav files of data\sounds\Doors in both sound lists (the opening set active), the
-/// door's two sounds, the lock, its pick skill (percent) and key. K220 kept: the three sound parameters are bytes
-/// printed with "%.1f"; on x64 the byte goes zero-extended in a register, and printf reads those 8 bytes as a double
-/// (a denormal, "0.0"): the Rust passes the same 8 bytes.
+/// door's two sounds, the lock, its pick skill (percent) and key.
+/// EDITOR_FIX: K220 the three sound parameters are shown as the script has them, the volume as 0.0 to 1.0 (the original printed the bytes as
+/// doubles: "0.0"), and the door's own sound is in the list also when it is in the game's packs (the list has loose files only, and OK
+/// without a choice removes the sound).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_list_door_sounds(l: P) {
     count(F_LIST_DOOR_SOUNDS);
@@ -2129,17 +2200,17 @@ pub unsafe extern "C" fn rs_editor_windows_list_door_sounds(l: P) {
     ui_gadget_set_disabled(g!(script_editor_door_close_volume_inputbox), true);
     ui_gadget_set_disabled(g!(script_editor_door_close_rolloff_inputbox), true);
 
-    // One sound's fields: the file after the backslash selected, the three bytes (K220).
+    // One sound's fields: the file selected, the three numbers.
     let sound_fields = |r: P, list: P, boxes: [P; 3], name_box: bool| {
-        let name = rd::<*const c_char>(r, SR_NAME);
-        let file = strchr(name, b'\\' as c_int).wrapping_add(1);
-        sh::ui_listbox_select_by_text(list, file, true);
+        let file = door_sound_file(rd::<*const c_char>(r, SR_NAME));
+        select_door_sound(list, file);
         if name_box {
-            ui_inputbox_set_text(g!(script_editor_door_sound_inputbox), rd::<*const c_char>(r, SR_NAME));
+            // The file, as the list has it and the radios write it (with the folder the type-ahead found nothing).
+            ui_inputbox_set_text(g!(script_editor_door_sound_inputbox), file);
         }
-        let mut buf = [0 as c_char; 8];
-        for (b, k) in [(boxes[0], 1usize), (boxes[1], 0), (boxes[2], 2)] {
-            sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), rd::<u8>(r, SR_PARAMS + k) as u64);
+        let mut buf = [0 as c_char; 0x20];
+        for (b, param) in boxes.into_iter().zip(DOOR_PARAMS) {
+            door_param_text(&mut buf, r, param);
             ui_inputbox_set_text(b, buf.as_ptr());
         }
     };
@@ -2173,7 +2244,7 @@ pub unsafe extern "C" fn rs_editor_windows_list_door_sounds(l: P) {
     if rd::<u32>(d, DI_STATE) & 8 != 0 {
         let mut num = [0 as c_char; 16];
         ui_checkbox_set_checked(g!(script_editor_door_locked_checkbox), true);
-        sprintf!(num.as_mut_ptr(), c"%d".as_ptr(), crate::glue::cvtt(rd::<f32>(d, DI_LOCK) as f64 * 100.0f32 as f64));
+        sprintf!(num.as_mut_ptr(), c"%d".as_ptr(), lock_percent(d));
         ui_inputbox_set_text(skill, num.as_ptr());
         ui_element_set_visible(skill, true);
         ui_element_set_visible(key_box, true);
