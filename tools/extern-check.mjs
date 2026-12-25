@@ -15,7 +15,7 @@
 //   out, a declaration whose name is only used as an address (`static x: u8` or `fn f();` with addr_of! or `as usize`).
 // pointee (counted; --all): pointers to types of another kind or size; read them by eye (a prefix of a struct is normal).
 // --inexact lists each declaration whose text does not mean the definition's exact type. Win32 functions are compared with windows-sys when
-// cargo has it on disk, the C runtime's with the table below. Not checked: calls through a function pointer made by a cast or a transmute.
+// cargo has it on disk (else they and undefined names are not judged), the C runtime's with the table below. Not checked: calls through a function pointer made by a cast or a transmute.
 import { readFileSync, existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -310,7 +310,7 @@ let win = null;
 function winLoad() {
   if (win) return win; win = { fns: new Map(), raw: new Map(), S: new Scope(null, true, "windows_sys") };
   const reg = join(process.env.CARGO_HOME ?? join(homedir(), ".cargo"), "registry", "src"); if (!existsSync(reg)) return win;
-  const dir = readdirSync(reg).map((d) => join(reg, d, "windows-sys-0.61.2", "src", "Windows", "Win32")).find((d) => existsSync(d)); if (!dir) return win;
+  const dir = readdirSync(reg).map((d) => join(reg, d, "windows-sys-0.61.2", "src", "Windows", "Win32")).find((d) => existsSync(d)); if (!dir) return win; win.there = true;
   const go = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) go(p); else if (e.name === "mod.rs") { const s = readFileSync(p, "utf8"); for (const m of s.matchAll(/^windows_link::link!\("[^"]+" "([^"]+)" fn (\w+)(\([^;]*);?\);$|^pub type (\w+) = ([^;]+);$/gm)) { if (m[2]) win.fns.set(m[2], [m[1], m[3]]); else if (!win.raw.has(m[4])) win.raw.set(m[4], m[5]); }
     for (const m of s.matchAll(/((?:^#\[[^\n]*\]\n)*)^pub (struct|union) (\w+) (\{[^}]*\}|\([^;]*\);)/gm)) if (!win.raw.has(m[3])) win.raw.set(m[3], m[1] + `pub ${m[2]} ${m[3]} ${m[4]}`); } } };
   go(dir); for (const [n, t] of Object.entries({ BOOL: "i32", HRESULT: "i32", PCSTR: "*const u8", PSTR: "*mut u8", PCWSTR: "*const u16", PWSTR: "*mut u16", BSTR: "*const u16" })) win.raw.set(n, t);
@@ -563,9 +563,11 @@ else {
     console.log(`${sev.toUpperCase()} ${r.d.sym}${r.d.name !== r.d.sym ? ` (as ${r.d.name})` : ""}: ${r.w.map((x) => x[1]).join("; ")}\n    ${at(r.d.tok)}: ${sigText(r.d)}  [${r.d.uses} uses, ${r.d.called} calls]\n    ${r.where}${r.f ? ": " + sigText(r.f) : ""}`);
   if (args.includes("--inexact")) for (const d of inexact) console.log(`inexact ${at(d.tok)} ${d.name} -> ${d.sym}\n    ${sigText(d)}\n    ${sigText(d.def)}`);
   if (args.includes("--all")) for (const d of dead) console.log(`unused, defined nowhere: ${at(d.tok)} ${d.sym}`);
-  for (const [s, l] of nodef) console.log(`NO DEFINITION ${s}: ${l.map((d) => `${at(d.tok)} ${sigText(d)}`).join(" | ")}`);
+  if (winLoad().there) for (const [s, l] of nodef) console.log(`NO DEFINITION ${s}: ${l.map((d) => `${at(d.tok)} ${sigText(d)}`).join(" | ")}`);
 }
 for (const p of problems) console.log(`NOT UNDERSTOOD ${p}`);
 if (opt("--json")) writeFileSync(opt("--json"), JSON.stringify(inexact.map((d) => ({ file: files[d.tok.f].path, sym: d.sym, name: d.name, line: lineOf(d.tok), decl: sigText(d), def: sigText(d.def), defFile: files[d.def.tok.f].path }))));
 console.log(`${files.length} files, ${defs.size} definitions, ${decls.length} declarations: ${same} agree (${inexact.length} not to the letter), ${count.harmless} harmless, ${count.pointee} pointee, ${count.unknown} unknown, ${count.real} real; ${win32} Win32, ${crt} C runtime, ${nodef.size} without a definition, ${dead.length} unused and defined nowhere; ${problems.length} not understood`);
-process.exit(count.real || count.unknown || nodef.size || problems.length ? 1 : 0);
+// without windows-sys (the checkout before any cargo build) nothing says which names are Win32, nor what its types are
+winLoad(); if (!win.there) console.log(`windows-sys is not on this machine: ${nodef.size} names without a definition here and ${count.unknown} declarations with its types were not judged`);
+process.exit(count.real || (win.there && (count.unknown || nodef.size)) || problems.length ? 1 : 0);
