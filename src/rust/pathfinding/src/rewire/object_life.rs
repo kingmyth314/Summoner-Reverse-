@@ -199,9 +199,9 @@ pub unsafe extern "C" fn object_life_cb_character_ctor(c: *mut u8) {
 pub unsafe extern "C" fn object_life_cb_character_dtor(c: *mut u8) {
     crate::object_life::whole::rs_dtor_Character(c)
 }
-/// `mp_spell_cast_sync(req);` (no multiplayer in this exe: mp_stub's function takes nothing, logs once and returns 0)
+/// `mp_spell_cast_sync(req);` (no multiplayer in this exe: mp_stub's function logs once)
 #[no_mangle]
-pub unsafe extern "C" fn object_life_cb_mp_cast_sync(_req: *mut u8) {
-    extern "C" { fn _Z18mp_spell_cast_syncP18spell_cast_request() -> i64; }
-    _Z18mp_spell_cast_syncP18spell_cast_request();
+pub unsafe extern "C" fn object_life_cb_mp_cast_sync(req: *mut u8) {
+    extern "C" { fn _Z18mp_spell_cast_syncP18spell_cast_request(req: *mut core::ffi::c_void); }
+    _Z18mp_spell_cast_syncP18spell_cast_request(req.cast())
 }

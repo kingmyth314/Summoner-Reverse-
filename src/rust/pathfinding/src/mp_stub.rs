@@ -10,7 +10,7 @@
 //!   Such a stub logs once if it is ever reached and answers what a single-player game would see.
 //!
 //! The arguments of the logging stubs are not declared: the x64 callee may ignore them.
-use core::ffi::c_char;
+use core::ffi::{c_char, c_void};
 use core::ptr::addr_of_mut;
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -159,7 +159,7 @@ macro_rules! whole_screen {
     ($($f:ident $sym:literal $name:literal;)*) => { $(
         /// The C++ returns true: the screen covers everything.
         #[export_name = $sym]
-        pub unsafe extern "C" fn $f() -> bool {
+        pub unsafe extern "C" fn $f(_x: i32, _y: i32) -> bool {
             true
         }
     )* };
@@ -174,87 +174,88 @@ whole_screen! {
 
 // ---- Behind a network game: nothing to answer (0) ----------------------------------------------------------------------------------
 
+// Each with the arguments and the result of the C++ function it stands for (2026-12-25; before, all of them took nothing and returned a usize).
 macro_rules! network_only {
-    ($($f:ident $sym:literal $name:literal;)*) => { $(
+    ($($f:ident $sym:literal $name:literal ($($t:ty),*) $(-> $r:ty = $v:expr)?;)*) => { $(
         #[export_name = $sym]
-        pub unsafe extern "C" fn $f() -> usize {
+        pub unsafe extern "C" fn $f($(_: $t),*) $(-> $r)? {
             log_once!($name);
-            0
+            $($v)?
         }
     )* };
 }
 network_only! {
-    door_find_by_mesh "_Z17door_find_by_meshiii" "door_find_by_mesh";
-    door_pick_by_mesh "_Z17door_pick_by_meshii" "door_pick_by_mesh";
-    container_lockpick "_Z18container_lockpickii" "container_lockpick";
-    container_request_open "_Z22container_request_openii" "container_request_open";
-    container_spawn_loot "_Z20container_spawn_lootiPP8item_objifPK7vector3" "container_spawn_loot";
-    container_take_gold_server "_Z26container_take_gold_serverii" "container_take_gold_server";
-    mp_broadcast_container_gold "_Z27mp_broadcast_container_goldii" "mp_broadcast_container_gold";
-    mp_send_container_close "_Z23mp_send_container_closeiiiPP8item_objPb" "mp_send_container_close";
-    mp_send_container_open "_Z22mp_send_container_openii" "mp_send_container_open";
-    mp_player_disconnected "_Z22mp_player_disconnectedib" "mp_player_disconnected";
-    mp_player_file_load "_Z19mp_player_file_loadP9CharacterPKc" "mp_player_file_load";
-    mp_broadcast_summon_handle "_Z26mp_broadcast_summon_handlei" "mp_broadcast_summon_handle";
-    mp_send_cast_anim "_Z17mp_send_cast_animP9Characterib" "mp_send_cast_anim";
-    mp_send_summon_quick "_Z20mp_send_summon_quicki" "mp_send_summon_quick";
-    mp_spell_cast_sync "_Z18mp_spell_cast_syncP18spell_cast_request" "mp_spell_cast_sync";
-    mp_summon_claim_release "_Z23mp_summon_claim_releasev" "mp_summon_claim_release";
-    mp_summon_map_handle "_Z20mp_summon_map_handlei" "mp_summon_map_handle";
-    mp_send_it_rqst "_Z15mp_send_it_rqstP6Player" "mp_send_it_rqst";
-    charselect_leave "_Z16charselect_leavev" "charselect_leave";
-    mp_charselect_draw "_Z18mp_charselect_drawv" "mp_charselect_draw";
-    mp_charselect_init "_Z18mp_charselect_initv" "mp_charselect_init";
-    gamecreate_draw "_Z15gamecreate_drawv" "gamecreate_draw";
-    gamecreate_init "_Z15gamecreate_initv" "gamecreate_init";
-    gamecreate_leave "_Z16gamecreate_leavev" "gamecreate_leave";
-    gamelist_draw "_Z13gamelist_drawv" "gamelist_draw";
-    gamelist_init "_Z13gamelist_initv" "gamelist_init";
-    gamelist_leave "_Z14gamelist_leavev" "gamelist_leave";
-    itemtrade_draw "_Z14itemtrade_drawv" "itemtrade_draw";
-    itemtrade_init "_Z14itemtrade_initv" "itemtrade_init";
-    itemtrade_leave "_Z15itemtrade_leavev" "itemtrade_leave";
-    itemtrade_mouse_in_panel "_Z24itemtrade_mouse_in_panelii" "itemtrade_mouse_in_panel";
-    levelselect_leave "_Z17levelselect_leavev" "levelselect_leave";
-    mp_levelselect_draw "_Z19mp_levelselect_drawv" "mp_levelselect_draw";
-    mp_levelselect_init "_Z19mp_levelselect_initv" "mp_levelselect_init";
-    elevator_popup_frame "_Z20elevator_popup_framev" "elevator_popup_frame";
-    ui_screen_stop_player "_Z21ui_screen_stop_playerv" "ui_screen_stop_player";
-    chat_draw "_Z9chat_drawv" "chat_draw";
-    pxochat_draw "_Z12pxochat_drawv" "pxochat_draw";
-    pxochat_init "_Z12pxochat_initv" "pxochat_init";
-    pxochat_leave_thunk "_Z19pxochat_leave_thunkv" "pxochat_leave_thunk";
-    mp_send_equip_item "_Z18mp_send_equip_itemP9Characterii" "mp_send_equip_item";
-    mp_send_unequip_item "_Z20mp_send_unequip_itemP9Characteri" "mp_send_unequip_item";
-    mp_remove_player "_Z16mp_remove_playerP9mp_playeri" "mp_remove_player";
-    mp_change_level "_Z15mp_change_leveli" "mp_change_level";
-    mp_broadcast_ai_disable "_Z23mp_broadcast_ai_disableP9Characterii" "mp_broadcast_ai_disable";
-    mp_broadcast_ap "_Z15mp_broadcast_apP9Characters" "mp_broadcast_ap";
-    mp_broadcast_hp "_Z15mp_broadcast_hpP9Characteri" "mp_broadcast_hp";
-    mp_broadcast_status_add "_Z23mp_broadcast_status_addP9Characteriiifi" "mp_broadcast_status_add";
-    mp_broadcast_status_cure "_Z24mp_broadcast_status_cureP9Characterib" "mp_broadcast_status_cure";
-    mp_broadcast_xp "_Z15mp_broadcast_xpP9Characteri" "mp_broadcast_xp";
-    mp_respawn_and_notify "_Z21mp_respawn_and_notifyi" "mp_respawn_and_notify";
-    mp_send_character_skills "_Z24mp_send_character_skillsP9Character" "mp_send_character_skills";
-    mp_send_new_path "_Z16mp_send_new_pathP9Character" "mp_send_new_path";
-    mp_send_obj_update "_Z18mp_send_obj_updateP9Characteri" "mp_send_obj_update";
-    mp_broadcast_packet_buffered "_Z28mp_broadcast_packet_bufferedPhib" "mp_broadcast_packet_buffered";
-    mp_broadcast_packet "_Z19mp_broadcast_packetPhib" "mp_broadcast_packet";
-    mp_forward_cur_packet_buffered "_Z30mp_forward_cur_packet_bufferedPv" "mp_forward_cur_packet_buffered";
-    multi_send_packet_buffered "_Z26multi_send_packet_bufferedPhiP9mp_playerb" "multi_send_packet_buffered";
-    multi_send_packet "_Z17multi_send_packetPhiP9mp_playerb" "multi_send_packet";
-    character_xp_death_penalty "_Z26character_xp_death_penaltyP9Character" "character_xp_death_penalty";
-    mp_level_start "_Z14mp_level_startv" "mp_level_start";
-    mp_set_local_status "_Z19mp_set_local_statusi" "mp_set_local_status";
-    multi_do_frame "_Z14multi_do_framev" "multi_do_frame";
-    multi_process_client_status "_Z27multi_process_client_statusP9mp_playerb" "multi_process_client_status";
-    multi_set_netgame_state "_Z23multi_set_netgame_stateb" "multi_set_netgame_state";
-    mp_send_character_attack "_Z24mp_send_character_attackP9Character" "mp_send_character_attack";
-    mp_send_character_walk "_Z22mp_send_character_walkP9Characterb" "mp_send_character_walk";
-    mp_send_swi_2dir "_Z16mp_send_swi_2dirv" "mp_send_swi_2dir";
-    mp_send_swi_boss "_Z16mp_send_swi_bossP9Characterii" "mp_send_swi_boss";
-    mp_send_swi_hide "_Z16mp_send_swi_hideP9Character" "mp_send_swi_hide";
-    mp_send_swi_ndir "_Z16mp_send_swi_ndirv" "mp_send_swi_ndir";
-    mp_send_swi_sneak "_Z17mp_send_swi_sneakP9Character" "mp_send_swi_sneak";
+    door_find_by_mesh "_Z17door_find_by_meshiii" "door_find_by_mesh" (i32, i32, i32);
+    door_pick_by_mesh "_Z17door_pick_by_meshii" "door_pick_by_mesh" (i32, i32);
+    container_lockpick "_Z18container_lockpickii" "container_lockpick" (i32, i32);
+    container_request_open "_Z22container_request_openii" "container_request_open" (i32, i32);
+    container_spawn_loot "_Z20container_spawn_lootiPP8item_objifPK7vector3" "container_spawn_loot" (i32, *mut *mut c_void, i32, f32, *const c_void);
+    container_take_gold_server "_Z26container_take_gold_serverii" "container_take_gold_server" (i32, i32);
+    mp_broadcast_container_gold "_Z27mp_broadcast_container_goldii" "mp_broadcast_container_gold" (i32, i32);
+    mp_send_container_close "_Z23mp_send_container_closeiiiPP8item_objPb" "mp_send_container_close" (i32, i32, i32, *mut *mut c_void, *mut bool);
+    mp_send_container_open "_Z22mp_send_container_openii" "mp_send_container_open" (i32, i32);
+    mp_player_disconnected "_Z22mp_player_disconnectedib" "mp_player_disconnected" (i32, bool);
+    mp_player_file_load "_Z19mp_player_file_loadP9CharacterPKc" "mp_player_file_load" (*mut c_void, *const c_char) -> i32 = 0;
+    mp_broadcast_summon_handle "_Z26mp_broadcast_summon_handlei" "mp_broadcast_summon_handle" (i32);
+    mp_send_cast_anim "_Z17mp_send_cast_animP9Characterib" "mp_send_cast_anim" (*mut c_void, i32, bool);
+    mp_send_summon_quick "_Z20mp_send_summon_quicki" "mp_send_summon_quick" (i32);
+    mp_spell_cast_sync "_Z18mp_spell_cast_syncP18spell_cast_request" "mp_spell_cast_sync" (*mut c_void);
+    mp_summon_claim_release "_Z23mp_summon_claim_releasev" "mp_summon_claim_release" ();
+    mp_summon_map_handle "_Z20mp_summon_map_handlei" "mp_summon_map_handle" (i32);
+    mp_send_it_rqst "_Z15mp_send_it_rqstP6Player" "mp_send_it_rqst" (*mut c_void);
+    charselect_leave "_Z16charselect_leavev" "charselect_leave" ();
+    mp_charselect_draw "_Z18mp_charselect_drawv" "mp_charselect_draw" ();
+    mp_charselect_init "_Z18mp_charselect_initv" "mp_charselect_init" ();
+    gamecreate_draw "_Z15gamecreate_drawv" "gamecreate_draw" ();
+    gamecreate_init "_Z15gamecreate_initv" "gamecreate_init" ();
+    gamecreate_leave "_Z16gamecreate_leavev" "gamecreate_leave" ();
+    gamelist_draw "_Z13gamelist_drawv" "gamelist_draw" ();
+    gamelist_init "_Z13gamelist_initv" "gamelist_init" ();
+    gamelist_leave "_Z14gamelist_leavev" "gamelist_leave" ();
+    itemtrade_draw "_Z14itemtrade_drawv" "itemtrade_draw" ();
+    itemtrade_init "_Z14itemtrade_initv" "itemtrade_init" ();
+    itemtrade_leave "_Z15itemtrade_leavev" "itemtrade_leave" ();
+    itemtrade_mouse_in_panel "_Z24itemtrade_mouse_in_panelii" "itemtrade_mouse_in_panel" (i32, i32) -> bool = false;
+    levelselect_leave "_Z17levelselect_leavev" "levelselect_leave" ();
+    mp_levelselect_draw "_Z19mp_levelselect_drawv" "mp_levelselect_draw" ();
+    mp_levelselect_init "_Z19mp_levelselect_initv" "mp_levelselect_init" ();
+    elevator_popup_frame "_Z20elevator_popup_framev" "elevator_popup_frame" ();
+    ui_screen_stop_player "_Z21ui_screen_stop_playerv" "ui_screen_stop_player" ();
+    chat_draw "_Z9chat_drawv" "chat_draw" ();
+    pxochat_draw "_Z12pxochat_drawv" "pxochat_draw" ();
+    pxochat_init "_Z12pxochat_initv" "pxochat_init" ();
+    pxochat_leave_thunk "_Z19pxochat_leave_thunkv" "pxochat_leave_thunk" ();
+    mp_send_equip_item "_Z18mp_send_equip_itemP9Characterii" "mp_send_equip_item" (*mut c_void, i32, i32);
+    mp_send_unequip_item "_Z20mp_send_unequip_itemP9Characteri" "mp_send_unequip_item" (*mut c_void, i32);
+    mp_remove_player "_Z16mp_remove_playerP9mp_playeri" "mp_remove_player" (*mut c_void, i32);
+    mp_change_level "_Z15mp_change_leveli" "mp_change_level" (i32);
+    mp_broadcast_ai_disable "_Z23mp_broadcast_ai_disableP9Characterii" "mp_broadcast_ai_disable" (*mut c_void, i32, i32);
+    mp_broadcast_ap "_Z15mp_broadcast_apP9Characters" "mp_broadcast_ap" (*mut c_void, i16);
+    mp_broadcast_hp "_Z15mp_broadcast_hpP9Characteri" "mp_broadcast_hp" (*mut c_void, i32);
+    mp_broadcast_status_add "_Z23mp_broadcast_status_addP9Characteriiifi" "mp_broadcast_status_add" (*mut c_void, i32, i32, i32, f32, i32);
+    mp_broadcast_status_cure "_Z24mp_broadcast_status_cureP9Characterib" "mp_broadcast_status_cure" (*mut c_void, i32, bool);
+    mp_broadcast_xp "_Z15mp_broadcast_xpP9Characteri" "mp_broadcast_xp" (*mut c_void, i32);
+    mp_respawn_and_notify "_Z21mp_respawn_and_notifyi" "mp_respawn_and_notify" (i32);
+    mp_send_character_skills "_Z24mp_send_character_skillsP9Character" "mp_send_character_skills" (*mut c_void);
+    mp_send_new_path "_Z16mp_send_new_pathP9Character" "mp_send_new_path" (*mut c_void);
+    mp_send_obj_update "_Z18mp_send_obj_updateP9Characteri" "mp_send_obj_update" (*mut c_void, i32);
+    mp_broadcast_packet_buffered "_Z28mp_broadcast_packet_bufferedPhib" "mp_broadcast_packet_buffered" (*mut u8, i32, bool);
+    mp_broadcast_packet "_Z19mp_broadcast_packetPhib" "mp_broadcast_packet" (*mut u8, i32, bool);
+    mp_forward_cur_packet_buffered "_Z30mp_forward_cur_packet_bufferedPv" "mp_forward_cur_packet_buffered" (*mut c_void);
+    multi_send_packet_buffered "_Z26multi_send_packet_bufferedPhiP9mp_playerb" "multi_send_packet_buffered" (*mut u8, i32, *mut c_void, bool);
+    multi_send_packet "_Z17multi_send_packetPhiP9mp_playerb" "multi_send_packet" (*mut u8, i32, *mut c_void, bool);
+    character_xp_death_penalty "_Z26character_xp_death_penaltyP9Character" "character_xp_death_penalty" (*mut c_void);
+    mp_level_start "_Z14mp_level_startv" "mp_level_start" ();
+    mp_set_local_status "_Z19mp_set_local_statusi" "mp_set_local_status" (i32);
+    multi_do_frame "_Z14multi_do_framev" "multi_do_frame" ();
+    multi_process_client_status "_Z27multi_process_client_statusP9mp_playerb" "multi_process_client_status" (*mut c_void, bool);
+    multi_set_netgame_state "_Z23multi_set_netgame_stateb" "multi_set_netgame_state" (bool);
+    mp_send_character_attack "_Z24mp_send_character_attackP9Character" "mp_send_character_attack" (*mut c_void);
+    mp_send_character_walk "_Z22mp_send_character_walkP9Characterb" "mp_send_character_walk" (*mut c_void, bool);
+    mp_send_swi_2dir "_Z16mp_send_swi_2dirv" "mp_send_swi_2dir" ();
+    mp_send_swi_boss "_Z16mp_send_swi_bossP9Characterii" "mp_send_swi_boss" (*mut c_void, i32, i32);
+    mp_send_swi_hide "_Z16mp_send_swi_hideP9Character" "mp_send_swi_hide" (*mut c_void);
+    mp_send_swi_ndir "_Z16mp_send_swi_ndirv" "mp_send_swi_ndir" ();
+    mp_send_swi_sneak "_Z17mp_send_swi_sneakP9Character" "mp_send_swi_sneak" (*mut c_void);
 }
 

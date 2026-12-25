@@ -194,39 +194,38 @@ pub unsafe extern "C" fn char_harm_w_set_speed_scale(c: *mut u8, speed: f32, now
 pub unsafe extern "C" fn char_harm_w_inst_set_b4(ci: *mut u8, v: u8) { ci.add(0xcc).write(v) }
 
 /// `void char_harm_w_mp_broadcast_ap(Character *c, short ap) W(mp_broadcast_ap, mp_broadcast_ap(c, ap), c, ap)`
-/// mp_stub: takes no arguments (here and below).
 #[no_mangle]
-pub unsafe extern "C" fn char_harm_w_mp_broadcast_ap(_c: *mut u8, _ap: i16) {
-    extern "C" { fn _Z15mp_broadcast_apP9Characters() -> usize; }
-    _Z15mp_broadcast_apP9Characters();
+pub unsafe extern "C" fn char_harm_w_mp_broadcast_ap(c: *mut u8, ap: i16) {
+    extern "C" { fn _Z15mp_broadcast_apP9Characters(c: *mut core::ffi::c_void, ap: i16); }
+    _Z15mp_broadcast_apP9Characters(c.cast(), ap)
 }
 
 /// `void char_harm_w_mp_broadcast_hp(Character *c, int source) W(mp_broadcast_hp, mp_broadcast_hp(c, source), c, source)`
 #[no_mangle]
-pub unsafe extern "C" fn char_harm_w_mp_broadcast_hp(_c: *mut u8, _source: i32) {
-    extern "C" { fn _Z15mp_broadcast_hpP9Characteri() -> usize; }
-    _Z15mp_broadcast_hpP9Characteri();
+pub unsafe extern "C" fn char_harm_w_mp_broadcast_hp(c: *mut u8, source: i32) {
+    extern "C" { fn _Z15mp_broadcast_hpP9Characteri(c: *mut core::ffi::c_void, source: i32); }
+    _Z15mp_broadcast_hpP9Characteri(c.cast(), source)
 }
 
 /// `void char_harm_w_mp_broadcast_status_add(Character *c, int status, int ms, int spell, float value, int source)`
 #[no_mangle]
-pub unsafe extern "C" fn char_harm_w_mp_broadcast_status_add(_c: *mut u8, _status: i32, _ms: i32, _spell: i32, _value: f32, _source: i32) {
-    extern "C" { fn _Z23mp_broadcast_status_addP9Characteriiifi() -> usize; }
-    _Z23mp_broadcast_status_addP9Characteriiifi();
+pub unsafe extern "C" fn char_harm_w_mp_broadcast_status_add(c: *mut u8, status: i32, ms: i32, spell: i32, value: f32, source: i32) {
+    extern "C" { fn _Z23mp_broadcast_status_addP9Characteriiifi(c: *mut core::ffi::c_void, status: i32, ms: i32, spell: i32, value: f32, source: i32); }
+    _Z23mp_broadcast_status_addP9Characteriiifi(c.cast(), status, ms, spell, value, source)
 }
 
 /// `void char_harm_w_mp_broadcast_status_cure(Character *c, int status, bool restore_fx)`
 #[no_mangle]
-pub unsafe extern "C" fn char_harm_w_mp_broadcast_status_cure(_c: *mut u8, _status: i32, _restore_fx: u8) {
-    extern "C" { fn _Z24mp_broadcast_status_cureP9Characterib() -> usize; }
-    _Z24mp_broadcast_status_cureP9Characterib();
+pub unsafe extern "C" fn char_harm_w_mp_broadcast_status_cure(c: *mut u8, status: i32, restore_fx: u8) {
+    extern "C" { fn _Z24mp_broadcast_status_cureP9Characterib(c: *mut core::ffi::c_void, status: i32, restore_fx: bool); }
+    _Z24mp_broadcast_status_cureP9Characterib(c.cast(), status, restore_fx != 0)
 }
 
 /// `void char_harm_w_mp_summon_claim_release() W0(mp_summon_claim_release, mp_summon_claim_release())`
 #[no_mangle]
 pub unsafe extern "C" fn char_harm_w_mp_summon_claim_release() {
-    extern "C" { fn _Z23mp_summon_claim_releasev() -> usize; }
-    _Z23mp_summon_claim_releasev();
+    extern "C" { fn _Z23mp_summon_claim_releasev(); }
+    _Z23mp_summon_claim_releasev()
 }
 
 /// `void char_harm_w_print(const char *text) W(print, (void)printf("%s", text), text)`

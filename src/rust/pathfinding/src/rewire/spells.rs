@@ -133,11 +133,10 @@ pub unsafe extern "C" fn rs_spells_cb_living_entity_create(ty: i32, ci: i32, p: 
 }
 
 /// `void rs_spells_cb_mp_broadcast_summon_handle(int h) { mp_broadcast_summon_handle(h); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_spells_cb_mp_broadcast_summon_handle(_h: i32) {
-    extern "C" { fn _Z26mp_broadcast_summon_handlei() -> usize; }
-    _Z26mp_broadcast_summon_handlei();
+pub unsafe extern "C" fn rs_spells_cb_mp_broadcast_summon_handle(h: i32) {
+    extern "C" { fn _Z26mp_broadcast_summon_handlei(h: i32); }
+    _Z26mp_broadcast_summon_handlei(h)
 }
 
 /// `long long rs_spells_cb_mp_local_flags() { return mp_local_player ? (long long)mp_local_player->flags : -1; }`
@@ -152,16 +151,15 @@ pub unsafe extern "C" fn rs_spells_cb_mp_local_flags() -> i64 {
 /// `void rs_spells_cb_mp_summon_claim_release() { mp_summon_claim_release(); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_mp_summon_claim_release() {
-    extern "C" { fn _Z23mp_summon_claim_releasev() -> usize; }
-    _Z23mp_summon_claim_releasev();
+    extern "C" { fn _Z23mp_summon_claim_releasev(); }
+    _Z23mp_summon_claim_releasev()
 }
 
 /// `void rs_spells_cb_mp_summon_map_handle(int h) { mp_summon_map_handle(h); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_spells_cb_mp_summon_map_handle(_h: i32) {
-    extern "C" { fn _Z20mp_summon_map_handlei() -> usize; }
-    _Z20mp_summon_map_handlei();
+pub unsafe extern "C" fn rs_spells_cb_mp_summon_map_handle(h: i32) {
+    extern "C" { fn _Z20mp_summon_map_handlei(h: i32); }
+    _Z20mp_summon_map_handlei(h)
 }
 
 /// `void rs_spells_cb_rotated(vector3 *out, const vector3 *v, const matrix *m) { *out = v->rotated(*m); }`

@@ -138,11 +138,11 @@ pub unsafe extern "C" fn ui_window_cb_sound_play_2d(sound: i32) {
     extern "C" { fn rs_game_sound_sound_play_2d(sound: i32, volume: f32) -> i32; }
     rs_game_sound_sound_play_2d(sound, 1.0);
 }
-/// `mp_send_container_close(c->handle, num_taken, num_items, items, selected);` (no multiplayer in this exe: mp_stub's function takes nothing, logs once and returns 0)
+/// `mp_send_container_close(c->handle, num_taken, num_items, items, selected);` (no multiplayer in this exe: mp_stub's function logs once; handle: +0x90 of every obj)
 #[no_mangle]
-pub unsafe extern "C" fn ui_window_cb_mp_send_container_close(_c: *mut u8, _num_taken: i32, _num_items: i32, _items: *mut *mut u8, _selected: *mut bool) {
-    extern "C" { fn _Z23mp_send_container_closeiiiPP8item_objPb() -> i64; }
-    _Z23mp_send_container_closeiiiPP8item_objPb();
+pub unsafe extern "C" fn ui_window_cb_mp_send_container_close(c: *mut u8, num_taken: i32, num_items: i32, items: *mut *mut u8, selected: *mut bool) {
+    extern "C" { fn _Z23mp_send_container_closeiiiPP8item_objPb(handle: i32, num_taken: i32, num_items: i32, items: *mut *mut core::ffi::c_void, selected: *mut bool); }
+    _Z23mp_send_container_closeiiiPP8item_objPb(c.add(0x90).cast::<i32>().read(), num_taken, num_items, items.cast(), selected)
 }
 /// `return c->num_items;`
 #[no_mangle]
@@ -236,9 +236,9 @@ pub unsafe extern "C" fn ui_window_cb_game_is_paused() -> u8 {
     extern "C" { fn rs_level_load_game_is_paused() -> bool; }
     rs_level_load_game_is_paused() as u8
 }
-/// `ui_screen_stop_player();` (no multiplayer in this exe: mp_stub's function takes nothing, logs once and returns 0)
+/// `ui_screen_stop_player();` (no multiplayer in this exe: mp_stub's function logs once)
 #[no_mangle]
 pub unsafe extern "C" fn ui_window_cb_ui_screen_stop_player() {
-    extern "C" { fn _Z21ui_screen_stop_playerv() -> i64; }
-    _Z21ui_screen_stop_playerv();
+    extern "C" { fn _Z21ui_screen_stop_playerv(); }
+    _Z21ui_screen_stop_playerv()
 }

@@ -214,11 +214,10 @@ pub unsafe extern "C" fn char_records_command_status(value: f32) {
 }
 
 /// `void char_records_container_spawn_loot(int n, item_obj **items, int handle, float lock, const vector3 *pos) { crw_container_spawn_loot(n, items, handle, lock, pos); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn char_records_container_spawn_loot(_n: i32, _items: *mut u8, _handle: i32, _lock: f32, _pos: *const u8) {
-    extern "C" { fn _Z20container_spawn_lootiPP8item_objifPK7vector3() -> usize; }
-    _Z20container_spawn_lootiPP8item_objifPK7vector3();
+pub unsafe extern "C" fn char_records_container_spawn_loot(n: i32, items: *mut u8, handle: i32, lock: f32, pos: *const u8) {
+    extern "C" { fn _Z20container_spawn_lootiPP8item_objifPK7vector3(n: i32, items: *mut *mut core::ffi::c_void, handle: i32, lock: f32, pos: *const core::ffi::c_void); }
+    _Z20container_spawn_lootiPP8item_objifPK7vector3(n, items.cast(), handle, lock, pos.cast())
 }
 
 /// `float char_records_heading(const matrix *m) { float p, b, h; m->extract_angles(&p, &b, &h); return h; }`
@@ -270,11 +269,10 @@ pub unsafe extern "C" fn char_records_light_create(pos: *const u8, atten: f32, r
 }
 
 /// `void char_records_mp_broadcast_xp(Character *c, int xp) { crw_mp_broadcast_xp(c, xp); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn char_records_mp_broadcast_xp(_c: *mut u8, _xp: i32) {
-    extern "C" { fn _Z15mp_broadcast_xpP9Characteri() -> usize; }
-    _Z15mp_broadcast_xpP9Characteri();
+pub unsafe extern "C" fn char_records_mp_broadcast_xp(c: *mut u8, xp: i32) {
+    extern "C" { fn _Z15mp_broadcast_xpP9Characteri(c: *mut core::ffi::c_void, xp: i32); }
+    _Z15mp_broadcast_xpP9Characteri(c.cast(), xp)
 }
 
 /// `int char_records_mp_local() { return mp_local_player ? (int)(mp_local_player->flags & 1) : -1; }`

@@ -267,11 +267,11 @@ const _: () = assert!(core::mem::offset_of!(CastRequest, params) == 0x30 && core
 unsafe fn cast_mp(c: *mut u8, spell: i32, target: i32, target_pos: *mut u8, layer: i32, item: *mut u8, source_type: i32, power: f32) {
     extern "C" {
         fn rs_spells_spell_prepare_cast(out: *mut [u32; 13], caster: *mut u8, spell: i32, target: i32, item: *mut u8, source_type: i32, power: f32);
-        fn _Z18mp_spell_cast_syncP18spell_cast_request() -> usize; // mp_stub: takes no arguments
+        fn _Z18mp_spell_cast_syncP18spell_cast_request(req: *mut core::ffi::c_void);
         fn rs_spells_spell_cast_launch_effects(req: *mut u8);
     }
     let mut req = CastRequest { caster: c, spell, target, target_pos, layer, item: item as usize as u32, source_type, _unk1c: [0; 3], params: [0; 13] };
     rs_spells_spell_prepare_cast(&mut req.params, c, spell, target, item, source_type, power);
-    _Z18mp_spell_cast_syncP18spell_cast_request();
+    _Z18mp_spell_cast_syncP18spell_cast_request((&raw mut req).cast());
     rs_spells_spell_cast_launch_effects(&raw mut req as *mut u8)
 }
