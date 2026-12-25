@@ -52,3 +52,24 @@ hash) is left alone. Nothing is deleted.
 
 The list now also shows the packed `_script.tbl` and `_cscript.tbl` files, after the loose ones, without repeating a name.
 
+## Evidence (Observed, 2026-12-25)
+
+- Unit tests of `editor_backup.rs` (7): packed and loose files, two Saves in one second, a locked file, an incomplete file, a stopped Save, undo with foreign and locked files.
+- The 14 golden editor scenarios with the golden runs' settings (`[Fixes] Enabled=0`): every file and the list of changed files as in the golden set. (With the fixes on,
+  `editor-masad` places two navpoints up to half a metre elsewhere; that run differs in the settings, the cause was not traced.) Run before the last edit, which touches undo only.
+- `tools/repro/editor-clean.txt` (nothing loose): the three files are byte for byte the golden `editor-masad` ones, the second Save's script equals the first, and
+  after the level is loaded again the new creature stands there with the level and type of the script.
+- `tools/editor-player.mjs` (agent mode's own editor input off): `off`, `input`, `oldkey` on the Rust game, the C++ 64-bit build and Sum.exe with SummonerFix; `save`, `locked`, `cutscene` on
+  the Rust game. The input check there compares pictures, in which other things move too; the pictures of the C++ build and Sum.exe were looked at (the object list is open).
+- A new start with the editor off loads the edited script and has the creature; after undo the packed files are loaded and it is gone (file trace, state trace).
+- The locked file's message fits its window.
+
+## Not checked
+
+- A real full disk (the incomplete file is tested with a short file). A loss of power in the middle of the renames: the old files then lie in `working\`, and
+  the next Save keeps them as `<stamp>_unfinished\`; nothing puts them back by itself.
+- The VC6 `fixed` build: built (unresolved 0), not run. The Save of the C++ builds and Sum.exe is the original's and was not run here.
+- The two exported functions through the settings window (their Rust core was run on a real folder: `undo_in_folder`, an ignored test).
+- A game folder that needs administrator rights.
+
+The Save window proposes the level's name for a cutscene script too, also after another one was loaded (`masad_cscript.tbl` after `barbarian-intro`): not changed.

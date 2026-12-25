@@ -124,7 +124,7 @@ try {
       await run("postkey ScrollLock; wait 1000; click 236 422; wait 700"); await shot("cut-levels");
       await run("click 465 213; wait 700"); await shot("cut-list");
       await run("click 338 146; wait 450; click 546 242; wait 1500"); await shot("cut-loaded");
-      await run("click 186 421; wait 800"); await shot("cut-dialog");
+      await run("click 186 421; wait 800; click 507 189; wait 700"); await shot("cut-dialog");
       await run("click 546 217; wait 2500"); await shot("cut-saved");
       const t = tables(); check("cutscene: a _cscript.tbl was written", Object.keys(t).some((k) => /_cscript\.tbl$/i.test(k)), show(t));
       await stop();
