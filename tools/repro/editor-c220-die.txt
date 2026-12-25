@@ -1,8 +1,8 @@
 #save testsaves/playthrough/pt-01-masad-after-barbarian.sav
 #level masad
 #loose masad_script.tbl masad.tbl level_items.tbl
-# Round 17 (2026-12-25), edbug1: C220, second pointer. Die for a rat, which has no death move: the window stays empty, and Ok reads through NULL in
-# the original. Now it changes nothing.
+# Round 17 (2026-12-25), edbug1: C220, second pointer. Die for a cat, which has no death move: the window offers its other moves, and Ok reads
+# through NULL in the original. Now the chosen move is stored. (For a rat, without any move, the list is empty and Ok hidden.)
 atframe 300
 poke 5fbfd8 81
 wait 1500
@@ -27,7 +27,11 @@ wait 500
 click 659 440
 wait 500
 wait 300
-click 580 288
+drag 739 270 739 20
+wait 500
+drag 739 40 739 60
+wait 500
+click 580 290
 wait 300
 capture n
 wait 200
@@ -43,7 +47,7 @@ click 477 404
 wait 500
 capture a
 wait 200
-click 513 137
+click 513 149
 wait 500
 click 498 379
 wait 500

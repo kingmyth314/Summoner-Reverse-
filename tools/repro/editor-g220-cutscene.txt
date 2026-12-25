@@ -64,8 +64,6 @@ wait 200
 # the level action
 click 565 440
 wait 500
-click 448 326
-wait 500
 click 477 404
 wait 500
 click 513 149

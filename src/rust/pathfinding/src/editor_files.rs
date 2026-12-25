@@ -989,7 +989,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_sync_cutscene_button() {
     if cutscene_script_is_active() {
         ui_element_set_visible(g!(script_editor_cutscene_button), true);
     } else {
-        // EDITOR_FIX: C220 the hidden button does not stay pressed: without its script the editor edits the level script
+        // EDITOR_FIX: C220 the hidden button comes up (hidden it does not count as pressed, but the next cutscene script found it so)
         sh::ui_button_set_latched(g!(script_editor_cutscene_button), false);
         ui_element_set_hidden(g!(script_editor_cutscene_button), true);
     }
@@ -1137,7 +1137,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_save_button_cb(event: c_i
 pub unsafe extern "C" fn rs_editor_files_script_editor_show_script_dialog() {
     count(F_SHOW_SCRIPT_DIALOG);
     let mut name = [0 as c_char; 0x24];
-    // EDITOR_FIX: C220 no cutscene script loaded: the dialog is the level script's
+    // EDITOR_FIX: C220 no NULL write without a cutscene script (not reachable by the player: a hidden button does not count as pressed)
     if sh::ui_button_is_latched(g!(script_editor_cutscene_button)) && *cutscene_script_table() != 0 {
         strcpy(name.as_mut_ptr(), cutscene_script_table());
         let suffix = strstr(name.as_ptr(), cs(c"_cscript.tbl"));
@@ -1664,7 +1664,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_apply_action_params() {
     let tl = g!(script_editor_action_type_listbox);
     ui_element_set_disabled(g!(script_editor_action_window), true);
     sh::ui_listbox_set_sorted(tl, false);
-    // EDITOR_FIX: C220 OK on an empty list (a chicken has neither a death move nor moves to play) changes nothing
+    // EDITOR_FIX: C220 an empty list changes nothing (a rat has neither a death move nor moves to play; the window hides Ok then)
     if script_editor_action_list_kind != 1 && sh::ui_listbox_get_selected(tl).is_null() {
         return;
     }

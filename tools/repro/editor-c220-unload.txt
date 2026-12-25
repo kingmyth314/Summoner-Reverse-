@@ -2,7 +2,8 @@
 #level masad
 #loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
 # Round 17 (2026-12-25), edbug1: C220, third pointer. A cutscene script loaded, Cutscene Script pressed, then double-clicked with the right
-# button (unload), then Save. The original writes through NULL; now the button comes up and Save is the level script's.
+# button (unload), then Save, which is the level script's: also in the original (a hidden button never counts as pressed), so this pointer
+# could not fail. It did stay pressed, and was so again with the next cutscene script loaded; now it comes up.
 atframe 300
 poke 5fbfd8 81
 wait 1500

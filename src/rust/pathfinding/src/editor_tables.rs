@@ -350,8 +350,16 @@ pub fn rewrite_level_items(old: &[u8], level: &[u8], script: &[u8], own: &mut dy
         done = after;
         s.i = after;
     }
+    let mut blank = true;
     for r in new() {
+        if !blank {
+            put(&mut out, b"");
+        }
         r.iter().for_each(|l| put(&mut out, l));
+        blank = false;
+    }
+    // a second blank line that stood after the last record closes the new one
+    if !blank && past_blank(old, done) == done {
         put(&mut out, b"");
     }
     out.extend_from_slice(&old[done..]);
@@ -444,6 +452,10 @@ mod tests {
         assert_eq!(text(got), [start, "$Name: \"m-0\"\r\nchanged\r\n\r\n", &b, "new\r\n\r\n", NEXT, &rec("o-0", "m", "Far", ""), "#End\r\n"].concat());
         assert_eq!(seen, ["m-0", "m-2"]);
         assert_eq!(text(rewrite_level_items(old.as_bytes(), b"m", b"m", &mut |_| Own::Keep, &mut Vec::new)), old);
+        // two blank lines after the last record (masad): the new record goes between them, as the original writes it
+        let old = [start, &a, "\r\n", NEXT, "#End\r\n"].concat();
+        let got = rewrite_level_items(old.as_bytes(), b"m", b"m", &mut |_| Own::Keep, &mut || vec![vec![b"new".to_vec()]]);
+        assert_eq!(text(got), [start, &a, "new\r\n\r\n", NEXT, "#End\r\n"].concat());
     }
     #[test]
     fn items_of_a_level_without_a_section() {
