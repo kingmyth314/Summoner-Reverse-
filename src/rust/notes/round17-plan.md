@@ -25,6 +25,7 @@ The controller check with the owner stays last and is not part of this round's b
 | Step | What | Done when |
 |---|---|---|
 | 0 | The two unknowns above, in a test folder of its own. A list of all 146 keys: kept, dropped, or only for the original game | every key has an answer; a clean folder plays or the reason is known |
+| 0b | **The minimise fault** (found 2026-12-24 in both versions): `Mode=Exclusive` under OpenGL, minimise and restore during a movie; the window flips and can stay minimised. Fixed in the Rust and in `modern/display.cpp` | ten minimise and restore cycles, in a movie and in play: one minimise and one restore call each, never stuck (needs the owner's desktop) |
 | 1 | **One file for the player:** the game starts with sensible settings when there is no ini, and writes the ini when a setting is first changed | only `Summoner-x64.exe` added to a game folder: it plays, windowed and full screen, OpenGL and Vulkan |
 | 2 | **The settings window in Rust, inside the game's exe:** the six windows of `config.c` (keys, display, features, fixes, controller, cheats). `F10` opens it in play; `Summoner-x64.exe -settings` without the game | the same clicks in the C and the Rust window write byte-identical ini files, for every control; the running game takes key changes live as before |
 | 3 | **Only settings that do something** in that window: no switches for fixes that are always on; the opt-in fixes stay | every control shown is read by the game (a check in `tools/check.mjs`) |

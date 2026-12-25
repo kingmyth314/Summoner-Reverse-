@@ -2563,5 +2563,17 @@ decisions: `src/rust/notes/round16-plan.md`. The state before the clean-up is th
 
 ### Not covered (as of this round)
 
-- A real controller, and a new block on the owner's desktop: display modes, brightness (with five options scenarios that have no golden run) and movies with sound. Round 15's block passed on the exe before the clean-up.
+- A real controller (the owner put it off again on 2026-12-24).
+- The minimise fault below.
+
+**The block on the owner's desktop** (2026-12-24 22:17 to 23:02, 61 runs, and six repeats until 23:19; the settled C++ and the final Rust exe; the owner allowed it that evening). **Observed:**
+- Window, borderless, exclusive and exclusive at 1920x1080, OpenGL and Vulkan: every trace equal, but for one picture cell of 144 in one frame (exclusive 1080, Vulkan; the stray cell of round 15). The desktop's
+  mode, its gamma ramp and the sound devices were as before afterwards.
+- Brightness Ramp, Auto and Shader on both renderers: 6, 0 and 0 `SetDeviceGammaRamp` calls on both sides, pictures equal. Where the sound traces differ it is the channel number only
+  (`sound-trace-diff`: identical calls), and the C++'s own second run differs so too.
+- The five options scenarios without a golden run, twice on the C++ and once on the Rust exe: equal, channel numbers aside. They stay out of the golden set (these runs made no globals image).
+- Intro and credits with sound, OpenGL and Vulkan: 416 and 4,548 frames, 319 and 3,483 audio blocks, none dropped, on both sides.
+- **A fault in our own full-screen code, in the C++ as in the Rust:** with `[Display] Mode=Exclusive` under OpenGL, minimising and restoring the game while a movie plays makes the window flip between
+  minimised and restored 1 to 17 times, and in one run of four on each side it stayed minimised. Vulkan did it in none of its two runs, and round 15's block did not show it. The likely cause is
+  `modern_window_activate` calling `ShowWindow` from inside the activation message, which sends the next one (**Inferred** from the code). Not fixed yet: round 17.
 - 3D sound and EAX, the texture pack, a sound device unplugged during play (as in round 15).

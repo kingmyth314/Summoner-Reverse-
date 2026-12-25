@@ -39,4 +39,5 @@ After the switch: SummonerFix into the game's code, the script editor for player
   reported). A table that did not change is not repeated in the dump, so its last dump counts.
 - **Step 5, replays done:** 417 OpenGL (381 equal, 36 explained), 14 editor, 30 Vulkan (28 equal, 2 explained, 0 validation messages): the table is in `docs/future/rust-port.md`, round 16.
   `writer-hud-keys` and `features-widescreen-keys` post Ctrl+S, whose effect depends on the window's focus in both builds: judge them only when nothing else runs, against a run of the C++ made the same way.
-- **Left:** the block on the owner's desktop, the controller, the push.
+- **Pushed** 2026-12-24 22:15 with the tag; GitHub's CI passed (9 min 24 s). **The block on the owner's desktop** passed the same evening; it found the minimise fault (both versions; `docs/future/rust-port.md`, round 16).
+- **Left:** the controller.
