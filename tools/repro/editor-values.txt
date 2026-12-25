@@ -1,0 +1,69 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+# Round 17 (2026-12-25): Save without an edit must not change the script. Three levels, each loaded, saved, loaded again and saved again. The
+# running game scales the creatures to the party (sewer, Liangshan: "+Level:") and changes their type (Liangshan's General Wentao, Catacombs' Carados,
+# masad's barbarian: "+Monster"); the original's Save writes those values. The 64-bit Rust game only (packed files). Run with tools/editor-run.mjs.
+# Expected: for each level NAME_script.tbl equal to NAME_script.tbl.bak, and every $Name: record's +Monster, +Boss and +Level: as in tables.vpp
+# (the packed file is also in data\editor-backups\<date>\NAME\packed). Compare with tools/editor-values.mjs OUTDIR --game DIR.
+atframe 200
+poke 5fbfd8 01
+wait 300
+level sewer sewer
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+poke 5fbfd8 01
+wait 300
+level sewer sewer
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+poke 5fbfd8 01
+wait 300
+level Catacombs Catacombs
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+poke 5fbfd8 01
+wait 300
+level Catacombs Catacombs
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+poke 5fbfd8 01
+wait 300
+level Liangshan Liangshan
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+poke 5fbfd8 01
+wait 300
+level Liangshan Liangshan
+wait 5000
+poke 5fbfd8 81
+wait 800
+click 186 421
+wait 800
+click 546 217
+wait 1500
+atframe 3600

@@ -1792,11 +1792,13 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
     } else {
         return false;
     };
+    let before = (rd::<i32>(sel_object(), CH_TYPE), rd::<i16>(sel_object(), CH_LEVEL));
     if team != character_get_team(sel_object()) {
         character_set_team(sel_object(), team);
         let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
         wr::<i32>(sel_object(), CH_TYPE, ty);
     }
+    let now = || (rd::<i32>(sel_object(), CH_TYPE), rd::<i16>(sel_object(), CH_LEVEL));
     if rd::<i32>(sel_object(), CH_TYPE) == CH_TYPE_PARTY {
         ui_element_set_disabled(g!(script_editor_creature_window), true);
         return true;
@@ -1816,6 +1818,8 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) & !0x400000);
     }
     character_scale_stats_to_level(sel_object());
+    // EDITOR_FIX: G314 Save writes the script file's type and level for a character unless they were changed here (editor_values.rs)
+    crate::editor_values::values().edited(rd::<i32>(sel_object(), CH_HANDLE), before, now());
     ui_element_set_disabled(g!(script_editor_creature_window), true);
     true
 }

@@ -635,7 +635,8 @@ picks its own "selected" character, not a cheats matter.
 | `[Debug] CaptureEvery` | 0 | Seconds between back-buffer captures (`summonerfix-capture-N.bmp`) |
 | `[Debug] FakeUptimeDays` | 0 | Testing only: the game sees this many days of Windows uptime (25+ reproduces the cutscene timer bug) |
 | `[Debug] TestSaves` | 0 | Testing: 1 = save and load in `Summoner/savetest` (the `"savegame"` folder name at `0x594b00` becomes `"savetest"`), so the player's saves are never touched |
-| `[Debug] ScriptEditorKey` | none | Key that toggles the built-in level script editor in game (for modders; its Save writes into the data folders) |
+| `[Editor] Enabled`, `Key` | 0, `ScrollLock` | Since 2026-12-25: 1 = the key opens and closes the built-in level script editor in play, and its windows answer the mouse and the keys. **With `Sum.exe` its Save has the original's bugs and can lose data**: copy the data folder first ([Script editor](../sum-exe/script-editor.md#what-save-can-break)) |
+| `[Debug] ScriptEditorKey` | none | The older key for the same editor; works whatever `[Editor] Enabled` says |
 | `[Game] CameraZoomMax` | (empty) | Camera zoom-out limit; the game's is 1.0, Timeslip used 3 |
 | `[Game] SkipIntroMovies` | 0 | 1 = skip the Volition and EAX logo movies at start-up (the credits movie still plays) |
 | `[Game] InteractRange`, `ContainerRange` | (empty) | How far away you can talk to or use things, and open containers, in world units (game: 5) |
@@ -643,7 +644,7 @@ picks its own "selected" character, not a cheats matter.
 | `[Game] SpeedKey`, `SpeedFactor`, `SpeedMode` | `F11`, 3, `Toggle` | Run the game faster (1-8x): `Toggle` = press to switch on/off, `Hold` = while held; `none` disables the key |
 | `[Game] SpeedBadge` | 1 | 0 = no "FAST x3" badge while fast mode is on (2026-11-10; also the 64-bit build; config app: **Display / resolution...**) |
 | `[Display] FieldOfView` | (empty) | In-game field of view in degrees, the horizontal angle of the 4:3 view (40-110; the game's is 73.74); wide screens see more at the sides. Also the rebuilt builds (2026-11-10; config app: **Display / resolution...**) |
-| `[Game] ConfigKey` | `F10` | Opens `SummonerFixConfig.exe` while playing; `none` disables it |
+| `[Game] ConfigKey` | `F10` | Opens `SummonerFixConfig.exe` while playing; `none` disables it. The 64-bit Rust game opens its own settings window instead (since 2026-12-25) |
 | `[KeyBindings]` | (empty) | `PhysicalKey=GameKey` lines, e.g. `E=I`; key names or hex scan codes |
 | `[Registry]` | | Values the game saved (`Version\*`, and later options) |
 

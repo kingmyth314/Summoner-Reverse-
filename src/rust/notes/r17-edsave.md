@@ -55,8 +55,7 @@ The list now also shows the packed `_script.tbl` and `_cscript.tbl` files, after
 ## Evidence (Observed, 2026-12-25)
 
 - Unit tests of `editor_backup.rs` (7): packed and loose files, two Saves in one second, a locked file, an incomplete file, a stopped Save, undo with foreign and locked files.
-- The 14 golden editor scenarios with the golden runs' settings (`[Fixes] Enabled=0`): every file and the list of changed files as in the golden set. (With the fixes on,
-  `editor-masad` places two navpoints up to half a metre elsewhere; that run differs in the settings, the cause was not traced.) Run before the last edit, which touches undo only.
+- The 14 golden editor scenarios with the golden runs' settings (`[Fixes] Enabled=0`): every file and the list of changed files as in the golden set. Run before the last edit, which touches undo only.
 - `tools/repro/editor-clean.txt` (nothing loose): the three files are byte for byte the golden `editor-masad` ones, the second Save's script equals the first, and
   after the level is loaded again the new creature stands there with the level and type of the script.
 - `tools/editor-player.mjs` (agent mode's own editor input off): `off`, `input`, `oldkey` on the Rust game, the C++ 64-bit build and Sum.exe with SummonerFix; `save`, `locked`, `cutscene` on
@@ -73,3 +72,31 @@ The list now also shows the packed `_script.tbl` and `_cscript.tbl` files, after
 - A game folder that needs administrator rights.
 
 The Save window proposes the level's name for a cutscene script too, also after another one was loaded (`masad_cscript.tbl` after `barbarian-intro`): not changed.
+
+## Follow-up (2026-12-25): the two navpoints that moved, and what Save does to numbers
+
+**The navpoints: the click, not Save (Observed).** It is no `[Fixes]` key: without the `[Fixes]` section the golden settings give the golden positions. It is
+`[Display] GameWidth` / `GameHeight`: 1024x768 in the golden settings, Auto (the screen's shape) without them. The 4:3 picture stands in the middle of a wide screen, the
+automatic one fills it, so the scenario's fixed pixel shows another piece of ground. The camera is the same bit for bit before both clicks, and in the automatic size the
+new point stands under the cursor (picture). Nothing changed. Compare the editor scenarios with the golden files at `GameWidth=1024`, `GameHeight=768` only.
+
+**Positions survive Save and load (Observed).** Masad with the edits, automatic size: all 114 navpoints read from memory before Save, from the file and from memory after the level is
+loaded again: at most 0.005 apart, the file's two decimals; heading, layer, type and item the same. Without edits on nine more levels (1,466 navpoints: IonaExt02, Wolong2, lenele1aa,
+sewer, Catacombs, rand-hills01, KhosaniLab2, Liangshan, jadetemple): every position as in the packed file, orientations within 0.000001.
+
+**Save writes the running game's values: a new bug of the original, fixed in the Rust (`EDITOR_FIX: G314`, `editor_values.rs`).** `script_write_objects` (0x4e9ce0) takes
+a character's type and level from the living character. On entering a level `level_script_init` (0x4cc7e0) gives every creature not above the leader 0.8 to 1.2 times the leader's
+level, and the script action "turn hostile" and a death change the type. A Save without an edit so wrote other `+Level:` numbers and added or dropped `+Monster`:
+sewer 7 levels, other ones again at the next Save; Liangshan 15 levels, 16 to 19 became 20, and General Wentao's `+Monster`; Catacombs Carados'; Masad the barbarian's.
+Now the parser notes both values, the creature window's OK forgets the ones the player changed, and Save writes the noted ones. The writer itself is unchanged: its caller
+puts the values into the character for the time of the call. In the window the level box still shows the running game's level; OK without changing it keeps the file's.
+The C++ builds and Sum.exe keep the bug (from the code; not run there).
+
+Scenario `tools/repro/editor-values.txt`, checked by `tools/editor-values.mjs` against `tables.vpp`.
+
+**Runs (Observed 2026-12-25, the 64-bit Rust game).** The three levels of the scenario and the nine-level runs: every `+Level:`, `+Monster`, `+Boss`, `+Team:` and `+Hidden` as packed,
+the second Save the same bytes. The one difference left there is sewer's four `+Prop: "Dagger"` lines (G227, not fixed on this branch).
+`tools/repro/editor-level.txt`: a creature from the file set to level 9 in the window: only its `+Level:` changes, 3 to 9.
+The 14 golden scenarios: `editor-actions-1` to `-3`, `editor-masad` and `editor-console` differ from the golden files in one line, the barbarian's false `+Monster`, now gone;
+`editor-objects` and `editor-c222` in that line and in what r17-edbug2.md predicts; `editor-door-1` to `-3` only in what it predicts; the other four are the same.
+Unit tests 310 pass. Not run: a type (team) changed in the window on a creature from the file (unit test only), and a cutscene script whose creatures changed.

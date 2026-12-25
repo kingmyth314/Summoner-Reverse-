@@ -1,5 +1,7 @@
 # editor-trial: the script editor played and its files compared (round 12, 2026-12-20)
 
+*Updated 2026-12-25:* the owner decided: every version has the editor as a setting (`[Editor] Enabled`), and it gets the input then, not only in agent mode. See `r17-edsave.md`.
+
 The script editor (game_flags `0x80`, `game/unnamed_script_editor_0x4de0b0.cpp`, [docs](../../../docs/sum-exe/script-editor.md))
 is ported in round 13 (owner, 2026-12-20). This trial ported nothing: it made the editor testable and compared the
 files our C++ editor writes with the files Sum.exe writes.

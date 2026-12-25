@@ -66,7 +66,8 @@ for (const d of dirs) mkdirSync(d, { recursive: true });
 const list = () => new Map(dirs.flatMap((d) => readdirSync(d, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => {
   const p = join(d, e.name); let s; try { s = statSync(p); } catch { return null; }
   // the tables by their bytes: the 64-bit build's repeatable runs give every file it writes the same date
-  return [p, `${s.size} ${/\.(tbl|bak|int)$/i.test(p) ? createHash("sha1").update(readFileSync(p)).digest("hex") : s.mtimeMs}`];
+  // a Save renames its N.int while the watcher looks: gone between the list and the read is no error (2026-12-25)
+  try { return [p, `${s.size} ${/\.(tbl|bak|int)$/i.test(p) ? createHash("sha1").update(readFileSync(p)).digest("hex") : s.mtimeMs}`]; } catch { return null; }
 }).filter(Boolean)));
 const size = () => { let n = 0; for (const v of list().values()) n += Number(v.split(" ")[0]); return n; };
 
