@@ -689,6 +689,10 @@ mod game {
     pub unsafe extern "C" fn rs_cutscene_load_data(this: *mut Cutscene, e: *mut Entry) -> bool {
         count(C_LOAD_DATA);
         let mut ok = true;
+        // RUST_FIX: K190. The handle of the last soundtrack stays after cutscene::unload freed it, and an entry without
+        // $Soundtrack (the dragon summons) never sets it: shot 0 then streamed whatever sound has that slot by now (a music
+        // track, restarted), and the unload freed it. Reset here, before anything can fail and unload.
+        (*this).soundtrack_sound = -1;
         if e.is_null() {
             ok = false;
         } else {
