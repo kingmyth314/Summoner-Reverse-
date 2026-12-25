@@ -135,6 +135,7 @@ Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was
 | G70 | A cutscene that starts while a summon is still about to appear no longer spoils later summons of that kind |
 | K171 | Picking a lock that is already open says "This door already unlocked." and plays no unlock sound |
 | K190 | The boss music comes back after a dragon summon |
+| G214 | The Phoenix on foot goes to the other side of two fallen party members when the first side is blocked, instead of walking off across the level |
 | K293 | Characters keep their talking animation in conversations of more than 64 lines |
 | K294 | A sound that ends while it fades no longer cuts off the next one, or keeps its channel for good after a cutscene |
 | K210 | Snow falls evenly ahead of you, also when you walk east |

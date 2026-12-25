@@ -988,7 +988,7 @@ areas; whether a retail fight reaches that was not checked. D7503.
 | G211 | A party member on the Support combat style (Flece by default) ends up attacking a random enemy: its group order always adds an attack on the first enemy of the shuffled list after the target it chose | `ai_group_think_style1` `0x493290` | **Observed** code and in game (2026-10-17) | Fixed (`bugfix.c`, `[Fixes] SupportAiTarget`) |
 | G212 | An AI healer casts Protect on the party as soon as two members are unblessed and one of them is hurt or attacked, not when more than two need it | `ai_group_think_caster` `0x4936c0` | **Observed** code; the doubled count seen in game (2026-10-17) | Fixed with C210 (`[Fixes] AiBlessCount`) |
 | G213 | In the mounted Serpent fight (stage 1), after the Serpent changes target its "is this target asleep" test looks at the first or second hero in its list instead, so it may knock back a sleeping new target or leave an awake one for another | `serpent_choose_attack` `0x496330` | **Observed** code and in game (2026-10-18) | Fixed (`bugfix.c`, `[Fixes] SerpentSleepTest`) |
-| G214 | In the on-foot Phoenix fight (stage 3), when two party members lie knocked down and the point beside them has no path, the Phoenix walks for up to 5 s toward the mirror image of that point through the level origin | `phoenix_reposition_update` `0x497da0` | **Observed** code, *inferred* effect | No |
+| G214 | In the on-foot Phoenix fight (stage 3), when two party members lie knocked down and the point beside them has no path, the Phoenix walks for up to 5 s toward the mirror image of that point through the level origin | `phoenix_reposition_update` `0x497da0` | **Observed** code, *inferred* effect; **Observed** in the Rust game 2026-12-25: he walks about 24 m away | In the [64-bit Rust game](../rust-game-fixes.md) only |
 | G215 | The Phoenix Rider's Inferno (stages 1 and 3) hits its target once for every party member, and knocks every party member down for 5-10 s wherever they stand | `phoenix_special_strike` `0x499890` | **Observed** code, retail data and in game (2026-10-17) | Fixed (`bugfix.c`, `[Fixes] PhoenixInferno`) |
 | G216 | The Tiger Rider's choice among several heroes it sees uses only the last hero's threat as the common base of the weights, not the sum, so it leans harder toward the heroes that hurt it than the other boss pickers do | `tiger_pick_target` `0x49b0a0` | **Observed** code, *inferred* effect | No |
 | G230 | Latent: when all five goal slots of a character are in use, a new order whose priority is not above the lowest one is not stored but overwrites that order's target, point, spell or radius, so the character can attack, follow or walk to the wrong place | `ai_goal_alloc` `0x476020`, `ai_goal_add` `0x476190` | **Observed** code, *inferred* effect | No |
@@ -1002,9 +1002,9 @@ areas; whether a retail fight reaches that was not checked. D7503.
 | G227 | The script editor's Save drops every `+Prop:` line (the item a scripted character holds): 18 lines in 7 retail scripts (`sewer`, `IonaEXT`, `lenele2aa`, `lenele2aa_m1`, `Rand-grassland01_v3`, `_v4`, `_v5`) | `script_write_objects` `0x4e9ce0`, `script_parse_objects` `0x4dba30` | **Observed** code and retail data (2026-12-25: **Observed** in the Rust build that still had the bug) | In the [64-bit Rust game](../rust-game-fixes.md#the-script-editor) only |
 | G228 | In multiplayer, Pyrul's wall of fire is always followed by a meteor storm | `pyrul_fire_attack` `0x4b9670` | **Observed** code and data, *inferred* effect | No |
 | G229 | An AI healer (party Healer / Healer-Caster members and enemy healers) casts a support spell only with a chance equal to the largest single share of the scores, and prefers the first candidates in its list | `ai_choose_support_spell` `0x4bea80` | **Observed** code and in game (2026-10-18) | Fixed (`bugfix.c`, `[Fixes] SupportSpellPick`) |
-| G240 | Wraiths choose the target of Life Drain from scores that still hold the previous spell test's values, which pushes the choice towards the first candidates | `ai_consider_life_drain` `0x4bf5a0` | **Observed** code, *inferred* effect | No |
+| G240 | Wraiths choose the target of Life Drain from scores that still hold the previous spell test's values, which pushes the choice towards the first candidates | `ai_consider_life_drain` `0x4bf5a0` | **Observed** code, *inferred* effect; 2026-12-25: **no effect found**, by the code: the scores do not change the target or the spell | No (no effect found) |
 | G241 | Enemy casters decide whether to cast meteor storm or inferno from stale stack values instead of the party members' distances | `ai_combat_cast_frame` `0x4bfaa0`, `ai_consider_area_spell` `0x4befe0` | **Observed** code and in game (2026-10-18), *inferred* effect | Fixed (`bugfix.c`, `[Fixes] AreaSpellDistances`) |
-| G242 | When a straight move crosses more than one layer-transition edge, the game takes the crossing nearest in x only, which can put a path, a walk test or a scripted avoid spline on the wrong floor layer | `pf_first_edge_crossing` `0x4a53d0` | **Observed** code, *inferred* effect | No |
+| G242 | When a straight move crosses more than one layer-transition edge, the game takes the crossing nearest in x only, which can put a path, a walk test or a scripted avoid spline on the wrong floor layer | `pf_first_edge_crossing` `0x4a53d0` | **Observed** code, *inferred* effect; 2026-12-25: wrong only for a move exactly along z, and there the original's answer is mostly the better one | No (left on purpose) |
 | G243 | Latent: when a new avoidance obstacle that merges two or three avoidance polygons cannot be clipped against the walls, all but the first merged polygon keep their corners switched off, so paths no longer go around those areas until they are rebuilt | `avoid_create_obstacle_polys` `0x4a9440` | **Observed** code, *inferred* effect | No |
 | G250 | The Tentacle Beast's tentacles never pick up and throw a party member, although the move ("Luminar grab" / "Luminar throw") is in `Tentacle Beast.tbl`; they only swipe and squeeze | `tentacle_beast_ai_select_action` `0x4c6520` | **Observed** code and retail data, *inferred* effect | Off as shipped; SummonerFix `[Experimental] TentacleGrab=1` makes it work ([future project](../future/tentacle-grab.md)) |
 | G251 | Latent: a tentacle swipe that hits five party members at once makes that tentacle unkillable: at 0 HP it never plays its death move or counts as lost | `tentacle_collect_area_hits` `0x4c77c0`, `tentacle_beast_check_stage` `0x4c7360` | **Observed** code, *inferred* effect | Bounded with `[Experimental] TentacleGrab=1` (the only case that makes it likely) |
@@ -1579,6 +1579,10 @@ kept knocked down and the first path forced to fail (`pokecode 497f49 eb`); the 
 principle: at `0x497f5b` compute `2 x mid - point` (point at `[esp+0x1c]`, midpoint at `[esp+0x34]`) instead of the
 negation.
 
+**Reproduced 2026-12-25** in the 64-bit Rust game (`tools/repro/phoenix-other-side.txt`; the harness places the party and knocks two
+members down): the Phoenix walks about 24 m away (**Observed**). Fixed there: he goes to the other side of the pair and attacks, so
+his next attack comes about 2 to 4 s sooner in this case.
+
 **G215. One distance for everyone.** [notes 12] For spell `0x1e` (`inferno`) the move trigger walks
 `party_list`, and for every living member compares the squared distance **between the target and the boss**
 (`[esi+0x10]` minus `[edi+0x10]`, `0x499900`..`0x49992f`) with the spell's distance squared (`spells[0x1e]`
@@ -1726,6 +1730,10 @@ tests first store 0 (`ai_consider_blind_or_silence` `0x4beee9`). `ai_choose_offe
 after blind/silence, the two area spells, power leech and death (`0x4bf854`..`0x4bf916`), whose normalised values are
 still in `+0x08`.
 
+**Correction, 2026-12-25:** the leftover scores are there, but we found no effect. The function returns only a spell number and the spell
+goes to the current target, and the scores do not decide whether it casts (**Observed** in the code, not in a running fight). The retail
+tables have no enemy wraith either, only Joseph's summon and the friendly Munorus. Not fixed.
+
 **G241. Distances that are never written.** For a caster that is not a party member, `ai_combat_cast_frame` builds
 the offensive candidates from `cur_character`'s group and stores only the character (`mov [ebp], eax`,
 `0x4bfda4`..`0x4bfdde`); the healer branch above stores a distance at `+0x04` as well (`0x4bfc6d`..`0x4bfc7d`).
@@ -1747,6 +1755,11 @@ segment start, computed as `dx * dx + dx * dx` (`fsub [esp+0x14]; fst [esp+0x38]
 fmul [esp+0x38]; faddp` at `0x4a5447`..`0x4a5462`): the z term is the x term again. Callers: `pf_trace_edge_crossings`,
 `pf_straight_walk_clear`, `pf_mark_nodes_visible_from_point`, `ai_probe_move_for_walls`, `script_build_avoid_spline`.
 Only crossings out of the given layer count (`0x4a5441`), so it matters where a move leaves a layer over two edges.
+
+**Correction, 2026-12-25:** all crossings lie on one straight line, so the distance in x alone orders them correctly unless the move runs
+exactly along z. Checked on the path data of 47 levels (**Observed**): no difference in 246,298 other segments with a choice; 53,951 of
+56,172 segments exactly along z differ, and there the "fixed" answer is mostly the worse one (TempleInt: only the original's valid in 21,346,
+only the other's in 29), except in `eleh` (48 against 693). No difference in at least 7.45 million calls of 257 recorded runs. Left as it is.
 
 **G243. Flags set for all, cleared for one.** Before clipping the merged polygon, `avoid_create_obstacle_polys` sets
 flag 8 (`AVOID_SEGLIST_OFF`) on the segment list of every merged polygon (`or ecx, edi` with `edi` = 8,
@@ -1989,7 +2002,7 @@ the 64-bit build both paid Hero's Platemail and 20,000 XP; without the fix, noth
 | K222 | In the script editor's door window, Enter in the sound name box takes the focus from the key item box instead of leaving the sound box | `script_editor_door_sound_inputbox_cb` `0x4ebb20` | **Observed** code | In the [64-bit Rust game](../rust-game-fixes.md#the-script-editor) only |
 | K223 | Latent: a Pyrul model without a `$missile01` tag would fire his missiles from bone -1 (memory before the bone array) instead of from his own frame | `pyrul_get_missile_origin` `0x4b95f0` | **Observed** code and retail data, *inferred* effect | No |
 | K250 | Latent: a blob shadow that falls on eight level objects is drawn on none of them, and on nine to fifteen only on the last few | `projector_collect_lobj_faces` `0x4c0250`, `shadows_render` `0x4a4360` | **Observed** code, *inferred* effect | No |
-| K251 | When Evil Urath leaps across more than one obstacle edge, his rise is fitted to the last edge found, not the nearest, so the arc can be too flat or too steep | `evil_urath_leap_check_path` `0x4c4200` | **Observed** code, *inferred* effect; retail path data not checked | No |
+| K251 | When Evil Urath leaps across more than one obstacle edge, his rise is fitted to the last edge found, not the nearest, so the arc can be too flat or too steep | `evil_urath_leap_check_path` `0x4c4200` | **Observed** code, *inferred* effect; retail path data not checked; 2026-12-25: no effect found in the retail level | No (no effect found) |
 | K252 | Latent: a multiplayer character file whose name has 32 or more characters shows the name with junk after it in the character list | `File__read_string` `0x525ee0`, `mp_player_file_read_summary` `0x46d450` | **Observed** code, *inferred* effect | No |
 | K260 | With the `DirectSound` sound setting (the default, no DirectSound3D), sounds placed in the world (footsteps, weapon hits, spells, moves, doors, loot, voices) play at the sound-effects volume squared: at half volume they play at a quarter, while menu clicks follow the slider; level ambient loops start that way until their next volume update | `snd_play_3d` `0x521480`, `snd_calc_volume_3d` `0x520fa0`, `snd_play` `0x520d50` | **Observed** code, *inferred* effect | Fixed (`bugfix.c`) |
 | K261 | Latent: a saved EAX settings file (`<level>.eax` in `data\internal`) sets the listener flags to the bits of its air-absorption value; all 49 retail `.eax` files carry -5.0 there, but the game never reads them from `tables.vpp` | `eax_get_listener_props` `0x522240`, `eax_save_props` `0x5220e0`, `eax_load_props` `0x522420` | **Observed** code and retail data, *inferred* effect | No |
@@ -2724,6 +2737,9 @@ the outputs and then still calls `character_instance__get_bone_world_transform` 
 keeps the smallest in a local (`[esp + 0x10]`, `0x4c4329`..`0x4c4334`) that is never read again. The return value
 (`*out < FLT_MAX`, `0x4c435b`..`0x4c4374`) is still right. `evil_urath_ai_leap_rise` computes the rise speed and the
 peak from `*out` (`0x4c48f3`..`0x4c491c`, `0x4c49e6`..`0x4c4a64`).
+
+**2026-12-25:** no effect found in the retail level. In TempleInt2 every sampled leap between the floor and his balcony points crosses only
+one distinct edge, and so did the five leaps of the recorded runs (**Observed**). Not fixed.
 
 **K252. The terminator goes one past.** `File::read_string(buf, max, ...)` stores up to `max` characters and then
 writes the NUL at `buf[max]` (`0x525f4a`..`0x525f54`); `FileReader::read_string` does the same

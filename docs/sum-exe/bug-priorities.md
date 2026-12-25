@@ -191,7 +191,7 @@ for those the fix also needs a decision on what the game should do.
 | 85 | V10 | Parser line numbers count skipped lines twice | 1 | 4 | Break a table, read the error's line number | tiny | 4 |
 | 86 | V40 | Game stage 19 sets `trapped_luminar` on the wrong level | 1 | 4 | `gamestage 19`, read the flag | tiny | 4 |
 | 87 | G241 | Enemy casters decide meteor storm / inferno from unwritten stack distances | 2 | 2 | Fight an enemy caster with meteor storm; log the area-spell test | small | 4 |
-| 88 | G242 | Layer-crossing search uses dx twice (no dz), so paths can pick the wrong floor layer | 2 | 2 | Needs a level with stacked layers and a move across two edges | small | 4 |
+| 88 | G242 | Layer-crossing search uses dx twice (no dz), so paths can pick the wrong floor layer (2026-12-25: only for moves exactly along z; left on purpose) | 2 | 2 | Needs a level with stacked layers and a move across two edges | small | 4 |
 | 89 | G271 | Effect slots keep their old spell number, so AI skips fireball while no fire spell burns | 2 | 2 | Needs a status holder to reuse a fireball slot; log `fx` slots | small | 4 |
 | 90 | K11 | **Kept by decision 2026-10-18** (the camera angle stays). Dialogue camera side offset uses an uninitialised y | 2 | 2 | Talk to NPCs; compare camera positions | small | 4 |
 | 91 | K294 | A sound that ends during a fade leaves the channel flagged; the next sound there is cut off | 2 | 2 | Needs a fade that outlives its sound; log channels | small | 4 |
@@ -332,7 +332,7 @@ for those the fix also needs a decision on what the game should do.
 | 226 | V261 | Sound with minimum range 0 takes a new slot each lookup; long names overflow | 1 | 3 | Modded sound table | small | 3 |
 | 227 | G52 | A path to a goal outside the walkable area usually fails instead of stopping at the edge | 1 | 3 | Order a move outside the area (needs a click there) | medium | 3 |
 | 228 | G216 | Tiger Rider's target weights assign the base instead of summing it; mild | 1 | 2 | Tiger fight with several heroes; log weights | tiny | 2 |
-| 229 | G240 | Wraith Life Drain target scores add to stale values from earlier tests | 1 | 2 | Fight a Wraith; log scores | tiny | 2 |
+| 229 | G240 | Wraith Life Drain target scores add to stale values from earlier tests (2026-12-25: no effect found) | 1 | 2 | Fight a Wraith; log scores | tiny | 2 |
 | 230 | K16 | Animation reset clears only 25 of 100 weights | 1 | 2 | Needs more than 25 weights in use | tiny | 2 |
 | 231 | K18 | Paging out popup model slot 18 can drop another slot's model | 1 | 2 | Needs the rare slot use | tiny | 2 |
 | 232 | K161 | "Insert CD #2" box sits in the lower half | 1 | 2 | Remove the CD #2 data from the data path | tiny | 2 |
@@ -349,12 +349,12 @@ for those the fix also needs a decision on what the game should do.
 | 243 | C230 | A queued cast-at-target order whose target is gone crashes while a level cutscene script runs | 1 | 2 | Needs a queued order and a target removed during a cutscene; timing | small | 2 |
 | 244 | C232 | The game camera crashes without a target | 1 | 2 | No known retail path; needs a hook | small | 2 |
 | 245 | G60 | Chat server connection failing at once is never reported; the lobby retries every frame with a new socket | 1 | 2 | Point the chat server at a refusing address | small | 2 |
-| 246 | G214 | On-foot Phoenix walks toward a point mirrored through the level origin when the side point has no path | 1 | 2 | Phoenix stage 3, two members down, blocked side point | small | 2 |
+| 246 | G214 | On-foot Phoenix walks toward a point mirrored through the level origin when the side point has no path (2026-12-25: reproduced, fixed in the Rust game) | 1 | 2 | Phoenix stage 3, two members down, blocked side point | small | 2 |
 | 247 | G243 | A merged avoidance polygon that fails clipping leaves the other polygons' corners off | 1 | 2 | Needs overlapping avoidance areas near walls | small | 2 |
 | 248 | G290 | A ray against an object with more than 128 pending tree nodes misses faces | 1 | 2 | Needs a very complex level object | small | 2 |
 | 249 | K51 | OpenGL: a tint on a 2D bitmap, line or polygon wraps bright colours | 1 | 2 | No retail tint above 1; SummonerFix players use OpenGL | small | 2 |
 | 250 | K250 | A blob shadow over eight level objects is drawn on none | 1 | 2 | Needs a spot with eight objects under a character | small | 2 |
-| 251 | K251 | Evil Urath's leap uses the last edge instead of the nearest | 1 | 2 | Evil Urath fight near several edges | small | 2 |
+| 251 | K251 | Evil Urath's leap uses the last edge instead of the nearest (2026-12-25: no effect found in the retail level) | 1 | 2 | Evil Urath fight near several edges | small | 2 |
 | 252 | K262 | A steeply turned ground node gives a spell ground effect a NaN orientation | 1 | 2 | Needs such a node | small | 2 |
 | 253 | K263 | Projected-texture spot lights light outside range and leave the texture locked | 1 | 2 | No retail projected spot light | small | 2 |
 | 254 | K271 | An effect lamp glow can shine through one occluding object | 1 | 2 | Torch effect behind a level object; capture | small | 2 |
