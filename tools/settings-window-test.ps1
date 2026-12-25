@@ -339,7 +339,7 @@ try {
   $w = $rApp.Open(135); $rApp.SetRow($w, 138, 1); [void]$rApp.Finish($w, 145)
   Expect 'a size with its height' (Read-Ini $rIni) "[Display]`r`nMode=Window`r`nGameWidth=1024`r`nGameHeight=768`r`n"
   # the script editor
-  $w = $rApp.Open(125); $rApp.Click($w, 500); Expect 'editor without a key refused' $rApp.Finish($w, 132) 'False'
+  $w = $rApp.Open(125); Expect 'editor key shown' $rApp.GetText($w, 501) 'ScrollLock'; $rApp.Click($w, 500); $rApp.SetText($w, 501, ''); Expect 'editor without a key refused' $rApp.Finish($w, 132) 'False'
   $rApp.SetText($w, 501, 'MouseLeft'); Expect 'editor on a mouse button refused' $rApp.Finish($w, 132) 'False'
   $rApp.SetText($w, 501, 'F9'); Expect 'editor saved' $rApp.Finish($w, 132) 'True'
   Expect 'editor settings' ((Read-Ini $rIni) -replace '(?s)^.*(?=\[Editor\])', '') "[Editor]`r`nEnabled=1`r`nKey=F9`r`n"

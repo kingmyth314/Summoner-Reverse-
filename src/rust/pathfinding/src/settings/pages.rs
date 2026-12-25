@@ -285,15 +285,14 @@ mod features {
     static EDITOR_KEY: Key = key!("Editor", "Key");
     const EDITOR_ENABLED_ID: i32 = 500;
     const EDITOR_KEY_ID: i32 = 501;
-    /// What the field shows when the ini has no key.
-    const EDITOR_KEY_DEFAULT: &str = "";
+    const EDITOR_KEY_DEFAULT: &str = "ScrollLock";
     const EDITOR_Y: i32 = 266;
 
     fn editor_create(w: HWND) {
         check_box(w, EDITOR_ENABLED_ID, "Script editor (Volition's level editor, opened with a key in play)", 10, EDITOR_Y, W - 20);
-        label(w, "Key that opens it (key name, e.g. F9):", 10, EDITOR_Y + 27, 400);
-        edit(w, EDITOR_KEY_ID, 420, EDITOR_Y + 24, 60);
-        label(w, "Its Save changes the game's level files. The game keeps backups of the files it replaces.", 10, EDITOR_Y + 52, W - 20);
+        label(w, "Key that opens and closes it (key name; applies at once):", 10, EDITOR_Y + 27, 400);
+        edit(w, EDITOR_KEY_ID, 420, EDITOR_Y + 24, 80);
+        label(w, "Its Save changes the game's level files. The game keeps copies of the old ones (data\\editor-backups).", 10, EDITOR_Y + 52, W - 20);
     }
     fn editor_fill(w: HWND, defaults: bool) {
         set_checked(w, EDITOR_ENABLED_ID, !defaults && UI.ini.int(&EDITOR_ENABLED, 0) != 0);
@@ -304,7 +303,7 @@ mod features {
         let k = text(w, EDITOR_KEY_ID, 32);
         let bad = if is_none(&k) { checked(w, EDITOR_ENABLED_ID) } else { !(1..0x100).contains(&key_code(&k)) };
         if bad {
-            warn(w, "The script editor needs a key: type a key name, for example F9. Nothing was saved.", PAGE.title);
+            warn(w, "The script editor needs a key: type a key name, for example ScrollLock. Nothing was saved.", PAGE.title);
         }
         !bad
     }
@@ -326,7 +325,7 @@ mod features {
         fill,
         values,
         valid,
-        saved: "Features saved. They apply the next time the game starts.",
+        saved: "Features saved. They apply the next time the game starts, the script editor at once.",
     };
 
     fn create(w: HWND) {
