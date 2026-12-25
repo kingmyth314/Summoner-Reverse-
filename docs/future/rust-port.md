@@ -2616,3 +2616,22 @@ SummonerFix and its settings program stay for the original `Sum.exe`. The plan w
 - A real keyboard in the editor: its keys were sent as window messages. Fights and cutscenes were not played through in levels the editor saved.
 - Other graphics cards, two monitors, Windows 10, real monitor scaling of the settings window.
 - *(Both fixed later the same day, round 18.)* Two small things found and left: `F1` to `F4` can probably still open a game screen unseen behind the editor, and a new sound navpoint without a sound can take over one of another script's by name (both **Inferred**).
+
+## Round 18, small bugs (2026-12-25)
+
+Four agents in one stage: the world, the fights, the look, and the declarations. Plan: `src/rust/notes/round18-plan.md`; notes `r18-*.md` beside it. All fixes are in the Rust game only, always on ([list](../rust-game-fixes.md)).
+
+- **Fixed, 11 bugs of the original:** G7, G70, G214, K8, K50, K171, K190, K210, K271, K293, K294. Ten were seen before and after in the game, two of them (G7, K8) only with made-up data; K271's fix has never been seen running, because no retail effect has the glow it
+  concerns. Also the script editor's two loose ends (F1 to F4, the silent sound point).
+- **Not bugs in effect, left:** G240, K251 (no effect found) and G242 (the "fixed" answer is mostly the worse one). `game-bugs.md` is corrected.
+- **Declarations:** `tools/extern-check.mjs` compares 14,300 declarations with their functions. 53 were wrong and 2 functions were defined nowhere; none could give a wrong value in the exe (read in the source and the compiler's output). Compiler warnings went from 1,164 to 127.
+- **G214 makes one moment of the Phoenix fight slightly harder:** with two members down and the first side blocked, his next attack comes about 2 to 4 s sooner.
+
+**Checks (Observed, 2026-12-25), on the merged game:**
+- 421 recorded scenarios on OpenGL: 313 equal, 108 differ, of which 34 also differed in earlier rounds. 30 on Vulkan: 25 equal, 5 differ (the main menu as before).
+- The 74 new ones: a trial build without K50, K210 and G214 replayed all of them. 68 were equal to the golden traces again; the other 6 differed only in the two table fields nothing writes (`pf_grid` cells, a door's filler byte). Of the four new Vulkan ones all four were equal
+  again. Seven that those fixes do not explain were equal when replayed on the real build; the eighth (`writer-spells-hit04-blind-flece-v2`) depends on when the game is closed after its last command (4 of 4 further replays equal, two on each build).
+- Script editor: 14 scenarios against the reference of 2026-12-25, the game's state equal in all. One frame of `editor-actions-1` has another hash of hidden interface state with the same picture: it depends on the memory layout (the build before the round gives the same hash once a
+  line of logging is added). **Inferred:** a pointer to a gadget of the window that is just closing.
+- Saves: 33 written and read across the Rust, the C++ and the original exe; the Rust and C++ files are byte-identical.
+- 328 unit tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
