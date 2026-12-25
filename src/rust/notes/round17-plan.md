@@ -31,7 +31,7 @@ The controller check with the owner stays last and is not part of this round's b
 | Step | What | Done when |
 |---|---|---|
 | 0 | The two unknowns above, in a test folder of its own. A list of all 146 keys: kept, dropped, or only for the original game | every key has an answer; a clean folder plays or the reason is known |
-| 0b | **The minimise fault** (found 2026-12-24 in both versions): `Mode=Exclusive` under OpenGL, minimise and restore during a movie; the window flips and can stay minimised. Fixed in the Rust and in `modern/display.cpp` | ten minimise and restore cycles, in a movie and in play: one minimise and one restore call each, never stuck (needs the owner's desktop) |
+| 0b (done 2026-12-25, see Log) | **The minimise fault** (found 2026-12-24 in both versions): `Mode=Exclusive` under OpenGL, minimise and restore during a movie; the window flips and can stay minimised. Fixed in the Rust and in `modern/display.cpp` | ten minimise and restore cycles, in a movie and in play: one minimise and one restore call each, never stuck (needs the owner's desktop) |
 | 1 | **One file for the player:** the game starts with sensible settings when there is no ini, and writes the ini when a setting is first changed | only `Summoner-x64.exe` added to a game folder: it plays, windowed and full screen, OpenGL and Vulkan |
 | 2 | **The settings window in Rust, inside the game's exe:** the six windows of `config.c` (keys, display, features, fixes, controller, cheats). `F10` opens it in play; `Summoner-x64.exe -settings` without the game | the same clicks in the C and the Rust window write byte-identical ini files, for every control; the running game takes key changes live as before |
 | 3 | **Only settings that do something** in that window: no switches for fixes that are always on; the opt-in fixes stay | every control shown is read by the game (a check in `tools/check.mjs`); the window links to or names the page of always-on fixes |
@@ -88,3 +88,11 @@ Steps 1 to 3 (settings) and 4 to 6 (editor) touch different files and can run si
 1. **Switches for the bug fixes:** none in the 64-bit game, always on, and documented for this version. The list: `docs/rust-game-fixes.md`; `tools/check.mjs` fails when a numbered fix has no row there.
 2. **The settings window:** a normal Windows window.
 3. **The editor's data-losing bugs:** fix them.
+
+## Log
+### Step 0b, the minimise fault (2026-12-25)
+- **Reproduced (Observed)** with a display mode other than the desktop's (`ExclusiveWidth=1920`, `ExclusiveHeight=1080` on 2560x1440, OpenGL): round 16's exe did not stay minimised in 5 of 9 cycles. At the desktop's own mode it passed every cycle that day; the failures of 2026-12-24 there did not come back, so that they are gone is **Inferred** from the same code path.
+- **Three causes:** `ShowWindow` inside the activation message sent the next message; Windows put the window back up when the desktop's size changed after the minimising (**Observed**); the OpenGL driver of the test machine (Intel Arc) takes over a window that covers the screen and takes the game's mode away again. That it is the driver is **Inferred**: a plain window without graphics kept its mode in 5 of 5, Vulkan ended right in 6 of 6, OpenGL did not.
+- **The fix, both versions (`display.rs`, `display.cpp`):** the message only notes the change; a timer carries it out once and looks four times a second; minimise first, then the desktop's mode; under OpenGL at another mode the window comes back small and is then one column wider than the screen (`get_map` leaves the column out); for two seconds after a change it is checked, and repaired at most three times.
+- **Result (Observed):** 60 of 60 cycles ended right: 12 Rust and 12 C++ at 1920x1080 under OpenGL, 18 Rust under Vulkan, 9 and 9 at the desktop's mode. One Vulkan cycle flipped three times before it settled. The picture had the same size before and after a return in four of four captures.
+- **Not tested:** other graphics cards, two monitors (the extra column would show on a monitor to the right), Windows 10, the C++ under Vulkan with the last form.

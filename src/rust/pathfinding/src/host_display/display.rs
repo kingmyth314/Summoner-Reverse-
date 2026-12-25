@@ -252,6 +252,9 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
         b.s(b"SetForegroundWindow game -> ").d((front != 0) as i64);
         trace(&mut b);
     }
+    if EXCLUSIVE {
+        SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, Some(exclusive_settle));
+    }
     let mut b: Buf<2048> = Buf::new();
     b.s(b"modern display: ").s(if EXCLUSIVE { b"exclusive" as &[u8] } else if BORDERLESS { b"borderless" } else { b"window" }).s(b" ")
         .d((r.right - r.left) as i64).s(b"x").d((r.bottom - r.top) as i64).s(b" at ").d(r.left as i64).s(b",").d(r.top as i64).s(b", game ")
@@ -263,7 +266,9 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
 // once, a moment later, from a timer: ShowWindow inside the message sent the next one, and the window flipped or stayed minimised.
 const SETTLE_TIMER: usize = 0x5346;
 const SETTLE_MS: u32 = 30;
-const AWAY_MS: u32 = 250; // while minimised it looks by itself, so coming back does not depend on a message
+// It also looks by itself all the time: a minimised window that Windows still calls the active one gets no message.
+const AWAY_MS: u32 = 250;
+static mut WAS_FRONT: bool = false; // started behind another program: left alone until it was in front, or is minimised
 static mut IN_FRONT: bool = true; // what was last carried out
 static mut NOTED: bool = true; // the last message, for the moment when no window is in front
 static mut SETTLING: bool = false;
@@ -275,13 +280,18 @@ static mut LOOKS_LEFT: i32 = 0;
 static mut REPAIRS_LEFT: i32 = 0;
 static mut UP_SEEN: bool = false; // up while away at the last look too: once can be the player's click on the taskbar
 
-unsafe fn exclusive_place(hwnd: HWND) {
+unsafe fn exclusive_rect() -> Rect {
     let mut r = window_rect();
     if MODE_WANTED && dh_vk_active() == 0 {
         // Not exactly the screen. The OpenGL driver (Intel Arc, 2026-12-25) takes over a window that covers it, and after a return it
         // then took the game's mode away each time it was set. get_map leaves the extra column out of the picture.
         r.right += 1;
     }
+    r
+}
+
+unsafe fn exclusive_place(hwnd: HWND) {
+    let r = exclusive_rect();
     let ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
     if trace_on() {
         let mut b: Buf<1024> = Buf::new();
@@ -301,7 +311,7 @@ unsafe fn exclusive_minimise(hwnd: HWND) {
 /// While minimised: the window comes back smaller than the screen. If it comes back filling the desktop before the game's mode is on, the
 /// OpenGL driver takes it over at the desktop's size (with this and exclusive_place's extra column: 24 of 24 returns right, 2026-12-25).
 unsafe fn exclusive_small(hwnd: HWND) {
-    if !MODE_WANTED || IsIconic(hwnd) == 0 {
+    if !MODE_WANTED || dh_vk_active() != 0 || IsIconic(hwnd) == 0 {
         return;
     }
     let mut p: WINDOWPLACEMENT = core::mem::zeroed();
@@ -310,9 +320,13 @@ unsafe fn exclusive_small(hwnd: HWND) {
         return;
     }
     let dm = &*addr_of!(DM);
+    let (w, h) = (dm.dmPelsWidth as i32 / 2, dm.dmPelsHeight as i32 / 2);
+    if p.rcNormalPosition.right - p.rcNormalPosition.left == w && p.rcNormalPosition.bottom - p.rcNormalPosition.top == h {
+        return; // as it should be: setting it again would minimise a window the player is just bringing back
+    }
     p.flags = 0;
     p.showCmd = SW_SHOWMINNOACTIVE as _;
-    p.rcNormalPosition = RECT { left: 0, top: 0, right: dm.dmPelsWidth as i32 / 2, bottom: dm.dmPelsHeight as i32 / 2 };
+    p.rcNormalPosition = RECT { left: 0, top: 0, right: w, bottom: h };
     SetWindowPlacement(hwnd, &p);
 }
 
@@ -333,19 +347,29 @@ unsafe fn exclusive_look(hwnd: HWND) {
         exclusive_small(hwnd); // the desktop's change can have moved it
         return;
     }
-    if !MODE_WANTED || !MODE_SET {
-        return;
-    }
-    let mut cur: DEVMODEA = core::mem::zeroed();
-    cur.dmSize = core::mem::size_of::<DEVMODEA>() as u16;
-    let dm = &*addr_of!(DM);
-    if EnumDisplaySettingsA(null(), ENUM_CURRENT_SETTINGS, &mut cur) != 0 && (cur.dmPelsWidth != dm.dmPelsWidth || cur.dmPelsHeight != dm.dmPelsHeight) {
+    if MODE_WANTED && MODE_SET && !mode_is_on() {
         REPAIRS_LEFT -= 1;
         MODE_SET = false;
         exclusive_enter();
         exclusive_place(hwnd);
         log_lit(b"modern display: exclusive: mode set again");
+        return;
     }
+    // Windows' own restore can end after exclusive_place and leave the window at its small size.
+    let want = exclusive_rect();
+    let mut rc: RECT = core::mem::zeroed();
+    if GetWindowRect(hwnd, &mut rc) != 0 && (rc.right - rc.left != want.right - want.left || rc.bottom - rc.top != want.bottom - want.top) {
+        REPAIRS_LEFT -= 1;
+        exclusive_place(hwnd);
+        log_lit(b"modern display: exclusive: window placed again");
+    }
+}
+
+unsafe fn mode_is_on() -> bool {
+    let mut cur: DEVMODEA = core::mem::zeroed();
+    cur.dmSize = core::mem::size_of::<DEVMODEA>() as u16;
+    let dm = &*addr_of!(DM);
+    EnumDisplaySettingsA(null(), ENUM_CURRENT_SETTINGS, &mut cur) == 0 || (cur.dmPelsWidth == dm.dmPelsWidth && cur.dmPelsHeight == dm.dmPelsHeight)
 }
 
 unsafe fn log_lit(s: &[u8]) {
@@ -362,15 +386,14 @@ unsafe extern "system" fn exclusive_settle(hwnd: HWND, _msg: u32, _id: usize, _m
     let fg = GetForegroundWindow();
     // Windows makes a minimised window the active one when nothing else is there: that is not the player coming back.
     let front = (if fg.is_null() { NOTED } else { fg == hwnd }) && IsIconic(hwnd) == 0;
-    if front == IN_FRONT {
+    WAS_FRONT |= front;
+    if front == IN_FRONT || (!WAS_FRONT && IsIconic(hwnd) == 0) {
         if LOOKS_LEFT > 0 {
             SETTLING = true;
             exclusive_look(hwnd);
             SETTLING = false;
         }
-        if !IN_FRONT || LOOKS_LEFT > 0 {
-            SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, Some(exclusive_settle));
-        }
+        SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, Some(exclusive_settle));
         return;
     }
     SETTLING = true;

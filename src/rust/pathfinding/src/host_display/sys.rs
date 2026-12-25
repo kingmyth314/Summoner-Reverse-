@@ -103,6 +103,7 @@ extern "system" {
 #[link(name = "user32")]
 extern "system" {
     pub fn GetClientRect(w: HWND, r: *mut RECT) -> BOOL;
+    pub fn GetWindowRect(w: HWND, r: *mut RECT) -> BOOL;
     pub fn GetSystemMetrics(i: i32) -> i32;
     pub fn SystemParametersInfoA(action: u32, p: u32, pv: *mut c_void, win_ini: u32) -> BOOL;
     pub fn AdjustWindowRect(r: *mut RECT, style: u32, menu: BOOL) -> BOOL;
