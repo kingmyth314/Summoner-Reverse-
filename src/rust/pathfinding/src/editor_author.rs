@@ -18,7 +18,7 @@ unsafe fn obj_from_handle(_: i32) -> *mut u8 {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Author {
-    /// 4 villager, 5 monster, 9 boss.
+    /// 4 villager, 5 monster, 9 boss; as the file says it: the loader makes a boss species a boss without the line.
     pub ty: i32,
     pub team: i32,
     /// `+Level:`; None: the leader's.

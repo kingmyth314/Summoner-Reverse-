@@ -1848,7 +1848,8 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
         author.team = team;
         author.ty = crate::editor_logic::type_for_team(old.ty, team);
         if rd::<i32>(sel_object(), CH_TYPE) != CH_TYPE_PARTY {
-            wr::<i32>(sel_object(), CH_TYPE, author.ty);
+            let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
+            wr::<i32>(sel_object(), CH_TYPE, ty);
         }
     }
     if rd::<i32>(sel_object(), CH_TYPE) == CH_TYPE_PARTY {

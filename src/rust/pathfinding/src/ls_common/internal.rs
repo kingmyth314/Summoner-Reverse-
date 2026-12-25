@@ -289,6 +289,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
             trigger_level = rs_ls_common_cb_level_script_find(text.as_ptr());
             rs_ls_common_cb_tf_parse_string(tf, trigger.as_mut_ptr(), 0xff);
         }
+        let file_ty = ty; // for the script editor's Save (editor_author.rs); a boss species is one without the line
         let info = elem(lsg!(char_infos), ci as i64, CI_SIZEOF);
         if rs_ls_common_cb_species_is_boss(rd::<i32>(info, CI_SPECIES)) != 0 {
             ty = 9;
@@ -300,7 +301,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         } else if game_flags & 2 != 0 && ty == 5 {
             team = 2;
         }
-        // the team the file names, for the script editor's Save (editor_author.rs)
+        // the team the file names, for the same
         let file_team = if team_named { team } else { rd::<i32>(info, CI_TEAM) };
         let mut char_level = 0;
         let mut level_set = false;
@@ -330,7 +331,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         }
         rs_ls_common_cb_set_team(cc, team);
         // EDITOR_FIX: G226 the file's own type, team and level, which the game changes and Save must write
-        let author = crate::editor_author::Author { ty, team: file_team, level: level_set.then_some(char_level) };
+        let author = crate::editor_author::Author { ty: file_ty, team: file_team, level: level_set.then_some(char_level) };
         crate::editor_author::set(ch_handle(cc), author);
         rs_ls_common_cb_set_name(cc, name.as_ptr());
         if rs_ls_common_cb_species_is_hero(rd::<i32>(ch_info(cc), CI_SPECIES)) != 0 {
