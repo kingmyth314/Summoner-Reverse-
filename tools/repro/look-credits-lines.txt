@@ -1,0 +1,40 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (loaded only to reach the main menu)
+# Round 18, lane look, 2026-12-25: K8. The main menu's Credits by the player's clicks, once, to the first long texts and a little on.
+# With the retail credits.tbl the original counts the lines right (no wrapped piece meets a '&'), so nothing may differ.
+# The fault shows with a changed table only: a file data\tables\credits.tbl whose first lines hold '&' where a later long line is
+# wrapped (src/rust/notes/r18-look.md); then the original leaves the last lines out. Player path.
+# 2700 frames = 45 s.
+#ini Debug ScreenTrace=1
+#ini Debug ScreenTraceDraws=1
+atframe 120
+info
+postkey Esc
+atframe 160
+move 626 451
+atframe 180
+click 626 451
+atframe 200
+move 554 438
+atframe 220
+click 554 438
+atframe 320
+move 935 585
+atframe 340
+click 935 585
+atframe 700
+capture lcl-700
+atframe 1000
+capture lcl-1000
+atframe 1300
+info
+capture lcl-1300
+atframe 1600
+capture lcl-1600
+atframe 1900
+capture lcl-1900
+atframe 2200
+capture lcl-2200
+atframe 2500
+capture lcl-2500
+atframe 2700
+info

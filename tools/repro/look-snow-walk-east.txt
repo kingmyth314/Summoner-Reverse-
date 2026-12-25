@@ -1,0 +1,28 @@
+# testsaves/playthrough/pt-34-lenele-act4-rosalind-jekhar.sav (Lenele in the snow, lenele3d)
+# Round 18, lane look, 2026-12-25: K210. The player turns the camera towards +x and walks across the ruined square, about 25 units,
+# with the left button held; the eye crosses four 5-unit snow cells towards +x. Every cell that scrolls in ahead must be full of
+# flakes: in the original they start with the old flakes of a cell that went out of view, so the far snow ahead is thin.
+# Player path (the camera keys, the mouse).
+# 700 frames = 12 s.
+atframe 100
+postkey Right 85
+atframe 260
+peek 60a290 64
+capturefull lsw-260
+move 640 200
+atframe 270
+down left
+atframe 450
+peek 60a290 64
+capturefull lsw-450
+atframe 540
+peek 60a290 64
+capturefull lsw-540
+atframe 600
+up left
+atframe 620
+party
+peek 60a290 64
+capturefull lsw-620
+atframe 700
+info

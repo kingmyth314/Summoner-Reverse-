@@ -1,0 +1,22 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong, the water below the town)
+# Round 18, lane look, 2026-12-25: K50. The camera turns over the water (wlng-h2o.vbm: 16-bit, 128 x 128, three stored levels); its 16 x 16 and
+# smaller levels are built by the game and are what the far water shows. In the original they come from the top half of the
+# level above, drawn twice as tall. The same picture before and after, except the water. OpenGL, and with repro-run --vkvalidate the
+# Vulkan renderer, which uses the same function. Player path (the camera keys).
+# 1000 frames = 17 s.
+atframe 180
+capturefull lwf-180
+atframe 300
+info
+party
+postkey Left 180
+atframe 600
+postkey Left 180
+atframe 840
+capturefull lwf-840
+atframe 900
+capturefull lwf-900
+atframe 960
+capturefull lwf-960
+atframe 1000
+info
