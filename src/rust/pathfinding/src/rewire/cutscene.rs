@@ -55,7 +55,9 @@ pub unsafe extern "C" fn rs_cutscene_cb_goals_mark_keep(a0: *mut u8) {
 /// `void *rs_cutscene_cb_pool_alloc(int size) { return cutscene_alloc_pool.Alloc(size); }`: argument 1 = &cutscene_alloc_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cutscene_cb_pool_alloc(a0: i32) -> *mut u8 {
-    extern "C" { static mut cutscene_alloc_pool: u8; fn rs_allocators_NoRlsAllocPool_Alloc(a0: *mut u8, a1: i32) -> *mut u8; }
+    extern "C" { static mut cutscene_alloc_pool: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_allocators_NoRlsAllocPool_Alloc(a0: *mut u8, a1: i32) -> *mut u8 { crate::allocators::rs_allocators_NoRlsAllocPool_Alloc(a0.cast(), a1).cast() }
     rs_allocators_NoRlsAllocPool_Alloc(&raw mut cutscene_alloc_pool, a0)
 }
 

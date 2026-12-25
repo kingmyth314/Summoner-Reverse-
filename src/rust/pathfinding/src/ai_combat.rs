@@ -376,26 +376,11 @@ mod game {
         fn cos(x: f64) -> f64;
 
         // Character
-        #[link_name = "rs_char_motion_distance_between_edges"] fn rs_cb_ac_edges(c: Ch, o: Ch, a: bool, b: i32) -> f32;
-        #[link_name = "rs_char_motion_get_mount"] fn rs_cb_ac_get_mount(c: Ch) -> Ch;
-        #[link_name = "rs_char_motion_size_radius"] fn rs_cb_ac_size_radius(c: Ch) -> f32;
         #[link_name = "rs_char_motion_get_attack_range"] fn rs_cb_ac_get_attack_range(c: Ch, out: *mut f32) -> bool;
-        #[link_name = "rs_char_records_get_team"] fn rs_cb_ac_get_team(c: Ch) -> i32;
-        #[link_name = "rs_char_harm_has_status"] fn rs_cb_ac_has_status(c: Ch, id: i32) -> bool;
         #[link_name = "rs_char_harm_status_active"] fn rs_cb_ac_status_active(c: Ch, id: i32) -> bool;
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_cb_ac_get_max_stat(c: Ch, s: i32) -> i32;
         #[link_name = "rs_char_harm_can_cast_spell"] fn rs_cb_ac_can_cast_spell(c: Ch, spell: i32) -> bool;
-        #[link_name = "rs_char_harm_is_badly_hurt"] fn rs_cb_ac_is_badly_hurt(c: Ch) -> bool;
-        #[link_name = "rs_char_motion_find_move"] fn rs_cb_ac_find_move(c: Ch, cat: i32, id: i32) -> *mut u8;
         fn rs_cb_ac_play_move(c: Ch, m: *mut u8, speed: f32, keep: bool, clear: bool, held: bool) -> i32;
-        #[link_name = "rs_char_motion_move_finished"] fn rs_cb_ac_move_finished(c: Ch, m: i32) -> bool;
-        #[link_name = "rs_char_motion_move_trigger_fired"] fn rs_cb_ac_move_trigger_fired(c: Ch, trigger: i32, latch: bool) -> i32;
-        #[link_name = "rs_char_motion_get_current_move"] fn rs_cb_ac_get_current_move(c: Ch) -> *mut u8;
-        #[link_name = "rs_char_motion_move_progress"] fn rs_cb_ac_move_progress(c: Ch, m: i32) -> f32;
-        #[link_name = "rs_char_motion_set_6ac"] fn rs_cb_ac_set_6ac(c: Ch, v: f32);
-        #[link_name = "rs_char_motion_is_moving"] fn rs_cb_ac_is_moving(c: Ch) -> i32;
         #[link_name = "rs_char_motion_is_rider"] fn rs_cb_ac_is_rider(c: Ch) -> bool;
-        #[link_name = "rs_char_harm_get_resistance"] fn rs_cb_ac_get_resistance(c: Ch, t: i32) -> f32;
         fn rs_cb_ac_combat_is_busy(c: Ch) -> bool;
         fn rs_cb_ac_combat_update(c: Ch, m: i32) -> bool;
         fn rs_cb_ac_attack_rating(c: Ch) -> f32;
@@ -404,7 +389,6 @@ mod game {
         // ai_state
         #[link_name = "rs_ai_set_mode"] fn rs_cb_ac_set_mode(s: Ai, m: i32, sub: i32) -> i32;
         #[link_name = "rs_ai_go_idle"] fn rs_cb_ac_go_idle(s: Ai);
-        #[link_name = "rs_goals_doors_goal_find"] fn rs_cb_ac_goal_find(s: Ai, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32, f: i32) -> i32;
         #[link_name = "rs_goals_doors_goal_remove"] fn rs_cb_ac_goal_remove(s: Ai, slot: i32) -> bool;
         #[link_name = "rs_ai_get_combat_style"] fn rs_cb_ac_get_combat_style(s: Ai) -> i32;
         #[link_name = "rs_ai_count_engaged_attackers"] fn rs_cb_ac_count_engaged_attackers(s: Ai, ignore_goals: bool) -> i32;
@@ -412,13 +396,10 @@ mod game {
         #[link_name = "rs_ai_attack_slot_direction"] fn rs_cb_ac_attack_slot_direction(s: Ai, out: *mut vector3, slot: i32);
         #[link_name = "rs_ai_pick_attack_slot"] fn rs_cb_ac_pick_attack_slot(s: Ai, attacker: Ch) -> i32;
         #[link_name = "rs_ai_claim_attack_slot"] fn rs_cb_ac_claim_attack_slot(s: Ai, me: Ch, attacker: Ch, ms: i32, slot: i32);
-        #[link_name = "rs_ai_path_find_new"] fn rs_cb_ac_path_find_new(s: Ai, from: *mut vector3, fl: i32, to: *mut vector3, tl: i32, size: i32, bias: f32) -> *mut u8;
         #[link_name = "rs_am_follow_path"] fn rs_cb_ac_follow_path(s: Ai, speed: f32) -> bool;
-        #[link_name = "rs_am_turn_towards"] fn rs_cb_ac_turn_towards(s: Ai, p: *mut vector3, boss_rate: bool) -> bool;
         #[link_name = "rs_ai_is_disabled_any"] fn rs_cb_ac_is_disabled_any(s: Ai) -> bool;
         #[link_name = "rs_ai_go_mount_idle"] fn rs_cb_ac_go_mount_idle(s: Ai);
         #[link_name = "rs_boss_get_move_range"] fn rs_cb_ac_boss_get_move_range(s: Ai, min: *mut f32, max: *mut f32);
-        #[link_name = "rs_boss_get_attack_move_id"] fn rs_cb_ac_boss_get_attack_move_id(s: Ai) -> i32;
         #[link_name = "rs_ai_add_attack"] fn rs_cb_ac_add_attack(s: Ai, t: Ch, priority: i32) -> i32;
         #[link_name = "rs_ai_is_mode"] fn rs_cb_ac_is_mode(s: Ai, m: i32, sub: i32) -> bool;
         #[link_name = "rs_goals_doors_process_goals"] fn rs_cb_ac_process_goals(s: Ai);
@@ -431,11 +412,6 @@ mod game {
         #[link_name = "rs_boss_ai_frame"] fn rs_cb_ac_boss_ai_frame(s: Ai);
         #[link_name = "rs_goals_doors_goals_remove_type1"] fn rs_cb_ac_goals_remove_type1(s: Ai);
         // GameTimer (a 4-byte object inside the records, or spell_global_timers[])
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_ac_timer_set(t: *mut u8, ms: i32);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_ac_timer_elapsed(t: *mut u8) -> bool;
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_cb_ac_timer_valid(t: *mut u8) -> bool;
-        #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn rs_cb_ac_timer_elapsed_time(t: *mut u8) -> i32;
-        #[link_name = "rs_mem_time_gt_GetRemainingTime"] fn rs_cb_ac_timer_remaining(t: *mut u8) -> i32;
         fn rs_cb_ac_spell_timer(spell: i32) -> *mut u8;
         fn rs_cb_ac_spell(spell: i32) -> *mut u8;
         // free functions
@@ -445,14 +421,10 @@ mod game {
         #[link_name = "rs_character_target_point_count"] fn rs_cb_ac_target_point_count(c: Ch) -> i32;
         #[link_name = "rs_obj_from_handle"] fn rs_cb_ac_obj_from_handle(h: i32) -> *mut u8;
         #[link_name = "rs_living_from_handle"] fn rs_cb_ac_living_from_handle(h: i32) -> Ch;
-        #[link_name = "rs_vq_distance"] fn rs_cb_ac_distance(a: *const vector3, b: *const vector3) -> f32;
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_cb_ac_pf_point_is_navigable(p: *const vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_vector2_from_xz"] fn rs_cb_ac_vector2_from_xz(out: *mut vector2, v: *const vector3);
         #[link_name = "rs_pf_straight_walk_clear"] fn rs_cb_ac_pf_straight_walk_clear(a: *const vector2, al: i32, b: *const vector2, bl: i32, flags: i32) -> bool;
         fn rs_cb_ac_ai_path_node_create_b(pos: *const vector3, layer: i32, next: *mut u8) -> *mut u8;
-        #[link_name = "rs_vq_v3_normalize"] fn rs_cb_ac_normalize(v: *mut vector3);
         #[link_name = "rs_vq_v3_normalize_safe"] fn rs_cb_ac_normalize_safe(v: *mut vector3);
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_cb_ac_pf_find_nearest_navigable_point(p: *mut vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_boss_stage_attack_enabled_dispatch"] fn rs_cb_ac_boss_stage_attack_enabled(species: i32, index: i32) -> bool;
         #[link_name = "rs_engine_misc_frand"] fn rs_cb_ac_frand() -> f32;
         #[link_name = "rs_engine_misc_frand_range"] fn rs_cb_ac_frand_range(lo: f32, hi: f32) -> f32;
@@ -463,6 +435,62 @@ mod game {
         fn rs_cb_ac_titus_turn_lock() -> bool;
         fn rs_cb_ac_combat_frames_watched_inc();
     }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_edges(c: Ch, o: Ch, a: bool, b: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(c.cast(), o.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_get_mount(c: Ch) -> Ch { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_size_radius(c: Ch) -> f32 { crate::char_motion::rs_char_motion_size_radius(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_get_team(c: Ch) -> i32 { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_has_status(c: Ch, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_get_max_stat(c: Ch, s: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_is_badly_hurt(c: Ch) -> bool { crate::char_harm::stats::rs_char_harm_is_badly_hurt(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_find_move(c: Ch, cat: i32, id: i32) -> *mut u8 { crate::char_motion::rs_char_motion_find_move(c.cast(), cat, id).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_move_finished(c: Ch, m: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), m) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_move_trigger_fired(c: Ch, trigger: i32, latch: bool) -> i32 { crate::char_motion::rs_char_motion_move_trigger_fired(c.cast(), trigger, latch) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_get_current_move(c: Ch) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_move_progress(c: Ch, m: i32) -> f32 { crate::char_motion::rs_char_motion_move_progress(c.cast(), m) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_set_6ac(c: Ch, v: f32) { crate::char_motion::rs_char_motion_set_6ac(c.cast(), v) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_is_moving(c: Ch) -> i32 { crate::char_motion::rs_char_motion_is_moving(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_get_resistance(c: Ch, t: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_resistance(c.cast(), t) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_goal_find(s: Ai, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32, f: i32) -> i32 { crate::goals_doors::rs_goals_doors_goal_find(s, mask, ty, a, b, c, d.cast_const().cast(), e, f) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_path_find_new(s: Ai, from: *mut vector3, fl: i32, to: *mut vector3, tl: i32, size: i32, bias: f32) -> *mut u8 { crate::ai::rs_ai_path_find_new(s, from.cast(), fl, to.cast(), tl, size, bias) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_turn_towards(s: Ai, p: *mut vector3, boss_rate: bool) -> bool { crate::ai_move::rs_am_turn_towards(s, p.cast(), boss_rate) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_boss_get_attack_move_id(s: Ai) -> i32 { crate::boss_ai::rs_boss_get_attack_move_id(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_timer_set(t: *mut u8, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_timer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_timer_valid(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_timer_elapsed_time(t: *mut u8) -> i32 { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_timer_remaining(t: *mut u8) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_pf_point_is_navigable(p: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(p.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ac_pf_find_nearest_navigable_point(p: *mut vector3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(p.cast(), size, layer) }
 
     // ---- Field access -----------------------------------------------------------------------------------------------
 

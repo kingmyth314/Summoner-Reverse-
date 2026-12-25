@@ -6,14 +6,16 @@
 /// `void rs_cb_at_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_at_clear_action_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_action_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(a0.cast()) }
     rs_ci_clear_action_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 
 /// `float rs_cb_at_distance_between_edges(Character *c, Character *o) { return c->distance_between_edges(o, false, -1); }`: argument 3 = 0; argument 4 = 4294967295.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_at_distance_between_edges(a0: *mut u8, a1: *mut u8) -> f32 {
-    extern "C" { fn rs_char_motion_distance_between_edges(a0: *mut u8, a1: *mut u8, a2: bool, a3: i32) -> f32; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_distance_between_edges(a0: *mut u8, a1: *mut u8, a2: bool, a3: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(a0.cast(), a1.cast(), a2, a3) }
     rs_char_motion_distance_between_edges(a0, a1, false, -1)
 }
 
@@ -110,7 +112,9 @@ pub unsafe extern "C" fn rs_cb_at_pf_trace_edge_crossings(p: *mut u8, layer: i32
 /// `bool rs_cb_at_player_owner_is_local(int h) { return player_from_handle(h)->mp_owner == mp_local_player; }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_at_player_owner_is_local(h: i32) -> bool {
-    extern "C" { static mut mp_local_player: *mut u8; fn rs_player_from_handle(h: i32) -> *mut u8; }
+    extern "C" { static mut mp_local_player: *mut u8;  }
+    #[inline(always)]
+    unsafe fn rs_player_from_handle(h: i32) -> *mut u8 { crate::player::rs_player_from_handle(h).cast() }
     rs_player_from_handle(h).wrapping_offset(0x20).cast::<*mut u8>().read() == mp_local_player
 }
 

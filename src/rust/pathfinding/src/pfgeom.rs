@@ -214,10 +214,12 @@ extern "C" {
     pub static mut avoid_obstacles: [avoid_obstacle; AVOID_NUM_OBSTACLES];
     pub static mut avoid_obstacle_counts: [i8; PF_NUM_SIZES * PF_MAX_LAYERS];
     pub static mut avoid_obstacle_counts_b: [i8; PF_NUM_SIZES * PF_MAX_LAYERS];
-    /// avoid_segment_hits_prim of the avoidance unit (not ported), through an extern "C" shim
-    /// (modern/rust_pfgeom.cpp; the difftest has its own).
-    #[link_name = "rs_avoidance_avoid_segment_hits_prim"] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
 }
+/// avoid_segment_hits_prim of the avoidance unit (not ported), through an extern "C" shim
+/// (modern/rust_pfgeom.cpp; the difftest has its own).
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool { crate::avoidance::rs_avoidance_avoid_segment_hits_prim(ob.cast(), a.cast(), b.cast(), margin) }
 
 #[cfg(test)]
 pub use test_globals::*;

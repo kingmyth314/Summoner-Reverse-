@@ -397,7 +397,6 @@ extern "C" {
     // The glue's shims (modern/rust_skill_spell.cpp).
     #[link_name = "rs_ui_core_ui_get_scale"] fn skill_spell_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn skill_spell_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn skill_spell_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn skill_spell_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_ui_core_point_in_rect"] fn skill_spell_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
     #[link_name = "rs_input_os_mouse_was_pressed"] fn skill_spell_cb_mouse_was_pressed(button: i32) -> bool;
@@ -415,9 +414,7 @@ extern "C" {
     #[link_name = "_Z18ui_gr_screen_widthv"] fn skill_spell_cb_gr_screen_width() -> i32;
     #[link_name = "_Z19ui_gr_screen_heightv"] fn skill_spell_cb_gr_screen_height() -> i32;
     #[link_name = "rs_gr2d_set_color"] fn skill_spell_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn skill_spell_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn skill_spell_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
-    #[link_name = "rs_localize_string_or_invalid"] fn skill_spell_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     fn skill_spell_cb_sprintf_d(out: *mut c_char, v: i32) -> i32;
     #[link_name = "rs_ui_core_clear_frame_flag_5bd77c"] fn skill_spell_cb_clear_choice_popup();
     fn skill_spell_cb_ui_choice_popup_show(title: *const c_char, x: i32, y: i32, num: i32, items: *mut *mut c_char, a: i32,
@@ -433,19 +430,15 @@ extern "C" {
     #[link_name = "rs_characterinfo_character_can_use_summon"] fn skill_spell_cb_character_can_use_summon(skill: i32, c: Ch) -> bool;
     #[link_name = "rs_spells_spell_get_group"] fn skill_spell_cb_spell_get_group(spell: i32) -> i32;
     fn skill_spell_cb_get_flag(level: i32, name: *const c_char) -> i32;
-    #[link_name = "rs_player_from_handle"] fn skill_spell_cb_player_from_handle(handle: i32) -> *mut c_void;
     fn skill_spell_cb_cooldown_elapsed(p: *mut c_void, skill: i32) -> bool;
-    #[link_name = "rs_player_start_skill_cooldown"] fn skill_spell_cb_player_start_skill_cooldown(c: Ch, skill: i32);
     #[link_name = "rs_ui_core_ui_clear_pick_overrides"] fn skill_spell_cb_ui_clear_pick_overrides();
     #[link_name = "rs_world_pick_set_skill_filter"] fn skill_spell_cb_world_pick_set_skill_filter(skill: i32);
     #[link_name = "rs_world_pick_clear_filter"] fn skill_spell_cb_world_pick_clear_filter();
-    #[link_name = "rs_goals_doors_door_from_lobj"] fn skill_spell_cb_door_from_lobj(l: *mut c_void) -> *mut c_void;
     fn skill_spell_cb_door_lock(door: *mut c_void) -> f32;
     fn skill_spell_cb_lobj_name(l: *mut c_void) -> *const c_char;
     fn skill_spell_cb_two_stage_get(open: *mut bool, locked: *mut bool, l: *mut c_void);
     fn skill_spell_cb_two_stage_set(open: bool, locked: bool, l: *mut c_void);
     fn skill_spell_cb_level_script_use(name: *const c_char);
-    #[link_name = "rs_game_sound_feedback_play"] fn skill_spell_cb_feedback_play(species: i32, event: i32, pos: *const f32);
     fn skill_spell_cb_container_lock(box_: *mut c_void) -> f32;
     fn skill_spell_cb_container_clear_lock(box_: *mut c_void);
     fn skill_spell_cb_printf_pick(skill: f64, lock: f64);
@@ -458,7 +451,6 @@ extern "C" {
     fn skill_spell_cb_leader_num_progression() -> i32;
     fn skill_spell_cb_leader_progression(i: i32, skill: *mut i32, level: *mut i32);
     // Character accessors.
-    #[link_name = "rs_char_harm_get_skill"] fn skill_spell_cb_char_get_skill(c: Ch, skill: i32) -> f32;
     fn skill_spell_cb_char_flags(c: Ch) -> u32;
     fn skill_spell_cb_char_ap(c: Ch) -> i32;
     fn skill_spell_cb_char_level(c: Ch) -> i32;
@@ -473,10 +465,7 @@ extern "C" {
     fn skill_spell_cb_ai_is_mode(c: Ch, mode: i32, sub: i32) -> bool;
     fn skill_spell_cb_ai_is_casting(c: Ch) -> bool;
     fn skill_spell_cb_ai_is_attacking(c: Ch) -> bool;
-    #[link_name = "rs_char_harm_has_status"] fn skill_spell_cb_char_has_status(c: Ch, id: i32) -> bool;
-    #[link_name = "rs_char_motion_find_move"] fn skill_spell_cb_char_find_move(c: Ch, category: i32, id: i32) -> *mut c_void;
     #[link_name = "rs_char_harm_spell_on_cooldown"] fn skill_spell_cb_char_spell_on_cooldown(c: Ch, spell: i32) -> i32;
-    #[link_name = "rs_char_harm_add_ap"] fn skill_spell_cb_char_add_ap(c: Ch, v: f32);
     fn skill_spell_cb_combat_set_38(c: Ch, skill: i32);
     fn skill_spell_cb_ai_add_hide(c: Ch);
     fn skill_spell_cb_ai_add_sneak(c: Ch);
@@ -486,6 +475,28 @@ extern "C" {
     fn skill_spell_cb_ai_add_cast_at_point(c: Ch, spell: i32, pos: *mut f32, layer: i32, priority: i32);
     fn skill_spell_cb_ai_add_cast_spell(c: Ch, spell: i32, priority: i32);
 }
+#[inline(always)]
+unsafe fn skill_spell_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn skill_spell_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn skill_spell_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+#[inline(always)]
+unsafe fn skill_spell_cb_player_from_handle(handle: i32) -> *mut c_void { crate::player::rs_player_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn skill_spell_cb_player_start_skill_cooldown(c: Ch, skill: i32) { crate::player::rs_player_start_skill_cooldown(c.cast(), skill) }
+#[inline(always)]
+unsafe fn skill_spell_cb_door_from_lobj(l: *mut c_void) -> *mut c_void { crate::goals_doors::rs_goals_doors_door_from_lobj(l.cast()).cast() }
+#[inline(always)]
+unsafe fn skill_spell_cb_feedback_play(species: i32, event: i32, pos: *const f32) { crate::game_sound::rs_game_sound_feedback_play(species, event, pos.cast()) }
+#[inline(always)]
+unsafe fn skill_spell_cb_char_get_skill(c: Ch, skill: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+#[inline(always)]
+unsafe fn skill_spell_cb_char_has_status(c: Ch, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+#[inline(always)]
+unsafe fn skill_spell_cb_char_find_move(c: Ch, category: i32, id: i32) -> *mut c_void { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+#[inline(always)]
+unsafe fn skill_spell_cb_char_add_ap(c: Ch, v: f32) { crate::char_harm::life::rs_char_harm_add_ap(c.cast(), v) }
 
 /// Level texts of 8 or more characters drawn by skills_draw_list (the C++'s 8-byte buffer would overflow); the glue
 /// logs a nonzero count with the report.

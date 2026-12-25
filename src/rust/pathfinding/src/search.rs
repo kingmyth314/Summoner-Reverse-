@@ -237,7 +237,6 @@ extern "C" {
     // The shims (modern/rust_pathfinding.cpp; the replay harness links the same file).
     fn rs_cb_num_doors() -> i32;
     fn rs_cb_door_is_open(door: i32, fraction: f32) -> bool;
-    #[link_name = "rs_avoidance_avoid_segment_hits_prim"] fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool;
     #[link_name = "rs_avoidance_avoid_spline_get"] fn rs_cb_avoid_spline_get(i: i32) -> *mut avoid_spline;
     #[link_name = "rs_avoidance_avoid_spline_point_get"] fn rs_cb_avoid_spline_point_get(i: i32) -> *mut avoid_spline_point;
     #[link_name = "rs_avoidance_avoid_poly_get"] fn rs_cb_avoid_poly_get(sl: *mut avoid_seglist) -> *mut avoid_poly;
@@ -250,6 +249,9 @@ extern "C" {
     #[link_name = "rs_mem_time_timer_get"] fn rs_cb_timer_get(scale: i32) -> i32;
     fn rs_cb_path_pool_empty();
 }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_avoid_segment_hits_prim(ob: *const avoid_obstacle, a: *const vector2, b: *const vector2, margin: f32) -> bool { crate::avoidance::rs_avoidance_avoid_segment_hits_prim(ob.cast(), a.cast(), b.cast(), margin) }
 
 #[cfg(not(test))]
 use crate::pfgeom::{avoid_obstacles, pf_cur_graph, pf_cur_size, pf_grid_cell_results, seg2d_denom, seg2d_param};

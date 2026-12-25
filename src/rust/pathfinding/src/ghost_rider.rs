@@ -338,19 +338,7 @@ mod game {
 
         fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
 
-        #[link_name = "rs_living_from_handle"] fn rs_cb_gr_living_from_handle(h: i32) -> *mut Character;
-        #[link_name = "rs_obj_from_handle"] fn rs_cb_gr_obj_from_handle(h: i32) -> *mut Character;
-        #[link_name = "rs_char_motion_get_mount"] fn rs_cb_gr_get_mount(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_char_motion_get_rider"] fn rs_cb_gr_get_rider(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_char_harm_has_status"] fn rs_cb_gr_has_status(c: *mut Character, id: i32) -> bool;
-        #[link_name = "rs_char_motion_get_current_move"] fn rs_cb_gr_get_current_move(c: *mut Character) -> *mut u8;
         fn rs_cb_gr_combat_is_busy(c: *mut Character) -> bool;
-        #[link_name = "rs_char_motion_set_ai_active"] fn rs_cb_gr_set_ai_active(c: *mut Character, on: i32);
-        #[link_name = "rs_char_harm_perform_spell_cast"] fn rs_cb_gr_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
-        #[link_name = "rs_object_life_process_anim"] fn rs_cb_gr_process_anim(c: *mut Character, frametime: f32);
-        #[link_name = "rs_char_motion_find_ground"] fn rs_cb_gr_find_ground(c: *mut Character);
-        #[link_name = "rs_char_motion_update_locomotion_anim"] fn rs_cb_gr_update_locomotion_anim(c: *mut Character);
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_cb_gr_get_max_stat(c: *mut Character, stat: i32) -> i32;
         fn rs_cb_gr_clear_state_anims(c: *mut Character);
         fn rs_cb_gr_clear_action_anims(c: *mut Character);
         fn rs_cb_gr_get_set_time(c: *mut Character, t: *mut f32, set: bool);
@@ -359,7 +347,6 @@ mod game {
                                          out_orient: *mut matrix, out_pos: *mut vector3);
         #[link_name = "rs_vq_v3_normalize_safe_length"] fn rs_cb_gr_normalize_safe_length(v: *mut vector3) -> f32;
         #[link_name = "rs_vq_v3_random_direction"] fn rs_cb_gr_random_direction(v: *mut vector3);
-        #[link_name = "rs_vq_distance"] fn rs_cb_gr_distance(a: *const vector3, b: *const vector3) -> f32;
         #[link_name = "rs_engine_misc_frand"] fn rs_cb_gr_frand() -> f32;
         #[link_name = "rs_engine_misc_frand_range"] fn rs_cb_gr_frand_range(lo: f32, hi: f32) -> f32;
         #[link_name = "rs_characterinfo_charinfo_find_anim"] fn rs_cb_gr_charinfo_find_anim(info: *mut u8, name: *const c_char) -> i32;
@@ -368,47 +355,89 @@ mod game {
         #[link_name = "rs_boss_ensure_mount"] fn rs_cb_gr_boss_ensure_mount(c: *mut Character) -> bool;
         #[link_name = "rs_boss_release_mount"] fn rs_cb_gr_boss_release_mount(c: *mut Character);
         #[link_name = "rs_boss_rider_random_sound"] fn rs_cb_gr_boss_rider_random_sound(pos: *mut vector3);
-        #[link_name = "rs_tables_game_frame_boss_ai_parse_table"] fn rs_cb_gr_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
         #[link_name = "rs_boss_target_list_build"] fn rs_cb_gr_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
         #[link_name = "rs_boss_target_list_pick"] fn rs_cb_gr_boss_target_list_pick(list: *mut boss_target, count: i32, table: *mut boss_threat, cur: i32,
                                           exclude_cur: bool, mask: u32) -> i32;
         #[link_name = "rs_evil_joseph_boss_resurrect_full"] fn rs_cb_gr_boss_resurrect_full(c: *mut Character);
         #[link_name = "rs_rider_unlink_mount"] fn rs_cb_gr_rider_unlink_mount(c: *mut Character);
-        #[link_name = "rs_living_entity_create"] fn rs_cb_gr_living_entity_create(kind: i32, info: i32, pos: *const vector3, orient: *const matrix, a: bool,
-                                         layer: i32, level: i32, unused: i32, placed: bool) -> *mut Character;
-        #[link_name = "rs_item_create_weapon"] fn rs_cb_gr_item_create_weapon(kind: i32) -> *mut u8;
-        #[link_name = "rs_character_equip_item"] fn rs_cb_gr_character_equip_item(old1: *mut *mut u8, old2: *mut *mut u8, c: *mut Character, slot: i32, item: *mut u8);
-        #[link_name = "rs_item_free"] fn rs_cb_gr_item_free(item: *mut u8);
         fn rs_cb_gr_level_filename() -> *const c_char;
-        #[link_name = "rs_object_life_spell_cast_execute"] fn rs_cb_gr_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32,
-                                       a: i32, source_type: i32, b: i32);
         fn rs_cb_gr_test_defense(c: *mut Character, t: *mut Character) -> bool;
         fn rs_cb_gr_resolve_hit_vs(c: *mut Character, t: *mut Character) -> bool;
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_cb_gr_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
         fn rs_cb_gr_layer_ground(layer: i32) -> *mut u8;
         fn rs_cb_gr_layer_list_count(list: *mut u8) -> i32;
         fn rs_cb_gr_layer_list_index(list: *mut u8, i: i32) -> i32;
         fn rs_cb_gr_num_lobjs() -> i32;
         fn rs_cb_gr_lobj_layer_n(i: i32, n: i32) -> i32;
-        #[link_name = "rs_game_misc_lobj_raycast"] fn rs_cb_gr_lobj_raycast(index: i32, ray: *mut lobj_ray, hit: *mut lobj_hit, clear: bool);
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_gr_timer_set(t: *mut GameTimer, ms: i32);
-        #[link_name = "rs_mem_time_gt_SetRandomTimeout"] fn rs_cb_gr_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32);
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_cb_gr_timer_invalidate(t: *mut GameTimer);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_gr_timer_elapsed(t: *mut GameTimer) -> bool;
         #[link_name = "rs_ai_enter_combat"] fn rs_cb_gr_ai_enter_combat(s: *mut ai_state);
-        #[link_name = "rs_ai_set_mode"] fn rs_cb_gr_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        #[link_name = "rs_am_follow_path"] fn rs_cb_gr_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
-        #[link_name = "rs_ai_go_idle"] fn rs_cb_gr_ai_go_idle(s: *mut ai_state);
-        #[link_name = "rs_ac_combat_approach"] fn rs_cb_gr_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
         #[link_name = "rs_ac_combat_melee_attack"] fn rs_cb_gr_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
         #[link_name = "rs_ac_combat_close_in"] fn rs_cb_gr_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
         #[link_name = "rs_ac_combat_ranged_attack"] fn rs_cb_gr_ai_combat_ranged_attack(s: *mut ai_state, t: *mut Character);
-        #[link_name = "rs_ai_count_attackers"] fn rs_cb_gr_ai_count_attackers(s: *mut ai_state) -> i32;
-        #[link_name = "rs_ai_path_find_new"] fn rs_cb_gr_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32,
-                                     size: i32, cost_bias: f32) -> *mut u8;
         #[link_name = "rs_console_saves_process_command"] fn rs_cb_gr_process_command(types: i32);
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_cb_gr_print_to_console(text: *const c_char, flags: i32);
     }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_obj_from_handle(h: i32) -> *mut Character { crate::objects::rs_obj_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_get_mount(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_get_rider(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_rider(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_has_status(c: *mut Character, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_get_current_move(c: *mut Character) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_set_ai_active(c: *mut Character, on: i32) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32 { crate::char_harm::life::rs_char_harm_perform_spell_cast(c.cast(), spell, arg) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_process_anim(c: *mut Character, frametime: f32) { crate::object_life::rs_object_life_process_anim(c.cast(), frametime) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_find_ground(c: *mut Character) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_update_locomotion_anim(c: *mut Character) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32) { crate::tables_game::rs_tables_game_frame_boss_ai_parse_table(name, stages, table.cast(), n) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_living_entity_create(kind: i32, info: i32, pos: *const vector3, orient: *const matrix, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut Character { crate::characters::rs_living_entity_create(kind, info, pos.cast(), orient.cast(), a, layer, level, unused, placed).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_item_create_weapon(kind: i32) -> *mut u8 { crate::items::rs_item_create_weapon(kind).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_character_equip_item(old1: *mut *mut u8, old2: *mut *mut u8, c: *mut Character, slot: i32, item: *mut u8) { crate::party_inventory::rs_character_equip_item(old1.cast(), old2.cast(), c.cast(), slot, item.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_item_free(item: *mut u8) { crate::items::rs_item_free(item.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_spell_cast_execute(caster: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32, a: i32, source_type: i32, b: i32) { crate::object_life::rs_object_life_spell_cast_execute(caster.cast(), spell, target, pos.cast(), layer, a, source_type, b) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_lobj_raycast(index: i32, ray: *mut lobj_ray, hit: *mut lobj_hit, clear: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(index, ray.cast(), hit.cast(), clear) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32) { crate::mem_time::rs_mem_time_gt_SetRandomTimeout(t.cast(), min_ms, max_ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32 { crate::ai::rs_ai_set_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_follow_path(s: *mut ai_state, speed: f32) -> bool { crate::ai_move::rs_am_follow_path(s.cast(), speed) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_go_idle(s: *mut ai_state) { crate::ai::rs_ai_go_idle(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool { crate::ai_combat::rs_ac_combat_approach(s.cast(), t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_count_attackers(s: *mut ai_state) -> i32 { crate::ai::rs_ai_count_attackers(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32, size: i32, cost_bias: f32) -> *mut u8 { crate::ai::rs_ai_path_find_new(s.cast(), from.cast(), from_layer, to.cast(), to_layer, size, cost_bias) }
+    #[inline(always)]
+    unsafe fn rs_cb_gr_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
 
     unsafe fn g() -> *mut ghost_boss {
         addr_of_mut!(ghost)

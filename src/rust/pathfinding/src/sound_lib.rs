@@ -400,10 +400,7 @@ mod game {
         #[link_name = "rs_object_life_snd_file_exists"] fn sound_lib_snd_file_exists(name: *const c_char) -> bool;
         fn sound_lib_name_too_long(name: *const c_char);
         #[link_name = "rs_vq_normalized_dir"] fn sound_lib_v3_normalized_dir(out: *mut V3, a: *const V3, b: *const V3) -> f32;
-        #[link_name = "rs_vq_v3_normalize"] fn sound_lib_v3_normalize(v: *mut V3);
         #[link_name = "rs_engine_misc_ix_point_linesegment"] fn sound_lib_ix_point_linesegment(p: *const V3, a: *const V3, b: *const V3, closest: *mut V3) -> f32;
-        #[link_name = "rs_parse_strings_ParseString"] fn sound_lib_tf_parse_string(tf: *mut c_void, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-        #[link_name = "rs_parse_strings_ParseFloat"] fn sound_lib_tf_parse_float(tf: *mut c_void) -> f32;
         fn sound_lib_ks_set(ps: *mut c_void, set: c_int, id: c_ulong, data: *mut c_void, len: c_ulong) -> c_long;
         fn sound_lib_ks_get(ps: *mut c_void, set: c_int, id: c_ulong, data: *mut c_void, len: c_ulong, returned: *mut c_ulong) -> c_long;
         fn sound_lib_ks_query_support(ps: *mut c_void, set: c_int, id: c_ulong, support: *mut c_ulong) -> c_long;
@@ -416,6 +413,12 @@ mod game {
         fn sound_lib_fscanf_d(f: *mut c_void, v: *mut c_int);
         fn sound_lib_fscanf_f(f: *mut c_void, v: *mut f32);
     }
+    #[inline(always)]
+    unsafe fn sound_lib_v3_normalize(v: *mut V3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn sound_lib_tf_parse_string(tf: *mut c_void, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), dest, size, open, close) }
+    #[inline(always)]
+    unsafe fn sound_lib_tf_parse_float(tf: *mut c_void) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
 
     // ---- Small accessors -------------------------------------------------------------------------------------------
     #[inline(always)]
@@ -632,13 +635,16 @@ mod game {
     // The File object of snd_load (0x118 bytes, vfile.rs's File), through the Rust that File's members forward to.
     extern "C" {
         fn strrchr(s: *const c_char, c: c_int) -> *const c_char;
-        fn rs_file_objects_File_ctor(f: *mut c_void);
-        fn rs_file_objects_File_dtor(f: *mut c_void);
         #[link_name = "rs_ds_layer_ds_load_buffer"] fn sound_lib_w_ds_load_buffer(name: *const c_char, path: *const c_char, offset: c_int, group: c_int, streamed: bool) -> c_int;
-        fn rs_vfile_File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
         fn rs_vfile_File_get_full_path(f: *mut c_void) -> *mut c_char;
         fn rs_vfile_File_get_packfile_path(f: *mut c_void, out: *mut c_char, offset: *mut c_int, max: c_int) -> bool;
     }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_ctor(f: *mut c_void) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_dtor(f: *mut c_void) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path_id) }
 
     /// 0x5209c0 snd_load (round 15, 2026-12-23): only with --retire sound_lib, where its C++ is not compiled
     /// (src/rust/notes/retire.md). modern/rust_sound_lib.cpp's cpp_snd_load forwards here for the sound trace's wrapper.

@@ -299,7 +299,8 @@ pub unsafe extern "C" fn side_screens_cb_char_get_protection(c: *mut u8) -> f32 
 /// `bool side_screens_cb_char_has_current_move(void *c) { return C(c)->get_current_move() != NULL; }`
 #[no_mangle]
 pub unsafe extern "C" fn side_screens_cb_char_has_current_move(c: *mut u8) -> bool {
-    extern "C" { fn rs_char_motion_get_current_move(c: *mut u8) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_get_current_move(c: *mut u8) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
     !rs_char_motion_get_current_move(c).is_null()
 }
 
@@ -333,7 +334,8 @@ pub unsafe extern "C" fn side_screens_cb_sprintf_ss(out: *mut c_char, f: *const 
 /// `l->pos = door->open_pos; door->open_orient.to_matrix_b(&l->orient);`
 #[no_mangle]
 pub unsafe extern "C" fn side_screens_cb_lobj_set_open_pose(l: *mut u8, door: *mut u8) {
-    extern "C" { fn rs_vq_q_to_matrix_b(q: *const u8, out: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_vq_q_to_matrix_b(q: *const u8, out: *mut u8) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), out.cast()) }
     *(l.add(0x28) as *mut [f32; 3]) = *(door.add(0x28) as *const [f32; 3]);
     rs_vq_q_to_matrix_b(door.add(0x34), l.add(0x34))
 }

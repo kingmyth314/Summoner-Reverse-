@@ -398,54 +398,18 @@ mod game {
         static mut ai_move_flags: u32;
         static mut char_infos: u8; // char_info[256]: read through CI_SIZE_OF / CI_SPECIES
 
-        #[link_name = "rs_living_from_handle"] fn rs_tentacle_cb_living_from_handle(h: i32) -> *mut Character;
         #[link_name = "rs_engine_misc_frand"] fn rs_tentacle_cb_frand() -> f32;
         #[link_name = "_Z11exp_ini_intPKcS0_i"] fn rs_tentacle_cb_ini_int(section: *const c_char, key: *const c_char, def: i32) -> i32;
         fn rs_tentacle_cb_log(fmt: *const c_char, text: *const c_char);
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_tentacle_cb_timer_set(t: *mut GameTimer, ms: i32);
-        #[link_name = "rs_mem_time_gt_SetRandomTimeout"] fn rs_tentacle_cb_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32);
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_tentacle_cb_timer_invalidate(t: *mut GameTimer);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_tentacle_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_tentacle_cb_timer_valid(t: *mut GameTimer) -> bool;
         fn rs_tentacle_cb_combat_is_busy(c: *mut Character) -> bool;
         fn rs_tentacle_cb_combat_set_owner(c: *mut Character, owner: *mut Character);
         fn rs_tentacle_cb_combat_update(c: *mut Character, move_id: i32) -> bool;
         fn rs_tentacle_cb_combat_test_defense(a: *mut u8, b: *mut u8) -> bool;
         fn rs_tentacle_cb_combat_resolve_hit_vs(a: *mut u8, b: *mut u8) -> bool;
-        #[link_name = "rs_char_motion_move_playing"] fn rs_tentacle_cb_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool;
-        #[link_name = "rs_char_motion_find_move"] fn rs_tentacle_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        #[link_name = "rs_char_motion_play_move"] fn rs_tentacle_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        #[link_name = "rs_char_motion_move_finished"] fn rs_tentacle_cb_move_finished(c: *mut Character, mv: i32) -> bool;
-        #[link_name = "rs_char_motion_move_trigger_fired"] fn rs_tentacle_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
-        #[link_name = "rs_char_motion_get_current_move"] fn rs_tentacle_cb_get_current_move(c: *mut Character) -> *mut u8;
-        #[link_name = "rs_char_motion_distance_between_edges"] fn rs_tentacle_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_tentacle_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        #[link_name = "rs_char_motion_update_locomotion_anim"] fn rs_tentacle_cb_update_locomotion_anim(c: *mut Character);
-        #[link_name = "rs_char_records_set_flag"] fn rs_tentacle_cb_set_flag_2_4(c: *mut Character, arg: i32);
-        #[link_name = "rs_char_records_clear_flag"] fn rs_tentacle_cb_clear_flag_2_4(c: *mut Character);
-        #[link_name = "rs_char_motion_find_ground"] fn rs_tentacle_cb_find_ground(c: *mut Character);
-        #[link_name = "rs_char_harm_add_hp"] fn rs_tentacle_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
-        #[link_name = "rs_ai_set_mode"] fn rs_tentacle_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        #[link_name = "rs_ai_go_idle"] fn rs_tentacle_cb_ai_go_idle(s: *mut ai_state);
-        #[link_name = "rs_ai_is_mode"] fn rs_tentacle_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_ai_is_combat_e_or_sneak_attack"] fn rs_tentacle_cb_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool;
         #[link_name = "rs_ac_combat_toggle_ready_stance"] fn rs_tentacle_cb_ai_combat_toggle_ready_stance(s: *mut ai_state) -> bool;
-        #[link_name = "rs_goals_doors_goal_find"] fn rs_tentacle_cb_ai_goal_find(s: *mut ai_state, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32,
-                                       f: i32) -> i32;
-        #[link_name = "rs_goals_doors_goal_remove"] fn rs_tentacle_cb_ai_goal_remove(s: *mut ai_state, slot: i32) -> bool;
-        #[link_name = "rs_goals_doors_goals_clear"] fn rs_tentacle_cb_ai_goals_clear(s: *mut ai_state);
-        #[link_name = "rs_ai_set_combat_mode_goal"] fn rs_tentacle_cb_ai_set_combat_mode_goal(s: *mut ai_state, on: bool, priority: i32) -> i32;
         #[link_name = "rs_characterinfo_charinfo_find_move"] fn rs_tentacle_cb_charinfo_find_move(info: *mut u8, category: i32, id: i32, loaded_only: bool) -> *mut u8;
-        #[link_name = "rs_ci_clear_state_anims"] fn rs_tentacle_cb_clear_state_anims(inst: *mut u8);
-        #[link_name = "rs_ci_set_state_weight"] fn rs_tentacle_cb_set_state_weight(inst: *mut u8, anim: i32, weight: f32);
-        #[link_name = "rs_ci_get_bone_world_transform"] fn rs_tentacle_cb_bone_world_transform(inst: *mut u8, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
-                                               out_orient: *mut matrix, out_pos: *mut vector3);
         #[link_name = "rs_skeleton_find_mesh_tag"] fn rs_tentacle_cb_find_mesh_tag(ca: *mut u8, name: *const c_char) -> i32;
         #[link_name = "rs_vq_v3_zero"] fn rs_tentacle_cb_vector3_zero(v: *mut vector3);
-        #[link_name = "rs_matrix_make_identity"] fn rs_tentacle_cb_make_identity(m: *mut matrix);
-        #[link_name = "rs_matrix_set_from_forward_up"] fn rs_tentacle_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
-        #[link_name = "rs_vq_distance"] fn rs_tentacle_cb_distance(a: *const vector3, b: *const vector3) -> f32;
-        #[link_name = "rs_party_set_leader"] fn rs_tentacle_cb_party_set_leader(p: *mut u8);
         fn rs_tentacle_cb_camera_set_target(c: *mut Character);
         fn rs_tentacle_cb_camera_snap_to_target(update_target: bool, full: bool);
         #[link_name = "rs_fx_fx_attach_to_character"] fn rs_tentacle_cb_fx_attach_to_character(effect: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool)
@@ -453,11 +417,82 @@ mod game {
         fn rs_tentacle_cb_mp_is_host() -> bool;
         fn rs_tentacle_cb_mp_send_obj_update(c: *mut Character, a: i32);
         fn rs_tentacle_cb_mp_send_swi_boss(c: *mut Character, mode: i32, sub: i32);
-        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_tentacle_cb_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_tentacle_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_tentacle_cb_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_ls_common_navpoint_find"] fn rs_tentacle_cb_navpoint_find(name: *const c_char) -> *mut u8;
     }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32) { crate::mem_time::rs_mem_time_gt_SetRandomTimeout(t.cast(), min_ms, max_ms) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool { crate::char_motion::rs_char_motion_move_playing(c.cast(), anim, t) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8 { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(c.cast(), mv, speed, keep, clear_actions, held) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_move_finished(c: *mut Character, mv: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), mv) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32 { crate::char_motion::rs_char_motion_move_trigger_fired(c.cast(), trigger, latch) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_get_current_move(c: *mut Character) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(c.cast(), other.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_update_locomotion_anim(c: *mut Character) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_set_flag_2_4(c: *mut Character, arg: i32) { crate::char_records::game::rs_char_records_set_flag(c.cast(), arg) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_clear_flag_2_4(c: *mut Character) { crate::char_records::game::rs_char_records_clear_flag(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_find_ground(c: *mut Character) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool { crate::char_harm::life::rs_char_harm_add_hp(c.cast(), delta, source, a, from_net) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32 { crate::ai::rs_ai_set_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_go_idle(s: *mut ai_state) { crate::ai::rs_ai_go_idle(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool { crate::ai::rs_ai_is_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool { crate::ai::rs_ai_is_combat_e_or_sneak_attack(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_goal_find(s: *mut ai_state, mask: i32, ty: i32, a: i32, b: i32, c: i32, d: *mut vector3, e: i32, f: i32) -> i32 { crate::goals_doors::rs_goals_doors_goal_find(s.cast(), mask, ty, a, b, c, d.cast_const().cast(), e, f) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_goal_remove(s: *mut ai_state, slot: i32) -> bool { crate::goals_doors::rs_goals_doors_goal_remove(s.cast(), slot) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_goals_clear(s: *mut ai_state) { crate::goals_doors::rs_goals_doors_goals_clear(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_ai_set_combat_mode_goal(s: *mut ai_state, on: bool, priority: i32) -> i32 { crate::ai::rs_ai_set_combat_mode_goal(s.cast(), on, priority) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_clear_state_anims(inst: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(inst.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_set_state_weight(inst: *mut u8, anim: i32, weight: f32) { crate::character_instance::rs_ci_set_state_weight(inst.cast(), anim, weight) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_bone_world_transform(inst: *mut u8, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3, out_orient: *mut matrix, out_pos: *mut vector3) { crate::character_instance::rs_ci_get_bone_world_transform(inst.cast(), bone, inst_orient.cast(), inst_pos.cast(), out_orient.cast(), out_pos.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_make_identity(m: *mut matrix) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), fwd.cast(), up.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_party_set_leader(p: *mut u8) { crate::player::rs_party_set_leader(p.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_tentacle_cb_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(pos.cast(), size, layer) }
 
     unsafe fn lfh(h: i32) -> *mut Character {
         rs_tentacle_cb_living_from_handle(h)

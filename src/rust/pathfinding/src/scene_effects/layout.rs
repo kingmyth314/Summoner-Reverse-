@@ -411,28 +411,19 @@ extern "C" {
     pub fn scene_effects_cb_touches(n: i32, pts: *const V3, planes: *const Plane, num: i32) -> i32;
     #[link_name = "rs_gr3d_polygon_clip_to_planes"] pub fn scene_effects_cb_clip(n: i32, pts: *const V3, out: *mut V3, planes: *const Plane, num: i32) -> i32;
     pub fn scene_effects_cb_poly_begin();
-    #[link_name = "rs_gr3d_poly_vertex"] pub fn scene_effects_cb_poly_vertex(v: *mut Vertex);
     pub fn scene_effects_cb_poly_texture(mode: u32, bm: i32, rgb: u8, a: u8);
     #[link_name = "rs_gr3d_poly_uv"] pub fn scene_effects_cb_poly_uv(u: f32, v: f32);
     #[link_name = "rs_gr3d_poly_alpha"] pub fn scene_effects_cb_poly_alpha(a: u8);
     pub fn scene_effects_cb_poly_end();
     pub fn scene_effects_cb_rotate_vertex(v: *mut Vertex, p: *const V3);
     #[link_name = "rs_gr3d_offset_point_depth"] pub fn scene_effects_cb_offset_depth(v: *mut Vertex, d: f32);
-    #[link_name = "rs_gr3d_rotate_vertices"] pub fn scene_effects_cb_rotate_vertices(v: *mut Vertex, p: *const V3, n: i32);
     pub fn scene_effects_cb_poly(n: i32, verts: *mut *mut Vertex, mode: u32);
     #[link_name = "rs_gr3d_buf_flush"] pub fn scene_effects_cb_poly_flush();
     pub fn scene_effects_cb_bitmap_3d(pos: *mut V3, angle: f32, size: f32, mode: u32);
-    #[link_name = "rs_goals_doors_door_from_lobj"] pub fn scene_effects_cb_door_from_lobj(l: *mut Lobj) -> *mut DoorInfo;
     pub fn scene_effects_cb_two_stage_open(l: *mut Lobj) -> bool;
-    #[link_name = "rs_mem_time_gt_GetElapsedTime"] pub fn scene_effects_cb_timer_elapsed(t: *mut i32) -> i32;
     #[link_name = "rs_mem_time_gt_SetTimeout"] pub fn scene_effects_cb_timer_set(t: *mut i32, ms: i32);
-    #[link_name = "rs_vq_q_slerp"] pub fn scene_effects_cb_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32);
-    #[link_name = "rs_vq_q_to_matrix_b"] pub fn scene_effects_cb_quat_to_matrix(q: *const Quat, m: *mut Mat);
-    #[link_name = "rs_matrix_set_from_angles"] pub fn scene_effects_cb_matrix_from_angles(m: *mut Mat, p: f32, b: f32, h: f32);
     #[link_name = "rs_render_scene_fog_get_far_current"] pub fn scene_effects_cb_fog_far() -> f32;
     #[link_name = "rs_goals_doors_lobj_get_count"] pub fn scene_effects_cb_lobj_count() -> i32;
-    #[link_name = "rs_goals_doors_lobj_from_index"] pub fn scene_effects_cb_lobj_from_index(i: i32) -> *mut Lobj;
-    #[link_name = "rs_game_misc_lobj_raycast"] pub fn scene_effects_cb_lobj_raycast(i: i32, ray: *mut u8, hit: *mut i32, clear: bool);
     pub fn scene_effects_cb_root_bone(c: *mut u8, pos: *mut V3, orient: *mut Mat);
     pub fn scene_effects_cb_char_pos(c: *mut u8) -> *const V3;
     pub fn scene_effects_cb_char_species(c: *mut u8) -> i32;
@@ -444,11 +435,7 @@ extern "C" {
     pub fn scene_effects_cb_stricmp(a: *const u8, b: *const u8) -> i32;
     pub fn scene_effects_cb_move_target(out: *mut V3) -> bool;
     pub fn scene_effects_cb_tf_open(tf: *mut u8) -> i32;
-    #[link_name = "rs_parse_strings_Expect"] pub fn scene_effects_cb_tf_expect(tf: *mut u8, s: *const u8);
-    #[link_name = "rs_parse_strings_Accept"] pub fn scene_effects_cb_tf_accept(tf: *mut u8, s: *const u8) -> bool;
     pub fn scene_effects_cb_tf_string(tf: *mut u8, buf: *mut u8, size: i32);
-    #[link_name = "rs_parse_strings_ParseFloat"] pub fn scene_effects_cb_tf_float(tf: *mut u8) -> f32;
-    #[link_name = "rs_parse_strings_Close"] pub fn scene_effects_cb_tf_close(tf: *mut u8);
     pub fn scene_effects_cb_lights_select(pos: *const V3, radius: f32);
     pub fn scene_effects_cb_lights_shade(v: *mut Vertex, pos: *const V3, normal: *const V3, colour: i32);
     #[link_name = "rs_lights_pop_selection"] pub fn scene_effects_cb_lights_pop();
@@ -460,7 +447,34 @@ extern "C" {
     #[link_name = "rs_engine_misc_frand"] pub fn scene_effects_cb_frand() -> f32;
     #[link_name = "rs_engine_misc_frand_range"] pub fn scene_effects_cb_frand_range(lo: f32, hi: f32) -> f32;
     #[link_name = "rs_vq_v3_random_unit_vector"] pub fn scene_effects_cb_random_unit_vector(v: *mut V3);
-    #[link_name = "rs_gr3d_cull_bounding_box"] pub fn scene_effects_cb_cull_box(mins: *mut V3, maxs: *mut V3) -> bool;
     pub fn scene_effects_cb_view(pos: *mut V3, fvec: *mut V3);
     #[link_name = "rs_gr3d_get_view_fov"] pub fn scene_effects_cb_view_fov(h: *mut f32, v: *mut f32);
 }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_poly_vertex(v: *mut Vertex) { crate::gr3d::rs_gr3d_poly_vertex(v.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_rotate_vertices(v: *mut Vertex, p: *const V3, n: i32) { crate::gr3d::rs_gr3d_rotate_vertices(v.cast(), p.cast(), n) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_door_from_lobj(l: *mut Lobj) -> *mut DoorInfo { crate::goals_doors::rs_goals_doors_door_from_lobj(l.cast()).cast() }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_timer_elapsed(t: *mut i32) -> i32 { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_slerp(out: *mut Quat, a: *const Quat, b: *const Quat, t: f32) { crate::vecquat::rs_vq_q_slerp(out.cast(), a.cast(), b.cast(), t) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_quat_to_matrix(q: *const Quat, m: *mut Mat) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), m.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_matrix_from_angles(m: *mut Mat, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_lobj_from_index(i: i32) -> *mut Lobj { crate::goals_doors::rs_goals_doors_lobj_from_index(i).cast() }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_lobj_raycast(i: i32, ray: *mut u8, hit: *mut i32, clear: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(i, ray.cast(), hit.cast(), clear) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_tf_expect(tf: *mut u8, s: *const u8) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_tf_accept(tf: *mut u8, s: *const u8) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_tf_float(tf: *mut u8) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_tf_close(tf: *mut u8) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+#[inline(always)]
+pub unsafe fn scene_effects_cb_cull_box(mins: *mut V3, maxs: *mut V3) -> bool { crate::gr3d::rs_gr3d_cull_bounding_box(mins.cast_const().cast(), maxs.cast_const().cast()) }

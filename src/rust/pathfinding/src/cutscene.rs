@@ -340,7 +340,6 @@ mod game {
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
 
         // the shims (modern/rust_cutscene.cpp)
-        #[link_name = "rs_char_records_get_name"] fn rs_cutscene_cb_get_name(c: *mut u8) -> *mut c_char;
         #[link_name = "rs_fx_fx_attach_to_character"] fn rs_cutscene_cb_fx_attach_to_character(name: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
         fn rs_cutscene_cb_fx_add_effect_zero(name: *const c_char) -> i32;
         fn rs_cutscene_cb_vfx_preload(name: *const c_char);
@@ -356,10 +355,6 @@ mod game {
         #[link_name = "rs_ui_core_cutscene_loading_finish"] fn rs_cutscene_cb_loading_finish();
         #[link_name = "rs_render_scene_level_vis_force_reset"] fn rs_cutscene_cb_level_vis_force_reset();
         #[link_name = "rs_render_scene_level_vis_force_add"] fn rs_cutscene_cb_level_vis_force_add(name: *const c_char);
-        #[link_name = "rs_parse_strings_Accept"] fn rs_cutscene_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_ParseInt"] fn rs_cutscene_cb_tf_parse_int(tf: *mut u8) -> i32;
-        #[link_name = "rs_parse_strings_Peek"] fn rs_cutscene_cb_tf_peek(tf: *mut u8, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_ParseString"] fn rs_cutscene_cb_tf_parse_string(tf: *mut u8, dest: *mut c_char, size: i32, open: c_char, close: c_char) -> i32;
         fn rs_cutscene_cb_pool_alloc(size: i32) -> *mut u8;
         #[link_name = "rs_ui_core_cutscene_begin_loading"] fn rs_cutscene_cb_begin_loading(total: i32);
         #[link_name = "rs_object_life_summon_stash_for_cutscene"] fn rs_cutscene_cb_summon_stash();
@@ -376,10 +371,8 @@ mod game {
         #[link_name = "rs_render_scene_level_vis_force_begin"] fn rs_cutscene_cb_level_vis_force_begin();
         #[link_name = "rs_path_assets_cutscene_script_load"] fn rs_cutscene_cb_script_load(name: *const c_char) -> bool;
         fn rs_cutscene_cb_goals_mark_keep(c: *mut u8);
-        #[link_name = "rs_char_harm_clear_all_effects"] fn rs_cutscene_cb_clear_all_effects(c: *mut u8);
         fn rs_cutscene_cb_ai_is_mode(c: *mut u8, mode: i32, sub: i32) -> bool;
         fn rs_cutscene_cb_ai_go_idle(c: *mut u8);
-        #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_cutscene_cb_name_hash_nocase(s: *const c_char) -> i32;
         fn rs_cutscene_cb_hover_tints_clear();
         fn rs_cutscene_cb_gr_set_vsync(on: bool);
         #[link_name = "rs_serpent_set_cutscene_walk_anim"] fn rs_cutscene_cb_serpent_walk_anim();
@@ -387,9 +380,6 @@ mod game {
         #[link_name = "_Z13snd_stop_fadeii"] fn rs_cutscene_cb_snd_stop_fade(s: i32, ms: i32);
         #[link_name = "rs_game_sound_music_play"] fn rs_cutscene_cb_music_play(m: i32, lp: bool);
         #[link_name = "rs_game_misc_cutscene_script_unload"] fn rs_cutscene_cb_script_unload();
-        #[link_name = "rs_char_motion_set_speed_scale"] fn rs_cutscene_cb_set_speed_scale(c: *mut u8, speed: f32, now: bool);
-        #[link_name = "rs_char_motion_set_ai_active"] fn rs_cutscene_cb_set_ai_active(c: *mut u8, on: i32);
-        #[link_name = "rs_char_records_set_alt_texture"] fn rs_cutscene_cb_set_armour_alt_texture(c: *mut u8, on: bool, force: bool);
         #[link_name = "rs_char_harm_refresh_item_status_effects"] fn rs_cutscene_cb_refresh_item_status_effects(c: *mut u8);
         #[link_name = "rs_ls_core_level_ambient_unpause_all"] fn rs_cutscene_cb_level_ambient_unpause_all();
         fn rs_cutscene_cb_camera_end_sequence(restore: bool);
@@ -417,10 +407,32 @@ mod game {
         #[link_name = "rs_fx_obj_from_handle_b"] fn rs_cutscene_cb_obj_from_handle_b(h: i32) -> *mut u8;
         #[link_name = "_Z8snd_playiffii"] fn rs_cutscene_cb_snd_play(h: i32, volume: f32, pan: f32, a: i32, unused: i32) -> i32;
         #[link_name = "rs_game_misc_cutscene_script_entries_frame"] fn rs_cutscene_cb_script_entries_frame();
-        #[link_name = "rs_char_motion_get_mount"] fn rs_cutscene_cb_get_mount(c: *mut u8) -> *mut u8;
         #[link_name = "rs_living_from_handle"] fn rs_cutscene_cb_living_from_handle(h: i32) -> *mut u8;
-        #[link_name = "rs_visibility_states_game_change_level"] fn rs_cutscene_cb_game_change_level(level: *const c_char, script: *mut c_char);
     }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_tf_parse_int(tf: *mut u8) -> i32 { crate::parse_strings::rs_parse_strings_ParseInt(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_tf_peek(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_tf_parse_string(tf: *mut u8, dest: *mut c_char, size: i32, open: c_char, close: c_char) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), dest, size, open, close) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_clear_all_effects(c: *mut u8) { crate::char_harm::status::rs_char_harm_clear_all_effects(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_name_hash_nocase(s: *const c_char) -> i32 { crate::ls_core::rs_ls_core_name_hash_nocase(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_set_speed_scale(c: *mut u8, speed: f32, now: bool) { crate::char_motion::rs_char_motion_set_speed_scale(c.cast(), speed, now) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_set_ai_active(c: *mut u8, on: i32) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_set_armour_alt_texture(c: *mut u8, on: bool, force: bool) { crate::char_records::game::rs_char_records_set_alt_texture(c.cast(), on, force) }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_get_mount(c: *mut u8) -> *mut u8 { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cutscene_cb_game_change_level(level: *const c_char, script: *mut c_char) { crate::visibility_states::rs_visibility_states_game_change_level(level, script.cast()) }
 
     // ---- Small helpers ----
     #[inline(always)]

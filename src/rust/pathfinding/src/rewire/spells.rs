@@ -21,21 +21,26 @@ pub unsafe extern "C" fn rs_spells_cb_camera_sequence(a0: *mut u8, a1: *mut u8) 
 /// `void rs_spells_cb_get_bone_transform(Character *c, vector3 *pos, matrix *orient, int bone) { c->instance->get_bone_transform(pos, orient, bone); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) {
-    extern "C" { fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) { crate::character_instance::rs_ci_get_bone_transform(a0.cast(), a1.cast(), a2.cast(), a3) }
     rs_ci_get_bone_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3)
 }
 
 /// `const char *rs_spells_cb_pool_add(const char *s) { return spell_string_pool.Add(s); }`: argument 1 = &spell_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_pool_add(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut spell_string_pool: u8; fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut spell_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add(a0.cast(), a1.cast_const()) }
     rs_files_sp_add(&raw mut spell_string_pool, a0)
 }
 
 /// `void rs_spells_cb_pool_release() { spell_string_pool.Release(); }`: argument 1 = &spell_string_pool.
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_pool_release() {
-    extern "C" { static mut spell_string_pool: u8; fn rs_files_sp_release(a0: *mut u8); }
+    extern "C" { static mut spell_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_release(a0: *mut u8) { crate::files::rs_files_sp_release(a0.cast()) }
     rs_files_sp_release(&raw mut spell_string_pool)
 }
 
@@ -49,14 +54,16 @@ pub unsafe extern "C" fn rs_spells_cb_savegame_get_int(a0: i32, a1: *mut u8) -> 
 /// `void rs_spells_cb_sound_ref_load(sound_ref *r) { sound_ref_load(r, false); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_sound_ref_load(a0: *mut u8) {
-    extern "C" { fn rs_game_sound_sound_ref_load(a0: *mut u8, a1: bool); }
+    #[inline(always)]
+    unsafe fn rs_game_sound_sound_ref_load(a0: *mut u8, a1: bool) { crate::game_sound::rs_game_sound_sound_ref_load(a0.cast(), a1) }
     rs_game_sound_sound_ref_load(a0, false)
 }
 
 /// `item_info *rs_spells_cb_unequip_slot(Character *c, int slot) { return character_unequip_slot(c, slot, true); }`: argument 3 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_unequip_slot(a0: *mut u8, a1: i32) -> *mut u8 {
-    extern "C" { fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8 { crate::party_inventory::rs_character_unequip_slot(a0, a1, a2).cast() }
     rs_character_unequip_slot(a0, a1, true)
 }
 
@@ -114,7 +121,8 @@ pub unsafe extern "C" fn rs_spells_cb_fx_add_effect(name: *const u8, pos: *const
 /// `int rs_spells_cb_fx_attach(const char *eff, int h) { return fx_attach_to_character(eff, h, -1, -1, false, false); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_fx_attach(eff: *const u8, h: i32) -> i32 {
-    extern "C" { fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32 { crate::fx::rs_fx_fx_attach_to_character(effect.cast(), h, tag, source, a, b) }
     rs_fx_fx_attach_to_character(eff, h, -1, -1, false, false)
 }
 
@@ -174,7 +182,8 @@ pub unsafe extern "C" fn rs_spells_cb_rotated(out: *mut [f32; 3], v: *const [f32
 /// `void rs_spells_cb_tf_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_spells_cb_tf_parse_string(tf: *mut u8, buf: *mut c_char, size: i32) {
-    extern "C" { fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut c_char, size: i32, open_quote: c_char, close_quote: c_char) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut c_char, size: i32, open_quote: c_char, close_quote: c_char) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest, size, open_quote, close_quote) }
     rs_parse_strings_ParseString(tf, buf, size, b'"' as c_char, b'"' as c_char);
 }
 

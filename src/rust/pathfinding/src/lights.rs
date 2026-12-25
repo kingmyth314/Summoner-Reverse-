@@ -231,21 +231,26 @@ extern "C" {
     fn qsort(base: *mut c_void, n: usize, size: usize, cmp: unsafe extern "C" fn(*const c_void, *const c_void) -> i32);
 
     // modern/rust_lights.cpp: the C++ of other units.
-    #[link_name = "rs_vq_q_to_matrix_b"] fn lights_cb_quat_to_matrix_b(q: *const c_void, m: *mut matrix);
     #[link_name = "rs_bitmaps_get_data"] fn lights_cb_bm_get_data(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
     #[link_name = "rs_bitmaps_lock"] fn lights_cb_bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
     #[link_name = "rs_bitmaps_unlock"] fn lights_cb_bm_unlock(bm: i32);
     fn lights_cb_bm_size(bm: i32, width: *mut i32, height: *mut i32);
     #[link_name = "rs_vfx_lines_channel_eval"] fn lights_cb_channel_eval(c: *mut vfx_channel, frame: i32) -> i16;
-    #[link_name = "rs_vfx_lines_header_relocate"] fn lights_cb_header_relocate(track: *mut vfx_light_track, header_base: *mut u8, base: *mut u8);
-    #[link_name = "rs_vfx_lines_vec_relocate"] fn lights_cb_vec_channel_relocate(c: *mut vfx_channel, base: *mut u8);
-    #[link_name = "rs_engine_misc_bitarray_get"] fn lights_cb_bits_get(bits: *mut u32, bit: i32) -> i32;
     fn lights_cb_bone_matrix(owner: *mut c_void, bone: i32, out: *mut [[f32; 3]; 4]);
     #[link_name = "rs_ci_setup_matrices_b"] fn lights_cb_setup_matrices_b(ci: *mut c_void);
     #[link_name = "rs_ca_mesh_set_instance"] fn lights_cb_render_set_instance(character: *mut c_void, ci: *mut c_void);
     #[link_name = "rs_ca_mesh_set_mesh"] fn lights_cb_render_set_mesh(mesh: *mut c_void);
-    #[link_name = "rs_ca_mesh_render_mesh"] fn lights_cb_render_mesh(pos: *mut vector3, orient: *mut matrix, desc: *mut gr_light_desc);
 }
+#[inline(always)]
+unsafe fn lights_cb_quat_to_matrix_b(q: *const c_void, m: *mut matrix) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), m.cast()) }
+#[inline(always)]
+unsafe fn lights_cb_header_relocate(track: *mut vfx_light_track, header_base: *mut u8, base: *mut u8) { crate::vfx_lines::rs_vfx_lines_header_relocate(track.cast(), header_base.cast_const(), base.cast_const()) }
+#[inline(always)]
+unsafe fn lights_cb_vec_channel_relocate(c: *mut vfx_channel, base: *mut u8) { crate::vfx_lines::rs_vfx_lines_vec_relocate(c.cast(), base.cast_const()) }
+#[inline(always)]
+unsafe fn lights_cb_bits_get(bits: *mut u32, bit: i32) -> i32 { crate::engine_misc::math::rs_engine_misc_bitarray_get(bits.cast(), bit) }
+#[inline(always)]
+unsafe fn lights_cb_render_mesh(pos: *mut vector3, orient: *mut matrix, desc: *mut gr_light_desc) { crate::ca_mesh::rs_ca_mesh_render_mesh(pos.cast(), orient.cast(), desc.cast()) }
 
 // ---- The call counters ----------------------------------------------------------------------------------------------
 

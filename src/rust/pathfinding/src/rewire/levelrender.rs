@@ -20,7 +20,8 @@ pub unsafe extern "C" fn levelrender_cb_draw_elements(a0: i32) {
 /// `void levelrender_cb_print(const char *s) { print_to_console(s, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn levelrender_cb_print(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 

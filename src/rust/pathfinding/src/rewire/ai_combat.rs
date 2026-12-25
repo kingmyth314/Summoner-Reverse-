@@ -21,7 +21,8 @@ pub unsafe extern "C" fn rs_cb_ac_attack_rating(c: *mut u8) -> f32 {
 /// `void rs_cb_ac_bone_world(Character *c, int bone, matrix *out_orient, vector3 *out_pos) { c->instance->get_bone_world_transform(bone, &c->orient, &c->pos, out_orient, out_pos); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ac_bone_world(c: *mut u8, bone: i32, out_orient: *mut u8, out_pos: *mut u8) {
-    extern "C" { fn rs_ci_get_bone_world_transform(ci: *mut u8, bone: i32, orient: *mut u8, pos: *mut u8, out_orient: *mut u8, out_pos: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_world_transform(ci: *mut u8, bone: i32, orient: *mut u8, pos: *mut u8, out_orient: *mut u8, out_pos: *mut u8) { crate::character_instance::rs_ci_get_bone_world_transform(ci.cast(), bone, orient.cast(), pos.cast(), out_orient.cast(), out_pos.cast()) }
     rs_ci_get_bone_world_transform(c.wrapping_offset(0x328).cast::<*mut u8>().read(), bone, c.wrapping_offset(0x48), c.wrapping_offset(0x1c), out_orient, out_pos)
 }
 
@@ -65,7 +66,8 @@ pub unsafe extern "C" fn rs_cb_ac_pf_trace_edge_crossings(p: *mut u8, layer: i32
 /// `int rs_cb_ac_play_move(Character *c, move_info *m, float speed, bool keep, bool clear, bool held) { return c->play_move((int)(intptr_t)m, speed, keep, clear, held); }`: argument 2: ptr to i32.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ac_play_move(a0: *mut u8, a1: *mut u8, a2: f32, a3: bool, a4: bool, a5: bool) -> i32 {
-    extern "C" { fn rs_char_motion_play_move(a0: *mut u8, a1: i32, a2: f32, a3: bool, a4: bool, a5: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_play_move(a0: *mut u8, a1: i32, a2: f32, a3: bool, a4: bool, a5: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(a0.cast(), a1, a2, a3, a4, a5) }
     rs_char_motion_play_move(a0, a1 as usize as i32, a2, a3, a4, a5)
 }
 
