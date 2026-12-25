@@ -628,9 +628,12 @@ pub fn undo(root: &Root, stamp: &[u8]) -> Result<Undone, u32> {
         }
     }
     // The old list goes into the folder too. A file still listed keeps its line.
-    root.rename(LIST, &cat(&[&folder, b"\\editor-files.txt"]))?;
-    if !still.is_empty() {
-        root.write(LIST, &list_text(&still))?;
+    let old = cat(&[&folder, b"\\editor-files.txt"]);
+    if root.rename(LIST, &old).is_err() {
+        u.failed += 1; // it stays: what is done is not pending any more
+    } else if !still.is_empty() && root.write(LIST, &list_text(&still)).is_err() {
+        root.delete(LIST);
+        let _ = root.copy(&old, LIST);
     }
     Ok(u)
 }
@@ -1009,6 +1012,17 @@ mod tests {
         d.save("s1", "one\r\n#End\r\n", None).unwrap();
         assert_eq!(d.get("data/editor-backups/s1_unfinished/old0-m_script.tbl").unwrap(), "the only copy");
         assert_eq!(d.get("m_script.tbl").unwrap(), "one\r\n#End\r\n");
+    }
+
+    /// By hand: undo in a real game folder. EDITOR_UNDO_DIR=<folder> cargo test undo_in_folder -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn undo_in_folder() {
+        let Ok(dir) = std::env::var("EDITOR_UNDO_DIR") else { return };
+        let root = Root::new(dir.as_bytes());
+        std::println!("before: {} to undo", count(&root));
+        std::println!("{:?}", undo(&root, &time_stamp()));
+        std::println!("after: {} to undo", count(&root));
     }
 
     #[test]
