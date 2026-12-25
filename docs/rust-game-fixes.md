@@ -125,7 +125,33 @@ What each bug is, with its evidence: [Bugs in the original game](sum-exe/game-bu
 | K260 | World sounds follow the sound-effects slider evenly |
 | K300 | Spell hit sounds play where the spell lands |
 
+### The script editor
+
+These are fixed in this game only (2026-12-25, each run in the game unless noted): `Sum.exe` and the C++ builds keep them. How Save works here:
+[Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
+
+| Bug | In this game |
+|---|---|
+| C220 | Adding an action that needs a navpoint, or "die" for a creature without a death move, no longer crashes |
+| C221 | A table the editor cannot read stops the Save with a message instead of filling the disk; no file is changed |
+| C222 | New refuses a navpoint when the level's 750 places are full, instead of overwriting memory |
+| G220 | A creature that starts on any kind of navpoint keeps its record; actions that cannot be saved are named in a message |
+| G221 | Saving a sound edit leaves the other sounds of the level alone |
+| G222 | Saving an item edit leaves the items of the level's other scripts alone, once each |
+| G223 | Deleting a navpoint moves everything that points at the later ones, and is refused for one still in use, the party's start places included |
+| G224, G225 | Deleting a cutscene script's last action, or a level item, changes that record and no other |
+| G226 | OK in the creature window changes only what you changed: no skills set to 100, no base health of 0 |
+| G227 | A character's held item stays in the script |
+| G314 | Save writes the script's creature levels and types, not the running game's |
+| G315 | A party member's part of a cutscene script is saved after a savegame was loaded too |
+| G316 | A saved file is complete at once, not only when the game ends |
+| K220 | The door and ambient sound windows show the real numbers, and OK keeps them and the sounds |
+| K221, K222 | The marker under the cursor is drawn right; Enter leaves the door window's sound box |
+
 ### Not numbered as bugs
+
+- Exclusive full screen (2026-12-25; the C++ builds have this fix too): the game stays minimised when you leave it, and comes back in its own size. Before, with
+  a size other than the desktop's, OpenGL brought it back up by itself in 5 of 9 tries; since then 60 of 60 tries ended right, on one PC (Intel Arc, one monitor, Windows 11).
 
 - Movies play under OpenGL; in the original they need Glide or Direct3D (`MoviesOpenGL`).
 - The game starts at 1024x768 when nothing chose a size (`ResolutionDefault`), and takes sizes the original does not know (`CustomResolution`).
