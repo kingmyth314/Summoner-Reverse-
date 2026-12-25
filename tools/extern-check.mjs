@@ -389,6 +389,7 @@ function ashType(n) {
   if (/^(PFN_|Pfn)/.test(n)) return { c: "ptr", size: 8, align: 8, name: n };
   if (n === "Extent2D" || n === "Offset2D") return { c: "agg", size: 8, align: 4, name: n };
   if (n === "PhysicalDeviceProperties") return { c: "agg", size: 824, align: 8, name: n };
+  if (n === "PhysicalDeviceMemoryProperties") return { c: "agg", size: 520, align: 8, name: n };
   return UNK(`ash ${n}`);
 }
 function evalc(ts, S, env) {
