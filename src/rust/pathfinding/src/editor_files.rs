@@ -2123,7 +2123,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
     for head in [g!(living_list), g!(living_list_inactive)] {
         let mut c = live_next(head);
         while c != head {
-            // EDITOR_FIX: (new) the type and the level the script file gave the character, while its lines are written (editor_values.rs)
+            // EDITOR_FIX: G314 the type and the level the script file gave the character, while its lines are written (editor_values.rs)
             let live = (rd::<c_int>(c, CH_TYPE), rd::<i16>(c, CH_LEVEL));
             let said = crate::editor_values::values().for_writing(rd::<c_int>(c, CH_HANDLE), live);
             *at::<c_int>(c, CH_TYPE) = said.0;

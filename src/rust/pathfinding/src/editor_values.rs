@@ -1,5 +1,5 @@
 //! Round 17 (2026-12-25, notes/r17-edsave.md, "Save writes the running game's values"): what the script file says of a character's type and
-//! level, for the script editor's Save. EDITOR_FIX: (new) the original writes the values the character has at that moment. On entering a level
+//! level, for the script editor's Save. EDITOR_FIX: G314 the original writes the values the character has at that moment. On entering a level
 //! the game sets every weaker creature to 0.8 to 1.2 times the leader's level (`level_script_init`), and the script action "turn hostile" and a
 //! death change the type, so a Save without any edit changed `+Level:` and added or dropped `+Monster` / `+Boss`.
 //!

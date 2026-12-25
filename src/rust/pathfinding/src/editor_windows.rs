@@ -1818,7 +1818,7 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) & !0x400000);
     }
     character_scale_stats_to_level(sel_object());
-    // EDITOR_FIX: (new) Save writes the script file's type and level for a character unless they were changed here (editor_values.rs)
+    // EDITOR_FIX: G314 Save writes the script file's type and level for a character unless they were changed here (editor_values.rs)
     crate::editor_values::values().edited(rd::<i32>(sel_object(), CH_HANDLE), before, now());
     ui_element_set_disabled(g!(script_editor_creature_window), true);
     true

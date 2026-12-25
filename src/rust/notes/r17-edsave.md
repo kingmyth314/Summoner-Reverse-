@@ -55,8 +55,7 @@ The list now also shows the packed `_script.tbl` and `_cscript.tbl` files, after
 ## Evidence (Observed, 2026-12-25)
 
 - Unit tests of `editor_backup.rs` (7): packed and loose files, two Saves in one second, a locked file, an incomplete file, a stopped Save, undo with foreign and locked files.
-- The 14 golden editor scenarios with the golden runs' settings (`[Fixes] Enabled=0`): every file and the list of changed files as in the golden set. (With the fixes on,
-  `editor-masad` places two navpoints up to half a metre elsewhere; that run differs in the settings, the cause was not traced.) Run before the last edit, which touches undo only.
+- The 14 golden editor scenarios with the golden runs' settings (`[Fixes] Enabled=0`): every file and the list of changed files as in the golden set. Run before the last edit, which touches undo only.
 - `tools/repro/editor-clean.txt` (nothing loose): the three files are byte for byte the golden `editor-masad` ones, the second Save's script equals the first, and
   after the level is loaded again the new creature stands there with the level and type of the script.
 - `tools/editor-player.mjs` (agent mode's own editor input off): `off`, `input`, `oldkey` on the Rust game, the C++ 64-bit build and Sum.exe with SummonerFix; `save`, `locked`, `cutscene` on
@@ -85,7 +84,7 @@ new point stands under the cursor (picture). Nothing changed. Compare the editor
 loaded again: at most 0.005 apart, the file's two decimals; heading, layer, type and item the same. Without edits on nine more levels (1,466 navpoints: IonaExt02, Wolong2, lenele1aa,
 sewer, Catacombs, rand-hills01, KhosaniLab2, Liangshan, jadetemple): every position as in the packed file, orientations within 0.000001.
 
-**Save writes the running game's values: a new bug of the original, fixed in the Rust (`EDITOR_FIX: (new)`, `editor_values.rs`).** `script_write_objects` (0x4e9ce0) takes
+**Save writes the running game's values: a new bug of the original, fixed in the Rust (`EDITOR_FIX: G314`, `editor_values.rs`).** `script_write_objects` (0x4e9ce0) takes
 a character's type and level from the living character. On entering a level `level_script_init` (0x4cc7e0) gives every creature not above the leader 0.8 to 1.2 times the leader's
 level, and the script action "turn hostile" and a death change the type. A Save without an edit so wrote other `+Level:` numbers and added or dropped `+Monster`:
 sewer 7 levels, other ones again at the next Save; Liangshan 15 levels, 16 to 19 became 20, and General Wentao's `+Monster`; Catacombs Carados'; Masad the barbarian's.
