@@ -1,8 +1,9 @@
 //! The Display window: [Display] and the fast-mode badge. The lists' rows are config.c's; a value of the ini that no row has gets a row of
 //! its own. The game size list: "Match my screen" (GameWidth=Auto) and the 768-high size for each common screen shape, computed as Auto
 //! computes it, named by the screens of that shape in the Steam hardware survey (2026).
-use super::ini::{atof, atoi, key, value, Key, Value};
+use super::ini::{atoi, value, Value};
 use super::pages::Page;
+use super::table::{self as t, Setting};
 use super::win::*;
 use super::UI;
 use alloc::string::{String, ToString};
@@ -20,20 +21,6 @@ const FOV: i32 = 149;
 const BADGE: i32 = 150;
 const EXCLUSIVE: i32 = 151;
 
-static K_RENDERER: Key = key!("Display", "Renderer");
-static K_MODE: Key = key!("Display", "Mode");
-static K_GAME_W: Key = key!("Display", "GameWidth");
-static K_GAME_H: Key = key!("Display", "GameHeight");
-static K_WINDOW_W: Key = key!("Display", "WindowWidth");
-static K_WINDOW_H: Key = key!("Display", "WindowHeight");
-static K_EXCL_W: Key = key!("Display", "ExclusiveWidth");
-static K_EXCL_H: Key = key!("Display", "ExclusiveHeight");
-static K_EXCL_HZ: Key = key!("Display", "ExclusiveRefresh");
-static K_FOV: Key = key!("Display", "FieldOfView");
-
-/// Direct3D and Glide are not in this game (it starts OpenGL for them), so an ini that names them shows OpenGL and keeps its line.
-const RENDERERS: [&str; 2] = ["OpenGL", "Vulkan"];
-const MODES: [&str; 3] = ["Fullscreen", "Window", "Exclusive"];
 const SHAPES: [(i32, i32, &str); 6] = [
     (4, 3, "4:3, the original layout"),
     (16, 10, "16:10: 1920 x 1200, 2560 x 1600, 1280 x 800"),
@@ -48,24 +35,9 @@ const COMMON_SIZES: [(i32, i32); 13] = [
     (1366, 768), (1280, 800), (1280, 720),
 ];
 
-/// A list of fixed values: the control, the key, its default, the rows (value, text).
-struct Choice(i32, Key, &'static str, &'static [(&'static str, &'static str)]);
-static CHOICES: [Choice; 4] = [
-    Choice(152, key!("Display", "Antialiasing"), "0", &[("0", "Off"), ("2", "2x MSAA"), ("4", "4x MSAA"), ("8", "8x MSAA")]),
-    Choice(153, key!("Display", "InterfaceScale"), "100",
-           &[("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]),
-    Choice(143, key!("Display", "RenderScale"), "1",
-           &[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
-             ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]),
-    Choice(144, key!("Display", "FsrSharpness"), "0.2", &[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]),
-];
-/// Check boxes, all on by default.
-static CHECKS: [(i32, Key); 4] = [
-    (140, key!("Display", "CenterMenus")),
-    (141, key!("Display", "CenterHud")),
-    (142, key!("Display", "SidePanelsOverWorld")),
-    (BADGE, key!("Game", "SpeedBadge")),
-];
+/// The lists of fixed numbers.
+static CHOICES: [(i32, &Setting); 4] = [(152, &t::ANTIALIASING), (153, &t::INTERFACE_SCALE), (143, &t::RENDER_SCALE), (144, &t::FSR_SHARPNESS)];
+static CHECKS: [(i32, &Setting); 4] = [(140, &t::CENTER_MENUS), (141, &t::CENTER_HUD), (142, &t::SIDE_PANELS), (BADGE, &t::SPEED_BADGE)];
 
 /// What the rows of the lists filled at run time stand for.
 struct Rows {
@@ -145,37 +117,37 @@ fn exclusive_text(m: (i32, i32, i32)) -> String {
 fn create(w: HWND) {
     let (sw, sh) = desktop_size();
     label(w, &format!("Your screen: {sw} x {sh}. Changes apply the next time the game starts."), 10, 10, W - 20);
-    label(w, "Renderer:", 10, 40, 130);
-    list(w, RENDERER, 150, 37, 390, &["OpenGL (recommended)", "Vulkan"]);
-    label(w, "Show the game:", 10, 72, 130);
-    list(w, MODE, 150, 69, 280, &["Fullscreen (borderless, your screen's resolution)", "In a window", "Fullscreen, exclusive"]);
-    label(w, "Game resolution:", 10, 104, 130);
+    label(w, t::RENDERER.label, 10, 40, 130);
+    list(w, RENDERER, 150, 37, 390, &row_texts(&t::RENDERER));
+    label(w, t::MODE.label, 10, 72, 130);
+    list(w, MODE, 150, 69, 280, &row_texts(&t::MODE));
+    label(w, t::GAME_WIDTH.label, 10, 104, 130);
     list(w, SIZE, 150, 101, 390, &[]);
     label(w, "The 3D world is always drawn at full resolution. This sets the", 150, 128, 400);
     label(w, "interface's layout, made for 768 lines; a smaller interface size below uses more.", 150, 144, 400);
-    label(w, "Interface size:", 10, 172, 130);
+    label(w, t::INTERFACE_SCALE.label, 10, 172, 130);
     list(w, 153, 150, 169, 220, &[]);
     label(w, "(with \"Match my screen\")", 380, 172, 170);
-    label(w, "Window size:", 10, 204, 130);
+    label(w, t::WINDOW_WIDTH.label, 10, 204, 130);
     list(w, WINDOW, 150, 201, 160, &[]);
     label(w, "(when shown in a window)", 320, 204, 200);
-    label(w, "Exclusive mode:", 10, 236, 130);
+    label(w, t::EXCLUSIVE_WIDTH.label, 10, 236, 130);
     list(w, EXCLUSIVE, 150, 233, 220, &[]);
     label(w, "(when fullscreen, exclusive)", 380, 236, 170);
-    check_box(w, 140, "Centre the menus on wide screens", 10, 266, W - 20);
-    check_box(w, 141, "Centre the HUD and in-game screens on wide screens", 10, 288, W - 20);
-    check_box(w, 142, "Keep the world full width behind the map, spells and skills panels", 10, 310, W - 20);
-    label(w, "Field of view:", 10, 340, 130);
+    check_box(w, 140, t::CENTER_MENUS.label, 10, 266, W - 20);
+    check_box(w, 141, t::CENTER_HUD.label, 10, 288, W - 20);
+    check_box(w, 142, t::SIDE_PANELS.label, 10, 310, W - 20);
+    label(w, t::FIELD_OF_VIEW.label, 10, 340, 130);
     edit(w, FOV, 150, 337, 60);
     label(w, "degrees, 40-110 (empty = the game's 73.74; wide screens see more)", 220, 340, 335);
-    check_box(w, BADGE, "Show \"FAST x3\" while the speed key's fast mode is on", 10, 366, W - 20);
+    check_box(w, BADGE, t::SPEED_BADGE.label, 10, 366, W - 20);
     label(w, "OpenGL and Vulkan:", 10, 398, W - 20);
-    label(w, "Anti-aliasing:", 10, 422, 130);
+    label(w, t::ANTIALIASING.label, 10, 422, 130);
     list(w, 152, 150, 419, 220, &[]);
     label(w, "Vulkan only:", 10, 454, W - 20);
-    label(w, "Render scale:", 10, 478, 130);
+    label(w, t::RENDER_SCALE.label, 10, 478, 130);
     list(w, 143, 150, 475, 220, &[]);
-    label(w, "FSR sharpening:", 10, 510, 130);
+    label(w, t::FSR_SHARPNESS.label, 10, 510, 130);
     list(w, 144, 150, 507, 220, &[]);
     label(w, "(below scale 1 only)", 380, 510, 170);
     button(w, 145, "&Save", 10, 540, 100);
@@ -183,10 +155,14 @@ fn create(w: HWND) {
     button(w, 147, "Close", 230, 540, 100);
 }
 
-/// The row of the ini's word (case ignored), 0 when no row has it.
-fn word_row(k: &Key, rows: &[&str], defaults: bool) -> usize {
-    let v = UI.ini.str(k, rows[0], 32);
-    if defaults { 0 } else { rows.iter().position(|r| v.eq_ignore_ascii_case(r.as_bytes())).unwrap_or(0) }
+/// The row of the ini's word, 0 when no row has it.
+fn word_row(s: &Setting, defaults: bool) -> usize {
+    if defaults { 0 } else { s.row_of(&UI.ini.str(s.key(), s.def, 32)).unwrap_or(0) }
+}
+
+/// The texts of a list's rows.
+fn row_texts(s: &Setting) -> Vec<&'static str> {
+    s.rows().iter().map(|r| r.1).collect()
 }
 
 /// Replaces a list's rows and selects one.
@@ -211,12 +187,12 @@ fn row_of<T: PartialEq>(rows: &mut Vec<T>, v: T) -> usize {
 }
 
 fn fill(w: HWND, defaults: bool) {
-    let int = |k: &Key, def: i32| if defaults { def } else { UI.ini.int(k, def) };
+    let int = |s: &Setting| if defaults { s.def_int() } else { UI.ini.int(s.key(), s.def_int()) };
     let mut rows = ROWS.borrow_mut();
-    select(w, RENDERER, word_row(&K_RENDERER, &RENDERERS, defaults));
-    select(w, MODE, word_row(&K_MODE, &MODES, defaults));
+    select(w, RENDERER, word_row(&t::RENDERER, defaults));
+    select(w, MODE, word_row(&t::MODE, defaults));
 
-    let (mut ew, mut eh, ez) = (int(&K_EXCL_W, 0), int(&K_EXCL_H, 0), int(&K_EXCL_HZ, 0).max(0));
+    let (mut ew, mut eh, ez) = (int(&t::EXCLUSIVE_WIDTH), int(&t::EXCLUSIVE_HEIGHT), int(&t::EXCLUSIVE_REFRESH).max(0));
     if ew <= 0 || eh <= 0 {
         (ew, eh) = (0, 0);
     }
@@ -229,10 +205,10 @@ fn fill(w: HWND, defaults: bool) {
     let desktop = desktop_size();
     rows.size = vec![(0, 0)];
     rows.size.extend(SHAPES.iter().map(|s| size_for_shape(s.0, s.1)));
-    let gw = UI.ini.str(&K_GAME_W, "Auto", 32);
+    let gw = UI.ini.str(t::GAME_WIDTH.key(), t::GAME_WIDTH.def, 32);
     let mut sel = 0;
     if !defaults && !gw.eq_ignore_ascii_case(b"Auto") {
-        let own = (atoi(&gw), UI.ini.int(&K_GAME_H, 768));
+        let own = (atoi(&gw), UI.ini.int(t::GAME_HEIGHT.key(), t::GAME_HEIGHT.def_int()));
         if own.0 > 0 && own.1 > 0 {
             sel = row_of(&mut rows.size, own);
         }
@@ -246,29 +222,29 @@ fn fill(w: HWND, defaults: bool) {
     });
 
     rows.window = window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop);
-    let sel = row_of(&mut rows.window, (int(&K_WINDOW_W, 1600), int(&K_WINDOW_H, 1200)));
+    let sel = row_of(&mut rows.window, (int(&t::WINDOW_WIDTH), int(&t::WINDOW_HEIGHT)));
     refill(w, WINDOW, &rows.window, sel, |_, s| format!("{} x {}", s.0, s.1));
 
     for (i, c) in CHOICES.iter().enumerate() {
-        let v = if defaults { c.2.as_bytes().to_vec() } else { UI.ini.str(&c.1, c.2, 16) };
-        let found = c.3.iter().position(|r| atof(r.0.as_bytes()) == atof(&v));
-        refill(w, c.0, c.3, 0, |_, r| r.1.to_string());
+        let (s, rows_of) = (c.1, c.1.rows());
+        let v = if defaults { s.def.as_bytes().to_vec() } else { UI.ini.str(s.key(), s.def, 16) };
+        let found = s.row_of(&v);
+        refill(w, c.0, rows_of, 0, |_, r| r.1.to_string());
         if found.is_none() {
             add_row(item(w, c.0), &[&v[..], b" (as set in summonerfix.ini)"].concat());
         }
-        select(w, c.0, found.unwrap_or(c.3.len()));
+        select(w, c.0, found.unwrap_or(rows_of.len()));
         rows.own[i] = if found.is_none() { v } else { Vec::new() };
     }
     for c in &CHECKS {
-        set_checked(w, c.0, int(&c.1, 1) != 0);
+        set_checked(w, c.0, int(c.1) != 0);
     }
-    set_text(w, FOV, &if defaults { Vec::new() } else { UI.ini.str(&K_FOV, "", 32) });
+    set_text(w, FOV, &if defaults { Vec::new() } else { UI.ini.str(t::FIELD_OF_VIEW.key(), t::FIELD_OF_VIEW.def, 32) });
 }
 
 /// The field of view is empty (the game's) or 40-110 degrees.
 fn valid(w: HWND) -> bool {
-    let t = text(w, FOV, 32);
-    let ok = t.is_empty() || (40.0..=110.0).contains(&atof(&t));
+    let ok = t::FIELD_OF_VIEW.valid(&text(w, FOV, 32));
     if !ok {
         message(w, "Field of view: a number from 40 to 110, or empty for the game's own (73.74).", PAGE.title, MB_OK | MB_ICONINFORMATION);
     }
@@ -277,25 +253,26 @@ fn valid(w: HWND) -> bool {
 
 fn values(w: HWND) -> Vec<Value> {
     let rows = ROWS.borrow();
-    let number = |key: &'static Key, n: i32, group: u8| Value { key, text: n.to_string().into_bytes(), group };
-    let mut v = vec![value(&K_RENDERER, RENDERERS[selected(w, RENDERER).min(1)].as_bytes()), value(&K_MODE, MODES[selected(w, MODE).min(2)].as_bytes())];
+    let number = |s: &'static Setting, n: i32, group: u8| Value { key: s.key(), text: n.to_string().into_bytes(), group };
+    let word = |s: &'static Setting, id: i32| value(s.key(), s.rows()[selected(w, id).min(s.rows().len() - 1)].0.as_bytes());
+    let mut v = vec![word(&t::RENDERER, RENDERER), word(&t::MODE, MODE)];
     if let Some(&(ew, eh, hz)) = rows.exclusive.get(selected(w, EXCLUSIVE)) {
-        v.extend([number(&K_EXCL_W, ew, 1), number(&K_EXCL_H, eh, 1), number(&K_EXCL_HZ, hz, 1)]);
+        v.extend([number(&t::EXCLUSIVE_WIDTH, ew, 1), number(&t::EXCLUSIVE_HEIGHT, eh, 1), number(&t::EXCLUSIVE_REFRESH, hz, 1)]);
     }
     let choice = |i: usize| {
         let c = &CHOICES[i];
-        value(&c.1, c.3.get(selected(w, c.0)).map_or(&rows.own[i][..], |r| r.0.as_bytes()))
+        value(c.1.key(), c.1.rows().get(selected(w, c.0)).map_or(&rows.own[i][..], |r| r.0.as_bytes()))
     };
     v.extend([choice(0), choice(1)]);
     match rows.size.get(selected(w, SIZE)) {
-        Some(&(gw, gh)) if gw > 0 => v.extend([number(&K_GAME_W, gw, 2), number(&K_GAME_H, gh, 2)]),
-        _ => v.extend([Value { key: &K_GAME_W, text: b"Auto".to_vec(), group: 2 }, number(&K_GAME_H, 768, 2)]),
+        Some(&(gw, gh)) if gw > 0 => v.extend([number(&t::GAME_WIDTH, gw, 2), number(&t::GAME_HEIGHT, gh, 2)]),
+        _ => v.extend([Value { key: t::GAME_WIDTH.key(), text: b"Auto".to_vec(), group: 2 }, number(&t::GAME_HEIGHT, 768, 2)]),
     }
     if let Some(&(ww, wh)) = rows.window.get(selected(w, WINDOW)) {
-        v.extend([number(&K_WINDOW_W, ww, 3), number(&K_WINDOW_H, wh, 3)]);
+        v.extend([number(&t::WINDOW_WIDTH, ww, 3), number(&t::WINDOW_HEIGHT, wh, 3)]);
     }
-    let check = |i: usize| value(&CHECKS[i].1, if checked(w, CHECKS[i].0) { b"1" } else { b"0" });
-    v.extend([check(0), check(1), check(2), value(&K_FOV, &text(w, FOV, 32)), check(3), choice(2), choice(3)]);
+    let check = |i: usize| value(CHECKS[i].1.key(), if checked(w, CHECKS[i].0) { b"1" } else { b"0" });
+    v.extend([check(0), check(1), check(2), value(t::FIELD_OF_VIEW.key(), &text(w, FOV, 32)), check(3), choice(2), choice(3)]);
     v
 }
 
