@@ -1,6 +1,6 @@
 # Round 17: SummonerFix into the game, the script editor for players (plan, 2026-12-24, settled 2026-12-25)
 
-**Planned, not started.** The owner asked for it on 2026-12-24 and answered its three questions on 2026-12-25 (last section). Base: main 844355e5 (round 16, the switch).
+**Started 2026-12-25** (the owner also gave the desktop for that day). The owner asked for it on 2026-12-24 and answered its three questions on 2026-12-25 (last section). Base: main 844355e5 (round 16, the switch).
 The controller check with the owner stays last and is not part of this round's bar.
 
 ## What is there today (read in the code 2026-12-24, nothing run)
@@ -19,6 +19,12 @@ The controller check with the owner stays last and is not part of this round's b
 - **Its Save can lose data** (bugs C220-C222, G220-G227, K220 of the original; `docs/sum-exe/script-editor.md`, "What Save can break").
 
 **Unknown, and answered first (step 0):** whether the game starts and plays from a clean folder with no `summonerfix.ini`; whether it reads back a file the editor saved into the game folder.
+
+**Step 0's answers (Observed, 2026-12-25, round 16's final exe):**
+- **A clean folder plays without a settings file.** A folder with only the game's twelve original data files, the three movies and our exe: the game started at 1366x768, borderless on the whole screen, and played
+  the movies; Masad loaded and ran from it in test mode. It writes its own small `summonerfix.ini` (`[Registry]`: version and install path) at the first start.
+- **The game reads the editor's files back from both places.** Masad's three edited files were loaded with their edited sizes when they lay in the game folder and when they lay in `data\scripts` and
+  `data\tables`; without them the packed ones were loaded (file trace). So Save may keep writing where it writes today.
 
 ## Steps
 
