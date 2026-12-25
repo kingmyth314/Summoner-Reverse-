@@ -161,20 +161,62 @@ static void RunConsoleKey(int scan)
     ((PFN_ExecuteCommandLine)(UINT_PTR)SumVa(VA_EXECUTE_COMMAND_LINE))(line);
 }
 
-// [Debug] ScriptEditorKey (default none): toggles Volition's built-in level script editor during gameplay.
+// [Editor] Enabled=1 with Key (default ScrollLock), or the older [Debug] ScriptEditorKey (default none): toggles Volition's
+// built-in level script editor during gameplay.
 // script_editor_frame (0x4e01f0) runs the editor only while bit 0x80 of game_flags (0x5fbfd8) is set,
 // and nothing in the retail game sets it (docs/sum-exe/script-editor.md). Toggled here, on the game thread,
 // so it cannot race the game's own read-modify-write of the flags. The title screen clears the bit again.
 #define VA_GAME_DEBUG_FLAGS 0x5fbfd8u
 #define VA_GAMESEQ_STATE_CUR 0x5b27e0u // 4 = in game
-static volatile int g_editorScan;     // scan code, 0 = off
+static volatile int g_editorScan;     // [Debug] ScriptEditorKey's scan code, 0 = off
+static volatile int g_editorKeyScan;  // [Editor] Key's while Enabled=1, 0 = off
+static int g_editorOpenedBy;          // the key that opened the editor: it closes it too when the setting was turned off meanwhile
 
-static void ToggleScriptEditor(void)
+// The editor's windows are drawn but get no mouse and no keys in v1.40: in game state 4 nothing calls ui_process
+// (src/rust/notes/editor-trial.md, section 1). input_drain_events (0x434440) starts with its loop's CALL PollInputEvents;
+// that call goes to EditorPollInput, which passes each key through ui_process while the editor is open. Written the first
+// time the player opens the editor (never with the setting off), on the game thread, and only over the original's bytes.
+// A rebuilt exe is left alone: the fixed and the clang builds have this in their source (input_drain_events).
+#define VA_INPUT_DRAIN_EVENTS 0x434440u
+#define VA_POLL_INPUT_EVENTS 0x432710u
+#define VA_UI_PROCESS 0x530330u
+
+static int __cdecl EditorPollInput(void)
+{
+    int key = ((int(__cdecl *)(void))(UINT_PTR)SumVa(VA_POLL_INPUT_EVENTS))();
+    if (*(volatile DWORD *)(UINT_PTR)SumVa(VA_GAME_DEBUG_FLAGS) & 0x80)
+        key = ((int(__cdecl *)(int, char))(UINT_PTR)SumVa(VA_UI_PROCESS))(key, 1);
+    return key;
+}
+
+static void EditorInputInstall(void)
+{
+    static BOOL tried;
+    if (tried || g_rebuilt)
+        return;
+    tried = TRUE;
+    BYTE orig[5] = {0xE8}, repl[5] = {0xE8};
+    DWORD rel = VA_POLL_INPUT_EVENTS - (VA_INPUT_DRAIN_EVENTS + 5);
+    memcpy(orig + 1, &rel, 4);
+    rel = (DWORD)(UINT_PTR)EditorPollInput - (VA_INPUT_DRAIN_EVENTS + 5);
+    memcpy(repl + 1, &rel, 4);
+    PatchBytes(VA_INPUT_DRAIN_EVENTS, orig, repl, 5, "input_drain_events -> EditorPollInput (script editor input)");
+}
+
+static BOOL IsEditorKey(int scan)
+{
+    BOOL open = (*(volatile DWORD *)(UINT_PTR)SumVa(VA_GAME_DEBUG_FLAGS) & 0x80) != 0;
+    return scan && (scan == g_editorScan || scan == g_editorKeyScan || (open && scan == g_editorOpenedBy));
+}
+
+static void ToggleScriptEditor(int scan)
 {
     if (*(volatile int *)(UINT_PTR)SumVa(VA_GAMESEQ_STATE_CUR) != 4)
         return;
     volatile DWORD *flags = (volatile DWORD *)(UINT_PTR)SumVa(VA_GAME_DEBUG_FLAGS);
+    EditorInputInstall();
     *flags ^= 0x80;
+    g_editorOpenedBy = (*flags & 0x80) ? scan : 0;
     Log("script editor %s", (*flags & 0x80) ? "on" : "off");
 }
 
@@ -197,8 +239,8 @@ static void __cdecl MsgHandler(UINT msg, WPARAM wp, LPARAM lp)
     }
     if ((msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && !(lp & 0x40000000)) {
         int scan = (int)((lp >> 16) & 0xff) | ((lp & 0x01000000) ? 0x80 : 0);
-        if (g_editorScan && scan == g_editorScan)
-            ToggleScriptEditor();
+        if (IsEditorKey(scan))
+            ToggleScriptEditor(scan);
         RunConsoleKey(scan);
         CheatsKey(scan);
     }
@@ -356,6 +398,26 @@ static UINT VkFromIni(const char *key, const char *def)
     return vk;
 }
 
+// [Editor] Enabled=0, Key=ScrollLock.
+static void LoadEditorKey(void)
+{
+    char name[32] = "";
+    int scan = 0;
+    if (GetPrivateProfileIntA("Editor", "Enabled", 0, g_cfg.iniPath)) {
+        GetPrivateProfileStringA("Editor", "Key", "ScrollLock", name, sizeof name, g_cfg.iniPath);
+        if (name[0] && _stricmp(name, "none") != 0) {
+            scan = KeyParse(name);
+            if (scan < 1 || scan > 255) {
+                Log("hotkeys: unknown key \"%s\" for [Editor] Key", name);
+                scan = 0;
+            }
+        }
+    }
+    if (scan != g_editorKeyScan)
+        Log("hotkeys: [Editor] key %s", scan ? name : "off");
+    g_editorKeyScan = scan;
+}
+
 static void LoadGameKeys(void)
 {
     UINT config = VkFromIni("ConfigKey", "F10"), speed = VkFromIni("SpeedKey", "F11");
@@ -383,6 +445,7 @@ static void LoadGameKeys(void)
     if (edScan != g_editorScan)
         Log("hotkeys: script editor key %s", edScan ? ed : "off");
     g_editorScan = edScan;
+    LoadEditorKey();
     g_configVk = config;
     g_speedVk = speed;
     g_speedFactor = factor;

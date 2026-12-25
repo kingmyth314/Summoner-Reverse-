@@ -28,6 +28,7 @@ use core::ffi::{c_char, c_int, c_void};
 use core::mem::MaybeUninit;
 use core::ptr::{addr_of_mut, null_mut};
 
+use crate::editor_backup::game as backup;
 use crate::editor_shared as sh;
 
 // ---- Counters -------------------------------------------------------------------------------------------------------
@@ -1174,6 +1175,27 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_list_scripts() {
         sh::ui_listbox_entry_set_font(e, font_small);
         node = rd::<*mut c_void>(node, FF_NEXT);
     }
+    // Round 17: the scripts that are still in a .vpp too, after the loose ones (which hide a packed one of the same name). The
+    // original lists loose files only, so a clean game folder had nothing to load.
+    backup::packed_scripts(|name| {
+        let mut entry = [0u64; 0x48 / 8];
+        let n = entry.as_mut_ptr() as *mut c_void;
+        if strlen(name) >= 0x28 {
+            return;
+        }
+        strcpy(at::<c_char>(n, FF_NAME), name);
+        let mut node = rd::<*mut c_void>(l, FF_NEXT);
+        while node != l {
+            if _stricmp(at::<c_char>(node, FF_NAME), name) == 0 {
+                return;
+            }
+            node = rd::<*mut c_void>(node, FF_NEXT);
+        }
+        if sh::script_editor_list_scripts_filter_cb(n) {
+            let e = sh::ui_listbox_add_entry(g!(script_editor_load_listbox), name, -1, 0, 0, 0);
+            sh::ui_listbox_entry_set_font(e, font_small);
+        }
+    });
     ui_element_set_hidden(g!(script_editor_load_ok_button), true);
     free_file_list(l);
 }
@@ -1896,7 +1918,10 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_save_name_cb(event: c_int
     }
 }
 
-/// 0x4e8e80. Three File objects at the entry and one in the level block, destroyed in reverse order on every return.
+/// 0x4e8e80. Three File objects at the entry, destroyed in reverse order on every return.
+/// Round 17 (2026-12-25): the original refuses a file that is still in a .vpp, keeps no copy of the two tables and writes over the old
+/// files. Here every file is copied first, written whole aside and exchanged at the end (editor_backup.rs); a write-protected loose file is
+/// still refused (1 to 3). The results lie where the original's do.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     count(F_SCRIPT_SAVE_FILES);
@@ -1923,59 +1948,96 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     if level {
         sprintf!(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
     }
-    if File_find(script_file, filename.as_ptr(), path_scripts) && (File_get_attributes(script_file, core::ptr::null(), PATH_ANY) & 2) != 0 {
+    // File::get_attributes: 3 in a .vpp, else 2 write-protected | 4 archive.
+    let find = |f: *mut c_void, name: *const c_char, path_id: c_int| -> (bool, bool) {
+        let found = File_find(f, name, path_id);
+        let a = if found { File_get_attributes(f, core::ptr::null(), PATH_ANY) } else { 0 };
+        (found, a != 3 && a & 2 != 0)
+    };
+    let (ambients, items) = (level && script_ambients_dirty, level && script_level_items_dirty);
+    let (script_found, read_only) = find(script_file, filename.as_ptr(), path_scripts);
+    if read_only {
         return done(1);
     }
-    if level {
-        if script_ambients_dirty && File_find(table_file, table_name.as_ptr(), path_tables_levels)
-            && (File_get_attributes(table_file, core::ptr::null(), PATH_ANY) & 2) != 0
-        {
+    let table_found = if ambients {
+        let (found, read_only) = find(table_file, table_name.as_ptr(), path_tables_levels);
+        if read_only {
             return done(2);
         }
-        if script_level_items_dirty && File_find(items_file, cs(c"level_items.tbl"), path_tables)
-            && (File_get_attributes(items_file, core::ptr::null(), PATH_ANY) & 2) != 0
-        {
+        found
+    } else {
+        false
+    };
+    let items_found = if items {
+        let (found, read_only) = find(items_file, cs(c"level_items.tbl"), path_tables);
+        if read_only {
             return done(3);
         }
+        found
+    } else {
+        false
+    };
+
+    let mut save = match backup::begin(level_filename_p()) {
+        Ok(s) => s,
+        Err(f) => return done(backup::failed(None, f)),
+    };
+    let bytes = |s: *const c_char| core::ffi::CStr::from_ptr(s);
+    let mut added = save.add(bytes(filename.as_ptr()).to_bytes(), b"data\\scripts", false, backup::pack_of(script_file, script_found));
+    if added.is_ok() && ambients {
+        added = save.add(bytes(table_name.as_ptr()).to_bytes(), b"data\\tables\\levels", true, backup::pack_of(table_file, table_found));
     }
-    if sh::script_write_level_script(filename.as_mut_ptr(), level) != 0 {
+    if added.is_ok() && items {
+        added = save.add(b"level_items.tbl", b"data\\tables", true, backup::pack_of(items_file, items_found));
+    }
+    if let Err(f) = added {
+        return done(backup::failed(Some(save), f));
+    }
+
+    // The script, under a name no file has: File::open puts a new file in the game folder.
+    let mut i = 0;
+    loop {
+        sprintf!(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
+        i += 1;
+        if !File_find(script_file, temp_name.as_ptr(), path_scripts) {
+            break;
+        }
+    }
+    if sh::script_write_level_script(temp_name.as_mut_ptr(), level) != 0 {
+        backup::delete_in_root(bytes(temp_name.as_ptr()));
+        save.abort();
         return done(4);
     }
+    if let Err(f) = save.take_script(bytes(temp_name.as_ptr()).to_bytes()) {
+        return done(backup::failed(Some(save), f));
+    }
+    // The tables, read and written in the working folder.
+    if ambients {
+        let r = match backup::Redirect::new() {
+            Some(_paths) => sh::script_write_level_table(table_name.as_mut_ptr(), backup::TEMP_NAME.as_ptr() as *mut c_char),
+            None => 1,
+        };
+        if r != 0 {
+            save.abort();
+            return done(5);
+        }
+    }
+    if items {
+        let r = match backup::Redirect::new() {
+            Some(_paths) if save.new_temp() => sh::level_items_write_table(backup::TEMP_NAME.as_ptr() as *mut c_char),
+            _ => 1,
+        };
+        if r != 0 {
+            save.abort();
+            return done(6);
+        }
+    }
+    if let Err(f) = save.commit() {
+        return done(backup::failed(Some(save), f));
+    }
     if level {
-        let mut st = MaybeUninit::<FileStore>::uninit();
-        let temp = st.as_mut_ptr() as *mut c_void;
-        File_ctor(temp);
-        if script_ambients_dirty {
-            let mut i = 0;
-            loop {
-                sprintf!(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
-                i += 1;
-                if !File_find(temp, temp_name.as_ptr(), path_tables_levels) {
-                    break;
-                }
-            }
-            if sh::script_write_level_table(table_name.as_mut_ptr(), temp_name.as_mut_ptr()) != 0 {
-                File_dtor(temp);
-                return done(5);
-            }
-            script_ambients_dirty = false;
-        }
-        if script_level_items_dirty {
-            let mut i = 0;
-            loop {
-                sprintf!(temp_name.as_mut_ptr(), cs(c"%d.int"), i);
-                i += 1;
-                if !File_find(temp, temp_name.as_ptr(), path_tables) {
-                    break;
-                }
-            }
-            if sh::level_items_write_table(temp_name.as_mut_ptr()) != 0 {
-                File_dtor(temp);
-                return done(6);
-            }
-            script_level_items_dirty = false;
-        }
-        File_dtor(temp);
+        script_ambients_dirty = false;
+        script_level_items_dirty = false;
     }
     done(0)
 }
@@ -2577,8 +2639,14 @@ pub unsafe extern "C" fn rs_editor_files_script_save(result: c_int) {
     sprintf!(table_name.as_mut_ptr(), cs(c"%s.tbl"), level_filename_p());
     let ro = cs(c"Unable to save because the script file \"%s\" is read-only. Make sure you have the file checked out.");
     let ro_t = cs(c"Unable to save because the table file \"%s\" is read-only. Make sure you have the file checked out.");
-    let werr = cs(c"Error occurred while writing \"%s\".");
+    let werr = cs(c"Error occurred while writing \"%s\". The old files are unchanged.");
     match result {
+        backup::RESULT_BACKUP => {
+            let mut text = backup::last_message();
+            sh::editor_dialog_show(400, cs(c"Error!") as *mut c_char, text.as_mut_ptr() as *mut c_char, EDITOR_DIALOG_OK, core::ptr::null(),
+                                   core::ptr::null(), core::ptr::null(), 0xb);
+            return;
+        }
         0 => {
             sprintf!(m, cs(c"Script \"%s\" saved."), filename.as_ptr());
             sh::script_editor_set_status(m);

@@ -90,6 +90,7 @@ extern "C" {
     pub fn harness_request_capture(path: *const c_char, full: c_int);
     pub fn harness_capture_pending() -> c_int;
     pub fn harness_agent_speed(on: c_int);
+    #[link_name = "rs_host_keys_agent_config"] pub fn harness_agent_config();
     #[link_name = "rs_input_os_os_get_main_wnd"] pub fn harness_main_wnd() -> Handle;
     #[link_name = "rs_input_os_os_add_msg_handler"] pub fn harness_add_msg_handler(h: extern "C" fn(u32, usize, isize));
     pub fn harness_is_living(o: *mut u8) -> c_int;

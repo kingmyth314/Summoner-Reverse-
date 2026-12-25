@@ -263,12 +263,24 @@ static SPEED_TOGGLE: AtomicI32 = AtomicI32::new(1);
 static SPEED_FACTOR: AtomicU32 = AtomicU32::new(0x4040_0000);
 /// [Debug] ScriptEditorKey, 0 = off.
 static EDITOR_SCAN: AtomicI32 = AtomicI32::new(0);
+/// [Editor] Key while [Editor] Enabled=1, 0 = off (round 17, 2026-12-25).
+static EDITOR_KEY_SCAN: AtomicI32 = AtomicI32::new(0);
+/// The key that opened the editor: it closes it too when the setting was turned off meanwhile.
+static EDITOR_OPENED_BY: AtomicI32 = AtomicI32::new(0);
+
+/// The script editor's windows get the mouse and the keys (input_os.rs asks while game_flags 0x80 is set): the setting is on,
+/// or the old key is set, or the editor was opened with either.
+pub fn editor_has_input() -> bool {
+    EDITOR_KEY_SCAN.load(Relaxed) != 0 || EDITOR_SCAN.load(Relaxed) != 0 || EDITOR_OPENED_BY.load(Relaxed) != 0
+}
 /// fast mode active (the badge, modern/gamma.cpp).
 static SPEED_ON: AtomicI32 = AtomicI32::new(0);
 /// [Game] SpeedBadge: 1 = draw "FAST xN" while fast mode is on (default).
 static SPEED_BADGE: AtomicI32 = AtomicI32::new(1);
 /// agent mode's speedkey: 1 = fast mode off, 2 = on.
 static AGENT_SPEED_REQ: AtomicI32 = AtomicI32::new(0);
+/// agent mode's configkey: the ConfigKey was pressed.
+static AGENT_CONFIG_REQ: AtomicBool = AtomicBool::new(false);
 
 #[inline]
 fn speed_factor() -> f32 {
@@ -345,13 +357,36 @@ unsafe fn load_game_keys() {
         klog!("hotkeys: script editor key %s", if scan != 0 { ed.as_ptr() as *const c_char } else { cs!("off") });
     }
     EDITOR_SCAN.store(scan, Relaxed);
+    load_editor_key();
     CONFIG_VK.store(config, Relaxed);
     SPEED_VK.store(speed, Relaxed);
     SPEED_FACTOR.store(factor.to_bits(), Relaxed);
     SPEED_TOGGLE.store(toggle, Relaxed);
 }
 
+/// [Editor] Enabled=0, Key=ScrollLock.
+unsafe fn load_editor_key() {
+    let mut name = [0u8; 32];
+    let mut scan = 0;
+    if host_keys_c_ini_int(cs!("Editor"), cs!("Enabled"), 0) != 0 {
+        host_keys_c_ini_str(cs!("Editor"), cs!("Key"), cs!("ScrollLock"), name.as_mut_ptr() as *mut c_char, 32);
+        if name[0] != 0 && !keynames::cieq(name.as_ptr(), b"none") {
+            scan = keynames::key_parse(name.as_ptr());
+            if !(1..256).contains(&scan) {
+                klog!("hotkeys: unknown key \"%s\" for [Editor] Key", name.as_ptr() as *const c_char);
+                scan = 0;
+            }
+        }
+    }
+    if scan != EDITOR_KEY_SCAN.load(Relaxed) {
+        klog!("hotkeys: [Editor] key %s", if scan != 0 { name.as_ptr() as *const c_char } else { cs!("off") });
+    }
+    EDITOR_KEY_SCAN.store(scan, Relaxed);
+}
+
 unsafe fn open_config_app() {
+    // The settings window (settings.rs): this exe with -settings, a process of its own. In exclusive full screen the game minimises when the
+    // window takes the focus (host_display).
     // AllowSetForegroundWindow(ASFW_ANY), looked up as the C++ does.
     type AllowFn = unsafe extern "system" fn(u32) -> i32;
     let p = sys_get_proc(GetModuleHandleA(cs!("user32.dll")), cs!("AllowSetForegroundWindow"));
@@ -359,7 +394,7 @@ unsafe fn open_config_app() {
         let allow: AllowFn = core::mem::transmute(p);
         allow(0xffff_ffff);
     }
-    let cfg = FindWindowA(cs!("SummonerFixConfig"), core::ptr::null());
+    let cfg = crate::settings::open_window();
     if !cfg.is_null() {
         ShowWindow(cfg, SW_RESTORE);
         let front = SetForegroundWindow(cfg);
@@ -367,22 +402,12 @@ unsafe fn open_config_app() {
             ktrace!("ShowWindow config SW_RESTORE");
             ktrace!("SetForegroundWindow config -> %d", (front != 0) as c_int);
         }
-        klog!("config hotkey: brought SummonerFixConfig forward");
+        klog!("config hotkey: brought the settings window forward");
         return;
     }
-    let mut exe = [0u8; MAX_PATH];
-    crate::glue::cfmt::snprintf_ms!(exe.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\SummonerFixConfig.exe"), host_keys_c_dir());
-    exe[MAX_PATH - 1] = 0;
-    let mut si: STARTUPINFOA = core::mem::zeroed();
-    si.cb = core::mem::size_of::<STARTUPINFOA>() as u32;
-    let mut pi: PROCESS_INFORMATION = core::mem::zeroed();
-    if CreateProcessA(exe.as_ptr() as *const c_char, core::ptr::null_mut(), core::ptr::null_mut(), core::ptr::null_mut(), 0, 0,
-                      core::ptr::null_mut(), core::ptr::null(), &mut si, &mut pi) != 0 {
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        klog!("config hotkey: started %s", exe.as_ptr() as *const c_char);
-    } else {
-        klog!("config hotkey: cannot start %s (error %lu)", exe.as_ptr() as *const c_char, GetLastError());
+    match crate::settings::start() {
+        Ok(()) => klog!("config hotkey: started this exe with -settings"),
+        Err(e) => klog!("config hotkey: cannot start the settings window (error %lu)", e),
     }
 }
 
@@ -408,7 +433,7 @@ unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
         let focused = !game.is_null() && GetForegroundWindow() == game;
         let (cvk, svk) = (CONFIG_VK.load(Relaxed), SPEED_VK.load(Relaxed));
         let config_down = cvk != 0 && (GetAsyncKeyState(cvk as i32) as u16 & 0x8000) != 0;
-        if config_down && !config_was && focused {
+        if config_down && !config_was && focused || AGENT_CONFIG_REQ.swap(false, Relaxed) {
             open_config_app();
         }
         config_was = config_down;
@@ -471,10 +496,12 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
     unsafe {
         let scan = (((lp >> 16) & 0xff) as c_int) | if lp & 0x0100_0000 != 0 { 0x80 } else { 0 };
         if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && lp & 0x4000_0000 == 0 {
-            let ed = EDITOR_SCAN.load(Relaxed);
-            if ed != 0 && scan == ed && *g().gameseq_state_cur == 4 {
-                let flags = g().game_flags;
+            let flags = g().game_flags;
+            let opened_by = if *flags & 0x80 != 0 { EDITOR_OPENED_BY.load(Relaxed) } else { 0 };
+            let ed = [EDITOR_SCAN.load(Relaxed), EDITOR_KEY_SCAN.load(Relaxed), opened_by];
+            if scan != 0 && ed.contains(&scan) && *g().gameseq_state_cur == 4 {
                 *flags ^= 0x80;
+                EDITOR_OPENED_BY.store(if *flags & 0x80 != 0 { scan } else { 0 }, Relaxed);
                 klog!("script editor %s", if *flags & 0x80 != 0 { cs!("on") } else { cs!("off") });
             }
             run_console_key(scan);
@@ -555,6 +582,11 @@ pub unsafe extern "C" fn rs_host_keys_mouse_button(button: c_int, down: c_int) {
 #[no_mangle]
 pub extern "C" fn rs_host_keys_agent_speed(on: c_int) {
     agent_speed(on != 0);
+}
+/// agent mode's configkey (2026-12-25): what ConfigKey does, without a key press.
+#[no_mangle]
+pub extern "C" fn rs_host_keys_agent_config() {
+    AGENT_CONFIG_REQ.store(true, Relaxed);
 }
 #[no_mangle]
 pub extern "C" fn rs_host_keys_speed_active() -> f32 {
