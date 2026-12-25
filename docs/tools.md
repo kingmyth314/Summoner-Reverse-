@@ -699,6 +699,23 @@ above. The same refusal applies to it (its name must say "editor"), it is passed
   `editor-run-baseline.json`; every run first deletes the `.tbl`, `.bak` and `.int` files of the four folders that are not in it, one by one.
 - Output: the new and changed files, `files.txt`, the agent's answer, PNG copies of the run's captures.
 - Results and the scenarios: `src/rust/notes/editor-trial.md`, sections 5 and 6.
+- Compare with the golden traces only with `#ini Display GameWidth=1024` and `GameHeight=768`: the automatic size shows other ground under a fixed pixel
+  (**Observed** 2026-12-25).
+
+### Round 17: the settings window and the editor for players (added 2026-12-25)
+
+| Tool | What |
+|---|---|
+| `tools/settings-window-test.ps1 -Rust EXE [-C EXE] [-Out DIR] [-Shots] [-Part P]` | the Rust game's settings window against `SummonerFixConfig.exe`: the same clicks in both, by window messages, must write the same ini byte for byte; then the Rust window alone (no ini, bad values, undo) and whether every text fits at 100 to 200 %. About 45 s; needs no game files |
+| `node tools/editor-player.mjs --game DIR --exe NAME --out DIR [--case LIST] [--sum]` | the editor as a player has it: input by `[Editor] Enabled` and not by agent mode, packed files, a file another program holds open |
+| `node tools/editor-unchanged.mjs --game DIR --exe NAME --out DIR SAVE:LEVEL:SCRIPT ...` | the no-edit check: load, Save, load in a new process, Save again; lists every value that changed. `--compare A B` compares two files |
+| `node tools/editor-values.mjs OUTDIR --game DIR` | after `editor-values.txt`: do the saved scripts say what the packed ones say (positions, levels, types, teams, held items)? |
+| `node tools/check.mjs --quick --list-keys` | every key of `summonerfix.ini` with who reads it; a key that neither the game nor SummonerFix reads is an error in the normal run |
+| agent command `configkey` | opens the settings window as `F10` does, without the key press |
+
+New scenarios in `tools/repro/`: one for each bug of the editor (`editor-c220-*`, `editor-g220` to `editor-g227-dead`, `editor-k220*`), `editor-save-load` (Save, then
+Load in one session), `editor-clean` (packed files only), `editor-level`, `editor-values`, `editor-window-*` (the creature window's OK). A test folder for them must be
+private to one run at a time: a slot of a shared lock does not protect it.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 

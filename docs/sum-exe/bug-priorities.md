@@ -13,7 +13,7 @@ nav_order: 6.96
 {: .important }
 *Updated 2026-12-21:* this ranking is the one of 2026-10-16 and was not redone. Of its top 15, ten are fixed since (G4, G215, C250, G8, G12,
 G40, G170, G301, C210, G100; see "Fixed since the ranking" below), K1 too (2026-11-10), and C270, G50 and G30 were withdrawn; G15 is the
-one left, with an opt-in fix only. The bug list itself has 357 entries ([Bugs](game-bugs.md)).
+one left, with an opt-in fix only. The bug list itself has 360 entries ([Bugs](game-bugs.md)).
 
 **Summary:** This page ranks the 329 bugs from [Bugs in the original game](game-bugs.md) that SummonerFix does not
 already fix or avoid. The score is how much the bug hurts a normal single-player game times how quickly we can
