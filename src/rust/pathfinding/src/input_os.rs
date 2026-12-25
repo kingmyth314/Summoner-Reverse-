@@ -605,13 +605,13 @@ pub unsafe extern "C" fn rs_input_os_input_drain_events() {
     count(C_INPUT_DRAIN_EVENTS);
     loop {
         let mut key = input_os_c_poll_input_events();
-        // The script editor's windows get the mouse and the keys, in agent mode only (round 13, 2026-12-21; the C++'s
-        // comment and src/rust/notes/editor-trial.md have the reasons). The forwarder's ui_process is
-        // rs_ui_widgets_ui_process under --rust.
+        // The script editor's windows get the mouse and the keys, which the original never gave them (src/rust/notes/editor-trial.md):
+        // in agent mode (round 13, 2026-12-21) and, since round 17 (owner, 2026-12-21: for players too), with [Editor] Enabled=1 or the
+        // old [Debug] ScriptEditorKey. Without the flag nothing changes.
         if EDITOR_INPUT < 0 {
             EDITOR_INPUT = (input_os_c_ini_int(b"Debug\0".as_ptr(), b"Agent\0".as_ptr(), 0) != 0) as i32;
         }
-        if (game_flags & GF_SCRIPT_EDITOR) != 0 && EDITOR_INPUT != 0 {
+        if (game_flags & GF_SCRIPT_EDITOR) != 0 && (EDITOR_INPUT != 0 || crate::host_keys::editor_has_input()) {
             key = input_os_c_ui_process(key, true);
         }
         if (game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION)) != 0 || input_os_c_mp_local_type_ge5() {
