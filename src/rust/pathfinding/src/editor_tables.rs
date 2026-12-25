@@ -159,6 +159,14 @@ impl Ambient {
     }
 }
 
+/// The script text has a navpoint of that name.
+pub fn defines_navpoint(script: &[u8], name: &[u8]) -> bool {
+    script.split(|&c| c == b'\n').any(|l| {
+        let mut s = Scan { b: l, i: 0 };
+        s.accept(b"$Name:") && s.string().is_some_and(|n| n.eq_ignore_ascii_case(name))
+    })
+}
+
 /// The level table with the open script's ambient sounds. A line stays as it is when the open script does not define its name, or when
 /// it still says what plays; a changed one is replaced in its place; new ones follow the last line. None: the table has no
 /// "#Ambient Sounds" line (the caller leaves the old file alone).
@@ -418,6 +426,13 @@ mod tests {
         let long = "x".repeat(2000);
         let old = format!("//{long}\n#Ambient Sounds\n{}", l("$a", "s", "2.0", "1.0").replace("\r\n", "\n"));
         assert_eq!(text(rewrite_level_table(old.as_bytes(), &[nav("$a", 1.0)], &[snd(1.0, "s", 2.0, 1.0)])), old.replace('\n', "\r\n"));
+    }
+    #[test]
+    fn a_given_up_name_loses_its_line() {
+        let old = [HEAD, "$Ambient: \"$a\" \"s\" 2.0 1.0 1.0\r\n", "$Ambient: \"$b\" \"s\" 2.0 1.0 1.0\r\n", TAIL].concat();
+        let gone = AmbientNav { name: b"$a".to_vec(), pos: [f32::NAN; 3], keep_line: false };
+        assert_eq!(text(rewrite_level_table(old.as_bytes(), &[gone], &[])), [HEAD, "$Ambient: \"$b\" \"s\" 2.0 1.0 1.0\r\n", TAIL].concat());
+        assert!(defines_navpoint(b"#Navpoints\r\n$Name:\t\"$Ambient001\"\r\n", b"$ambient001") && !defines_navpoint(b"$Type: \"$a\"", b"$a"));
     }
     #[test]
     fn a_typed_number_is_written_as_typed() {

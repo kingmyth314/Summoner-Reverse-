@@ -599,6 +599,16 @@ pub unsafe extern "C" fn rs_input_os_cmd_slew() {
 
 /// The C++'s function-local `editor_input` (MODERN_BUILD, round 12): -1 unread, else [Debug] Agent != 0.
 static mut EDITOR_INPUT: i32 = -1;
+/// The script editor is open and its windows get the keys: the game must not act on an editor key too (hud.rs).
+pub unsafe fn script_editor_takes_input() -> bool {
+    if game_flags & GF_SCRIPT_EDITOR == 0 {
+        return false;
+    }
+    if EDITOR_INPUT < 0 {
+        EDITOR_INPUT = (input_os_c_ini_int(b"Debug\0".as_ptr(), b"Agent\0".as_ptr(), 0) != 0) as i32;
+    }
+    EDITOR_INPUT != 0 || crate::host_keys::editor_has_input()
+}
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_input_os_input_drain_events() {
@@ -608,10 +618,7 @@ pub unsafe extern "C" fn rs_input_os_input_drain_events() {
         // The script editor's windows get the mouse and the keys, which the original never gave them (src/rust/notes/editor-trial.md):
         // in agent mode (round 13, 2026-12-21) and, since round 17 (owner, 2026-12-21: for players too), with [Editor] Enabled=1 or the
         // old [Debug] ScriptEditorKey. Without the flag nothing changes.
-        if EDITOR_INPUT < 0 {
-            EDITOR_INPUT = (input_os_c_ini_int(b"Debug\0".as_ptr(), b"Agent\0".as_ptr(), 0) != 0) as i32;
-        }
-        if (game_flags & GF_SCRIPT_EDITOR) != 0 && (EDITOR_INPUT != 0 || crate::host_keys::editor_has_input()) {
+        if script_editor_takes_input() {
             key = input_os_c_ui_process(key, true);
         }
         if (game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION)) != 0 || input_os_c_mp_local_type_ge5() {

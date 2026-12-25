@@ -101,7 +101,27 @@ the two tables equal the packed files again.
 - What is kept of a creature went when `living_from_handle` no longer knew it, which is so for the dead, whom Save still writes; now `obj_from_handle` (found by edbug2).
 - `$Ambient:` numbers of an edited line have as many decimals as the loader needs to read the same number again (one, as before, if that is enough); a delay the same way in milliseconds.
 
-## 5. Found on the way, not fixed
-- **Ctrl+S in the editor is also the game's quicksave** (**Observed**): each such Save writes a quicksave too, and after an editor Load it can crash the game in `write_groups` (`ls_core.rs`): a group whose
-  leader was removed gives a NULL character (read of 0x308). The Save button does not do it. A test on game flag 0x80 in `hud_handle_keys`, or a NULL test in `write_groups`, would end it.
-- Deleting or renaming an ambient navpoint does not mark the level table as changed, so its line stays until something else does (**Inferred**, code).
+## 5. The last small set (2026-12-25)
+Before = the exe of the merged tree without these changes, after = with them; both in agent mode. Scenarios in `tools/repro/`.
+- **Ctrl+S and the game's keys.** *Correction:* this note said that each Ctrl+S Save in the editor writes a quicksave too. That was wrong: with only the bar open the Save button takes the key. The game got it
+  when an editor window was open (for example Ctrl+S pressed twice), and then wrote the quicksave (**Observed**, before); after an editor Load that crashed (exit 1), because `write_groups` read the name of a
+  group leader who was gone. Now `hud_handle_keys` leaves the editor's keys alone while the editor is open and gets input (`script_editor_takes_input`, game flag 0x80), and `write_groups` skips a group without
+  its leader and leaves out members who are gone. **Observed** (`editor-ctrl-s`): no quicksave while open, no crash; with the editor closed again Ctrl+S writes the quicksave.
+- **The other game keys.** The editor uses, or a text box takes: 1 to 6, Q, R, I, S, H, L, X, C, M, Tab, Enter, Esc, Space (also with Ctrl or Shift): blocked. Before, `editor-hud-keys` opened the inventory,
+  the journal and the status screen, undrawn, behind the editor; now the screen stays 0, and I opens the inventory once the editor is closed (**Observed**). Left to the game, because the editor does not know
+  them: F1 to F9, F12, Num Lock, the camera's arrows and the middle mouse button. F1 to F4 can therefore still open a screen that is not drawn (**Inferred**, code).
+- **G221, an ambient navpoint deleted or renamed.** Confirmed: the level table was not marked, not written, and the sound was missing after the next Load (**Observed**). Now it is marked; a renamed navpoint
+  takes its sound along (`editor-ambient-rename`), and the old name's line goes only when no other script of the level (`<level>_*script.tbl`, loose or packed) defines that name, because nearly all retail
+  lines are shared (`editor-ambient-rename-shared`).
+- **G220, a `+No create` record written twice.** Confirmed: a cutscene script loaded while a character is not there, who then is back and gets an action. Two records were written, and after the next Load and
+  Save the seven old actions were gone (**Observed**, `editor-no-create-back`). Now one record has the old actions, then the new.
+
+**Not checked:** a real keyboard (the keys were sent as window messages); the player's way of opening the editor (`[Editor] Enabled=1`), the same function by the code; loading a save made while a group had
+lost a member or its leader.
+
+**Found, not changed (Inferred, code):** a new ambient navpoint without a sound that takes a name another script's line uses gets that sound at the next load.
+
+**The last exe:** all of the scenarios of this note again. The 14 golden ones wrote the same files as before this set, except `editor-objects`: it deletes `$ambient006`, so `masad.tbl` is now written too, with
+the same content as the game's (other scripts of the level have the name). Ordinary play, `writer-hud-keys` (Ctrl+S and Ctrl+L included), `hud-hotbutton`, `keys-editor-console`: state, pictures, OpenGL calls,
+renderer calls, screens, tables and files identical before and after, and identical to the golden set's own exe played in the same test folder (**Observed**). They differ from the stored golden traces in this
+folder, and so does the golden exe: the folder, not the game.

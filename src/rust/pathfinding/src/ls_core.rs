@@ -961,14 +961,18 @@ unsafe fn write_groups(s: *mut Savegame, off: *mut i32) {
     for k in 0..10 {
         let (mut gc, mut leader, mut flags) = (0i32, 0i32, 0u32);
         rs_ls_core_cb_group(k, &mut gc, &mut leader, &mut flags);
-        if gc > 0 {
+        // EDITOR_FIX: (Ctrl+S) the script editor's Load and Del take characters away and leave the group: one without its leader cannot
+        // be saved (the original read through NULL), nor can a member who is gone.
+        let here = |h: i32| !rs_ls_core_cb_living_from_handle(h).is_null();
+        if gc > 0 && here(leader) {
             wr_u32(d.offset(*off as isize), name_hash(rs_ls_core_cb_char_get_name(rs_ls_core_cb_living_from_handle(leader))));
             *off += 4;
-            wr_i32(d.offset(*off as isize), gc - 1);
+            let gone = (0..gc).map(|i| rs_ls_core_cb_group_member(k, i)).filter(|&m| m != leader && !here(m)).count() as i32;
+            wr_i32(d.offset(*off as isize), gc - 1 - gone);
             *off += 4;
             for i in 0..gc {
                 let m = rs_ls_core_cb_group_member(k, i);
-                if m != leader {
+                if m != leader && here(m) {
                     wr_u32(d.offset(*off as isize), name_hash(rs_ls_core_cb_char_get_name(rs_ls_core_cb_living_from_handle(m))));
                     *off += 4;
                 }

@@ -1085,6 +1085,13 @@ pub unsafe extern "C" fn rs_hud_confirm_level_exit_cb(button: i32) {
     }
 }
 
+/// The keys of rs_hud_handle_keys that the script editor uses as well: its buttons' (Ctrl+S, Ctrl+L, Q, C, Space), its windows' (Enter,
+/// Esc, Tab), and the letters and digits of its text boxes. Not F1-F9, F12 and Num Lock, which the editor does not know.
+fn is_editor_key(key: i32) -> bool {
+    matches!(key & !(key::CTRLED | key::SHIFTED), key::K1..=key::K6 | key::Q | key::R | key::I | key::S | key::H | key::L | key::X | key::C | key::M
+        | key::TAB | key::ENTER | key::ESC | key::SPACE)
+}
+
 /// 0x40d930 hud_handle_keys.
 #[no_mangle]
 pub unsafe extern "C" fn rs_hud_handle_keys(key: i32) -> i32 {
@@ -1174,6 +1181,10 @@ pub unsafe extern "C" fn rs_hud_handle_keys(key: i32) -> i32 {
         return key;
     }
 
+    // EDITOR_FIX: (Ctrl+S) with the script editor open its keys, and what one types into its boxes, are not the game's too
+    if is_editor_key(key) && crate::input_os::script_editor_takes_input() {
+        return 0;
+    }
     match key {
         k if (key::K1..=key::K6).contains(&k) => {
             if cur_level_index == 4 {

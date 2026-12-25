@@ -1,0 +1,73 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose TempleInt_script.tbl TempleInt.tbl level_items.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: an ambient navpoint renamed (an x added) and its neighbour deleted, Save. The original writes
+# only the script: the renamed one has lost its sound at the next load. Now the level table has a line for the new name; the two old lines go,
+# since no other script of the level (TempleInt_m1, _v2, _v3) has these names.
+atframe 60
+poke 2493a16 1
+atframe 300
+level TempleInt TempleInt
+atframe 900
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 692 404
+wait 500
+click 659 345
+wait 450
+click 662 391
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 208 404
+wait 500
+key X   #t
+wait 60   #t
+key Enter
+wait 300
+capture a
+wait 200
+click 593 422
+wait 500
+capture b
+wait 200
+click 725 440
+wait 500
+capture c
+wait 200
+peek 255b4d8 1
+click 186 421
+wait 800
+capture d
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+# the saved files read back: the level loads again and plays on
+click 186 440
+wait 500
+poke 5fbfd8 01
+level TempleInt TempleInt
+wait 8000
+capture e
+wait 200
+peek 2491a58 4
+peek 2539f10 4
+party
+waitframes 600
+capture e2
+wait 200
+waitframes 60
+atframe 6000

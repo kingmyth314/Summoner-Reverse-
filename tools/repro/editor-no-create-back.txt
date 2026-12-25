@@ -1,0 +1,220 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl Game-Intro_cscript.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: a cutscene script loaded while a character of a "+No create" record is not there (CS#WarHorse1#1, an x typed
+# after its name before the Load), which then is back (the x taken off) and gets a cutscene action; Save. The record from the file and the new
+# one were written both, and after the next Load and Save the seven old actions were gone: now it is one record with all of them. Then Load and Save again.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 692 404
+wait 500
+click 659 306
+wait 450
+click 662 391
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+capture a
+wait 200
+click 208 404
+wait 500
+key X   #t
+wait 60   #t
+key Enter
+wait 300
+click 593 422
+wait 500
+click 236 422
+wait 500
+click 465 213
+wait 500
+click 338 158
+wait 500
+capture l
+wait 200
+click 546 242
+wait 1500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 593 422
+wait 500
+click 208 404
+wait 500
+key Backspace   #t
+wait 60   #t
+key Enter
+wait 300
+click 593 422
+wait 500
+click 536 422
+wait 500
+click 565 440
+wait 500
+capture b
+wait 200
+click 477 404
+wait 500
+click 513 15
+wait 500
+click 498 379
+wait 500
+capture c
+wait 200
+click 186 421
+wait 800
+capture d
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture e
+wait 200
+click 236 422
+wait 500
+click 465 213
+wait 500
+click 338 158
+wait 500
+capture l
+wait 200
+click 546 242
+wait 1500
+click 186 421
+wait 800
+capture f
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture g
+wait 200
+waitframes 60
+atframe 6000

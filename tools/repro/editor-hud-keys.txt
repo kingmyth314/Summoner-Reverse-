@@ -1,0 +1,62 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: the HUD's keys with the editor open: none may open a screen (info: screen 0), then the same letters typed into the
+# name box, then I with the editor closed: the inventory (screen 1).
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+key C
+wait 700
+info
+key H
+wait 700
+info
+key I
+wait 700
+info
+key M
+wait 700
+info
+key Q
+wait 700
+info
+key R
+wait 700
+info
+key S
+wait 700
+info
+key X
+wait 700
+info
+key Tab
+wait 700
+info
+key Enter
+wait 700
+info
+key Escape
+wait 700
+info
+key Space
+wait 700
+info
+key 1
+wait 700
+info
+capture a
+wait 200
+poke 5fbfd8 01
+wait 1000
+info
+key I
+wait 800
+info
+capture b
+wait 200
+waitframes 60
+atframe 3000
