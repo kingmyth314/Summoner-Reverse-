@@ -243,7 +243,7 @@ extern "C" {
     #[link_name = "rs_avoidance_avoid_reset"] fn path_assets_avoid_reset();
     #[link_name = "rs_avoidance_avoid_seglists_clear_refs"] fn path_assets_avoid_seglists_clear_refs();
     #[link_name = "rs_pf_select_graph"] fn path_assets_pf_select_graph(size: c_int, layer: c_int);
-    fn path_assets_vector2_nearly_equal(a: *const vector2, b: *const vector2) -> bool;
+    #[link_name = "rs_scene_effects_v2_nearly_equal"] fn path_assets_vector2_nearly_equal(a: *const vector2, b: *const vector2) -> bool;
     #[link_name = "rs_ai_path_free"] fn path_assets_ai_path_free(p: *mut ai_path);
     fn path_assets_atexit_pathfinding();
     #[link_name = "rs_item_type_find"] fn path_assets_item_type_find(name: *const c_char) -> c_int;

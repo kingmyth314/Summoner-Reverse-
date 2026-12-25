@@ -70,6 +70,15 @@ pub unsafe extern "C" fn skeleton_cb_error_no_character_room(name: *const c_char
     error(c"D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character.cpp".as_ptr(), 470, &raw const string_buffer)
 }
 
+/// `void skeleton_cb_error_cannot_load(const char *name) { sprintf(string_buffer, "Couldn't load character %s in charanim.tbl file.", name); VSDK_ERROR(CHARACTER_CPP_PATH, 1278, string_buffer); }`
+/// Missing until 2026-12-25 (tools/extern-check.mjs); the exe still linked because character_create_base never returns null and the optimiser dropped the call.
+#[no_mangle]
+pub unsafe extern "C" fn skeleton_cb_error_cannot_load(name: *const c_char) -> ! {
+    extern "C" { static mut string_buffer: c_char; }
+    sprintf!(&raw mut string_buffer, c"Couldn't load character %s in charanim.tbl file.".as_ptr(), name);
+    error(c"D:\\projects\\Summoner\\pccode\\vsdk\\ca\\character.cpp".as_ptr(), 1278, &raw const string_buffer)
+}
+
 /// `void skeleton_cb_error_skeleton_memory() { VSDK_ERROR(SKELETON_CPP_PATH, 692, "Skeletons using too much memory"); }`
 #[no_mangle]
 pub unsafe extern "C" fn skeleton_cb_error_skeleton_memory() -> ! {
