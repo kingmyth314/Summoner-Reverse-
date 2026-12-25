@@ -22,8 +22,8 @@ Two more lines were added after the fact, when the branches were merged: `editor
 Marked `// EDITOR_FIX: <id>` in `editor_files.rs`, `ls_common/common.rs`, `ls_common/internal.rs`, `path_assets.rs`, `vfile.rs`. New files: `editor_tables.rs` (the two tables rewritten as text, no
 game needed, 8 tests) and `editor_keep.rs` (the side table, 2 tests). The C++ keeps every bug.
 
-- **C220.** (1) Adding an action that needs a navpoint while the cutscene script has none: refused with a line in the status bar, or the level's first navpoint where the
-  editor would have used it. (2) "Die" for a creature without a death move (the cat): the chosen move is stored. (3) The Save window with Cutscene Script pressed and no script loaded: checked,
+- **C220.** (1) Adding an action that needs a navpoint while the cutscene script has none: it starts with the level's last
+  navpoint; without any navpoint it is refused with a line in the status bar. (2) "Die" for a creature without a death move (the cat): the chosen move is stored. (3) The Save window with Cutscene Script pressed and no script loaded: checked,
   but a player cannot reach it: a hidden button does not count as pressed (`is_latched`). What did happen: the button stayed pressed for the next cutscene script. It now comes up.
 - **C221.** The table is read whole, the new text made in memory, and nothing is written if the section is missing or a record in it cannot be read. The result is the original's
   "Error occurred while writing". The old file is deleted only after the new one is written and closed (the original deleted it first).

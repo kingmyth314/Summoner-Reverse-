@@ -81,7 +81,7 @@ click 546 218
 wait 3000
 capture d
 wait 200
-key Enter
+click 640 441
 wait 500
 click 565 440
 wait 500
