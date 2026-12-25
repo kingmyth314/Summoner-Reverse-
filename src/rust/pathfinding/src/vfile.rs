@@ -1290,6 +1290,9 @@ unsafe fn open_found(f: *mut File, mode: u32) -> i32 {
         if (*fs).fp.is_null() {
             return FILE_ERR_IO;
         }
+        // EDITOR_FIX: (new, round 17, r17-edbug1.md) a file written on disk is not the one of the same name in a .vpp: with that entry left
+        // here File::close closed the entry and never the file, so a saved script stayed cut at a multiple of 4096 bytes until the game ended
+        (*f).packentry = null_mut();
         (*f).slot = s;
         (*fs).mode = mode;
         (*fs).flags = 0;

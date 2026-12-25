@@ -1,0 +1,127 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_v2_script.tbl masad.tbl level_items.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: G221 and G222. From Masad to its variant script masad_v2, which defines none of the level's 37 ambient
+# navpoints; a level item and an ambient sound added; Save. The original drops the 37 $Ambient: lines and writes masad's items twice.
+atframe 60
+poke 2493a16 1
+atframe 300
+level masad masad_v2
+atframe 900
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+# a navpoint with a level item
+click 692 404
+wait 500
+click 659 319
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 900 560
+wait 600
+move 900 550
+wait 300
+click right 900 550
+wait 800
+capture a
+wait 200
+click 330 183
+wait 500
+click 546 241
+wait 500
+# an ambient navpoint with a sound
+click 692 404
+wait 500
+click 659 345
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 400 320
+wait 600
+move 399 310
+wait 300
+click right 399 310
+wait 800
+capture b
+wait 200
+click 338 129
+wait 500
+key M   #t
+wait 60   #t
+key A   #t
+wait 60   #t
+key S   #t
+wait 60   #t
+key A   #t
+wait 60   #t
+key D   #t
+wait 60   #t
+key Minus   #t
+wait 60   #t
+key N   #t
+wait 60   #t
+key O   #t
+wait 60   #t
+key Minus   #t
+wait 60   #t
+key P   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key O   #t
+wait 60   #t
+key P   #t
+wait 60   #t
+key L   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key Period   #t
+wait 60   #t
+key W   #t
+wait 60   #t
+key A   #t
+wait 60   #t
+key V   #t
+wait 60   #t
+wait 200
+click 546 242
+wait 500
+# Save (Ctrl+S, the dialog's button)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+capture c
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture d
+wait 200
+# the saved files read back: the level loads again and plays on
+click 186 440
+wait 500
+poke 5fbfd8 01
+level masad masad_v2
+wait 8000
+capture e
+wait 200
+peek 2491a58 4
+peek 2539f10 4
+party
+waitframes 600
+capture e2
+wait 200
+waitframes 60
+atframe 6000

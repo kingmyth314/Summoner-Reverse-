@@ -1,0 +1,44 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level IonaExt
+#loose IonaEXT_script.tbl IonaExt.tbl level_items.tbl Rosl-Intro_cscript.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: G227 for a creature that died before the Save. Aspirant#wood1, who has one, is killed, then a cutscene script is
+# loaded (its records are read), then the level script saved: both "+Prop:" lines must stay.
+atframe 60
+poke 2493a16 1
+atframe 300
+level IonaExt IonaEXT
+atframe 900
+npcgoto Aspirant#wood1
+wait 1500
+npckill Aspirant#wood1
+wait 8000
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 236 422
+wait 500
+click 465 213
+wait 500
+click 338 146
+wait 500
+capture a
+wait 200
+click 546 242
+wait 1500
+peek 257e96c 4
+capture a1
+wait 200
+click 186 421
+wait 800
+capture b
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture c
+wait 200
+waitframes 60
+atframe 6000

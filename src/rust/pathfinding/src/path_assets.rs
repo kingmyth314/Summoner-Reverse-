@@ -1075,6 +1075,7 @@ unsafe fn cutscene_script_load_body(tf: *mut TextFile, name: *const c_char) -> b
         strcat(filename.as_mut_ptr(), cs(b"_cscript.tbl\0"));
     }
     path_assets_cutscene_script_unload();
+    crate::editor_keep::keep().cutscene_start(); // for the script editor's Save (editor_keep.rs)
     let err = file_objects_TextFile_Open(tf, filename.as_ptr(), path_scripts);
     if err != 0 {
         return false;
