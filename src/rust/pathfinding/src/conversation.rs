@@ -1203,7 +1203,7 @@ mod game {
 
         // RUST_FIX: K293. first_visible_line counts from the ring's first line; the original compares that count with a ring
         // index, which is the same only until the ring turns (the 65th line).
-        let first = maths::ring_index(tb_i(BOX_FIRST), rs_conversation_cb_first_visible_line());
+        let first = super::maths::ring_index(tb_i(BOX_FIRST), rs_conversation_cb_first_visible_line());
         i = 0;
         while i < tb_i(BOX_COUNT) {
             let idx = (i + tb_i(BOX_FIRST)) % 64;
