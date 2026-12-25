@@ -123,6 +123,7 @@ The 64-bit game has both in its settings window (`F10`).
   old files back. Nothing is deleted, and a file that something else changed since is left alone. A level that is loaded keeps the changes until it is
   loaded again.
 - **Load** also lists the scripts that are packed.
+- **Keys.** While the editor is open its keys are not the game's as well, so Ctrl+S is only the editor's Save. F1 to F9 and F12 still go to the game.
 - **Creature levels and types** are saved as the script has them. The running game scales levels on entering a level; the creature window shows the
   script's own number, the one Save writes.
 

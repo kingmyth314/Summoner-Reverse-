@@ -41,8 +41,9 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 
 *Updated 2026-12-24, after round 16:* the 64-bit game is Rust ([round 16](future/rust-port.md#round-16-the-switch-2026-12-24)). What is next:
 1. A check with a real controller.
-2. SummonerFix is incorporated into the game's own code (owner, 2026-12-20).
-3. The script editor becomes a setting for players (owner, 2026-12-21).
+2. ~~SummonerFix is incorporated into the game's own code (owner, 2026-12-20).~~ Done 2026-12-25 for the 64-bit game: its fixes are always on and its
+   settings window is part of the exe ([Quick start](quickstart.md)). SummonerFix stays for the original `Sum.exe`.
+3. ~~The script editor becomes a setting for players (owner, 2026-12-21).~~ Done 2026-12-25 in every version ([Script editor](sum-exe/script-editor.md#the-editor-as-a-setting)).
 
 The list below is the one of 2026-11-10.
 

@@ -714,7 +714,8 @@ above. The same refusal applies to it (its name must say "editor"), it is passed
 | agent command `configkey` | opens the settings window as `F10` does, without the key press |
 
 New scenarios in `tools/repro/`: one for each bug of the editor (`editor-c220-*`, `editor-g220` to `editor-g227-dead`, `editor-k220*`), `editor-save-load` (Save, then
-Load in one session), `editor-clean` (packed files only), `editor-level`, `editor-values`, `editor-window-*` (the creature window's OK). A test folder for them must be
+Load in one session), `editor-clean` (packed files only), `editor-level`, `editor-values`, `editor-window-*` (the creature window's OK),
+`editor-ctrl-s` and `editor-hud-keys` (the editor's keys and the game's), `editor-ambient-rename*`, `editor-no-create-back`. A test folder for them must be
 private to one run at a time: a slot of a shared lock does not protect it.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)

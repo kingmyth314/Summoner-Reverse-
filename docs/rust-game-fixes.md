@@ -135,8 +135,8 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 | C220 | Adding an action that needs a navpoint, or "die" for a creature without a death move, no longer crashes |
 | C221 | A table the editor cannot read stops the Save with a message instead of filling the disk; no file is changed |
 | C222 | New refuses a navpoint when the level's 750 places are full, instead of overwriting memory |
-| G220 | A creature that starts on any kind of navpoint keeps its record; actions that cannot be saved are named in a message |
-| G221 | Saving a sound edit leaves the other sounds of the level alone |
+| G220 | A creature that starts on any kind of navpoint keeps its record, and so does one that comes back after its record was skipped; actions that cannot be saved are named in a message |
+| G221 | Saving a sound edit leaves the other sounds of the level alone; deleting or renaming a sound's navpoint is saved too |
 | G222 | Saving an item edit leaves the items of the level's other scripts alone, once each |
 | G223 | Deleting a navpoint moves everything that points at the later ones, and is refused for one still in use, the party's start places included |
 | G224, G225 | Deleting a cutscene script's last action, or a level item, changes that record and no other |
@@ -150,6 +150,8 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 
 ### Not numbered as bugs
 
+- With the script editor open, the keys it uses (letters, 1 to 6, Enter, Esc, Tab, Space, also with Ctrl) no longer reach the game. Before, some opened a game screen
+  unseen behind the editor, and Ctrl+S with an editor window open wrote the game's quicksave, or crashed after an editor Load (**Observed** 2026-12-25).
 - Exclusive full screen (2026-12-25; the C++ builds have this fix too): the game stays minimised when you leave it, and comes back in its own size. Before, with
   a size other than the desktop's, OpenGL brought it back up by itself in 5 of 9 tries; since then 60 of 60 tries ended right, on one PC (Intel Arc, one monitor, Windows 11).
 
