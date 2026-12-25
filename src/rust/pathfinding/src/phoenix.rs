@@ -48,6 +48,12 @@ pub mod maths {
     pub fn repos_scale(frand: f32, range: f32, lo: f32) -> f32 {
         (frand as f64 * range as f64 + lo as f64) as f32
     }
+    /// phoenix_reposition_update, one coordinate (RUST_FIX: G214): 4.5 m from the middle of the downed pair against `dir`, where the phoenix
+    /// goes when the side `dir` points to has no path.
+    #[inline]
+    pub fn other_side(mid: f32, dir: f32) -> f32 {
+        mid - dir * 4.5
+    }
     /// phoenix_choose_attack: `r < 0.3f / (ranged_count * 0.25f + 1.0f)`, all in f64, unrounded.
     #[inline]
     pub fn ranged_repeat(r: f32, ranged_count: i32) -> bool {
@@ -636,7 +642,9 @@ mod game {
                 if path_to(self_, &mut dest) {
                     rs_cb_px_ai_set_mode(self_, AI_STATE_TRAVELING, -1);
                 } else {
-                    dest = vector3 { x: -dest.x, y: -dest.y, z: -dest.z };
+                    // RUST_FIX: G214. The original negates the finished point (0x497f5b..0x497f8a), which mirrors it through the
+                    // level origin; the other side of the pair was meant.
+                    dest = vector3 { x: maths::other_side(mid.x, dir.x), y: maths::other_side(mid.y, dir.y), z: maths::other_side(mid.z, dir.z) };
                     if path_to(self_, &mut dest) {
                         rs_cb_px_ai_set_mode(self_, AI_STATE_TRAVELING, -1);
                     }
@@ -1732,5 +1740,19 @@ mod tests {
         assert_eq!(knock_ms(7.5), 7500);
         assert_eq!(knock_ms(9.9999995), 9999);
         assert_eq!(repos_scale(0.5, 5.0, 15.0), 17.5);
+    }
+
+    /// G214: the pair and the first point of a run beside the north wall of rand-hills01 (r18-fights.md): the second point is as far from the
+    /// middle, on the other side, at the same height.
+    #[test]
+    fn other_side_of_the_pair() {
+        let (mid, dir) = ([-5.5676355f32, 6.139236, -9.408025], [-0.09543681f32, 0.0, -0.9954355]);
+        let first: [f32; 3] = core::array::from_fn(|i| mid[i] + dir[i] * 4.5);
+        let second: [f32; 3] = core::array::from_fn(|i| other_side(mid[i], dir[i]));
+        for i in 0..3 {
+            assert!((first[i] + second[i] - 2.0 * mid[i]).abs() < 1e-5);
+        }
+        assert_eq!(second[1], mid[1]);
+        assert!((second[0] + 5.1382).abs() < 1e-3 && (second[2] + 4.9286).abs() < 1e-3);
     }
 }

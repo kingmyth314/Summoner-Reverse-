@@ -1,0 +1,51 @@
+# testsaves/09-phoenix-rider.sav (hills), 2026-12-25, round 18: G214, the on-foot Phoenix's way to the other side of two downed members.
+# Harness: npchp takes the rider to stage 2 and 3; every 360 frames the party is put in a row at the foot of the north wall (posgoto) and Joseph
+# and Flece, chosen by their portraits, are knocked down (knock; the fight's own blast does the same, this only makes it sure). The choice, the
+# dive flag and the paths are the game's own. At frame 3,529 (Observed) phoenix_reposition_update finds Joseph and Flece down, the middle at
+# (-5.57, -9.41); the first side point (-6.00, -13.89) lies in the wall, no path. The original then walks to (6.00, 13.89), that point mirrored
+# through the level origin; the fixed game goes to (-5.14, -4.93), the other side of the pair. Seen 2026-12-25 (repro-run --dump-from 3520
+# --dump-to 3900, the Phoenix_Rider line): original, 24 m away at (6.0, 13.8) at frame 3,742; fixed, at (-5.1, -4.8) at 3,622, attacking.
+atframe 900
+npchp 0.6 Phoenix Rider
+atframe 2400
+npchp 0.25 Phoenix Rider
+atframe 2450
+click 275 662
+atframe 2470
+posgoto -6 6 -9.5 0
+knock 6000
+atframe 2480
+click 352 662
+atframe 2500
+knock 6000
+atframe 2810
+click 275 662
+atframe 2830
+posgoto -6 6 -9.5 0
+knock 6000
+atframe 2840
+click 352 662
+atframe 2860
+knock 6000
+atframe 3170
+click 275 662
+atframe 3190
+posgoto -6 6 -9.5 0
+knock 6000
+atframe 3200
+click 352 662
+atframe 3220
+knock 6000
+atframe 3540
+party
+atframe 3600
+party
+atframe 3660
+party
+atframe 3720
+party
+atframe 3780
+party
+atframe 3840
+party
+atframe 3900
