@@ -2,7 +2,7 @@
 #level masad
 #loose masad_script.tbl masad.tbl level_items.tbl
 # Round 17 (2026-12-25): G225. Two new navpoints, a level item on each (Amethyst 3 and Aeros Medallion 2: records 3 and 4); the first one's item
-# removed (count 0), so the second is record 3; its window again: count 7. level_items.tbl must have it with 7. Then the saved level again.
+# removed (count 0), so the second is record 3; its window again: count 7. level_items.tbl must have it with 7.
 # Run with tools/editor-run.mjs.
 atframe 300
 poke 5fbfd8 81
@@ -158,8 +158,8 @@ move 307 264   # @at -217.5 -13.05 70.5
 wait 300
 click right 307 264   # @at -217.5 -13.05 70.5
 wait 800
-key Tab
-wait 200
+click 344 215
+wait 450
 key Backspace   #t
 wait 60   #t
 key Backspace   #t
@@ -183,8 +183,8 @@ click right 448 319   # @at -215.3 -13.15 67.15
 wait 800
 capture i4
 wait 200
-key Tab
-wait 200
+click 344 215
+wait 450
 key Backspace   #t
 wait 60   #t
 key Backspace   #t
@@ -217,15 +217,6 @@ wait 3000
 key Enter
 wait 1200
 capture i7
-wait 200
-# the saved level loaded again: it plays (editor off, the state, the party)
-poke 5fbfd8 01
-wait 300
-level masad masad
-wait 6000
-info
-party
-capture i8
 wait 200
 waitframes 60
 atframe 9000

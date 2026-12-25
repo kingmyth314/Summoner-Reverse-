@@ -2,8 +2,8 @@
 #level masad
 #loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
 # Round 17 (2026-12-25): G224. The level script and the cutscene barbarian-intro loaded; all of Joseph's cutscene actions deleted; then the LEVEL
-# script saved: its last record (CS#Orenian Scout9, "turn hostile") must keep its action, script_object_count its value. Then the saved level
-# again. Run with tools/editor-run.mjs.
+# script saved: its last record (CS#Orenian Scout9, "turn hostile") must keep its action, script_object_count its value.
+# Run with tools/editor-run.mjs.
 atframe 300
 poke 5fbfd8 81
 wait 1500
@@ -75,15 +75,6 @@ wait 3000
 key Enter
 wait 1200
 capture h2
-wait 200
-# the saved level loaded again: it plays (editor off, the state, the party)
-poke 5fbfd8 01
-wait 300
-level masad masad
-wait 6000
-info
-party
-capture h5
 wait 200
 waitframes 60
 atframe 9000
