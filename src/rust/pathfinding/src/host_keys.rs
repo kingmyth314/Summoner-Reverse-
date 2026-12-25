@@ -263,6 +263,16 @@ static SPEED_TOGGLE: AtomicI32 = AtomicI32::new(1);
 static SPEED_FACTOR: AtomicU32 = AtomicU32::new(0x4040_0000);
 /// [Debug] ScriptEditorKey, 0 = off.
 static EDITOR_SCAN: AtomicI32 = AtomicI32::new(0);
+/// [Editor] Key while [Editor] Enabled=1, 0 = off (round 17, 2026-12-25).
+static EDITOR_KEY_SCAN: AtomicI32 = AtomicI32::new(0);
+/// The key that opened the editor: it closes it too when the setting was turned off meanwhile.
+static EDITOR_OPENED_BY: AtomicI32 = AtomicI32::new(0);
+
+/// The script editor's windows get the mouse and the keys (input_os.rs asks while game_flags 0x80 is set): the setting is on,
+/// or the old key is set, or the editor was opened with either.
+pub fn editor_has_input() -> bool {
+    EDITOR_KEY_SCAN.load(Relaxed) != 0 || EDITOR_SCAN.load(Relaxed) != 0 || EDITOR_OPENED_BY.load(Relaxed) != 0
+}
 /// fast mode active (the badge, modern/gamma.cpp).
 static SPEED_ON: AtomicI32 = AtomicI32::new(0);
 /// [Game] SpeedBadge: 1 = draw "FAST xN" while fast mode is on (default).
@@ -345,10 +355,31 @@ unsafe fn load_game_keys() {
         klog!("hotkeys: script editor key %s", if scan != 0 { ed.as_ptr() as *const c_char } else { cs!("off") });
     }
     EDITOR_SCAN.store(scan, Relaxed);
+    load_editor_key();
     CONFIG_VK.store(config, Relaxed);
     SPEED_VK.store(speed, Relaxed);
     SPEED_FACTOR.store(factor.to_bits(), Relaxed);
     SPEED_TOGGLE.store(toggle, Relaxed);
+}
+
+/// [Editor] Enabled=0, Key=ScrollLock.
+unsafe fn load_editor_key() {
+    let mut name = [0u8; 32];
+    let mut scan = 0;
+    if host_keys_c_ini_int(cs!("Editor"), cs!("Enabled"), 0) != 0 {
+        host_keys_c_ini_str(cs!("Editor"), cs!("Key"), cs!("ScrollLock"), name.as_mut_ptr() as *mut c_char, 32);
+        if name[0] != 0 && !keynames::cieq(name.as_ptr(), b"none") {
+            scan = keynames::key_parse(name.as_ptr());
+            if !(1..256).contains(&scan) {
+                klog!("hotkeys: unknown key \"%s\" for [Editor] Key", name.as_ptr() as *const c_char);
+                scan = 0;
+            }
+        }
+    }
+    if scan != EDITOR_KEY_SCAN.load(Relaxed) {
+        klog!("hotkeys: [Editor] key %s", if scan != 0 { name.as_ptr() as *const c_char } else { cs!("off") });
+    }
+    EDITOR_KEY_SCAN.store(scan, Relaxed);
 }
 
 unsafe fn open_config_app() {
@@ -471,10 +502,12 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
     unsafe {
         let scan = (((lp >> 16) & 0xff) as c_int) | if lp & 0x0100_0000 != 0 { 0x80 } else { 0 };
         if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && lp & 0x4000_0000 == 0 {
-            let ed = EDITOR_SCAN.load(Relaxed);
-            if ed != 0 && scan == ed && *g().gameseq_state_cur == 4 {
-                let flags = g().game_flags;
+            let flags = g().game_flags;
+            let opened_by = if *flags & 0x80 != 0 { EDITOR_OPENED_BY.load(Relaxed) } else { 0 };
+            let ed = [EDITOR_SCAN.load(Relaxed), EDITOR_KEY_SCAN.load(Relaxed), opened_by];
+            if scan != 0 && ed.contains(&scan) && *g().gameseq_state_cur == 4 {
                 *flags ^= 0x80;
+                EDITOR_OPENED_BY.store(if *flags & 0x80 != 0 { scan } else { 0 }, Relaxed);
                 klog!("script editor %s", if *flags & 0x80 != 0 { cs!("on") } else { cs!("off") });
             }
             run_console_key(scan);

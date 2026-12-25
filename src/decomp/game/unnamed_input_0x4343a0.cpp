@@ -29,9 +29,11 @@
 #include "engine/camera/camera.h"
 #include "levelscripts/level_scripts.h"
 #include "experimental/experimental.h"   // FIXED_BUILD only (widescreen)
-#ifdef MODERN_BUILD
+#if defined(MODERN_BUILD) || defined(FIXED_BUILD)
 #include "vsdk/ui/ui.h"                  // ui_process, for the script editor (input_drain_events)
-#include "modern/modern.h"               // modern_ini_int: the editor fix is for agent mode only (lead, 2026-12-20)
+#endif
+#ifdef MODERN_BUILD
+#include "modern/modern.h"               // modern_ini_int
 #endif
 
 #ifdef FIXED_BUILD
@@ -88,6 +90,36 @@ void cmd_slew()
 }
 #undef cmd_slew
 
+#if defined(MODERN_BUILD) || defined(FIXED_BUILD)
+// Whether the script editor's windows (game_flags 0x80) get the mouse and the keys. In v1.40 nothing in state 4 calls
+// ui_process (its only callers are state_loadgame_frame 0x4323b1 and ui_poll_and_process 0x432879, whose callers are the
+// help, loading and automap states), so the editor's buttons, lists and input boxes were drawn but never answered
+// (src/rust/notes/editor-trial.md, 2026-12-20). They answer with the player's setting ([Editor] Enabled=1, round 17,
+// 2026-12-25), with the older [Debug] ScriptEditorKey and in agent mode ([Debug] Agent=1). Read when the editor opens;
+// outside it nothing changes. SummonerFix does the same for Sum.exe (summonerfix/keys.c), the Rust game in input_os.rs.
+// The editor's Save has the original's bugs here (docs/sum-exe/script-editor.md, "What Save can break").
+static bool script_editor_gets_input()
+{
+    static bool was_on, wanted;
+    bool on = (game_flags & 0x80) != 0;
+
+    if (on && !was_on) {
+        char key[32];
+#ifdef MODERN_BUILD
+        modern_ini_str("Debug", "ScriptEditorKey", "", key, sizeof key);
+        wanted = modern_ini_int("Editor", "Enabled", 0) != 0 || modern_ini_int("Debug", "Agent", 0) != 0;
+#else
+        exp_ini_string("Debug", "ScriptEditorKey", "", key, sizeof key);
+        wanted = exp_ini_int("Editor", "Enabled", 0) != 0 || exp_ini_int("Debug", "Agent", 0) != 0;
+#endif
+        if (key[0] && _stricmp(key, "none") != 0)
+            wanted = true;
+    }
+    was_on = on;
+    return on && wanted;
+}
+#endif
+
 // 0x434440  Confidence: exact. Polls until no key is left; the interface sees the keys in single player,
 // in a conversation (game_flags 0x101) and in multiplayer once the local player's state is 5 or more.
 void input_drain_events()
@@ -96,18 +128,8 @@ void input_drain_events()
 
     do {
         key = PollInputEvents();
-#ifdef MODERN_BUILD
-        // The script editor's windows (game_flags 0x80) get the mouse and the keys. In v1.40 nothing in state 4
-        // calls ui_process (its only callers are state_loadgame_frame 0x4323b1 and ui_poll_and_process 0x432879,
-        // whose callers are the help, loading and automap states), so the editor's buttons, lists and input boxes
-        // were drawn but never answered, in the original as in ours (src/rust/notes/editor-trial.md, 2026-12-20).
-        // Outside the editor nothing changes. The trial patches the same lines into Sum.exe with pokecode.
-        // Only in agent mode ([Debug] Agent=1): the original's editor never answered a player, and whether players of the
-        // 64-bit build get a working editor is the owner's decision (asked 2026-12-20). input_os.rs has the same (2026-12-21).
-        static int editor_input = -1;
-        if (editor_input < 0)
-            editor_input = modern_ini_int("Debug", "Agent", 0) != 0;
-        if ((game_flags & 0x80) && editor_input)
+#if defined(MODERN_BUILD) || defined(FIXED_BUILD)
+        if (script_editor_gets_input())
             key = ui_process(key, 1);
 #endif
         if ((game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION))
