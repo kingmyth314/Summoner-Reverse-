@@ -343,6 +343,7 @@ extern "C" {
     static mut script_editor_cur_script: *mut u8;
     static mut script_editor_cur_action: *mut u8;
     static mut script_editor_lists_dirty: bool;
+    static mut script_ambients_dirty: bool;
     static mut script_editor_new_selection: i32;
     static mut script_editor_status_text: [c_char; 256];
     static mut script_editor_status_timer: u8;
@@ -786,6 +787,13 @@ pub unsafe extern "C" fn rs_editor_world_clear_selection() {
     script_editor_cur_action = null_mut();
 }
 
+/// EDITOR_FIX: G221 an ambient navpoint is deleted or renamed: its sound stands in the level table under the old name, so the table must be
+/// written too (the original marked it only when the ambient window was used, and a renamed navpoint lost its sound).
+unsafe fn ambient_name_gone(np: *mut u8) {
+    crate::editor_keep::keep().ambient_gone(core::ffi::CStr::from_ptr(np as *const c_char).to_bytes());
+    script_ambients_dirty = true;
+}
+
 // ---- navpoint_set_name (0x4e2990) ------------------------------------------------------------------------------------
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_world_navpoint_set_name() {
@@ -804,6 +812,9 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_set_name() {
                 if !navpoint_find(name.as_ptr()).is_null() {
                     set_status(c"Unable to assign name to navpoint -- duplicate navpoint name found.".as_ptr());
                     return;
+                }
+                if rd::<i32>(np, NP_TYPE) == NAV_AMBIENT {
+                    ambient_name_gone(np);
                 }
                 strcpy((*s).object as *mut c_char, name.as_ptr());
             }
@@ -1861,6 +1872,7 @@ pub unsafe extern "C" fn rs_editor_world_on_delete(event: i32, value: i32) -> bo
                             if index >= 0 {
                                 level_ambient_remove(index);
                             }
+                            ambient_name_gone(np);
                         }
                         let base = obj!(navpoints);
                         let mut i = nav_index((*s).object, base);

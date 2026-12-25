@@ -2089,6 +2089,24 @@ unsafe fn door_sound_line(buf: *mut c_char, fmt: *const c_char, sr: *mut c_void)
             (*p.add(0) as c_int as f64) * ((1.0f32 / 255.0f32) as f64), *p.add(2) as f32 as f64);
 }
 
+/// The kept record that the new cutscene actions of `c` belong to. Not for an actor whom the cutscene script itself places: that is somebody
+/// else of the same name.
+unsafe fn record_to_join(c: *mut c_void, level: bool) -> Option<&'static Vec<u8>> {
+    let np = rd::<*mut c_void>(c, CH_START_NAVPOINT) as usize;
+    let first = g!(cutscene_navpoints) as usize;
+    if level || rd::<c_int>(c, CH_CUTSCENE_OBJECT) < 0 || (first..first + NP_SIZE * cutscene_navpoint_count.max(0) as usize).contains(&np) {
+        return None;
+    }
+    keep().skipped_record(&c_bytes(Character_get_name(c)))
+}
+/// A record as the file had it.
+unsafe fn write_record(f: *mut c_void, r: &[u8]) {
+    for l in r.split(|&c| c == b'\n') {
+        let l = l.strip_suffix(b"\r").unwrap_or(l);
+        File_write_line(f, l.as_ptr() as *const c_char, l.len() as c_int);
+    }
+}
+
 /// 0x4e9310. The inactive characters are counted without the serpent-part test of the second pass (the original's
 /// bug, kept: the last name slot then holds what the pool held, in both builds the same bytes).
 #[no_mangle]
@@ -2146,6 +2164,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
     File_write_line(f, core::ptr::null(), -1);
     File_write_line(f, cs(c"#Objects"), -1);
     File_write_line(f, core::ptr::null(), -1);
+    let mut merged: Vec<&Vec<u8>> = Vec::new();
     for head in [g!(living_list), g!(living_list_inactive)] {
         let mut c = live_next(head);
         while c != head {
@@ -2159,17 +2178,15 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
             *at::<i16>(c, CH_LEVEL) = live.1;
             if wrote {
                 File_write_line(f, core::ptr::null(), -1);
+                merged.extend(record_to_join(c, level));
             }
             c = live_next(c);
         }
     }
     // EDITOR_FIX: G220 the records of characters who were not there when the cutscene script was loaded
     if !level && *cutscene_script_table() != 0 {
-        for r in keep().skipped_records() {
-            for l in r.split(|&c| c == b'\n') {
-                let l = l.strip_suffix(b"\r").unwrap_or(l);
-                File_write_line(f, l.as_ptr() as *const c_char, l.len() as c_int);
-            }
+        for r in keep().skipped_records().iter().filter(|r| !merged.iter().any(|m| core::ptr::eq(*m, *r))) {
+            write_record(f, r);
             File_write_line(f, core::ptr::null(), -1);
         }
     }
@@ -2375,7 +2392,11 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
     // EDITOR_FIX: G220 whose record it is depends on the table the start navpoint stands in, not on its type
     let first = g!(cutscene_navpoints) as usize;
     let of_cutscene = (np as usize) >= first && (np as usize) < first + NP_SIZE * cutscene_navpoint_count.max(0) as usize;
-    if np.is_null() {
+    // EDITOR_FIX: G220 a character who came back after the cutscene script was loaded without them: their record from the file, then the
+    // new actions, in one record (of two, the next Load kept one: the old actions were lost)
+    if let Some(r) = record_to_join(c, level) {
+        write_record(f, r);
+    } else if np.is_null() {
         // The leader and the party have no start navpoint after a saved game is loaded; a cutscene script's record of them needs one only
         // as a text (the parser does not look it up).
         if level || so.is_null() || rd::<c_int>(so, SO_NUM_ACTIONS) == 0 {
@@ -2538,6 +2559,36 @@ unsafe fn ambient_navpoints() -> impl Iterator<Item = *mut c_void> {
 unsafe fn ambient_at(i: c_int) -> *mut c_void {
     (g!(level_ambients) as *mut u8).add(LA_SIZE * i as usize) as *mut c_void
 }
+/// The texts of the level's other scripts (<level>_*script.tbl, loose or packed), without the file that this Save writes.
+unsafe fn other_scripts() -> Vec<Vec<u8>> {
+    unsafe extern "C" fn of_level(node: *mut c_void) -> bool {
+        let n = c_bytes(at::<c_char>(node, FF_NAME)).to_ascii_lowercase();
+        let level = [&c_bytes(level_filename_p()).to_ascii_lowercase()[..], b"_"].concat(); // not sewerboss for sewer
+        n.starts_with(&level) && n.ends_with(b"script.tbl") && !n.ends_with(b"cscript.tbl")
+    }
+    let mut names: Vec<Vec<u8>> = Vec::new();
+    let mut list = MaybeUninit::<ListHead>::uninit();
+    let l = list.as_mut_ptr() as *mut c_void;
+    file_find_files(l, path_scripts, cs(c"*.*"), 5, of_level as *const c_void);
+    let mut node = rd::<*mut c_void>(l, FF_NEXT);
+    while node != l {
+        names.push(c_bytes(at::<c_char>(node, FF_NAME)));
+        node = rd::<*mut c_void>(node, FF_NEXT);
+    }
+    free_file_list(l);
+    backup::packed_scripts(|name| {
+        let mut entry = [0u64; 0x48 / 8];
+        let n = entry.as_mut_ptr() as *mut c_void;
+        if strlen(name) < 0x28 {
+            strcpy(at::<c_char>(n, FF_NAME), name);
+            if of_level(n) && !names.iter().any(|m| m.eq_ignore_ascii_case(&c_bytes(name))) {
+                names.push(c_bytes(name));
+            }
+        }
+    });
+    let own = c_bytes(ui_inputbox_get_text(g!(script_editor_save_filename_inputbox)));
+    names.iter().filter(|n| !n.eq_ignore_ascii_case(&own)).filter_map(|n| read_table(c_text(n).as_ptr(), path_scripts)).collect()
+}
 unsafe fn has_ambient(np: *mut c_void) -> bool {
     let pos = rd::<[f32; 3]>(np, NP_POS);
     (0..level_ambient_count).any(|i| rd::<c_int>(ambient_at(i), LA_EMITTER) >= 0 && rd::<[f32; 3]>(ambient_at(i), LA_POS) == pos)
@@ -2590,6 +2641,14 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const 
         }
         tables::AmbientNav { pos: rd::<[f32; 3]>(np, NP_POS), keep_line: keep().is_foreign(&name) || keep().is_silent(&name), name }
     }).collect();
+    // EDITOR_FIX: G221 the line of a deleted or renamed navpoint goes, unless another script of the level has the name too (nearly all have)
+    let mut navs = navs;
+    let gone: Vec<Vec<u8>> = keep().gone_ambients().iter().filter(|g| !navs.iter().any(|n| n.name.eq_ignore_ascii_case(g))).cloned().collect();
+    if !gone.is_empty() {
+        let others = other_scripts();
+        navs.extend(gone.into_iter().filter(|g| !others.iter().any(|t| tables::defines_navpoint(t, g)))
+            .map(|name| tables::AmbientNav { name, pos: [f32::NAN; 3], keep_line: false }));
+    }
     match tables::rewrite_level_table(&old, &navs, &sounds_now) {
         Some(lines) => replace_table(table, temp, path_tables_levels, &lines),
         None => TABLE_UNUSABLE,

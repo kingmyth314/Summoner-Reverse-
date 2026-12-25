@@ -27,10 +27,12 @@ pub struct Keep {
     /// `$Ambient:` names of the level table that the open script did not define when the table was read, and the ones without a sound.
     foreign: Vec<Vec<u8>>,
     silent: Vec<Vec<u8>>,
+    /// Names the open script gave up (an ambient navpoint deleted or renamed).
+    gone: Vec<Vec<u8>>,
 }
 impl Keep {
     const fn new() -> Keep {
-        Keep { objects: Vec::new(), skipped: Vec::new(), foreign: Vec::new(), silent: Vec::new() }
+        Keep { objects: Vec::new(), skipped: Vec::new(), foreign: Vec::new(), silent: Vec::new(), gone: Vec::new() }
     }
     pub fn object(&mut self, handle: i32, level: bool, k: Kept, alive: &dyn Fn(i32) -> bool) {
         self.objects.retain(|&(h, l, _)| (h, l) != (handle, level) && alive(h));
@@ -52,12 +54,17 @@ impl Keep {
     pub fn skipped(&mut self, record: &[u8]) {
         self.skipped.push(record.trim_ascii().to_vec());
     }
+    /// The record of a character who has come back since.
+    pub fn skipped_record(&self, name: &[u8]) -> Option<&Vec<u8>> {
+        self.skipped.iter().find(|r| record_name(r).is_some_and(|n| n.eq_ignore_ascii_case(name)))
+    }
     pub fn skipped_records(&self) -> &[Vec<u8>] {
         &self.skipped
     }
     pub fn ambients_start(&mut self) {
         self.foreign.clear();
         self.silent.clear();
+        self.gone.clear();
     }
     pub fn ambient(&mut self, name: &[u8], defined: bool, playing: bool) {
         if !defined {
@@ -73,6 +80,15 @@ impl Keep {
     pub fn is_silent(&self, name: &[u8]) -> bool {
         self.silent.iter().any(|n| n.eq_ignore_ascii_case(name))
     }
+    /// A line whose sound did not load, or that was another script's all along, is not given up.
+    pub fn ambient_gone(&mut self, name: &[u8]) {
+        if !self.is_foreign(name) && !self.is_silent(name) && !self.gone.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+            self.gone.push(name.to_vec());
+        }
+    }
+    pub fn gone_ambients(&self) -> &[Vec<u8>] {
+        &self.gone
+    }
     /// The player gave it a sound: from now on a missing sound is the player's wish.
     pub fn sounds_now(&mut self, name: &[u8]) {
         self.silent.retain(|n| !n.eq_ignore_ascii_case(name));
@@ -81,6 +97,13 @@ impl Keep {
     pub fn free_ambient_name(&self, taken: &dyn Fn(&[u8]) -> bool) -> Vec<u8> {
         (1..).map(|i| format!("$ambient{i:03}").into_bytes()).find(|n| !self.is_foreign(n) && !taken(n)).unwrap_or_default()
     }
+}
+
+/// The name in `$Name: "..."`, the record's first line.
+fn record_name(r: &[u8]) -> Option<&[u8]> {
+    let mut parts = r.split(|&c| c == b'\n').next()?.split(|&c| c == b'"');
+    parts.next()?;
+    parts.next()
 }
 
 static mut KEEP: Keep = Keep::new();
@@ -109,6 +132,23 @@ mod tests {
         assert_eq!(k.find(5, true), Kept::default());
         k.object(7, true, prop("Lance"), &|h| h != 6); // 6 is gone
         assert_eq!((k.find(6, true), k.find(7, true), k.objects.len()), (Kept::default(), prop("Lance"), 2));
+    }
+    #[test]
+    fn a_skipped_record_is_found_by_its_name() {
+        let mut k = Keep::new();
+        k.skipped(b"$Name:\t\t\"Flece\"\r\n+No create\r\n$Start position: \"$player1-02\"\r\n");
+        k.skipped(b"$Name: \"Jekhar\"\n+No create\n");
+        assert!(k.skipped_record(b"flece").is_some_and(|r| r.ends_with(b"02\"")) && k.skipped_record(b"Rosalind").is_none());
+    }
+    #[test]
+    fn g221_only_the_scripts_own_names_are_given_up() {
+        let mut k = Keep::new();
+        k.ambient(b"$ambient001", false, true);
+        k.ambient(b"$ambient002", true, false);
+        for n in [b"$ambient001", b"$ambient002", b"$ambient003", b"$AMBIENT003"] {
+            k.ambient_gone(n);
+        }
+        assert_eq!(k.gone_ambients(), [b"$ambient003".to_vec()]);
     }
     #[test]
     fn g221_a_new_name_avoids_the_other_scripts() {
