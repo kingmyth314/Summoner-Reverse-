@@ -127,7 +127,7 @@ What each bug is, with its evidence: [Bugs in the original game](sum-exe/game-bu
 
 ### Fixed in this game only (round 18)
 
-Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was seen in the game before and after the fix; for G7 only with a damaged file, because the game's own files all load.
+Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was seen in the game before and after the fix, unless its row says otherwise; G7 only with a damaged file, because the game's own files all load.
 
 | Bug | In this game |
 |---|---|
@@ -137,6 +137,10 @@ Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was
 | K190 | The boss music comes back after a dragon summon |
 | K293 | Characters keep their talking animation in conversations of more than 64 lines |
 | K294 | A sound that ends while it fades no longer cuts off the next one, or keeps its channel for good after a cutscene |
+| K210 | Snow falls evenly ahead of you, also when you walk east |
+| K50 | Water in the far distance is no longer smeared |
+| K8 | The credits show every line when a long one wraps (seen only with a made-up credits file; the game's own were complete) |
+| K271 | A lamp glow on an effect is hidden by every object in front of it (no effect of the game has such a glow; the fix has never been seen running) |
 
 ### The script editor
 
