@@ -50,3 +50,42 @@ From the code (every `File_open` with a write mode in the crate, 2026-12-25): th
 folder, so no write goes round edsave's copies. Outside the editor: `console_commands.txt`, `automap_labels_temp.tbl` (the console) and the save games; none of these names is in `tables.vpp`, `summoner.vpp` or
 `cutscene.vpp`.
 
+## 3. Evidence (Observed, 2026-12-25)
+
+"Before" is the Rust at `d5d48707` (it kept the original's bugs); "after" is the merged tree (this branch with `r17-settings-editor`: edsave, edbug2, setwin). The original exe was not run.
+
+| Bug | Scenario | Before | After |
+|---|---|---|---|
+| C220 (1) | `editor-c220-navpoint` | access violation, read of 0x28 | the action is added, saved |
+| C220 (2) | `editor-c220-die` | access violation in the action window, read of 0x1c | `+Action: "die" 1` for the cat |
+| C220 (3) | `editor-c220-unload` | no fault: the Save window is the level script's | the same; the button is up |
+| C221 | `editor-c221` | an endless file, stopped by the run's guard at 12.5 MB | "Error occurred while writing "masad.tbl". The old files are unchanged."; no file written |
+| G220 | `editor-g220` | the rat's action without a record, which joins the character before | the rat's record at `$ambient038`; the level loads again and plays |
+| G220 | `editor-g220-cutscene` | the fault not shown (that run added no level action) | the warning; the actor in the cutscene script, read back by Load in the same session |
+| G220, party | `editor-cutscene`, `editor-save-load` | Joseph's record missing (golden file too) | written with `+No create`, `$player1-01`; read back, and equal in a second Save |
+| G221 | `editor-g221-g222` | 37 `$Ambient:` lines of `masad.tbl` lost | all stay, one line added |
+| G222 | the same | masad's three items a second time, at wrong navpoints | untouched, one item added; four items after a new load |
+| G227 | `editor-g227` | `+Prop:` lost | stays |
+| open file | `editor-save-load` | after Save the cutscene script has 0 bytes on disk and the level script 34,171 of 35,723; `level` stops in an error box | whole files; Load and `level` work, a second Save writes the same bytes |
+
+**Undo.** The Save of `editor-g221-g222`, then the settings window's undo button (by window messages) with the game running: the script and both tables are byte for byte the retail ones, the level loads
+again and plays.
+
+**Unedited Saves.** All single-player retail scripts (105, five to a run, each loaded and saved with both tables marked as changed; `mkall` lists them by the `.vpp`) and 11 scripts one by one, on the merged tree before the last merge (its Save
+of type and level came after). No `$Ambient:`, `$Name:` item record, `+Prop:`, `+Trigger:` or action is lost. What still changes:
+- order: `$player..` navpoints come first, doors in the level's order; spacing; the case of names; comments and commented-out blocks go (`IkaemosTopInt` 93 lines);
+- numbers: the last digit of a few matrices, a navpoint's height set to the ground (up to 1.4 m, `Rand-Iceland01`), `+Plane:` renumbered as the game found it;
+- `$npc007` of `lenele1b_v2` and `_v3`, defined twice, is written once; `+Team:` equal to the creature's own goes; a stray `$Num Navpoints: 60` goes;
+- a `#Level:` heading is added to `level_items.tbl` for a level that has none (no records: harmless);
+- `+Level:` and `+Monster` of the running game: fixed by edsave (G314).
+
+## 4. Not checked
+- The cutscenes saved were loaded in the editor, not played. Nothing was fought in the saved levels.
+- C220 (1) with no navpoint at all; an own item whose type is unknown; two sounds at one navpoint: unit tests or code only.
+- A skipped `+No create` record whose character comes back and gets new actions could be written twice (**Inferred**).
+- The C++ and Sum.exe: from the code only, they keep all of this.
+
+## 5. Found on the way, not fixed
+- **Ctrl+S in the editor is also the game's quicksave** (**Observed**): each such Save writes a quicksave too, and after an editor Load it can crash the game in `write_groups` (`ls_core.rs`): a group whose
+  leader was removed gives a NULL character (read of 0x308). The Save button does not do it. A test on game flag 0x80 in `hud_handle_keys`, or a NULL test in `write_groups`, would end it.
+- Deleting or renaming an ambient navpoint does not mark the level table as changed, so its line stays until something else does (**Inferred**, code).

@@ -110,8 +110,6 @@ click 338 146
 wait 500
 click 546 242
 wait 1500
-click 565 440
-wait 500
 capture g
 wait 200
 click 186 421
