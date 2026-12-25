@@ -2252,9 +2252,8 @@ mod game {
         count(C_LAMP_GLOW_UPDATE_EFFECTS);
         let mut i = 0;
         while i < levelrender_sort_count {
-            let at = i;
+            let e = elem!(levelrender_sort_list, i, P);
             i += 1;
-            let e = elem!(levelrender_sort_list, at, P);
             if fld!(e, E_TYPE, u8) != LRE_EFFECT {
                 continue;
             }
@@ -2273,10 +2272,10 @@ mod game {
             let mut j = levelrender_attach_count - 1;
             while j >= 0 {
                 let o = elem!(levelrender_attach_list, j, P);
-                // j against the sorted list's index: a slip of the original, kept
-                let skip = j == at || fld!(o, E_TYPE, u8) != LRE_LOBJ;
                 j -= 1;
-                if skip {
+                // RUST_FIX: K271 (2026-12-25): every level object is tested. The original also skips the entry whose number here is
+                // the glow's number in the sorted list, another list, so the glow shone through that object.
+                if fld!(o, E_TYPE, u8) != LRE_LOBJ {
                     continue;
                 }
                 let other = fld!(o, E_LOBJ, i16) as i32;
