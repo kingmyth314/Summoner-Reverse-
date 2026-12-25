@@ -1,0 +1,265 @@
+# testsaves/playthrough/pt-21-wolong-rosalind-rejoined.sav (Wolong; Zhimin the blind fisherman 2.5 units away)
+# K293 (round 18, 2026-12-25): a conversation of more than 64 text lines (the box's ring; a question, an answer and their
+# spacers are four). Zhimin's topic tree is the longest in the game's tables, 118 lines. The player's own path: talk to him
+# (talkto = a click on him), then a click on the first offered topic or on "More", every 110 frames. Judge by the D lines of
+# Zhimin in the StateTrace: anim is the talk move being played (-1: none). With the bug they get fewer once the ring is full
+# and stop while there are still answers to come; with the fix they go on to the last answer. 6,000 frames = 100 s.
+#ini Debug StateTraceEvery=10
+atframe 120
+talkto Zhimin
+atframe 400
+move 245 214
+atframe 410
+click 245 214
+atframe 500
+atframe 510
+move 245 214
+atframe 520
+click 245 214
+atframe 610
+atframe 620
+move 245 214
+atframe 630
+click 245 214
+atframe 720
+atframe 730
+move 245 214
+atframe 740
+click 245 214
+atframe 830
+dlg
+atframe 840
+move 245 214
+atframe 850
+click 245 214
+atframe 940
+atframe 950
+move 245 214
+atframe 960
+click 245 214
+atframe 1050
+atframe 1060
+move 245 214
+atframe 1070
+click 245 214
+atframe 1160
+atframe 1170
+move 245 214
+atframe 1180
+click 245 214
+atframe 1270
+dlg
+atframe 1280
+move 245 214
+atframe 1290
+click 245 214
+atframe 1380
+atframe 1390
+move 245 214
+atframe 1400
+click 245 214
+atframe 1490
+atframe 1500
+move 245 214
+atframe 1510
+click 245 214
+atframe 1600
+atframe 1610
+move 245 214
+atframe 1620
+click 245 214
+atframe 1710
+dlg
+atframe 1720
+move 245 214
+atframe 1730
+click 245 214
+atframe 1820
+atframe 1830
+move 245 214
+atframe 1840
+click 245 214
+atframe 1930
+atframe 1940
+move 245 214
+atframe 1950
+click 245 214
+atframe 2040
+atframe 2050
+move 245 214
+atframe 2060
+click 245 214
+atframe 2150
+dlg
+atframe 2160
+move 245 214
+atframe 2170
+click 245 214
+atframe 2260
+atframe 2270
+move 245 214
+atframe 2280
+click 245 214
+atframe 2370
+atframe 2380
+move 245 214
+atframe 2390
+click 245 214
+atframe 2480
+atframe 2490
+move 245 214
+atframe 2500
+click 245 214
+atframe 2590
+dlg
+atframe 2600
+move 245 214
+atframe 2610
+click 245 214
+atframe 2700
+atframe 2710
+move 245 214
+atframe 2720
+click 245 214
+atframe 2810
+atframe 2820
+move 245 214
+atframe 2830
+click 245 214
+atframe 2920
+atframe 2930
+move 245 214
+atframe 2940
+click 245 214
+atframe 3030
+dlg
+atframe 3040
+move 245 214
+atframe 3050
+click 245 214
+atframe 3140
+atframe 3150
+move 245 214
+atframe 3160
+click 245 214
+atframe 3250
+atframe 3260
+move 245 214
+atframe 3270
+click 245 214
+atframe 3360
+atframe 3370
+move 245 214
+atframe 3380
+click 245 214
+atframe 3470
+dlg
+atframe 3480
+move 245 214
+atframe 3490
+click 245 214
+atframe 3580
+atframe 3590
+move 245 214
+atframe 3600
+click 245 214
+atframe 3690
+atframe 3700
+move 245 214
+atframe 3710
+click 245 214
+atframe 3800
+atframe 3810
+move 245 214
+atframe 3820
+click 245 214
+atframe 3910
+dlg
+atframe 3920
+move 245 214
+atframe 3930
+click 245 214
+atframe 4020
+atframe 4030
+move 245 214
+atframe 4040
+click 245 214
+atframe 4130
+atframe 4140
+move 245 214
+atframe 4150
+click 245 214
+atframe 4240
+atframe 4250
+move 245 214
+atframe 4260
+click 245 214
+atframe 4350
+dlg
+atframe 4360
+move 245 214
+atframe 4370
+click 245 214
+atframe 4460
+atframe 4470
+move 245 214
+atframe 4480
+click 245 214
+atframe 4570
+atframe 4580
+move 245 214
+atframe 4590
+click 245 214
+atframe 4680
+atframe 4690
+move 245 214
+atframe 4700
+click 245 214
+atframe 4790
+dlg
+atframe 4800
+move 245 214
+atframe 4810
+click 245 214
+atframe 4900
+atframe 4910
+move 245 214
+atframe 4920
+click 245 214
+atframe 5010
+atframe 5020
+move 245 214
+atframe 5030
+click 245 214
+atframe 5120
+atframe 5130
+move 245 214
+atframe 5140
+click 245 214
+atframe 5230
+dlg
+atframe 5240
+move 245 214
+atframe 5250
+click 245 214
+atframe 5340
+capture k293
+atframe 5350
+move 245 214
+atframe 5360
+click 245 214
+atframe 5450
+atframe 5460
+move 245 214
+atframe 5470
+click 245 214
+atframe 5560
+atframe 5570
+move 245 214
+atframe 5580
+click 245 214
+atframe 5670
+dlg
+atframe 5680
+atframe 6000
+info

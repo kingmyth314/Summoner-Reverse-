@@ -1,0 +1,38 @@
+# testsaves/14-general-pijian.sav (Wolong under siege; General Pijian 7 units away, his intro not played yet)
+# K190 (round 18, 2026-12-25): a dragon summoned after a story cutscene. npcgoto (harness) walks the party's last 7 units to
+# Pijian: PIJN-Intro plays with its soundtrack, then the boss music starts in the sound slot the soundtrack had. The Forest
+# Dragon (its skill called as the pop-up does, since this party has no such ring; the click on the ground is the player's) plays a
+# cutscene without a soundtrack: with the bug that cutscene streams the boss music a second time, not looping, and frees it at
+# its end, so the fight goes on without music. Judge by the SoundTrace: snd_play_streamed / snd_free of the boss music.
+# 4,200 frames = 70 s.
+#ini ConsoleKeys Numpad2=All_summons
+#ini ConsoleKeys Numpad3=max_skills
+#ini ConsoleKeys Numpad4=Spell_ap
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+party
+postkey Numpad2
+atframe 110
+postkey Numpad3
+atframe 120
+postkey Numpad4
+atframe 130
+postkey Numpad5
+atframe 200
+npcgoto Pijian
+atframe 1300
+info
+callt 429410 0x33 0 0
+move 380 520
+atframe 1330
+click 380 520
+atframe 1400
+capture k190-1
+atframe 1500
+capture k190-2
+atframe 2400
+capture k190-3
+atframe 3000
+capture k190-4
+atframe 4200
+info

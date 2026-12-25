@@ -1,0 +1,25 @@
+# testsaves/04-undead-rider.sav (the forest at night; the Undead Rider's intro plays on loading)
+# G7 (round 18, 2026-12-25): a cutscene whose camera file cannot be read. PREPARE the test folder first: a broken file
+# data\cutscenes\Ghost-Intro\GHRD-Intro-cam.csc (any few bytes that do not begin with CSCR), which the game takes before the one
+# in cutscene.vpp; remove it afterwards. Without it the intro plays and the scenario shows nothing.
+# With the bug the interface stays locked for the rest of the level: no HUD, and wide borders in the pictures, while the
+# fight goes on. With the fix the HUD is there and the fight starts as after the intro. The peek is ui_input_locked (1: locked).
+# Player path: the level script plays the cutscene, the player's clicks follow. 900 frames = 15 s.
+atframe 100
+party
+peek 5bd962 1
+atframe 200
+click 480 420
+atframe 260
+click 480 420
+atframe 400
+party
+capture g7-400
+atframe 500
+click 700 300
+atframe 700
+party
+peek 5bd962 1
+capture g7-700
+atframe 900
+info

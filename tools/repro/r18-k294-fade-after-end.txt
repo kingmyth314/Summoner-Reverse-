@@ -1,0 +1,31 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory; Flece, Pick Lock 8)
+# K294 (round 18, 2026-12-25): a fade asked for a sound that has just ended. The steps of r18-k171-pick-twice up to the first
+# pick: key 3 plays the interface sound (signature 7 of a repeatable run, channel 0), and callt of snd_stop_fade (harness)
+# fades it out after its end, as the game does with a sound it still holds. Judge by the DsTrace: with the bug the next
+# sound on the channel, Doors\unlock.wav of the pick, is stopped at once; with the fix it plays to its end. What a cutscene's
+# soundtrack does (its channel is kept for good) is in r18-g70-emerge-after-cutscene's SoundTrace. 1,400 frames = 23 s.
+atframe 150
+click 352 662
+atframe 180
+posgoto -35.5 38.62 91.63 2
+atframe 860
+click 939 693
+atframe 920
+click 285 143
+atframe 980
+drag 215 272 1087 652
+atframe 1060
+postkey Esc
+atframe 1120
+party
+doors 6
+postkey 3
+move 340 280
+atframe 1155
+callt 521620 7 200 0
+atframe 1160
+click 340 280
+atframe 1190
+capture k171-1
+atframe 1400
+info

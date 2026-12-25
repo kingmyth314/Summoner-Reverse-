@@ -1,0 +1,32 @@
+# testsaves/14-general-pijian.sav (Wolong under siege; General Pijian 7 units away, his intro not played yet)
+# G70 (round 18, 2026-12-25): a scripted cutscene that starts while a summon has not emerged yet, then the same summon again.
+# The Red Minotaur waits 3.4 s for its effect before it emerges (spells.tbl, +Emerge time; the other summons wait 0.7 to 8.3 s,
+# the Golem and the dragons 0). summon (harness: the cast without the ring and the casting time) and npcgoto, one second
+# later, stand for a player who casts it while walking the last 7 units to Pijian; PIJN-Intro stashes it. After that it is
+# dismissed (what Banish calls) and summoned again. Judge by its D lines in the StateTrace: mode 6 is the emerge. With the
+# bug the second one leaves it after one frame, before its appearing animation; with the fix it takes as long as a first one.
+# 2,700 frames = 45 s.
+#ini Debug StateTraceEvery=5
+#ini ConsoleKeys Numpad5=immortal
+atframe 100
+party
+postkey Numpad5
+atframe 200
+summon 39
+atframe 260
+npcgoto Pijian
+atframe 1400
+info
+calli 47f270 0
+atframe 1500
+summon 39
+atframe 1600
+capture g70-1
+atframe 1800
+capture g70-2
+atframe 2000
+capture g70-3
+atframe 2200
+capture g70-4
+atframe 2700
+info
