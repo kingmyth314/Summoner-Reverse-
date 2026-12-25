@@ -351,6 +351,8 @@ unsafe fn load_game_keys() {
     SPEED_TOGGLE.store(toggle, Relaxed);
 }
 
+/// The settings window (settings.rs): this exe with -settings, a process of its own. In exclusive full screen the game minimises when the
+/// window takes the focus (host_display).
 unsafe fn open_config_app() {
     // AllowSetForegroundWindow(ASFW_ANY), looked up as the C++ does.
     type AllowFn = unsafe extern "system" fn(u32) -> i32;
@@ -359,7 +361,7 @@ unsafe fn open_config_app() {
         let allow: AllowFn = core::mem::transmute(p);
         allow(0xffff_ffff);
     }
-    let cfg = FindWindowA(cs!("SummonerFixConfig"), core::ptr::null());
+    let cfg = crate::settings::open_window();
     if !cfg.is_null() {
         ShowWindow(cfg, SW_RESTORE);
         let front = SetForegroundWindow(cfg);
@@ -367,22 +369,12 @@ unsafe fn open_config_app() {
             ktrace!("ShowWindow config SW_RESTORE");
             ktrace!("SetForegroundWindow config -> %d", (front != 0) as c_int);
         }
-        klog!("config hotkey: brought SummonerFixConfig forward");
+        klog!("config hotkey: brought the settings window forward");
         return;
     }
-    let mut exe = [0u8; MAX_PATH];
-    crate::glue::cfmt::snprintf_ms!(exe.as_mut_ptr() as *mut c_char, MAX_PATH, cs!("%s\\SummonerFixConfig.exe"), host_keys_c_dir());
-    exe[MAX_PATH - 1] = 0;
-    let mut si: STARTUPINFOA = core::mem::zeroed();
-    si.cb = core::mem::size_of::<STARTUPINFOA>() as u32;
-    let mut pi: PROCESS_INFORMATION = core::mem::zeroed();
-    if CreateProcessA(exe.as_ptr() as *const c_char, core::ptr::null_mut(), core::ptr::null_mut(), core::ptr::null_mut(), 0, 0,
-                      core::ptr::null_mut(), core::ptr::null(), &mut si, &mut pi) != 0 {
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        klog!("config hotkey: started %s", exe.as_ptr() as *const c_char);
-    } else {
-        klog!("config hotkey: cannot start %s (error %lu)", exe.as_ptr() as *const c_char, GetLastError());
+    match crate::settings::start() {
+        Ok(()) => klog!("config hotkey: started this exe with -settings"),
+        Err(e) => klog!("config hotkey: cannot start the settings window (error %lu)", e),
     }
 }
 
