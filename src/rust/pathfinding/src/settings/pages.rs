@@ -25,6 +25,8 @@ pub struct Page {
     pub values: fn(HWND) -> Vec<Value>,
     /// False (after a message box): a value is not allowed, nothing is saved.
     pub valid: fn(HWND) -> bool,
+    /// The page's own buttons (their number), and 0 when the window comes to the front.
+    pub extra: fn(HWND, i32),
     pub saved: &'static str,
 }
 
@@ -110,6 +112,7 @@ mod fixes {
         fill,
         values,
         valid: |_| true,
+        extra: |_, _| {},
         saved: "Optional fixes saved. They apply the next time the game starts.",
     };
 
@@ -199,6 +202,7 @@ mod controller {
         fill,
         values,
         valid,
+        extra: |_, _| {},
         saved: "Controller settings saved. They apply the next time the game starts.",
     };
 
@@ -263,6 +267,8 @@ mod controller {
 /// [Experimental], and the script editor's two settings.
 mod features {
     use super::*;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
     const W: i32 = 520;
     const NUM0: i32 = 460;
@@ -285,6 +291,7 @@ mod features {
     static EDITOR_KEY: Key = key!("Editor", "Key");
     const EDITOR_ENABLED_ID: i32 = 500;
     const EDITOR_KEY_ID: i32 = 501;
+    const EDITOR_UNDO_ID: i32 = 502;
     const EDITOR_KEY_DEFAULT: &str = "ScrollLock";
     const EDITOR_Y: i32 = 266;
 
@@ -293,6 +300,8 @@ mod features {
         label(w, "Key that opens and closes it (key name; applies at once):", 10, EDITOR_Y + 27, 400);
         edit(w, EDITOR_KEY_ID, 420, EDITOR_Y + 24, 80);
         label(w, "Its Save changes the game's level files. The game keeps copies of the old ones (data\\editor-backups).", 10, EDITOR_Y + 52, W - 20);
+        button(w, EDITOR_UNDO_ID, "&Undo the script editor's changes...", 10, EDITOR_Y + 74, 230);
+        editor_extra(w, 0);
     }
     fn editor_fill(w: HWND, defaults: bool) {
         set_checked(w, EDITOR_ENABLED_ID, !defaults && UI.ini.int(&EDITOR_ENABLED, 0) != 0);
@@ -311,12 +320,101 @@ mod features {
         v.push(value(&EDITOR_ENABLED, flag(checked(w, EDITOR_ENABLED_ID))));
         v.push(value(&EDITOR_KEY, &text(w, EDITOR_KEY_ID, 32)));
     }
+    /// The undo button: grey when there is nothing to undo. Works on the files at once, not with Save.
+    fn editor_extra(w: HWND, id: i32) {
+        let n = undo::count();
+        if id == EDITOR_UNDO_ID && n > 0 {
+            let ask = format!(
+                "Undo the script editor's changes to {n} file{} of the game?\n\n\
+                 Nothing is deleted: the editor's files are moved to a new folder in data\\editor-backups, and the files from before the editor are put back.\n\n\
+                 If the game is running, close the editor first. A level that is open keeps the changes until it is loaded again.",
+                if n == 1 { "" } else { "s" }
+            );
+            if message(w, &ask, PAGE.title, MB_OKCANCEL | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDOK {
+                let (ok, mut said) = undo::undo();
+                let used = if ok { Vec::new() } else { undo::in_use() };
+                if !used.is_empty() {
+                    said += &format!("\n\nNot moved:\n{}", used.join("\n"));
+                }
+                message(w, &said, PAGE.title, MB_OK | if ok { MB_ICONINFORMATION } else { MB_ICONWARNING });
+            }
+        } else if id != 0 {
+            return;
+        }
+        unsafe { EnableWindow(item(w, EDITOR_UNDO_ID), (undo::count() > 0) as i32) };
+    }
+
+    /// editor_backup.rs, for this exe's folder. It needs nothing of the game.
+    mod undo {
+        use super::super::super::{folder, ini::z};
+        use alloc::{string::String, vec::Vec};
+        use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, GENERIC_READ, INVALID_HANDLE_VALUE};
+        use windows_sys::Win32::Storage::FileSystem::{CreateFileA, GetFileSize, ReadFile, DELETE, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING};
+
+        #[cfg(not(test))]
+        extern "C" {
+            fn rs_editor_backup_count(game_dir: *const u8) -> i32;
+            fn rs_editor_backup_undo(game_dir: *const u8, text: *mut u8, size: i32) -> i32;
+        }
+        // editor_backup.rs has the two functions in the exe only
+        #[cfg(test)]
+        unsafe fn rs_editor_backup_count(_: *const u8) -> i32 {
+            0
+        }
+        #[cfg(test)]
+        unsafe fn rs_editor_backup_undo(_: *const u8, _: *mut u8, _: i32) -> i32 {
+            0
+        }
+
+        pub fn count() -> i32 {
+            unsafe { rs_editor_backup_count(z(&folder()).as_ptr()) }
+        }
+        /// Whether all went well, and the sentence that says what was done.
+        pub fn undo() -> (bool, String) {
+            let mut t = alloc::vec![0u8; 512];
+            let r = unsafe { rs_editor_backup_undo(z(&folder()).as_ptr(), t.as_mut_ptr(), 512) };
+            t.truncate(t.iter().position(|&c| c == 0).unwrap_or(0));
+            (r == 0, String::from_utf8_lossy(&t).into_owned())
+        }
+        /// The editor's files (the first word of each line of its list) that cannot be moved now.
+        pub fn in_use() -> Vec<String> {
+            let list = read(b"data\\editor-backups\\editor-files.txt");
+            let names = list.split(|&c| c == b'\n').filter(|l| !l.starts_with(b";")).filter_map(|l| l.iter().position(|&c| c == b'\t').map(|i| &l[..i]));
+            names.filter(|n| locked(n)).map(|n| String::from_utf8_lossy(n).into_owned()).collect()
+        }
+        fn read(name: &[u8]) -> Vec<u8> {
+            unsafe {
+                let h = CreateFileA(z(&[&folder(), name].concat()).as_ptr(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, core::ptr::null(),
+                                    OPEN_EXISTING, 0, core::ptr::null_mut());
+                if h == INVALID_HANDLE_VALUE {
+                    return Vec::new();
+                }
+                let mut b = alloc::vec![0u8; GetFileSize(h, core::ptr::null_mut()) as usize];
+                let mut n = 0;
+                ReadFile(h, b.as_mut_ptr(), b.len() as u32, &mut n, core::ptr::null_mut());
+                CloseHandle(h);
+                b.truncate(n as usize);
+                b
+            }
+        }
+        fn locked(name: &[u8]) -> bool {
+            unsafe {
+                let h = CreateFileA(z(&[&folder(), name].concat()).as_ptr(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, core::ptr::null(),
+                                    OPEN_EXISTING, 0, core::ptr::null_mut());
+                if h == INVALID_HANDLE_VALUE {
+                    return matches!(GetLastError(), ERROR_SHARING_VIOLATION | ERROR_ACCESS_DENIED);
+                }
+                CloseHandle(h);
+                false
+            }
+        }
+    }
     // ---- end of the script editor's part ----
 
     pub const PAGE: Page = Page {
         title: "Summoner settings - Features",
         width: W,
-        height: EDITOR_Y + 118,
+        height: EDITOR_Y + 160,
         offset: 60,
         save: SAVE,
         defaults: DEFAULTS,
@@ -325,6 +423,7 @@ mod features {
         fill,
         values,
         valid,
+        extra: editor_extra,
         saved: "Features saved. They apply the next time the game starts, the script editor at once.",
     };
 
@@ -339,7 +438,7 @@ mod features {
             edit(w, NUM0 + i as i32, 420, y, 60);
         }
         editor_create(w);
-        buttons(w, EDITOR_Y + 80, SAVE, DEFAULTS, CLOSE);
+        buttons(w, EDITOR_Y + 122, SAVE, DEFAULTS, CLOSE);
     }
 
     fn fill(w: HWND, defaults: bool) {
@@ -388,6 +487,7 @@ mod cheats {
         fill,
         values,
         valid,
+        extra: |_, _| {},
         saved: "Cheats saved. The keys apply at once; the experience multiplier at the next game start.",
     };
 

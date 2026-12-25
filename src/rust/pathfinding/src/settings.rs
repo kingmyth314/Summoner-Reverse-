@@ -88,7 +88,7 @@ fn exe_path() -> Vec<u8> {
 }
 
 /// The exe's folder, with the closing backslash.
-fn folder() -> Vec<u8> {
+pub fn folder() -> Vec<u8> {
     let mut b = exe_path();
     b.truncate(b.iter().rposition(|&c| c == b'\\').map_or(0, |i| i + 1));
     b
@@ -254,8 +254,14 @@ unsafe extern "system" fn page_proc(w: HWND, msg: u32, wp: usize, lp: isize) -> 
             c if c == p.close => {
                 DestroyWindow(w);
             }
-            _ => {}
+            c => (p.extra)(w, c),
         },
+        WM_ACTIVATE => {
+            if wp & 0xffff != 0 {
+                (p.extra)(w, 0); // what it shows of the disk may have changed meanwhile
+            }
+            return DefWindowProcA(w, msg, wp, lp);
+        }
         WM_DESTROY => UI.pages[i % PAGES.len()].set(null_mut()),
         _ => return DefWindowProcA(w, msg, wp, lp),
     }

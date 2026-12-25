@@ -343,7 +343,7 @@ static int ConsoleKeyIndex(const char *key)
 // A console binding gets its key: a new entry (NEW_CONSOLE_ROW) or a changed key for an existing row.
 static void AssignConsole(int row, int physical)
 {
-    char name[8];
+    char name[32]; // as ConsoleKey.key: "PageDown" and "Backspace" are longer than 7 letters (cut until 2026-12-25)
     if (physical >= KEY_MOUSE_BASE) {
         SetStatus("Console-command keys must be keyboard keys.");
         return;
@@ -392,7 +392,7 @@ static void StopCapture(void)
 
 static void Assign(int row, int physical)
 {
-    char name[8];
+    char name[32]; // as ConsoleKey.key: "PageDown" and "Backspace" are longer than 7 letters (cut until 2026-12-25)
     { char tmp[8]; lstrcpynA(name, KeyNameOf(physical, tmp, sizeof tmp), sizeof name); } // KeyNameOf returns a table string for named keys
     if (row >= ROW_COUNT) {
         AssignConsole(row, physical);

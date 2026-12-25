@@ -92,6 +92,7 @@ pub const PAGE: Page = Page {
     fill,
     values,
     valid,
+    extra: |_, _| {},
     saved: "Display settings saved. They apply the next time the game starts.",
 };
 

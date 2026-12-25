@@ -35,6 +35,7 @@ public class App {
   [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr w, out int pid);
   [DllImport("user32")] static extern bool IsWindowVisible(IntPtr w);
   [DllImport("user32")] static extern bool IsWindow(IntPtr w);
+  [DllImport("user32")] static extern bool IsWindowEnabled(IntPtr w);
   [DllImport("user32")] static extern IntPtr GetDlgItem(IntPtr w, int id);
   [DllImport("user32")] static extern int GetDlgCtrlID(IntPtr w);
   [DllImport("user32")] static extern bool GetClientRect(IntPtr w, out RECT r);
@@ -99,6 +100,10 @@ public class App {
     PostMessage(GetDlgItem(box, id), 0xF5, IntPtr.Zero, IntPtr.Zero);
     Until(delegate { return IsWindow(box) ? IntPtr.Zero : Main; }, "end of the box"); Sync(Main);
   }
+  // a button of a page that asks: the question answered, its text returned; and the next box, with OK
+  public string Ask(IntPtr w, int id, int answer) { Post(w, id); Answer(Until(Box, "question of button " + id), answer); Sync(w); return LastBox; }
+  public string Said(IntPtr w) { Answer(Until(Box, "result"), 2); Sync(w); return LastBox; }
+  public bool Enabled(IntPtr w, int id) { return IsWindowEnabled(Item(w, id)); }
   public void ClickAnswer(int id, int answer) { Post(Main, id); Answer(Until(Box, "question of button " + id), answer); }
   public void SetText(IntPtr w, int id, string s) { SendText(Item(w, id), 0x0C, IntPtr.Zero, s); }
   public string GetText(IntPtr w, int id) { return Text(Item(w, id)); }
@@ -315,10 +320,17 @@ try {
   Step-Main 'reset all, no' { param($a, $w) $a.ClickAnswer(103, 7) } -Same
   Step-Main 'reset all, yes' { param($a, $w) $a.ClickAnswer(103, 6) }
   Compare-List 'after reset all'
-  # config.c cuts a hotkey's name to 7 letters ("PageDow", which nothing reads): the one known difference
-  foreach ($a in $cApp, $rApp) { $a.ListSelect(35); $a.Click($a.Main, 101); $a.Key(0xd1) }
-  Expect 'long key name, C' ([regex]::Match((Read-Ini $cIni), '(?m)^SpeedKey=(\w*)').Groups[1].Value) 'PageDow'
-  Expect 'long key name, Rust' ([regex]::Match((Read-Ini $rIni), '(?m)^SpeedKey=(\w*)').Groups[1].Value) 'PageDown'
+  # names of more than 7 letters: config.c cut them until 2026-12-25 ("PageDow", which nothing reads)
+  foreach ($h in @(35, 0x0e, 'Backspace'), @(35, 0xd1, 'PageDown'), @(36, 0x0e, 'Backspace')) {
+    Step-Main "hotkey row $($h[0]) on $($h[2])" { param($a, $w) $a.ListSelect($h[0]); $a.Click($w, 101); $a.Key($h[1]) }
+    foreach ($p in $cIni, $rIni) { Expect "hotkey $($h[2]) whole" ([regex]::Matches((Read-Ini $p), "(?m)^(SpeedKey|ConfigKey)=$($h[2])\r$").Count -gt 0) 'True' }
+  }
+  foreach ($h in @(0xd1, 'PageDown'), @(0x0e, 'Backspace')) {
+    Step-Main "console command on $($h[1])" { param($a, $w) $a.SetText($w, 112, "say $($h[1])"); $a.Click($w, 113); $a.Key($h[0]) }
+    foreach ($p in $cIni, $rIni) { Expect "console key $($h[1]) whole" ((Read-Ini $p) -match "(?m)^$($h[1])=say $($h[1])\r$") 'True' }
+  }
+  Step-Main 'console row moved to PageDown' { param($a, $w) $a.ListSelect($a.ListRows() - 1); $a.Click($w, 101); $a.Key(0xd1) }
+  Compare-List 'after the long names'
   Stop-All
   }
 
@@ -343,6 +355,24 @@ try {
   $rApp.SetText($w, 501, 'MouseLeft'); Expect 'editor on a mouse button refused' $rApp.Finish($w, 132) 'False'
   $rApp.SetText($w, 501, 'F9'); Expect 'editor saved' $rApp.Finish($w, 132) 'True'
   Expect 'editor settings' ((Read-Ini $rIni) -replace '(?s)^.*(?=\[Editor\])', '') "[Editor]`r`nEnabled=1`r`nKey=F9`r`n"
+  # undoing the editor's files: two made by hand as the game lists them (af63dc4c8601ec8c: its hash of "a"), one with a copy of what was there before
+  $g = "$Out\r"; $list = "$g\data\editor-backups\editor-files.txt"
+  New-Item -ItemType Directory -Force "$g\data\editor-backups\old" | Out-Null
+  foreach ($f in "$g\x_script.tbl", "$g\x.tbl", $list) { if (Test-Path $f) { Remove-Item $f } }
+  $w = $rApp.Open(125); Expect 'nothing to undo: grey' $rApp.Enabled($w, 502) 'False'; [void]$rApp.Finish($w, 134)
+  [IO.File]::WriteAllText("$g\x_script.tbl", 'a'); [IO.File]::WriteAllText("$g\x.tbl", 'a'); [IO.File]::WriteAllText("$g\data\editor-backups\old\x.tbl", 'before')
+  [IO.File]::WriteAllText($list, "; test`r`nx_script.tbl`twrote`t1`taf63dc4c8601ec8c`t-`r`nx.tbl`twrote`t1`taf63dc4c8601ec8c`tdata\editor-backups\old\x.tbl`r`n")
+  function State { (@(foreach ($f in 'x_script.tbl', 'x.tbl') { if (Test-Path "$g\$f") { [IO.File]::ReadAllText("$g\$f") } else { '-' } }) + (Test-Path $list)) -join ' ' }
+  $w = $rApp.Open(125); Expect 'something to undo' $rApp.Enabled($w, 502) 'True'
+  $q = $rApp.Ask($w, 502, 2); Expect 'the question' ($q -match '^Undo .* 2 files of the game\?' -and $q -match 'Nothing is deleted') 'True'
+  Expect 'Cancel changes nothing' "$(State) $($rApp.Enabled($w, 502))" 'a a True True'
+  $hold = [IO.File]::Open("$g\x_script.tbl", 'Open', 'Read', 'Read')
+  [void]$rApp.Ask($w, 502, 1); $s = $rApp.Said($w); $hold.Close()
+  Expect 'a file in use is named' ($s -match '1 file\(s\) could not be moved' -and $s -match 'Not moved:\s+x_script\.tbl$') 'True'
+  Expect 'the other one is undone' "$(State) $($rApp.Enabled($w, 502))" 'a before True True'
+  [void]$rApp.Ask($w, 502, 1); $s = $rApp.Said($w); Expect 'undone' $s 'Moved 1 file(s) of the script editor to data\editor-backups; put 0 older file(s) back.'
+  Expect 'all as before, button grey' "$(State) $($rApp.Enabled($w, 502))" '- before False False'
+  [void]$rApp.Finish($w, 134)
   # the old switch for all fixes: ticking a fix that needs it turns it on, and the other one's line then says what the window showed
   [IO.File]::WriteAllText($rIni, "[Fixes]`r`nEnabled=0`r`nShadowSizes=1`r`nBossHeight=1`r`n")
   $w = $rApp.Open(115); Expect 'fixes under Enabled=0' (((300..303) | ForEach-Object { [int]$rApp.Checked($w, $_) }) -join '') '1000'
