@@ -73,3 +73,24 @@ The list now also shows the packed `_script.tbl` and `_cscript.tbl` files, after
 - A game folder that needs administrator rights.
 
 The Save window proposes the level's name for a cutscene script too, also after another one was loaded (`masad_cscript.tbl` after `barbarian-intro`): not changed.
+
+## Follow-up (2026-12-25): the two navpoints that moved, and what Save does to numbers
+
+**The navpoints: the click, not Save (Observed).** It is no `[Fixes]` key: without the `[Fixes]` section the golden settings give the golden positions. It is
+`[Display] GameWidth` / `GameHeight`: 1024x768 in the golden settings, Auto (the screen's shape) without them. The 4:3 picture stands in the middle of a wide screen, the
+automatic one fills it, so the scenario's fixed pixel shows another piece of ground. The camera is the same bit for bit before both clicks, and in the automatic size the
+new point stands under the cursor (picture). Nothing changed. Compare the editor scenarios with the golden files at `GameWidth=1024`, `GameHeight=768` only.
+
+**Positions survive Save and load (Observed).** Masad with the edits, automatic size: all 114 navpoints read from memory before Save, from the file and from memory after the level is
+loaded again: at most 0.005 apart, the file's two decimals; heading, layer, type and item the same. Without edits on nine more levels (1,466 navpoints: IonaExt02, Wolong2, lenele1aa,
+sewer, Catacombs, rand-hills01, KhosaniLab2, Liangshan, jadetemple): every position as in the packed file, orientations within 0.000001.
+
+**Save writes the running game's values: a new bug of the original, fixed in the Rust (`EDITOR_FIX: (new)`, `editor_values.rs`).** `script_write_objects` (0x4e9ce0) takes
+a character's type and level from the living character. On entering a level `level_script_init` (0x4cc7e0) gives every creature not above the leader 0.8 to 1.2 times the leader's
+level, and the script action "turn hostile" and a death change the type. A Save without an edit so wrote other `+Level:` numbers and added or dropped `+Monster`:
+sewer 7 levels, other ones again at the next Save; Liangshan 15 levels, 16 to 19 became 20, and General Wentao's `+Monster`; Catacombs Carados'; Masad the barbarian's.
+Now the parser notes both values, the creature window's OK forgets the ones the player changed, and Save writes the noted ones. The writer itself is unchanged: its caller
+puts the values into the character for the time of the call. In the window the level box still shows the running game's level; OK without changing it keeps the file's.
+The C++ builds and Sum.exe keep the bug (from the code; not run there).
+
+Scenario `tools/repro/editor-values.txt`, checked by `tools/editor-values.mjs` against `tables.vpp`.
