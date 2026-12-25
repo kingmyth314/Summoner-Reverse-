@@ -99,3 +99,6 @@ Steps 1 to 3 (settings) and 4 to 6 (editor) touch different files and can run si
 
 ### Steps 1 and 2 on the desktop: a real F10 (Observed, 2026-12-25)
 The Rust exe in a clean folder, started as a player does; F10 sent as a key press, twice in each set-up: no ini at all, Vulkan, `Mode=Window`, and `Mode=Exclusive` at the desktop's mode, at 1920x1080 under OpenGL and at 1920x1080 under Vulkan. 12 of 12: the settings window opened in front as a second process. Closing it went back to the game by itself in the first three set-ups. In exclusive mode the game was minimised and stayed so until it was brought back from the taskbar, then at the right mode.
+
+### Step 7, the retest (2026-12-25)
+The results are in `docs/future/rust-port.md`, "Round 17". The final build is fc26d9f6. The new editor reference: `golden-2026-12-25-editor-rust`, beside the golden folder, outside the repository.

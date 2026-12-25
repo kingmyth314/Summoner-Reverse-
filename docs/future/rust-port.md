@@ -2577,3 +2577,42 @@ decisions: `src/rust/notes/round16-plan.md`. The state before the clean-up is th
   minimised and restored 1 to 17 times, and in one run of four on each side it stayed minimised. Vulkan did it in none of its two runs, and round 15's block did not show it. The likely cause is
   `modern_window_activate` calling `ShowWindow` from inside the activation message, which sends the next one (**Inferred** from the code). Not fixed yet: round 17.
 - 3D sound and EAX, the texture pack, a sound device unplugged during play (as in round 15).
+
+## Round 17, settings and the script editor (2026-12-25)
+
+**Summary:** `Summoner-x64.exe` is now everything a player needs in one file: it has its own settings window, and Volition's script editor as a setting that is safe to save with.
+SummonerFix and its settings program stay for the original `Sum.exe`. The plan with its log: `src/rust/notes/round17-plan.md`.
+
+### The owner's decisions (2026-12-25)
+
+- The bug fixes are always on, without switches, and are documented for this version ([list](../rust-game-fixes.md)).
+- The settings window is a normal Windows window.
+- The editor's data-losing bugs get fixed. (Only in the Rust: the C++ stays the reference.)
+
+### What changed (Observed)
+
+- **Settings window:** `F10` in play or `Summoner-x64.exe -settings`. It writes only what was changed. Against `SummonerFixConfig.exe`, the same clicks write the same file.
+- **Script editor:** `[Editor] Enabled` and `Key` in the Rust game, the C++ builds and SummonerFix. In the Rust game a Save copies the old files first, exchanges all files or none, takes packed files out of the
+  archives, and can be undone from the settings window ([Script editor](../sum-exe/script-editor.md#the-editor-as-a-setting)).
+- **Bugs:** all 14 known bugs of the editor fixed, and three new ones of the original found and fixed (G314 to G316, [bugs](../sum-exe/game-bugs.md)).
+- **The editor's keys** no longer reach the game while it is open.
+- **Exclusive full screen:** the minimise fault of round 16's desktop block is fixed in the Rust and the C++: 60 of 60 cycles ended right (before: 5 of 9 did not, at a size other than the desktop's).
+
+### Checks (Observed)
+
+- **Replays against the golden traces**, 421 OpenGL scenarios on the build before the last editor fix: 378 equal at once, 43 not. The last fix touched only the keys while the editor is open and the saving of a group whose leader is gone; on the final
+  build 160 scenarios ran again: those 43 and every one that saves or presses such a key. There 28 differ, each with the same kind of difference as in round 16. Five others differed once: three (`writer-goals_doors-locked-gate`, `gametarget-lab-interact`, `writer-tour-wolong2`)
+  were equal when run alone on the desktop (the last in the second of two runs, the first had one picture cell), `features-options-level` in its first menu frame only (the mouse on a button; equal on the build before), and `writer-shot-jpeg` by its files' numbers, with identical pictures.
+- **Vulkan**, 30 scenarios on an earlier build of the day (before the save fixes and the last editor fix): 29 equal, the other is the multiplayer message.
+- **The script editor**, 14 scenarios: all differ from golden, as they should. On the build before the key fix 11 played the same frame for frame; the other three differ by the fixed bugs, as written down before the fixes. The saved files differ only by those.
+  The new runs are the reference from now on (outside the repository).
+- **The no-edit check:** seven levels loaded, saved, loaded and saved again without one changed value; an eighth has 48 floor numbers renumbered, which the loader does not use.
+- **Saves:** a town, a dungeon and a late save exchanged with the C++ reference and `Sum.exe`: 33 of 33 loaded and saved, and the Rust and C++ files are byte-identical.
+- 324 unit tests; the settings window's 1,132 checks; the byte match (5,618, 0 lost); all C++ builds link with nothing unresolved.
+
+### Not covered (as of this round)
+
+- A real controller (last of all, by the owner's wish).
+- A real keyboard in the editor: its keys were sent as window messages. Fights and cutscenes were not played through in levels the editor saved.
+- Other graphics cards, two monitors, Windows 10, real monitor scaling of the settings window.
+- Two small things found and left: `F1` to `F4` can probably still open a game screen unseen behind the editor, and a new sound navpoint without a sound can take over one of another script's by name (both **Inferred**).

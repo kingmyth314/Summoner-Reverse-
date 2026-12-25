@@ -39,6 +39,8 @@ third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), 
 
 **The 64-bit player build is the Rust game:** `node tools/rust-game.mjs` -> `build/rust/Summoner-x64.exe` (cargo and llvm-mingw; no C++, no FFmpeg, no
 Vulkan SDK). It has the fixes and features of the C++ `experimental` configuration. `node tools/rust-game.mjs --test` runs its unit tests.
+Since round 17 (2026-12-25) it has its own settings window (`-settings`, `F10`) and the script editor as a setting (`[Editor] Enabled`, `Key`), and it fixes the editor's bugs,
+which the C++ keeps (`// EDITOR_FIX: <id>`). Compare editor scenarios with the reference of 2026-12-25, at `GameWidth=1024`, `GameHeight=768` ([Rust port](docs/future/rust-port.md#round-17-settings-and-the-script-editor-2026-12-25)).
 
 **The C++ builds all stay** (owner, 2026-12-24), as the reference and as builds of their own:
 `node tools/link-build.mjs [--config C] [--compiler clang] [--arch x64]`
