@@ -168,8 +168,11 @@ pub fn get_map() -> Option<Map> {
         if max_w <= 0 || max_h <= 0 {
             return None;
         }
-        let cw = rc.right - rc.left;
+        let mut cw = rc.right - rc.left;
         let ch = rc.bottom - rc.top;
+        if EXCLUSIVE && MODE_WANTED && cw == (*addr_of!(DM)).dmPelsWidth as i32 + 1 {
+            cw -= 1; // exclusive_place's extra column
+        }
         if cw <= 0 || ch <= 0 {
             return None;
         }
@@ -264,6 +267,92 @@ const AWAY_MS: u32 = 250; // while minimised it looks by itself, so coming back 
 static mut IN_FRONT: bool = true; // what was last carried out
 static mut NOTED: bool = true; // the last message, for the moment when no window is in front
 static mut SETTLING: bool = false;
+// Windows moves windows by itself for a moment after the desktop's size changed: it put the minimised window back up, and it took the
+// game's mode away again after the return (seen 2026-12-25 at 1920x1080 on a 2560x1440 desktop). So each change is looked after for a while.
+const LOOKS: i32 = 8; // AWAY_MS apart
+const REPAIRS: i32 = 3; // per change, so it cannot fight another program for long
+static mut LOOKS_LEFT: i32 = 0;
+static mut REPAIRS_LEFT: i32 = 0;
+static mut UP_SEEN: bool = false; // up while away at the last look too: once can be the player's click on the taskbar
+
+unsafe fn exclusive_place(hwnd: HWND) {
+    let mut r = window_rect();
+    if MODE_WANTED && dh_vk_active() == 0 {
+        // Not exactly the screen. The OpenGL driver (Intel Arc, 2026-12-25) takes over a window that covers it, and after a return it
+        // then took the game's mode away each time it was set. get_map leaves the extra column out of the picture.
+        r.right += 1;
+    }
+    let ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+    if trace_on() {
+        let mut b: Buf<1024> = Buf::new();
+        b.s(b"SetWindowPos game HWND_TOP ").d(r.left as i64).s(b" ").d(r.top as i64).s(b" ").d((r.right - r.left) as i64).s(b" ")
+            .d((r.bottom - r.top) as i64).s(b" SWP_NOACTIVATE -> ").d((ok != 0) as i64);
+        trace(&mut b);
+    }
+}
+
+unsafe fn exclusive_minimise(hwnd: HWND) {
+    ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+    if trace_on() {
+        trace_lit(b"ShowWindow game SW_SHOWMINNOACTIVE");
+    }
+}
+
+/// While minimised: the window comes back smaller than the screen. If it comes back filling the desktop before the game's mode is on, the
+/// OpenGL driver takes it over at the desktop's size (with this and exclusive_place's extra column: 24 of 24 returns right, 2026-12-25).
+unsafe fn exclusive_small(hwnd: HWND) {
+    if !MODE_WANTED || IsIconic(hwnd) == 0 {
+        return;
+    }
+    let mut p: WINDOWPLACEMENT = core::mem::zeroed();
+    p.length = core::mem::size_of::<WINDOWPLACEMENT>() as u32;
+    if GetWindowPlacement(hwnd, &mut p) == 0 {
+        return;
+    }
+    let dm = &*addr_of!(DM);
+    p.flags = 0;
+    p.showCmd = SW_SHOWMINNOACTIVE as _;
+    p.rcNormalPosition = RECT { left: 0, top: 0, right: dm.dmPelsWidth as i32 / 2, bottom: dm.dmPelsHeight as i32 / 2 };
+    SetWindowPlacement(hwnd, &p);
+}
+
+/// Is the last change still as it was made? If not, it is made again.
+unsafe fn exclusive_look(hwnd: HWND) {
+    LOOKS_LEFT -= 1;
+    if REPAIRS_LEFT <= 0 {
+        return;
+    }
+    if !IN_FRONT {
+        let up = IsIconic(hwnd) == 0;
+        if up && UP_SEEN {
+            REPAIRS_LEFT -= 1;
+            exclusive_minimise(hwnd);
+            log_lit(b"modern display: exclusive: minimised again");
+        }
+        UP_SEEN = up;
+        exclusive_small(hwnd); // the desktop's change can have moved it
+        return;
+    }
+    if !MODE_WANTED || !MODE_SET {
+        return;
+    }
+    let mut cur: DEVMODEA = core::mem::zeroed();
+    cur.dmSize = core::mem::size_of::<DEVMODEA>() as u16;
+    let dm = &*addr_of!(DM);
+    if EnumDisplaySettingsA(null(), ENUM_CURRENT_SETTINGS, &mut cur) != 0 && (cur.dmPelsWidth != dm.dmPelsWidth || cur.dmPelsHeight != dm.dmPelsHeight) {
+        REPAIRS_LEFT -= 1;
+        MODE_SET = false;
+        exclusive_enter();
+        exclusive_place(hwnd);
+        log_lit(b"modern display: exclusive: mode set again");
+    }
+}
+
+unsafe fn log_lit(s: &[u8]) {
+    let mut b: Buf<2048> = Buf::new();
+    b.s(s);
+    log(&b);
+}
 
 unsafe extern "system" fn exclusive_settle(hwnd: HWND, _msg: u32, _id: usize, _ms: u32) {
     if SETTLING {
@@ -271,32 +360,31 @@ unsafe extern "system" fn exclusive_settle(hwnd: HWND, _msg: u32, _id: usize, _m
     }
     KillTimer(hwnd, SETTLE_TIMER);
     let fg = GetForegroundWindow();
-    let front = if fg.is_null() { NOTED } else { fg == hwnd };
     // Windows makes a minimised window the active one when nothing else is there: that is not the player coming back.
-    if front == IN_FRONT || (front && IsIconic(hwnd) != 0) {
-        if !IN_FRONT {
+    let front = (if fg.is_null() { NOTED } else { fg == hwnd }) && IsIconic(hwnd) == 0;
+    if front == IN_FRONT {
+        if LOOKS_LEFT > 0 {
+            SETTLING = true;
+            exclusive_look(hwnd);
+            SETTLING = false;
+        }
+        if !IN_FRONT || LOOKS_LEFT > 0 {
             SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, Some(exclusive_settle));
         }
         return;
     }
     SETTLING = true;
     IN_FRONT = front;
+    LOOKS_LEFT = LOOKS;
+    REPAIRS_LEFT = REPAIRS;
+    UP_SEEN = false;
     if front {
         exclusive_enter();
-        let r = window_rect();
-        let ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
-        if trace_on() {
-            let mut b: Buf<1024> = Buf::new();
-            b.s(b"SetWindowPos game HWND_TOP ").d(r.left as i64).s(b" ").d(r.top as i64).s(b" ").d((r.right - r.left) as i64).s(b" ")
-                .d((r.bottom - r.top) as i64).s(b" SWP_NOACTIVATE -> ").d((ok != 0) as i64);
-            trace(&mut b);
-        }
+        exclusive_place(hwnd);
     } else {
+        exclusive_minimise(hwnd); // before the mode change
         exclusive_leave();
-        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
-        if trace_on() {
-            trace_lit(b"ShowWindow game SW_SHOWMINNOACTIVE");
-        }
+        exclusive_small(hwnd);
     }
     let mut b: Buf<2048> = Buf::new();
     b.s(if front { b"modern display: exclusive: focus back" as &[u8] } else { b"modern display: exclusive: focus lost, minimised" });

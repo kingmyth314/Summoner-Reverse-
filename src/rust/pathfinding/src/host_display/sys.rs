@@ -6,6 +6,7 @@
 use core::ffi::{c_char, c_int, c_void};
 pub use windows_sys::Win32::Foundation::{POINT, RECT};
 pub use windows_sys::Win32::Graphics::Gdi::DEVMODEA;
+pub use windows_sys::Win32::UI::WindowsAndMessaging::WINDOWPLACEMENT;
 pub use windows_sys::Win32::Graphics::OpenGL::PIXELFORMATDESCRIPTOR;
 pub use windows_sys::Win32::Foundation::SYSTEMTIME;
 
@@ -115,6 +116,8 @@ extern "system" {
     pub fn SetTimer(hwnd: HWND, id: usize, ms: u32, proc_: Option<unsafe extern "system" fn(HWND, u32, usize, u32)>) -> usize;
     pub fn KillTimer(hwnd: HWND, id: usize) -> BOOL;
     pub fn IsIconic(w: HWND) -> BOOL;
+    pub fn GetWindowPlacement(w: HWND, p: *mut WINDOWPLACEMENT) -> BOOL;
+    pub fn SetWindowPlacement(w: HWND, p: *const WINDOWPLACEMENT) -> BOOL;
     pub fn ChangeDisplaySettingsA(dm: *mut DEVMODEA, flags: u32) -> i32;
     pub fn EnumDisplaySettingsA(dev: *const c_char, mode: u32, dm: *mut DEVMODEA) -> BOOL;
     pub fn RegisterClassA(wc: *const WNDCLASSA) -> u16;
