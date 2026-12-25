@@ -30,7 +30,7 @@ May differ: the SoundTrace (the streamed handle) and the globals image (`the_cut
 soundtrack.
 
 **K293** (`dialogue.rs`, `dialogue_box__add_text` `0x4d7190`). Holds. A second half shows only once the ring has turned:
-`conversation_update_talk_anims` `0x4d8960` compares a ring index with the result of `first_visible_line`, which is a position counted from the ring's
+`conversation_update_talk_anims` `0x4d8a90` compares a ring index with the result of `first_visible_line`, which is a position counted from the ring's
 first line. Both are the same number until the 65th line.
 May differ: only a conversation with more than 64 lines and spacers (the game's random draws too, then: each talk move is drawn).
 

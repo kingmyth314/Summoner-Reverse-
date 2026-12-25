@@ -837,6 +837,7 @@ mod game {
                 rs_cutscene_cb_music_stop(200);
                 rs_cutscene_cb_snd_stop_all();
                 if !rs_cutscene_load_data(cut(), entry(i)) {
+                    undo_failed_play(name);
                     return;
                 }
                 rs_cutscene_cb_camera_clear_transform();
@@ -884,6 +885,23 @@ mod game {
             }
             i += 1;
         }
+    }
+
+    // RUST_FIX: G7. The original returns here with the input locked (no HUD), the music off, the ambient sounds, the effects
+    // and the fog as cutscene_play left them: cutscene_cleanup does nothing without GF_CUTSCENE. This puts back what was
+    // changed before the load, in cutscene_cleanup's order. The load fails at the camera files, before the cutscene's effects
+    // and sounds, and the actors were not touched yet, so nothing else needs undoing.
+    unsafe fn undo_failed_play(name: *const c_char) {
+        if cutscene_saved_music >= 0 {
+            rs_cutscene_cb_music_play(cutscene_saved_music, true);
+            cutscene_saved_music = -1;
+        }
+        rs_cutscene_end_special_cases(name);
+        rs_cutscene_cb_level_ambient_unpause_all();
+        Gr_level_fog_multiplier = cutscene_saved_fog_multiplier;
+        rs_cutscene_cb_ui_input_unlock();
+        rs_cutscene_cb_fx_resume();
+        rs_cutscene_cb_summon_restore();
     }
 
     // ---- 0x4365e0 cutscene_start_special_cases ----
