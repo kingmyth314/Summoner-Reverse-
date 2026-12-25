@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-11-khosani-lab-arrival.sav (the Khosani laboratory; Flece, Pick Lock 8)
+# K171 (round 18, 2026-12-25): a door that has been picked can be picked again. The player's own path: Flece's portrait, the
+# skills roll-out, Pick Lock dragged onto hot button 3; then key 3 and a click on the locked door LAB-Rm1-SDoor01 (lock 0.50),
+# and the same twice more. posgoto (harness) only stands the party before the door, 5 units from where the save leaves it.
+# The first pick opens the lock (its sound, and Flece's comment); with the bug the second and third play the same again. With the
+# fix they show "This door already unlocked." and play nothing. The last click, without the skill, opens the door in both.
+# 2,000 frames = 33 s.
+atframe 150
+click 352 662
+atframe 180
+posgoto -35.5 38.62 91.63 2
+atframe 860
+click 939 693
+atframe 920
+click 285 143
+atframe 980
+drag 215 272 1087 652
+atframe 1060
+postkey Esc
+atframe 1120
+party
+doors 6
+postkey 3
+move 340 280
+atframe 1160
+click 340 280
+atframe 1190
+capture k171-1
+atframe 1300
+postkey 3
+move 340 280
+atframe 1340
+click 340 280
+atframe 1370
+capture k171-2
+atframe 1480
+postkey 3
+move 340 280
+atframe 1520
+click 340 280
+atframe 1550
+capture k171-3
+atframe 1700
+click 340 280
+atframe 1850
+doors 6
+capture k171-4
+atframe 2000
+info

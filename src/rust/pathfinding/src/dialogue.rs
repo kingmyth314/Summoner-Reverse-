@@ -911,6 +911,7 @@ unsafe fn add_text(this: *mut TextBox, text: *const u8, kind: i32, spacer: bool,
     }
     if (*b).count == RING {
         // the oldest line goes
+        // RUST_FIX: K293. The original gives the new line no speaker (0) in this branch, so nobody talked from the 65th line on.
         let f = line_at(this, (*b).first);
         (*b).scroll = ((*b).scroll as f64 + (*f).height as f64) as f32;
         (*b).scroll_target = (*b).scroll_target.wrapping_add((*f).height);
@@ -924,9 +925,9 @@ unsafe fn add_text(this: *mut TextBox, text: *const u8, kind: i32, spacer: bool,
             }
             strcpy(addr_of_mut!((*lb).text) as *mut u8, text);
             (*lb).used = 1;
-            line_init(f, addr_of!((*lb).text) as *const u8, (*b).w, 1, null_mut());
+            line_init(f, addr_of!((*lb).text) as *const u8, (*b).w, 1, talker);
         } else {
-            line_init(f, text, (*b).w, kind, null_mut());
+            line_init(f, text, (*b).w, kind, talker);
         }
         let l = line_at(this, (*b).first);
         (*b).first = ring((*b).first.wrapping_add(1));

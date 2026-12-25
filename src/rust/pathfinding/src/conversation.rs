@@ -71,9 +71,22 @@ pub mod maths {
         ((w(a) + w(b)) * 0.5 + 0.25) as f32
     }
 
+    /// The ring index of the text box's line at `position` (counted from the ring's first line `first`), -1 for none.
+    #[inline(always)]
+    pub fn ring_index(first: i32, position: i32) -> i32 {
+        if position < 0 { -1 } else { (first + position) % 64 }
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test]
+        fn ring_index_turns() {
+            assert_eq!(ring_index(0, 41), 41); // the ring has not turned: the count itself
+            assert_eq!(ring_index(10, 62), 8);
+            assert_eq!(ring_index(63, 1), 0);
+            assert_eq!(ring_index(10, -1), -1);
+        }
         #[test]
         fn ease_halves() {
             assert_eq!(ease(0.5), 0.5);
@@ -1211,7 +1224,9 @@ mod game {
             i += 1;
         }
 
-        let first = rs_conversation_cb_first_visible_line();
+        // RUST_FIX: K293. first_visible_line counts from the ring's first line; the original compares that count with a ring
+        // index, which is the same only until the ring turns (the 65th line).
+        let first = super::maths::ring_index(tb_i(BOX_FIRST), rs_conversation_cb_first_visible_line());
         i = 0;
         while i < tb_i(BOX_COUNT) {
             let idx = (i + tb_i(BOX_FIRST)) % 64;
