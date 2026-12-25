@@ -1,0 +1,113 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+# Round 17 (2026-12-25): editor-masad.txt's edits from a clean game folder (no #loose line: the three files are packed), Save, Save
+# again, the level loaded again: the new creature is there. The 64-bit Rust game only (the original refuses packed files).
+# Run with tools/editor-run.mjs. Expected: masad_script.tbl, masad.tbl, level_items.tbl and masad_script.tbl.bak in the game folder,
+# the .bak equal to the script. The creature in play: --extra "--dump-from 280 --dump-to 281" and "Rat#$npc070" in trace.txt (as the level
+# load makes it: type 5, hp 45; as the editor made it: type 4, hp 15).
+atframe 300
+poke 5fbfd8 81
+waitframes 60
+click 690 403
+wait 500
+click 659 319
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 900 560
+wait 600
+move 905 555
+wait 300
+click right 905 555
+wait 800
+click 330 183
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 677 345
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 1000 470
+wait 600
+move 1003 466
+wait 300
+click right 1003 466
+wait 800
+click 460 128
+wait 800
+key M
+wait 100
+key A
+key S
+key A
+key D
+key Minus
+key N
+key O
+key Minus
+key P
+key E
+key O
+key P
+key L
+key E
+key Period
+key W
+key A
+key V
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 659 306
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 800
+click 580 288
+wait 300
+click 590 377
+wait 500
+move 905 555
+wait 300
+click 905 555
+wait 800
+move 905 545
+wait 300
+click right 905 545
+wait 800
+click 464 145
+wait 300
+click 344 171
+wait 800
+key 3
+wait 300
+click 546 241
+wait 500
+click 186 421
+wait 800
+click 546 217
+wait 3000
+capture clean-saved
+click 186 421
+wait 800
+click 546 217
+wait 3000
+poke 5fbfd8 01
+wait 500
+level masad masad
+wait 6000
+wait 1000
+capture clean-played
+wait 500
+info
+atframe 5200

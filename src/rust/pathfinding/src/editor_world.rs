@@ -25,6 +25,7 @@
 #![cfg(not(test))]
 #![allow(dead_code, non_upper_case_globals, non_snake_case, clippy::missing_safety_doc)]
 
+use crate::editor_logic::move_ref;
 use crate::editor_shared as es;
 use core::ffi::{c_char, c_void};
 use core::ptr::{addr_of, addr_of_mut, null_mut};
@@ -239,6 +240,16 @@ pub const CAM_TARGET: usize = 0x158;
 pub const CAM_VIEW_POS: usize = 0x288;
 pub const CAM_VIEW_ORIENT: usize = 0x294;
 pub const LI_SESSION_TIME: usize = 0x60;
+pub const LI_SCRIPT_NAME: usize = 0x20;
+pub const LI_PLAYER_STARTS: usize = 0x68;
+// level_item_rec, the bosses' records (Machival: six and the current one; Evil Joseph: five), worldmap_location
+pub const LIT_SCRIPT: usize = 0x20;
+pub const LIT_NAVPOINT: usize = 0x50;
+pub const LIT_SIZEOF: usize = 0x80;
+pub const BOSS_TELEPORTS: usize = 0x328;
+pub const WL_NAV: usize = 0x8;
+pub const WL_SIZEOF: usize = 0x38;
+pub const WORLDMAP_LOCATIONS: usize = 8;
 
 pub const SE_MODE_CREATURE: i32 = 0;
 pub const SE_MODE_NAVPOINT: i32 = 1;
@@ -408,6 +419,16 @@ extern "C" {
     static mut cutscene_saved_equipment_count: i32;
     static mut cutscene_saved_equipment: u8;
     static mut cutscene_script_objects: u8;
+    static mut cutscene_script_object_count: i32;
+    static mut level_items: u8;
+    static mut level_item_count: i32;
+    static mut machival: u8;
+    static mut evil_joseph: u8;
+    static mut evil_urath_leap_target: u8;
+    static mut evil_urath_teleports_a: u8;
+    static mut evil_urath_teleports_b: u8;
+    static mut evil_urath_teleports_c: u8;
+    static mut worldmap_locations: u8;
     static mut ui_window_sentinel: u8;
     static mut ui_key: i32;
     static mut calling_a_command_function: i32;
@@ -419,6 +440,7 @@ extern "C" {
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
     fn strncpy(d: *mut c_char, s: *const c_char, n: usize) -> *mut c_char;
     fn strcmp(a: *const c_char, b: *const c_char) -> i32;
+    fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
     fn strlen(s: *const c_char) -> usize;
     fn sinf(x: f32) -> f32;
     fn cosf(x: f32) -> f32;
@@ -691,7 +713,8 @@ pub unsafe extern "C" fn rs_editor_world_frame() {
     let s = addr_of_mut!(script_editor_sel);
     if (*h).kind != PICK_NONE {
         p = add((*h).pos, mul((*h).orient.u, (*h).size.y * 0.5));
-        if (*s).kind == PICK_OBJECT {
+        // EDITOR_FIX: K221 the hovered thing's own kind (the original asked the selection's)
+        if (*h).kind == PICK_OBJECT {
             let l = (*h).object;
             gr_set_color(0xff, 0xff, 0xff, 0x80);
             size = sub(*v3(l, LO_BBOX_MAX), *v3(l, LO_BBOX_MIN));
@@ -1784,6 +1807,11 @@ pub unsafe extern "C" fn rs_editor_world_on_new(event: i32, value: i32) -> bool 
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_world_add_camera_navpoint() {
     count(EW_ADD_CAMERA_NAVPOINT);
+    // EDITOR_FIX: C222 the table's limit, as for the other navpoints (the original wrote record 751 past the table)
+    if navpoint_count >= MAX_NAVPOINTS {
+        set_status(c"Limit reached - can't add any more level navpoints".as_ptr());
+        return;
+    }
     let mut name = [0 as c_char; 0x20];
     let np = nav_at(obj!(navpoints), navpoint_count);
     navpoint_count += 1;
@@ -1875,23 +1903,26 @@ pub unsafe extern "C" fn rs_editor_world_on_delete(event: i32, value: i32) -> bo
 }
 
 // ---- script_editor_navpoint_in_use (0x4e6d90) -------------------------------------------------------------------------------
+/// EDITOR_FIX: G223 also asks the dead characters, the cutscene script and the level items (the original looked at the living, the level
+/// script and the triggers only: the rest was saved with the next navpoint's name).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
     count(EW_NAVPOINT_IN_USE);
     let sb = addr_of_mut!(string_buffer) as *mut c_char;
-    let head = obj!(living_list);
-    let mut c = live_next(head);
-    while c != head {
-        if serpent_skip(c) {
+    for head in [obj!(living_list), obj!(living_list_inactive)] {
+        let mut c = live_next(head);
+        while c != head {
+            if serpent_skip(c) {
+                c = live_next(c);
+                continue;
+            }
+            if rd::<*mut u8>(c, CH_START_NAV) == script_editor_sel.object {
+                sprintf!(sb, c"This navpoint is used as starting point for \"%s\"".as_ptr(), character_get_name(c));
+                set_status(sb);
+                return true;
+            }
             c = live_next(c);
-            continue;
         }
-        if rd::<*mut u8>(c, CH_START_NAV) == script_editor_sel.object {
-            sprintf!(sb, c"This navpoint is used as starting point for \"%s\"".as_ptr(), character_get_name(c));
-            set_status(sb);
-            return true;
-        }
-        c = live_next(c);
     }
     let np = script_editor_sel.object;
     let mut i = 0;
@@ -1923,21 +1954,82 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
         }
         i += 1;
     }
+    for i in 0..cutscene_script_object_count {
+        let so = obj!(cutscene_script_objects).wrapping_offset(i as isize * SO_SIZEOF as isize);
+        // A record whose character was deleted is not saved: its navpoints are free.
+        let c = living_from_handle(rd::<i32>(so, SO_HANDLE));
+        if c.is_null() {
+            continue;
+        }
+        for j in 0..rd::<i32>(so, SO_NUM_ACTIONS) {
+            if rd::<*mut u8>(action_at(so, j), SA_NAV) == np {
+                sprintf!(sb, c"This navpoint is used in cutscene script for \"%s\"".as_ptr(), character_get_name(c));
+                set_status(sb);
+                return true;
+            }
+        }
+    }
+    for i in 0..level_item_count {
+        let li = level_item_at(i);
+        if level_item_is_here(li) && rd::<*mut u8>(li, LIT_NAVPOINT) == np {
+            sprintf!(sb, c"This navpoint is used by level item \"%s\"".as_ptr(), li as *const c_char);
+            set_status(sb);
+            return true;
+        }
+    }
     false
 }
 
+/// level_items[i]
+#[inline(always)]
+unsafe fn level_item_at(i: i32) -> *mut u8 {
+    obj!(level_items).wrapping_offset(i as isize * LIT_SIZEOF as isize)
+}
+/// Whether a level item belongs to the open script: only those records' navpoint was looked up (the reader leaves the others' as it was).
+unsafe fn level_item_is_here(li: *mut u8) -> bool {
+    _stricmp(li.wrapping_add(LIT_SCRIPT) as *const c_char, obj!(level_info).wrapping_add(LI_SCRIPT_NAME) as *const c_char) == 0
+}
+
 // ---- script_replace_navpoint_references (0x4e6f10) ---------------------------------------------------------------------------
+/// EDITOR_FIX: G223 also moves the dead characters' start points, the cutscene script's actions, the level items' navpoints, every character
+/// that starts at the navpoint (the original stopped at the first), and the pointers the running level keeps (the player starts, the
+/// teleport points of Machival, Evil Joseph and Evil Urath, the world map's places). Nothing else holds a navpoint: notes/r17-edbug2.md.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_world_replace_navpoint_references(from: *mut u8, to: *mut u8) {
     count(EW_REPLACE_NAVPOINT_REFERENCES);
-    let head = obj!(living_list);
-    let mut c = live_next(head);
-    while c != head {
-        if rd::<*mut u8>(c, CH_START_NAV) == from {
-            wr::<*mut u8>(c, CH_START_NAV, to);
-            break;
+    for head in [obj!(living_list), obj!(living_list_inactive)] {
+        let mut c = live_next(head);
+        while c != head {
+            move_ref(f(c, CH_START_NAV), from, to);
+            c = live_next(c);
         }
-        c = live_next(c);
+    }
+    for i in 0..cutscene_script_object_count {
+        let so = obj!(cutscene_script_objects).wrapping_offset(i as isize * SO_SIZEOF as isize);
+        for j in 0..rd::<i32>(so, SO_NUM_ACTIONS) {
+            move_ref(f(action_at(so, j), SA_NAV), from, to);
+        }
+    }
+    for i in 0..level_item_count {
+        if level_item_is_here(level_item_at(i)) {
+            move_ref(f(level_item_at(i), LIT_NAVPOINT), from, to);
+        }
+    }
+    for (base, n) in [
+        (f::<*mut u8>(obj!(level_info), LI_PLAYER_STARTS), 4),
+        (f(obj!(machival), BOSS_TELEPORTS), 7),
+        (f(obj!(evil_joseph), BOSS_TELEPORTS), 5),
+        (f(obj!(evil_urath_leap_target), 0), 1),
+        (f(obj!(evil_urath_teleports_a), 0), 3),
+        (f(obj!(evil_urath_teleports_b), 0), 3),
+        (f(obj!(evil_urath_teleports_c), 0), 3),
+    ] {
+        for k in 0..n {
+            move_ref(base.add(k), from, to);
+        }
+    }
+    for k in 0..WORLDMAP_LOCATIONS {
+        move_ref(f(obj!(worldmap_locations), k * WL_SIZEOF + WL_NAV), from, to);
     }
     let mut i = 0;
     while i < script_object_count {
