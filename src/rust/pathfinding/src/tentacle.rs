@@ -401,7 +401,7 @@ mod game {
         #[link_name = "rs_living_from_handle"] fn rs_tentacle_cb_living_from_handle(h: i32) -> *mut Character;
         #[link_name = "rs_engine_misc_frand"] fn rs_tentacle_cb_frand() -> f32;
         #[link_name = "_Z11exp_ini_intPKcS0_i"] fn rs_tentacle_cb_ini_int(section: *const c_char, key: *const c_char, def: i32) -> i32;
-        fn rs_tentacle_cb_log(fmt: *const c_char, ...);
+        fn rs_tentacle_cb_log(fmt: *const c_char, text: *const c_char);
         #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_tentacle_cb_timer_set(t: *mut GameTimer, ms: i32);
         #[link_name = "rs_mem_time_gt_SetRandomTimeout"] fn rs_tentacle_cb_timer_set_random(t: *mut GameTimer, min_ms: i32, max_ms: i32);
         #[link_name = "rs_mem_time_gt_invalidate"] fn rs_tentacle_cb_timer_invalidate(t: *mut GameTimer);

@@ -60,7 +60,7 @@ extern "C" {
     fn modern_log(fmt: *const c_char, ...);
     static mut savegame_state: u8;
     static mut pickup_container: *mut u8;
-    fn rs_harness_repro_init(side: c_int);
+    fn rs_harness_repro_init();
     fn rs_host_display_host() -> c_int;
     fn rs_host_display_request_capture(path: *const c_char, full: c_int);
     fn rs_host_display_capture_pending() -> c_int;
@@ -87,7 +87,7 @@ extern "C" {
 /// `void modern_repro_init() { rs_harness_repro_init(0); }`
 #[export_name = "_Z17modern_repro_initv"]
 pub unsafe extern "C" fn modern_repro_init() {
-    rs_harness_repro_init(0)
+    rs_harness_repro_init()
 }
 /// `modern_log("%s", s);`
 #[no_mangle]

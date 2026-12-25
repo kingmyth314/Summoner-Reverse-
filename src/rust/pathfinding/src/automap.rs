@@ -364,7 +364,7 @@ extern "C" {
     static mut Show_coordinates: u8;
     static mut automap_label_w: i32;
     static mut automap_label_h: i32;
-    static mut automap_label_type_colors: [u32; 2];
+    static mut automap_label_type_colors: [[u8; 4]; 2]; // Color
     static mut automap_saved_scroll_x: i32;
     static mut automap_saved_scroll_y: i32;
     static mut automap_label_edit_mode: i32;

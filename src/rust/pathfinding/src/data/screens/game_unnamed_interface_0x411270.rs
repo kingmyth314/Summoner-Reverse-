@@ -191,7 +191,7 @@ pub static mut ui_message_box: ui_message_box_state = unsafe { core::mem::zeroed
 pub static mut ui_message_box_flags: u32 = unsafe { core::mem::zeroed() };
 
 #[export_name = "ui_message_box_callback"]
-pub static mut ui_message_box_callback: Option<unsafe extern "C" fn()> = unsafe { core::mem::zeroed() };
+pub static mut ui_message_box_callback: Option<unsafe extern "C" fn(i32)> = unsafe { core::mem::zeroed() };
 
 #[export_name = "ui_using_equipped_item"]
 pub static mut ui_using_equipped_item: u8 = unsafe { core::mem::zeroed() };

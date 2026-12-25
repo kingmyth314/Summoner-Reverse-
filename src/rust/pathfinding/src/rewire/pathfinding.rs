@@ -38,8 +38,6 @@ pub unsafe extern "C" fn rs_cb_pf_debug_search_step(_a0: f32, _a1: f32, _a2: f32
 /// `extern "C" bool rs_cb_rect2d_overlap(const rect2d *a, const rect2d *b) { return rect2d_overlap(*a, *b); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_rect2d_overlap(a: *const [f32; 4], b: *const [f32; 4]) -> bool {
-    extern "C" { fn rs_avoidance_rect2d_overlap(a: *mut [f32; 4], b: *mut [f32; 4]) -> bool; }
-    // rect2d by value: the caller's copies, passed by their address
-    let (mut a, mut b) = (*a, *b);
-    rs_avoidance_rect2d_overlap(&mut a, &mut b)
+    use crate::avoidance::{rect2d, rs_avoidance_rect2d_overlap};
+    rs_avoidance_rect2d_overlap(*a.cast::<rect2d>(), *b.cast::<rect2d>())
 }

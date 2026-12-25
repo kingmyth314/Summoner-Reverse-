@@ -57,7 +57,7 @@ pub unsafe extern "C" fn rs_tentacle_cb_combat_update(c: *mut u8, m: i32) -> boo
 #[no_mangle]
 pub unsafe extern "C" fn rs_tentacle_cb_log(_fmt: *const c_char, text: *const c_char) {
     extern "C" { fn rs_ft_log_line(line: *const c_char); }
-    // The Rust calls it with the format "%s" and a text of at most 1,023 bytes (tentacle.rs, grab_log!): the same registers as here.
+    // The Rust calls it with the format "%s" and a text of at most 1,023 bytes (tentacle.rs, grab_log!), so it takes no variable arguments.
     rs_ft_log_line(text)
 }
 
