@@ -79,7 +79,7 @@ Rules for the Rust game (each cost a failed round once):
 ## Invariants: check before every commit
 
 `node tools/check.mjs` runs 1 (when game, engine or header source changed), 3 and 4's path check, plus a
-cross-check of the setting names; GitHub Actions (`.github/workflows/ci.yml`) runs it without the sweep on every push
+cross-check of the setting names and of the Rust declarations against their functions (`tools/extern-check.mjs`); GitHub Actions (`.github/workflows/ci.yml`) runs it without the sweep on every push
 and builds SummonerFix, the save editor, the Rust game (with its unit tests) and the 64-bit C++ exes. 2 stays manual.
 
 1. `VC6_STRICT=1 node tools/vc6-sweep.mjs --check src/decomp/vc6-matches.txt` must end with `0 lost` (5,618).

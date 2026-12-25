@@ -718,6 +718,12 @@ Load in one session), `editor-clean` (packed files only), `editor-level`, `edito
 `editor-ctrl-s` and `editor-hud-keys` (the editor's keys and the game's), `editor-ambient-rename*`, `editor-no-create-back`. A test folder for them must be
 private to one run at a time: a slot of a shared lock does not protect it.
 
+### Round 18: declarations against functions (added 2026-12-25)
+
+`node tools/extern-check.mjs` (4 s, section 6 of `check.mjs`) compares every `extern` declaration of the Rust game with the function or static it names: number of arguments, kind and width of each argument and of the
+result, size of a static. The compiler only compares declarations with each other. Exit 1 on a real mismatch or a name defined nowhere. Without the `windows-sys` sources on the disk the Win32 names are not judged.
+Scenarios `tools/repro/r18-*.txt`: one per bug fixed in the round; the one of G7 needs the prepared file named in its header.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

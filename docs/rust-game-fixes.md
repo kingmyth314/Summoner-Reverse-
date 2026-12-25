@@ -125,6 +125,19 @@ What each bug is, with its evidence: [Bugs in the original game](sum-exe/game-bu
 | K260 | World sounds follow the sound-effects slider evenly |
 | K300 | Spell hit sounds play where the spell lands |
 
+### Fixed in this game only (round 18)
+
+Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was seen in the game before and after the fix; for G7 only with a damaged file, because the game's own files all load.
+
+| Bug | In this game |
+|---|---|
+| G7 | A cutscene whose data cannot be read no longer leaves you without controls, HUD and music |
+| G70 | A cutscene that starts while a summon is still about to appear no longer spoils later summons of that kind |
+| K171 | Picking a lock that is already open says "This door already unlocked." and plays no unlock sound |
+| K190 | The boss music comes back after a dragon summon |
+| K293 | Characters keep their talking animation in conversations of more than 64 lines |
+| K294 | A sound that ends while it fades no longer cuts off the next one, or keeps its channel for good after a cutscene |
+
 ### The script editor
 
 These are fixed in this game only (2026-12-25, each run in the game unless noted): `Sum.exe` and the C++ builds keep them. How Save works here:
