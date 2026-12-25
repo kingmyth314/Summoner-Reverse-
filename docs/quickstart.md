@@ -65,14 +65,16 @@ rustup target add x86_64-pc-windows-gnullvm
 node tools/rust-game.mjs
 ```
 
-Output: `build\rust\Summoner-x64.exe`, one file that needs no other DLL and no SummonerFix. **Install** it into a Summoner folder, beside
-`Sum.exe`, with:
+Output: `build\rust\Summoner-x64.exe`. **Install:** copy that one file into a Summoner folder, beside `Sum.exe`. It needs no other DLL, no
+SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder).
 
-| File | From |
-|---|---|
-| `Summoner-x64.exe` | `build\rust` |
-| `summonerfix.ini` | `src/summonerfix/summonerfix.ini` is the template: the game reads its settings from it, not from the registry |
-| `SummonerFixConfig.exe` (optional) | `tools/build-summonerfix.ps1`; edits the ini, `F10` opens it in game |
+**Settings** (since 2026-12-25): press `F10` while playing, or start `Summoner-x64.exe -settings`. A normal window opens with the key bindings, display,
+game options, controller, cheats and the script editor. What you save there goes into `summonerfix.ini` beside the exe, and only what you changed.
+In exclusive full screen the game minimises when the window opens; after closing it, bring the game back from the taskbar. The template with every key
+explained is `src/summonerfix/summonerfix.ini`; copying it is optional.
+
+**Script editor**, for modders: tick it in the settings window, then press `ScrollLock` in play. Save keeps dated copies, and the settings window can undo
+all of its files: [Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
 it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Multiplayer is not part of this game (owner, 2026-12-24): the menu entry shows a message. `Renderer=Direct3D` and `Glide` start OpenGL.

@@ -16,6 +16,8 @@ action lists of level and cutscene scripts, and saves them back to `.tbl` files.
 while bit `0x80` of `game_flags` (`0x5fbfd8`) is set. **No code in the retail binary sets
 that bit** (**observed**), and no console command, key or command-line switch does it.
 [SummonerFix](../summonerfix/index.md) can toggle it with a key (`[Debug] ScriptEditorKey`).
+*Updated 2026-12-25:* every version now has it as a setting, `[Editor] Enabled=1`, and it answers the mouse and the keys; in the 64-bit game it is
+also safe to save with: [The editor as a setting](#the-editor-as-a-setting).
 
 {: .important }
 **Tested 2026-10-14 in agent mode:** setting bit `0x80` during gameplay (first by writing memory,
@@ -96,6 +98,34 @@ data table, option parser or console variable points at the flag (**observed**).
 [console command list](console.md) has no editor command; the editor's only console commands are
 `remove_nav` and `render_s3d_navpoints` (**observed**). The command that sets the bit was most
 likely removed from the shipping build or never compiled in (*inferred*).
+
+### The editor as a setting
+
+Since 2026-12-25 (**Observed** in all three: the Rust game, the 64-bit C++ build, and `Sum.exe` with SummonerFix). In `summonerfix.ini`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `[Editor] Enabled` | 0 | 1 = the key below opens and closes the editor in play, and its windows get the mouse and the keys |
+| `[Editor] Key` | `ScrollLock` | used by neither the game nor the editor |
+| `[Debug] ScriptEditorKey` | none | the older setting; works whatever `Enabled` says, and now gives the input too |
+
+The 64-bit game has both in its settings window (`F10`).
+
+#### In the 64-bit game
+
+`Summoner-x64.exe` saves differently from the original (**Observed** 2026-12-25; the C++ builds and `Sum.exe` are unchanged):
+
+- **Copies first.** Every file a Save will change is copied to `data\editor-backups\<date>_<time>\<level>\`. A file that is still packed in a `.vpp` is taken
+  out of the archive for that, so packed levels can be edited and saved.
+- **All or nothing.** The new files are written aside and exchanged by renaming. If one cannot be exchanged (a program has it open), every file stays as it
+  was, and the editor's window names the file and the reason.
+- **Undo.** The settings window's "Undo the script editor's changes..." moves everything the editor made to `data\editor-backups\<date>_undone\` and puts the
+  old files back. Nothing is deleted, and a file that something else changed since is left alone. A level that is loaded keeps the changes until it is
+  loaded again.
+- **Load** also lists the scripts that are packed.
+- **The level box** of a creature shows the running game's level, which the game scales on entering a level. OK without a change keeps the script's own level.
+
+Not tested: a full disk, a power cut in the middle of the exchange, a game folder that needs administrator rights.
 
 ### What a modder can do
 
@@ -241,6 +271,8 @@ Load (`script_editor_load_selected_script`, `0x4eb080`) calls `level_script_relo
 
 ### What Save can break
 
+*Since 2026-12-25 this section is about `Sum.exe` and the C++ builds. The Rust game fixes these bugs; see [Bug fixes in the 64-bit game](../rust-game-fixes.md).*
+
 {: .warning }
 Save writes what the editor holds in memory, and several slips make that wrong. Keep a copy of `data\scripts` and
 `data\tables` (the tables are not backed up at all). From the disassembly (**observed** code; the in-game effect
@@ -259,6 +291,8 @@ Save writes what the editor holds in memory, and several slips make that wrong. 
 - **Deleting the last action of a cutscene script** removes the last level script record instead; that character
   is saved without its level-script actions.
 - **`+Prop:` lines** (a character's held item) are never written, so they disappear from the script.
+- **Creature types and levels** (G314, found 2026-12-25): Save writes what the running game has, not the script. Entering a level scales weaker creatures
+  to the leader's level, and scripts change types. In Liangshan 15 levels of 16 to 19 became 20; Masad's barbarian gets a `+Monster` line it never had.
 - **The door window's OK** stores the sound range, volume and roll-off shown in the window, which the window fills
   wrongly (usually 0.0): the door's sounds go silent, also in the saved script.
 - **A character on a navpoint of the other kind** (a camera or ambient navpoint, or a cutscene navpoint in a level
