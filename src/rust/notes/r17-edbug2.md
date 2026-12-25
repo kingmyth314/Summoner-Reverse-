@@ -10,7 +10,7 @@ Read from the 14 scenarios and the files they write (golden set of 2026-12-23). 
 
 | Scenario | Bug | Predicted difference in the written files |
 |---|---|---|
-| `editor-c222` | C222 | none in the files (the 751st record has no name yet when the table is written: to be seen); the count stays 750 |
+| `editor-c222` | C222 | `masad_script.tbl`: the golden file holds the 751st navpoint, `$camera001`; it goes. The count stays 750 |
 | `editor-objects` | G223 | `masad_script.tbl`: today the deleted `$npc037` was the start of the dead Barbarian Fighter, who is written at `$npc038`; now the delete is refused, `$npc037` stays and he keeps it. All later navpoints sit one index higher, so the scenario's pokes at fixed addresses reach the neighbour: positions and names of the scenario's own new navpoints differ too |
 | `editor-door-1`, `-2`, `-3` | K220 | `khosanilab_script.tbl`: `prisonlid01` keeps its `+Open sound` / `+Close sound` lines (today OK drops both, as the folder has no loose door sounds); in `-2`, which types numbers, with the typed numbers |
 | `editor-cutscene-del` | G224 | none in the files (the save is of the cutscene; the level table's lost record shows only when the level is saved) |
