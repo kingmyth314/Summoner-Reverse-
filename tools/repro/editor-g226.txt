@@ -1,8 +1,8 @@
 #save testsaves/playthrough/pt-01-masad-after-barbarian.sav
 #level masad
 #loose masad_script.tbl masad.tbl level_items.tbl
-# Round 17 (2026-12-25): G226. The Rat of editor-masad; its window: hostile and level 9 (above the leader's), then level 0 (the leader's), then
-# 9 again, each OK, then OK without a change; after each the creature's type, base HP and HP, AP, level, XP and skills are read from its record; Save.
+# Round 17 (2026-12-25): G226. The Rat of editor-masad; its window: hostile and level 0 (the leader's), OK; the window again: level 9, OK. After
+# each the creature's type, base HP and HP, AP, level, XP and skills are read from its record. Save. (A later window opens only after a left click.)
 # Run with tools/editor-run.mjs.
 atframe 300
 poke 5fbfd8 81
@@ -86,121 +86,9 @@ click right 905 545
 wait 800
 capture r1
 wait 200
-click 344 171
+click 464 145
 wait 400
-click 464 145
-wait 300
-key Backspace   #t
-wait 60   #t
-key Backspace   #t
-wait 60   #t
-key Backspace   #t
-wait 60   #t
-key Backspace   #t
-wait 60   #t
-key 9   #t
-wait 60   #t
-wait 200
-capture r2
-wait 200
-click 546 241
-wait 600
-# level 9
-peek 8edc88 32
-peek 8ee4b0 32
-peek 8eecd8 32
-peek 8ef500 32
-peek 8efd28 32
-peek 8f0550 32
-peek 8f0d78 32
-peek 8f15a0 32
-peek 8f1dc8 32
-peek 8f25f0 32
-peek 8f2e18 32
-peek 8f3640 32
-peek 8f3e68 32
-peek 8f4690 32
-peek 8f4eb8 32
-peek 8f56e0 32
-peek 8f5f08 32
-peek 8f6730 32
-peek 8f6f58 32
-peek 8f7780 32
-peek 8f7fa8 32
-peek 8f87d0 32
-peek 8f8ff8 32
-peek 8f9820 32
-peek 8fa048 32
-peek 8fa870 32
-peek 8fb098 32
-peek 8fb8c0 32
-peek 8fc0e8 32
-peek 8fc910 32
-peek 8fd138 32
-peek 8fd960 32
-peek 8fe188 32
-peek 8fe9b0 32
-peek 8ff1d8 32
-peek 8ffa00 32
-peek 900228 32
-peek 900a50 32
-peek 901278 32
-peek 901aa0 32
-peek 9022c8 32
-peek 902af0 32
-peek 903318 32
-peek 903b40 32
-peek 904368 32
-peek 904b90 32
-peek 9053b8 32
-peek 905be0 32
-peek 906408 32
-peek 906c30 32
-peek 907458 32
-peek 907c80 32
-peek 9084a8 32
-peek 908cd0 32
-peek 9094f8 32
-peek 909d20 32
-peek 90a548 32
-peek 90ad70 32
-peek 90b598 32
-peek 90bdc0 32
-peek 90c5e8 32
-peek 90ce10 32
-peek 90d638 32
-peek 90de60 32
-peek 90e688 32
-peek 90eeb0 32
-peek 90f6d8 32
-peek 90ff00 32
-peek 910728 32
-peek 910f50 32
-peek 911778 32
-peek 911fa0 32
-peek 9127c8 32
-peek 912ff0 32
-peek 913818 32
-peek 914040 32
-peek 914868 32
-peek 915090 32
-peek 9158b8 32
-peek 9160e0 32
-peek 916908 32
-peek 917130 32
-peek 917958 32
-peek 918180 32
-peek 9189a8 32
-peek 9191d0 32
-peek 9199f8 32
-peek 91a220 32
-peek 91aa48 32
-peek 91b270 32
-move 905 545
-wait 300
-click right 905 545
-wait 800
-click 464 145
+click 344 171
 wait 300
 key Backspace   #t
 wait 60   #t
@@ -213,104 +101,21 @@ wait 60   #t
 key 0   #t
 wait 60   #t
 wait 200
+capture r2
+wait 200
 click 546 241
 wait 600
 # level 0
-peek 8edc88 32
-peek 8ee4b0 32
-peek 8eecd8 32
-peek 8ef500 32
-peek 8efd28 32
-peek 8f0550 32
-peek 8f0d78 32
-peek 8f15a0 32
-peek 8f1dc8 32
-peek 8f25f0 32
-peek 8f2e18 32
-peek 8f3640 32
-peek 8f3e68 32
-peek 8f4690 32
-peek 8f4eb8 32
-peek 8f56e0 32
-peek 8f5f08 32
-peek 8f6730 32
-peek 8f6f58 32
-peek 8f7780 32
-peek 8f7fa8 32
-peek 8f87d0 32
-peek 8f8ff8 32
-peek 8f9820 32
-peek 8fa048 32
-peek 8fa870 32
-peek 8fb098 32
-peek 8fb8c0 32
-peek 8fc0e8 32
-peek 8fc910 32
-peek 8fd138 32
-peek 8fd960 32
-peek 8fe188 32
-peek 8fe9b0 32
-peek 8ff1d8 32
-peek 8ffa00 32
-peek 900228 32
-peek 900a50 32
-peek 901278 32
-peek 901aa0 32
-peek 9022c8 32
-peek 902af0 32
-peek 903318 32
-peek 903b40 32
-peek 904368 32
-peek 904b90 32
-peek 9053b8 32
-peek 905be0 32
-peek 906408 32
-peek 906c30 32
-peek 907458 32
-peek 907c80 32
-peek 9084a8 32
-peek 908cd0 32
-peek 9094f8 32
-peek 909d20 32
-peek 90a548 32
-peek 90ad70 32
-peek 90b598 32
-peek 90bdc0 32
-peek 90c5e8 32
-peek 90ce10 32
-peek 90d638 32
-peek 90de60 32
-peek 90e688 32
-peek 90eeb0 32
-peek 90f6d8 32
-peek 90ff00 32
-peek 910728 32
-peek 910f50 32
-peek 911778 32
-peek 911fa0 32
-peek 9127c8 32
-peek 912ff0 32
-peek 913818 32
-peek 914040 32
-peek 914868 32
-peek 915090 32
-peek 9158b8 32
-peek 9160e0 32
-peek 916908 32
-peek 917130 32
-peek 917958 32
-peek 918180 32
-peek 9189a8 32
-peek 9191d0 32
-peek 9199f8 32
-peek 91a220 32
-peek 91aa48 32
-peek 91b270 32
+peek 90b2a8 4
+peek 90b8e8 20
+peek 90b908 84
+click 905 545
+wait 500
 move 905 545
 wait 300
 click right 905 545
 wait 800
-click 464 145
+click 344 171
 wait 300
 key Backspace   #t
 wait 60   #t
@@ -323,197 +128,14 @@ wait 60   #t
 key 9   #t
 wait 60   #t
 wait 200
-click 546 241
-wait 600
-# level 9 again, then OK without a change
-peek 8edc88 32
-peek 8ee4b0 32
-peek 8eecd8 32
-peek 8ef500 32
-peek 8efd28 32
-peek 8f0550 32
-peek 8f0d78 32
-peek 8f15a0 32
-peek 8f1dc8 32
-peek 8f25f0 32
-peek 8f2e18 32
-peek 8f3640 32
-peek 8f3e68 32
-peek 8f4690 32
-peek 8f4eb8 32
-peek 8f56e0 32
-peek 8f5f08 32
-peek 8f6730 32
-peek 8f6f58 32
-peek 8f7780 32
-peek 8f7fa8 32
-peek 8f87d0 32
-peek 8f8ff8 32
-peek 8f9820 32
-peek 8fa048 32
-peek 8fa870 32
-peek 8fb098 32
-peek 8fb8c0 32
-peek 8fc0e8 32
-peek 8fc910 32
-peek 8fd138 32
-peek 8fd960 32
-peek 8fe188 32
-peek 8fe9b0 32
-peek 8ff1d8 32
-peek 8ffa00 32
-peek 900228 32
-peek 900a50 32
-peek 901278 32
-peek 901aa0 32
-peek 9022c8 32
-peek 902af0 32
-peek 903318 32
-peek 903b40 32
-peek 904368 32
-peek 904b90 32
-peek 9053b8 32
-peek 905be0 32
-peek 906408 32
-peek 906c30 32
-peek 907458 32
-peek 907c80 32
-peek 9084a8 32
-peek 908cd0 32
-peek 9094f8 32
-peek 909d20 32
-peek 90a548 32
-peek 90ad70 32
-peek 90b598 32
-peek 90bdc0 32
-peek 90c5e8 32
-peek 90ce10 32
-peek 90d638 32
-peek 90de60 32
-peek 90e688 32
-peek 90eeb0 32
-peek 90f6d8 32
-peek 90ff00 32
-peek 910728 32
-peek 910f50 32
-peek 911778 32
-peek 911fa0 32
-peek 9127c8 32
-peek 912ff0 32
-peek 913818 32
-peek 914040 32
-peek 914868 32
-peek 915090 32
-peek 9158b8 32
-peek 9160e0 32
-peek 916908 32
-peek 917130 32
-peek 917958 32
-peek 918180 32
-peek 9189a8 32
-peek 9191d0 32
-peek 9199f8 32
-peek 91a220 32
-peek 91aa48 32
-peek 91b270 32
-move 905 545
-wait 300
-click right 905 545
-wait 800
 capture r3
 wait 200
 click 546 241
 wait 600
-peek 8edc88 32
-peek 8ee4b0 32
-peek 8eecd8 32
-peek 8ef500 32
-peek 8efd28 32
-peek 8f0550 32
-peek 8f0d78 32
-peek 8f15a0 32
-peek 8f1dc8 32
-peek 8f25f0 32
-peek 8f2e18 32
-peek 8f3640 32
-peek 8f3e68 32
-peek 8f4690 32
-peek 8f4eb8 32
-peek 8f56e0 32
-peek 8f5f08 32
-peek 8f6730 32
-peek 8f6f58 32
-peek 8f7780 32
-peek 8f7fa8 32
-peek 8f87d0 32
-peek 8f8ff8 32
-peek 8f9820 32
-peek 8fa048 32
-peek 8fa870 32
-peek 8fb098 32
-peek 8fb8c0 32
-peek 8fc0e8 32
-peek 8fc910 32
-peek 8fd138 32
-peek 8fd960 32
-peek 8fe188 32
-peek 8fe9b0 32
-peek 8ff1d8 32
-peek 8ffa00 32
-peek 900228 32
-peek 900a50 32
-peek 901278 32
-peek 901aa0 32
-peek 9022c8 32
-peek 902af0 32
-peek 903318 32
-peek 903b40 32
-peek 904368 32
-peek 904b90 32
-peek 9053b8 32
-peek 905be0 32
-peek 906408 32
-peek 906c30 32
-peek 907458 32
-peek 907c80 32
-peek 9084a8 32
-peek 908cd0 32
-peek 9094f8 32
-peek 909d20 32
-peek 90a548 32
-peek 90ad70 32
-peek 90b598 32
-peek 90bdc0 32
-peek 90c5e8 32
-peek 90ce10 32
-peek 90d638 32
-peek 90de60 32
-peek 90e688 32
-peek 90eeb0 32
-peek 90f6d8 32
-peek 90ff00 32
-peek 910728 32
-peek 910f50 32
-peek 911778 32
-peek 911fa0 32
-peek 9127c8 32
-peek 912ff0 32
-peek 913818 32
-peek 914040 32
-peek 914868 32
-peek 915090 32
-peek 9158b8 32
-peek 9160e0 32
-peek 916908 32
-peek 917130 32
-peek 917958 32
-peek 918180 32
-peek 9189a8 32
-peek 9191d0 32
-peek 9199f8 32
-peek 91a220 32
-peek 91aa48 32
-peek 91b270 32
+# level 9
+peek 90b2a8 4
+peek 90b8e8 20
+peek 90b908 84
 keydown LCtrl
 wait 100
 key S

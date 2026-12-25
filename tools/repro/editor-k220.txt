@@ -1,9 +1,9 @@
 #save testsaves/playthrough/pt-11-khosani-lab-arrival.sav
 #level KhosaniLab
 #loose khosanilab_script.tbl KhosaniLab.tbl level_items.tbl
-# Round 17 (2026-12-25): K220, K221, K222. A door with sounds: the volume box alone changed to 0.5, Enter in the sound name box (the box is left),
-# OK; the window again (closing sound), OK: prisonlid01 must be saved with both sounds, the opening one's volume 0.5 and all else as it was. Then
-# the door selected and a navpoint hovered in Navpoint mode (the white marker). Run with tools/editor-run.mjs.
+# Round 17 (2026-12-25): K220, K221, K222. A door with sounds: the volume box alone changed to 0.5; Enter in the sound name box, then X: the box
+# was left, so the name stays; OK; the window again (closing sound), OK: the door must be saved with both sounds, the opening one's volume 0.5
+# and all else as it was. Then the same object hovered in Click object mode with nothing selected (the white marker). Run with tools/editor-run.mjs.
 atframe 300
 poke 5fbfd8 81
 wait 1500
@@ -57,6 +57,8 @@ capture j2
 wait 200
 key Enter
 wait 300
+key X
+wait 300
 capture j3
 wait 200
 click 546 308
@@ -71,14 +73,14 @@ capture j5
 wait 200
 click 546 308
 wait 600
-# K221: the door stays selected
+# K221: Click object mode, nothing selected, the door object hovered
 click 692 404
 wait 500
-click 659 319
+click 659 371
 wait 450
 click 662 391
 wait 500
-move 470 540   # @at -37 38 84
+move 714 217   # @at -37.86 39.82 91.63
 wait 500
 capture j6
 wait 200

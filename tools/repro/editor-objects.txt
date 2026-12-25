@@ -130,7 +130,7 @@ click 648 422
 wait 500
 capture o05
 wait 200
-# Del of $npc037: the barbarian who starts there is dead, so it is NOT refused (only living characters are checked); a click on the sky clears the selection
+# Del of $npc037: the barbarian who starts there is dead, so the original does not refuse it (it asks the living only); the Rust does since round 17 (G223); a click on the sky clears the selection
 click 242 219   # @at -219.22 -12.76 73.86
 wait 500
 click 724 440
