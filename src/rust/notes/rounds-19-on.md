@@ -31,3 +31,8 @@ sound and music volume, EAX, camera speed and direction, conversation camera, so
 6. The Windows window stays as the way in when the display settings keep the game from starting (`-settings`). F10 opens the pages in the game.
 
 A and B both need new screens and controls: the shared parts (a list, a slider, a choice, a text box in the game's style) come first, then the two run side by side.
+
+## To check with round 22 (how enemies fight)
+- `ai_consider_blind_or_silence` (`0x4bee40`) sets `*out` to its pick before it knows whether blindness or silence fits. When neither fits it returns -1 and `*out` keeps the pick, and `ai_choose_offensive_spell` hands `*out` to the tests after it
+  (power leech, death). **Observed** in the code (round 18, fights); whether a spell then really goes to the wrong character is **Unknown**. Into `game-bugs.md` only once seen in the game.
+- G242 and K251 were left as they are on purpose, G240 has no effect: `r18-fights.md`.
