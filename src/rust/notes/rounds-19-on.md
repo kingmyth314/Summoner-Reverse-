@@ -1,0 +1,32 @@
+# The rounds after 18 (plan of 2026-12-25)
+
+**The owner, 2026-12-25:** "Let's go through all of your suggestions and also let's get all the settings and graphics in the game versus the original which had a separate launcher program that did it."
+All ideas of `ideas-2026-12-25.md` are therefore on the list, one round after the other, and the settings move into the game's own screens. Rule for all: a change to how the game plays or looks is a setting; the original way stays available.
+
+| Round | What | Ideas |
+|---|---|---|
+| 19 | A. Settings in the game. B. The battle simulator, hero version: the trial, then skirmish (`round19-plan.md`) | 13 |
+| 20 | Comfort and modding: quicksaves in turn, the loot key, item comparison, mod folders, undo and a level list in the editor, the save editor built in | 2, 7, 8, 9 |
+| 21 | Graphics: anisotropic filtering, interface above 100 %, larger text; then light per pixel and real shadows (Vulkan) | 1, 5, 6 |
+| 22 | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
+| 23 | Sound: our own mixer with echo and headphone sound | 4 |
+| 24 | Reach: controller comfort, Linux and Steam Deck | 10, 12 |
+| last | the controller test with the owner, signing, the first release | |
+
+Needs an answer from the owner before its round: 23 replaces DirectSound, which the owner chose to keep on 2026-11-01. 24's controller comfort comes after the controller test, which the owner wants last: one of the two has to move.
+
+## Round 19 A, settings in the game
+
+**What the original had (Observed: launcher_help.txt, docs/sum-exe/video-settings.md):** the launcher's Setup tabs Video (card, resolution), Audio, Joystick, Speed (default detail), Network and DirectX. The game's own Options screen (12, F2) has
+sound and music volume, EAX, camera speed and direction, conversation camera, solo question, gamma, and the detail options (models, textures, light maps, lights, fog, anti-aliasing).
+**What we have since round 17:** the launcher's part in a Windows window (`-settings`, F10).
+
+**Goal:** a player never has to leave the game. The Options screen gets pages, drawn by the game in its own style, for mouse, keyboard and controller: Game, Display and graphics, Sound, Controls (key bindings), Controller, Extras (features, cheats, script editor).
+1. One table of settings (name, kind, range, text, when it takes effect) read by both the new pages and the Windows window, so the two cannot disagree. Today the window's pages hold them.
+2. What can change at once and what needs a restart: to measure per setting (renderer, resolution and window mode are the hard ones). A display change asks "keep these settings?" and goes back by itself after 15 s.
+3. The pages: the game's own fonts, buttons, sliders. Text must fit at 640x480 up to 4K and at every interface scale.
+4. The old Options screen's settings stay in `summoner.cfg`, ours in `summonerfix.ini`; one Save writes both.
+5. A first start without an ini: the desktop's size, Vulkan or OpenGL chosen by a test, no question asked.
+6. The Windows window stays as the way in when the display settings keep the game from starting (`-settings`). F10 opens the pages in the game.
+
+A and B both need new screens and controls: the shared parts (a list, a slider, a choice, a text box in the game's style) come first, then the two run side by side.

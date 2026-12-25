@@ -19,5 +19,5 @@ Two teams (2 and 3, enemies by default) in one open level with the hero among th
 ## Later rounds
 The 28 multiplayer levels offline; smarter fighters (healers, archers, focus, retreat, formation; for the story game as a setting, off by default); waves; sharing setups.
 
-## Not decided by the owner yet
-Which of the other ideas (comfort features, sharper ground and walls, mod folders, undo in the editor) join this round.
+## Beside it
+The settings in the game (owner, 2026-12-25): `rounds-19-on.md`, round 19 A. The other ideas have rounds of their own there.
