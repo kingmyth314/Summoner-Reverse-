@@ -13,6 +13,7 @@
 // 5. sweep: VC6_STRICT=1 vc6-sweep --check src/decomp/vc6-matches.txt, when src/decomp's game, engine or header
 //    source differs from origin/main or the working tree has changes there (--sweep forces it, --no-sweep skips it;
 //    needs VC6_DIR). The link builds (invariant 2) are not run here: they depend on which configurations changed.
+// 6. extern: tools/extern-check.mjs, every extern declaration of the Rust game against the definition it reaches (about 4 s).
 // --quick skips 2's PowerShell parse and 5. Exit 1 when an error is found; warnings do not fail.
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
@@ -190,6 +191,15 @@ section("5. byte-match sweep");
       if (!tail.some((l) => /\b0 lost\b/.test(l))) err("the sweep lost matches (or did not finish)");
     }
   }
+}
+
+// 6. extern declarations
+section("6. extern declarations of the Rust game (tools/extern-check.mjs)");
+{
+  const r = spawnSync(process.execPath, [join(repo, "tools", "extern-check.mjs")], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 26 });
+  const out = (r.stdout || "").trim().split(/\r?\n/);
+  console.log(`  ${out.pop() || "no output"}`);
+  if (r.status !== 0) { for (const l of out.filter((x) => /REAL|UNKNOWN|NO DEFINITION/.test(x)).slice(0, 20)) console.log(`  ${l}`); err(`extern-check: a declaration does not fit its definition ${(r.stderr || "").trim().split(/\r?\n/)[0]}`); }
 }
 
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);

@@ -6,14 +6,18 @@
 /// `void rs_cb_it_pool_init(void *buffer, int size) { items_alloc_pool.Init(buffer, size); }`: argument 1 = &items_alloc_pool; argument 2 = argument 1; argument 3 = argument 2.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_it_pool_init(a0: *mut u8, a1: i32) {
-    extern "C" { static mut items_alloc_pool: u8; fn rs_allocators_NoRlsAllocPool_Init(a0: *mut u8, a1: *mut u8, a2: i32); }
+    extern "C" { static mut items_alloc_pool: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_allocators_NoRlsAllocPool_Init(a0: *mut u8, a1: *mut u8, a2: i32) { crate::allocators::rs_allocators_NoRlsAllocPool_Init(a0.cast(), a1.cast(), a2) }
     rs_allocators_NoRlsAllocPool_Init(&raw mut items_alloc_pool, a0, a1)
 }
 
 /// `void rs_cb_it_pool_reset() { items_alloc_pool.Reset(); }`: argument 1 = &items_alloc_pool.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_it_pool_reset() {
-    extern "C" { static mut items_alloc_pool: u8; fn rs_allocators_NoRlsAllocPool_Reset(a0: *mut u8); }
+    extern "C" { static mut items_alloc_pool: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_allocators_NoRlsAllocPool_Reset(a0: *mut u8) { crate::allocators::rs_allocators_NoRlsAllocPool_Reset(a0.cast()) }
     rs_allocators_NoRlsAllocPool_Reset(&raw mut items_alloc_pool)
 }
 

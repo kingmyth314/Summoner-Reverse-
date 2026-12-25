@@ -42,7 +42,8 @@ pub unsafe extern "C" fn rs_visibility_states_cb_exit(code: i32) {
 /// `void rs_visibility_states_cb_file_node_delete(file_find_list *node) { delete (file_find_node *)node; }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_visibility_states_cb_file_node_delete(node: *mut u8) {
-    extern "C" { fn rs_allocators_delete(p: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
     if !node.is_null() {
         rs_allocators_delete(node);
     }

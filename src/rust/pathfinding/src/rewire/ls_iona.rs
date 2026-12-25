@@ -13,7 +13,9 @@ pub unsafe extern "C" fn ls_iona_cb_camera_set_mode(a0: i32) {
 /// `extern "C" void ls_iona_cb_camera_set_target_cur_character() { game_camera.set_target(cur_character); }`: argument 1 = &game_camera; argument 2 = *(&cur_character).
 #[no_mangle]
 pub unsafe extern "C" fn ls_iona_cb_camera_set_target_cur_character() {
-    extern "C" { static mut game_camera: u8; static mut cur_character: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8; static mut cur_character: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, ((&raw mut cur_character)).cast::<*mut u8>().read())
 }
 

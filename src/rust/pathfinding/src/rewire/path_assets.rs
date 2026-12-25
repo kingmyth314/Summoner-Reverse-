@@ -55,14 +55,18 @@ pub unsafe extern "C" fn path_assets_cutscene_script_stringpool_length() -> i32 
 /// `const char *path_assets_effects_add_unique(const char *s) { return effects_string_pool.AddUnique(s); }`: argument 1 = &effects_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_effects_add_unique(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut effects_string_pool: u8; fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut effects_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add_unique(a0.cast(), a1.cast_const()).cast_mut() }
     rs_files_sp_add_unique(&raw mut effects_string_pool, a0)
 }
 
 /// `const char *path_assets_script_anim_pool_add(const char *s) { return charinfo_script_anim_pool.Add(s); }`: argument 1 = &charinfo_script_anim_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_script_anim_pool_add(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut charinfo_script_anim_pool: u8; fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut charinfo_script_anim_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add(a0.cast(), a1.cast_const()) }
     rs_files_sp_add(&raw mut charinfo_script_anim_pool, a0)
 }
 
@@ -97,7 +101,8 @@ pub unsafe extern "C" fn path_assets_living_list() -> *mut u8 {
 /// `void path_assets_TextFile_ParseString(TextFile *tf, char *buf, int max, char open, char close) { tf->ParseString(buf, max, open, close); }`: the result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_TextFile_ParseString(a0: *mut u8, a1: *mut u8, a2: i32, a3: i8, a4: i8) {
-    extern "C" { fn rs_parse_strings_ParseString(a0: *mut u8, a1: *mut u8, a2: i32, a3: i8, a4: i8) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(a0: *mut u8, a1: *mut u8, a2: i32, a3: i8, a4: i8) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(a0.cast(), a1.cast(), a2, a3, a4) }
     rs_parse_strings_ParseString(a0, a1, a2, a3, a4);
 }
 
@@ -106,14 +111,16 @@ pub unsafe extern "C" fn path_assets_TextFile_ParseString(a0: *mut u8, a1: *mut 
 /// `return ::operator new[](size);`
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_operator_new_array(size: usize) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     rs_allocators_new(size as u64)
 }
 
 /// `return f->read(buf, len, 0, 0);`
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_File_read(f: *mut u8, buf: *mut u8, len: i32) -> i32 {
-    extern "C" { fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32 { crate::vfile::rs_vfile_File_read(f.cast(), buf.cast(), len, min_ver, unused) }
     rs_vfile_File_read(f, buf, len, 0, 0)
 }
 
@@ -152,9 +159,10 @@ pub unsafe extern "C" fn path_assets_navpoint_at(i: i32) -> *mut u8 {
 #[no_mangle]
 pub unsafe extern "C" fn path_assets_skeleton_new(filename: *const u8, name: *const u8, is_state: bool, unused: i32, root_rotation: bool) -> *mut u8 {
     extern "C" {
-        fn rs_allocators_new(size: u64) -> *mut u8;
         fn rs_object_life_skeleton_ctor(p: *mut u8, filename: *const u8, name: *const u8, is_state: bool, unused: i32, root_rotation: bool);
     }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     let p = rs_allocators_new(0xd0);
     rs_object_life_skeleton_ctor(p, filename, name, is_state, unused, root_rotation);
     p

@@ -76,10 +76,7 @@ extern "C" {
     fn _stricmp(a: *const u8, b: *const u8) -> i32;
 
     // File (recorded and replayed in --rust-check)
-    #[link_name = "rs_vfile_File_open"] fn bitmaps_f_open(f: *mut File, name: *const u8, mode: i32, path_id: i32) -> i32;
-    #[link_name = "rs_vfile_File_close"] fn bitmaps_f_close(f: *mut File) -> i32;
     #[link_name = "rs_vfile_File_error"] fn bitmaps_f_error(f: *mut File) -> i32;
-    #[link_name = "rs_vfile_File_seek"] fn bitmaps_f_seek(f: *mut File, pos: i32, origin: i32) -> i32;
     fn bitmaps_f_size(f: *mut File) -> i32;
     #[link_name = "rs_vfile_File_tell"] fn bitmaps_f_tell(f: *mut File) -> i32;
     fn bitmaps_f_read(f: *mut File, buf: *mut u8, len: i32) -> i32;
@@ -91,7 +88,6 @@ extern "C" {
     fn bitmaps_f_exists(name: *const u8, path_id: i32) -> i32;
     // the heap
     fn bitmaps_h_new(size: usize) -> *mut u8;
-    #[link_name = "rs_allocators_delete_array"] fn bitmaps_h_delete(p: *mut u8);
     // the world
     #[link_name = "rs_gr2d_mark_texture_dirty"] fn bitmaps_w_gr_mark_texture_dirty(bm: i32);
     #[link_name = "rs_gr2d_tcache_free"] fn bitmaps_w_gr_tcache_free(bm: i32);
@@ -120,6 +116,14 @@ extern "C" {
     fn bitmaps_fr_m2v_read_header(name: *const u8, w: *mut i32, h: *mut i32) -> i32;
     fn bitmaps_fr_m2v_read_bitmap(name: *const u8, data: *mut *mut u8) -> i32;
 }
+#[inline(always)]
+unsafe fn bitmaps_f_open(f: *mut File, name: *const u8, mode: i32, path_id: i32) -> i32 { crate::vfile::rs_vfile_File_open(f.cast(), name, mode, path_id) }
+#[inline(always)]
+unsafe fn bitmaps_f_close(f: *mut File) -> i32 { crate::vfile::rs_vfile_File_close(f.cast()) }
+#[inline(always)]
+unsafe fn bitmaps_f_seek(f: *mut File, pos: i32, origin: i32) -> i32 { crate::vfile::rs_vfile_File_seek(f.cast(), pos, origin) }
+#[inline(always)]
+unsafe fn bitmaps_h_delete(p: *mut u8) { crate::allocators::rs_allocators_delete_array(p.cast()) }
 
 #[inline(always)]
 unsafe fn ent(index: i32) -> *mut Entry {

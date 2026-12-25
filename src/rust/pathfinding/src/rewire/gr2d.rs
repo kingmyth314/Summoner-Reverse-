@@ -6,7 +6,8 @@
 /// `void gr2d_cb_print_to_console(const char *text) { print_to_console(text, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn gr2d_cb_print_to_console(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
@@ -354,7 +355,8 @@ pub unsafe extern "C" fn gr2d_cb_other_get_video_memory_mb() -> i32 {
 /// `int gr2d_cb_bm_create(int format, int w, int h, ushort *bits) { return bm_create(format, w, h, bits, NULL, -1); }`
 #[no_mangle]
 pub unsafe extern "C" fn gr2d_cb_bm_create(format: i32, w: i32, h: i32, bits: *mut u16) -> i32 {
-    extern "C" { fn rs_bitmaps_create(format: i32, w: i32, h: i32, data: *mut u16, palette: *mut u8, a6: i32) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_bitmaps_create(format: i32, w: i32, h: i32, data: *mut u16, palette: *mut u8, a6: i32) -> i32 { crate::bitmaps::rs_bitmaps_create(format, w, h, data.cast(), palette, a6) }
     rs_bitmaps_create(format, w, h, bits, core::ptr::null_mut(), -1)
 }
 

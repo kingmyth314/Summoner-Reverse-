@@ -7,14 +7,17 @@ use core::ptr::null_mut;
 /// `void rs_late_bosses_cb_bone_world_transform(Character *c, int bone, matrix *inst_orient, vector3 *inst_pos, matrix *out_orient, vector3 *out_pos) { c->instance->get_bone_world_transform(bone, inst_ori`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_late_bosses_cb_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8) {
-    extern "C" { fn rs_ci_get_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8) { crate::character_instance::rs_ci_get_bone_world_transform(a0.cast(), a1, a2.cast(), a3.cast(), a4.cast(), a5.cast()) }
     rs_ci_get_bone_world_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3, a4, a5)
 }
 
 /// `void rs_late_bosses_cb_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_late_bosses_cb_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
@@ -103,8 +106,7 @@ pub unsafe extern "C" fn rs_late_bosses_cb_mp_send_swi_boss(c: *mut u8, mode: i3
 /// `void rs_late_bosses_cb_spell_cast_execute(Character *caster, int spell, int target) { spell_cast_execute(caster, spell, target, NULL, -1, 0, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_late_bosses_cb_spell_cast_execute(caster: *mut u8, spell: i32, target: i32) {
-    extern "C" {
-        fn rs_object_life_spell_cast_execute(caster: *mut u8, spell: i32, target: i32, p: *mut u8, layer: i32, a: i32, source_type: i32, b: i32);
-    }
+    #[inline(always)]
+    unsafe fn rs_object_life_spell_cast_execute(caster: *mut u8, spell: i32, target: i32, p: *mut u8, layer: i32, a: i32, source_type: i32, b: i32) { crate::object_life::rs_object_life_spell_cast_execute(caster, spell, target, p.cast(), layer, a, source_type, b) }
     rs_object_life_spell_cast_execute(caster, spell, target, null_mut(), -1, 0, 0, 0)
 }

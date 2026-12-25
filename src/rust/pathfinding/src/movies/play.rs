@@ -36,13 +36,14 @@ extern "C" {
     fn mv_d3d_restore();
     fn mv_d3d_unlock();
     fn mv_d3d_desc(dest: *mut *mut c_void, pitch: *mut c_int, pf: *mut u32);
-    #[link_name = "_Znay"] fn mv_new_pixels(n: usize) -> *mut u8;
     #[link_name = "rs_allocators_delete_array"] fn mv_delete_pixels(p: *mut u8);
     fn mv_bm_create(format: c_int, w: c_int, h: c_int, pixels: *mut u8) -> c_int;
     #[link_name = "rs_bitmaps_release"] fn mv_bm_release(bm: c_int);
     #[link_name = "rs_gr2d_mark_texture_dirty"] fn mv_mark_texture_dirty(bm: c_int);
     fn mv_gr_bitmap_ui(bm: c_int, x: c_int, y: c_int);
 }
+#[inline(always)]
+unsafe fn mv_new_pixels(n: usize) -> *mut u8 { crate::repro_host::operator_new_array(n).cast() }
 
 use super::{BinkClose, BinkCopyToBuffer, BinkDoFrame, BinkNextFrame, BinkOpen, BinkOpenDirectSound, BinkSetSoundSystem, BinkWait};
 

@@ -6,9 +6,8 @@ use super::lay::*;
 use super::maths;
 use super::*;
 
-extern "C" {
-    #[link_name = "rs_vq_q_normalize"] fn object_life_cb_quat_normalize(q: *mut f32);
-}
+#[inline(always)]
+unsafe fn object_life_cb_quat_normalize(q: *mut f32) { crate::vecquat::rs_vq_q_normalize(q.cast()) }
 
 // cutscene_camera_sequence (64-bit): vtable, state, the shot fields, pos (+0x44) and orient (+0x50).
 const CS_POS: usize = 0x44;
@@ -80,22 +79,30 @@ pub unsafe extern "C" fn rs_object_life_fx_summon_hook(_fx: *mut u8, _arg: i32) 
 // ---- gr_screenshot (vsdk/gr.cpp) -----------------------------------------------------------------------------------
 extern "C" {
     static mut gr_screen: u8; // gr__Screen
-    #[link_name = "rs_allocators_new"] fn object_life_cb_new_array(n: usize) -> *mut u8;
     fn object_life_cb_delete_array(p: *mut u8);
-    #[link_name = "rs_gr2d_read_backbuffer"] fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32;
     fn object_life_cb_screenshot_error();
     #[link_name = "rs_bitmaps_tga_rle_encode_row"] fn object_life_cb_tga_rle_encode_row(dst: *mut u8, src: *mut u8, dst_bpp: i32, src_bpp: i32, row_bytes: i32) -> i32;
     #[link_name = "rs_bitmaps_jpeg_write_file"] fn object_life_cb_jpeg_write_file(name: *const i8, rgb: *mut u8, w: i32, h: i32);
-    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut u8);
-    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut u8);
-    #[link_name = "rs_vfile_File_open"] fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32;
     #[link_name = "rs_vfile_File_write_uint8"] fn object_life_cb_file_write_uint8(f: *mut u8, v: u8);
-    #[link_name = "rs_vfile_File_write_uint16"] fn object_life_cb_file_write_uint16(f: *mut u8, v: u16);
-    #[link_name = "rs_vfile_File_write"] fn object_life_cb_file_write(f: *mut u8, buf: *const u8, len: i32);
-    #[link_name = "rs_vfile_File_close"] fn object_life_cb_file_close(f: *mut u8) -> i32;
     fn strcpy(d: *mut i8, s: *const i8) -> *mut i8;
     fn strcat(d: *mut i8, s: *const i8) -> *mut i8;
 }
+#[inline(always)]
+unsafe fn object_life_cb_new_array(n: usize) -> *mut u8 { crate::allocators::rs_allocators_new(n as _).cast() }
+#[inline(always)]
+unsafe fn object_life_cb_read_backbuffer(x: i32, y: i32, w: i32, h: i32, buf: *mut u8) -> i32 { crate::gr2d::rs_gr2d_read_backbuffer(x, y, w, h, buf.cast()) }
+#[inline(always)]
+unsafe fn file_objects_File_ctor(p: *mut u8) { crate::file_objects::rs_file_objects_File_ctor(p.cast()) }
+#[inline(always)]
+unsafe fn file_objects_File_dtor(p: *mut u8) { crate::file_objects::rs_file_objects_File_dtor(p.cast()) }
+#[inline(always)]
+unsafe fn object_life_cb_file_open(f: *mut u8, name: *const i8, mode: i32, path_id: i32) -> i32 { crate::vfile::rs_vfile_File_open(f.cast(), name.cast(), mode, path_id) }
+#[inline(always)]
+unsafe fn object_life_cb_file_write_uint16(f: *mut u8, v: u16) { crate::vfile::rs_vfile_File_write_uint16(f.cast(), v) }
+#[inline(always)]
+unsafe fn object_life_cb_file_write(f: *mut u8, buf: *const u8, len: i32) { crate::vfile::rs_vfile_File_write(f.cast(), buf.cast(), len) }
+#[inline(always)]
+unsafe fn object_life_cb_file_close(f: *mut u8) -> i32 { crate::vfile::rs_vfile_File_close(f.cast()) }
 const GS_CLIP_WIDTH: usize = 0x34;
 const GS_CLIP_HEIGHT: usize = 0x38;
 const GS_CLIP_LEFT: usize = 0x44;
@@ -229,9 +236,10 @@ pub unsafe extern "C" fn rs_object_life_cutscene_camera_sequence_ctor(_p: *mut u
 
 // ---- snd_file_exists (vsdk/unnamed_snd_0x5204c0.cpp) ----------------------------------------------------------------
 extern "C" {
-    #[link_name = "rs_vfile_File_find"] fn object_life_cb_file_find(f: *mut u8, name: *const i8, path_id: i32) -> bool;
     fn strrchr(s: *const i8, c: i32) -> *const i8;
 }
+#[inline(always)]
+unsafe fn object_life_cb_file_find(f: *mut u8, name: *const i8, path_id: i32) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path_id) }
 /// snd_file_exists 0x5219a0: the name after its last backslash, searched in every path (9999999); its File is the C++
 /// object, built and destroyed through helper_a's C names around the search.
 #[no_mangle]

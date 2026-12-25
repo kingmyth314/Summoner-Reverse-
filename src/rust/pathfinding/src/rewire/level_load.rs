@@ -10,7 +10,8 @@ use crate::glue::cfmt;
 /// `int level_load_f_open(File *f, const char *name) { return f->open(name, 1, PATH_ANY); }`: argument 3 = 1; argument 4 = 9999999.
 #[no_mangle]
 pub unsafe extern "C" fn level_load_f_open(a0: *mut u8, a1: *mut u8) -> i32 {
-    extern "C" { fn rs_vfile_File_open(a0: *mut u8, a1: *mut u8, a2: i32, a3: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_open(a0: *mut u8, a1: *mut u8, a2: i32, a3: i32) -> i32 { crate::vfile::rs_vfile_File_open(a0.cast(), a1.cast_const(), a2, a3) }
     rs_vfile_File_open(a0, a1, 1, 9999999)
 }
 
@@ -129,7 +130,8 @@ pub unsafe extern "C" fn level_load_r_pool_alloc(a0: i32) -> *mut u8 {
 /// `int level_load_t_open(TextFile *tf, const char *name) { return tf->Open(name, 9999999); }`: argument 3 = 9999999.
 #[no_mangle]
 pub unsafe extern "C" fn level_load_t_open(a0: *mut u8, a1: *mut u8) -> i32 {
-    extern "C" { fn rs_file_objects_TextFile_Open(a0: *mut u8, a1: *mut u8, a2: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_Open(a0: *mut u8, a1: *mut u8, a2: i32) -> i32 { crate::file_objects::rs_file_objects_TextFile_Open(a0.cast(), a1.cast_const().cast(), a2) }
     rs_file_objects_TextFile_Open(a0, a1, 9999999)
 }
 
@@ -143,7 +145,8 @@ pub unsafe extern "C" fn level_load_f_check_version(f: *mut u8, v: i32) -> i32 {
 /// `int level_load_f_read(File *f, void *buf, int len) { return f->read(buf, len, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_f_read(f: *mut u8, buf: *mut u8, len: i32) -> i32 {
-    extern "C" { fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32 { crate::vfile::rs_vfile_File_read(f.cast(), buf.cast(), len, min_ver, unused) }
     rs_vfile_File_read(f, buf, len, 0, 0)
 }
 
@@ -192,7 +195,8 @@ pub unsafe extern "C" fn level_load_f_sync_vector_array(f: *mut u8, v: *mut u8, 
 /// `void *level_load_h_new_array(size_t size) { if (!replaying() || get_current_mempool() != NULL) return ::operator new[](size); if (next_block < num_blocks && blocks[next_block].size == size) return blocks[next_block++].p; rg_note(rec_check, " allocation %d: rs %llu bytes, cpp %llu;", next_block, (unsigned long long)size, next_block < num_blocks ? (unsigned long long)blocks[next_block].size : 0ull); next_block = num_blocks; return calloc(1, size ? size : 1); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_h_new_array(size: usize) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: usize) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: usize) -> *mut u8 { crate::allocators::rs_allocators_new(size as _).cast() }
     // no replay in a retired build: the first line only
     rs_allocators_new(size)
 }
@@ -272,7 +276,9 @@ pub unsafe extern "C" fn level_load_r_quat_from_matrix(q: *mut [f32; 4], m: *mut
 /// `void level_load_r_set_pool(int on) { set_current_mempool(on ? &level_mempool : NULL); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_r_set_pool(on: i32) {
-    extern "C" { static mut level_mempool: u8; fn rs_allocators_set_current_mempool(pool: *mut u8); }
+    extern "C" { static mut level_mempool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_allocators_set_current_mempool(pool: *mut u8) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
     rs_allocators_set_current_mempool(if on != 0 { &raw mut level_mempool } else { null_mut() })
 }
 
@@ -307,21 +313,24 @@ pub unsafe extern "C" fn level_load_r_timer_ctor(p: *mut u8) {
 /// `int level_load_t_accept(TextFile *tf, const char *s) { return tf->Accept(s); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_t_accept(tf: *mut u8, s: *mut u8) -> i32 {
-    extern "C" { fn rs_parse_strings_Accept(tf: *mut u8, s: *mut u8) -> bool; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_Accept(tf: *mut u8, s: *mut u8) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s.cast_const().cast()) }
     rs_parse_strings_Accept(tf, s) as i32
 }
 
 /// `void level_load_t_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_t_parse_string(tf: *mut u8, buf: *mut u8, size: i32) {
-    extern "C" { fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut u8, size: i32, open_quote: i8, close_quote: i8) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut u8, size: i32, open_quote: i8, close_quote: i8) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest.cast(), size, open_quote, close_quote) }
     rs_parse_strings_ParseString(tf, buf, size, b'"' as i8, b'"' as i8);
 }
 
 /// `int level_load_t_peek(TextFile *tf, const char *s) { return tf->Peek(s); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_t_peek(tf: *mut u8, s: *mut u8) -> i32 {
-    extern "C" { fn rs_parse_strings_Peek(tf: *mut u8, s: *mut u8) -> bool; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_Peek(tf: *mut u8, s: *mut u8) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s.cast_const().cast()) }
     rs_parse_strings_Peek(tf, s) as i32
 }
 
@@ -363,7 +372,8 @@ pub unsafe extern "C" fn level_load_w_bm_get_dimensions(bm: i32, w: *mut u8, h: 
 /// `int level_load_w_bm_load(const char *name, int path, int flags) { W_INT(bm_load, hi(hi(hs(FNV0, name), path), flags), bm_load(name, path, flags)) }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_w_bm_load(name: *mut u8, path: i32, flags: i32) -> i32 {
-    extern "C" { fn rs_bitmaps_load(name: *mut u8, path: i32, flags: i32) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_bitmaps_load(name: *mut u8, path: i32, flags: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast_const(), path, flags) }
     rs_bitmaps_load(name, path, flags)
 }
 
@@ -405,7 +415,8 @@ pub unsafe extern "C" fn level_load_w_effects_reset_level() {
 /// `void level_load_w_file_find_files(file_find_list *list, int path, const char *pattern, int flags, void *cb) { ll_call c(K_file_find_files, hi(hi(hi(hs(FNV0, pattern), path), flags), (long long)(size_t)cb)); if (c.live) file_find_files(list, path, pattern, flags, cb); void *first = list->next == list ? NULL : list->next, *last = list->prev; c.aux_p(0, &first); c.aux_p(1, &last); if (!c.live) { if (first) { list->next = (file_find_node *)first; list->prev = (file_find_node *)last; list->next->prev = (file_find_node *)list; list->prev->next = (file_find_node *)list; } else list->next = list->prev = (file_find_node *)list; } }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_w_file_find_files(list: *mut u8, path: i32, pattern: *mut u8, flags: i32, cb: *mut u8) {
-    extern "C" { fn rs_vfile_file_find_files(list: *mut u8, path: i32, pattern: *mut u8, flags: i32, cb: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_vfile_file_find_files(list: *mut u8, path: i32, pattern: *mut u8, flags: i32, cb: *mut u8) { crate::vfile::rs_vfile_file_find_files(list.cast(), path, pattern.cast_const(), flags, core::mem::transmute(cb)) }
     rs_vfile_file_find_files(list, path, pattern, flags, cb)
 }
 
@@ -454,7 +465,8 @@ pub unsafe extern "C" fn level_load_w_gr_get_font_height(font: i32) -> i32 {
 /// `void level_load_w_gr_get_string_size(int *w, int *h, const char *s, int len, int font) { ll_call c(K_gr_get_string_size, hi(hi(hs(FNV0, s), len), font)); if (c.live) gr_get_string_size(w, h, s, len, font); c.aux(0, w); c.aux(1, h); }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_w_gr_get_string_size(w: *mut u8, h: *mut u8, s: *mut u8, len: i32, font: i32) {
-    extern "C" { fn rs_gr2d_get_string_size(w: *mut u8, h: *mut u8, s: *mut u8, len: i32, font: i32); }
+    #[inline(always)]
+    unsafe fn rs_gr2d_get_string_size(w: *mut u8, h: *mut u8, s: *mut u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w.cast(), h.cast(), s.cast_const().cast(), len, font) }
     rs_gr2d_get_string_size(w, h, s, len, font)
 }
 
@@ -621,7 +633,8 @@ pub unsafe extern "C" fn level_load_w_os_poll() {
 /// `void level_load_w_print_to_console(const char *s, int flags) { W_VOID(print_to_console, hi(hs(FNV0, s), flags), print_to_console(s, flags)) }`
 #[no_mangle]
 pub unsafe extern "C" fn level_load_w_print_to_console(s: *mut u8, flags: i32) {
-    extern "C" { fn rs_engine_misc_print_to_console(s: *mut u8, flags: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(s: *mut u8, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(s.cast_const(), flags) }
     rs_engine_misc_print_to_console(s, flags)
 }
 

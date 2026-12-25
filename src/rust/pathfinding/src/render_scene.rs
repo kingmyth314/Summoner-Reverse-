@@ -776,7 +776,6 @@ mod game {
         fn render_scene_cb_print(s: *const c_char);
         fn render_scene_cb_mp_state() -> c_int;
         fn render_scene_cb_cutscene_flags() -> u32;
-        #[link_name = "rs_game_misc_cutscene_script_table"] fn render_scene_cb_cutscene_script_table() -> *const c_char;
         fn render_scene_cb_level_filename() -> *const c_char;
         #[link_name = "rs_level_load_game_is_paused"] fn render_scene_cb_game_is_paused() -> bool;
         fn render_scene_cb_conversation_idle() -> bool;
@@ -784,30 +783,16 @@ mod game {
         fn render_scene_cb_find_speaker(name: *const c_char) -> P;
         fn render_scene_cb_camera_set_mode(mode: c_int);
         #[link_name = "rs_living_from_handle"] fn render_scene_cb_living_from_handle(h: c_int) -> P;
-        #[link_name = "rs_player_from_handle"] fn render_scene_cb_player_from_handle(h: c_int) -> P;
-        #[link_name = "rs_char_motion_is_in_view"] fn render_scene_cb_char_in_view(c: P, scale: f32) -> bool;
         #[link_name = "rs_obj_is_dead_type"] fn render_scene_cb_char_dead_type(c: P) -> bool;
         #[link_name = "rs_char_motion_get_move_fade_alpha"] fn render_scene_cb_char_fade_alpha(c: P) -> u8;
         #[link_name = "rs_char_motion_shown_height"] fn render_scene_cb_char_shown_height(c: P) -> f32;
-        #[link_name = "rs_char_records_get_team"] fn render_scene_cb_char_team(c: P) -> c_int;
-        #[link_name = "rs_char_harm_get_max_stat"] fn render_scene_cb_char_max_stat(c: P, stat: c_int) -> c_int;
-        #[link_name = "rs_char_records_display_name"] fn render_scene_cb_char_display_name(c: P, out: *mut c_char);
         fn render_scene_cb_char_model_prefix(c: P) -> *const c_char;
         #[link_name = "rs_character_wearing_servant_disguise"] fn render_scene_cb_char_servant_disguise(c: P) -> bool;
         #[link_name = "rs_item_obj_is_in_view"] fn render_scene_cb_item_in_view(o: P) -> bool;
         #[link_name = "rs_container_is_in_view"] fn render_scene_cb_container_in_view(o: P) -> bool;
-        #[link_name = "rs_ci_get_bounding_sphere"] fn render_scene_cb_inst_bounding_sphere(inst: P, centre: *mut V3, radius: *mut f32);
-        #[link_name = "rs_ci_get_bone_world_transform"] fn render_scene_cb_inst_bone_world(inst: P, bone: c_int, o: *mut M3, p: *mut V3, out_o: *mut M3, out_p: *mut V3);
-        #[link_name = "rs_ci_get_bone_transform"] fn render_scene_cb_inst_bone(inst: P, pos: *mut V3, orient: *mut M3, bone: c_int);
         fn render_scene_cb_inst_mesh_tag(inst: P, name: *const c_char) -> c_int;
-        #[link_name = "rs_lights_ci_render"] fn render_scene_cb_inst_render(inst: P, pos: *mut V3, orient: *mut M3, light: *mut LightDesc);
         #[link_name = "rs_characterinfo_charinfo_get_multi_appearance"] fn render_scene_cb_multi_appearance(info: P) -> P;
-        #[link_name = "rs_gr3d_light_desc_reset"] fn render_scene_cb_light_desc_reset(l: *mut LightDesc);
-        #[link_name = "rs_ca_mesh_set_mesh"] fn render_scene_cb_ca_set_mesh(mesh: P);
-        #[link_name = "rs_ca_mesh_render_mesh"] fn render_scene_cb_ca_render_mesh(pos: *mut V3, orient: *mut M3, light: *mut LightDesc);
         #[link_name = "rs_mem_time_gt_SetTimeout"] fn render_scene_cb_timer_set(t: *mut i32, ms: c_int);
-        #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn render_scene_cb_timer_elapsed_ms(t: *mut i32) -> c_int;
-        #[link_name = "rs_mem_time_gt_elapsed"] fn render_scene_cb_timer_elapsed(t: *mut i32) -> bool;
         #[link_name = "rs_effect_mem_effect_get_base"] fn render_scene_cb_effect_base(id: c_int) -> P;
         #[link_name = "rs_vfx_setup_render_state"] fn render_scene_cb_vfx_setup_state(alpha: *mut u8, vi: P);
         #[link_name = "rs_vfx_render_state_reset"] fn render_scene_cb_vfx_reset_state();
@@ -818,7 +803,6 @@ mod game {
         #[link_name = "rs_goals_doors_door_from_lobj"] fn render_scene_cb_door_from_lobj(l: P) -> P;
         fn render_scene_cb_raycast(lobj: c_int, ray: *mut Ray, hit: *mut Hit);
         #[link_name = "rs_goals_doors_level_vis_record_find"] fn render_scene_cb_vis_record_find(name: *const c_char) -> P;
-        #[link_name = "rs_scene_effects_lamp_glow_add"] fn render_scene_cb_glow_add(pos: *const V3, radius: f32) -> c_int;
         #[link_name = "rs_scene_effects_lamp_glow_set"] fn render_scene_cb_glow_set(g: c_int, pos: *const V3, radius: f32);
         #[link_name = "rs_scene_effects_lamp_glow_draw"] fn render_scene_cb_glow_draw(g: c_int);
         #[link_name = "rs_scene_effects_lamp_glow_fade_out"] fn render_scene_cb_glow_fade_out(g: c_int, t: f32);
@@ -848,23 +832,13 @@ mod game {
         fn render_scene_cb_mempool_level(on: bool);
         fn render_scene_cb_new_lobj_states(n: c_int) -> P;
         fn render_scene_cb_new_lobj_glows(n: c_int) -> P;
-        #[link_name = "rs_vfile_file_strip_ext"] fn render_scene_cb_strip_ext(out: *mut c_char, name: *const c_char);
         fn render_scene_cb_tf_ctor(tf: *mut TextFileBuf);
         fn render_scene_cb_tf_dtor(tf: *mut TextFileBuf);
-        #[link_name = "rs_file_objects_TextFile_Open"] fn render_scene_cb_tf_open(tf: *mut TextFileBuf, name: *const c_char, path: c_int) -> c_int;
-        #[link_name = "rs_parse_strings_Close"] fn render_scene_cb_tf_close(tf: *mut TextFileBuf);
-        #[link_name = "rs_parse_strings_Accept"] fn render_scene_cb_tf_accept(tf: P, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Peek"] fn render_scene_cb_tf_peek(tf: P, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Expect"] fn render_scene_cb_tf_expect(tf: P, s: *const c_char);
         fn render_scene_cb_tf_string(tf: P, out: *mut c_char, size: c_int);
-        #[link_name = "rs_parse_strings_ParseFloat"] fn render_scene_cb_tf_float(tf: P) -> f32;
         #[link_name = "rs_bitmaps_get_dimensions"] fn render_scene_cb_bm_dimensions(bm: c_int, w: *mut c_int, h: *mut c_int);
         #[link_name = "rs_bitmaps_set_reduce_textures"] fn render_scene_cb_bm_reduce(on: bool);
         fn render_scene_cb_gr_rotate_vertex(v: *mut Vertex, p: *const V3);
         fn render_scene_cb_gr_project_vertex(v: *mut Vertex);
-        #[link_name = "rs_gr3d_cull_sphere"] fn render_scene_cb_gr_cull_sphere(p: *const V3, r: f32, ignore_far: bool) -> bool;
-        #[link_name = "rs_gr3d_cull_bounding_box"] fn render_scene_cb_gr_cull_box(a: *mut V3, b: *mut V3) -> bool;
-        #[link_name = "rs_gr3d_get_eye"] fn render_scene_cb_gr_get_eye(p: *mut V3, o: *mut M3);
         #[link_name = "rs_gr3d_get_view_fov"] fn render_scene_cb_gr_get_view_fov(h: *mut f32, v: *mut f32);
         #[link_name = "rs_gr2d_get_clip"] fn render_scene_cb_gr_get_clip(x: *mut c_int, y: *mut c_int, w: *mut c_int, h: *mut c_int);
         #[link_name = "rs_gr2d_reset_clip"] fn render_scene_cb_gr_reset_clip();
@@ -881,13 +855,66 @@ mod game {
         fn render_scene_cb_gr_string_size(w: *mut c_int, h: *mut c_int, s: *const c_char);
         fn render_scene_cb_gr_set_texture(bm: c_int);
         fn render_scene_cb_gr_line_quad_3d(a: *const V3, b: *const V3, width: f32);
-        #[link_name = "rs_gr3d_start_instance"] fn render_scene_cb_gr_start_instance(p: *const V3, o: *const M3, lighting: c_int);
         #[link_name = "rs_gr3d_stop_instance"] fn render_scene_cb_gr_stop_instance();
         fn render_scene_cb_gr_zbuffer_clear();
         #[link_name = "rs_gr3d_buf_flush"] fn render_scene_cb_gr_poly_flush();
         fn render_scene_cb_gr_set_antialias(on: bool);
         #[link_name = "rs_gr2d_set_gamma"] fn render_scene_cb_gr_set_gamma(g: f32);
     }
+    #[inline(always)]
+    unsafe fn render_scene_cb_cutscene_script_table() -> *const c_char { crate::game_misc::cutscene::rs_game_misc_cutscene_script_table().cast_const().cast() }
+    #[inline(always)]
+    unsafe fn render_scene_cb_player_from_handle(h: c_int) -> P { crate::player::rs_player_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn render_scene_cb_char_in_view(c: P, scale: f32) -> bool { crate::char_motion::rs_char_motion_is_in_view(c.cast(), scale) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_char_team(c: P) -> c_int { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_char_max_stat(c: P, stat: c_int) -> c_int { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_char_display_name(c: P, out: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), out) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_inst_bounding_sphere(inst: P, centre: *mut V3, radius: *mut f32) { crate::character_instance::rs_ci_get_bounding_sphere(inst.cast(), centre.cast(), radius) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_inst_bone_world(inst: P, bone: c_int, o: *mut M3, p: *mut V3, out_o: *mut M3, out_p: *mut V3) { crate::character_instance::rs_ci_get_bone_world_transform(inst.cast(), bone, o.cast(), p.cast(), out_o.cast(), out_p.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_inst_bone(inst: P, pos: *mut V3, orient: *mut M3, bone: c_int) { crate::character_instance::rs_ci_get_bone_transform(inst.cast(), pos.cast(), orient.cast(), bone) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_inst_render(inst: P, pos: *mut V3, orient: *mut M3, light: *mut LightDesc) { crate::lights::rs_lights_ci_render(inst, pos.cast(), orient.cast(), light.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_light_desc_reset(l: *mut LightDesc) { crate::gr3d::rs_gr3d_light_desc_reset(l.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_ca_set_mesh(mesh: P) { crate::ca_mesh::rs_ca_mesh_set_mesh(mesh.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_ca_render_mesh(pos: *mut V3, orient: *mut M3, light: *mut LightDesc) { crate::ca_mesh::rs_ca_mesh_render_mesh(pos.cast(), orient.cast(), light.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_timer_elapsed_ms(t: *mut i32) -> c_int { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_glow_add(pos: *const V3, radius: f32) -> c_int { crate::scene_effects::snow::rs_scene_effects_lamp_glow_add(pos.cast(), radius) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_strip_ext(out: *mut c_char, name: *const c_char) { crate::vfile::rs_vfile_file_strip_ext(out.cast(), name.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_open(tf: *mut TextFileBuf, name: *const c_char, path: c_int) -> c_int { crate::file_objects::rs_file_objects_TextFile_Open(tf.cast(), name, path) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_close(tf: *mut TextFileBuf) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_accept(tf: P, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_peek(tf: P, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_expect(tf: P, s: *const c_char) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_tf_float(tf: P) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_gr_cull_sphere(p: *const V3, r: f32, ignore_far: bool) -> bool { crate::gr3d::rs_gr3d_cull_sphere(p.cast(), r, ignore_far) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_gr_cull_box(a: *mut V3, b: *mut V3) -> bool { crate::gr3d::rs_gr3d_cull_bounding_box(a.cast_const().cast(), b.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_gr_get_eye(p: *mut V3, o: *mut M3) { crate::gr3d::rs_gr3d_get_eye(p.cast(), o.cast()) }
+    #[inline(always)]
+    unsafe fn render_scene_cb_gr_start_instance(p: *const V3, o: *const M3, lighting: c_int) { crate::gr3d::rs_gr3d_start_instance(p.cast(), o.cast(), lighting) }
     use crate::glue::cfmt::{atoi, sprintf};
 
     // ---- Small accessors -----------------------------------------------------------------------------------------

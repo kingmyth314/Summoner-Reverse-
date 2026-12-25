@@ -63,7 +63,8 @@ unsafe fn timer_of(t: i32) -> *mut i32 {
 /// `file_find_files(list, path_id, pattern, flags, 0);`
 #[no_mangle]
 pub unsafe extern "C" fn saveload_cb_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32) {
-    extern "C" { fn rs_vfile_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32, cb: *const c_void); }
+    #[inline(always)]
+    unsafe fn rs_vfile_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32, cb: *const c_void) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(cb)) }
     rs_vfile_file_find_files(list, path_id, pattern, flags, core::ptr::null())
 }
 

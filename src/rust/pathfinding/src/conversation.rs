@@ -423,15 +423,11 @@ mod game {
         #[link_name = "rs_allocators_NoRlsAllocPool_InitBlocks"] fn rs_conversation_cb_pool_init_blocks(pool: *mut u64, size: i32, grow: bool) -> i32;
         fn rs_conversation_cb_storage_error();
         #[link_name = "rs_object_life_empty_function"] fn rs_conversation_cb_empty_function();
-        #[link_name = "rs_allocators_NoRlsAllocPool_Reset"] fn rs_conversation_cb_pool_reset(pool: *mut u64);
         #[link_name = "rs_allocators_NoRlsAllocPool_Release"] fn rs_conversation_cb_pool_release(pool: *mut u64);
-        #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn rs_conversation_cb_pool_alloc(pool: *mut u64, size: i32) -> *mut u8;
         #[link_name = "rs_dialogue_speaker_init"] fn rs_conversation_cb_speaker_init(s: *mut Speaker, name: *const c_char);
         #[link_name = "rs_dialogue_topic_init"] fn rs_conversation_cb_topic_init(t: *mut Topic, name: *const c_char, text: *const c_char);
         #[link_name = "rs_dialogue_refresh_topic_flags"] fn rs_conversation_cb_refresh_topic_flags(s: *mut Speaker);
-        #[link_name = "rs_dialogue_find_topic"] fn rs_conversation_cb_find_topic(s: *mut Speaker, name: *const c_char) -> *mut Topic;
         #[link_name = "rs_ls_core_quest_journal_set_entry"] fn rs_conversation_cb_quest_journal_set_entry(quest: i32, value: i32);
-        #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_conversation_cb_name_hash_nocase(s: *const c_char) -> u32;
         #[link_name = "rs_tables_game_frame_conversation_parse_table"] fn rs_conversation_cb_parse_table(db: *mut Conversation, script: *const c_char) -> i32;
         #[link_name = "rs_ls_core_level_script_find"] fn rs_conversation_cb_level_script_find(name: *const c_char) -> i32;
         #[link_name = "rs_ls_core_level_script_find_index"] fn rs_conversation_cb_level_script_find_index(level: i32, name: *const c_char) -> i32;
@@ -442,15 +438,11 @@ mod game {
         fn rs_conversation_cb_sg_get_speaker_bit(level: i32, slot: i32, s: *const c_char, kind: i32) -> i32;
         fn rs_conversation_cb_sg_get_topic_bit(level: i32, slot: i32, s: *const c_char, t: *const c_char, kind: i32) -> i32;
         fn rs_conversation_cb_xstr(id: i32) -> *const c_char;
-        #[link_name = "rs_parse_strings_stristr"] fn rs_conversation_cb_stristr(s: *const c_char, word: *const c_char) -> *const c_char;
         #[link_name = "rs_dialogue_topic_box_add_kind3"] fn rs_conversation_cb_topic_box_add_kind3(t: *mut Topic) -> i32;
         // conversationctl.cpp's
-        #[link_name = "rs_char_motion_move_finished"] fn rs_conversation_cb_move_finished(c: *mut u8, mv: i32) -> bool;
         #[link_name = "rs_char_motion_pick_talk_move"] fn rs_conversation_cb_pick_talk_move(c: *mut u8) -> i32;
-        #[link_name = "rs_char_motion_play_move"] fn rs_conversation_cb_play_move(c: *mut u8, mv: i32, speed: f32, keep: bool, clear: bool, held: bool) -> i32;
         fn rs_conversation_cb_last_visible_line() -> i32;
         fn rs_conversation_cb_first_visible_line() -> i32;
-        #[link_name = "rs_char_records_display_name"] fn rs_conversation_cb_get_display_name(c: *mut u8, buf: *mut c_char);
         #[link_name = "rs_dialogue_screen_open"] fn rs_conversation_cb_dialogue_screen_open(name: *const c_char);
         #[link_name = "rs_dialogue_screen_close"] fn rs_conversation_cb_dialogue_screen_close();
         fn rs_conversation_cb_camera_eye_pos() -> *const V3;
@@ -462,18 +454,10 @@ mod game {
         fn rs_conversation_cb_view_pos() -> *mut V3;
         fn rs_conversation_cb_view_orient_set_from_forward(dir: *const V3);
         #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_conversation_cb_timer_set_timeout(t: *mut i32, ms: i32);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_conversation_cb_timer_elapsed(t: *mut i32) -> bool;
-        #[link_name = "rs_mem_time_gt_GetRemainingTime"] fn rs_conversation_cb_timer_remaining(t: *mut i32) -> i32;
         #[link_name = "rs_char_motion_size_height"] fn rs_conversation_cb_size_height(c: *mut u8) -> f32;
-        #[link_name = "rs_char_motion_size_radius"] fn rs_conversation_cb_size_radius(c: *mut u8) -> f32;
         #[link_name = "rs_vq_v3_normalize_safe"] fn rs_conversation_cb_normalize_safe(v: *mut V3);
-        #[link_name = "rs_vq_v2_len"] fn rs_conversation_cb_vector2_len(v: *const f32) -> f32;
-        #[link_name = "rs_vq_distance"] fn rs_conversation_cb_distance(a: *const V3, b: *const V3) -> f32;
-        #[link_name = "rs_matrix_set_from_forward"] fn rs_conversation_cb_matrix_set_from_forward(m: *mut f32, dir: *const V3);
         #[link_name = "rs_matrix_get_axis_angle"] fn rs_conversation_cb_matrix_get_axis_angle(m: *mut f32, axis: *mut V3, angle: *mut f32);
-        #[link_name = "rs_matrix_set_from_axis_angle"] fn rs_conversation_cb_matrix_set_from_axis_angle(m: *mut f32, axis: *const V3, angle: f32);
         fn rs_conversation_cb_distance_between_edges(c: *mut u8, other: *mut u8) -> f32;
-        #[link_name = "rs_char_motion_is_moving"] fn rs_conversation_cb_is_moving(c: *mut u8) -> i32;
         fn rs_conversation_cb_stopping_distance(c: *mut u8) -> f32;
         #[link_name = "rs_char_motion_clip_move_to_navmesh"] fn rs_conversation_cb_clip_move_to_navmesh(c: *mut u8, mv: *mut V3) -> bool;
         fn rs_conversation_cb_walk_to_point(c: *mut u8, p: *const V3, priority: i32);
@@ -482,20 +466,13 @@ mod game {
         fn rs_conversation_cb_ai_go_idle(c: *mut u8);
         fn rs_conversation_cb_ai_is_traveling_sub0(c: *mut u8) -> bool;
         fn rs_conversation_cb_ai_goal_find(c: *mut u8, a: i32, ty: i32) -> i32;
-        #[link_name = "rs_char_motion_ai_add_goal9"] fn rs_conversation_cb_ai_add_goal9(c: *mut u8, p: *mut V3, layer: i32, priority: i32, a: bool);
         #[link_name = "rs_gameplay_combat_mode_set"] fn rs_conversation_cb_combat_mode_set(on: bool);
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_conversation_cb_pf_find_nearest_navigable_point(p: *mut V3, size: i32, layer: i32) -> bool;
         fn rs_conversation_cb_ai_path_find(from: *mut V3, from_layer: i32, to: *mut V3, to_layer: i32, size: i32) -> *mut u8;
-        #[link_name = "rs_ai_path_free"] fn rs_conversation_cb_ai_path_free(p: *mut u8);
         fn rs_conversation_cb_pf_trace_edge_crossings(p: *mut V3, layer: i32, dest: *const V3) -> i32;
-        #[link_name = "rs_char_harm_has_status"] fn rs_conversation_cb_has_status(c: *mut u8, status: i32) -> bool;
         fn rs_conversation_cb_status_effect_update_fx(handle: i32, status: i32);
-        #[link_name = "rs_char_harm_status_effect_cure"] fn rs_conversation_cb_status_effect_cure(c: *mut u8, status: i32, force: bool, restore: bool);
         #[link_name = "rs_ls_core_script_object_suspend"] fn rs_conversation_cb_script_object_suspend(i: i32);
         #[link_name = "rs_ls_core_script_object_resume_index"] fn rs_conversation_cb_script_object_resume_index(i: i32);
-        #[link_name = "rs_char_records_get_name"] fn rs_conversation_cb_get_name(c: *mut u8) -> *mut c_char;
         fn rs_conversation_cb_level_shopkeeper_find(name: *const c_char) -> bool;
-        #[link_name = "rs_shops_set_shopkeeper_from_char"] fn rs_conversation_cb_shop_set_shopkeeper_from_char(c: *mut u8);
         fn rs_conversation_cb_interface_set_screen(screen: i32);
         #[link_name = "rs_dialogue_topic_box_reset"] fn rs_conversation_cb_topic_box_reset();
         #[link_name = "rs_dialogue_show_line"] fn rs_conversation_cb_show_line(text: *const c_char, kind: i32, talker: *mut Slot);
@@ -505,6 +482,52 @@ mod game {
         #[link_name = "rs_console_saves_process_command"] fn rs_conversation_cb_process_command(ty: i32);
         fn rs_conversation_cb_print_to_console(msg: *const c_char);
     }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_pool_reset(pool: *mut u64) { crate::allocators::rs_allocators_NoRlsAllocPool_Reset(pool.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_pool_alloc(pool: *mut u64, size: i32) -> *mut u8 { crate::allocators::rs_allocators_NoRlsAllocPool_Alloc(pool.cast(), size).cast() }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_find_topic(s: *mut Speaker, name: *const c_char) -> *mut Topic { crate::dialogue::rs_dialogue_find_topic(s.cast(), name.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_name_hash_nocase(s: *const c_char) -> u32 { crate::ls_core::rs_ls_core_name_hash_nocase(s.cast()) as _ }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_stristr(s: *const c_char, word: *const c_char) -> *const c_char { crate::parse_strings::rs_parse_strings_stristr(s, word).cast_const() }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_move_finished(c: *mut u8, mv: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), mv) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_play_move(c: *mut u8, mv: i32, speed: f32, keep: bool, clear: bool, held: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(c.cast(), mv, speed, keep, clear, held) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_get_display_name(c: *mut u8, buf: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), buf) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_timer_remaining(t: *mut i32) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_size_radius(c: *mut u8) -> f32 { crate::char_motion::rs_char_motion_size_radius(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_vector2_len(v: *const f32) -> f32 { crate::vecquat::rs_vq_v2_len(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_distance(a: *const V3, b: *const V3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_matrix_set_from_forward(m: *mut f32, dir: *const V3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), dir.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_matrix_set_from_axis_angle(m: *mut f32, axis: *const V3, angle: f32) { crate::matrix::rs_matrix_set_from_axis_angle(m.cast(), axis.cast(), angle) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_is_moving(c: *mut u8) -> i32 { crate::char_motion::rs_char_motion_is_moving(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_ai_add_goal9(c: *mut u8, p: *mut V3, layer: i32, priority: i32, a: bool) { crate::char_motion::rs_char_motion_ai_add_goal9(c.cast(), p.cast(), layer, priority, a) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_pf_find_nearest_navigable_point(p: *mut V3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(p.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_ai_path_free(p: *mut u8) { crate::search::rs_ai_path_free(p.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_has_status(c: *mut u8, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_status_effect_cure(c: *mut u8, status: i32, force: bool, restore: bool) { crate::char_harm::status::rs_char_harm_status_effect_cure(c.cast(), status, force, restore) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_conversation_cb_shop_set_shopkeeper_from_char(c: *mut u8) { crate::shops::rs_shops_set_shopkeeper_from_char(c.cast()) }
 
     // ---- small helpers ----
     #[inline(always)]

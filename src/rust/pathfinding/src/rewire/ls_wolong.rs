@@ -6,7 +6,9 @@
 /// `void rs_ls_wolong_cb_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_wolong_cb_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
@@ -41,7 +43,8 @@ pub unsafe extern "C" fn rs_ls_wolong_cb_get_flag(a0: i32, a1: *mut u8) -> i32 {
 /// `void rs_ls_wolong_cb_interface_set_screen_0() { interface_set_screen(0, 0); }`: argument 1 = 0; argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_wolong_cb_interface_set_screen_0() {
-    extern "C" { fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8) { crate::ui_core::rs_ui_core_interface_set_screen(a0, a1.cast()) }
     rs_ui_core_interface_set_screen(0, core::ptr::null_mut())
 }
 
@@ -194,9 +197,8 @@ pub unsafe extern "C" fn rs_ls_wolong_cb_empty_frame_hook() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_wolong_cb_get_hit_by_spell_cure(c: *mut u8, source: i32) {
     use core::ptr::null_mut;
-    extern "C" {
-        fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32);
-    }
+    #[inline(always)]
+    unsafe fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
     rs_char_harm_get_hit_by_spell(c, 1, source, null_mut(), null_mut(), 7, null_mut(), 0.0, 0)
 }
 
@@ -217,7 +219,8 @@ pub unsafe extern "C" fn rs_ls_wolong_cb_item_type_ptr(index: i32) -> *mut u8 {
 /// `matrix orient; return navpoint_get_position(name, pos, &orient);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_wolong_cb_navpoint_get_position(name: *const u8, pos: *mut u8) -> bool {
-    extern "C" { fn rs_ls_common_navpoint_get_position(name: *const u8, pos: *mut u8, orient: *mut u8) -> bool; }
+    #[inline(always)]
+    unsafe fn rs_ls_common_navpoint_get_position(name: *const u8, pos: *mut u8, orient: *mut u8) -> bool { crate::ls_common::internal::rs_ls_common_navpoint_get_position(name.cast(), pos.cast(), orient.cast()) }
     let mut orient = core::mem::MaybeUninit::<[f32; 9]>::uninit();   // the C++'s local, written and not read
     rs_ls_common_navpoint_get_position(name, pos, orient.as_mut_ptr().cast())
 }

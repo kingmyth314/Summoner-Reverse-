@@ -6,7 +6,8 @@
 /// `void harness_add_xp(Character *c, int xp) { c->add_xp(xp, true, false); }`: argument 3 = 1; argument 4 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn harness_add_xp(a0: *mut u8, a1: i32) {
-    extern "C" { fn rs_char_records_add_xp(a0: *mut u8, a1: i32, a2: bool, a3: bool); }
+    #[inline(always)]
+    unsafe fn rs_char_records_add_xp(a0: *mut u8, a1: i32, a2: bool, a3: bool) { crate::char_records::game::rs_char_records_add_xp(a0.cast(), a1, a2, a3) }
     rs_char_records_add_xp(a0, a1, true, false)
 }
 
@@ -60,7 +61,7 @@ extern "C" {
     fn modern_log(fmt: *const c_char, ...);
     static mut savegame_state: u8;
     static mut pickup_container: *mut u8;
-    fn rs_harness_repro_init(side: c_int);
+    fn rs_harness_repro_init();
     fn rs_host_display_host() -> c_int;
     fn rs_host_display_request_capture(path: *const c_char, full: c_int);
     fn rs_host_display_capture_pending() -> c_int;
@@ -74,20 +75,23 @@ extern "C" {
                                            level_time: *mut f32, desc: *mut c_char, version: *mut c_int) -> c_int;
     fn rs_ls_core_set_flag(s: *mut u8, level: c_int, name: *const c_char, value: bool);
     fn rs_ls_common_script_npc_is_dead(name: *const c_char) -> bool;
-    fn rs_ls_common_level_shopkeeper_find(name: *const u8) -> *mut u8;
     fn rs_ls_common_script_cutscene_done();
-    fn rs_shops_set_shopkeeper_from_char(c: *mut u8);
     fn rs_ui_core_interface_set_screen(screen: c_int, param: *mut c_void);
     fn rs_spells_summon_create(caster: *mut u8, pos: *mut [f32; 3], layer: c_int, spell: c_int, existing: c_int);
-    fn rs_char_harm_add_hp(c: *mut u8, delta: f32, source: c_int, a: c_int, from_net: bool) -> bool;
     fn rs_gameplay_party_member_join(name: *const c_char, level: c_int, leader: bool, place_at_start: bool, char_index: c_int) -> *mut u8;
     fn rs_character_use_inventory_item(c: *mut u8, e: *mut u8, handle: c_int, point: *mut [f32; 3], layer: c_int) -> bool;
     fn repro_rand_get(s: *mut ReproRand);
 }
+#[inline(always)]
+unsafe fn rs_ls_common_level_shopkeeper_find(name: *const u8) -> *mut u8 { crate::ls_common::common::rs_ls_common_level_shopkeeper_find(name.cast()) }
+#[inline(always)]
+unsafe fn rs_shops_set_shopkeeper_from_char(c: *mut u8) { crate::shops::rs_shops_set_shopkeeper_from_char(c.cast()) }
+#[inline(always)]
+unsafe fn rs_char_harm_add_hp(c: *mut u8, delta: f32, source: c_int, a: c_int, from_net: bool) -> bool { crate::char_harm::life::rs_char_harm_add_hp(c.cast(), delta, source, a, from_net) }
 /// `void modern_repro_init() { rs_harness_repro_init(0); }`
 #[export_name = "_Z17modern_repro_initv"]
 pub unsafe extern "C" fn modern_repro_init() {
-    rs_harness_repro_init(0)
+    rs_harness_repro_init()
 }
 /// `modern_log("%s", s);`
 #[no_mangle]

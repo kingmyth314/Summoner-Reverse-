@@ -106,10 +106,6 @@ extern "C" {
     pub fn ls_world_cb_set_float(level: i32, name: *const u8, value: f32);
     #[link_name = "rs_ls_core_game_stage_get"] pub fn ls_world_cb_game_stage_get() -> i32;
     #[link_name = "rs_ls_core_game_stage_set"] pub fn ls_world_cb_game_stage_set(stage: i32);
-    #[link_name = "rs_ls_common_level_trigger_set_exit"] pub fn ls_world_cb_trigger_set_exit(name: *const u8, script: *const u8);
-    #[link_name = "rs_ls_common_level_trigger_set_script_use"] pub fn ls_world_cb_trigger_set_script_use(name: *const u8, script: *const u8);
-    #[link_name = "rs_goals_doors_lobjs_hide_by_prefix"] pub fn ls_world_cb_lobjs_hide_by_prefix(prefix: *const u8);
-    #[link_name = "rs_game_sound_music_find_by_name"] pub fn ls_world_cb_music_find_by_name(name: *const u8) -> i32;
     #[link_name = "rs_game_sound_music_play"] pub fn ls_world_cb_music_play(index: i32, looped: bool);
     pub fn ls_world_cb_wm_timer_set_timeout(ms: i32);
     pub fn ls_world_cb_wm_timer_elapsed() -> bool;
@@ -119,18 +115,14 @@ extern "C" {
     pub fn ls_world_cb_char_type(c: *mut Character) -> i32;
     pub fn ls_world_cb_char_flags(c: *mut Character) -> u32;
     pub fn ls_world_cb_char_set_flags(c: *mut Character, flags: u32);
-    #[link_name = "rs_char_motion_set_ai_active"] pub fn ls_world_cb_char_set_ai_active(c: *mut Character, on: i32);
     pub fn ls_world_cb_char_walk_speed(c: *mut Character) -> f32;
     pub fn ls_world_cb_char_run_speed(c: *mut Character) -> f32;
-    #[link_name = "rs_char_motion_set_speed_scale"] pub fn ls_world_cb_char_set_speed_scale(c: *mut Character, speed: f32, now: bool);
     pub fn ls_world_cb_char_pos(c: *mut Character, out: *mut vector3);
     pub fn ls_world_cb_char_layer(c: *mut Character) -> i32;
-    #[link_name = "rs_char_motion_get_698"] pub fn ls_world_cb_char_get_698(c: *mut Character) -> f32;
     pub fn ls_world_cb_char_extract_angles(c: *mut Character, p: *mut f32, b: *mut f32, h: *mut f32);
     pub fn ls_world_cb_char_hp(c: *mut Character) -> f32;
     #[link_name = "rs_engine_misc_frand"] pub fn ls_world_cb_frand() -> f32;
     pub fn ls_world_cb_ai_paused() -> bool;
-    #[link_name = "rs_ui_core_hud_show_message"] pub fn ls_world_cb_hud_show_message(text: *const u8);
     pub fn ls_world_cb_xstr(id: i32) -> *const u8;
     pub fn ls_world_cb_print(text: *const u8);
     #[link_name = "rs_game_misc_gameseq_set_state"] pub fn ls_world_cb_gameseq_set_state(state: i32);
@@ -139,18 +131,6 @@ extern "C" {
     pub fn ls_world_cb_level_prev_filename() -> *mut u8;
     pub fn ls_world_cb_set_player_start(slot: i32, nav: *mut navpoint);
     pub fn ls_world_cb_set_level_entry_point(entry: i32);
-    #[link_name = "rs_ls_common_party_count_item_by_name"] pub fn ls_world_cb_party_count_item_by_name(name: *const u8) -> i32;
-    #[link_name = "rs_ls_common_script_npc_set_disabled"] pub fn ls_world_cb_npc_set_disabled(name: *const u8, disabled: bool);
-    #[link_name = "rs_ls_common_script_play_cutscene"] pub fn ls_world_cb_play_cutscene(name: *const u8, done: CsDone);
-    #[link_name = "rs_goals_doors_door_apply_saved_state"] pub fn ls_world_cb_door_apply_saved_state(name: *const u8, open: bool);
-    #[link_name = "rs_ls_common_script_npc_talk"] pub fn ls_world_cb_npc_talk(name: *const u8);
-    #[link_name = "rs_ls_common_script_npc_near_player"] pub fn ls_world_cb_npc_near_player(name: *const u8, dist: f32) -> bool;
-    #[link_name = "rs_ls_common_script_check_navpoint"] pub fn ls_world_cb_check_navpoint(index: i32, nav: *const u8, dist: f32) -> bool;
-    #[link_name = "rs_ls_common_script_object_find"] pub fn ls_world_cb_object_find(name: *const u8) -> i32;
-    #[link_name = "rs_ls_common_script_player_near_navpoint"] pub fn ls_world_cb_player_near_navpoint(nav: *const u8, dist: f32) -> bool;
-    #[link_name = "rs_ls_common_script_npc_is_dead"] pub fn ls_world_cb_npc_is_dead(name: *const u8) -> bool;
-    #[link_name = "rs_ls_common_script_npc_drop_loot"] pub fn ls_world_cb_npc_drop_loot(name: *const u8);
-    #[link_name = "rs_ls_common_script_npc_goto_label"] pub fn ls_world_cb_npc_goto_label(name: *const u8, label: i32);
     pub fn ls_world_cb_conv_is_idle() -> bool;
     pub fn ls_world_cb_set_topic_available(speaker: *const u8, topic: *const u8, available: bool);
     pub fn ls_world_cb_boss_get(field: i32) -> i32;
@@ -169,6 +149,46 @@ extern "C" {
     pub fn ls_world_cb_string_buffer() -> *mut u8;
     pub fn ls_world_cb_fixed_build() -> bool;
 }
+#[inline(always)]
+pub unsafe fn ls_world_cb_trigger_set_exit(name: *const u8, script: *const u8) { crate::ls_common::common::rs_ls_common_level_trigger_set_exit(name.cast(), script.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_trigger_set_script_use(name: *const u8, script: *const u8) { crate::ls_common::common::rs_ls_common_level_trigger_set_script_use(name.cast(), script.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_lobjs_hide_by_prefix(prefix: *const u8) { crate::goals_doors::rs_goals_doors_lobjs_hide_by_prefix(prefix.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_music_find_by_name(name: *const u8) -> i32 { crate::game_sound::rs_game_sound_music_find_by_name(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_char_set_ai_active(c: *mut Character, on: i32) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_char_set_speed_scale(c: *mut Character, speed: f32, now: bool) { crate::char_motion::rs_char_motion_set_speed_scale(c.cast(), speed, now) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_char_get_698(c: *mut Character) -> f32 { crate::char_motion::rs_char_motion_get_698(c.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_hud_show_message(text: *const u8) { crate::ui_core::rs_ui_core_hud_show_message(text.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_party_count_item_by_name(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_party_count_item_by_name(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_set_disabled(name: *const u8, disabled: bool) { crate::ls_common::common::rs_ls_common_script_npc_set_disabled(name.cast(), disabled) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_play_cutscene(name: *const u8, done: CsDone) { crate::ls_common::common::rs_ls_common_script_play_cutscene(name.cast(), done) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_door_apply_saved_state(name: *const u8, open: bool) { crate::goals_doors::rs_goals_doors_door_apply_saved_state(name.cast(), open) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_talk(name: *const u8) { crate::ls_common::common::rs_ls_common_script_npc_talk(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_near_player(name: *const u8, dist: f32) -> bool { crate::ls_common::common::rs_ls_common_script_npc_near_player(name.cast(), dist) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_check_navpoint(index: i32, nav: *const u8, dist: f32) -> bool { crate::ls_common::common::rs_ls_common_script_check_navpoint(index, nav.cast(), dist) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_object_find(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_script_object_find(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_player_near_navpoint(nav: *const u8, dist: f32) -> bool { crate::ls_common::common::rs_ls_common_script_player_near_navpoint(nav.cast(), dist) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_is_dead(name: *const u8) -> bool { crate::ls_common::common::rs_ls_common_script_npc_is_dead(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_drop_loot(name: *const u8) { crate::ls_common::common::rs_ls_common_script_npc_drop_loot(name.cast()) }
+#[inline(always)]
+pub unsafe fn ls_world_cb_npc_goto_label(name: *const u8, label: i32) { crate::ls_common::common::rs_ls_common_script_npc_goto_label(name.cast(), label) }
 
 // Short names for the commonest calls.
 #[inline(always)]

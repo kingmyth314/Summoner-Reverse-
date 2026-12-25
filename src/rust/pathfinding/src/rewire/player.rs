@@ -6,7 +6,9 @@
 /// `void rs_cb_pl_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_pl_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 

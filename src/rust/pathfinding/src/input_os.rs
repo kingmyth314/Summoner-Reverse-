@@ -485,12 +485,8 @@ extern "C" {
     #[link_name = "rs_host_keys_bind"] fn input_os_c_key_bind(code: c_int) -> c_int;
     #[link_name = "rs_host_keys_physical"] fn input_os_c_key_physical(code: c_int) -> c_int;
     fn input_os_c_mouse_button(button: c_int, down: bool);
-    #[link_name = "rs_host_display_ini_int"] fn input_os_c_ini_int(section: *const u8, key: *const u8, def: c_int) -> c_int;
-    #[link_name = "rs_mem_time_rt_elapsed"] fn input_os_c_timer_elapsed(t: *mut i32) -> bool;
     #[link_name = "rs_mem_time_rt_SetTimeout"] fn input_os_c_timer_set_timeout(t: *mut i32, ms: c_int);
     #[link_name = "rs_mem_time_rt_GetRemainingTime"] fn input_os_c_timer_remaining(t: *mut i32) -> c_int;
-    #[link_name = "_Znay"] fn input_os_c_alloc(n: usize) -> *mut u8;
-    #[link_name = "rs_allocators_delete"] fn input_os_c_free(p: *mut u8);
     fn input_os_c_fp(which: c_int) -> *const c_void;
     fn input_os_c_di_create(out: *mut *mut c_void, version: u32) -> i32;
     fn input_os_c_di_create_device(di: *mut c_void, out: *mut *mut c_void) -> i32;
@@ -502,6 +498,14 @@ extern "C" {
     fn input_os_c_di_release(di: *mut c_void) -> u32;
     fn input_os_c_di_get_state(d: *mut c_void, size: u32, state: *mut c_void) -> i32;
 }
+#[inline(always)]
+unsafe fn input_os_c_ini_int(section: *const u8, key: *const u8, def: c_int) -> c_int { crate::host_display::host::rs_host_display_ini_int(section.cast(), key.cast(), def) }
+#[inline(always)]
+unsafe fn input_os_c_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn input_os_c_alloc(n: usize) -> *mut u8 { crate::repro_host::operator_new_array(n).cast() }
+#[inline(always)]
+unsafe fn input_os_c_free(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
 
 // The public functions the Rust registers (input_os_c_fp).
 const FP_KEY_MSG_HANDLER: c_int = 0;

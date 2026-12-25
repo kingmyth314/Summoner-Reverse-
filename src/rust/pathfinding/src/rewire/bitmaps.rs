@@ -34,14 +34,17 @@ pub unsafe extern "C" fn bitmaps_f_read_uint8(a0: *mut u8) -> u8 {
 /// `int bitmaps_f_size(File *f) { SHIM(K_size, FNV0, f->size(NULL, PATH_ANY)); }`: argument 2 = 0; argument 3 = 9999999.
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_f_size(a0: *mut u8) -> i32 {
-    extern "C" { fn rs_vfile_File_size(a0: *mut u8, a1: *mut u8, a2: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_size(a0: *mut u8, a1: *mut u8, a2: i32) -> i32 { crate::vfile::rs_vfile_File_size(a0.cast(), a1.cast_const(), a2) }
     rs_vfile_File_size(a0, core::ptr::null_mut(), 9999999)
 }
 
 /// `const char *bitmaps_r_names_add(const char *s) { return bm_name_string_pool.Add(s); }`: argument 1 = &bm_name_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_r_names_add(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut bm_name_string_pool: u8; fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut bm_name_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add(a0.cast(), a1.cast_const()) }
     rs_files_sp_add(&raw mut bm_name_string_pool, a0)
 }
 
@@ -55,7 +58,9 @@ pub unsafe extern "C" fn bitmaps_r_names_get_length() -> i32 {
 /// `void bitmaps_r_names_reset() { bm_name_string_pool.Reset(); }`: argument 1 = &bm_name_string_pool.
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_r_names_reset() {
-    extern "C" { static mut bm_name_string_pool: u8; fn rs_files_sp_reset(a0: *mut u8); }
+    extern "C" { static mut bm_name_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_reset(a0: *mut u8) { crate::files::rs_files_sp_reset(a0.cast()) }
     rs_files_sp_reset(&raw mut bm_name_string_pool)
 }
 
@@ -88,24 +93,26 @@ pub unsafe extern "C" fn bitmaps_f_path_id(a0: *mut u8) -> i32 {
 /// `int bitmaps_f_read(File *f, void *buf, int len) { .. f->read(buf, len, 0, 0) .. }` (without the check mode's record)
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_f_read(f: *mut c_void, buf: *mut c_void, len: i32) -> i32 {
-    extern "C" { fn rs_vfile_File_read(f: *mut c_void, buf: *mut c_void, len: i32, min_ver: i32, unused: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_read(f: *mut c_void, buf: *mut c_void, len: i32, min_ver: i32, unused: i32) -> i32 { crate::vfile::rs_vfile_File_read(f.cast(), buf, len, min_ver, unused) }
     rs_vfile_File_read(f, buf, len, 0, 0)
 }
 
 /// `void *bitmaps_h_new(size_t size) { .. return ::operator new[](size); }` (without the check mode's record)
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_h_new(size: usize) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
     rs_allocators_new(size as u64)
 }
 
 /// `File f;`: a File on the stack, constructed; its destructor (which closes an open slot) runs when it is dropped.
 #[repr(C, align(8))]
 struct File(core::mem::MaybeUninit<[u8; 0x118]>);
-extern "C" {
-    fn rs_file_objects_File_ctor(f: *mut File);
-    fn rs_file_objects_File_dtor(f: *mut File);
-}
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_file_objects_File_ctor(f: *mut File) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn rs_file_objects_File_dtor(f: *mut File) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
 /// `File f; return body(&f);`
 #[inline(always)]
 unsafe fn with_file<R>(body: impl FnOnce(*mut File) -> R) -> R {
@@ -119,7 +126,8 @@ unsafe fn with_file<R>(body: impl FnOnce(*mut File) -> R) -> R {
 /// `static int file_exists(const char *name, int path_id) { File f; return f.find(name, path_id); }`
 #[no_mangle]
 pub unsafe extern "C" fn bitmaps_f_exists(name: *const u8, path_id: i32) -> i32 {
-    extern "C" { fn rs_vfile_File_find(f: *mut File, name: *const u8, path_id: i32) -> bool; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_find(f: *mut File, name: *const u8, path_id: i32) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name, path_id) }
     with_file(|f| rs_vfile_File_find(f, name, path_id) as i32)
 }
 /// `void bitmaps_fr_read_vbm_header(..) { File f; rs_bitmaps_read_vbm_header(&f, name, w, h, format, num_frames, num_levels, fps, path_id); }`

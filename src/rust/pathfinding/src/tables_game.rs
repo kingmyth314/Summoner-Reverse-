@@ -213,36 +213,13 @@ pub struct GsData {
 // ---- The shims (modern/rust_tables_game.cpp) and the C library ------------------------------------------------------
 
 extern "C" {
-    #[link_name = "rs_file_objects_TextFile_Open"] fn rs_tables_game_cb_tf_open(tf: Tf, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_parse_strings_Close"] fn rs_tables_game_cb_tf_close(tf: Tf);
-    #[link_name = "rs_parse_strings_Rewind"] fn rs_tables_game_cb_tf_rewind(tf: Tf);
-    #[link_name = "rs_parse_strings_SkipTo"] fn rs_tables_game_cb_tf_skip_to(tf: Tf, s: *const c_char, stop: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_Expect"] fn rs_tables_game_cb_tf_expect(tf: Tf, s: *const c_char);
-    #[link_name = "rs_parse_strings_Accept"] fn rs_tables_game_cb_tf_accept(tf: Tf, s: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_Peek"] fn rs_tables_game_cb_tf_peek(tf: Tf, s: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_ParseInt"] fn rs_tables_game_cb_tf_parse_int(tf: Tf) -> c_int;
-    #[link_name = "rs_parse_strings_ParseFloat"] fn rs_tables_game_cb_tf_parse_float(tf: Tf) -> f32;
-    #[link_name = "rs_parse_strings_ParseString"] fn rs_tables_game_cb_tf_parse_string(tf: Tf, buf: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-    #[link_name = "rs_parse_strings_ParseTypeString"] fn rs_tables_game_cb_tf_parse_type_string(tf: Tf, names: *const *const c_char, n: c_int) -> c_int;
-    #[link_name = "rs_parse_strings_ReadLine"] fn rs_tables_game_cb_tf_read_line(tf: Tf, buf: *mut c_char, size: c_int) -> bool;
-    #[link_name = "rs_file_objects_TextFile_Checksum"] fn rs_tables_game_cb_tf_checksum(tf: Tf) -> u32;
-    #[link_name = "rs_parse_strings_GetPosition"] fn rs_tables_game_cb_tf_get_position(tf: Tf, pos: *mut c_void);
-    #[link_name = "rs_parse_strings_SetPosition"] fn rs_tables_game_cb_tf_set_position(tf: Tf, pos: *mut c_void);
     fn rs_tables_game_cb_tf_parse_int_list(tf: Tf, list: *mut c_int, max: c_int) -> c_int;
 
-    #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn rs_tables_game_cb_pool_init(pool: *mut c_void, buf: *mut c_void, size: c_int);
-    #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn rs_tables_game_cb_pool_alloc(pool: *mut c_void, size: c_int) -> *mut u8;
-    #[link_name = "rs_allocators_NoRlsAllocPool_Reset"] fn rs_tables_game_cb_pool_reset(pool: *mut c_void);
-    #[link_name = "rs_files_sp_reset"] fn rs_tables_game_cb_sp_reset(sp: *mut c_void);
-    #[link_name = "rs_files_sp_add_unique"] fn rs_tables_game_cb_sp_add_unique(sp: *mut c_void, s: *const c_char) -> *const c_char;
     #[link_name = "rs_files_sp_add_quoted"] fn rs_tables_game_cb_sp_add_quoted(sp: *mut c_void, tf: Tf) -> *mut c_char;
 
     #[link_name = "rs_mem_time_DebugError"] fn rs_tables_game_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
     #[link_name = "rs_spells_spell_find_by_name"] fn rs_tables_game_cb_spell_find_by_name(name: *const c_char) -> c_int;
-    #[link_name = "rs_vfile_File_find"] fn rs_tables_game_cb_file_find(file: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
-    #[link_name = "rs_vfile_file_strip_ext"] fn rs_tables_game_cb_file_strip_ext(out: *mut c_char, name: *const c_char);
     #[link_name = "rs_bitmaps_find"] fn rs_tables_game_cb_bm_find(name: *const c_char) -> c_int;
-    #[link_name = "rs_bitmaps_load"] fn rs_tables_game_cb_bm_load(name: *const c_char, path_id: c_int, unk: c_int) -> c_int;
     #[link_name = "rs_game_sound_surface_sound_table_reset"] fn rs_tables_game_cb_surface_sound_table_reset();
     #[link_name = "_Z14snd_get_handlePKcfffib"] fn rs_tables_game_cb_snd_get_handle(name: *const c_char, a: f32, b: f32, c: f32, group: c_int, from_start: bool) -> c_int;
     #[link_name = "rs_localize_get_language_name"] fn rs_tables_game_cb_localize_get_language_name() -> *const c_char;
@@ -251,7 +228,6 @@ extern "C" {
     #[link_name = "rs_spells_damage_type_to_status"] fn rs_tables_game_cb_damage_type_to_status(spell: c_int) -> c_int;
     #[link_name = "rs_hero_model_index"] fn rs_tables_game_cb_hero_model_index(name: *const c_char) -> c_int;
     #[link_name = "rs_side_screens_credits_exit"] fn rs_tables_game_cb_credits_exit();
-    #[link_name = "rs_allocators_set_current_mempool"] fn rs_tables_game_cb_set_current_mempool(pool: *mut c_void);
     fn rs_tables_game_cb_level_mempool() -> *mut c_void;
     fn rs_tables_game_cb_new_chars(n: usize) -> *mut c_char;
     #[link_name = "rs_side_screens_credits_get_line_size"] fn rs_tables_game_cb_credits_get_line_size(w: *mut c_int, h: *mut c_int, s: *mut c_char);
@@ -265,7 +241,6 @@ extern "C" {
 
     #[link_name = "rs_conversation_has_speaker"] fn rs_tables_game_cb_conv_has_speaker(conv: *mut u8, name: *const c_char) -> bool;
     #[link_name = "rs_conversation_has_speaker_hash"] fn rs_tables_game_cb_conv_has_speaker_hash(conv: *mut u8, hash: u32) -> bool;
-    #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_tables_game_cb_name_hash_nocase(name: *const c_char) -> c_int;
     #[link_name = "rs_conversation_find_name"] fn rs_tables_game_cb_conv_find_name(conv: *mut u8, name: *const c_char) -> c_int;
     #[link_name = "rs_conversation_add_name"] fn rs_tables_game_cb_conv_add_name(conv: *mut u8, name: *mut c_char) -> c_int;
     #[link_name = "rs_conversation_alloc_speaker"] fn rs_tables_game_cb_conv_alloc_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
@@ -273,7 +248,6 @@ extern "C" {
     #[link_name = "rs_conversation_alloc_topic"] fn rs_tables_game_cb_conv_alloc_topic(conv: *mut u8, name: *const c_char, text: *const c_char, listed: bool) -> *mut u8;
     #[link_name = "rs_conversation_find_speaker"] fn rs_tables_game_cb_conv_find_speaker(conv: *mut u8, name: *const c_char) -> *mut u8;
     #[link_name = "rs_conversation_add_speaker"] fn rs_tables_game_cb_conv_add_speaker(conv: *mut u8, spk: *mut u8);
-    #[link_name = "rs_dialogue_find_topic"] fn rs_tables_game_cb_speaker_find_topic(spk: *mut u8, name: *const c_char) -> *mut u8;
     #[link_name = "rs_dialogue_add_topic"] fn rs_tables_game_cb_speaker_add_topic(spk: *mut u8, topic: *mut u8);
     #[link_name = "rs_dialogue_add_line"] fn rs_tables_game_cb_topic_add_line(topic: *mut u8, line: *mut u8);
     /// kind: the +Add topic: .. +Set hail topic: kind (0..10) whose push member the C++ calls.
@@ -334,6 +308,58 @@ extern "C" {
     static mut resolution_index: c_int;
     static species_table: [u8; SPECIES_INFO_SIZE * 4]; // only the first four (the heroes) are read here
 }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_open(tf: Tf, name: *const c_char, path_id: c_int) -> c_int { crate::file_objects::rs_file_objects_TextFile_Open(tf.cast(), name, path_id) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_close(tf: Tf) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_rewind(tf: Tf) { crate::parse_strings::rs_parse_strings_Rewind(tf.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_skip_to(tf: Tf, s: *const c_char, stop: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_SkipTo(tf.cast(), s, stop) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_expect(tf: Tf, s: *const c_char) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_accept(tf: Tf, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_peek(tf: Tf, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_parse_int(tf: Tf) -> c_int { crate::parse_strings::rs_parse_strings_ParseInt(tf.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_parse_float(tf: Tf) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_parse_string(tf: Tf, buf: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), buf, size, open, close) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_parse_type_string(tf: Tf, names: *const *const c_char, n: c_int) -> c_int { crate::parse_strings::rs_parse_strings_ParseTypeString(tf.cast(), names, n) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_read_line(tf: Tf, buf: *mut c_char, size: c_int) -> bool { crate::parse_strings::rs_parse_strings_ReadLine(tf.cast(), buf, size) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_checksum(tf: Tf) -> u32 { crate::file_objects::rs_file_objects_TextFile_Checksum(tf.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_get_position(tf: Tf, pos: *mut c_void) { crate::parse_strings::rs_parse_strings_GetPosition(tf.cast(), pos.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_tf_set_position(tf: Tf, pos: *mut c_void) { crate::parse_strings::rs_parse_strings_SetPosition(tf.cast(), pos.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_pool_init(pool: *mut c_void, buf: *mut c_void, size: c_int) { crate::allocators::rs_allocators_NoRlsAllocPool_Init(pool.cast(), buf, size) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_pool_alloc(pool: *mut c_void, size: c_int) -> *mut u8 { crate::allocators::rs_allocators_NoRlsAllocPool_Alloc(pool.cast(), size).cast() }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_pool_reset(pool: *mut c_void) { crate::allocators::rs_allocators_NoRlsAllocPool_Reset(pool.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_sp_reset(sp: *mut c_void) { crate::files::rs_files_sp_reset(sp.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_sp_add_unique(sp: *mut c_void, s: *const c_char) -> *const c_char { crate::files::rs_files_sp_add_unique(sp.cast(), s.cast()).cast() }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_file_find(file: *mut c_void, name: *const c_char, path_id: c_int) -> bool { crate::vfile::rs_vfile_File_find(file.cast(), name.cast(), path_id) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_file_strip_ext(out: *mut c_char, name: *const c_char) { crate::vfile::rs_vfile_file_strip_ext(out.cast(), name.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_bm_load(name: *const c_char, path_id: c_int, unk: c_int) -> c_int { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_set_current_mempool(pool: *mut c_void) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_name_hash_nocase(name: *const c_char) -> c_int { crate::ls_core::rs_ls_core_name_hash_nocase(name.cast()) }
+#[inline(always)]
+unsafe fn rs_tables_game_cb_speaker_find_topic(spk: *mut u8, name: *const c_char) -> *mut u8 { crate::dialogue::rs_dialogue_find_topic(spk.cast(), name.cast()).cast() }
 use crate::glue::cfmt::{atoi, printf, sprintf};
 
 #[inline(always)]
@@ -1846,13 +1872,18 @@ struct PosStore([u8; 0x10]);
 struct PoolBuffer([u8; POOL64_2000 as usize]);
 
 extern "C" {
-    #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut c_void);
-    #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut c_void);
-    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut c_void);
-    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut c_void);
-    #[link_name = "rs_allocators_NoRlsAllocPool_ctor"] fn allocators_NoRlsAllocPool_ctor(p: *mut c_void);
     #[link_name = "rs_allocators_NoRlsAllocPool_dtor"] fn allocators_NoRlsAllocPool_dtor(p: *mut c_void);
 }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_TextFile_ctor(p: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_ctor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_TextFile_dtor(p: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_dtor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_File_ctor(p: *mut c_void) { crate::file_objects::rs_file_objects_File_ctor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_File_dtor(p: *mut c_void) { crate::file_objects::rs_file_objects_File_dtor(p.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn allocators_NoRlsAllocPool_ctor(p: *mut c_void) { crate::allocators::rs_allocators_NoRlsAllocPool_ctor(p.cast()) }
 
 macro_rules! slot {
     ($t:ty) => {

@@ -248,8 +248,6 @@ extern "C" {
     static main_loop_d: MainLoopData;
 
     // The File frame object: helper_a's device 1 (file_objects_File_ctor / _dtor, modern/rust_file_objects.cpp).
-    #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut FileStore);
-    #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut FileStore);
 
     // The C runtime
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
@@ -367,12 +365,7 @@ extern "C" {
     #[link_name = "rs_sound_lib_snd_close"] fn rs_main_loop_cb_snd_close();
     #[link_name = "rs_input_os_os_close_main_window"] fn rs_main_loop_cb_os_close_main_window();
     // summoner.cfg and the File members
-    #[link_name = "rs_vfile_File_open"] fn rs_main_loop_cb_file_open(f: *mut FileStore, name: *const c_char, mode: c_int, path: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_size"] fn rs_main_loop_cb_file_size(f: *mut FileStore, name: *const c_char, path: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_read"] fn rs_main_loop_cb_file_read(f: *mut FileStore, buf: *mut c_void, n: c_int, a: c_int, b: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_write"] fn rs_main_loop_cb_file_write(f: *mut FileStore, buf: *const c_void, n: c_int);
     fn rs_main_loop_cb_file_close(f: *mut FileStore);
-    #[link_name = "rs_vfile_File_find"] fn rs_main_loop_cb_file_find(f: *mut FileStore, name: *const c_char, path: c_int) -> bool;
     #[link_name = "rs_gr2d_get_video_memory_mb"] fn rs_main_loop_cb_gr_get_video_memory_mb() -> c_int;
     #[link_name = "_Z20snd_set_group_volumeif"] fn rs_main_loop_cb_snd_set_group_volume(g: c_int, v: f32);
     #[link_name = "rs_game_sound_music_set_volume"] fn rs_main_loop_cb_music_set_volume(v: f32);
@@ -384,8 +377,6 @@ extern "C" {
     fn rs_main_loop_cb_create_process(cmd: *mut c_char, si: *mut c_void, pi: *mut c_void) -> c_int;
     // the console commands
     #[link_name = "rs_console_saves_process_command"] fn rs_main_loop_cb_process_command(types: c_int);
-    #[link_name = "rs_engine_misc_print_to_console"] fn rs_main_loop_cb_print_to_console(text: *const c_char, flags: c_int);
-    #[link_name = "rs_vfile_file_change_ext"] fn rs_main_loop_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char);
     #[link_name = "_Z14snd_get_handlePKcfffib"] fn rs_main_loop_cb_snd_get_handle(name: *const c_char, a: f32, b: f32, c: f32, d: c_int, e: bool) -> c_int;
     #[link_name = "_Z17snd_play_streamediff"] fn rs_main_loop_cb_snd_play_streamed(h: c_int, v: f32, p: f32) -> c_int;
     #[link_name = "_Z14snd_is_playingi"] fn rs_main_loop_cb_snd_is_playing(h: c_int) -> bool;
@@ -402,11 +393,9 @@ extern "C" {
     #[link_name = "rs_gr2d_reset_clip"] fn rs_main_loop_cb_gr_reset_clip();
     #[link_name = "rs_gr2d_clear"] fn rs_main_loop_cb_gr_clear();
     #[link_name = "rs_vfx_get_camera"] fn rs_main_loop_cb_vfx_get_camera(pos: *mut f32, rot: *mut f32);
-    #[link_name = "rs_vq_q_to_matrix_b"] fn rs_main_loop_cb_quaternion_to_matrix_b(q: *const f32, out: *mut f32);
     fn rs_main_loop_cb_matrix_mul(out: *mut f32, a: *const f32, b: *const f32);
     #[link_name = "rs_scene_effects_shadow_list_clear"] fn rs_main_loop_cb_shadow_list_clear();
     #[link_name = "rs_ui_core_interface_set_view_clip"] fn rs_main_loop_cb_interface_set_view_clip();
-    #[link_name = "rs_gr3d_setup_3d"] fn rs_main_loop_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, a: bool, b: c_int);
     #[link_name = "rs_fx_fx_frame"] fn rs_main_loop_cb_fx_frame(ft: f32, paused: bool);
     #[link_name = "rs_ls_common_level_script_frame"] fn rs_main_loop_cb_level_script_frame();
     #[link_name = "rs_cutscene_events_frame"] fn rs_main_loop_cb_cutscene_events_frame();
@@ -415,8 +404,6 @@ extern "C" {
     fn rs_main_loop_cb_conversation_active_frame() -> c_int;
     #[link_name = "_Z13mp_game_framev"] fn rs_main_loop_cb_mp_game_frame();
     #[link_name = "rs_gameplay_update_cursor"] fn rs_main_loop_cb_gameplay_update_cursor();
-    #[link_name = "rs_render_scene_hover_tint_set_object"] fn rs_main_loop_cb_hover_tint_set_object(o: *mut c_void, r: f32, g: f32, b: f32);
-    #[link_name = "rs_render_scene_hover_tint_set_character"] fn rs_main_loop_cb_hover_tint_set_character(o: *mut c_void, r: f32, g: f32, b: f32);
     #[link_name = "rs_ui_core_interface_get_screen"] fn rs_main_loop_cb_interface_get_screen() -> c_int;
     #[link_name = "rs_world_mouse_frame"] fn rs_main_loop_cb_world_mouse_frame(input: *mut u32, pos: *mut f32);
     #[link_name = "rs_ui_core_game_draw_leader_marker"] fn rs_main_loop_cb_game_draw_leader_marker();
@@ -432,8 +419,6 @@ extern "C" {
     #[link_name = "_Z25gr_d3d_restore_depth_testv"] fn rs_main_loop_cb_gr_d3d_restore_depth_test();
     #[link_name = "rs_editor_world_frame"] fn rs_main_loop_cb_script_editor_frame();
     #[link_name = "_Z23empty_frame_hook_40acc0v"] fn rs_main_loop_cb_empty_frame_hook_40acc0();
-    #[link_name = "rs_mem_time_gt_valid"] fn rs_main_loop_cb_gametimer_valid(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn rs_main_loop_cb_gametimer_elapsed_time(t: *mut i32) -> c_int;
     #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_main_loop_cb_gametimer_set_timeout(t: *mut i32, ms: c_int);
     #[link_name = "rs_mem_time_gt_invalidate"] fn rs_main_loop_cb_gametimer_invalidate(t: *mut i32);
     #[link_name = "rs_render_scene_levelrender_get_flag_22fb6f7"] fn rs_main_loop_cb_levelrender_get_flag_22fb6f7() -> bool;
@@ -465,6 +450,36 @@ extern "C" {
     fn rs_main_loop_cb_log_close(h: *mut c_void);
     fn rs_main_loop_cb_system_time(ft: *mut u64);
 }
+#[inline(always)]
+unsafe fn file_objects_File_ctor(p: *mut FileStore) { crate::file_objects::rs_file_objects_File_ctor(p.cast()) }
+#[inline(always)]
+unsafe fn file_objects_File_dtor(p: *mut FileStore) { crate::file_objects::rs_file_objects_File_dtor(p.cast()) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_open(f: *mut FileStore, name: *const c_char, mode: c_int, path: c_int) -> c_int { crate::vfile::rs_vfile_File_open(f.cast(), name.cast(), mode, path) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_size(f: *mut FileStore, name: *const c_char, path: c_int) -> c_int { crate::vfile::rs_vfile_File_size(f.cast(), name.cast(), path) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_read(f: *mut FileStore, buf: *mut c_void, n: c_int, a: c_int, b: c_int) -> c_int { crate::vfile::rs_vfile_File_read(f.cast(), buf, n, a, b) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_write(f: *mut FileStore, buf: *const c_void, n: c_int) { crate::vfile::rs_vfile_File_write(f.cast(), buf, n) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_find(f: *mut FileStore, name: *const c_char, path: c_int) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_print_to_console(text: *const c_char, flags: c_int) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_file_change_ext(out: *mut c_char, name: *const c_char, ext: *const c_char) { crate::vfile::rs_vfile_file_change_ext(out.cast(), name.cast(), ext.cast()) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_quaternion_to_matrix_b(q: *const f32, out: *mut f32) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), out.cast()) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, a: bool, b: c_int) { crate::gr3d::rs_gr3d_setup_3d(orient.cast_const().cast(), pos.cast_const().cast(), fov, a, b) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_hover_tint_set_object(o: *mut c_void, r: f32, g: f32, b: f32) { crate::render_scene::rs_render_scene_hover_tint_set_object(o.cast(), r, g, b) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_hover_tint_set_character(o: *mut c_void, r: f32, g: f32, b: f32) { crate::render_scene::rs_render_scene_hover_tint_set_character(o.cast(), r, g, b) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_gametimer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const()) }
+#[inline(always)]
+unsafe fn rs_main_loop_cb_gametimer_elapsed_time(t: *mut i32) -> c_int { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const()) }
 use crate::glue::cfmt::{printf, sprintf};
 
 #[inline(always)]

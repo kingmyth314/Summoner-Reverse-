@@ -12,14 +12,17 @@ extern "C" {
     static cd_root_path: u8;
     static path_models_levels_copy: c_int;
     static gr_string_mode: u32; // gr::Mode, one word
-    fn rs_allocators_new(n: usize) -> *mut u8;
-    fn rs_allocators_delete(p: *mut u8);
-    fn rs_allocators_delete_array(p: *mut u8);
     fn rs_file_objects_LineFile_ctor(f: *mut u8);
     fn rs_file_objects_LineFile_dtor(f: *mut u8);
     fn rs_gr2d_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
     fn printf(f: *const c_char, ...) -> c_int;
 }
+#[inline(always)]
+unsafe fn rs_allocators_new(n: usize) -> *mut u8 { crate::allocators::rs_allocators_new(n as _).cast() }
+#[inline(always)]
+unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
+#[inline(always)]
+unsafe fn rs_allocators_delete_array(p: *mut u8) { crate::allocators::rs_allocators_delete_array(p.cast()) }
 
 /// `return cd_root_path;`
 #[no_mangle]

@@ -364,8 +364,6 @@ mod game {
         // ---- The shims (modern/rust_visibility_states.cpp) ----
         #[link_name = "rs_mem_time_read_tsc"] fn rs_visibility_states_cb_read_tsc() -> i32;
         #[link_name = "rs_mem_time_timer_get"] fn rs_visibility_states_cb_timer_get(scale: i32) -> i32;
-        #[link_name = "rs_seg2d_segment_intersect"] fn rs_visibility_states_cb_seg2d_segment_intersect(a: *const seg2d, b: *const seg2d, out: *mut vector2) -> i32;
-        #[link_name = "rs_seg2d_point_left_of"] fn rs_visibility_states_cb_seg2d_point_left_of(p: *const vector2, s: *const seg2d, flags: i32) -> bool;
         #[link_name = "rs_mem_time_DebugError"] fn rs_visibility_states_cb_debug_error(file: *const c_char, line: i32, msg: *const c_char);
         fn rs_visibility_states_cb_sprintf_i(fmt: *const c_char, v: i32);
         fn rs_visibility_states_cb_sprintf_d(fmt: *const c_char, v: f64);
@@ -379,7 +377,6 @@ mod game {
         #[link_name = "rs_game_misc_gameseq_get_state"] fn rs_visibility_states_cb_gameseq_get_state() -> i32;
         #[link_name = "rs_game_misc_gameseq_get_prev_state"] fn rs_visibility_states_cb_gameseq_get_prev_state() -> i32;
         #[link_name = "rs_console_saves_process_command"] fn rs_visibility_states_cb_process_command(arg_types: i32);
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_visibility_states_cb_print_to_console(text: *const c_char, flags: i32);
         #[link_name = "rs_level_load_cursor_set_type"] fn rs_visibility_states_cb_cursor_set_type(bm: i32);
         #[link_name = "rs_level_load_input_flush"] fn rs_visibility_states_cb_input_flush();
         #[link_name = "rs_ui_core_interface_set_screen"] fn rs_visibility_states_cb_interface_set_screen(id: i32, arg: *mut c_void);
@@ -407,7 +404,6 @@ mod game {
         // The load-game screen's objects and their members.
         fn rs_visibility_states_cb_object(which: i32) -> *mut c_void;
         #[link_name = "rs_ui_window_init"] fn rs_visibility_states_cb_window_init(w: *mut c_void, x: i32, y: i32, wd: i32, h: i32, id: i32, flags: i32);
-        #[link_name = "rs_ui_window_dtor"] fn rs_visibility_states_cb_window_dtor(w: *mut c_void);
         #[link_name = "rs_ui_gadget_button_create"] fn rs_visibility_states_cb_button_create(b: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
                                                  flags: i32, owned: bool);
         #[link_name = "rs_ui_gadget_button_set_text"] fn rs_visibility_states_cb_button_set_text(b: *mut c_void, text: *const c_char);
@@ -417,22 +413,32 @@ mod game {
         #[link_name = "rs_listbox_create"] fn rs_visibility_states_cb_listbox_create(l: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32,
                                                   cw: i32, ch: i32, id: i32, flags: i32, owned: bool);
         fn rs_visibility_states_cb_listbox_set_margins(l: *mut c_void, margin: i32, v_margin: i32);
-        #[link_name = "rs_ui_gadget_set_focus"] fn rs_visibility_states_cb_set_focus(g: *mut c_void);
-        #[link_name = "rs_listbox_add_entry"] fn rs_visibility_states_cb_listbox_add_entry(l: *mut c_void, text: *const c_char, font: i32, indent: i32,
-                                                     wrap_indent: i32, spacing: i32) -> *mut c_void;
         #[link_name = "rs_listbox_select_entry"] fn rs_visibility_states_cb_listbox_select_entry(l: *mut c_void, e: *mut c_void, scroll: bool);
-        #[link_name = "rs_listbox_select_by_text"] fn rs_visibility_states_cb_listbox_select_by_text(l: *mut c_void, text: *const c_char, scroll: bool) -> bool;
         #[link_name = "rs_listbox_find_by_text"] fn rs_visibility_states_cb_listbox_find_by_text(l: *mut c_void, text: *const c_char) -> *mut c_void;
         #[link_name = "rs_listbox_get_selected"] fn rs_visibility_states_cb_listbox_get_selected(l: *mut c_void) -> *mut c_void;
         #[link_name = "rs_listbox_clear"] fn rs_visibility_states_cb_listbox_clear(l: *mut c_void);
         fn rs_visibility_states_cb_entry_text(e: *mut c_void) -> *const c_char;
         #[link_name = "rs_ui_gadget_static_create"] fn rs_visibility_states_cb_static_create(s: *mut c_void, win: *mut c_void, x: i32, y: i32, w: i32, h: i32, id: i32,
                                                  owned: bool);
-        #[link_name = "rs_vfile_file_find_files"] fn rs_visibility_states_cb_file_find_files(list: *mut file_find_list, path_id: i32, pattern: *const c_char,
-                                                   flags: i32, callback: *mut c_void);
         fn rs_visibility_states_cb_file_node_name(node: *mut file_find_list) -> *const c_char;
         fn rs_visibility_states_cb_file_node_delete(node: *mut file_find_list);
     }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_seg2d_segment_intersect(a: *const seg2d, b: *const seg2d, out: *mut vector2) -> i32 { crate::pfgeom::rs_seg2d_segment_intersect(a.cast(), b.cast(), out.cast()) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_seg2d_point_left_of(p: *const vector2, s: *const seg2d, flags: i32) -> bool { crate::pfgeom::rs_seg2d_point_left_of(p.cast(), s.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_window_dtor(w: *mut c_void) { crate::ui_window::rs_ui_window_dtor(w.cast()) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_set_focus(g: *mut c_void) { crate::ui_gadget::rs_ui_gadget_set_focus(g.cast()) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_listbox_add_entry(l: *mut c_void, text: *const c_char, font: i32, indent: i32, wrap_indent: i32, spacing: i32) -> *mut c_void { crate::listbox::rs_listbox_add_entry(l, text.cast(), font, indent, wrap_indent, spacing).cast() }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_listbox_select_by_text(l: *mut c_void, text: *const c_char, scroll: bool) -> bool { crate::listbox::rs_listbox_select_by_text(l, text.cast(), scroll) }
+    #[inline(always)]
+    unsafe fn rs_visibility_states_cb_file_find_files(list: *mut file_find_list, path_id: i32, pattern: *const c_char, flags: i32, callback: *mut c_void) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(callback)) }
 
     macro_rules! cs {
         ($s:expr) => {

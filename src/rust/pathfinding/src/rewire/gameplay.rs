@@ -63,7 +63,9 @@ pub unsafe extern "C" fn rs_gameplay_cb_camera_resume_follow() {
 /// `void rs_gameplay_cb_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_gameplay_cb_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
@@ -98,7 +100,9 @@ pub unsafe extern "C" fn rs_gameplay_cb_conversation_reset_state() {
 /// `void rs_gameplay_cb_gr_set_color_loading_bar() { gr_set_color_ptr(&ui_color_loading_bar); }`: argument 1 = &ui_color_loading_bar.
 #[no_mangle]
 pub unsafe extern "C" fn rs_gameplay_cb_gr_set_color_loading_bar() {
-    extern "C" { static mut ui_color_loading_bar: u8; fn rs_gr2d_set_color_ptr(a0: *mut u8); }
+    extern "C" { static mut ui_color_loading_bar: u8;  }
+    #[inline(always)]
+    unsafe fn rs_gr2d_set_color_ptr(a0: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(a0.cast_const().cast()) }
     rs_gr2d_set_color_ptr(&raw mut ui_color_loading_bar)
 }
 
@@ -237,10 +241,12 @@ pub unsafe extern "C" fn rs_gameplay_cb_gr_string(x: i32, y: i32, text: *const u
 pub unsafe extern "C" fn rs_gameplay_cb_level_load_s3d(name: *const u8, size: i32) -> i32 {
     extern "C" {
         static mut level_s3d: u8;
-        fn rs_file_objects_File_ctor(f: *mut u8);
-        fn rs_file_objects_File_dtor(f: *mut u8);
         fn rs_level_load_level_load_s3d(f: *mut u8, filename: *const u8, level: *mut u8, names_size: i32) -> i32;
     }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_ctor(f: *mut u8) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_dtor(f: *mut u8) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
     let mut file = core::mem::MaybeUninit::<[u64; 0x118 / 8]>::uninit();
     let f = file.as_mut_ptr() as *mut u8;
     rs_file_objects_File_ctor(f);
@@ -252,47 +258,43 @@ pub unsafe extern "C" fn rs_gameplay_cb_level_load_s3d(name: *const u8, size: i3
 /// `void rs_gameplay_cb_mp_level_start() { mp_level_start(); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_gameplay_cb_mp_level_start() {
-    extern "C" { fn _Z14mp_level_startv() -> usize; }
-    _Z14mp_level_startv();
+    extern "C" { fn _Z14mp_level_startv(); }
+    _Z14mp_level_startv()
 }
 
 /// `void rs_gameplay_cb_mp_player_disconnected(int reason, int quit) { mp_player_disconnected(reason, quit); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_gameplay_cb_mp_player_disconnected(_reason: i32, _quit: i32) {
-    extern "C" { fn _Z22mp_player_disconnectedib() -> usize; }
-    _Z22mp_player_disconnectedib();
+pub unsafe extern "C" fn rs_gameplay_cb_mp_player_disconnected(reason: i32, quit: i32) {
+    extern "C" { fn _Z22mp_player_disconnectedib(reason: i32, quit: bool); }
+    _Z22mp_player_disconnectedib(reason, quit != 0)
 }
 
 /// `void rs_gameplay_cb_mp_player_file_load(Character *c, const char *name) { mp_player_file_load(c, (char *)name); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_gameplay_cb_mp_player_file_load(_c: *mut u8, _name: *const u8) {
-    extern "C" { fn _Z19mp_player_file_loadP9CharacterPKc() -> usize; }
-    _Z19mp_player_file_loadP9CharacterPKc();
+pub unsafe extern "C" fn rs_gameplay_cb_mp_player_file_load(c: *mut u8, name: *const u8) {
+    extern "C" { fn _Z19mp_player_file_loadP9CharacterPKc(c: *mut core::ffi::c_void, name: *const core::ffi::c_char) -> i32; }
+    _Z19mp_player_file_loadP9CharacterPKc(c.cast(), name.cast());
 }
 
 /// `void rs_gameplay_cb_mp_set_local_status(int status) { mp_set_local_status(status); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_gameplay_cb_mp_set_local_status(_status: i32) {
-    extern "C" { fn _Z19mp_set_local_statusi() -> usize; }
-    _Z19mp_set_local_statusi();
+pub unsafe extern "C" fn rs_gameplay_cb_mp_set_local_status(status: i32) {
+    extern "C" { fn _Z19mp_set_local_statusi(status: i32); }
+    _Z19mp_set_local_statusi(status)
 }
 
 /// `void rs_gameplay_cb_multi_do_frame() { multi_do_frame(); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_gameplay_cb_multi_do_frame() {
-    extern "C" { fn _Z14multi_do_framev() -> usize; }
-    _Z14multi_do_framev();
+    extern "C" { fn _Z14multi_do_framev(); }
+    _Z14multi_do_framev()
 }
 
 /// `void rs_gameplay_cb_multi_process_client_status(mp_player *p, int status) { multi_process_client_status(p, status); }`
-/// mp_stub: takes no arguments.
 #[no_mangle]
-pub unsafe extern "C" fn rs_gameplay_cb_multi_process_client_status(_p: *mut u8, _status: i32) {
-    extern "C" { fn _Z27multi_process_client_statusP9mp_playerb() -> usize; }
-    _Z27multi_process_client_statusP9mp_playerb();
+pub unsafe extern "C" fn rs_gameplay_cb_multi_process_client_status(p: *mut u8, status: i32) {
+    extern "C" { fn _Z27multi_process_client_statusP9mp_playerb(p: *mut core::ffi::c_void, status: bool); }
+    _Z27multi_process_client_statusP9mp_playerb(p.cast(), status != 0)
 }
 
 /// `void rs_gameplay_cb_obj_deinit(obj *o) { o->deinit(); }`

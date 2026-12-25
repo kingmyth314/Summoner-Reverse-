@@ -52,21 +52,25 @@ pub unsafe extern "C" fn game_misc_cb_char_ai_reset(a0: *mut u8) {
 /// `void game_misc_cb_char_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_char_clear_action_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_action_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(a0.cast()) }
     rs_ci_clear_action_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 
 /// `item_info *game_misc_cb_character_unequip_slot(Character *c, int slot) { return character_unequip_slot(c, slot, 1); }`: argument 3 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_character_unequip_slot(a0: *mut u8, a1: i32) -> *mut u8 {
-    extern "C" { fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_character_unequip_slot(a0: *mut u8, a1: i32, a2: bool) -> *mut u8 { crate::party_inventory::rs_character_unequip_slot(a0, a1, a2).cast() }
     rs_character_unequip_slot(a0, a1, true)
 }
 
 /// `void game_misc_cb_cutscene_stringpool_reset() { cutscene_script_stringpool.Reset(); }`: argument 1 = &cutscene_script_stringpool.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_cutscene_stringpool_reset() {
-    extern "C" { static mut cutscene_script_stringpool: u8; fn rs_files_sp_reset(a0: *mut u8); }
+    extern "C" { static mut cutscene_script_stringpool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_reset(a0: *mut u8) { crate::files::rs_files_sp_reset(a0.cast()) }
     rs_files_sp_reset(&raw mut cutscene_script_stringpool)
 }
 
@@ -80,7 +84,9 @@ pub unsafe extern "C" fn game_misc_cb_file_async_status() -> i32 {
 /// `int game_misc_cb_file_close() { return effect_stream_file.close(); }`: argument 1 = &effect_stream_file.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_file_close() -> i32 {
-    extern "C" { static mut effect_stream_file: u8; fn rs_vfile_File_close(a0: *mut u8) -> i32; }
+    extern "C" { static mut effect_stream_file: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_close(a0: *mut u8) -> i32 { crate::vfile::rs_vfile_File_close(a0.cast()) }
     rs_vfile_File_close(&raw mut effect_stream_file)
 }
 
@@ -94,21 +100,27 @@ pub unsafe extern "C" fn game_misc_cb_file_is_open() -> bool {
 /// `int game_misc_cb_file_open(const char *name, int mode, int path) { return effect_stream_file.open(name, mode, path); }`: argument 1 = &effect_stream_file; argument 2 = argument 1; argument 3 = argument 2; argument 4 = argument 3.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_file_open(a0: *mut u8, a1: i32, a2: i32) -> i32 {
-    extern "C" { static mut effect_stream_file: u8; fn rs_vfile_File_open(a0: *mut u8, a1: *mut u8, a2: i32, a3: i32) -> i32; }
+    extern "C" { static mut effect_stream_file: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_open(a0: *mut u8, a1: *mut u8, a2: i32, a3: i32) -> i32 { crate::vfile::rs_vfile_File_open(a0.cast(), a1.cast_const(), a2, a3) }
     rs_vfile_File_open(&raw mut effect_stream_file, a0, a1, a2)
 }
 
 /// `int game_misc_cb_file_seek(int pos, int origin) { return effect_stream_file.seek(pos, origin); }`: argument 1 = &effect_stream_file; argument 2 = argument 1; argument 3 = argument 2.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_file_seek(a0: i32, a1: i32) -> i32 {
-    extern "C" { static mut effect_stream_file: u8; fn rs_vfile_File_seek(a0: *mut u8, a1: i32, a2: i32) -> i32; }
+    extern "C" { static mut effect_stream_file: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_seek(a0: *mut u8, a1: i32, a2: i32) -> i32 { crate::vfile::rs_vfile_File_seek(a0.cast(), a1, a2) }
     rs_vfile_File_seek(&raw mut effect_stream_file, a0, a1)
 }
 
 /// `int game_misc_cb_file_size() { return effect_stream_file.size(NULL, PATH_ANY); }`: argument 1 = &effect_stream_file; argument 2 = 0; argument 3 = 9999999.
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_file_size() -> i32 {
-    extern "C" { static mut effect_stream_file: u8; fn rs_vfile_File_size(a0: *mut u8, a1: *mut u8, a2: i32) -> i32; }
+    extern "C" { static mut effect_stream_file: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_size(a0: *mut u8, a1: *mut u8, a2: i32) -> i32 { crate::vfile::rs_vfile_File_size(a0.cast(), a1.cast_const(), a2) }
     rs_vfile_File_size(&raw mut effect_stream_file, core::ptr::null_mut(), 9999999)
 }
 
@@ -151,9 +163,10 @@ pub unsafe extern "C" fn game_misc_cb_camera_target_cur_character() {
     extern "C" {
         static mut game_camera: u8;
         static mut cur_character: *mut u8;
-        fn rs_camera_set_target(c: *mut u8, ch: *mut u8);
         fn rs_camera_snap_to_target(c: *mut u8, update_target: bool, full: bool);
     }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(c: *mut u8, ch: *mut u8) { crate::camera::rs_camera_set_target(c.cast(), ch.cast()) }
     rs_camera_set_target(&raw mut game_camera, cur_character);
     rs_camera_snap_to_target(&raw mut game_camera, true, true)
 }
@@ -243,7 +256,9 @@ pub unsafe extern "C" fn game_misc_cb_cutscene_sequence_started() -> bool {
 /// `int game_misc_cb_file_read(void *buf, int len, int min_ver, int unused) { return effect_stream_file.read(buf, len, min_ver, unused); }`
 #[no_mangle]
 pub unsafe extern "C" fn game_misc_cb_file_read(buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32 {
-    extern "C" { static mut effect_stream_file: u8; fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32; }
+    extern "C" { static mut effect_stream_file: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32 { crate::vfile::rs_vfile_File_read(f.cast(), buf.cast(), len, min_ver, unused) }
     rs_vfile_File_read(&raw mut effect_stream_file, buf, len, min_ver, unused)
 }
 

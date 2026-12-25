@@ -281,31 +281,8 @@ mod game {
 
     extern "C" {
         // helper_a's frame objects (device 1); the cutscene pool through NoRlsAllocPool's members (this glue)
-        #[link_name = "rs_file_objects_TextFile_ctor"] fn file_objects_TextFile_ctor(p: *mut TextFileStore);
-        #[link_name = "rs_file_objects_TextFile_dtor"] fn file_objects_TextFile_dtor(p: *mut TextFileStore);
-        #[link_name = "rs_file_objects_TextFile_Open"] fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int;
-        #[link_name = "rs_file_objects_TextFile_Checksum"] fn file_objects_TextFile_Checksum(p: *mut TextFileStore) -> u32;
-        #[link_name = "rs_file_objects_File_ctor"] fn file_objects_File_ctor(p: *mut FileStore);
-        #[link_name = "rs_file_objects_File_dtor"] fn file_objects_File_dtor(p: *mut FileStore);
-        #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn tables_levels_cb_pool_init(p: P, buf: *mut c_void, size: c_int);
-        #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn tables_levels_cb_pool_alloc(p: P, size: c_int) -> *mut c_void;
 
         // TextFile's parse members (parse_strings' C++), File::find (vfile's C++): this module's glue
-        #[link_name = "rs_parse_strings_Accept"] fn tables_levels_cb_tf_accept(tf: *mut TextFileStore, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Peek"] fn tables_levels_cb_tf_peek(tf: *mut TextFileStore, s: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Expect"] fn tables_levels_cb_tf_expect(tf: *mut TextFileStore, s: *const c_char);
-        #[link_name = "rs_parse_strings_ParseString"] fn tables_levels_cb_tf_parse_string(tf: *mut TextFileStore, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int;
-        #[link_name = "rs_parse_strings_ParseInt"] fn tables_levels_cb_tf_parse_int(tf: *mut TextFileStore) -> c_int;
-        #[link_name = "rs_parse_strings_ParseFloat"] fn tables_levels_cb_tf_parse_float(tf: *mut TextFileStore) -> f32;
-        #[link_name = "rs_parse_strings_ParseTypeString"] fn tables_levels_cb_tf_parse_type_string(tf: *mut TextFileStore, types: *const *const c_char, count: c_int) -> c_int;
-        #[link_name = "rs_parse_strings_SkipTo"] fn tables_levels_cb_tf_skip_to(tf: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_SkipPast"] fn tables_levels_cb_tf_skip_past(tf: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool;
-        #[link_name = "rs_parse_strings_Rewind"] fn tables_levels_cb_tf_rewind(tf: *mut TextFileStore);
-        #[link_name = "rs_parse_strings_Close"] fn tables_levels_cb_tf_close(tf: *mut TextFileStore);
-        #[link_name = "rs_parse_strings_GetPosition"] fn tables_levels_cb_tf_get_position(tf: *mut TextFileStore, pos: *mut TfPos);
-        #[link_name = "rs_parse_strings_SetPosition"] fn tables_levels_cb_tf_set_position(tf: *mut TextFileStore, pos: *mut TfPos);
-        #[link_name = "rs_parse_strings_ReadLine"] fn tables_levels_cb_tf_read_line(tf: *mut TextFileStore, dest: *mut c_char, size: c_int) -> bool;
-        #[link_name = "rs_vfile_File_find"] fn tables_levels_cb_file_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool;
 
         // the rest of the game (C++ names through the glue)
         #[link_name = "rs_mem_time_DebugError"] fn tables_levels_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
@@ -314,25 +291,18 @@ mod game {
         #[link_name = "rs_localize_get_language_name"] fn tables_levels_cb_localize_get_language_name() -> *const c_char;
         fn tables_levels_cb_localize_remap_charset(text: *mut c_char, to_font: c_int);
         #[link_name = "rs_ls_core_level_script_find"] fn tables_levels_cb_level_script_find(name: *const c_char) -> c_int;
-        #[link_name = "rs_ls_core_name_hash_nocase"] fn tables_levels_cb_name_hash_nocase(name: *const c_char) -> c_int;
         #[link_name = "rs_ls_core_level_script_flag_hash_known"] fn tables_levels_cb_flag_hash_known(hash: u32) -> c_int;
         #[link_name = "rs_ls_core_level_script_int_hash_known"] fn tables_levels_cb_int_hash_known(hash: u32) -> c_int;
-        #[link_name = "rs_files_sp_reset"] fn tables_levels_cb_stringpool_reset(pool: P);
-        #[link_name = "rs_files_sp_add_unique"] fn tables_levels_cb_stringpool_add_unique(pool: P, s: *const c_char) -> *const c_char;
         #[link_name = "rs_files_sp_get_length"] fn tables_levels_cb_stringpool_get_length(pool: P) -> c_int;
         #[link_name = "rs_item_type_find"] fn tables_levels_cb_item_type_find(name: *const c_char) -> c_int;
         #[link_name = "rs_ls_common_navpoint_find"] fn tables_levels_cb_navpoint_find(name: *const c_char) -> P;
-        #[link_name = "rs_ls_common_navpoint_get_position"] fn tables_levels_cb_navpoint_get_position(name: *const c_char, pos: *mut f32, orient: *mut f32) -> bool;
         fn tables_levels_cb_sg_level_item_has(name: *const c_char) -> c_int;
         fn tables_levels_cb_sg_get_flag(level: c_int, name: *const c_char) -> c_int;
         fn tables_levels_cb_sg_level_item_add(name: *const c_char) -> c_int;
         fn tables_levels_cb_sg_two_stage_get(open: *mut bool, locked: *mut bool, lobj: P);
-        #[link_name = "rs_item_create_by_name"] fn tables_levels_cb_item_create_by_name(name: *const c_char) -> P;
-        #[link_name = "rs_level_item_spawn"] fn tables_levels_cb_level_item_spawn(item: P, pos: *const f32, orient: *const f32, count: c_int, index: c_int, layer: c_int) -> P;
         #[link_name = "rs_ls_common_level_parse_ambient"] fn tables_levels_cb_level_parse_ambient(tf: *mut TextFileStore);
         #[link_name = "rs_ls_common_level_parse_trigger"] fn tables_levels_cb_level_parse_trigger(tf: *mut TextFileStore);
         #[link_name = "rs_ls_common_level_parse_shopkeeper"] fn tables_levels_cb_level_parse_shopkeeper(tf: *mut TextFileStore);
-        #[link_name = "rs_bitmaps_load"] fn tables_levels_cb_bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int;
         #[link_name = "rs_render_scene_fog_set_color"] fn tables_levels_cb_fog_set_color(r: c_int, g: c_int, b: c_int);
         #[link_name = "rs_render_scene_fog_set_layer"] fn tables_levels_cb_fog_set_layer(layer: c_int, a: f32, b: f32, r: c_int, g: c_int, bl: c_int);
         #[link_name = "rs_render_scene_fog_layer_set_snow"] fn tables_levels_cb_fog_layer_set_snow(layer: c_int, snow: bool);
@@ -346,17 +316,14 @@ mod game {
         #[link_name = "_Z16exp_level_reverbPKc"] fn tables_levels_cb_exp_level_reverb(name: *const c_char);
         #[link_name = "rs_console_saves_level_create_world_effects"] fn tables_levels_cb_level_create_world_effects();
         #[link_name = "rs_ls_common_script_parse_navpoints"] fn tables_levels_cb_script_parse_navpoints(tf: *mut TextFileStore);
-        #[link_name = "rs_ls_common_script_parse_objects"] fn tables_levels_cb_script_parse_objects(tf: *mut TextFileStore, level: bool);
         #[link_name = "rs_ls_common_str_copy_append_32"] fn tables_levels_cb_str_copy_append_32(out: *mut c_char, base: *const c_char, suffix: *const c_char);
         fn tables_levels_cb_num_lobjs() -> c_int;
         fn tables_levels_cb_lobjs() -> P;
         fn tables_levels_cb_num_doors() -> c_int;
         fn tables_levels_cb_doors() -> P;
         #[link_name = "rs_goals_doors_door_from_lobj"] fn tables_levels_cb_door_from_lobj(l: P) -> P;
-        #[link_name = "rs_vq_q_to_matrix_b"] fn tables_levels_cb_quat_to_matrix_b(q: *const f32, out: *mut f32);
         #[link_name = "rs_goals_doors_lobj_find_by_name"] fn tables_levels_cb_lobj_find_by_name(name: *const c_char) -> c_int;
         #[link_name = "rs_goals_doors_lobj_from_index"] fn tables_levels_cb_lobj_from_index(index: c_int) -> P;
-        #[link_name = "rs_game_sound_sound_ref_load"] fn tables_levels_cb_sound_ref_load(r: P, load: bool);
         #[link_name = "rs_automap_labels_clear"] fn tables_levels_cb_automap_labels_clear();
         #[link_name = "rs_automap_label_alloc"] fn tables_levels_cb_automap_label_alloc() -> c_int;
         #[link_name = "rs_cutscene_parse_visset"] fn tables_levels_cb_cutscene_parse_visset(e: P, tf: *mut TextFileStore) -> c_int;
@@ -413,6 +380,72 @@ mod game {
         static mut automap_corners_found: c_int;
         static automap_label_type_names: [*const c_char; 2];
     }
+    #[inline(always)]
+    unsafe fn file_objects_TextFile_ctor(p: *mut TextFileStore) { crate::file_objects::rs_file_objects_TextFile_ctor(p.cast()) }
+    #[inline(always)]
+    unsafe fn file_objects_TextFile_dtor(p: *mut TextFileStore) { crate::file_objects::rs_file_objects_TextFile_dtor(p.cast()) }
+    #[inline(always)]
+    unsafe fn file_objects_TextFile_Open(p: *mut TextFileStore, name: *const c_char, path_id: c_int) -> c_int { crate::file_objects::rs_file_objects_TextFile_Open(p.cast(), name, path_id) }
+    #[inline(always)]
+    unsafe fn file_objects_TextFile_Checksum(p: *mut TextFileStore) -> u32 { crate::file_objects::rs_file_objects_TextFile_Checksum(p.cast()) }
+    #[inline(always)]
+    unsafe fn file_objects_File_ctor(p: *mut FileStore) { crate::file_objects::rs_file_objects_File_ctor(p.cast()) }
+    #[inline(always)]
+    unsafe fn file_objects_File_dtor(p: *mut FileStore) { crate::file_objects::rs_file_objects_File_dtor(p.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_pool_init(p: P, buf: *mut c_void, size: c_int) { crate::allocators::rs_allocators_NoRlsAllocPool_Init(p.cast(), buf, size) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_pool_alloc(p: P, size: c_int) -> *mut c_void { crate::allocators::rs_allocators_NoRlsAllocPool_Alloc(p.cast(), size) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_accept(tf: *mut TextFileStore, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_peek(tf: *mut TextFileStore, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_expect(tf: *mut TextFileStore, s: *const c_char) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_parse_string(tf: *mut TextFileStore, dest: *mut c_char, size: c_int, open: c_char, close: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), dest, size, open, close) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_parse_int(tf: *mut TextFileStore) -> c_int { crate::parse_strings::rs_parse_strings_ParseInt(tf.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_parse_float(tf: *mut TextFileStore) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_parse_type_string(tf: *mut TextFileStore, types: *const *const c_char, count: c_int) -> c_int { crate::parse_strings::rs_parse_strings_ParseTypeString(tf.cast(), types, count) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_skip_to(tf: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_SkipTo(tf.cast(), s, stop) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_skip_past(tf: *mut TextFileStore, s: *const c_char, stop: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_SkipPast(tf.cast(), s, stop) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_rewind(tf: *mut TextFileStore) { crate::parse_strings::rs_parse_strings_Rewind(tf.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_close(tf: *mut TextFileStore) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_get_position(tf: *mut TextFileStore, pos: *mut TfPos) { crate::parse_strings::rs_parse_strings_GetPosition(tf.cast(), pos.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_set_position(tf: *mut TextFileStore, pos: *mut TfPos) { crate::parse_strings::rs_parse_strings_SetPosition(tf.cast(), pos.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_tf_read_line(tf: *mut TextFileStore, dest: *mut c_char, size: c_int) -> bool { crate::parse_strings::rs_parse_strings_ReadLine(tf.cast(), dest, size) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_file_find(f: *mut FileStore, name: *const c_char, path_id: c_int) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path_id) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_name_hash_nocase(name: *const c_char) -> c_int { crate::ls_core::rs_ls_core_name_hash_nocase(name.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_stringpool_reset(pool: P) { crate::files::rs_files_sp_reset(pool.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_stringpool_add_unique(pool: P, s: *const c_char) -> *const c_char { crate::files::rs_files_sp_add_unique(pool.cast(), s.cast()).cast() }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_navpoint_get_position(name: *const c_char, pos: *mut f32, orient: *mut f32) -> bool { crate::ls_common::internal::rs_ls_common_navpoint_get_position(name, pos.cast(), orient.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_item_create_by_name(name: *const c_char) -> P { crate::items::rs_item_create_by_name(name).cast() }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_level_item_spawn(item: P, pos: *const f32, orient: *const f32, count: c_int, index: c_int, layer: c_int) -> P { crate::objects::rs_level_item_spawn(item, pos, orient.cast(), count, index, layer) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_script_parse_objects(tf: *mut TextFileStore, level: bool) { crate::ls_common::internal::rs_ls_common_script_parse_objects(tf.cast(), level) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_quat_to_matrix_b(q: *const f32, out: *mut f32) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), out.cast()) }
+    #[inline(always)]
+    unsafe fn tables_levels_cb_sound_ref_load(r: P, load: bool) { crate::game_sound::rs_game_sound_sound_ref_load(r.cast(), load) }
     use crate::glue::cfmt::{atoi, sprintf, sscanf};
 
     // ---- helpers --------------------------------------------------------------------------------------------------

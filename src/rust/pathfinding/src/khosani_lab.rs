@@ -109,31 +109,17 @@ extern "C" {
     // The shims (modern/rust_khosani_lab.cpp).
     fn rs_cb_kl_get_flag(level: i32, name: *const u8) -> i32;
     fn rs_cb_kl_set_flag(level: i32, name: *const u8, value: bool);
-    #[link_name = "rs_game_sound_music_find_by_name"] fn rs_cb_kl_music_find_by_name(name: *const u8) -> i32;
     #[link_name = "rs_game_sound_music_play"] fn rs_cb_kl_music_play(index: i32, looped: bool);
     #[link_name = "rs_ls_core_game_stage_set"] fn rs_cb_kl_game_stage_set(stage: i32);
-    #[link_name = "rs_goals_doors_door_apply_saved_state"] fn rs_cb_kl_door_apply_saved_state(name: *const u8, open: bool);
     #[link_name = "rs_goals_doors_door_is_open_by_name"] fn rs_cb_kl_door_is_open_by_name(name: *const u8, fraction: f32) -> bool;
     #[link_name = "rs_goals_doors_lobjs_show_by_prefix"] fn rs_cb_kl_lobjs_show_by_prefix(prefix: *const u8);
-    #[link_name = "rs_goals_doors_lobjs_hide_by_prefix"] fn rs_cb_kl_lobjs_hide_by_prefix(prefix: *const u8);
     fn rs_cb_kl_timer_invalidate();
     fn rs_cb_kl_timer_elapsed() -> bool;
     fn rs_cb_kl_timer_set_timeout(ms: i32);
-    #[link_name = "rs_ls_common_script_npc_set_disabled"] fn rs_cb_kl_npc_set_disabled(name: *const u8, disabled: bool);
-    #[link_name = "rs_ls_common_script_npc_is_dead"] fn rs_cb_kl_npc_is_dead(name: *const u8) -> bool;
-    #[link_name = "rs_ls_common_script_npc_send_go"] fn rs_cb_kl_npc_send_go(name: *const u8);
-    #[link_name = "rs_ls_common_script_object_find"] fn rs_cb_kl_object_find(name: *const u8) -> i32;
     fn rs_cb_kl_object_set_end_mode(index: i32, mode: i32);
-    #[link_name = "rs_ls_common_script_object_say"] fn rs_cb_kl_object_say(index: i32, text: *const u8, time: f32);
-    #[link_name = "rs_ls_common_script_player_near_navpoint"] fn rs_cb_kl_player_near_navpoint(name: *const u8, dist: f32) -> bool;
     #[link_name = "rs_ls_common_script_party_gain_xp"] fn rs_cb_kl_party_gain_xp(xp: i32);
-    #[link_name = "rs_ls_common_script_party_acquire_item"] fn rs_cb_kl_party_acquire_item(name: *const u8, count: i32);
-    #[link_name = "rs_ls_common_party_count_item_by_name"] fn rs_cb_kl_party_count_item_by_name(name: *const u8) -> i32;
-    #[link_name = "rs_ls_common_script_play_cutscene"] fn rs_cb_kl_play_cutscene(name: *const u8, done: unsafe extern "C" fn());
-    #[link_name = "rs_ui_core_hud_show_message"] fn rs_cb_kl_hud_show_message(text: *const u8);
     fn rs_cb_kl_sal_get(field: i32) -> bool;
     fn rs_cb_kl_sal_set(field: i32, value: bool);
-    #[link_name = "rs_avoidance_avoid_spline_create"] fn rs_cb_kl_avoid_spline_create(def: *mut avoid_spline_def) -> i32;
     #[link_name = "rs_avoidance_avoid_spline_free"] fn rs_cb_kl_avoid_spline_free(index: i32);
     fn rs_cb_kl_navpoint_get_position(name: *const u8, pos: *mut vector3) -> bool;
     fn rs_cb_kl_set_level_entry_point(entry: i32);
@@ -142,8 +128,52 @@ extern "C" {
     fn rs_cb_kl_living_next(c: *mut Character) -> *mut Character;
     fn rs_cb_kl_character_type(c: *mut Character) -> i32;
     fn rs_cb_kl_character_pos(c: *mut Character, out: *mut vector3);
-    #[link_name = "rs_char_motion_place_at_party_start"] fn rs_cb_kl_place_at_party_start(c: *mut Character, slot: i32);
 }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_music_find_by_name(name: *const u8) -> i32 { crate::game_sound::rs_game_sound_music_find_by_name(name.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_door_apply_saved_state(name: *const u8, open: bool) { crate::goals_doors::rs_goals_doors_door_apply_saved_state(name.cast(), open) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_lobjs_hide_by_prefix(prefix: *const u8) { crate::goals_doors::rs_goals_doors_lobjs_hide_by_prefix(prefix.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_npc_set_disabled(name: *const u8, disabled: bool) { crate::ls_common::common::rs_ls_common_script_npc_set_disabled(name.cast(), disabled) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_npc_is_dead(name: *const u8) -> bool { crate::ls_common::common::rs_ls_common_script_npc_is_dead(name.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_npc_send_go(name: *const u8) { crate::ls_common::common::rs_ls_common_script_npc_send_go(name.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_object_find(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_script_object_find(name.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_object_say(index: i32, text: *const u8, time: f32) { crate::ls_common::common::rs_ls_common_script_object_say(index, text.cast(), time) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_player_near_navpoint(name: *const u8, dist: f32) -> bool { crate::ls_common::common::rs_ls_common_script_player_near_navpoint(name.cast(), dist) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_party_acquire_item(name: *const u8, count: i32) { crate::ls_common::common::rs_ls_common_script_party_acquire_item(name.cast(), count) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_party_count_item_by_name(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_party_count_item_by_name(name.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_play_cutscene(name: *const u8, done: unsafe extern "C" fn()) { crate::ls_common::common::rs_ls_common_script_play_cutscene(name.cast(), core::mem::transmute(done)) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_hud_show_message(text: *const u8) { crate::ui_core::rs_ui_core_hud_show_message(text.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_avoid_spline_create(def: *mut avoid_spline_def) -> i32 { crate::avoidance::rs_avoidance_avoid_spline_create(def.cast()) }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn rs_cb_kl_place_at_party_start(c: *mut Character, slot: i32) { crate::char_motion::rs_char_motion_place_at_party_start(c.cast(), slot) }
 
 #[cfg(test)]
 pub use test_env::*;

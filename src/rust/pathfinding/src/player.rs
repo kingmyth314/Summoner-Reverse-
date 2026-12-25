@@ -231,7 +231,6 @@ mod game {
 
         // the shims (modern/rust_player.cpp)
         #[link_name = "rs_console_saves_process_command"] fn rs_cb_pl_process_command(types: c_int);
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_cb_pl_print_to_console(text: *const c_char, flags: c_int);
         #[link_name = "rs_mem_time_DebugError"] fn rs_cb_pl_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
         #[link_name = "rs_living_from_handle"] fn rs_cb_pl_living_from_handle(handle: i32) -> *mut u8;
         #[link_name = "rs_obj_from_handle"] fn rs_cb_pl_obj_from_handle(handle: i32) -> *mut u8;
@@ -242,12 +241,6 @@ mod game {
         #[link_name = "rs_living_entity_create"] fn rs_cb_pl_living_entity_create(ty: i32, char_info: i32, pos: *const u8, orient: *const u8, a: bool, layer: i32,
                                          level: i32, unused: i32, placed: bool) -> *mut u8;
         #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_pl_set_timeout(timer: *mut i32, ms: i32);
-        #[link_name = "rs_char_records_set_name"] fn rs_cb_pl_set_name(c: *mut u8, name: *const c_char);
-        #[link_name = "rs_char_records_get_name"] fn rs_cb_pl_get_name(c: *mut u8) -> *mut c_char;
-        #[link_name = "rs_char_records_set_team"] fn rs_cb_pl_set_team(c: *mut u8, team: i32);
-        #[link_name = "rs_char_harm_resurrect"] fn rs_cb_pl_resurrect(c: *mut u8);
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_cb_pl_get_max_stat(c: *mut u8, stat: i32) -> i32;
-        #[link_name = "rs_char_harm_clear_all_effects"] fn rs_cb_pl_clear_all_effects(c: *mut u8);
         #[link_name = "rs_ai_reset"] fn rs_cb_pl_ai_reset(ai: *mut u8);
         #[link_name = "rs_goals_doors_goals_remove_type1"] fn rs_cb_pl_ai_goals_remove_type1(ai: *mut u8);
         #[link_name = "rs_ai_is_disabled_any"] fn rs_cb_pl_ai_is_disabled_any(ai: *mut u8) -> bool;
@@ -266,6 +259,20 @@ mod game {
         #[link_name = "rs_ui_core_hud_show_message"] fn rs_cb_pl_hud_show_message(text: *const c_char);
         fn rs_cb_pl_xstr(id: i32) -> *const c_char;
     }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_print_to_console(text: *const c_char, flags: c_int) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_set_name(c: *mut u8, name: *const c_char) { crate::char_records::game::rs_char_records_set_name(c.cast(), name) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_set_team(c: *mut u8, team: i32) { crate::char_records::game::rs_char_records_set_team(c.cast(), team) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_resurrect(c: *mut u8) { crate::char_harm::life::rs_char_harm_resurrect(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_get_max_stat(c: *mut u8, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_cb_pl_clear_all_effects(c: *mut u8) { crate::char_harm::status::rs_char_harm_clear_all_effects(c.cast()) }
     use crate::glue::cfmt::sprintf;
 
     // ---- Small helpers ----

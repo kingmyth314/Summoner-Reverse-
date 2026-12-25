@@ -371,14 +371,18 @@ pub unsafe extern "C" fn hud_cb_char_step_back() {
     extern "C" {
         static mut cur_character: *mut u8;
         static mut level_exit_return_pos: [f32; 3];
-        fn rs_char_motion_set_6ac(c: *mut u8, v: f32);
         fn rs_char_motion_set_locomotion_speed(c: *mut u8, v: f32);
-        fn rs_ci_clear_action_anims(ci: *mut u8);
-        fn rs_ci_clear_state_anims(ci: *mut u8);
-        fn rs_char_motion_update_locomotion_anim(c: *mut u8);
         fn rs_goals_doors_goals_clear(ai: *mut u8);
         fn rs_ai_go_idle(ai: *mut u8);
     }
+    #[inline(always)]
+    unsafe fn rs_char_motion_set_6ac(c: *mut u8, v: f32) { crate::char_motion::rs_char_motion_set_6ac(c.cast(), v) }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(ci.cast()) }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_state_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(ci.cast()) }
+    #[inline(always)]
+    unsafe fn rs_char_motion_update_locomotion_anim(c: *mut u8) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
     *(cur_character.add(0x28) as *mut [f32; 3]) = level_exit_return_pos;
     *(cur_character.add(0x1c) as *mut [f32; 3]) = level_exit_return_pos;
     rs_char_motion_set_6ac(cur_character, 0.0);
@@ -484,9 +488,10 @@ pub unsafe extern "C" fn hud_cb_quicksave_count_files() -> i32 {
     const _: () = assert!(core::mem::size_of::<Node>() == 0x48);
     extern "C" {
         static path_savegame: i32;
-        fn rs_vfile_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32, cb: *const c_void);
         fn rs_allocators_delete(p: *mut c_void);
     }
+    #[inline(always)]
+    unsafe fn rs_vfile_file_find_files(list: *mut c_void, path_id: i32, pattern: *const c_char, flags: i32, cb: *const c_void) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(cb)) }
     let mut store = core::mem::MaybeUninit::<Node>::uninit();
     let files = store.as_mut_ptr();
     rs_vfile_file_find_files(files as *mut c_void, path_savegame, c"*.sav".as_ptr(), 0, core::ptr::null());

@@ -6,7 +6,8 @@
 /// `int ui_widgets_cb_bm_load(const char *name) { return bm_load(name, -1, -1); }`: argument 2 = 4294967295; argument 3 = 4294967295.
 #[no_mangle]
 pub unsafe extern "C" fn ui_widgets_cb_bm_load(a0: *mut u8) -> i32 {
-    extern "C" { fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(a0.cast_const(), a1, a2) }
     rs_bitmaps_load(a0, -1, -1)
 }
 
@@ -27,7 +28,8 @@ pub unsafe extern "C" fn ui_widgets_cb_gr_bitmap(a0: i32, a1: i32, a2: i32) {
 /// `ui_tooltip *ui_widgets_cb_new_tooltip() { return new ui_tooltip; }`: argument 1 = 312.
 #[no_mangle]
 pub unsafe extern "C" fn ui_widgets_cb_new_tooltip() -> *mut u8 {
-    extern "C" { fn rs_allocators_new(a0: i64) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(a0: i64) -> *mut u8 { crate::allocators::rs_allocators_new(a0 as _).cast() }
     rs_allocators_new(312)
 }
 
@@ -66,7 +68,9 @@ pub unsafe extern "C" fn ui_widgets_cb_win_is_disabled(p: *mut u8) -> bool {
 /// `gr_string(x, y, s, font, gr_string_mode);`
 #[no_mangle]
 pub unsafe extern "C" fn ui_widgets_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32) {
-    extern "C" { static gr_string_mode: i32; fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32); }
+    extern "C" { static gr_string_mode: i32;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn _Z12ui_gr_stringiiPKciN2gr4ModeE(x: i32, y: i32, s: *const u8, font: i32, mode: i32) { crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode as _) }
     _Z12ui_gr_stringiiPKciN2gr4ModeE(x, y, s, font, gr_string_mode)
 }
 
@@ -98,7 +102,9 @@ pub unsafe extern "C" fn ui_widgets_cb_isdigit(c: i32) -> i32 {
 /// `delete t;`: nothing for a null pointer.
 #[no_mangle]
 pub unsafe extern "C" fn ui_widgets_cb_delete_tooltip(t: *mut u8) {
-    extern "C" { fn rs_object_life_ui_tooltip_dtor(t: *mut u8); fn rs_allocators_delete(p: *mut u8); }
+    extern "C" { fn rs_object_life_ui_tooltip_dtor(t: *mut u8);  }
+    #[inline(always)]
+    unsafe fn rs_allocators_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
     if !t.is_null() {
         rs_object_life_ui_tooltip_dtor(t);
         rs_allocators_delete(t)

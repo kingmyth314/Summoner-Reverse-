@@ -9,7 +9,8 @@ use crate::glue::cfmt;
 /// `int scene_effects_cb_bm_load(const char *name) { return bm_load(name, -1, -1); }`: argument 2 = 4294967295; argument 3 = 4294967295.
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_bm_load(a0: *mut u8) -> i32 {
-    extern "C" { fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_bitmaps_load(a0: *mut u8, a1: i32, a2: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(a0.cast_const(), a1, a2) }
     rs_bitmaps_load(a0, -1, -1)
 }
 
@@ -30,14 +31,16 @@ pub unsafe extern "C" fn scene_effects_cb_file_uint(a0: *mut u8) -> i32 {
 /// `void scene_effects_cb_print(const char *text) { print_to_console(text, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_print(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
 /// `void scene_effects_cb_root_bone(Character *c, vector3 *pos, matrix *orient) { c->instance->get_bone_transform(pos, orient, c->instance->character->mesh->skin->root_bone); }`: argument 1 = *(argument 1 + 0x328); argument 4 = *(*(*(*(*(argument 1 + 0x328) + 0x40) + 0x378) + 0x8) + 0x14).
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_root_bone(a0: *mut u8, a1: *mut u8, a2: *mut u8) {
-    extern "C" { fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) { crate::character_instance::rs_ci_get_bone_transform(a0.cast(), a1.cast(), a2.cast(), a3) }
     rs_ci_get_bone_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, (((((a0.wrapping_offset(0x328)).cast::<*mut u8>().read().wrapping_offset(0x40)).cast::<*mut u8>().read().wrapping_offset(0x378)).cast::<*mut u8>().read().wrapping_offset(0x8)).cast::<*mut u8>().read().wrapping_offset(0x14)).cast::<i32>().read())
 }
 
@@ -75,7 +78,8 @@ pub unsafe extern "C" fn scene_effects_cb_char_type(a0: *mut u8) -> i32 {
 /// `void scene_effects_cb_file_read(File *f, void *buf, int len) { f->read(buf, len, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_file_read(f: *mut u8, buf: *mut u8, len: i32) {
-    extern "C" { fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_vfile_File_read(f: *mut u8, buf: *mut u8, len: i32, min_ver: i32, unused: i32) -> i32 { crate::vfile::rs_vfile_File_read(f.cast(), buf.cast(), len, min_ver, unused) }
     rs_vfile_File_read(f, buf, len, 0, 0);
 }
 
@@ -109,8 +113,9 @@ pub unsafe extern "C" fn scene_effects_cb_move_target(out: *mut u8) -> bool {
     extern "C" {
         static mut cur_character: *mut u8;
         fn rs_ai_is_traveling_sub0(ai: *mut u8) -> bool;
-        fn rs_ai_path_get_destination(ai: *mut u8, out: *mut u8) -> bool;
     }
+    #[inline(always)]
+    unsafe fn rs_ai_path_get_destination(ai: *mut u8, out: *mut u8) -> bool { crate::ai::rs_ai_path_get_destination(ai, out.cast()) }
     // ai = +0x348, goals[0].priority = +0x3f0
     rs_ai_is_traveling_sub0(cur_character.wrapping_offset(0x348))
         && cur_character.wrapping_offset(0x3f0).cast::<i32>().read() == 999999
@@ -120,14 +125,16 @@ pub unsafe extern "C" fn scene_effects_cb_move_target(out: *mut u8) -> bool {
 /// `void *scene_effects_cb_new_bytes(unsigned n) { return new ubyte[n]; }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_new_bytes(n: u32) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: usize) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: usize) -> *mut u8 { crate::allocators::rs_allocators_new(size as _).cast() }
     rs_allocators_new(n as usize)
 }
 
 /// `ushort *scene_effects_cb_new_ushorts(unsigned n) { return new ushort[n]; }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_new_ushorts(n: u32) -> *mut u8 {
-    extern "C" { fn rs_allocators_new(size: usize) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_allocators_new(size: usize) -> *mut u8 { crate::allocators::rs_allocators_new(size as _).cast() }
     rs_allocators_new(n as usize * 2)
 }
 
@@ -178,7 +185,9 @@ pub unsafe extern "C" fn scene_effects_cb_poly_texture(mode: u32, bm: i32, rgb: 
 /// `void scene_effects_cb_printf_f(const char *fmt, float f) { sprintf(string_buffer, fmt, f); print_to_console(string_buffer, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_printf_f(fmt: *const c_char, f: f32) {
-    extern "C" { static mut string_buffer: u8; fn rs_engine_misc_print_to_console(text: *mut u8, flags: i32); }
+    extern "C" { static mut string_buffer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(text: *mut u8, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast_const(), flags) }
     cfmt::sprintf!((&raw mut string_buffer).cast::<c_char>(), fmt, f as f64);
     rs_engine_misc_print_to_console(&raw mut string_buffer, 0)
 }
@@ -186,7 +195,9 @@ pub unsafe extern "C" fn scene_effects_cb_printf_f(fmt: *const c_char, f: f32) {
 /// `void scene_effects_cb_printf_ss(const char *fmt, const char *a, const char *b) { sprintf(string_buffer, fmt, a, b); print_to_console(string_buffer, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_printf_ss(fmt: *const c_char, a: *const c_char, b: *const c_char) {
-    extern "C" { static mut string_buffer: u8; fn rs_engine_misc_print_to_console(text: *mut u8, flags: i32); }
+    extern "C" { static mut string_buffer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(text: *mut u8, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast_const(), flags) }
     cfmt::sprintf!((&raw mut string_buffer).cast::<c_char>(), fmt, a, b);
     rs_engine_misc_print_to_console(&raw mut string_buffer, 0)
 }
@@ -194,7 +205,8 @@ pub unsafe extern "C" fn scene_effects_cb_printf_ss(fmt: *const c_char, a: *cons
 /// `void scene_effects_cb_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }`: the result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_rotate_vertex(a0: *mut u8, a1: *mut u8) {
-    extern "C" { fn rs_gr3d_rotate_vertex(a0: *mut u8, a1: *mut u8) -> u8; }
+    #[inline(always)]
+    unsafe fn rs_gr3d_rotate_vertex(a0: *mut u8, a1: *mut u8) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(a0.cast(), a1.cast_const().cast()) }
     rs_gr3d_rotate_vertex(a0, a1);
 }
 
@@ -219,14 +231,16 @@ pub unsafe extern "C" fn scene_effects_cb_stricmp(a: *const c_char, b: *const c_
 /// `int scene_effects_cb_tf_open(TextFile *tf) { return tf->Open("shadows.tbl", PATH_ANY); }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_tf_open(tf: *mut u8) -> i32 {
-    extern "C" { fn rs_file_objects_TextFile_Open(t: *mut u8, name: *const c_char, path_id: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_Open(t: *mut u8, name: *const c_char, path_id: i32) -> i32 { crate::file_objects::rs_file_objects_TextFile_Open(t.cast(), name, path_id) }
     rs_file_objects_TextFile_Open(tf, c"shadows.tbl".as_ptr(), 9999999)
 }
 
 /// `void scene_effects_cb_tf_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }`
 #[no_mangle]
 pub unsafe extern "C" fn scene_effects_cb_tf_string(tf: *mut u8, buf: *mut u8, size: i32) {
-    extern "C" { fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut u8, size: i32, open_quote: i8, close_quote: i8) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut u8, size: i32, open_quote: i8, close_quote: i8) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest.cast(), size, open_quote, close_quote) }
     rs_parse_strings_ParseString(tf, buf, size, b'"' as i8, b'"' as i8);
 }
 

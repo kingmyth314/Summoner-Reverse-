@@ -41,7 +41,6 @@ extern "C" {
     pub fn _stricmp(a: Str, b: Str) -> i32;
 
     // The character's own functions and sub-objects.
-    #[link_name = "rs_obj_link_new"] pub fn char_records_link_new(c: *mut Character, type_: i32);
     pub fn char_records_ai_init(c: *mut Character);
     pub fn char_records_ai_shutdown(c: *mut Character);
     pub fn char_records_ai_set_18(c: *mut Character, style: i32);
@@ -49,17 +48,9 @@ extern "C" {
     pub fn char_records_ai_load(c: *mut Character, in_: *const u8) -> i32;
     pub fn char_records_combat_set_owner(c: *mut Character);
     #[link_name = "rs_object_life_fill_locomotion_anims"] pub fn char_records_fill_locomotion_anims(c: *mut Character);
-    #[link_name = "rs_char_motion_update_locomotion_anim"] pub fn char_records_update_locomotion_anim(c: *mut Character);
     #[link_name = "rs_char_motion_find_foot_bones"] pub fn char_records_find_foot_bones(c: *mut Character);
-    #[link_name = "rs_char_harm_clear_all_effects"] pub fn char_records_clear_all_effects(c: *mut Character);
-    #[link_name = "rs_char_harm_status_set_8"] pub fn char_records_status_set_8(c: *mut Character, status: i32, fx: i32);
-    #[link_name = "rs_char_harm_has_status"] pub fn char_records_has_status(c: *mut Character, status: i32) -> bool;
-    #[link_name = "rs_obj_is_dead_type"] pub fn char_records_is_dead_type(c: *mut Character) -> bool;
     pub fn char_records_summon_level(c: *mut Character) -> f32;
-    #[link_name = "rs_char_harm_get_max_stat"] pub fn char_records_get_max_stat(c: *mut Character, stat: i32) -> i32;
-    #[link_name = "rs_char_motion_find_move"] pub fn char_records_find_move(c: *mut Character, category: i32, id: i32) -> *mut move_info;
     #[link_name = "rs_object_life_obj_deinit"] pub fn char_records_obj_deinit(c: *mut Character);
-    #[link_name = "rs_goals_doors_character_is_locally_controlled"] pub fn char_records_locally_controlled(c: *mut Character) -> bool;
     // The module's own public names (so that check mode and the counters see the nested calls).
     #[link_name = "rs_char_records_scale_stats"] pub fn char_records_scale_stats(c: *mut Character);
     #[link_name = "rs_char_records_set_team"] pub fn char_records_set_team(c: *mut Character, team: i32);
@@ -72,13 +63,9 @@ extern "C" {
     #[link_name = "rs_char_records_rings_add_xp_all"] pub fn char_records_rings_add_xp_all(xp: i32, cap: i32);
     #[link_name = "rs_char_records_ring_check"] pub fn char_records_ring_check(ring: Str, old_xp: i32, new_xp: i32);
     // The animation instance and the model.
-    #[link_name = "rs_object_life_charinfo_create_character_instance"] pub fn char_records_create_instance(info: *mut char_info, summon: i32) -> *mut u8;
-    #[link_name = "rs_ci_get_bounding_sphere"] pub fn char_records_bounding_sphere(inst: *mut u8, centre: *mut vector3, radius: *mut f32);
-    #[link_name = "rs_ci_process"] pub fn char_records_instance_process(inst: *mut u8, t: f32, culled: bool, lod: i32);
     #[link_name = "rs_ci_get_anim_length"] pub fn char_records_anim_length(inst: *mut u8, anim: i32) -> f32;
     #[link_name = "rs_ci_start_anim"] pub fn char_records_start_anim(inst: *mut u8, anim: i32, weight: f32, held: bool, speed: f32);
     pub fn char_records_mesh_tag(inst: *mut u8, name: Str) -> i32;
-    #[link_name = "rs_ci_get_bone_transform"] pub fn char_records_bone_transform(inst: *mut u8, pos: *mut vector3, orient: *mut matrix, bone: i32);
     /// get_bone_world_transform with the character's own orientation and position.
     pub fn char_records_bone_world(c: *mut Character, bone: i32, orient: *mut matrix, pos: *mut vector3);
     pub fn char_records_model(inst: *mut u8) -> *mut u8;
@@ -86,7 +73,6 @@ extern "C" {
     pub fn char_records_reload_mesh(c: *mut Character, heavy: i32);
     pub fn char_records_replace_texture(c: *mut Character, slot: i32, texture: Str);
     pub fn char_records_replace_bitmap(bm: i32, texture: Str);
-    #[link_name = "rs_characterinfo_charinfo_get_multi_appearance"] pub fn char_records_multi_appearance(info: *mut char_info) -> *mut i32;
     pub fn char_records_bm_load(name: Str) -> i32;
     pub fn char_records_hero_model_index(name: Str) -> i32;
     // The character tables.
@@ -94,25 +80,16 @@ extern "C" {
     #[link_name = "rs_characterinfo_characterinfo_find_multi_slot"] pub fn char_records_find_info(index: i32) -> *mut char_info;
     pub fn char_records_load_party_anims(info: *mut char_info, weapon_type: i32, summon: i32);
     #[link_name = "rs_characterinfo_living_entity_setup_head"] pub fn char_records_setup_head(info: *mut char_info, inst: *mut u8);
-    #[link_name = "rs_characterinfo_charinfo_unload_anims"] pub fn char_records_unload_anims(info: *mut char_info);
     #[link_name = "rs_characterinfo_multi_charinfo_slot_release"] pub fn char_records_multi_slot_release(info: *mut char_info);
     #[link_name = "rs_characterinfo_species_is_hero"] pub fn char_records_species_is_hero(species: i32) -> i32;
     // Items.
     #[link_name = "rs_equipment_clear"] pub fn char_records_equipment_clear(e: *mut *mut item_info);
     #[link_name = "rs_equipment_free"] pub fn char_records_equipment_free(e: *mut *mut item_info);
-    #[link_name = "rs_item_create"] pub fn char_records_item_create(t: i32) -> *mut item_info;
-    #[link_name = "rs_item_create_by_name"] pub fn char_records_item_create_by_name(name: Str) -> *mut item_info;
     #[link_name = "rs_item_create_misc_by_name"] pub fn char_records_item_create_misc(name: Str) -> *mut item_info;
     #[link_name = "rs_item_type_find"] pub fn char_records_item_type_find(name: Str) -> i32;
-    #[link_name = "rs_item_free"] pub fn char_records_item_free(item: *mut item_info);
     pub fn char_records_item_page_in(t: i32, slot: i32);
-    #[link_name = "rs_character_equip_item"] pub fn char_records_equip(a: *mut *mut item_info, b: *mut *mut item_info, c: *mut Character, slot: i32, item: *mut item_info);
     pub fn char_records_unequip(c: *mut Character, slot: i32) -> *mut item_info;
     pub fn char_records_item_spawn(item: *mut item_info, pos: *const vector3, orient: *const matrix, n: i32) -> *mut item_obj;
-    #[link_name = "rs_item_obj_is_gold"] pub fn char_records_item_is_gold(it: *mut item_obj) -> i32;
-    #[link_name = "rs_game_misc_container_obj_create"] pub fn char_records_container_create(pos: *const vector3, lock: f32) -> *mut container;
-    #[link_name = "rs_container_add_item"] pub fn char_records_container_add(b: *mut container, it: *mut item_obj);
-    #[link_name = "rs_container_get_item"] pub fn char_records_container_get(b: *mut container, i: i32) -> *mut item_obj;
     pub fn char_records_container_spawn_loot(n: i32, items: *mut *mut item_obj, handle: i32, lock: f32, pos: *const vector3);
     #[link_name = "rs_ls_common_party_count_item_by_name"] pub fn char_records_party_count_item(name: Str) -> i32;
     // Lights, effects, sound, the HUD, the network.
@@ -121,7 +98,6 @@ extern "C" {
     pub fn char_records_attach_vfx(name: Str, handle: i32, summon: i32);
     pub fn char_records_attach_coffin(handle: i32) -> i32;
     pub fn char_records_sound_at(sound: i32, pos: *const vector3);
-    #[link_name = "rs_game_sound_feedback_play"] pub fn char_records_feedback(species: i32, event: i32, pos: *const vector3);
     #[link_name = "rs_hud_set_timed_highlight"] pub fn char_records_highlight(handle: i32);
     pub fn char_records_hud_string(id: i32);
     pub fn char_records_hud_level_message(name: Str, level: i32);
@@ -132,7 +108,6 @@ extern "C" {
     pub fn char_records_mp_num_players() -> i32;
     pub fn char_records_mp_difficulty() -> i32;
     // The party.
-    #[link_name = "rs_player_from_handle"] pub fn char_records_player(handle: i32) -> *mut Player;
     #[link_name = "rs_player_clear_handle_of"] pub fn char_records_player_clear_handle(handle: i32);
     pub fn char_records_party_remove(p: *mut Player);
     // Experience, the save's integers, the level.
@@ -147,9 +122,7 @@ extern "C" {
     // Text, timers, vectors, the random numbers.
     pub fn char_records_split(lens: *mut i32, offsets: *mut i32, text: Str, width: i32) -> i32;
     #[link_name = "rs_localize_script_name"] pub fn char_records_localize_name(name: Str) -> Str;
-    #[link_name = "rs_mem_time_gt_SetTimeout"] pub fn char_records_timer_set(t: *mut GameTimer, ms: i32);
     pub fn char_records_timer_remaining(t: *mut GameTimer) -> i32;
-    #[link_name = "rs_vq_v3_unrotate"] pub fn char_records_unrotate(v: *mut vector3, m: *const matrix);
     pub fn char_records_heading(m: *const matrix) -> f32;
     pub fn char_records_set_heading(m: *mut matrix, h: f32);
     #[link_name = "rs_engine_misc_frand"] pub fn char_records_frand() -> f32;
@@ -163,3 +136,57 @@ extern "C" {
     pub fn char_records_command_help();
     pub fn char_records_command_status(value: f32);
 }
+#[inline(always)]
+pub unsafe fn char_records_link_new(c: *mut Character, type_: i32) { crate::objects::rs_obj_link_new(c.cast(), type_) }
+#[inline(always)]
+pub unsafe fn char_records_update_locomotion_anim(c: *mut Character) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_clear_all_effects(c: *mut Character) { crate::char_harm::status::rs_char_harm_clear_all_effects(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_status_set_8(c: *mut Character, status: i32, fx: i32) { crate::char_harm::status::rs_char_harm_status_set_8(c.cast(), status, fx) }
+#[inline(always)]
+pub unsafe fn char_records_has_status(c: *mut Character, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+#[inline(always)]
+pub unsafe fn char_records_is_dead_type(c: *mut Character) -> bool { crate::objects::rs_obj_is_dead_type(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+#[inline(always)]
+pub unsafe fn char_records_find_move(c: *mut Character, category: i32, id: i32) -> *mut move_info { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+#[inline(always)]
+pub unsafe fn char_records_locally_controlled(c: *mut Character) -> bool { crate::goals_doors::rs_goals_doors_character_is_locally_controlled(c.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_create_instance(info: *mut char_info, summon: i32) -> *mut u8 { crate::object_life::rs_object_life_charinfo_create_character_instance(info.cast(), summon) }
+#[inline(always)]
+pub unsafe fn char_records_bounding_sphere(inst: *mut u8, centre: *mut vector3, radius: *mut f32) { crate::character_instance::rs_ci_get_bounding_sphere(inst.cast(), centre.cast(), radius) }
+#[inline(always)]
+pub unsafe fn char_records_instance_process(inst: *mut u8, t: f32, culled: bool, lod: i32) { crate::character_instance::rs_ci_process(inst.cast(), t, culled, lod) }
+#[inline(always)]
+pub unsafe fn char_records_bone_transform(inst: *mut u8, pos: *mut vector3, orient: *mut matrix, bone: i32) { crate::character_instance::rs_ci_get_bone_transform(inst.cast(), pos.cast(), orient.cast(), bone) }
+#[inline(always)]
+pub unsafe fn char_records_multi_appearance(info: *mut char_info) -> *mut i32 { crate::characterinfo::rs_characterinfo_charinfo_get_multi_appearance(info.cast()).cast() }
+#[inline(always)]
+pub unsafe fn char_records_unload_anims(info: *mut char_info) { crate::characterinfo::rs_characterinfo_charinfo_unload_anims(info.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_item_create(t: i32) -> *mut item_info { crate::items::rs_item_create(t).cast() }
+#[inline(always)]
+pub unsafe fn char_records_item_create_by_name(name: Str) -> *mut item_info { crate::items::rs_item_create_by_name(name).cast() }
+#[inline(always)]
+pub unsafe fn char_records_item_free(item: *mut item_info) { crate::items::rs_item_free(item.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_equip(a: *mut *mut item_info, b: *mut *mut item_info, c: *mut Character, slot: i32, item: *mut item_info) { crate::party_inventory::rs_character_equip_item(a.cast(), b.cast(), c.cast(), slot, item.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_item_is_gold(it: *mut item_obj) -> i32 { crate::objects::rs_item_obj_is_gold(it.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_container_create(pos: *const vector3, lock: f32) -> *mut container { crate::game_misc::gameseq::rs_game_misc_container_obj_create(pos.cast(), lock).cast() }
+#[inline(always)]
+pub unsafe fn char_records_container_add(b: *mut container, it: *mut item_obj) { crate::objects::rs_container_add_item(b.cast(), it.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_container_get(b: *mut container, i: i32) -> *mut item_obj { crate::objects::rs_container_get_item(b.cast(), i).cast() }
+#[inline(always)]
+pub unsafe fn char_records_feedback(species: i32, event: i32, pos: *const vector3) { crate::game_sound::rs_game_sound_feedback_play(species, event, pos.cast()) }
+#[inline(always)]
+pub unsafe fn char_records_player(handle: i32) -> *mut Player { crate::player::rs_player_from_handle(handle).cast() }
+#[inline(always)]
+pub unsafe fn char_records_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+pub unsafe fn char_records_unrotate(v: *mut vector3, m: *const matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }

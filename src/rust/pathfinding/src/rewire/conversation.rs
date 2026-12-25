@@ -62,7 +62,8 @@ pub unsafe extern "C" fn rs_conversation_cb_camera_set_follow_flags(a0: bool, a1
 /// `float rs_conversation_cb_distance_between_edges(Character *c, Character *other) { return c->distance_between_edges(other, false, -1); }`: argument 3 = 0; argument 4 = 4294967295.
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_distance_between_edges(a0: *mut u8, a1: *mut u8) -> f32 {
-    extern "C" { fn rs_char_motion_distance_between_edges(a0: *mut u8, a1: *mut u8, a2: bool, a3: i32) -> f32; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_distance_between_edges(a0: *mut u8, a1: *mut u8, a2: bool, a3: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(a0.cast(), a1.cast(), a2, a3) }
     rs_char_motion_distance_between_edges(a0, a1, false, -1)
 }
 
@@ -83,7 +84,8 @@ pub unsafe extern "C" fn rs_conversation_cb_font_height() -> i32 {
 /// `void rs_conversation_cb_interface_set_screen(int screen) { interface_set_screen(screen, NULL); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_interface_set_screen(a0: i32) {
-    extern "C" { fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ui_core_interface_set_screen(a0: i32, a1: *mut u8) { crate::ui_core::rs_ui_core_interface_set_screen(a0, a1.cast()) }
     rs_ui_core_interface_set_screen(a0, core::ptr::null_mut())
 }
 
@@ -97,7 +99,8 @@ pub unsafe extern "C" fn rs_conversation_cb_last_visible_line() -> i32 {
 /// `void rs_conversation_cb_print_to_console(const char *msg) { print_to_console(msg, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_print_to_console(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
@@ -155,7 +158,8 @@ pub unsafe extern "C" fn rs_conversation_cb_ai_goal_find(c: *mut u8, mask: i32, 
 /// `return ai_path_find(from, from_layer, to, to_layer, size, 0);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_ai_path_find(from: *mut u8, from_layer: i32, to: *mut u8, to_layer: i32, size: i32) -> *mut u8 {
-    extern "C" { fn rs_ai_path_find(from: *const u8, from_layer: i32, to: *mut u8, to_layer: i32, size: i32, cost_bias: f32) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_ai_path_find(from: *const u8, from_layer: i32, to: *mut u8, to_layer: i32, size: i32, cost_bias: f32) -> *mut u8 { crate::search::rs_ai_path_find(from.cast(), from_layer, to.cast(), to_layer, size, cost_bias).cast() }
     rs_ai_path_find(from, from_layer, to, to_layer, size, 0.0)
 }
 
@@ -182,14 +186,16 @@ pub unsafe extern "C" fn rs_conversation_cb_view_pos() -> *mut u8 {
 /// `game_camera.view_orient.set_from_forward(*dir);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_view_orient_set_from_forward(dir: *const u8) {
-    extern "C" { fn rs_matrix_set_from_forward(s: *mut u8, fwd: *const u8); }
+    #[inline(always)]
+    unsafe fn rs_matrix_set_from_forward(s: *mut u8, fwd: *const u8) { crate::matrix::rs_matrix_set_from_forward(s.cast(), fwd.cast()) }
     rs_matrix_set_from_forward((&raw mut game_camera).cast::<u8>().add(0x294), dir)
 }
 
 /// `return level_shopkeeper_find(name) != 0;`
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_level_shopkeeper_find(name: *const u8) -> bool {
-    extern "C" { fn rs_ls_common_level_shopkeeper_find(name: *const u8) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_ls_common_level_shopkeeper_find(name: *const u8) -> *mut u8 { crate::ls_common::common::rs_ls_common_level_shopkeeper_find(name.cast()) }
     !rs_ls_common_level_shopkeeper_find(name).is_null()
 }
 

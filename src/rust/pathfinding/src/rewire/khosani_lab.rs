@@ -20,21 +20,27 @@ pub unsafe extern "C" fn rs_cb_kl_set_flag(a0: i32, a1: *mut u8, a2: bool) {
 /// `extern "C" bool rs_cb_kl_timer_elapsed() { return ls_khosanilab_timer.elapsed(); }`: argument 1 = &ls_khosanilab_timer.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_kl_timer_elapsed() -> bool {
-    extern "C" { static mut ls_khosanilab_timer: u8; fn rs_mem_time_gt_elapsed(a0: *mut u8) -> bool; }
+    extern "C" { static mut ls_khosanilab_timer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_mem_time_gt_elapsed(a0: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(a0.cast_const().cast()) }
     rs_mem_time_gt_elapsed(&raw mut ls_khosanilab_timer)
 }
 
 /// `extern "C" void rs_cb_kl_timer_invalidate() { ls_khosanilab_timer.invalidate(); }`: argument 1 = &ls_khosanilab_timer.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_kl_timer_invalidate() {
-    extern "C" { static mut ls_khosanilab_timer: u8; fn rs_mem_time_gt_invalidate(a0: *mut u8); }
+    extern "C" { static mut ls_khosanilab_timer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_mem_time_gt_invalidate(a0: *mut u8) { crate::mem_time::rs_mem_time_gt_invalidate(a0.cast()) }
     rs_mem_time_gt_invalidate(&raw mut ls_khosanilab_timer)
 }
 
 /// `extern "C" void rs_cb_kl_timer_set_timeout(int ms) { ls_khosanilab_timer.SetTimeout(ms); }`: argument 1 = &ls_khosanilab_timer; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_kl_timer_set_timeout(a0: i32) {
-    extern "C" { static mut ls_khosanilab_timer: u8; fn rs_mem_time_gt_SetTimeout(a0: *mut u8, a1: i32); }
+    extern "C" { static mut ls_khosanilab_timer: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_mem_time_gt_SetTimeout(a0: *mut u8, a1: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(a0.cast(), a1) }
     rs_mem_time_gt_SetTimeout(&raw mut ls_khosanilab_timer, a0)
 }
 
@@ -68,7 +74,8 @@ pub unsafe extern "C" fn rs_cb_kl_character_pos(c: *const u8, out: *mut [u32; 3]
 /// `matrix orient; return navpoint_get_position(name, pos, &orient);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_kl_navpoint_get_position(name: *const u8, pos: *mut u8) -> bool {
-    extern "C" { fn rs_ls_common_navpoint_get_position(name: *const u8, pos: *mut u8, orient: *mut u8) -> bool; }
+    #[inline(always)]
+    unsafe fn rs_ls_common_navpoint_get_position(name: *const u8, pos: *mut u8, orient: *mut u8) -> bool { crate::ls_common::internal::rs_ls_common_navpoint_get_position(name.cast(), pos.cast(), orient.cast()) }
     let mut orient = core::mem::MaybeUninit::<[f32; 9]>::uninit();   // the C++'s local, written and not read
     rs_ls_common_navpoint_get_position(name, pos, orient.as_mut_ptr().cast())
 }

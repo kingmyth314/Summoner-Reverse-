@@ -677,9 +677,6 @@ mod game {
         #[link_name = "rs_bitmaps_get_mipmap_info"] fn gl_backend_cb_mipmap_info(bm: i32, w: *mut i32, h: *mut i32, pixels: *mut i32, levels: *mut i32);
         #[link_name = "rs_bitmaps_lock"] fn gl_backend_cb_bm_lock(bm: i32, data: *mut *mut u8, palette: *mut *mut u8) -> i32;
         #[link_name = "rs_bitmaps_unlock"] fn gl_backend_cb_bm_unlock(bm: i32);
-        #[link_name = "rs_allocators_get_current_mempool"] fn gl_backend_cb_get_mempool() -> *mut c_void;
-        #[link_name = "rs_allocators_set_current_mempool"] fn gl_backend_cb_set_mempool(pool: *mut c_void);
-        #[link_name = "rs_allocators_new"] fn gl_backend_cb_new(size: usize) -> *mut c_void;
         #[link_name = "rs_allocators_delete"] fn gl_backend_cb_delete(p: *mut c_void);
         fn gl_backend_cb_read_packed_pixels();
         fn gl_backend_cb_exit(code: i32);
@@ -694,6 +691,12 @@ mod game {
         fn gl_backend_cb_error(which: i32);
         fn strstr(s: *const c_char, find: *const c_char) -> *const c_char;
     }
+    #[inline(always)]
+    unsafe fn gl_backend_cb_get_mempool() -> *mut c_void { crate::allocators::rs_allocators_get_current_mempool().cast() }
+    #[inline(always)]
+    unsafe fn gl_backend_cb_set_mempool(pool: *mut c_void) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
+    #[inline(always)]
+    unsafe fn gl_backend_cb_new(size: usize) -> *mut c_void { crate::allocators::rs_allocators_new(size as _) }
 
 
     #[inline(always)]

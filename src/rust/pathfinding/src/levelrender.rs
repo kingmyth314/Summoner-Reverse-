@@ -513,7 +513,6 @@ mod code {
             g: f32, b: f32, bm: c_int, orient: *const [f32; 4],
         );
         fn levelrender_cb_light_create_point(pos: *const V3, inner: f32, outer: f32, intensity: f32, r: f32, g: f32, b: f32);
-        #[link_name = "rs_vq_q_to_matrix_b"] fn levelrender_cb_to_matrix_b(q: *const [f32; 4], out: *mut Mat);
         #[link_name = "rs_goals_doors_lobj_find_textured_record"] fn levelrender_cb_find_textured_record(index: c_int) -> *const Textured;
         fn levelrender_cb_wave_elapsed() -> c_int;
         fn levelrender_cb_perlin_noise3(v: *const V3) -> f32;
@@ -526,6 +525,8 @@ mod code {
         fn levelrender_cb_draw_arrays(start: c_int, count: c_int);
         fn levelrender_cb_draw_elements(count: c_int);
     }
+    #[inline(always)]
+    unsafe fn levelrender_cb_to_matrix_b(q: *const [f32; 4], out: *mut Mat) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), out.cast()) }
     use crate::glue::cfmt::sprintf;
 
     macro_rules! cs {

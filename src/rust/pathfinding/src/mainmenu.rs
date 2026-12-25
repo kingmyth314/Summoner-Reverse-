@@ -146,7 +146,6 @@ extern "C" {
     static rs_mainmenu_cb_network_cb: extern "C" fn(i32);
     static rs_mainmenu_cb_network_cb2: extern "C" fn(i32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn rs_mainmenu_cb_ui_get_scale() -> f32;
-    #[link_name = "rs_bitmaps_load"] fn rs_mainmenu_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn rs_mainmenu_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     fn rs_mainmenu_cb_movie_play(name: *const c_char);
     #[link_name = "_Z18snd_is_eax_enabledv"] fn rs_mainmenu_cb_snd_is_eax_enabled() -> bool;
@@ -162,13 +161,15 @@ extern "C" {
     #[link_name = "rs_ls_temples_goto_credits"] fn rs_mainmenu_cb_goto_credits();
     fn rs_mainmenu_cb_level_name(index: i32) -> *const c_char;
     #[link_name = "rs_visibility_states_game_change_level"] fn rs_mainmenu_cb_game_change_level(name: *const c_char, arg: *mut c_void);
-    #[link_name = "rs_ui_core_ui_message_box_show"] fn rs_mainmenu_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
-                                          buttons: *mut *mut c_char, callback: extern "C" fn(i32), flags: i32);
     #[link_name = "rs_game_misc_gameseq_set_state"] fn rs_mainmenu_cb_gameseq_set_state(state: i32);
     #[link_name = "rs_ui_core_interface_set_screen"] fn rs_mainmenu_cb_interface_set_screen(id: i32, arg: *mut c_void);
     #[link_name = "rs_gr2d_set_color"] fn rs_mainmenu_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn rs_mainmenu_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
 }
+#[inline(always)]
+unsafe fn rs_mainmenu_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn rs_mainmenu_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32, buttons: *mut *mut c_char, callback: extern "C" fn(i32), flags: i32) { crate::ui_core::rs_ui_core_ui_message_box_show(title, text, x, y, num_buttons, buttons, core::mem::transmute(callback), flags) }
 
 #[inline(always)]
 unsafe fn button(i: usize) -> *mut ButtonState {

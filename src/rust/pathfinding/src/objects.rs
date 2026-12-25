@@ -242,18 +242,24 @@ mod game {
         #[link_name = "rs_char_records_reset_tables"] fn rs_cb_ob_living_entity_reset_tables();
         #[link_name = "rs_ai_cast_effect_tracks_reset"] fn rs_cb_ob_cast_effect_tracks_reset();
         #[link_name = "rs_ai_do_frame"] fn rs_cb_ob_ai_do_frame();
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_ob_timer_elapsed(t: *mut u8) -> bool;
         fn rs_cb_ob_num_lobjs() -> i32;
         fn rs_cb_ob_lobj(i: i32) -> *mut u8;
         #[link_name = "rs_goals_doors_pick_layer"] fn rs_cb_ob_pick_layer(l: *mut u8, pos: *const f32, r: i32) -> i32;
-        #[link_name = "rs_game_misc_lobj_raycast"] fn rs_cb_ob_lobj_raycast(i: i32, ray: *mut c_void, hit: *mut c_void, clear: bool);
-        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_cb_ob_lobj_raycast_all(ray: *mut c_void, hit: *mut c_void);
         #[link_name = "rs_goals_doors_door_update"] fn rs_cb_ob_door_update(l: *mut u8);
-        #[link_name = "rs_vq_v3_unrotate"] fn rs_cb_ob_unrotate(v: *mut f32, m: *const u8);
-        #[link_name = "rs_gr3d_cull_sphere"] fn rs_cb_ob_gr_cull_sphere(pos: *const f32, radius: f32, ignore_far: bool) -> bool;
-        #[link_name = "rs_game_misc_container_obj_create"] fn rs_cb_ob_container_obj_create(pos: *const f32, lock: f32) -> *mut u8;
         fn _stricmp(a: *const core::ffi::c_char, b: *const core::ffi::c_char) -> i32;
     }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_timer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_lobj_raycast(i: i32, ray: *mut c_void, hit: *mut c_void, clear: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(i, ray.cast(), hit.cast(), clear) }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_lobj_raycast_all(ray: *mut c_void, hit: *mut c_void) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_unrotate(v: *mut f32, m: *const u8) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_gr_cull_sphere(pos: *const f32, radius: f32, ignore_far: bool) -> bool { crate::gr3d::rs_gr3d_cull_sphere(pos.cast(), radius, ignore_far) }
+    #[inline(always)]
+    unsafe fn rs_cb_ob_container_obj_create(pos: *const f32, lock: f32) -> *mut u8 { crate::game_misc::gameseq::rs_game_misc_container_obj_create(pos.cast(), lock) }
 
     #[inline(always)]
     unsafe fn head() -> *mut u8 {

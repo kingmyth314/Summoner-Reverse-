@@ -133,9 +133,11 @@ extern "C" {
     fn mem_time_w_messagebox(text: *const c_char);
     #[link_name = "exit"] fn mem_time_w_exit(code: c_int);
     fn mem_time_w_read_int(f: *mut File) -> c_int;
-    #[link_name = "rs_vfile_File_write_int"] fn mem_time_w_write_int(f: *mut File, v: c_int);
     #[link_name = "rand"] fn mem_time_w_rand() -> c_int;
 }
+#[cfg(not(test))]
+#[inline(always)]
+unsafe fn mem_time_w_write_int(f: *mut File, v: c_int) { crate::vfile::rs_vfile_File_write_int(f.cast(), v) }
 #[cfg(test)]
 use test_env::*;
 

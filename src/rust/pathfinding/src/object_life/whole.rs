@@ -43,7 +43,6 @@ extern "C" {
 
     fn rs_allocators_new(size: u64) -> *mut c_void;
     fn rs_allocators_delete(p: *mut c_void);
-    fn rs_allocators_NoRlsAllocPool_ctor(p: *mut u8);
     fn rs_file_objects_GameTimer_ctor(t: *mut u8);
     fn rs_file_objects_RealtimeTimer_ctor(t: *mut u8);
     fn rs_obj_dtor(p: *mut u8);
@@ -55,6 +54,8 @@ extern "C" {
     fn rs_listbox_ctor(p: *mut u8);
     fn rs_mem_time_DebugError(file: *const core::ffi::c_char, line: c_int, msg: *const core::ffi::c_char);
 }
+#[inline(always)]
+unsafe fn rs_allocators_NoRlsAllocPool_ctor(p: *mut u8) { crate::allocators::rs_allocators_NoRlsAllocPool_ctor(p.cast()) }
 use super::ctors::*;
 use super::small::{rs_object_life_camera_sequence_ctor, rs_object_life_cutscene_camera_sequence_ctor};
 

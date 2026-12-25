@@ -167,8 +167,6 @@ extern "C" {
     #[link_name = "rs_game_misc_effect_stream_update"] fn rs_effect_mem_cb_stream_update() -> c_int;
     #[link_name = "rs_game_misc_effect_stream_start"] fn rs_effect_mem_cb_stream_start() -> c_int;
     #[link_name = "rs_game_misc_effect_stream_reset"] fn rs_effect_mem_cb_stream_reset();
-    #[link_name = "rs_allocators_get_current_mempool"] fn rs_effect_mem_cb_get_current_mempool() -> *mut Mempool;
-    #[link_name = "rs_allocators_set_current_mempool"] fn rs_effect_mem_cb_set_current_mempool(pool: *mut Mempool);
     #[link_name = "rs_mem_time_DebugError"] fn rs_effect_mem_cb_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
     #[link_name = "rs_bitmaps_set_preload_on_load"] fn rs_effect_mem_cb_bm_set_preload_on_load(on: c_int);
     #[link_name = "rs_vfx_load_bitmaps"] fn rs_effect_mem_cb_load_bitmaps(base: *mut u8, flag: c_int);
@@ -176,7 +174,6 @@ extern "C" {
     #[link_name = "rs_vfile_File_read_line"] fn rs_effect_mem_cb_read_line(f: *mut u8, buf: *mut c_char, size: c_int, min_ver: c_int) -> c_int;
     fn rs_effect_mem_cb_init_nodes(vi: *mut u8, base: *mut u8, a: c_int, level: bool) -> c_int;
     #[link_name = "rs_vfx_release_nodes"] fn rs_effect_mem_cb_release_nodes(vi: *mut u8);
-    #[link_name = "rs_lights_free_light"] fn rs_effect_mem_cb_free_light(light: *mut u8);
     #[link_name = "rs_vfx_lines_force_clear"] fn rs_effect_mem_cb_rec4c_clear(r: *mut u8);
     fn rs_effect_mem_cb_new_chars(n: c_int) -> *mut u8;
     #[link_name = "rs_path_assets_effect_base_read"] fn rs_effect_mem_cb_base_read(index: u32, nodes: *mut c_int, table_size: *mut c_int, size: *mut c_int, version: *mut c_int);
@@ -193,6 +190,12 @@ extern "C" {
     fn strncmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
     fn _strlwr(s: *mut c_char) -> *mut c_char;
 }
+#[inline(always)]
+unsafe fn rs_effect_mem_cb_get_current_mempool() -> *mut Mempool { crate::allocators::rs_allocators_get_current_mempool().cast() }
+#[inline(always)]
+unsafe fn rs_effect_mem_cb_set_current_mempool(pool: *mut Mempool) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
+#[inline(always)]
+unsafe fn rs_effect_mem_cb_free_light(light: *mut u8) { crate::lights::rs_lights_free_light(light.cast()) }
 use crate::glue::cfmt::printf;
 
 macro_rules! cs {

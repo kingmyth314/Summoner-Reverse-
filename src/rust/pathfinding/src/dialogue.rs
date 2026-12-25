@@ -489,18 +489,11 @@ extern "C" {
 
     // The glue's shims (modern/rust_dialogue.cpp).
     #[link_name = "rs_gr2d_get_font_height"] fn dialogue_cb_gr_get_font_height(font: i32) -> i32;
-    #[link_name = "rs_gr2d_split_str"] fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32;
-    #[link_name = "rs_gr2d_set_color_ptr"] fn dialogue_cb_gr_set_color_ptr(c: *mut u8);
     #[link_name = "rs_gr2d_set_color"] fn dialogue_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32);
-    #[link_name = "rs_gr2d_get_string_size"] fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32);
     #[link_name = "_Z14ui_gr_get_clipPiS_S_S_"] fn dialogue_cb_gr_get_clip(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32);
     #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn dialogue_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
     #[link_name = "_Z16ui_mouse_get_posPiS_S_"] fn dialogue_cb_mouse_get_pos(x: *mut i32, y: *mut i32, z: *mut i32) -> i32;
     #[link_name = "rs_localize_topic_name"] fn dialogue_cb_localize_topic_name(name: *const u8) -> *mut u8;
-    #[link_name = "rs_localize_string_or_invalid"] fn dialogue_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut u8;
-    #[link_name = "rs_mem_time_gt_elapsed"] fn dialogue_cb_timer_elapsed(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn dialogue_cb_timer_get_elapsed(t: *mut i32) -> i32;
     #[link_name = "rs_mem_time_gt_SetTimeout"] fn dialogue_cb_timer_set_timeout(t: *mut i32, ms: i32);
     #[link_name = "rs_mem_time_gt_invalidate"] fn dialogue_cb_timer_invalidate(t: *mut i32);
     #[link_name = "rs_ui_core_interface_set_screen"] fn dialogue_cb_interface_set_screen(id: i32, arg: *mut c_void);
@@ -517,12 +510,30 @@ extern "C" {
     #[link_name = "rs_game_sound_sound_play_2d"] fn dialogue_cb_sound_play_2d(sound: i32, volume: f32) -> i32;
     fn dialogue_cb_request_end();
     fn dialogue_cb_choose_topic(t: *mut Topic);
-    #[link_name = "rs_parse_strings_Peek"] fn dialogue_cb_tf_peek(tf: *mut c_void, s: *const u8) -> bool;
-    #[link_name = "rs_parse_strings_Accept"] fn dialogue_cb_tf_accept(tf: *mut c_void, s: *const u8) -> bool;
-    #[link_name = "rs_parse_strings_ParseString"] fn dialogue_cb_tf_parse_string(tf: *mut c_void, dest: *mut u8, size: i32, open: c_char, close: c_char) -> i32;
-    #[link_name = "rs_parse_strings_Close"] fn dialogue_cb_tf_close(tf: *mut c_void);
     fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32;
 }
+#[inline(always)]
+unsafe fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32 { crate::gr2d::rs_gr2d_split_str(len, off, s.cast(), max_w, max_lines, ignore, font) }
+#[inline(always)]
+unsafe fn dialogue_cb_gr_set_color_ptr(c: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32) { crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode) }
+#[inline(always)]
+unsafe fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
+#[inline(always)]
+unsafe fn dialogue_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut u8 { crate::localize::rs_localize_string_or_invalid(p.cast()) }
+#[inline(always)]
+unsafe fn dialogue_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn dialogue_cb_timer_get_elapsed(t: *mut i32) -> i32 { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const()) }
+#[inline(always)]
+unsafe fn dialogue_cb_tf_peek(tf: *mut c_void, s: *const u8) -> bool { crate::parse_strings::rs_parse_strings_Peek(tf.cast(), s.cast()) }
+#[inline(always)]
+unsafe fn dialogue_cb_tf_accept(tf: *mut c_void, s: *const u8) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s.cast()) }
+#[inline(always)]
+unsafe fn dialogue_cb_tf_parse_string(tf: *mut c_void, dest: *mut u8, size: i32, open: c_char, close: c_char) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), dest.cast(), size, open, close) }
+#[inline(always)]
+unsafe fn dialogue_cb_tf_close(tf: *mut c_void) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
 
 macro_rules! cs {
     ($s:expr) => {

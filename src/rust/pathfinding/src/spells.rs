@@ -508,18 +508,7 @@ mod game {
         fn strcmp(a: *const c_char, b: *const c_char) -> c_int;
 
         // The shims (modern/rust_spells.cpp). Character and the other classes' members:
-        #[link_name = "rs_char_records_is_enemy"] fn rs_spells_cb_is_enemy(c: Ch, other: Ch) -> bool;
-        #[link_name = "rs_char_harm_get_skill"] fn rs_spells_cb_get_skill(c: Ch, skill: c_int) -> f32;
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_spells_cb_get_max_stat(c: Ch, stat: c_int) -> c_int;
-        #[link_name = "rs_char_harm_get_resistance"] fn rs_spells_cb_get_resistance(c: Ch, kind: c_int) -> f32;
-        #[link_name = "rs_char_harm_has_status"] fn rs_spells_cb_has_status(c: Ch, status: c_int) -> bool;
-        #[link_name = "rs_char_records_get_team"] fn rs_spells_cb_get_team(c: Ch) -> c_int;
-        #[link_name = "rs_char_records_set_team"] fn rs_spells_cb_set_team(c: Ch, team: c_int);
-        #[link_name = "rs_char_motion_set_ai_active"] fn rs_spells_cb_set_ai_active(c: Ch, on: c_int);
         fn rs_spells_cb_ai_class_die(c: Ch);
-        #[link_name = "rs_char_harm_spell_apply_hit_effects"] fn rs_spells_cb_apply_hit_effects(c: Ch, h: *mut Hit);
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_spells_cb_timer_invalidate(t: *mut u8);
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_spells_cb_timer_set(t: *mut u8, ms: c_int);
         fn rs_spells_cb_root_bone(c: Ch) -> c_int;
         fn rs_spells_cb_get_bone_transform(c: Ch, pos: *mut V3, orient: *mut M3, bone: c_int);
         fn rs_spells_cb_vfx_process(fx: Fx);
@@ -527,9 +516,7 @@ mod game {
         fn rs_spells_cb_vfx_get_tag_transform(fx: Fx, tag: c_int);
         fn rs_spells_cb_vfx_get_node_transform(fx: Fx, pos: *mut V3, orient: *mut M3, node: c_int);
         fn rs_spells_cb_vfx_set_node_world(fx: Fx, node: c_int, pos: *const V3, orient: *const M3);
-        #[link_name = "rs_parse_strings_Accept"] fn rs_spells_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool;
         fn rs_spells_cb_tf_parse_string(tf: *mut u8, buf: *mut c_char, size: c_int);
-        #[link_name = "rs_parse_strings_ParseFloat"] fn rs_spells_cb_tf_parse_float(tf: *mut u8) -> f32;
         fn rs_spells_cb_pool_add(s: *const c_char) -> *const c_char;
         fn rs_spells_cb_pool_release();
         fn rs_spells_cb_savegame_get_int(level: c_int, name: *const c_char) -> c_int;
@@ -537,15 +524,11 @@ mod game {
         fn rs_spells_cb_ghost_stage() -> c_int;
         fn rs_spells_cb_mp_local_flags() -> i64; // mp_local_player->flags, -1 when there is none
         // The vector and matrix units:
-        #[link_name = "rs_vq_distance"] fn rs_spells_cb_distance(a: *const V3, b: *const V3) -> f32;
         #[link_name = "rs_vq_v3_normalize_safe"] fn rs_spells_cb_normalize_safe(v: *mut V3);
         fn rs_spells_cb_unrotated(out: *mut V3, v: *const V3, m: *const M3);
         fn rs_spells_cb_rotated(out: *mut V3, v: *const V3, m: *const M3);
         #[link_name = "rs_vq_v2_normalize"] fn rs_spells_cb_v2_normalize(v: *mut V2) -> f32;
         #[link_name = "rs_object_life_matrix_ctor_ruf"] fn rs_spells_cb_matrix_ruf(m: *mut M3, r: *const V3, u: *const V3, f: *const V3);
-        #[link_name = "rs_matrix_set_from_forward_up"] fn rs_spells_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3);
-        #[link_name = "rs_matrix_set_from_forward"] fn rs_spells_cb_set_from_forward(m: *mut M3, f: *const V3);
-        #[link_name = "rs_matrix_set_from_axis_angle"] fn rs_spells_cb_set_from_axis_angle(m: *mut M3, axis: *const V3, angle: f32);
         #[link_name = "rs_gr3d_matrix43_compose"] fn rs_spells_cb_matrix43_compose(oa: *const M3, pa: *const V3, ob: *mut M3, pb: *mut V3);
         #[link_name = "rs_vq_angle_and_axis"] fn rs_spells_cb_angle_and_axis(a: *const V3, b: *const V3, axis: *const V3) -> f32;
         // Free functions of other units:
@@ -556,7 +539,6 @@ mod game {
         #[link_name = "rs_object_life_spell_spawn_creature"] fn rs_spells_cb_spawn_creature(out: *mut Ch, caster: Ch, spell: c_int);
         fn rs_spells_cb_fx_attach(eff: *const c_char, h: c_int) -> c_int;
         #[link_name = "rs_fx_fx_set_target"] fn rs_spells_cb_fx_set_target(fx: c_int, target: c_int);
-        #[link_name = "rs_fx_fx_create_spell_area"] fn rs_spells_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, p: *mut Params) -> c_int;
         #[link_name = "rs_fx_fx_create_spell_effect_near"] fn rs_spells_cb_fx_effect_near(spell: c_int, caster: c_int, owner: c_int, ms: c_int) -> c_int;
         #[link_name = "rs_fx_fx_create_spell_effect_at"] fn rs_spells_cb_fx_effect_at(spell: c_int, caster: c_int, owner: c_int, ms: c_int, pos: *const V3,
                                      m: *const M3) -> c_int;
@@ -569,7 +551,6 @@ mod game {
         #[link_name = "rs_fx_summon_spawn_effect"] fn rs_spells_cb_summon_spawn_effect(eff: *const c_char, pos: *const V3, m: *const M3, c: Ch, ms: c_int,
                                             radius: f32, layer: c_int) -> c_int;
         #[link_name = "rs_avoidance_avoid_area_add"] fn rs_spells_cb_avoid_area_add(d: *mut AvoidDesc) -> c_int;
-        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_spells_cb_lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit);
         fn rs_spells_cb_sound_ref_load(r: *mut u8);
         #[link_name = "rs_game_sound_sound_play_3d_at"] fn rs_spells_cb_sound_play_3d_at(h: c_int, pos: *const V3) -> c_int;
         fn rs_spells_cb_game_play_sound(h: c_int) -> c_int;
@@ -583,10 +564,8 @@ mod game {
                                              level: c_int, placed: bool) -> Ch;
         #[link_name = "rs_characterinfo_charinfo_find_by_species"] fn rs_spells_cb_charinfo_find_by_species(sp: c_int) -> c_int;
         fn rs_spells_cb_unequip_slot(c: Ch, slot: c_int) -> *mut u8;
-        #[link_name = "rs_item_free"] fn rs_spells_cb_item_free(item: *mut u8);
         #[link_name = "rs_shops_item_page_in"] fn rs_spells_cb_item_page_in(ty: c_int, slot: c_int, unused: c_int) -> c_int;
         #[link_name = "rs_player_alloc_slot"] fn rs_spells_cb_player_alloc_slot() -> *mut u8;
-        #[link_name = "rs_player_from_handle"] fn rs_spells_cb_player_from_handle(h: c_int) -> *mut u8;
         #[link_name = "rs_ai_group_add_member"] fn rs_spells_cb_ai_group_add_member(g: *mut u8, c: Ch);
         #[link_name = "rs_cutscene_play"] fn rs_spells_cb_cutscene_play(name: *const c_char);
         #[link_name = "rs_render_scene_levelrender_fade_out_start"] fn rs_spells_cb_fade_out_start();
@@ -596,6 +575,48 @@ mod game {
         #[link_name = "rs_console_saves_process_command"] fn rs_spells_cb_process_command(types: c_int);
         fn rs_spells_cb_console_unknown_summon(arg: *const c_char);
     }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_is_enemy(c: Ch, other: Ch) -> bool { crate::char_records::game::rs_char_records_is_enemy(c.cast(), other.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_get_skill(c: Ch, skill: c_int) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_get_max_stat(c: Ch, stat: c_int) -> c_int { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_get_resistance(c: Ch, kind: c_int) -> f32 { crate::char_harm::stats::rs_char_harm_get_resistance(c.cast(), kind) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_has_status(c: Ch, status: c_int) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_get_team(c: Ch) -> c_int { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_set_team(c: Ch, team: c_int) { crate::char_records::game::rs_char_records_set_team(c.cast(), team) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_set_ai_active(c: Ch, on: c_int) { crate::char_motion::rs_char_motion_set_ai_active(c.cast(), on) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_apply_hit_effects(c: Ch, h: *mut Hit) { crate::char_harm::spell_hit::rs_char_harm_spell_apply_hit_effects(c.cast(), h.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_timer_invalidate(t: *mut u8) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_timer_set(t: *mut u8, ms: c_int) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_tf_accept(tf: *mut u8, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(tf.cast(), s) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_tf_parse_float(tf: *mut u8) -> f32 { crate::parse_strings::rs_parse_strings_ParseFloat(tf.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_distance(a: *const V3, b: *const V3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_set_from_forward_up(m: *mut M3, f: *const V3, u: *const V3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), f.cast(), u.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_set_from_forward(m: *mut M3, f: *const V3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), f.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_set_from_axis_angle(m: *mut M3, axis: *const V3, angle: f32) { crate::matrix::rs_matrix_set_from_axis_angle(m.cast(), axis.cast(), angle) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_fx_spell_area(spell: c_int, caster: c_int, pos: *const V3, p: *mut Params) -> c_int { crate::fx::rs_fx_fx_create_spell_area(spell, caster, pos.cast(), p.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_lobj_raycast_all(ray: *mut LobjRay, hit: *mut LobjHit) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_item_free(item: *mut u8) { crate::items::rs_item_free(item.cast()) }
+    #[inline(always)]
+    unsafe fn rs_spells_cb_player_from_handle(h: c_int) -> *mut u8 { crate::player::rs_player_from_handle(h).cast() }
     use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small readers --------------------------------------------------------------------------------------------

@@ -298,12 +298,8 @@ extern "C" {
     #[link_name = "rs_ui_widgets_el_set_disabled"] fn ui_element_set_disabled(this: P, disabled: bool);
     #[link_name = "rs_ui_widgets_el_set_enabled"] fn ui_element_set_enabled(this: P, enabled: bool);
     #[link_name = "rs_ui_widgets_el_set_hidden"] fn ui_element_set_hidden(this: P, hide: bool);
-    #[link_name = "rs_ui_gadget_set_disabled"] fn ui_gadget_set_disabled(this: P, disabled: bool);
-    #[link_name = "rs_ui_gadget_set_enabled"] fn ui_gadget_set_enabled(this: P, enabled: bool);
     #[link_name = "rs_ui_gadget_set_parent"] fn ui_gadget_set_parent(this: P, parent: P);
     #[link_name = "rs_ui_gadget_set_hotkey"] fn ui_gadget_set_hotkey(this: P, key: i32, slot: i32);
-    #[link_name = "rs_ui_gadget_set_focus"] fn ui_gadget_set_focus(this: P);
-    #[link_name = "rs_ui_gadget_clear_focus"] fn ui_gadget_clear_focus(this: P);
     #[link_name = "rs_ui_gadget_is_shown"] fn ui_gadget_is_shown(this: P) -> bool;
     // the gadgets
     #[link_name = "rs_ui_gadget_button_create"] fn ui_button_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
@@ -311,8 +307,6 @@ extern "C" {
     #[link_name = "rs_ui_gadget_static_create"] fn ui_static_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
     #[link_name = "rs_ui_gadget_static_set_text"] fn ui_static_set_text(this: P, text: *const c_char);
     #[link_name = "rs_ui_widgets_ib_create"] fn ui_inputbox_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
-    #[link_name = "rs_ui_widgets_ib_set_text"] fn ui_inputbox_set_text(this: P, text: *const c_char) -> c_int;
-    #[link_name = "rs_ui_widgets_ib_get_text"] fn ui_inputbox_get_text(this: P) -> *mut c_char;
     #[link_name = "rs_ui_widgets_ib_set_valid_chars"] fn ui_inputbox_set_valid_chars(this: P, chars: *const c_char) -> c_int;
     #[link_name = "rs_ui_widgets_ct_create"] fn ui_container_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, flags: i32, owned: bool);
     #[link_name = "rs_ui_widgets_rb_create"] fn ui_radio_button_create(this: P, parent: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
@@ -320,45 +314,23 @@ extern "C" {
     #[link_name = "rs_ui_widgets_cb_create"] fn ui_checkbox_create(this: P, window: P, x: i32, y: i32, box_w: i32, box_h: i32, label: *const c_char,
                           label_x: i32, label_y: i32, font: i32, checked: bool, id: i32, owned: bool);
     #[link_name = "rs_ui_widgets_cb_set_checked"] fn ui_checkbox_set_checked(this: P, checked: bool);
-    #[link_name = "rs_ui_widgets_cb_is_checked"] fn ui_checkbox_is_checked_raw(this: P) -> u8;
-    #[link_name = "rs_ui_widgets_el_set_visible"]
-    fn ui_element_set_visible_raw(this: P, show: u8);
     // the others
-    #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn norls_alloc_pool_init(this: P, buffer: P, size: i32);
-    #[link_name = "rs_mem_time_rt_SetTimeout"] fn realtime_timer_set_timeout(this: P, ms: i32);
     #[link_name = "rs_ui_widgets_push_group"] fn ui_push_group();
-    #[link_name = "rs_gr2d_color_set"] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_char_records_get_team"] fn character_get_team(this: P) -> i32;
-    #[link_name = "rs_char_records_set_team"] fn character_set_team(this: P, team: i32);
-    #[link_name = "rs_char_records_scale_stats"] fn character_scale_stats_to_level(this: P);
     #[link_name = "rs_gameplay_xp_for_level"] fn xp_for_level(level: i32) -> i32;
     #[link_name = "rs_ls_core_level_script_find_index"] fn level_script_find_index(level: i32, name: *const c_char) -> i32;
-    #[link_name = "rs_characterinfo_charinfo_find_move"] fn charinfo_find_move(info: P, kind: i32, id: i32, loaded_only: bool) -> P;
     #[link_name = "rs_character_species_can_use_type"] fn character_species_can_use_type(c: P, t: P) -> bool;
-    #[link_name = "rs_vfile_file_find_files"] fn file_find_files(list: P, path_id: i32, pattern: *const c_char, flags: i32, filter: P);
     #[link_name = "rs_vfile_file_add_path"] fn file_add_path(path: *const c_char, ext: *const c_char) -> i32;
     #[link_name = "rs_vfile_file_remove_path"] fn file_remove_path(path_id: i32);
-    #[link_name = "rs_vfile_file_get_filename"] fn file_get_filename(out: *mut c_char, path: *const c_char);
     #[link_name = "rs_allocators_delete"] fn operator_delete(p: P);
-    #[link_name = "rs_ls_common_level_ambient_find_at"] fn level_ambient_find_at(pos: P) -> i32;
     #[link_name = "rs_ls_common_level_ambient_remove"] fn level_ambient_remove(index: i32);
     #[link_name = "rs_ls_common_level_ambient_add"] fn level_ambient_add(snd: i32, pos: P, delay: i32);
     #[link_name = "_Z14snd_get_handlePKcfffib"]
     fn snd_get_handle(name: *const c_char, min_range: f32, volume: f32, rolloff: f32, group: i32, from_start: bool) -> i32;
-    #[link_name = "rs_goals_doors_door_from_lobj"] fn door_from_lobj(l: P) -> P;
-    #[link_name = "rs_files_sp_add_unique"] fn string_pool_add_unique(this: P, s: *const c_char) -> *const c_char;
-    #[link_name = "rs_game_sound_sound_ref_load"] fn sound_ref_load(r: P, flag: bool);
     #[link_name = "rs_ls_core_two_stage_get"] fn savegame_two_stage_get(this: P, open: *mut bool, locked: *mut bool, obj: P);
     #[link_name = "rs_ls_core_two_stage_set"] fn savegame_two_stage_set(this: P, open: bool, locked: bool, obj: P);
-    #[link_name = "rs_ls_core_level_item_add"] fn savegame_level_item_add(this: P, name: *const c_char) -> c_int;
     #[link_name = "rs_ls_core_level_item_remove"] fn savegame_level_item_remove(this: P, name: *const c_char) -> c_int;
     #[link_name = "rs_item_type_find"] fn item_type_find(name: *const c_char) -> i32;
     #[link_name = "rs_ls_common_lc_entry_clear"] fn lc_entry_clear(l: P);
-    #[link_name = "rs_ls_common_navpoint_get_position"]
-    fn navpoint_get_position(name: *const c_char, pos: P, orient: P);
-    #[link_name = "rs_item_create_by_name"] fn item_create_by_name(name: *const c_char) -> P;
-    #[link_name = "rs_level_item_spawn"]
-    fn level_item_spawn(item: P, pos: P, orient: P, count: i32, index: i32, unk: i32);
 
     // the C runtime
     fn strlen(s: *const c_char) -> usize;
@@ -370,6 +342,56 @@ extern "C" {
     fn _stricmp(a: *const c_char, b: *const c_char) -> c_int;
     fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> c_int;
 }
+#[inline(always)]
+unsafe fn ui_gadget_set_disabled(this: P, disabled: bool) { crate::ui_gadget::rs_ui_gadget_set_disabled(this.cast(), disabled) }
+#[inline(always)]
+unsafe fn ui_gadget_set_enabled(this: P, enabled: bool) { crate::ui_gadget::rs_ui_gadget_set_enabled(this.cast(), enabled) }
+#[inline(always)]
+unsafe fn ui_gadget_set_focus(this: P) { crate::ui_gadget::rs_ui_gadget_set_focus(this.cast()) }
+#[inline(always)]
+unsafe fn ui_gadget_clear_focus(this: P) { crate::ui_gadget::rs_ui_gadget_clear_focus(this.cast()) }
+#[inline(always)]
+unsafe fn ui_inputbox_set_text(this: P, text: *const c_char) -> c_int { crate::ui_widgets::rs_ui_widgets_ib_set_text(this, text.cast()) }
+#[inline(always)]
+unsafe fn ui_inputbox_get_text(this: P) -> *mut c_char { crate::ui_widgets::rs_ui_widgets_ib_get_text(this).cast() }
+#[inline(always)]
+unsafe fn ui_checkbox_is_checked_raw(this: P) -> u8 { crate::ui_widgets::rs_ui_widgets_cb_is_checked(this) as _ }
+#[inline(always)]
+unsafe fn ui_element_set_visible_raw(this: P, show: u8) { crate::ui_widgets::rs_ui_widgets_el_set_visible(this, show != 0) }
+#[inline(always)]
+unsafe fn norls_alloc_pool_init(this: P, buffer: P, size: i32) { crate::allocators::rs_allocators_NoRlsAllocPool_Init(this.cast(), buffer, size) }
+#[inline(always)]
+unsafe fn realtime_timer_set_timeout(this: P, ms: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(this.cast(), ms) }
+#[inline(always)]
+unsafe fn color_set(this: P, r: i32, g: i32, b: i32, a: i32) { crate::gr2d::rs_gr2d_color_set(this.cast(), r, g, b, a) }
+#[inline(always)]
+unsafe fn character_get_team(this: P) -> i32 { crate::char_records::game::rs_char_records_get_team(this.cast()) }
+#[inline(always)]
+unsafe fn character_set_team(this: P, team: i32) { crate::char_records::game::rs_char_records_set_team(this.cast(), team) }
+#[inline(always)]
+unsafe fn character_scale_stats_to_level(this: P) { crate::char_records::game::rs_char_records_scale_stats(this.cast()) }
+#[inline(always)]
+unsafe fn charinfo_find_move(info: P, kind: i32, id: i32, loaded_only: bool) -> P { crate::characterinfo::rs_characterinfo_charinfo_find_move(info.cast(), kind, id, loaded_only).cast() }
+#[inline(always)]
+unsafe fn file_find_files(list: P, path_id: i32, pattern: *const c_char, flags: i32, filter: P) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(filter)) }
+#[inline(always)]
+unsafe fn file_get_filename(out: *mut c_char, path: *const c_char) { crate::vfile::rs_vfile_file_get_filename(out.cast(), path.cast()) }
+#[inline(always)]
+unsafe fn level_ambient_find_at(pos: P) -> i32 { crate::ls_common::common::rs_ls_common_level_ambient_find_at(pos.cast_const().cast()) }
+#[inline(always)]
+unsafe fn door_from_lobj(l: P) -> P { crate::goals_doors::rs_goals_doors_door_from_lobj(l.cast()).cast() }
+#[inline(always)]
+unsafe fn string_pool_add_unique(this: P, s: *const c_char) -> *const c_char { crate::files::rs_files_sp_add_unique(this.cast(), s.cast()).cast() }
+#[inline(always)]
+unsafe fn sound_ref_load(r: P, flag: bool) { crate::game_sound::rs_game_sound_sound_ref_load(r.cast(), flag) }
+#[inline(always)]
+unsafe fn savegame_level_item_add(this: P, name: *const c_char) -> c_int { crate::ls_core::rs_ls_core_level_item_add(this.cast(), name.cast()) }
+#[inline(always)]
+unsafe fn navpoint_get_position(name: *const c_char, pos: P, orient: P) { crate::ls_common::internal::rs_ls_common_navpoint_get_position(name, pos.cast(), orient.cast()); }
+#[inline(always)]
+unsafe fn item_create_by_name(name: *const c_char) -> P { crate::items::rs_item_create_by_name(name).cast() }
+#[inline(always)]
+unsafe fn level_item_spawn(item: P, pos: P, orient: P, count: i32, index: i32, unk: i32) { crate::objects::rs_level_item_spawn(item.cast(), pos.cast_const().cast(), orient.cast_const().cast(), count, index, unk); }
 use crate::glue::cfmt::{atof, atoi, sprintf};
 
 #[inline(always)]

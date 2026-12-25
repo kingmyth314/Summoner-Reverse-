@@ -416,7 +416,6 @@ mod game {
         #[link_name = "rs_effect_mem_vfx_instance_free"] fn rs_fx_cb_vfx_instance_free(vi: Vi);
         #[link_name = "rs_vfx_process"] fn rs_fx_cb_vfx_process(vi: Vi, frametime: f32, pos: *const V3, orient: *const M3) -> bool;
         #[link_name = "rs_vfx_get_time_left"] fn rs_fx_cb_vfx_time_left(vi: Vi) -> f32;
-        #[link_name = "rs_vfx_stop"] fn rs_fx_cb_vfx_stop(vi: Vi);
         #[link_name = "rs_vfx_is_stopped"] fn rs_fx_cb_vfx_is_stopped(vi: Vi) -> bool;
         #[link_name = "rs_vfx_reset_flags"] fn rs_fx_cb_vfx_reset_flags(vi: Vi, a: bool, b: bool);
         #[link_name = "rs_vfx_get_node_name"] fn rs_fx_cb_vfx_node_name(vi: Vi, node: c_int) -> *const c_char;
@@ -426,34 +425,18 @@ mod game {
         #[link_name = "rs_vfx_get_num_tags"] fn rs_fx_cb_base_num_tags(b: Base) -> c_int;
         #[link_name = "rs_effect_mem_effect_is_cutscene_base"] fn rs_fx_cb_effect_is_cutscene_base(id: c_int) -> bool;
         #[link_name = "rs_skeleton_find_mesh_tag"] fn rs_fx_cb_find_mesh_tag(character: *mut u8, name: *const c_char) -> c_int;
-        #[link_name = "rs_scene_effects_lamp_glow_add"] fn rs_fx_cb_lamp_glow_add(pos: *const V3, radius: f32) -> c_int;
         #[link_name = "rs_scene_effects_lamp_glow_load"] fn rs_fx_cb_lamp_glow_load();
         #[link_name = "rs_scene_effects_lamp_glow_forget"] fn rs_fx_cb_lamp_glow_forget();
         #[link_name = "rs_lights_init_slots"] fn rs_fx_cb_attached_lights_init_slots();
         #[link_name = "rs_lights_clear_slots"] fn rs_fx_cb_attached_lights_clear_slots();
         #[link_name = "rs_effect_mem_effects_release_level_memory"] fn rs_fx_cb_effects_release_level_memory();
         #[link_name = "rs_bitmaps_create"] fn rs_fx_cb_bm_create(format: c_int, w: c_int, h: c_int, data: *mut u8, palette: *mut u8, a6: c_int) -> c_int;
-        #[link_name = "rs_bitmaps_load"] fn rs_fx_cb_bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int;
         #[link_name = "_Z29sound_emitter_update_positioniPK7vector3S1_f"] fn rs_fx_cb_sound_update_position(e: c_int, pos: *const V3, vel: *const V3, f: f32);
         fn rs_fx_cb_sound_delete(e: c_int, ms: c_int);
         #[link_name = "_Z20sound_create_emitteriii"] fn rs_fx_cb_sound_create_emitter(sound: c_int, update_ms: c_int, delay_ms: c_int) -> c_int;
-        #[link_name = "rs_char_harm_has_status"] fn rs_fx_cb_has_status(c: Ch, status: c_int) -> bool;
-        #[link_name = "rs_char_harm_status_set_8"] fn rs_fx_cb_status_set_8(c: Ch, status: c_int, fx: c_int);
-        #[link_name = "rs_char_harm_spell_apply_hit_effects"] fn rs_fx_cb_apply_hit_effects(c: Ch, h: *mut Hit);
-        #[link_name = "rs_char_harm_get_hit_by_spell"] fn rs_fx_cb_get_hit_by_spell(c: Ch, spell: c_int, source: c_int, pos: *mut V3, orient: *mut M3,
-                                     source_type: c_int, item: *mut u8, power: f32, preloaded: c_int);
-        #[link_name = "rs_char_harm_status_effect_add"] fn rs_fx_cb_status_effect_add(c: Ch, status: c_int, ms: c_int, spell: c_int, value: f32, source: c_int,
-                                      permanent: bool);
-        #[link_name = "rs_char_harm_status_effect_cure"] fn rs_fx_cb_status_effect_cure(c: Ch, status: c_int, force: bool, restore_fx: bool);
-        #[link_name = "rs_char_records_is_enemy"] fn rs_fx_cb_is_enemy(c: Ch, other: Ch) -> bool;
         fn rs_fx_cb_begin_emerge(c: Ch);
         fn rs_fx_cb_resolve_hit(c: Ch);
         fn rs_fx_cb_root_bone_transform(c: Ch, pos: *mut V3, orient: *mut M3);
-        #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn rs_fx_cb_timer_elapsed_ms(t: *mut u8) -> c_int;
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_fx_cb_timer_elapsed(t: *mut u8) -> bool;
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_fx_cb_timer_valid(t: *mut u8) -> bool;
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_fx_cb_timer_invalidate(t: *mut u8);
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_fx_cb_timer_set(t: *mut u8, ms: c_int);
         #[link_name = "rs_character_find_equipped_type"] fn rs_fx_cb_find_equipped_type(c: Ch, ty: *mut u8) -> c_int;
         #[link_name = "rs_late_bosses_titus_rock_erupt_damage"] fn rs_fx_cb_titus_rock_erupt_damage(pos: *const V3, source: c_int);
         #[link_name = "rs_scene_effects_snow_update"] fn rs_fx_cb_snow_update(frametime: f32);
@@ -461,18 +444,52 @@ mod game {
         #[link_name = "rs_avoidance_avoid_area_add"] fn rs_fx_cb_avoid_area_add(d: *mut AvoidDesc) -> c_int;
         #[link_name = "rs_spells_status_effect_modifier"] fn rs_fx_cb_status_effect_modifier(status: c_int, level: c_int) -> f32;
         #[link_name = "rs_spells_spell_missile_remove"] fn rs_fx_cb_spell_missile_remove(h: c_int) -> c_int;
-        #[link_name = "rs_vq_distance"] fn rs_fx_cb_distance(a: *const V3, b: *const V3) -> f32;
-        #[link_name = "rs_vq_v3_normalize"] fn rs_fx_cb_normalize(v: *mut V3);
         #[link_name = "rs_vq_v3_normalize_safe"] fn rs_fx_cb_normalize_safe(v: *mut V3);
-        #[link_name = "rs_matrix_set_from_forward"] fn rs_fx_cb_set_from_forward(m: *mut M3, f: *const V3);
         fn rs_fx_cb_matrix_angles(m: *mut M3, p: f32, b: f32, h: f32);
         fn rs_fx_cb_matrix_multiply(out: *mut M3, a: *const M3, b: *const M3);
         #[link_name = "rs_engine_misc_frand"] fn rs_fx_cb_frand() -> f32;
         #[link_name = "rand"] fn rs_fx_cb_rand() -> c_int;
-        #[link_name = "rs_parse_strings_stristr"] fn rs_fx_cb_stristr(s: *const c_char, sub: *const c_char) -> *const c_char;
         #[link_name = "rs_pf_cells_along_segment"] fn rs_fx_cb_pf_cells_along_segment(layer: c_int, size: c_int, a: *const V2, b: *const V2) -> c_int;
         fn rs_fx_cb_seg2d_intersect(a: *const V2, b: *const V2, c: *const V2, d: *const V2) -> bool;
     }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_vfx_stop(vi: Vi) { crate::vfx::rs_vfx_stop(vi.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_lamp_glow_add(pos: *const V3, radius: f32) -> c_int { crate::scene_effects::snow::rs_scene_effects_lamp_glow_add(pos.cast(), radius) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_bm_load(name: *const c_char, a: c_int, b: c_int) -> c_int { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_has_status(c: Ch, status: c_int) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_status_set_8(c: Ch, status: c_int, fx: c_int) { crate::char_harm::status::rs_char_harm_status_set_8(c.cast(), status, fx) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_apply_hit_effects(c: Ch, h: *mut Hit) { crate::char_harm::spell_hit::rs_char_harm_spell_apply_hit_effects(c.cast(), h.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_get_hit_by_spell(c: Ch, spell: c_int, source: c_int, pos: *mut V3, orient: *mut M3, source_type: c_int, item: *mut u8, power: f32, preloaded: c_int) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_status_effect_add(c: Ch, status: c_int, ms: c_int, spell: c_int, value: f32, source: c_int, permanent: bool) { crate::char_harm::status::rs_char_harm_status_effect_add(c.cast(), status, ms, spell, value, source, permanent) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_status_effect_cure(c: Ch, status: c_int, force: bool, restore_fx: bool) { crate::char_harm::status::rs_char_harm_status_effect_cure(c.cast(), status, force, restore_fx) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_is_enemy(c: Ch, other: Ch) -> bool { crate::char_records::game::rs_char_records_is_enemy(c.cast(), other.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_timer_elapsed_ms(t: *mut u8) -> c_int { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_timer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_timer_valid(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_timer_invalidate(t: *mut u8) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_timer_set(t: *mut u8, ms: c_int) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_distance(a: *const V3, b: *const V3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_normalize(v: *mut V3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_set_from_forward(m: *mut M3, f: *const V3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), f.cast()) }
+    #[inline(always)]
+    unsafe fn rs_fx_cb_stristr(s: *const c_char, sub: *const c_char) -> *const c_char { crate::parse_strings::rs_parse_strings_stristr(s, sub).cast_const() }
     use crate::glue::cfmt::printf;
 
     // ---- Small readers --------------------------------------------------------------------------------------------

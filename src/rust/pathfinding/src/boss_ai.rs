@@ -422,16 +422,8 @@ mod game {
         static rs_ba_refs: rs_ba_refs_t;
 
         // The engine (modern/rust_boss_ai.cpp).
-        #[link_name = "rs_living_from_handle"] fn rs_cb_ba_living_from_handle(h: i32) -> *mut Character;
-        #[link_name = "rs_char_motion_get_rider"] fn rs_cb_ba_get_rider(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_char_motion_get_mount"] fn rs_cb_ba_get_mount(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_char_motion_distance_between_edges"] fn rs_cb_ba_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        #[link_name = "rs_char_motion_get_698"] fn rs_cb_ba_get_698(c: *mut Character) -> f32;
         fn rs_cb_ba_get_hit_by_spell(c: *mut Character, spell: i32, source: i32);
         fn rs_cb_ba_fx_create_spell_effect_at(spell: i32, caster: i32, owner: i32, ms: i32) -> i32;
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_ba_timer_set(t: *mut GameTimer, ms: i32);
-        #[link_name = "rs_mem_time_gt_SetRandomTimeout"] fn rs_cb_ba_timer_set_random(t: *mut GameTimer, lo: i32, hi: i32);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_ba_timer_elapsed(t: *mut GameTimer) -> bool;
         fn rs_cb_ba_stricmp(a: *const c_char, b: *const c_char) -> i32;
         fn rs_cb_ba_living_entity_create(type_: i32, info: i32, pos: *const vector3, orient: *const matrix, a: bool, layer: i32) -> *mut Character;
         #[link_name = "rs_ai_add_move_to_timed"] fn rs_cb_ba_add_move_to_timed(s: *mut ai_state, pos: *mut vector3, layer: i32, f: f32, walk: bool, ms: i32) -> i32;
@@ -439,7 +431,6 @@ mod game {
         fn rs_cb_ba_get_special_skill(lc: *mut living_combat) -> i32;
         fn rs_cb_ba_set_40(lc: *mut living_combat, n: i32);
         fn rs_cb_ba_mp_is_client() -> bool;
-        #[link_name = "rs_ai_score_target"] fn rs_cb_ba_ai_score_target(q: *mut ai_target_query, boss_list: bool);
         #[link_name = "rs_engine_misc_frand"] fn rs_cb_ba_frand() -> f32;
         #[link_name = "rs_game_sound_sound_play_3d_at"] fn rs_cb_ba_sound_play_3d_at(sound: i32, pos: *const vector3) -> i32;
         #[link_name = "rs_effect_mem_effects_load_preload_rfx"] fn rs_cb_ba_effects_load_preload_rfx() -> i32;
@@ -621,6 +612,24 @@ mod game {
         #[link_name = "rs_serpent_evaluate_target"] fn rs_cb_ba_serpent_evaluate_target(b: *mut Character, t: *mut boss_target);
         #[link_name = "rs_phoenix_evaluate_target"] fn rs_cb_ba_phoenix_evaluate_target(b: *mut Character, t: *mut boss_target);
     }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_get_rider(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_rider(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_get_mount(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(c.cast(), other.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_get_698(c: *mut Character) -> f32 { crate::char_motion::rs_char_motion_get_698(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_timer_set_random(t: *mut GameTimer, lo: i32, hi: i32) { crate::mem_time::rs_mem_time_gt_SetRandomTimeout(t.cast(), lo, hi) }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ba_ai_score_target(q: *mut ai_target_query, boss_list: bool) { crate::ai_think::rs_ai_score_target(q.cast(), boss_list) }
 
     // ---- The functions, in address order --------------------------------------------------------------------------
 

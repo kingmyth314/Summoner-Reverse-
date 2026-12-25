@@ -355,33 +355,13 @@ mod game {
         fn _strnicmp(a: *const c_char, b: *const c_char, n: usize) -> i32;
 
         #[link_name = "rs_console_saves_process_command"] fn rs_cb_px_process_command(types: i32);
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_cb_px_print_to_console(text: *const c_char, flags: i32);
-        #[link_name = "rs_living_from_handle"] fn rs_cb_px_living_from_handle(h: i32) -> *mut Character;
-        #[link_name = "rs_char_motion_get_mount"] fn rs_cb_px_get_mount(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_char_motion_get_rider"] fn rs_cb_px_get_rider(c: *mut Character) -> *mut Character;
-        #[link_name = "rs_ai_is_mode"] fn rs_cb_px_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_ai_set_mode"] fn rs_cb_px_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        #[link_name = "rs_ai_path_find_new"] fn rs_cb_px_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32,
-                                     size: i32, cost_bias: f32) -> *mut u8;
-        #[link_name = "rs_am_follow_path"] fn rs_cb_px_ai_follow_path(s: *mut ai_state, speed: f32) -> bool;
         #[link_name = "rs_ai_enter_combat"] fn rs_cb_px_ai_enter_combat(s: *mut ai_state);
-        #[link_name = "rs_ai_count_attackers"] fn rs_cb_px_ai_count_attackers(s: *mut ai_state) -> i32;
-        #[link_name = "rs_ai_go_idle"] fn rs_cb_px_ai_go_idle(s: *mut ai_state);
-        #[link_name = "rs_ac_combat_approach"] fn rs_cb_px_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
         #[link_name = "rs_ac_combat_melee_attack"] fn rs_cb_px_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
         #[link_name = "rs_ac_combat_close_in"] fn rs_cb_px_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
         #[link_name = "rs_ac_combat_ranged_attack"] fn rs_cb_px_ai_combat_ranged_attack(s: *mut ai_state, t: *mut Character);
-        #[link_name = "rs_ai_knock_down"] fn rs_cb_px_ai_knock_down(s: *mut ai_state, ms: i32);
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_cb_px_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_vq_v3_random_direction"] fn rs_cb_px_random_direction(v: *mut vector3);
-        #[link_name = "rs_vq_v3_normalize"] fn rs_cb_px_normalize(v: *mut vector3);
-        #[link_name = "rs_matrix_set_from_forward_up"] fn rs_cb_px_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
         #[link_name = "rs_engine_misc_frand"] fn rs_cb_px_frand() -> f32;
         #[link_name = "rs_engine_misc_frand_range"] fn rs_cb_px_frand_range(lo: f32, hi: f32) -> f32;
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_px_timer_set(t: *mut GameTimer, ms: i32);
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_cb_px_timer_invalidate(t: *mut GameTimer);
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_cb_px_timer_valid(t: *mut GameTimer) -> bool;
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_px_timer_elapsed(t: *mut GameTimer) -> bool;
         #[link_name = "rs_boss_rider_random_sound"] fn rs_cb_px_boss_rider_random_sound(pos: *mut vector3);
         fn rs_cb_px_get_set_time(c: *mut Character, t: *mut f32, set: bool);
         fn rs_cb_px_find_mesh_tag(c: *mut Character, name: *const c_char) -> i32;
@@ -393,32 +373,83 @@ mod game {
         #[link_name = "rs_characterinfo_charinfo_find_anim"] fn rs_cb_px_charinfo_find_anim(info: *mut u8, name: *const c_char) -> i32;
         #[link_name = "rs_characterinfo_charinfo_find_move"] fn rs_cb_px_charinfo_find_move(info: *mut u8, category: i32, id: i32, loaded_only: bool) -> *mut u8;
         #[link_name = "rs_characterinfo_offense_point_name"] fn rs_cb_px_offense_point_name(i: i32) -> *const c_char;
-        #[link_name = "rs_tables_game_frame_boss_ai_parse_table"] fn rs_cb_px_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
         #[link_name = "rs_item_type_find"] fn rs_cb_px_item_type_find(name: *const c_char) -> i32;
-        #[link_name = "rs_item_create_weapon"] fn rs_cb_px_item_create_weapon(kind: i32) -> *mut u8;
-        #[link_name = "rs_character_equip_item"] fn rs_cb_px_character_equip_item(old1: *mut *mut u8, old2: *mut *mut u8, c: *mut Character, slot: i32, item: *mut u8);
-        #[link_name = "rs_item_free"] fn rs_cb_px_item_free(item: *mut u8);
-        #[link_name = "rs_char_motion_get_current_move"] fn rs_cb_px_get_current_move(c: *mut Character) -> *mut u8;
         fn rs_cb_px_combat_is_busy(c: *mut Character) -> bool;
         fn rs_cb_px_fx_is_finished(fx: i32) -> bool;
         #[link_name = "rs_boss_target_list_build"] fn rs_cb_px_boss_target_list_build(boss: *mut Character, list: *mut boss_target, table: *mut boss_threat) -> i32;
         #[link_name = "rs_evil_joseph_boss_target_list_find"] fn rs_cb_px_boss_target_list_find(list: *mut boss_target, count: i32, handle: i32) -> i32;
-        #[link_name = "rs_char_motion_find_move"] fn rs_cb_px_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        #[link_name = "rs_char_motion_play_move"] fn rs_cb_px_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        #[link_name = "rs_char_motion_move_finished"] fn rs_cb_px_move_finished(c: *mut Character, mv: i32) -> bool;
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_cb_px_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        #[link_name = "rs_char_harm_perform_spell_cast"] fn rs_cb_px_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
         #[link_name = "rs_fx_fx_create_spell_effect_facing"] fn rs_cb_px_fx_create_spell_effect_facing(spell: i32, caster: i32, target: i32) -> i32;
         fn rs_cb_px_get_hit_by_spell(c: *mut Character, spell: i32, source: i32);
         #[link_name = "rs_spells_spell_place_ground_effect"] fn rs_cb_px_spell_place_ground_effect(spell: i32, caster: i32, pos: *const vector3, owner: i32, m: *const matrix) -> i32;
         fn rs_cb_px_spell_fire_missile(spell: i32, missile: i32, caster: *mut Character, target: *mut Character) -> i32;
         fn rs_cb_px_clear_state_anims(c: *mut Character);
         fn rs_cb_px_clear_action_anims(c: *mut Character);
-        #[link_name = "rs_char_motion_update_locomotion_anim"] fn rs_cb_px_update_locomotion_anim(c: *mut Character);
         #[link_name = "rs_rider_unlink_mount"] fn rs_cb_px_rider_unlink_mount(c: *mut Character);
-        #[link_name = "rs_object_life_process_anim"] fn rs_cb_px_process_anim(c: *mut Character, frametime: f32);
-        #[link_name = "rs_char_motion_find_ground"] fn rs_cb_px_find_ground(c: *mut Character);
     }
+    #[inline(always)]
+    unsafe fn rs_cb_px_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_get_mount(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_get_rider(c: *mut Character) -> *mut Character { crate::char_motion::rs_char_motion_get_rider(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool { crate::ai::rs_ai_is_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32 { crate::ai::rs_ai_set_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_path_find_new(s: *mut ai_state, from: *mut vector3, from_layer: i32, to: *mut vector3, to_layer: i32, size: i32, cost_bias: f32) -> *mut u8 { crate::ai::rs_ai_path_find_new(s.cast(), from.cast(), from_layer, to.cast(), to_layer, size, cost_bias) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_follow_path(s: *mut ai_state, speed: f32) -> bool { crate::ai_move::rs_am_follow_path(s.cast(), speed) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_count_attackers(s: *mut ai_state) -> i32 { crate::ai::rs_ai_count_attackers(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_go_idle(s: *mut ai_state) { crate::ai::rs_ai_go_idle(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool { crate::ai_combat::rs_ac_combat_approach(s.cast(), t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_ai_knock_down(s: *mut ai_state, ms: i32) { crate::ai::rs_ai_knock_down(s.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), fwd.cast(), up.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32) { crate::tables_game::rs_tables_game_frame_boss_ai_parse_table(name, stages, table.cast(), n) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_item_create_weapon(kind: i32) -> *mut u8 { crate::items::rs_item_create_weapon(kind).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_character_equip_item(old1: *mut *mut u8, old2: *mut *mut u8, c: *mut Character, slot: i32, item: *mut u8) { crate::party_inventory::rs_character_equip_item(old1.cast(), old2.cast(), c.cast(), slot, item.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_item_free(item: *mut u8) { crate::items::rs_item_free(item.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_get_current_move(c: *mut Character) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8 { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_px_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(c.cast(), mv, speed, keep, clear_actions, held) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_move_finished(c: *mut Character, mv: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), mv) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32 { crate::char_harm::life::rs_char_harm_perform_spell_cast(c.cast(), spell, arg) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_update_locomotion_anim(c: *mut Character) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_process_anim(c: *mut Character, frametime: f32) { crate::object_life::rs_object_life_process_anim(c.cast(), frametime) }
+    #[inline(always)]
+    unsafe fn rs_cb_px_find_ground(c: *mut Character) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
     use crate::glue::cfmt::atoi;
 
     unsafe fn g() -> *mut phoenix_boss {

@@ -297,14 +297,10 @@ mod game {
         static glide_close_on_deactivate: u8;
         static glide_pending_deactivations: i32;
 
-        #[link_name = "rs_bitmaps_load"] fn ca_mesh_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32;
         fn ca_mesh_cb_bezier_init(curve: *mut u8);
         #[link_name = "rs_engine_misc_bezier_set_points"] fn ca_mesh_cb_bezier_set_points(curve: *mut u8, n: i32, pts: *mut *mut V3);
         #[link_name = "rs_engine_misc_bezier_eval"] fn ca_mesh_cb_bezier_eval(curve: *mut u8, out: *mut V3, t: f32);
-        #[link_name = "rs_vq_v3_unrotate"] fn ca_mesh_cb_unrotate(v: *mut V3, m: *const Matrix);
         #[link_name = "rs_vq_v3_rotate"] fn ca_mesh_cb_rotate(v: *mut V3, m: *const Matrix);
-        #[link_name = "rs_vq_v3_normalize"] fn ca_mesh_cb_normalize(v: *mut V3);
-        #[link_name = "rs_gr3d_start_instance"] fn ca_mesh_cb_start_instance(pos: *const V3, orient: *const Matrix, lighting: i32);
         #[link_name = "rs_gr3d_stop_instance"] fn ca_mesh_cb_stop_instance();
         #[link_name = "rs_lights_select_nearest"] fn ca_mesh_cb_lights_select_nearest(a: i32, pos: *const V3, radius: f32) -> i32;
         #[link_name = "rs_lights_transform_selection"] fn ca_mesh_cb_lights_transform_selection();
@@ -326,6 +322,14 @@ mod game {
         #[link_name = "_Z31gr_opengl_render_character_meshP3vimP7vector3P6matrixP13gr_light_desciiii"] fn ca_mesh_cb_render_opengl(mesh: *mut Vim, pos: *mut V3, orient: *mut Matrix, light: *mut u8, a5: i32,
                                     has_instance: i32, a7: i32, a8: i32);
     }
+    #[inline(always)]
+    unsafe fn ca_mesh_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn ca_mesh_cb_unrotate(v: *mut V3, m: *const Matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+    #[inline(always)]
+    unsafe fn ca_mesh_cb_normalize(v: *mut V3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn ca_mesh_cb_start_instance(pos: *const V3, orient: *const Matrix, lighting: i32) { crate::gr3d::rs_gr3d_start_instance(pos.cast(), orient.cast(), lighting) }
 
     // ---- Small accessors ----------------------------------------------------------------------------------------------
 

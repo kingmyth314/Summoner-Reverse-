@@ -7,21 +7,24 @@ use core::ptr::null_mut;
 /// `void rs_cb_tg_bone_world_transform(Character *c, int bone, matrix *inst_orient, vector3 *inst_pos, matrix *out_orient, vector3 *out_pos) { c->instance->get_bone_world_transform(bone, inst_orient, inst`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_tg_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8) {
-    extern "C" { fn rs_ci_get_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_world_transform(a0: *mut u8, a1: i32, a2: *mut u8, a3: *mut u8, a4: *mut u8, a5: *mut u8) { crate::character_instance::rs_ci_get_bone_world_transform(a0.cast(), a1, a2.cast(), a3.cast(), a4.cast(), a5.cast()) }
     rs_ci_get_bone_world_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3, a4, a5)
 }
 
 /// `void rs_cb_tg_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_tg_clear_action_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_action_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(a0.cast()) }
     rs_ci_clear_action_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 
 /// `void rs_cb_tg_clear_state_anims(Character *c) { c->instance->clear_state_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_tg_clear_state_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_state_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_state_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(a0.cast()) }
     rs_ci_clear_state_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 
@@ -56,9 +59,8 @@ pub unsafe extern "C" fn rs_cb_tg_combat_update(c: *mut u8, m: i32) -> bool {
 /// `void rs_cb_tg_get_hit_by_spell(Character *c, int spell, int source) { c->get_hit_by_spell(spell, source, NULL, NULL, 0, NULL, 0.0f, false); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_tg_get_hit_by_spell(c: *mut u8, spell: i32, source: i32) {
-    extern "C" {
-        fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32);
-    }
+    #[inline(always)]
+    unsafe fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
     rs_char_harm_get_hit_by_spell(c, spell, source, null_mut(), null_mut(), 0, null_mut(), 0.0, 0)
 }
 

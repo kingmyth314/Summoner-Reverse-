@@ -455,10 +455,8 @@ mod game {
     // ---- Shims (modern/rust_gametarget.cpp) ---------------------------------------------------------------------
 
     extern "C" {
-        #[link_name = "rs_char_records_is_enemy"] fn rs_cb_gt_is_enemy(c: *mut u8, t: *mut u8) -> bool;
         #[link_name = "rs_living_from_handle"] fn rs_cb_gt_living_from_handle(h: i32) -> *mut u8;
         #[link_name = "rs_obj_from_handle"] fn rs_cb_gt_obj_from_handle(h: i32) -> *mut u8;
-        #[link_name = "rs_player_from_handle"] fn rs_cb_gt_player_from_handle(h: i32) -> *mut u8;
         #[link_name = "rs_player_is_leader"] fn rs_cb_gt_player_is_leader(p: *mut u8) -> bool;
         fn rs_cb_gt_ai_add_attack(c: *mut u8, t: *mut u8, prio: i32) -> i32;
         #[link_name = "rs_gameplay_combat_mode_set"] fn rs_cb_gt_combat_mode_set(on: bool);
@@ -466,12 +464,9 @@ mod game {
         #[link_name = "rs_game_sound_sound_play_2d"] fn rs_cb_gt_sound_play_2d(s: i32, vol: f32) -> i32;
         fn rs_cb_gt_conversation_is_idle() -> bool;
         fn rs_cb_gt_ai_is_mode(c: *mut u8, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_char_motion_size_radius"] fn rs_cb_gt_size_radius(c: *mut u8) -> f32;
         #[link_name = "rs_char_motion_shown_height"] fn rs_cb_gt_shown_height(c: *mut u8) -> f32;
         fn rs_cb_gt_has_speaker(name: *const c_char) -> bool;
         #[link_name = "rs_ls_common_level_shopkeeper_find"] fn rs_cb_gt_level_shopkeeper_find(name: *const c_char) -> *mut u8;
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_cb_gt_timer_valid(t: *mut i32) -> bool;
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_gt_timer_elapsed(t: *mut i32) -> bool;
         #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_gt_timer_set_timeout(t: *mut i32, ms: i32);
         #[link_name = "rs_ui_core_ui_apply_pulse_rgb"] fn rs_cb_gt_ui_apply_pulse_rgb(r: *mut f32, g: *mut f32, b: *mut f32, off: f32);
         #[link_name = "rs_render_scene_hover_tint_set_object"] fn rs_cb_gt_hover_tint_set_object(o: *mut u8, r: f32, g: f32, b: f32);
@@ -480,10 +475,7 @@ mod game {
         fn rs_cb_gt_mp_is_host() -> bool;
         #[link_name = "rs_goals_doors_ai_service_request"] fn rs_cb_gt_ai_service_request(req: *mut ai_service_req);
         fn rs_cb_gt_mp_send_container_open(id: i32, handle: i32);
-        #[link_name = "rs_ui_core_interface_set_screen"] fn rs_cb_gt_interface_set_screen(id: i32, arg: *mut u8);
         #[link_name = "rs_render_scene_fog_get_far_current"] fn rs_cb_gt_fog_get_far_current() -> f32;
-        #[link_name = "rs_scene_effects_lobj_raycast_draw_lists"] fn rs_cb_gt_lobj_raycast_draw_lists(ray: *mut lobj_ray, hit: *mut lobj_hit, index: *mut i32, blocked: *mut bool,
-                                            attach_only: bool) -> i32;
         fn rs_cb_gt_lobjs() -> *mut u8;
         #[link_name = "rs_goals_doors_lobj_from_index"] fn rs_cb_gt_lobj_from_index(i: i32) -> *mut u8;
         fn rs_cb_gt_ai_is_traveling_sub1(c: *mut u8) -> bool;
@@ -496,47 +488,33 @@ mod game {
         #[link_name = "rs_char_motion_is_mount"] fn rs_cb_gt_is_mount(c: *mut u8) -> bool;
         #[link_name = "rs_goals_doors_door_in_use_range"] fn rs_cb_gt_door_in_use_range(c: *mut u8, l: *mut u8) -> bool;
         #[link_name = "rs_gameplay_party_teleport_to"] fn rs_cb_gt_party_teleport_to(pos: *mut vector3, layer: i32);
-        #[link_name = "rs_goals_doors_pick_layer"] fn rs_cb_gt_lobj_pick_layer(l: *mut u8, pos: *const vector3, r: i32) -> i32;
         #[link_name = "rs_ui_core_ui_input_lock"] fn rs_cb_gt_ui_input_lock();
         #[link_name = "rs_inventory_world_use_item_at_point"] fn rs_cb_gt_world_use_item_at_point(entry: *mut u8, pos: *mut vector3, layer: i32);
         #[link_name = "rs_inventory_world_use_item_on_object"] fn rs_cb_gt_world_use_item_on_object(entry: *mut u8, t: *mut u8);
         #[link_name = "rs_inventory_world_use_equipped_item_on_object"] fn rs_cb_gt_world_use_equipped_item_on_object(slot: i32, t: *mut u8);
         #[link_name = "rs_skill_spell_character_cast_at_point"] fn rs_cb_gt_character_cast_at_point(spell: i32, pos: *mut vector3, layer: i32, prio: i32, c: *mut u8);
         #[link_name = "rs_skill_spell_character_use_skill_on"] fn rs_cb_gt_character_use_skill_on(spell: i32, t: *mut u8, prio: i32, user: *mut u8);
-        #[link_name = "rs_skill_spell_character_use_skill"] fn rs_cb_gt_character_use_skill(skill: i32, t: *mut u8, user: *mut u8) -> bool;
         #[link_name = "rs_gameplay_party_select_member"] fn rs_cb_gt_party_select_member(p: *mut u8);
         fn rs_cb_gt_mp_broadcast_container_gold(id: i32, handle: i32);
         #[link_name = "rs_ui_core_hud_show_message"] fn rs_cb_gt_hud_show_message(text: *const c_char);
         #[link_name = "rs_ui_core_hud_show_chain_message"] fn rs_cb_gt_hud_show_chain_message(text: *const c_char);
         #[link_name = "rs_item_obj_pickup"] fn rs_cb_gt_item_obj_pickup(it: *mut u8, flag: i32);
-        #[link_name = "rs_game_sound_feedback_play"] fn rs_cb_gt_feedback_play(species: i32, event: i32, pos: *const vector3);
         fn rs_cb_gt_mp_send_it_rqst(p: *mut u8);
-        #[link_name = "rs_shops_set_shopkeeper_from_char"] fn rs_cb_gt_shop_set_shopkeeper_from_char(c: *mut u8);
         #[link_name = "rs_engine_misc_ix_ray_plane"] fn rs_cb_gt_ix_ray_plane(ray: *mut ix_ray, pl: *mut plane, out: *mut vector3) -> bool;
-        #[link_name = "rs_vq_v3_normalize"] fn rs_cb_gt_vector3_normalize(v: *mut vector3);
         #[link_name = "rs_vq_v3_normalize_safe"] fn rs_cb_gt_vector3_normalize_safe(v: *mut vector3);
         #[link_name = "rs_input_os_mouse_time_since_press"] fn rs_cb_gt_mouse_time_since_press(button: i32) -> i32;
         fn rs_cb_gt_ai_travel_offset(c: *mut u8, offset: *const vector3);
-        #[link_name = "rs_gr3d_get_eye"] fn rs_cb_gt_gr_get_eye(pos: *mut vector3, orient: *mut matrix);
         #[link_name = "rs_gr3d_get_view_fov"] fn rs_cb_gt_gr_get_view_fov(h: *mut f32, v: *mut f32);
         fn rs_cb_gt_tan(x: f64) -> f64;
         fn rs_cb_gt_acosf(x: f32) -> f32;
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_cb_gt_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_cb_gt_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_avoidance_avoid_point_blocked"] fn rs_cb_gt_avoid_point_blocked(pos: *const vector3, layer: i32, size: i32) -> bool;
         #[link_name = "rs_ui_core_ui_get_pick_world_override"] fn rs_cb_gt_ui_get_pick_world_override(pos: *mut vector3) -> bool;
         #[link_name = "rs_ui_core_ui_get_pick_screen_override"] fn rs_cb_gt_ui_get_pick_screen_override(x: *mut f32, y: *mut f32) -> bool;
         #[link_name = "rs_game_sound_lobj_face_get_surface"] fn rs_cb_gt_lobj_face_get_surface(lobj_index: i32, face: i32) -> i32;
         #[link_name = "rs_char_motion_has_line_of_sight_to_point"] fn rs_cb_gt_has_line_of_sight_to_point(c: *mut u8, p: *mut vector3) -> bool;
-        #[link_name = "rs_scene_effects_place_ground_decal"] fn rs_cb_gt_place_ground_decal(bm: i32, pos: *mut vector3, yaw: f32, w: f32, h: f32);
-        #[link_name = "rs_char_harm_has_status"] fn rs_cb_gt_has_status(c: *mut u8, id: i32) -> bool;
-        #[link_name = "rs_char_records_get_team"] fn rs_cb_gt_get_team(c: *mut u8) -> i32;
-        #[link_name = "rs_char_records_get_name"] fn rs_cb_gt_get_name(c: *mut u8) -> *mut c_char;
         fn rs_cb_gt_ai_can_backstab_target(c: *mut u8, t: *mut u8) -> bool;
-        #[link_name = "rs_vq_distance"] fn rs_cb_gt_distance(a: *const vector3, b: *const vector3) -> f32;
         #[link_name = "rs_char_motion_find_overlap"] fn rs_cb_gt_find_overlap(c: *mut u8, mv: *mut vector3, unused: i32, relative: bool) -> bool;
         fn rs_cb_gt_ai_is_combat_e_or_sneak_attack(c: *mut u8) -> bool;
-        #[link_name = "rs_char_motion_ai_add_goal9"] fn rs_cb_gt_ai_add_goal9(c: *mut u8, pos: *mut vector3, layer: i32, prio: i32, a: bool);
         #[link_name = "rs_goals_doors_lobj_is_door"] fn rs_cb_gt_lobj_is_door(l: *mut u8) -> bool;
         fn rs_cb_gt_two_stage_get(open: *mut bool, locked: *mut bool, l: *mut u8);
         fn rs_cb_gt_two_stage_set(open: bool, locked: bool, l: *mut u8);
@@ -551,10 +529,6 @@ mod game {
         #[link_name = "rs_ls_common_lc_entry_mark_used"] fn rs_cb_gt_lc_entry_mark_used(i: i32);
         fn rs_cb_gt_stricmp(a: *const c_char, b: *const c_char) -> i32;
         #[link_name = "rs_party_inventory_add_by_name"] fn rs_cb_gt_party_inventory_add_by_name(name: *const c_char, count: i32, charges: i32, sort: i32);
-        #[link_name = "rs_localize_item_name"] fn rs_cb_gt_localize_item_name(name: *const c_char) -> *mut c_char;
-        #[link_name = "rs_localize_string_or_invalid"] fn rs_cb_gt_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
-        #[link_name = "rs_ui_core_ui_message_box_show"] fn rs_cb_gt_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, n: i32,
-                                        buttons: *mut *mut c_char, cb: *const u8, flags: i32);
         #[link_name = "rs_level_load_game_is_paused"] fn rs_cb_gt_game_is_paused() -> bool;
         #[link_name = "rs_conversation_begin"] fn rs_cb_gt_conversation_begin(name: *const c_char, c: *mut u8) -> i32;
         #[link_name = "rs_input_os_key_is_down"] fn rs_cb_gt_key_is_down(key: i32) -> bool;
@@ -569,6 +543,54 @@ mod game {
         fn rs_cb_gt_sprintf_s(buf: *mut c_char, fmt: *const c_char, s: *const c_char) -> i32;
         fn rs_cb_gt_sprintf_ds(buf: *mut c_char, fmt: *const c_char, a: i32, s: *const c_char) -> i32;
     }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_is_enemy(c: *mut u8, t: *mut u8) -> bool { crate::char_records::game::rs_char_records_is_enemy(c.cast(), t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_player_from_handle(h: i32) -> *mut u8 { crate::player::rs_player_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_size_radius(c: *mut u8) -> f32 { crate::char_motion::rs_char_motion_size_radius(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_timer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_interface_set_screen(id: i32, arg: *mut u8) { crate::ui_core::rs_ui_core_interface_set_screen(id, arg.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_lobj_raycast_draw_lists(ray: *mut lobj_ray, hit: *mut lobj_hit, index: *mut i32, blocked: *mut bool, attach_only: bool) -> i32 { crate::scene_effects::rs_scene_effects_lobj_raycast_draw_lists(ray.cast(), hit.cast(), index, blocked.cast(), attach_only) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_lobj_pick_layer(l: *mut u8, pos: *const vector3, r: i32) -> i32 { crate::goals_doors::rs_goals_doors_pick_layer(l, pos.cast(), r) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_character_use_skill(skill: i32, t: *mut u8, user: *mut u8) -> bool { crate::skill_spell::rs_skill_spell_character_use_skill(skill, t.cast(), user.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_feedback_play(species: i32, event: i32, pos: *const vector3) { crate::game_sound::rs_game_sound_feedback_play(species, event, pos.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_shop_set_shopkeeper_from_char(c: *mut u8) { crate::shops::rs_shops_set_shopkeeper_from_char(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_vector3_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_gr_get_eye(pos: *mut vector3, orient: *mut matrix) { crate::gr3d::rs_gr3d_get_eye(pos.cast(), orient.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_place_ground_decal(bm: i32, pos: *mut vector3, yaw: f32, w: f32, h: f32) { crate::scene_effects::rs_scene_effects_place_ground_decal(bm, pos.cast_const().cast(), yaw, w, h) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_has_status(c: *mut u8, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_get_team(c: *mut u8) -> i32 { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_ai_add_goal9(c: *mut u8, pos: *mut vector3, layer: i32, prio: i32, a: bool) { crate::char_motion::rs_char_motion_ai_add_goal9(c.cast(), pos.cast(), layer, prio, a) }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_localize_item_name(name: *const c_char) -> *mut c_char { crate::localize::rs_localize_item_name(name.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_gt_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, n: i32, buttons: *mut *mut c_char, cb: *const u8, flags: i32) { crate::ui_core::rs_ui_core_ui_message_box_show(title, text, x, y, n, buttons, core::mem::transmute(cb), flags) }
 
     // ---- Small helpers --------------------------------------------------------------------------------------------
 

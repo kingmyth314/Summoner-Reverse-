@@ -7,7 +7,8 @@ use crate::glue::cfmt;
 /// `void rs_cb_am_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_am_clear_action_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_action_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(a0.cast()) }
     rs_ci_clear_action_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 

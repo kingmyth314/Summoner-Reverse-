@@ -7,7 +7,9 @@ use core::ffi::c_char;
 /// `void rs_tentacle_cb_camera_set_target(Character *c) { game_camera.set_target(c); }`: argument 1 = &game_camera; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_tentacle_cb_camera_set_target(a0: *mut u8) {
-    extern "C" { static mut game_camera: u8; fn rs_camera_set_target(a0: *mut u8, a1: *mut u8); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(a0: *mut u8, a1: *mut u8) { crate::camera::rs_camera_set_target(a0.cast(), a1.cast()) }
     rs_camera_set_target(&raw mut game_camera, a0)
 }
 
@@ -57,7 +59,7 @@ pub unsafe extern "C" fn rs_tentacle_cb_combat_update(c: *mut u8, m: i32) -> boo
 #[no_mangle]
 pub unsafe extern "C" fn rs_tentacle_cb_log(_fmt: *const c_char, text: *const c_char) {
     extern "C" { fn rs_ft_log_line(line: *const c_char); }
-    // The Rust calls it with the format "%s" and a text of at most 1,023 bytes (tentacle.rs, grab_log!): the same registers as here.
+    // The Rust calls it with the format "%s" and a text of at most 1,023 bytes (tentacle.rs, grab_log!), so it takes no variable arguments.
     rs_ft_log_line(text)
 }
 

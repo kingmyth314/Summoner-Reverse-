@@ -200,7 +200,6 @@ extern "C" {
     static ui_screens_cb_ptr_confirm_quit_cb: extern "C" fn(i32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn ui_screens_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn ui_screens_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn ui_screens_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn ui_screens_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_level_load_game_is_paused"] fn ui_screens_cb_game_is_paused() -> bool;
     #[link_name = "rs_level_load_game_pause"] fn ui_screens_cb_game_pause(a: i32, b: i32);
@@ -226,18 +225,23 @@ extern "C" {
     fn ui_screens_cb_cur_character_flags() -> u32;
     fn ui_screens_cb_local_player_handle() -> i32;
     fn ui_screens_cb_mp_player_flags(p: *mut c_void) -> u32;
-    #[link_name = "rs_living_from_handle"] fn ui_screens_cb_living_from_handle(handle: i32) -> *mut c_void;
     fn ui_screens_cb_character_xp_death_penalty(c: *mut c_void);
     fn ui_screens_cb_mp_player_disconnected(reason: i32, quit: bool);
     #[link_name = "rs_game_misc_gameseq_set_state"] fn ui_screens_cb_gameseq_set_state(state: i32);
     #[link_name = "rs_gr2d_set_color"] fn ui_screens_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn ui_screens_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn ui_screens_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
     #[link_name = "rs_gr2d_get_font_height"] fn ui_screens_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_string_size"] fn ui_screens_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn ui_screens_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
-    #[link_name = "rs_localize_string_or_invalid"] fn ui_screens_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
 }
+#[inline(always)]
+unsafe fn ui_screens_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn ui_screens_cb_living_from_handle(handle: i32) -> *mut c_void { crate::objects::rs_living_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn ui_screens_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ui_screens_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
 
 const KEY_ESC: i32 = key::ESC;
 

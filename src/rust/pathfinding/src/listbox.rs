@@ -251,14 +251,10 @@ extern "C" {
     #[link_name = "rs_ui_gadget_is_hidden"] fn listbox_cb_g_is_hidden(g: *mut c_void) -> bool;
     #[link_name = "rs_ui_gadget_is_mouse_over"] fn listbox_cb_g_is_mouse_over(g: *mut c_void) -> bool;
     #[link_name = "rs_ui_gadget_has_hotkey"] fn listbox_cb_g_has_hotkey(g: *mut c_void, key: i32) -> bool;
-    #[link_name = "rs_ui_gadget_set_focus"] fn listbox_cb_g_set_focus(g: *mut c_void);
-    #[link_name = "rs_ui_gadget_get_screen_x"] fn listbox_cb_g_screen_x(g: *mut c_void, off: i32) -> i32;
-    #[link_name = "rs_ui_gadget_get_screen_y"] fn listbox_cb_g_screen_y(g: *mut c_void, off: i32) -> i32;
     #[link_name = "rs_ui_gadget_init"] fn listbox_cb_g_init(g: *mut c_void, window: *mut c_void, ty: i32, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
     #[link_name = "rs_ui_gadget_process"] fn listbox_cb_g_process(g: *mut c_void, key: i32) -> i32;
     #[link_name = "rs_ui_gadget_draw"] fn listbox_cb_g_draw(g: *mut c_void);
     #[link_name = "rs_ui_gadget_dtor"] fn listbox_cb_g_dtor(g: *mut c_void);
-    #[link_name = "rs_ui_widgets_g_draw_sunken"] fn listbox_cb_g_draw_sunken(g: *mut c_void, colors: *mut Color, width: i32);
     #[link_name = "rs_ui_widgets_el_set_hidden"] fn listbox_cb_el_set_hidden(e: *mut c_void, hide: bool);
     #[link_name = "rs_ui_widgets_el_set_visible"] fn listbox_cb_el_set_visible(e: *mut c_void, show: bool);
     // the scroll bars and their buttons
@@ -274,23 +270,35 @@ extern "C" {
     fn listbox_cb_delete_base(e: *mut Entry);
     // sound, timer, keys, strings
     #[link_name = "rs_ui_widgets_play_sound"] fn listbox_cb_play_sound(index: i32);
-    #[link_name = "rs_mem_time_rt_SetTimeout"] fn listbox_cb_timer_set(t: *mut u32, ms: i32);
     #[link_name = "rs_mem_time_rt_GetElapsedTime"] fn listbox_cb_timer_elapsed_ms(t: *mut u32) -> i32;
     #[link_name = "rs_input_os_key_to_ascii"] fn listbox_cb_key_to_ascii(key: i32) -> i32;
     fn listbox_cb_tolower(c: i32) -> i32;
-    #[link_name = "rs_parse_strings_trim_whitespace"] fn listbox_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32);
     fn listbox_cb_stricmp(a: *const u8, b: *const u8) -> i32;
     // 2D (the widescreen wrappers under FIXED_BUILD; the modes are read on the C++ side)
     #[link_name = "rs_gr2d_get_font_height"] fn listbox_cb_gr_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_font_fit_string"] fn listbox_cb_gr_fit_string(split: *mut i32, s: *mut u8, max_w: i32, font: i32) -> *mut u8;
-    #[link_name = "rs_gr2d_get_string_size"] fn listbox_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32);
     #[link_name = "rs_gr2d_reset_clip"] fn listbox_cb_gr_reset_clip();
     #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn listbox_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
     #[link_name = "rs_gr2d_set_color"] fn listbox_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn listbox_cb_gr_set_color_ptr(c: *mut Color);
     fn listbox_cb_gr_bitmap(bm: i32, x: i32, y: i32);
     fn listbox_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32);
 }
+#[inline(always)]
+unsafe fn listbox_cb_g_set_focus(g: *mut c_void) { crate::ui_gadget::rs_ui_gadget_set_focus(g.cast()) }
+#[inline(always)]
+unsafe fn listbox_cb_g_screen_x(g: *mut c_void, off: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_x(g.cast(), off) }
+#[inline(always)]
+unsafe fn listbox_cb_g_screen_y(g: *mut c_void, off: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_y(g.cast(), off) }
+#[inline(always)]
+unsafe fn listbox_cb_g_draw_sunken(g: *mut c_void, colors: *mut Color, width: i32) { crate::ui_widgets::rs_ui_widgets_g_draw_sunken(g, colors.cast(), width) }
+#[inline(always)]
+unsafe fn listbox_cb_timer_set(t: *mut u32, ms: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+unsafe fn listbox_cb_trim_whitespace(dest: *mut u8, src: *const u8, max: i32) { crate::parse_strings::rs_parse_strings_trim_whitespace(dest.cast(), src.cast(), max) }
+#[inline(always)]
+unsafe fn listbox_cb_gr_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
+#[inline(always)]
+unsafe fn listbox_cb_gr_set_color_ptr(c: *mut Color) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
 
 #[inline(always)]
 unsafe fn lb(p: *mut c_void) -> *mut Listbox {

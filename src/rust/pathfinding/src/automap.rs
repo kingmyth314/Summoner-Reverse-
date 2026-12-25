@@ -364,7 +364,7 @@ extern "C" {
     static mut Show_coordinates: u8;
     static mut automap_label_w: i32;
     static mut automap_label_h: i32;
-    static mut automap_label_type_colors: [u32; 2];
+    static mut automap_label_type_colors: [[u8; 4]; 2]; // Color
     static mut automap_saved_scroll_x: i32;
     static mut automap_saved_scroll_y: i32;
     static mut automap_label_edit_mode: i32;
@@ -468,15 +468,12 @@ extern "C" {
     fn automap_cb_char_flags(c: *mut c_void) -> u32;
     fn automap_cb_char_live_next(c: *mut c_void) -> *mut c_void;
     fn automap_cb_living_list_head() -> *mut c_void;
-    #[link_name = "rs_char_records_get_name"] fn automap_cb_char_get_name(c: *mut c_void) -> *const c_char;
-    #[link_name = "rs_char_records_display_name"] fn automap_cb_char_get_display_name(c: *mut c_void, buf: *mut c_char);
     fn automap_cb_char_start_nav(c: *mut c_void) -> *mut c_void;
     fn automap_cb_nav_pos(nav: *mut c_void) -> *mut V3;
     fn automap_cb_nav_layer(nav: *mut c_void) -> i32;
     fn automap_cb_party_head() -> *mut c_void;
     fn automap_cb_player_next(p: *mut c_void) -> *mut c_void;
     fn automap_cb_player_handle(p: *mut c_void) -> i32;
-    #[link_name = "rs_living_from_handle"] fn automap_cb_living_from_handle(h: i32) -> *mut c_void;
     fn automap_cb_shopkeeper_name(i: i32) -> *const c_char;
     fn automap_cb_level_num_layers() -> i32;
     fn automap_cb_level_layer_maps() -> *const i32;
@@ -495,8 +492,6 @@ extern "C" {
     #[link_name = "rs_ls_core_level_table_find_id"] fn automap_cb_level_table_find_id(level: i32) -> i32;
     #[link_name = "rs_ls_core_level_table_display_name"] fn automap_cb_level_table_display_name(level: i32) -> *const c_char;
     #[link_name = "rs_ls_core_level_format_display_name"] fn automap_cb_level_format_display_name(out: *mut c_char, level: i32);
-    #[link_name = "rs_goals_doors_level_marker_find"] fn automap_cb_level_marker_find(name: *const c_char, pos: *mut V3, orient: *mut f32) -> bool;
-    #[link_name = "rs_ls_common_navpoint_find"] fn automap_cb_navpoint_find(name: *const c_char) -> *mut c_void;
     #[link_name = "rs_ls_core_game_stage_get"] fn automap_cb_game_stage_get() -> i32;
     #[link_name = "rs_game_misc_gameseq_get_state"] fn automap_cb_gameseq_get_state() -> i32;
     #[link_name = "rs_game_misc_gameseq_set_state"] fn automap_cb_gameseq_set_state(s: i32);
@@ -511,7 +506,6 @@ extern "C" {
     #[link_name = "rs_game_sound_game_play_sound"] fn automap_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
     #[link_name = "rs_ui_core_ui_get_scale"] fn automap_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn automap_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn automap_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn automap_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_gr2d_split_str"] fn automap_cb_gr_split_str(lengths: *mut i32, starts: *mut i32, s: *const c_char, max_w: i32, max_lines: i32,
                                ignore: c_char, font: i32) -> i32;
@@ -523,7 +517,6 @@ extern "C" {
     #[link_name = "_Z18ui_gr_screen_widthv"] fn automap_cb_gr_screen_width() -> i32;
     #[link_name = "_Z19ui_gr_screen_heightv"] fn automap_cb_gr_screen_height() -> i32;
     #[link_name = "rs_gr2d_set_color"] fn automap_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn automap_cb_gr_set_color_ptr(c: *mut u32);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn automap_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
     #[link_name = "_Z22ui_gr_bitmap_stretchediiiiiiiiiN2gr4ModeE"] fn automap_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32,
                                       mode: u32);
@@ -536,9 +529,6 @@ extern "C" {
     #[link_name = "rs_gr2d_get_font_height"] fn automap_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_ui_core_ui_draw_text_box"] fn automap_cb_ui_draw_text_box(x: i32, y: i32, w: i32, h: i32);
     fn automap_cb_empty_frame_hook();
-    #[link_name = "rs_gr3d_rotate_vertex"] fn automap_cb_gr_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8;
-    #[link_name = "rs_gr3d_project_vertex"] fn automap_cb_gr_project_vertex(v: *mut Vertex) -> u8;
-    #[link_name = "rs_gr3d_cull_sphere"] fn automap_cb_gr_cull_sphere(pos: *const V3, radius: f32, ignore_far: bool) -> bool;
     #[link_name = "rs_ui_core_point_in_rect"] fn automap_cb_point_in_rect(px: i32, py: i32, x: i32, y: i32, w: i32, h: i32) -> bool;
     #[link_name = "rs_input_os_mouse_was_pressed"] fn automap_cb_mouse_was_pressed(button: i32) -> bool;
     #[link_name = "rs_input_os_mouse_is_down"] fn automap_cb_mouse_is_down(button: i32) -> bool;
@@ -547,7 +537,6 @@ extern "C" {
     fn automap_cb_timer_set_timeout(ms: i32);
     fn automap_cb_timer_elapsed() -> bool;
     #[link_name = "rs_console_saves_process_command"] fn automap_cb_process_command(arg_types: i32);
-    #[link_name = "rs_engine_misc_print_to_console"] fn automap_cb_print_to_console(text: *const c_char, flags: i32);
     fn automap_cb_sprintf_s(out: *mut c_char, f: *const c_char, a: *const c_char) -> i32;
     fn automap_cb_sprintf_ss(out: *mut c_char, f: *const c_char, a: *const c_char, b: *const c_char) -> i32;
     fn automap_cb_sprintf_ii(out: *mut c_char, f: *const c_char, a: i32, b: i32) -> i32;
@@ -561,6 +550,28 @@ extern "C" {
     fn sinf(x: f32) -> f32;
     fn cosf(x: f32) -> f32;
 }
+#[inline(always)]
+unsafe fn automap_cb_char_get_name(c: *mut c_void) -> *const c_char { crate::char_records::game::rs_char_records_get_name(c.cast()).cast_const() }
+#[inline(always)]
+unsafe fn automap_cb_char_get_display_name(c: *mut c_void, buf: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), buf) }
+#[inline(always)]
+unsafe fn automap_cb_living_from_handle(h: i32) -> *mut c_void { crate::objects::rs_living_from_handle(h).cast() }
+#[inline(always)]
+unsafe fn automap_cb_level_marker_find(name: *const c_char, pos: *mut V3, orient: *mut f32) -> bool { crate::goals_doors::rs_goals_doors_level_marker_find(name, pos.cast(), orient) }
+#[inline(always)]
+unsafe fn automap_cb_navpoint_find(name: *const c_char) -> *mut c_void { crate::ls_common::internal::rs_ls_common_navpoint_find(name).cast() }
+#[inline(always)]
+unsafe fn automap_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn automap_cb_gr_set_color_ptr(c: *mut u32) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn automap_cb_gr_rotate_vertex(out: *mut Vertex, p: *const V3) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(out.cast(), p.cast()) }
+#[inline(always)]
+unsafe fn automap_cb_gr_project_vertex(v: *mut Vertex) -> u8 { crate::gr3d::rs_gr3d_project_vertex(v.cast()) }
+#[inline(always)]
+unsafe fn automap_cb_gr_cull_sphere(pos: *const V3, radius: f32, ignore_far: bool) -> bool { crate::gr3d::rs_gr3d_cull_sphere(pos.cast(), radius, ignore_far) }
+#[inline(always)]
+unsafe fn automap_cb_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
 
 // ---- Helpers --------------------------------------------------------------------------------------------------------
 

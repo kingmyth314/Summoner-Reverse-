@@ -22,9 +22,8 @@ pub unsafe extern "C" fn rs_cb_ba_fx_create_spell_effect_at(spell: i32, caster: 
 /// `void rs_cb_ba_get_hit_by_spell(Character *c, int spell, int source) { c->get_hit_by_spell(spell, source, 0, 0, 0, 0, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ba_get_hit_by_spell(c: *mut u8, spell: i32, source: i32) {
-    extern "C" {
-        fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32);
-    }
+    #[inline(always)]
+    unsafe fn rs_char_harm_get_hit_by_spell(c: *mut u8, spell: i32, source: i32, pos: *mut u8, orient: *mut u8, source_type: i32, item: *mut u8, power: f32, preloaded: i32) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
     rs_char_harm_get_hit_by_spell(c, spell, source, null_mut(), null_mut(), 0, null_mut(), 0.0, 0)
 }
 
@@ -38,9 +37,8 @@ pub unsafe extern "C" fn rs_cb_ba_get_special_skill(lc: *mut u8) -> i32 {
 /// `Character *rs_cb_ba_living_entity_create(int type, int info, const vector3 *pos, const matrix *orient, bool a, int layer) { return living_entity_create(type, info, pos, orient, a, layer, 0, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_cb_ba_living_entity_create(ty: i32, info: i32, pos: *mut u8, orient: *mut u8, a: bool, layer: i32) -> *mut u8 {
-    extern "C" {
-        fn rs_living_entity_create(ty: i32, info: i32, pos: *mut u8, orient: *mut u8, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8;
-    }
+    #[inline(always)]
+    unsafe fn rs_living_entity_create(ty: i32, info: i32, pos: *mut u8, orient: *mut u8, a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8 { crate::characters::rs_living_entity_create(ty, info, pos.cast_const(), orient.cast_const(), a, layer, level, unused, placed) }
     rs_living_entity_create(ty, info, pos, orient, a, layer, 0, 0, false)
 }
 

@@ -383,7 +383,6 @@ extern "C" {
     // Calls.
     #[link_name = "rs_ui_core_ui_get_scale"] fn side_screens_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn side_screens_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn side_screens_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn side_screens_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_level_load_game_is_paused"] fn side_screens_cb_game_is_paused() -> bool;
     #[link_name = "rs_level_load_game_pause"] fn side_screens_cb_game_pause(a: i32, b: i32);
@@ -413,7 +412,6 @@ extern "C" {
     #[link_name = "rs_gr2d_get_font_height"] fn side_screens_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_string_size"] fn side_screens_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
     #[link_name = "rs_gr2d_set_color"] fn side_screens_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn side_screens_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_gr2d_set_alpha"] fn side_screens_cb_gr_set_alpha(a: i32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn side_screens_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn side_screens_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
@@ -424,13 +422,8 @@ extern "C" {
     #[link_name = "rs_gr2d_fade_out"] fn side_screens_cb_gr_fade_out(ms: i32);
     #[link_name = "rs_parse_strings_gr_string_truncate_ellipsis"] fn side_screens_cb_gr_string_truncate_ellipsis(dest: *mut c_char, s: *const c_char, max_w: i32, font: i32) -> *mut c_char;
     #[link_name = "rs_localize_quest_name"] fn side_screens_cb_localize_quest_name(name: *const c_char) -> *mut c_char;
-    #[link_name = "rs_localize_string_or_invalid"] fn side_screens_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     #[link_name = "rs_ui_core_ui_draw_text_box"] fn side_screens_cb_ui_draw_text_box(x: i32, y: i32, w: i32, h: i32);
-    #[link_name = "rs_char_records_display_name"] fn side_screens_cb_char_get_display_name(c: *mut c_void, buf: *mut c_char);
-    #[link_name = "rs_char_harm_get_max_stat"] fn side_screens_cb_char_get_max_stat(c: *mut c_void, stat: i32) -> i32;
     fn side_screens_cb_char_get_protection(c: *mut c_void) -> f32;
-    #[link_name = "rs_char_harm_get_resistance"] fn side_screens_cb_char_get_resistance(c: *mut c_void, kind: i32) -> f32;
-    #[link_name = "rs_char_records_get_name"] fn side_screens_cb_char_get_name(c: *mut c_void) -> *const c_char;
     fn side_screens_cb_char_has_current_move(c: *mut c_void) -> bool;
     fn side_screens_cb_stricmp(a: *const c_char, b: *const c_char) -> i32;
     fn side_screens_cb_strcspn(s: *const c_char, set: *const c_char) -> usize;
@@ -438,7 +431,6 @@ extern "C" {
                                       max_hp: i32, damage: i32, protection: i32, magic: i32) -> i32;
     fn side_screens_cb_sprintf_ss(out: *mut c_char, fmt: *const c_char, a: *const c_char, b: *const c_char) -> i32;
     #[link_name = "rs_console_saves_process_command"] fn side_screens_cb_process_command(arg_types: i32);
-    #[link_name = "rs_engine_misc_print_to_console"] fn side_screens_cb_print_to_console(text: *const c_char, flags: i32);
     fn side_screens_cb_get_flag(level: i32, name: *const c_char) -> i32;
     fn side_screens_cb_set_flag(level: i32, name: *const c_char, value: bool);
     #[link_name = "rs_ls_common_script_object_find"] fn side_screens_cb_script_object_find(name: *const c_char) -> i32;
@@ -446,7 +438,6 @@ extern "C" {
     #[link_name = "rs_ls_common_script_npc_near_player"] fn side_screens_cb_script_npc_near_player(name: *const c_char, dist: f32) -> bool;
     #[link_name = "rs_goals_doors_lobj_find_by_name"] fn side_screens_cb_lobj_find_by_name(name: *const c_char) -> i32;
     fn side_screens_cb_lobj_at(i: i32) -> *mut c_void;
-    #[link_name = "rs_goals_doors_door_from_lobj"] fn side_screens_cb_door_from_lobj(l: *mut c_void) -> *mut c_void;
     fn side_screens_cb_two_stage_get(open: *mut bool, locked: *mut bool, l: *mut c_void);
     fn side_screens_cb_two_stage_set(open: bool, locked: bool, l: *mut c_void);
     fn side_screens_cb_lobj_set_open_pose(l: *mut c_void, door: *mut c_void);
@@ -459,6 +450,24 @@ extern "C" {
     #[link_name = "rs_game_misc_gameseq_set_state"] fn side_screens_cb_gameseq_set_state(state: i32);
     #[link_name = "rs_tables_game_frame_credits_parse_table"] fn side_screens_cb_credits_parse_table();
 }
+#[inline(always)]
+unsafe fn side_screens_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn side_screens_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn side_screens_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+#[inline(always)]
+unsafe fn side_screens_cb_char_get_display_name(c: *mut c_void, buf: *mut c_char) { crate::char_records::game::rs_char_records_display_name(c.cast(), buf) }
+#[inline(always)]
+unsafe fn side_screens_cb_char_get_max_stat(c: *mut c_void, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+#[inline(always)]
+unsafe fn side_screens_cb_char_get_resistance(c: *mut c_void, kind: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_resistance(c.cast(), kind) }
+#[inline(always)]
+unsafe fn side_screens_cb_char_get_name(c: *mut c_void) -> *const c_char { crate::char_records::game::rs_char_records_get_name(c.cast()).cast_const() }
+#[inline(always)]
+unsafe fn side_screens_cb_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+#[inline(always)]
+unsafe fn side_screens_cb_door_from_lobj(l: *mut c_void) -> *mut c_void { crate::goals_doors::rs_goals_doors_door_from_lobj(l.cast()).cast() }
 
 
 // The timers of the glue's timer shims.

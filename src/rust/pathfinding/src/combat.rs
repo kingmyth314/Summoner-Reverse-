@@ -268,29 +268,9 @@ extern "C" {
     #[link_name = "rand"] fn rsc_rand() -> i32;
     fn rsc_config_combat_flag() -> bool;
 
-    #[link_name = "rs_char_harm_get_skill"] fn rsc_get_skill(c: *mut Character, skill: i32) -> f32;
-    #[link_name = "rs_char_harm_skill_allowed"] fn rsc_skill_allowed(c: *mut Character, skill: i32) -> bool;
-    #[link_name = "rs_char_harm_has_status"] fn rsc_has_status(c: *mut Character, status: i32) -> bool;
-    #[link_name = "rs_char_harm_status_value"] fn rsc_status_value(c: *mut Character, status: i32) -> f32;
     fn rsc_play_move(c: *mut Character, m: *mut move_info, speed: f32, keep: bool, clear: bool, held: bool) -> i32;
-    #[link_name = "rs_char_motion_find_move"] fn rsc_find_move(c: *mut Character, category: i32, id: i32) -> *mut move_info;
     #[link_name = "rs_char_motion_find_move_alt"] fn rsc_find_move_alt(c: *mut Character, category: i32, id: i32) -> *mut move_info;
-    #[link_name = "rs_char_motion_move_trigger_time_left"] fn rsc_move_trigger_time_left(c: *mut Character, trigger: i32) -> f32;
-    #[link_name = "rs_char_motion_move_trigger_fired"] fn rsc_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
-    #[link_name = "rs_char_motion_move_finished"] fn rsc_move_finished(c: *mut Character, anim: i32) -> bool;
     fn rsc_move_playing(c: *mut Character, anim: i32) -> bool;
-    #[link_name = "rs_char_harm_add_hp"] fn rsc_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
-    #[link_name = "rs_char_harm_add_ap"] fn rsc_add_ap(c: *mut Character, delta: f32);
-    #[link_name = "rs_char_harm_get_max_stat"] fn rsc_get_max_stat(c: *mut Character, stat: i32) -> i32;
-    #[link_name = "rs_char_harm_get_resistance"] fn rsc_get_resistance(c: *mut Character, ty: i32) -> f32;
-    #[link_name = "rs_char_motion_is_moving"] fn rsc_is_moving(c: *mut Character) -> i32;
-    #[link_name = "rs_char_motion_distance_between_edges"] fn rsc_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-    #[link_name = "rs_char_harm_status_effect_add"] fn rsc_status_effect_add(c: *mut Character, status: i32, ms: i32, spell: i32, value: f32, source: i32, permanent: bool);
-    #[link_name = "rs_char_harm_status_effect_cure"] fn rsc_status_effect_cure(c: *mut Character, status: i32, force: bool, restore_fx: bool);
-    #[link_name = "rs_char_motion_size_radius"] fn rsc_size_radius(c: *mut Character) -> f32;
-    #[link_name = "rs_char_motion_get_current_move"] fn rsc_get_current_move(c: *mut Character) -> *mut move_info;
-    #[link_name = "rs_char_harm_get_hit_by_spell"] fn rsc_get_hit_by_spell(c: *mut Character, spell: i32, source: i32, pos: *mut vector3, orient: *mut matrix,
-                            source_type: i32, item: *mut ItemType, power: f32, preloaded: i32);
     fn rsc_num_bones(c: *mut Character) -> i32;
     fn rsc_get_bone_transform(c: *mut Character, out_pos: *mut vector3, out_orient: *mut matrix, bone: i32);
 
@@ -310,11 +290,9 @@ extern "C" {
     #[link_name = "rs_characterinfo_skill_is_combat_special"] fn rsc_skill_is_combat_special(skill: i32) -> bool;
     #[link_name = "rs_characterinfo_charinfo_collect_moves"] fn rsc_charinfo_collect_moves(out: *mut *mut move_info, max: i32, info: *mut char_info, category: i32, exclude: i32,
                                   anim_class: i32) -> i32;
-    #[link_name = "rs_characterinfo_charinfo_find_move"] fn rsc_charinfo_find_move(info: *mut char_info, category: i32, id: i32, loaded_only: bool) -> *mut move_info;
     #[link_name = "rs_phoenix_select_ranged_move"] fn rsc_phoenix_select_ranged_move(c: *mut Character) -> *mut move_info;
     fn rsc_send_living_combat(a: i32, b: i32, variant: i32, defence: *mut move_info, state_arg: bool, skill: i32,
                               special: bool);
-    #[link_name = "rs_goals_doors_character_is_locally_controlled"] fn rsc_is_locally_controlled(c: *mut Character) -> bool;
     fn rsc_print_local_combat(a: *mut Character, b: *mut Character);
     fn rsc_get_chain_skill(slot: i32) -> i32;
     fn rsc_learn_chain_skill(skill: i32, count: i32);
@@ -323,7 +301,6 @@ extern "C" {
     #[link_name = "rs_gameplay_combat_mode_set"] fn rsc_combat_mode_set(on: bool);
     #[link_name = "rs_characterinfo_move_get_trigger_time"] fn rsc_move_get_trigger_time(m: *mut move_info, trigger: i32) -> f32;
     #[link_name = "rs_characterinfo_species_is_hero"] fn rsc_species_is_hero(species: i32) -> i32;
-    #[link_name = "rs_game_sound_feedback_play"] fn rsc_feedback_play(species: i32, event: i32, pos: *const vector3);
     #[link_name = "rs_party_count_active"] fn rsc_party_count_active() -> i32;
     fn rsc_mug_message(gold: i32, show: bool);
     fn rsc_self_cast_mp(c: *mut Character, spell: i32);
@@ -331,25 +308,15 @@ extern "C" {
     fn rsc_trigger_cast_mp(c: *mut Character, spell: i32, target: i32, tpos: *mut vector3, layer: i32,
                            item: *mut ItemType, source_type: i32, damage: f32);
     #[link_name = "rs_spells_spell_play_hit_sound"] fn rsc_spell_play_hit_sound(spell: i32, pos: *const vector3);
-    #[link_name = "rs_object_life_spell_cast_execute"] fn rsc_spell_cast_execute(c: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32, a: i32,
-                              source_type: i32, b: i32);
     #[link_name = "rs_serpent_part_on_hit"] fn rsc_serpent_part_on_hit(c: *mut Character) -> bool;
-    #[link_name = "rs_fx_fx_attach_to_character"] fn rsc_fx_attach(effect: *const u8, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
     #[link_name = "rs_game_sound_surface_play_sound"] fn rsc_surface_play_sound(surface: i32, kind: i32, pos: *const vector3) -> i32;
     #[link_name = "rs_game_sound_game_play_sound"] fn rsc_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
     #[link_name = "rs_rand_int_range"] fn rsc_rand_int_range(lo: i32, hi: i32) -> i32;
     #[link_name = "rs_tiger_restore_ride_anims"] fn rsc_tiger_restore_ride_anims(c: *mut Character);
-    #[link_name = "rs_living_from_handle"] fn rsc_living_from_handle(handle: i32) -> *mut Character;
-    #[link_name = "rs_spells_spell_fire_missile"] fn rsc_spell_fire_missile(spell: i32, missile: i32, caster: *mut Character, target: *mut Character,
-                              start: *const vector3, orient: *const matrix) -> i32;
-    #[link_name = "rs_skeleton_vim_find_tag"] fn rsc_vim_find_tag(mesh: *mut u8, name: *const u8) -> i32;
     #[link_name = "rs_skeleton_vim_get_tag_transform"] fn rsc_vim_get_tag_transform(mesh: *mut u8, index: i32, pos: *mut vector3, orient: *mut matrix);
     fn rsc_m43_pos_rot(out: *mut matrix43, pos: *const vector3, rot: *const matrix);
     fn rsc_m43_mul(out: *mut matrix43, a: *const matrix43, b: *const matrix43);
-    #[link_name = "rs_matrix43_get_rotation"] fn rsc_m43_get_rotation(m: *const matrix43, out: *mut matrix);
     fn rsc_m3_mul(out: *mut matrix, a: *const matrix, b: *const matrix);
-    #[link_name = "rs_vq_v3_normalize"] fn rsc_v3_normalize(v: *mut vector3);
-    #[link_name = "rs_vq_v3_unrotate"] fn rsc_v3_unrotate(v: *mut vector3, m: *const matrix);
     #[link_name = "rs_vq_v3_normalize_safe"] fn rsc_v3_normalize_safe(v: *mut vector3);
     #[link_name = "rs_vq_v3_random_unit_vector"] fn rsc_v3_random_unit_vector(v: *mut vector3);
     #[link_name = "rs_scene_effects_decal_place"] fn rsc_decal_place(bitmap: i32, pos: *const vector3, u: *const vector3, v: *const vector3, ms: i32, lit: bool,
@@ -369,8 +336,69 @@ extern "C" {
     #[link_name = "rs_boss_move_trigger_dispatch"] fn rsc_boss_move_trigger_dispatch(c: *mut Character) -> bool;
     #[link_name = "rs_boss_attack_trigger_dispatch"] fn rsc_boss_attack_trigger_dispatch(boss: *mut Character, target: *mut Character);
     #[link_name = "rs_boss_attack_resolve_dispatch"] fn rsc_boss_attack_resolve_dispatch(lc: *mut living_combat) -> bool;
-    #[link_name = "rs_character_is_serpent_part"] fn rsc_character_is_serpent_part(c: *mut Character) -> bool;
 }
+#[inline(always)]
+unsafe fn rsc_get_skill(c: *mut Character, skill: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+#[inline(always)]
+unsafe fn rsc_skill_allowed(c: *mut Character, skill: i32) -> bool { crate::char_harm::stats::rs_char_harm_skill_allowed(c.cast(), skill) }
+#[inline(always)]
+unsafe fn rsc_has_status(c: *mut Character, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+#[inline(always)]
+unsafe fn rsc_status_value(c: *mut Character, status: i32) -> f32 { crate::char_harm::status::rs_char_harm_status_value(c.cast(), status) }
+#[inline(always)]
+unsafe fn rsc_find_move(c: *mut Character, category: i32, id: i32) -> *mut move_info { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+#[inline(always)]
+unsafe fn rsc_move_trigger_time_left(c: *mut Character, trigger: i32) -> f32 { crate::char_motion::rs_char_motion_move_trigger_time_left(c.cast(), trigger) }
+#[inline(always)]
+unsafe fn rsc_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32 { crate::char_motion::rs_char_motion_move_trigger_fired(c.cast(), trigger, latch) }
+#[inline(always)]
+unsafe fn rsc_move_finished(c: *mut Character, anim: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), anim) }
+#[inline(always)]
+unsafe fn rsc_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool { crate::char_harm::life::rs_char_harm_add_hp(c.cast(), delta, source, a, from_net) }
+#[inline(always)]
+unsafe fn rsc_add_ap(c: *mut Character, delta: f32) { crate::char_harm::life::rs_char_harm_add_ap(c.cast(), delta) }
+#[inline(always)]
+unsafe fn rsc_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+#[inline(always)]
+unsafe fn rsc_get_resistance(c: *mut Character, ty: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_resistance(c.cast(), ty) }
+#[inline(always)]
+unsafe fn rsc_is_moving(c: *mut Character) -> i32 { crate::char_motion::rs_char_motion_is_moving(c.cast()) }
+#[inline(always)]
+unsafe fn rsc_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(c.cast(), other.cast(), a, b) }
+#[inline(always)]
+unsafe fn rsc_status_effect_add(c: *mut Character, status: i32, ms: i32, spell: i32, value: f32, source: i32, permanent: bool) { crate::char_harm::status::rs_char_harm_status_effect_add(c.cast(), status, ms, spell, value, source, permanent) }
+#[inline(always)]
+unsafe fn rsc_status_effect_cure(c: *mut Character, status: i32, force: bool, restore_fx: bool) { crate::char_harm::status::rs_char_harm_status_effect_cure(c.cast(), status, force, restore_fx) }
+#[inline(always)]
+unsafe fn rsc_size_radius(c: *mut Character) -> f32 { crate::char_motion::rs_char_motion_size_radius(c.cast()) }
+#[inline(always)]
+unsafe fn rsc_get_current_move(c: *mut Character) -> *mut move_info { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+#[inline(always)]
+unsafe fn rsc_get_hit_by_spell(c: *mut Character, spell: i32, source: i32, pos: *mut vector3, orient: *mut matrix, source_type: i32, item: *mut ItemType, power: f32, preloaded: i32) { crate::char_harm::spell_hit::rs_char_harm_get_hit_by_spell(c.cast(), spell, source, pos.cast(), orient.cast(), source_type, item.cast(), power, preloaded) }
+#[inline(always)]
+unsafe fn rsc_charinfo_find_move(info: *mut char_info, category: i32, id: i32, loaded_only: bool) -> *mut move_info { crate::characterinfo::rs_characterinfo_charinfo_find_move(info.cast(), category, id, loaded_only).cast() }
+#[inline(always)]
+unsafe fn rsc_is_locally_controlled(c: *mut Character) -> bool { crate::goals_doors::rs_goals_doors_character_is_locally_controlled(c.cast()) }
+#[inline(always)]
+unsafe fn rsc_feedback_play(species: i32, event: i32, pos: *const vector3) { crate::game_sound::rs_game_sound_feedback_play(species, event, pos.cast()) }
+#[inline(always)]
+unsafe fn rsc_spell_cast_execute(c: *mut Character, spell: i32, target: i32, pos: *mut vector3, layer: i32, a: i32, source_type: i32, b: i32) { crate::object_life::rs_object_life_spell_cast_execute(c.cast(), spell, target, pos.cast(), layer, a, source_type, b) }
+#[inline(always)]
+unsafe fn rsc_fx_attach(effect: *const u8, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32 { crate::fx::rs_fx_fx_attach_to_character(effect.cast(), handle, tag, source, a, b) }
+#[inline(always)]
+unsafe fn rsc_living_from_handle(handle: i32) -> *mut Character { crate::objects::rs_living_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn rsc_spell_fire_missile(spell: i32, missile: i32, caster: *mut Character, target: *mut Character, start: *const vector3, orient: *const matrix) -> i32 { crate::spells::rs_spells_spell_fire_missile(spell, missile, caster.cast(), target.cast(), start.cast(), orient.cast()) }
+#[inline(always)]
+unsafe fn rsc_vim_find_tag(mesh: *mut u8, name: *const u8) -> i32 { crate::skeleton::rs_skeleton_vim_find_tag(mesh.cast(), name.cast()) }
+#[inline(always)]
+unsafe fn rsc_m43_get_rotation(m: *const matrix43, out: *mut matrix) { crate::matrix::rs_matrix43_get_rotation(m.cast(), out.cast()) }
+#[inline(always)]
+unsafe fn rsc_v3_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+#[inline(always)]
+unsafe fn rsc_v3_unrotate(v: *mut vector3, m: *const matrix) { crate::vecquat::rs_vq_v3_unrotate(v.cast(), m.cast()) }
+#[inline(always)]
+unsafe fn rsc_character_is_serpent_part(c: *mut Character) -> bool { crate::boss_ai::rs_character_is_serpent_part(c.cast()) }
 
 // ---- Counters -----------------------------------------------------------------------------------------------------
 

@@ -369,13 +369,10 @@ extern "C" {
 
     // File (min_ver 0 and default 0 / the units' default objects, as every call here passes)
     pub fn level_load_f_open(f: *mut File, name: cstr) -> i32;
-    #[link_name = "rs_vfile_File_close"] pub fn level_load_f_close(f: *mut File) -> i32;
     #[link_name = "rs_vfile_File_error"] pub fn level_load_f_error(f: *mut File) -> i32;
     #[link_name = "rs_vfile_File_check_flags"] pub fn level_load_f_check_flags(f: *mut File, mask: i32) -> i32;
     pub fn level_load_f_check_version(f: *mut File, v: i32) -> i32;
     #[link_name = "rs_vfile_File_get_version"] pub fn level_load_f_get_version(f: *mut File) -> i32;
-    #[link_name = "rs_vfile_File_set_version"] pub fn level_load_f_set_version(f: *mut File, v: i32);
-    #[link_name = "rs_vfile_File_seek"] pub fn level_load_f_seek(f: *mut File, pos: i32, origin: i32) -> i32;
     pub fn level_load_f_read(f: *mut File, buf: *mut u8, len: i32) -> i32;
     pub fn level_load_f_read_int(f: *mut File) -> i32;
     pub fn level_load_f_read_int16(f: *mut File) -> i16;
@@ -383,7 +380,6 @@ extern "C" {
     pub fn level_load_f_read_vector(f: *mut File, v: *mut v3);
     pub fn level_load_f_read_quaternion(f: *mut File, q: *mut quat);
     pub fn level_load_f_read_string_buf(f: *mut File, buf: *mut u8, max: i32);
-    #[link_name = "rs_vfile_File_write_int"] pub fn level_load_f_write_int(f: *mut File, v: i32);
     #[link_name = "rs_vfile_File_write_quaternion"] pub fn level_load_f_write_quaternion(f: *mut File, q: *const quat);
     #[link_name = "rs_vfile_File_write_string"] pub fn level_load_f_write_string(f: *mut File, s: cstr, len: i32);
     pub fn level_load_f_sync_uint8(f: *mut File, v: *mut u8);
@@ -404,7 +400,6 @@ extern "C" {
     // Live in every mode
     pub fn level_load_r_set_pool(on: i32);
     pub fn level_load_r_pool_alloc(size: u32) -> *mut u8;
-    #[link_name = "rs_files_sp_add"] pub fn level_load_r_names_add(p: *mut StringPool, s: cstr) -> *mut u8;
     pub fn level_load_r_geom_block_ctor(p: *mut s3d_geom_block);
     #[link_name = "rs_scene_effects_geom_block_read"] pub fn level_load_r_geom_block_read(p: *mut s3d_geom_block, f: *mut File);
     pub fn level_load_r_lobj_ctor(p: *mut lobj);
@@ -413,8 +408,6 @@ extern "C" {
     pub fn level_load_r_timer_ctor(p: *mut i32);
     #[link_name = "rs_mem_time_gt_invalidate"] pub fn level_load_r_timer_invalidate(p: *mut i32);
     #[link_name = "rs_vq_perp"] pub fn level_load_r_perp(out: *mut v3, a: *const v3, b: *const v3, c: *const v3);
-    #[link_name = "rs_vq_v3_normalize"] pub fn level_load_r_normalize(v: *mut v3);
-    #[link_name = "rs_vq_q_to_matrix_b"] pub fn level_load_r_quat_to_matrix(q: *const quat, m: *mut mat);
     pub fn level_load_r_quat_from_matrix(q: *mut quat, m: *const mat);
     pub fn level_load_r_bm_has_alpha(bm: i32) -> i32;
     #[link_name = "rs_bitmaps_get_filename"] pub fn level_load_r_bm_get_filename(bm: i32) -> cstr;
@@ -428,21 +421,13 @@ extern "C" {
 
     // The text file of alt_textures_parse_table (live)
     pub fn level_load_t_open(tf: *mut TextFile, name: cstr) -> i32;
-    #[link_name = "rs_parse_strings_Close"] pub fn level_load_t_close(tf: *mut TextFile);
     pub fn level_load_t_accept(tf: *mut TextFile, s: cstr) -> i32;
     pub fn level_load_t_peek(tf: *mut TextFile, s: cstr) -> i32;
     #[link_name = "rs_parse_strings_AtEnd"] pub fn level_load_t_at_end(tf: *mut TextFile) -> i32;
-    #[link_name = "rs_parse_strings_Expect"] pub fn level_load_t_expect(tf: *mut TextFile, s: cstr);
     pub fn level_load_t_parse_string(tf: *mut TextFile, buf: *mut u8, size: i32);
-    #[link_name = "rs_parse_strings_GetPosition"] pub fn level_load_t_get_position(tf: *mut TextFile, p: *mut TextFilePosition);
-    #[link_name = "rs_parse_strings_SetPosition"] pub fn level_load_t_set_position(tf: *mut TextFile, p: *mut TextFilePosition);
 
     // The heap (the level pool while it is the current one)
     pub fn level_load_h_new_array(size: usize) -> *mut u8;
-    #[link_name = "rs_allocators_new"] pub fn level_load_h_new(size: usize) -> *mut u8;
-    #[link_name = "rs_allocators_delete"] pub fn level_load_h_delete(p: *mut u8);
-    #[link_name = "rs_files_sp_allocate"] pub fn level_load_h_names_allocate(p: *mut StringPool, n: i32);
-    #[link_name = "rs_files_sp_release"] pub fn level_load_h_names_release(p: *mut StringPool);
 
     // The world
     pub fn level_load_w_effects_reset_level();
@@ -499,3 +484,33 @@ extern "C" {
     );
     pub fn level_load_w_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
 }
+#[inline(always)]
+pub unsafe fn level_load_f_close(f: *mut File) -> i32 { crate::vfile::rs_vfile_File_close(f.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_f_set_version(f: *mut File, v: i32) { crate::vfile::rs_vfile_File_set_version(f.cast(), v) }
+#[inline(always)]
+pub unsafe fn level_load_f_seek(f: *mut File, pos: i32, origin: i32) -> i32 { crate::vfile::rs_vfile_File_seek(f.cast(), pos, origin) }
+#[inline(always)]
+pub unsafe fn level_load_f_write_int(f: *mut File, v: i32) { crate::vfile::rs_vfile_File_write_int(f.cast(), v) }
+#[inline(always)]
+pub unsafe fn level_load_r_names_add(p: *mut StringPool, s: cstr) -> *mut u8 { crate::files::rs_files_sp_add(p.cast(), s) }
+#[inline(always)]
+pub unsafe fn level_load_r_normalize(v: *mut v3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_r_quat_to_matrix(q: *const quat, m: *mut mat) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), m.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_t_close(tf: *mut TextFile) { crate::parse_strings::rs_parse_strings_Close(tf.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_t_expect(tf: *mut TextFile, s: cstr) { crate::parse_strings::rs_parse_strings_Expect(tf.cast(), s.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_t_get_position(tf: *mut TextFile, p: *mut TextFilePosition) { crate::parse_strings::rs_parse_strings_GetPosition(tf.cast(), p.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_t_set_position(tf: *mut TextFile, p: *mut TextFilePosition) { crate::parse_strings::rs_parse_strings_SetPosition(tf.cast(), p.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_h_new(size: usize) -> *mut u8 { crate::allocators::rs_allocators_new(size as _).cast() }
+#[inline(always)]
+pub unsafe fn level_load_h_delete(p: *mut u8) { crate::allocators::rs_allocators_delete(p.cast()) }
+#[inline(always)]
+pub unsafe fn level_load_h_names_allocate(p: *mut StringPool, n: i32) { crate::files::rs_files_sp_allocate(p.cast(), n) }
+#[inline(always)]
+pub unsafe fn level_load_h_names_release(p: *mut StringPool) { crate::files::rs_files_sp_release(p.cast()) }

@@ -353,7 +353,6 @@ extern "C" {
     #[link_name = "rs_ui_core_new_icam_get"] fn status_cb_new_icam_get(table: *mut c_void, name: *const c_char, orient: *mut f32, pos: *mut f32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn status_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn status_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn status_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn status_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_level_load_game_is_paused"] fn status_cb_game_is_paused() -> bool;
     #[link_name = "rs_level_load_game_pause"] fn status_cb_game_pause(a: i32, b: i32);
@@ -365,8 +364,6 @@ extern "C" {
     #[link_name = "rs_ui_core_statscreen_show_prev_member"] fn status_cb_statscreen_show_prev_member(skip_summon: bool);
     #[link_name = "rs_ui_core_interface_set_screen"] fn status_cb_interface_set_screen(id: i32, arg: *mut c_void);
     #[link_name = "rs_party_count_active"] fn status_cb_party_count_active() -> i32;
-    #[link_name = "rs_player_from_handle"] fn status_cb_player_from_handle(handle: i32) -> *mut c_void;
-    #[link_name = "rs_char_harm_get_skill"] fn status_cb_get_skill(c: *mut c_void, skill: i32) -> f32;
     #[link_name = "rs_characterinfo_chain_count_unlocked_skills"] fn status_cb_chain_count_unlocked_skills(p: *mut c_void) -> i32;
     #[link_name = "rs_characterinfo_chain_get_unlocked_skill"] fn status_cb_chain_get_unlocked_skill(p: *mut c_void, n: i32) -> i32;
     #[link_name = "rs_characterinfo_chain_config_find_skill"] fn status_cb_chain_config_find_skill(p: *mut c_void, skill: i32) -> i32;
@@ -384,7 +381,6 @@ extern "C" {
     fn status_cb_timer_set_timeout(ms: i32);
     fn status_cb_timer_valid() -> bool;
     fn status_cb_timer_elapsed() -> bool;
-    #[link_name = "rs_localize_string_or_invalid"] fn status_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     #[link_name = "rs_ui_core_ui_choice_popup_show"] fn status_cb_ui_choice_popup_show(title: *const c_char, x: i32, y: i32, num: i32, items: *mut *mut c_char, a: i32,
                                       b: i32, c: i32);
     #[link_name = "rs_ui_core_ui_choice_popup_frame"] fn status_cb_ui_choice_popup_frame(key: i32) -> i32;
@@ -401,7 +397,6 @@ extern "C" {
     fn status_cb_sprintf_i(out: *mut c_char, fmt: *const c_char, a: i32) -> i32;
     fn status_cb_sprintf_ii(out: *mut c_char, fmt: *const c_char, a: i32, b: i32) -> i32;
     #[link_name = "rs_gr2d_set_color"] fn status_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn status_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_gr2d_get_font_height"] fn status_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_string_size"] fn status_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn status_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
@@ -411,26 +406,44 @@ extern "C" {
     #[link_name = "_Z14ui_gr_get_clipPiS_S_S_"] fn status_cb_gr_get_clip(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32);
     #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn status_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
     fn status_cb_gr_set_alpha_test(enable: bool);
-    #[link_name = "rs_gr3d_setup_3d"] fn status_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32);
     #[link_name = "rs_gr2d_split_str"] fn status_cb_gr_split_str(lengths: *mut i32, starts: *mut i32, s: *const c_char, max_w: i32, max_lines: i32,
                               ignore: c_char, font: i32) -> i32;
     #[link_name = "rs_ui_core_ui_apply_pulse_rgb"] fn status_cb_ui_apply_pulse_rgb(r: *mut f32, g: *mut f32, b: *mut f32, offset: f32);
     #[link_name = "rs_ui_core_ui_3d_begin"] fn status_cb_ui_3d_begin(pos: *mut f32);
     #[link_name = "rs_ui_core_ui_3d_end"] fn status_cb_ui_3d_end();
-    #[link_name = "rs_matrix_make_identity"] fn status_cb_matrix_make_identity(m: *mut f32);
     fn status_cb_light_init(light: *mut LightDesc);
     fn status_cb_hero_model_prefix(c: *mut c_void) -> *const c_char;
-    #[link_name = "rs_characterinfo_charinfo_get_multi_appearance"] fn status_cb_charinfo_get_multi_appearance(info: *mut c_void) -> *mut c_void;
-    #[link_name = "rs_ci_process"] fn status_cb_instance_process(inst: *mut c_void, frametime: f32, culled: bool, lod: i32);
-    #[link_name = "rs_lights_ci_render"] fn status_cb_instance_render(inst: *mut c_void, pos: *mut f32, orient: *mut f32, light: *mut LightDesc);
-    #[link_name = "rs_char_harm_get_max_stat"] fn status_cb_get_max_stat(c: *mut c_void, stat: i32) -> i32;
     #[link_name = "rs_char_harm_equip_bonus"] fn status_cb_equip_bonus(c: *mut c_void, stat: i32) -> i32;
     fn status_cb_get_protection(c: *mut c_void) -> f32;
-    #[link_name = "rs_char_harm_get_resistance"] fn status_cb_get_resistance(c: *mut c_void, kind: i32) -> f32;
     #[link_name = "rs_char_harm_resist_equip_bonus"] fn status_cb_resist_equip_bonus(c: *mut c_void, kind: i32) -> f32;
-    #[link_name = "rs_char_harm_has_status"] fn status_cb_has_status(c: *mut c_void, status: i32) -> bool;
     fn status_cb_strcat(dst: *mut c_char, src: *const c_char);
 }
+#[inline(always)]
+unsafe fn status_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn status_cb_player_from_handle(handle: i32) -> *mut c_void { crate::player::rs_player_from_handle(handle).cast() }
+#[inline(always)]
+unsafe fn status_cb_get_skill(c: *mut c_void, skill: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+#[inline(always)]
+unsafe fn status_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+#[inline(always)]
+unsafe fn status_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn status_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32) { crate::gr3d::rs_gr3d_setup_3d(orient.cast_const().cast(), pos.cast_const().cast(), fov, zbuffer, a5) }
+#[inline(always)]
+unsafe fn status_cb_matrix_make_identity(m: *mut f32) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+#[inline(always)]
+unsafe fn status_cb_charinfo_get_multi_appearance(info: *mut c_void) -> *mut c_void { crate::characterinfo::rs_characterinfo_charinfo_get_multi_appearance(info.cast()).cast() }
+#[inline(always)]
+unsafe fn status_cb_instance_process(inst: *mut c_void, frametime: f32, culled: bool, lod: i32) { crate::character_instance::rs_ci_process(inst.cast(), frametime, culled, lod) }
+#[inline(always)]
+unsafe fn status_cb_instance_render(inst: *mut c_void, pos: *mut f32, orient: *mut f32, light: *mut LightDesc) { crate::lights::rs_lights_ci_render(inst.cast(), pos.cast(), orient.cast(), light.cast()) }
+#[inline(always)]
+unsafe fn status_cb_get_max_stat(c: *mut c_void, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+#[inline(always)]
+unsafe fn status_cb_get_resistance(c: *mut c_void, kind: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_resistance(c.cast(), kind) }
+#[inline(always)]
+unsafe fn status_cb_has_status(c: *mut c_void, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
 
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------

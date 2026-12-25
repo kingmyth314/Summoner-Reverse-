@@ -583,80 +583,31 @@ mod game {
         static mut command_argument_int: i32;
         static mut pf_grid_cell_results: [*mut u8; 100];
 
-        #[link_name = "rs_living_from_handle"] fn rs_late_bosses_cb_living_from_handle(h: i32) -> *mut Character;
-        #[link_name = "rs_engine_misc_print_to_console"] fn rs_late_bosses_cb_print_to_console(text: *const c_char, flags: i32);
         #[link_name = "rs_console_saves_process_command"] fn rs_late_bosses_cb_process_command(types: i32);
         #[link_name = "rs_engine_misc_frand"] fn rs_late_bosses_cb_frand() -> f32;
         #[link_name = "rand"] fn rs_late_bosses_cb_rand() -> i32;
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_late_bosses_cb_timer_set(t: *mut GameTimer, ms: i32);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_late_bosses_cb_timer_elapsed(t: *mut GameTimer) -> bool;
-        #[link_name = "rs_mem_time_gt_GetRemainingTime"] fn rs_late_bosses_cb_timer_remaining(t: *mut GameTimer) -> i32;
-        #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn rs_late_bosses_cb_timer_elapsed_ms(t: *mut GameTimer) -> i32;
-        #[link_name = "rs_mem_time_gt_valid"] fn rs_late_bosses_cb_timer_valid(t: *mut GameTimer) -> bool;
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_late_bosses_cb_timer_invalidate(t: *mut GameTimer);
-        #[link_name = "rs_mem_time_gt_reset"] fn rs_late_bosses_cb_timer_reset(t: *mut GameTimer);
-        #[link_name = "rs_ai_set_mode"] fn rs_late_bosses_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32;
-        #[link_name = "rs_ai_go_idle"] fn rs_late_bosses_cb_ai_go_idle(s: *mut ai_state);
         #[link_name = "rs_ai_enter_combat"] fn rs_late_bosses_cb_ai_enter_combat(s: *mut ai_state);
-        #[link_name = "rs_ai_add_cast_at_target"] fn rs_late_bosses_cb_ai_add_cast_at_target(s: *mut ai_state, spell: i32, target: *mut Character, priority: i32) -> i32;
-        #[link_name = "rs_am_turn_towards"] fn rs_late_bosses_cb_ai_turn_towards(s: *mut ai_state, point: *mut vector3, boss_rate: bool) -> bool;
         #[link_name = "rs_ac_combat_close_in"] fn rs_late_bosses_cb_ai_combat_close_in(s: *mut ai_state, t: *mut Character);
         #[link_name = "rs_ac_combat_melee_attack"] fn rs_late_bosses_cb_ai_combat_melee_attack(s: *mut ai_state, t: *mut Character);
-        #[link_name = "rs_ac_combat_approach"] fn rs_late_bosses_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool;
         #[link_name = "rs_ac_combat_face_target"] fn rs_late_bosses_cb_ai_combat_face_target(s: *mut ai_state, t: *mut Character) -> bool;
-        #[link_name = "rs_ai_claim_attack_slot"] fn rs_late_bosses_cb_ai_claim_attack_slot(s: *mut ai_state, self_c: *mut Character, attacker: *mut Character, ms: i32, slot: i32);
         #[link_name = "rs_ac_alert_guards_of_target"] fn rs_late_bosses_cb_ai_alert_guards(s: *mut ai_state, attacker: *mut Character);
         #[link_name = "rs_ac_chase_target_until_in_range"] fn rs_late_bosses_cb_ai_chase_target(s: *mut ai_state, t: *mut Character, range: f32) -> i32;
         #[link_name = "rs_ai_offset_point_sideways"] fn rs_late_bosses_cb_ai_offset_point_sideways(s: *mut ai_state, pos: *const vector3, offset: *const vector3);
-        #[link_name = "rs_ai_is_mode"] fn rs_late_bosses_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_ai_is_disabled_any"] fn rs_late_bosses_cb_ai_is_disabled_any(s: *mut ai_state) -> bool;
-        #[link_name = "rs_ai_is_combat_e_or_sneak_attack"] fn rs_late_bosses_cb_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool;
         #[link_name = "rs_ai_can_be_knocked_down"] fn rs_late_bosses_cb_ai_can_be_knocked_down(s: *mut ai_state) -> bool;
-        #[link_name = "rs_ai_knock_down"] fn rs_late_bosses_cb_ai_knock_down(s: *mut ai_state, ms: i32);
-        #[link_name = "rs_ai_path_free"] fn rs_late_bosses_cb_ai_path_free(path: *mut u8);
         fn rs_late_bosses_cb_combat_is_busy(c: *mut Character) -> bool;
         fn rs_late_bosses_cb_combat_update(c: *mut Character, move_id: i32) -> bool;
         fn rs_late_bosses_cb_combat_set_owner(c: *mut Character, o: *mut Character);
         fn rs_late_bosses_cb_combat_play_flinch(c: *mut Character, variant: i32);
         fn rs_late_bosses_cb_combat_test_defense(a: *mut u8, b: *mut u8) -> bool;
         fn rs_late_bosses_cb_combat_resolve_hit_vs(a: *mut u8, b: *mut u8) -> bool;
-        #[link_name = "rs_char_harm_has_status"] fn rs_late_bosses_cb_has_status(c: *mut Character, status: i32) -> bool;
-        #[link_name = "rs_char_motion_get_current_move"] fn rs_late_bosses_cb_get_current_move(c: *mut Character) -> *mut u8;
-        #[link_name = "rs_char_motion_find_move"] fn rs_late_bosses_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8;
-        #[link_name = "rs_char_motion_play_move"] fn rs_late_bosses_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32;
-        #[link_name = "rs_char_motion_move_finished"] fn rs_late_bosses_cb_move_finished(c: *mut Character, mv: i32) -> bool;
-        #[link_name = "rs_char_motion_move_trigger_fired"] fn rs_late_bosses_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32;
-        #[link_name = "rs_char_motion_move_playing"] fn rs_late_bosses_cb_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool;
-        #[link_name = "rs_char_motion_move_trigger_time_left"] fn rs_late_bosses_cb_move_trigger_time_left(c: *mut Character, trigger: i32) -> f32;
-        #[link_name = "rs_char_motion_set_6ac"] fn rs_late_bosses_cb_set_6ac(c: *mut Character, v: f32);
-        #[link_name = "rs_char_motion_find_ground"] fn rs_late_bosses_cb_find_ground(c: *mut Character);
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_late_bosses_cb_get_max_stat(c: *mut Character, stat: i32) -> i32;
-        #[link_name = "rs_char_motion_distance_between_edges"] fn rs_late_bosses_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32;
-        #[link_name = "rs_char_harm_add_hp"] fn rs_late_bosses_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool;
-        #[link_name = "rs_char_records_set_flag"] fn rs_late_bosses_cb_set_flag_2_4(c: *mut Character, v: i32);
-        #[link_name = "rs_char_records_clear_flag"] fn rs_late_bosses_cb_clear_flag_2_4(c: *mut Character);
-        #[link_name = "rs_char_motion_update_locomotion_anim"] fn rs_late_bosses_cb_update_locomotion_anim(c: *mut Character);
-        #[link_name = "rs_char_motion_get_698"] fn rs_late_bosses_cb_get_698(c: *mut Character) -> f32;
-        #[link_name = "rs_char_harm_perform_spell_cast"] fn rs_late_bosses_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32;
         #[link_name = "rs_ci_get_anim_elapsed"] fn rs_late_bosses_cb_get_anim_elapsed(instance: *mut u8, anim: i32) -> f32;
         fn rs_late_bosses_cb_find_mesh_tag(c: *mut Character, name: *const c_char) -> i32;
         fn rs_late_bosses_cb_bone_world_transform(c: *mut Character, bone: i32, inst_orient: *mut matrix, inst_pos: *mut vector3,
                                                   out_orient: *mut matrix, out_pos: *mut vector3);
-        #[link_name = "rs_ci_clear_state_anims"] fn rs_late_bosses_cb_clear_state_anims(instance: *mut u8);
-        #[link_name = "rs_ci_set_state_weight"] fn rs_late_bosses_cb_set_state_weight(instance: *mut u8, anim: i32, weight: f32);
         #[link_name = "rs_ci_ca_noop_2arg"] fn rs_late_bosses_cb_ca_noop_2arg(instance: *mut u8, a: i32, b: i32);
-        #[link_name = "rs_matrix_set_from_angles"] fn rs_late_bosses_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32);
-        #[link_name = "rs_matrix_set_from_forward"] fn rs_late_bosses_cb_set_from_forward(m: *mut matrix, fwd: *const vector3);
-        #[link_name = "rs_matrix_set_from_forward_up"] fn rs_late_bosses_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3);
-        #[link_name = "rs_matrix_make_identity"] fn rs_late_bosses_cb_make_identity(m: *mut matrix);
         #[link_name = "rs_vq_v3_zero"] fn rs_late_bosses_cb_v3_zero(v: *mut vector3);
-        #[link_name = "rs_vq_v3_normalize"] fn rs_late_bosses_cb_v3_normalize(v: *mut vector3);
         #[link_name = "rs_vq_v3_normalize_length"] fn rs_late_bosses_cb_v3_normalize_length(v: *mut vector3) -> f32;
-        #[link_name = "rs_vq_v2_len"] fn rs_late_bosses_cb_v2_len(v: *const vector2) -> f32;
-        #[link_name = "rs_vq_distance"] fn rs_late_bosses_cb_distance(a: *const vector3, b: *const vector3) -> f32;
         #[link_name = "rs_vq_distance_squared"] fn rs_late_bosses_cb_distance_squared(a: *const vector3, b: *const vector3) -> f32;
-        #[link_name = "rs_pf_point_is_navigable"] fn rs_late_bosses_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool;
-        #[link_name = "rs_pf_find_nearest_navigable_point"] fn rs_late_bosses_cb_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool;
         #[link_name = "rs_pf_cells_along_segment"] fn rs_late_bosses_cb_pf_cells_along_segment(layer: i32, size: i32, a: *const vector2, b: *const vector2) -> i32;
         #[link_name = "rs_seg2d_intersect_params"] fn rs_late_bosses_cb_seg2d_intersect_params(a: *const vector2, b: *const vector2, c: *const vector2, d: *const vector2,
                                                     t: *mut f32, u: *mut f32) -> bool;
@@ -666,15 +617,12 @@ mod game {
         #[link_name = "rs_rand_weighted_index"] fn rs_late_bosses_cb_rand_weighted_index(weights: *mut f32, n: i32) -> i32;
         #[link_name = "rs_rand_int_range"] fn rs_late_bosses_cb_rand_int_range(lo: i32, hi: i32) -> i32;
         #[link_name = "rs_characterinfo_offense_point_name"] fn rs_late_bosses_cb_offense_point_name(i: i32) -> *const c_char;
-        #[link_name = "rs_tables_game_frame_boss_ai_parse_table"] fn rs_late_bosses_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32);
         #[link_name = "rs_ls_common_navpoint_find"] fn rs_late_bosses_cb_navpoint_find(name: *const c_char) -> *mut u8;
-        #[link_name = "rs_bitmaps_load"] fn rs_late_bosses_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32;
         #[link_name = "rs_bitmaps_release"] fn rs_late_bosses_cb_bm_release(bm: i32);
         #[link_name = "rs_fx_fx_attach_to_character"] fn rs_late_bosses_cb_fx_attach_to_character(name: *const c_char, handle: i32, tag: i32, source: i32, a: bool, b: bool) -> i32;
         #[link_name = "rs_fx_fx_add_effect"] fn rs_late_bosses_cb_fx_add_effect(name: *const c_char, pos: *const vector3, orient: *const matrix, flag: bool) -> i32;
         fn rs_late_bosses_cb_fx_is_finished(fx: i32) -> bool;
         #[link_name = "rs_fx_titus_rock_erupt_fx"] fn rs_late_bosses_cb_titus_rock_erupt_fx(handle: i32) -> i32;
-        #[link_name = "rs_game_misc_lobj_raycast_all"] fn rs_late_bosses_cb_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit);
         fn rs_late_bosses_cb_mp_is_host() -> bool;
         fn rs_late_bosses_cb_mp_is_client() -> bool;
         fn rs_late_bosses_cb_mp_send_swi_boss(c: *mut Character, mode: i32, sub: i32);
@@ -683,6 +631,110 @@ mod game {
         fn rs_late_bosses_cb_camera_set_target(c: *mut Character);
         #[link_name = "rs_characterinfo_charinfo_find_move"] fn rs_late_bosses_cb_charinfo_find_move(info: *mut u8, category: i32, id: i32, loaded_only: bool) -> *mut u8;
     }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_set(t: *mut GameTimer, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_elapsed(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_remaining(t: *mut GameTimer) -> i32 { crate::mem_time::rs_mem_time_gt_GetRemainingTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_elapsed_ms(t: *mut GameTimer) -> i32 { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_valid(t: *mut GameTimer) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_invalidate(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_timer_reset(t: *mut GameTimer) { crate::mem_time::rs_mem_time_gt_reset(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_set_mode(s: *mut ai_state, mode: i32, sub: i32) -> i32 { crate::ai::rs_ai_set_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_go_idle(s: *mut ai_state) { crate::ai::rs_ai_go_idle(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_add_cast_at_target(s: *mut ai_state, spell: i32, target: *mut Character, priority: i32) -> i32 { crate::ai::rs_ai_add_cast_at_target(s.cast(), spell, target.cast(), priority) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_turn_towards(s: *mut ai_state, point: *mut vector3, boss_rate: bool) -> bool { crate::ai_move::rs_am_turn_towards(s.cast(), point.cast(), boss_rate) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_combat_approach(s: *mut ai_state, t: *mut Character) -> bool { crate::ai_combat::rs_ac_combat_approach(s.cast(), t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_claim_attack_slot(s: *mut ai_state, self_c: *mut Character, attacker: *mut Character, ms: i32, slot: i32) { crate::ai::rs_ai_claim_attack_slot(s.cast(), self_c.cast(), attacker.cast(), ms, slot) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_is_mode(s: *mut ai_state, mode: i32, sub: i32) -> bool { crate::ai::rs_ai_is_mode(s.cast(), mode, sub) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_is_disabled_any(s: *mut ai_state) -> bool { crate::ai::rs_ai_is_disabled_any(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_is_combat_e_or_sneak_attack(s: *mut ai_state) -> bool { crate::ai::rs_ai_is_combat_e_or_sneak_attack(s.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_knock_down(s: *mut ai_state, ms: i32) { crate::ai::rs_ai_knock_down(s.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_ai_path_free(path: *mut u8) { crate::search::rs_ai_path_free(path.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_has_status(c: *mut Character, status: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), status) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_get_current_move(c: *mut Character) -> *mut u8 { crate::char_motion::rs_char_motion_get_current_move(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_find_move(c: *mut Character, category: i32, id: i32) -> *mut u8 { crate::char_motion::rs_char_motion_find_move(c.cast(), category, id).cast() }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_play_move(c: *mut Character, mv: i32, speed: f32, keep: bool, clear_actions: bool, held: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(c.cast(), mv, speed, keep, clear_actions, held) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_move_finished(c: *mut Character, mv: i32) -> bool { crate::char_motion::rs_char_motion_move_finished(c.cast(), mv) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_move_trigger_fired(c: *mut Character, trigger: i32, latch: bool) -> i32 { crate::char_motion::rs_char_motion_move_trigger_fired(c.cast(), trigger, latch) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_move_playing(c: *mut Character, anim: i32, t: *mut f32) -> bool { crate::char_motion::rs_char_motion_move_playing(c.cast(), anim, t) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_move_trigger_time_left(c: *mut Character, trigger: i32) -> f32 { crate::char_motion::rs_char_motion_move_trigger_time_left(c.cast(), trigger) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_6ac(c: *mut Character, v: f32) { crate::char_motion::rs_char_motion_set_6ac(c.cast(), v) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_find_ground(c: *mut Character) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_get_max_stat(c: *mut Character, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_distance_between_edges(c: *mut Character, other: *mut Character, a: bool, b: i32) -> f32 { crate::char_motion::rs_char_motion_distance_between_edges(c.cast(), other.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_add_hp(c: *mut Character, delta: f32, source: i32, a: i32, from_net: bool) -> bool { crate::char_harm::life::rs_char_harm_add_hp(c.cast(), delta, source, a, from_net) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_flag_2_4(c: *mut Character, v: i32) { crate::char_records::game::rs_char_records_set_flag(c.cast(), v) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_clear_flag_2_4(c: *mut Character) { crate::char_records::game::rs_char_records_clear_flag(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_update_locomotion_anim(c: *mut Character) { crate::char_motion::rs_char_motion_update_locomotion_anim(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_get_698(c: *mut Character) -> f32 { crate::char_motion::rs_char_motion_get_698(c.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_perform_spell_cast(c: *mut Character, spell: i32, arg: bool) -> i32 { crate::char_harm::life::rs_char_harm_perform_spell_cast(c.cast(), spell, arg) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_clear_state_anims(instance: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(instance.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_state_weight(instance: *mut u8, anim: i32, weight: f32) { crate::character_instance::rs_ci_set_state_weight(instance.cast(), anim, weight) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_from_angles(m: *mut matrix, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_from_forward(m: *mut matrix, fwd: *const vector3) { crate::matrix::rs_matrix_set_from_forward(m.cast(), fwd.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_set_from_forward_up(m: *mut matrix, fwd: *const vector3, up: *const vector3) { crate::matrix::rs_matrix_set_from_forward_up(m.cast(), fwd.cast(), up.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_make_identity(m: *mut matrix) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_v3_normalize(v: *mut vector3) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_v2_len(v: *const vector2) -> f32 { crate::vecquat::rs_vq_v2_len(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_distance(a: *const vector3, b: *const vector3) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_pf_point_is_navigable(pos: *const vector3, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_pf_find_nearest_navigable_point(pos: *mut vector3, size: i32, layer: i32) -> bool { crate::search::rs_pf_find_nearest_navigable_point(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_boss_ai_parse_table(name: *const c_char, stages: i32, table: *mut [boss_attack; 10], n: i32) { crate::tables_game::rs_tables_game_frame_boss_ai_parse_table(name, stages, table.cast(), n) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_bm_load(name: *const c_char, a: i32, b: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), a, b) }
+    #[inline(always)]
+    unsafe fn rs_late_bosses_cb_lobj_raycast_all(ray: *mut lobj_ray, hit: *mut lobj_hit) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
 
     unsafe fn lfh(h: i32) -> *mut Character {
         rs_late_bosses_cb_living_from_handle(h)

@@ -20,7 +20,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_cam_reset_default() {
 /// `void rs_ls_core_cb_char_add_xp(Character *c, int xp) { c->add_xp(xp, 0, 0); }`: argument 3 = 0; argument 4 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_char_add_xp(a0: *mut u8, a1: i32) {
-    extern "C" { fn rs_char_records_add_xp(a0: *mut u8, a1: i32, a2: bool, a3: bool); }
+    #[inline(always)]
+    unsafe fn rs_char_records_add_xp(a0: *mut u8, a1: i32, a2: bool, a3: bool) { crate::char_records::game::rs_char_records_add_xp(a0.cast(), a1, a2, a3) }
     rs_char_records_add_xp(a0, a1, false, false)
 }
 
@@ -55,7 +56,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_char_ai_reset(a0: *mut u8) {
 /// `void rs_ls_core_cb_char_clear_action_anims(Character *c) { c->instance->clear_action_anims(); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_char_clear_action_anims(a0: *mut u8) {
-    extern "C" { fn rs_ci_clear_action_anims(a0: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(a0: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(a0.cast()) }
     rs_ci_clear_action_anims((a0.wrapping_offset(0x328)).cast::<*mut u8>().read())
 }
 
@@ -69,7 +71,9 @@ pub unsafe extern "C" fn rs_ls_core_cb_dialogue_show_line(a0: *mut u8) {
 /// `void rs_ls_core_cb_hud_quest_updated() { hud_show_message(XSTR("Quest Journal Updated", 476)); }`: argument 1 = *(&localize_strings + 0xee0).
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_hud_quest_updated() {
-    extern "C" { static mut localize_strings: u8; fn rs_ui_core_hud_show_message(a0: *mut u8); }
+    extern "C" { static mut localize_strings: u8;  }
+    #[inline(always)]
+    unsafe fn rs_ui_core_hud_show_message(a0: *mut u8) { crate::ui_core::rs_ui_core_hud_show_message(a0.cast_const().cast()) }
     rs_ui_core_hud_show_message(((&raw mut localize_strings).wrapping_offset(0xee0)).cast::<*mut u8>().read())
 }
 
@@ -90,14 +94,16 @@ pub unsafe extern "C" fn rs_ls_core_cb_inv_remove(a0: i32) {
 /// `void rs_ls_core_cb_party_acquire_item(const char *name) { script_party_acquire_item(name, 1); }`: argument 2 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_party_acquire_item(a0: *mut u8) {
-    extern "C" { fn rs_ls_common_script_party_acquire_item(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_ls_common_script_party_acquire_item(a0: *mut u8, a1: i32) { crate::ls_common::common::rs_ls_common_script_party_acquire_item(a0.cast_const().cast(), a1) }
     rs_ls_common_script_party_acquire_item(a0, 1)
 }
 
 /// `void rs_ls_core_cb_print_to_console(const char *s) { print_to_console(s, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_print_to_console(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
@@ -490,12 +496,13 @@ pub unsafe extern "C" fn rs_ls_core_cb_cam_restore(src: *const [u32; 9], target:
     extern "C" {
         fn rs_camera_reset_default(c: *mut u8);
         fn rs_camera_set_state(c: *mut u8, inp: *const u32);
-        fn rs_camera_set_target(c: *mut u8, ch: *mut u8);
         fn rs_camera_set_mode(c: *mut u8, m: i32);
         fn rs_camera_snap_to_target(c: *mut u8, update_target: bool, full: bool);
         fn rs_camera_resume_follow(c: *mut u8);
         fn rs_camera_sync_yaw_to_target(c: *mut u8);
     }
+    #[inline(always)]
+    unsafe fn rs_camera_set_target(c: *mut u8, ch: *mut u8) { crate::camera::rs_camera_set_target(c.cast(), ch.cast()) }
     let state = src.read_unaligned();
     let cam = (&raw mut game_camera).cast::<u8>();
     rs_camera_reset_default(cam);
@@ -540,7 +547,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_container(ci: i32) -> *mut u8 {
 /// `vector3 pos; pos.x = p[0]; pos.y = p[1]; pos.z = p[2]; return container_obj_create(&pos, 0);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_container_create(p: *const [u32; 3]) -> *mut u8 {
-    extern "C" { fn rs_game_misc_container_obj_create(pos: *const [u32; 3], lock: f32) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_game_misc_container_obj_create(pos: *const [u32; 3], lock: f32) -> *mut u8 { crate::game_misc::gameseq::rs_game_misc_container_obj_create(pos.cast(), lock) }
     let pos = *p;
     rs_game_misc_container_obj_create(&pos, 0.0)
 }
@@ -573,7 +581,9 @@ pub unsafe extern "C" fn rs_ls_core_cb_display_name(i: i32, text: *mut *const u8
 /// else { l->pos = door->closed_pos; door->closed_orient.to_matrix_b(&l->orient); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_door_apply_pose(d: i32, l: *mut u8, open: bool) {
-    extern "C" { static mut level_s3d: [u8; 0x170]; fn rs_vq_q_to_matrix_b(s: *const u8, out: *mut u8); }
+    extern "C" { static mut level_s3d: [u8; 0x170];  }
+    #[inline(always)]
+    unsafe fn rs_vq_q_to_matrix_b(s: *const u8, out: *mut u8) { crate::vecquat::rs_vq_q_to_matrix_b(s.cast(), out.cast()) }
     let door = rd::<*mut u8>((&raw const level_s3d).cast(), 0xb0).offset(d as isize * 0x98);
     let at = if open { 0x28 } else { 0xc };
     wr::<[u32; 3]>(l, 0x28, rd(door, at));
@@ -637,7 +647,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_group_member(k: i32, i: i32) -> i32 {
 /// `g->flags = flags; g->timer.SetTimeout(0);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_group_set_flags(g: *mut u8, flags: u32) {
-    extern "C" { fn rs_mem_time_gt_SetTimeout(t: *mut u8, ms: i32); }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_mem_time_gt_SetTimeout(t: *mut u8, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
     wr(g, 0x4c, flags);
     rs_mem_time_gt_SetTimeout(g.add(0x50), 0)
 }
@@ -674,7 +685,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_item_deinit(it: *mut u8) {
 /// `item_get_display_name(buf, &item_types[t]);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_item_display_name(buf: *mut u8, t: i32) {
-    extern "C" { fn rs_item_get_display_name(buf: *mut u8, t: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_item_get_display_name(buf: *mut u8, t: *mut u8) { crate::items::rs_item_get_display_name(buf.cast(), t) }
     rs_item_get_display_name(buf, rec(&raw mut item_types, t, 0x148))
 }
 
@@ -769,9 +781,9 @@ pub unsafe extern "C" fn rs_ls_core_cb_living_create(kind: i32, ci: i32, a8: i32
     extern "C" {
         static vector3_zero: [f32; 3];
         static identity_matrix: [f32; 9];
-        fn rs_living_entity_create(type_: i32, info_index: i32, pos: *const [f32; 3], orient: *const [f32; 9], a: bool, layer: i32, level: i32,
-                                   unused: i32, placed: bool) -> *mut u8;
     }
+    #[inline(always)]
+    unsafe fn rs_living_entity_create(type_: i32, info_index: i32, pos: *const [f32; 3], orient: *const [f32; 9], a: bool, layer: i32, level: i32, unused: i32, placed: bool) -> *mut u8 { crate::characters::rs_living_entity_create(type_, info_index, pos.cast(), orient.cast(), a, layer, level, unused, placed) }
     rs_living_entity_create(kind, ci, &raw const vector3_zero, &raw const identity_matrix, true, 0, 0, a8, false)
 }
 
@@ -796,14 +808,16 @@ pub unsafe extern "C" fn rs_ls_core_cb_navpoint_rec(n: i32) -> *mut u8 {
 /// `return party_count_item_by_name(item_types[t].name);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_party_count_item_type(t: i32) -> i32 {
-    extern "C" { fn rs_ls_common_party_count_item_by_name(name: *const u8) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_ls_common_party_count_item_by_name(name: *const u8) -> i32 { crate::ls_common::common::rs_ls_common_party_count_item_by_name(name.cast()) }
     rs_ls_common_party_count_item_by_name(rd(rec(&raw mut item_types, t, 0x148), 0))
 }
 
 /// `party_member_join(name, 1, 0, 1, -1);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_party_member_join(name: *const u8) {
-    extern "C" { fn rs_gameplay_party_member_join(name: *const u8, level: i32, leader: bool, place_at_start: bool, char_index: i32) -> *mut u8; }
+    #[inline(always)]
+    unsafe fn rs_gameplay_party_member_join(name: *const u8, level: i32, leader: bool, place_at_start: bool, char_index: i32) -> *mut u8 { crate::gameplay::rs_gameplay_party_member_join(name.cast(), level, leader, place_at_start, char_index) }
     rs_gameplay_party_member_join(name, 1, false, true, -1);
 }
 
@@ -843,7 +857,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_player_set_skill_points(p: *mut u8, v: i3
 /// if (hit.num_hits != 0) { *t = hit.t; *face = hit.face; } return hit.num_hits;` (the constructor sets ray.min_radius to 0; the rest starts as 0 here)
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_raycast(r: *const [u32; 7], flags: *const [u32; 3], t: *mut u32, face: *mut i32) -> i32 {
-    extern "C" { fn rs_game_misc_lobj_raycast_all(ray: *mut u32, hit: *mut u32); }
+    #[inline(always)]
+    unsafe fn rs_game_misc_lobj_raycast_all(ray: *mut u32, hit: *mut u32) { crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(ray.cast(), hit.cast()) }
     let mut ray = [0u32; 19];
     let mut hit = [0u32; 11];
     ray[..7].copy_from_slice(&*r);
@@ -859,7 +874,8 @@ pub unsafe extern "C" fn rs_ls_core_cb_raycast(r: *const [u32; 7], flags: *const
 /// `pos[0..2] = src->pos; src->orient.extract_angles(&p, &b, &h); *heading = h; return src->name;`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_s3dnav(src: *const u8, pos: *mut [u32; 3], heading: *mut f32) -> *const u8 {
-    extern "C" { fn rs_matrix_extract_angles(s: *const u8, p: *mut f32, b: *mut f32, h: *mut f32); }
+    #[inline(always)]
+    unsafe fn rs_matrix_extract_angles(s: *const u8, p: *mut f32, b: *mut f32, h: *mut f32) { crate::matrix::rs_matrix_extract_angles(s.cast(), p, b, h) }
     let (mut p, mut b, mut h) = (0f32, 0f32, 0f32);
     *pos = rd(src, 0x2c);
     rs_matrix_extract_angles(src.add(8), &mut p, &mut b, &mut h);
@@ -889,7 +905,9 @@ pub unsafe extern "C" fn rs_ls_core_cb_savegame_read_info(filename: *const u8, l
 /// `level_music = music_find_by_name(name);`
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_cb_set_level_music(name: *const u8) {
-    extern "C" { static mut level_music: i32; fn rs_game_sound_music_find_by_name(name: *const u8) -> i32; }
+    extern "C" { static mut level_music: i32;  }
+    #[inline(always)]
+    unsafe fn rs_game_sound_music_find_by_name(name: *const u8) -> i32 { crate::game_sound::rs_game_sound_music_find_by_name(name.cast()) }
     level_music = rs_game_sound_music_find_by_name(name);
 }
 

@@ -82,8 +82,9 @@ pub unsafe extern "C" fn vfx_lines_cb_cos(angle: f32) -> f32 {
 }
 extern "C" {
     static mut string_buffer: [c_char; 0];
-    fn rs_engine_misc_print_to_console(text: *const c_char, flags: i32);
 }
+#[inline(always)]
+unsafe fn rs_engine_misc_print_to_console(text: *const c_char, flags: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(text.cast(), flags) }
 /// `void vfx_lines_cb_print_usage() { sprintf(string_buffer, "Usage: %s [bool]\nSets %s to true or false. If nothing passed, then toggles it\n",
 /// "use_buffered_alpha_polys", "Use_buffered_alpha_polys"); print_to_console(string_buffer, 0); }`
 #[no_mangle]

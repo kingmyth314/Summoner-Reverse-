@@ -256,14 +256,9 @@ mod game {
         #[link_name = "rs_tables_game_frame_materials_parse_table"] fn rs_cb_it_materials_parse_table();
         #[link_name = "rs_tables_game_frame_items_parse_table"] fn rs_cb_it_items_parse_table();
         #[link_name = "rs_skeleton_vim_free"] fn rs_cb_it_vim_free(mesh: *mut c_void);
-        #[link_name = "rs_ls_core_name_hash_nocase"] fn rs_cb_it_name_hash_nocase(name: *const c_char) -> c_int;
-        #[link_name = "rs_char_harm_skill_allowed"] fn rs_cb_it_skill_allowed(c: *mut u8, skill: c_int) -> bool;
-        #[link_name = "rs_char_harm_get_skill"] fn rs_cb_it_get_skill(c: *mut u8, skill: c_int) -> f32;
         fn rs_cb_it_savegame_get_int(level: c_int, name: *const c_char) -> c_int;
         fn rs_cb_it_savegame_get_flag(level: c_int, name: *const c_char) -> c_int;
         #[link_name = "rs_parse_strings_int_to_string_with_commas"] fn rs_cb_it_int_to_string_with_commas(dest: *mut c_char, size: c_int, value: c_int) -> *mut c_char;
-        #[link_name = "rs_localize_string_or_invalid"] fn rs_cb_it_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
-        #[link_name = "rs_localize_item_name"] fn rs_cb_it_localize_item_name(name: *const c_char) -> *mut c_char;
         #[link_name = "rs_gr2d_split_str"] fn rs_cb_it_gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int,
                                  ignore: c_char, font: c_int) -> c_int;
         #[link_name = "rs_mem_time_DebugError"] fn rs_cb_it_debug_error(file: *const c_char, line: c_int, msg: *const c_char);
@@ -272,6 +267,16 @@ mod game {
         #[link_name = "rs_shops_item_page_out_all"] fn rs_cb_it_item_page_out_all(slot: c_int);
         #[link_name = "rs_shops_find_player_slot"] fn rs_cb_it_find_player_slot(c: *mut u8, slot1: *mut c_int, slot2: *mut c_int);
     }
+    #[inline(always)]
+    unsafe fn rs_cb_it_name_hash_nocase(name: *const c_char) -> c_int { crate::ls_core::rs_ls_core_name_hash_nocase(name.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_it_skill_allowed(c: *mut u8, skill: c_int) -> bool { crate::char_harm::stats::rs_char_harm_skill_allowed(c.cast(), skill) }
+    #[inline(always)]
+    unsafe fn rs_cb_it_get_skill(c: *mut u8, skill: c_int) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+    #[inline(always)]
+    unsafe fn rs_cb_it_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+    #[inline(always)]
+    unsafe fn rs_cb_it_localize_item_name(name: *const c_char) -> *mut c_char { crate::localize::rs_localize_item_name(name.cast()).cast() }
     use crate::glue::cfmt::{printf, sprintf};
 
     // ---- Small readers --------------------------------------------------------------------------------------------

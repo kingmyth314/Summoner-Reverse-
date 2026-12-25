@@ -78,7 +78,8 @@ pub unsafe extern "C" fn rsc_ai_retaliate_on_hit(a0: *mut u8, a1: i32) {
 /// `void rsc_get_bone_transform(Character *c, vector3 *out_pos, matrix *out_orient, int bone) { c->instance->get_bone_transform(out_pos, out_orient, bone); }`: argument 1 = *(argument 1 + 0x328).
 #[no_mangle]
 pub unsafe extern "C" fn rsc_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) {
-    extern "C" { fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_transform(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: i32) { crate::character_instance::rs_ci_get_bone_transform(a0.cast(), a1.cast(), a2.cast(), a3) }
     rs_ci_get_bone_transform((a0.wrapping_offset(0x328)).cast::<*mut u8>().read(), a1, a2, a3)
 }
 
@@ -92,7 +93,9 @@ pub unsafe extern "C" fn rsc_get_chain_skill(a0: i32) -> i32 {
 /// `void rsc_hud_counterattack() { hud_show_message(XSTR("Counterattack!", 216)); }`: argument 1 = *(&localize_strings + 0x6c0).
 #[no_mangle]
 pub unsafe extern "C" fn rsc_hud_counterattack() {
-    extern "C" { static mut localize_strings: u8; fn rs_ui_core_hud_show_message(a0: *mut u8); }
+    extern "C" { static mut localize_strings: u8;  }
+    #[inline(always)]
+    unsafe fn rs_ui_core_hud_show_message(a0: *mut u8) { crate::ui_core::rs_ui_core_hud_show_message(a0.cast_const().cast()) }
     rs_ui_core_hud_show_message(((&raw mut localize_strings).wrapping_offset(0x6c0)).cast::<*mut u8>().read())
 }
 
@@ -106,7 +109,8 @@ pub unsafe extern "C" fn rsc_learn_chain_skill(a0: i32, a1: i32) {
 /// `bool rsc_move_playing(Character *c, int anim) { return c->move_playing(anim, NULL); }`: argument 3 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rsc_move_playing(a0: *mut u8, a1: i32) -> bool {
-    extern "C" { fn rs_char_motion_move_playing(a0: *mut u8, a1: i32, a2: *mut u8) -> bool; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_move_playing(a0: *mut u8, a1: i32, a2: *mut u8) -> bool { crate::char_motion::rs_char_motion_move_playing(a0.cast(), a1, a2.cast()) }
     rs_char_motion_move_playing(a0, a1, core::ptr::null_mut())
 }
 
@@ -129,7 +133,8 @@ pub unsafe extern "C" fn rsc_num_bones(a0: *mut u8) -> i32 {
 /// `int rsc_play_move(Character *c, move_info *m, float speed, bool keep, bool clear, bool held) { return c->play_move((int)(intptr_t)m, speed, keep, clear, held); }`: argument 2: ptr to i32.
 #[no_mangle]
 pub unsafe extern "C" fn rsc_play_move(a0: *mut u8, a1: *mut u8, a2: f32, a3: bool, a4: bool, a5: bool) -> i32 {
-    extern "C" { fn rs_char_motion_play_move(a0: *mut u8, a1: i32, a2: f32, a3: bool, a4: bool, a5: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_char_motion_play_move(a0: *mut u8, a1: i32, a2: f32, a3: bool, a4: bool, a5: bool) -> i32 { crate::char_motion::rs_char_motion_play_move(a0.cast(), a1, a2, a3, a4, a5) }
     rs_char_motion_play_move(a0, a1 as usize as i32, a2, a3, a4, a5)
 }
 
@@ -200,7 +205,8 @@ pub unsafe extern "C" fn rsc_mug_message(gold: i32, show: bool) {
 /// `void rsc_print_local_combat(Character *a, Character *b) { printf("Local combat sith %s and %s\n", a->get_name(), b->get_name()); }`
 #[no_mangle]
 pub unsafe extern "C" fn rsc_print_local_combat(a: *mut u8, b: *mut u8) {
-    extern "C" { fn rs_char_records_get_name(c: *mut u8) -> *mut c_char; }
+    #[inline(always)]
+    unsafe fn rs_char_records_get_name(c: *mut u8) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
     let na = rs_char_records_get_name(a);
     let nb = rs_char_records_get_name(b);
     printf!(c"Local combat sith %s and %s\n".as_ptr(), na, nb);
@@ -267,11 +273,11 @@ const _: () = assert!(core::mem::offset_of!(CastRequest, params) == 0x30 && core
 unsafe fn cast_mp(c: *mut u8, spell: i32, target: i32, target_pos: *mut u8, layer: i32, item: *mut u8, source_type: i32, power: f32) {
     extern "C" {
         fn rs_spells_spell_prepare_cast(out: *mut [u32; 13], caster: *mut u8, spell: i32, target: i32, item: *mut u8, source_type: i32, power: f32);
-        fn _Z18mp_spell_cast_syncP18spell_cast_request() -> usize; // mp_stub: takes no arguments
+        fn _Z18mp_spell_cast_syncP18spell_cast_request(req: *mut core::ffi::c_void);
         fn rs_spells_spell_cast_launch_effects(req: *mut u8);
     }
     let mut req = CastRequest { caster: c, spell, target, target_pos, layer, item: item as usize as u32, source_type, _unk1c: [0; 3], params: [0; 13] };
     rs_spells_spell_prepare_cast(&mut req.params, c, spell, target, item, source_type, power);
-    _Z18mp_spell_cast_syncP18spell_cast_request();
+    _Z18mp_spell_cast_syncP18spell_cast_request((&raw mut req).cast());
     rs_spells_spell_cast_launch_effects(&raw mut req as *mut u8)
 }

@@ -69,14 +69,16 @@ pub unsafe extern "C" fn render_scene_cb_inst_mesh_tag(a0: *mut u8, a1: *mut u8)
 /// `void render_scene_cb_print(const char *s) { print_to_console(s, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_print(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
 /// `void render_scene_cb_raycast(int index, lobj_ray *ray, lobj_hit *hit) { lobj_raycast(index, ray, hit, 1); }`: argument 4 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_raycast(a0: i32, a1: *mut u8, a2: *mut u8) {
-    extern "C" { fn rs_game_misc_lobj_raycast(a0: i32, a1: *mut u8, a2: *mut u8, a3: bool); }
+    #[inline(always)]
+    unsafe fn rs_game_misc_lobj_raycast(a0: i32, a1: *mut u8, a2: *mut u8, a3: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(a0, a1.cast(), a2.cast(), a3) }
     rs_game_misc_lobj_raycast(a0, a1, a2, true)
 }
 
@@ -159,11 +161,13 @@ pub unsafe extern "C" fn render_scene_cb_draw_lobj(mode: c_int, l: *mut c_void, 
 pub unsafe extern "C" fn render_scene_cb_mempool_level(on: bool) {
     extern "C" {
         static mut level_mempool: u8;
-        fn rs_allocators_set_current_mempool(pool: *mut u8);
     }
+    #[inline(always)]
+    unsafe fn rs_allocators_set_current_mempool(pool: *mut u8) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
     rs_allocators_set_current_mempool(if on { &raw mut level_mempool } else { core::ptr::null_mut() })
 }
-extern "C" { fn rs_allocators_new(size: u64) -> *mut u8; }
+#[inline(always)]
+unsafe fn rs_allocators_new(size: u64) -> *mut u8 { crate::allocators::rs_allocators_new(size).cast() }
 /// `void *render_scene_cb_new_lobj_states(int n) { return new lobj_render_state[n]; }`: 12 bytes each; the constructor is the GameTimer's at +8 (-1),
 /// the other two words stay as the allocation had them. (n * 12 past size_t asks for size_t's -1, as the C++ compiler has it.)
 #[no_mangle]
@@ -184,31 +188,36 @@ pub unsafe extern "C" fn render_scene_cb_new_lobj_glows(n: c_int) -> *mut u8 {
 /// `void render_scene_cb_tf_ctor(TextFile *tf) { new (tf) TextFile(); }`
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_tf_ctor(tf: *mut c_void) {
-    extern "C" { fn rs_file_objects_TextFile_ctor(t: *mut c_void); }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_ctor(t: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_ctor(t.cast()) }
     rs_file_objects_TextFile_ctor(tf)
 }
 /// `void render_scene_cb_tf_dtor(TextFile *tf) { tf->~TextFile(); }`
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_tf_dtor(tf: *mut c_void) {
-    extern "C" { fn rs_file_objects_TextFile_dtor(t: *mut c_void); }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_dtor(t: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_dtor(t.cast()) }
     rs_file_objects_TextFile_dtor(tf)
 }
 /// `void render_scene_cb_tf_string(TextFile *tf, char *out, int size) { tf->ParseString(out, size, '"', '"'); }`
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_tf_string(tf: *mut c_void, out: *mut c_char, size: c_int) {
-    extern "C" { fn rs_parse_strings_ParseString(t: *mut c_void, dest: *mut c_char, size: c_int, open_quote: c_char, close_quote: c_char) -> c_int; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(t: *mut c_void, dest: *mut c_char, size: c_int, open_quote: c_char, close_quote: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest, size, open_quote, close_quote) }
     rs_parse_strings_ParseString(tf, out, size, b'"' as c_char, b'"' as c_char);
 }
 /// `void render_scene_cb_gr_rotate_vertex(gr_vertex *v, const vector3 *p) { gr_rotate_vertex(v, p); }`
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_gr_rotate_vertex(a0: *mut u8, a1: *mut u8) {
-    extern "C" { fn rs_gr3d_rotate_vertex(a0: *mut u8, a1: *mut u8) -> u8; }
+    #[inline(always)]
+    unsafe fn rs_gr3d_rotate_vertex(a0: *mut u8, a1: *mut u8) -> u8 { crate::gr3d::rs_gr3d_rotate_vertex(a0.cast(), a1.cast_const().cast()) }
     rs_gr3d_rotate_vertex(a0, a1);
 }
 /// `void render_scene_cb_gr_project_vertex(gr_vertex *v) { gr_project_vertex(v); }`
 #[no_mangle]
 pub unsafe extern "C" fn render_scene_cb_gr_project_vertex(a0: *mut u8) {
-    extern "C" { fn rs_gr3d_project_vertex(a0: *mut u8) -> u8; }
+    #[inline(always)]
+    unsafe fn rs_gr3d_project_vertex(a0: *mut u8) -> u8 { crate::gr3d::rs_gr3d_project_vertex(a0.cast()) }
     rs_gr3d_project_vertex(a0);
 }
 /// `void render_scene_cb_gr_set_tint(bool on, float r, float g, float b) { gr_set_tint(on, r, g, b); }`

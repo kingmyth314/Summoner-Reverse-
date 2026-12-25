@@ -332,10 +332,11 @@ extern "C" {
     fn ds_layer_lock();
     fn ds_layer_unlock();
     #[link_name = "rs_mem_time_rt_SetTimeout"] fn ds_layer_rt_set_timeout(t: *mut i32, ms: i32);
-    #[link_name = "rs_mem_time_rt_elapsed"] fn ds_layer_rt_elapsed(t: *mut i32) -> bool;
     fn log(x: f64) -> f64;
     fn _stricmp(a: *const c_char, b: *const c_char) -> i32;
 }
+#[inline(always)]
+unsafe fn ds_layer_rt_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const()) }
 
 #[inline(always)]
 fn w(x: f32) -> f64 {

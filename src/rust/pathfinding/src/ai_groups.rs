@@ -256,18 +256,11 @@ mod game {
         static mut arg_type: u32;
 
         #[link_name = "rs_living_from_handle"] fn rs_cb_ag_living_from_handle(h: i32) -> Ch;
-        #[link_name = "rs_mem_time_gt_invalidate"] fn rs_cb_ag_timer_invalidate(t: *mut u8);
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn rs_cb_ag_timer_set(t: *mut u8, ms: i32);
-        #[link_name = "rs_mem_time_gt_SetRandomTimeout"] fn rs_cb_ag_timer_set_random(t: *mut u8, min_ms: i32, max_ms: i32);
-        #[link_name = "rs_mem_time_gt_elapsed"] fn rs_cb_ag_timer_elapsed(t: *mut u8) -> bool;
         fn rs_cb_ag_mp_local_flag1() -> bool;
-        #[link_name = "rs_char_harm_has_status"] fn rs_cb_ag_has_status(c: Ch, id: i32) -> bool;
         #[link_name = "rs_ai_get_combat_style"] fn rs_cb_ag_get_combat_style(ai: *mut u8) -> i32;
-        #[link_name = "rs_char_harm_get_max_stat"] fn rs_cb_ag_get_max_stat(c: Ch, stat: i32) -> i32;
         #[link_name = "rs_char_motion_has_line_of_sight_to"] fn rs_cb_ag_has_line_of_sight_to(c: Ch, t: Ch) -> bool;
         #[link_name = "rs_goals_doors_goals_remove_type1"] fn rs_cb_ag_goals_remove_type1(ai: *mut u8);
         #[link_name = "rs_ai_is_mode"] fn rs_cb_ag_is_mode(ai: *mut u8, mode: i32, sub: i32) -> bool;
-        #[link_name = "rs_vq_distance"] fn rs_cb_ag_distance(a: *const f32, b: *const f32) -> f32;
         #[link_name = "rs_gameplay_combat_mode_set"] fn rs_cb_ag_combat_mode_set(on: bool);
         #[link_name = "rs_ai_add_attack"] fn rs_cb_ag_add_attack(ai: *mut u8, t: Ch, priority: i32) -> i32;
         #[link_name = "rs_goals_doors_process_goals"] fn rs_cb_ag_process_goals(ai: *mut u8);
@@ -281,13 +274,30 @@ mod game {
         fn rs_cb_ag_attack_rating(combat: *mut u8) -> f32;
         #[link_name = "rs_engine_misc_frand"] fn rs_cb_ag_frand() -> f32;
         fn rs_cb_ag_player_flag4(h: i32) -> bool;
-        #[link_name = "rs_char_records_is_enemy"] fn rs_cb_ag_is_enemy(c: Ch, o: Ch) -> bool;
-        #[link_name = "rs_vq_v3_normalize"] fn rs_cb_ag_normalize(v: *mut f32);
         #[link_name = "rand"] fn rs_cb_ag_rand() -> i32;
-        #[link_name = "rs_console_saves_process_command"] fn rs_cb_ag_process_command(mask: u32);
         fn rs_cb_ag_cmd_help();
         fn rs_cb_ag_cmd_status();
     }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_timer_invalidate(t: *mut u8) { crate::mem_time::rs_mem_time_gt_invalidate(t.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_timer_set(t: *mut u8, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_timer_set_random(t: *mut u8, min_ms: i32, max_ms: i32) { crate::mem_time::rs_mem_time_gt_SetRandomTimeout(t.cast(), min_ms, max_ms) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_timer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_has_status(c: Ch, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_get_max_stat(c: Ch, stat: i32) -> i32 { crate::char_harm::stats::rs_char_harm_get_max_stat(c.cast(), stat) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_distance(a: *const f32, b: *const f32) -> f32 { crate::vecquat::rs_vq_distance(a.cast(), b.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_is_enemy(c: Ch, o: Ch) -> bool { crate::char_records::game::rs_char_records_is_enemy(c.cast(), o.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_normalize(v: *mut f32) { crate::vecquat::rs_vq_v3_normalize(v.cast()) }
+    #[inline(always)]
+    unsafe fn rs_cb_ag_process_command(mask: u32) { crate::console_saves::rs_console_saves_process_command(mask as _) }
 
     // ---- The functions (address order) -------------------------------------------------------------------------
 

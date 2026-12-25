@@ -105,24 +105,15 @@ const PATH_ANY: c_int = 9999999;
 
 extern "C" {
     // The C++ world, through the glue (modern/rust_file_objects.cpp).
-    #[link_name = "rs_parse_strings_Close"] fn file_objects_cb_TextFile_Close(t: *mut TextFile);
-    #[link_name = "rs_parse_strings_Rewind"] fn file_objects_cb_TextFile_Rewind(t: *mut TextFile);
     #[link_name = "rs_files_packfile_find_in_packfile"] fn file_objects_cb_packfile_find_in_packfile(vpp: *const c_char, name: *const c_char, size: *mut c_int, offset: *mut c_int) -> c_int;
-    #[link_name = "rs_vfile_File_open"] fn file_objects_cb_File_open(f: *mut File, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_size"] fn file_objects_cb_File_size(f: *mut File, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_read"] fn file_objects_cb_File_read(f: *mut File, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_close"] fn file_objects_cb_File_close(f: *mut File) -> c_int;
     #[link_name = "rs_allocators_allocate_in_commonblock"] fn file_objects_cb_allocate_in_commonblock(size: c_int) -> *mut c_void;
     #[link_name = "rs_allocators_deallocate_from_commonblock"] fn file_objects_cb_deallocate_from_commonblock(p: *mut c_void);
     #[link_name = "rs_tb_ft_table_open"] fn file_objects_cb_table_open(name: *const c_char, buf: *const c_char, size: c_int);
     #[link_name = "rs_files_crc_init"] fn file_objects_cb_crc_init(c: *mut c_uint);
     #[link_name = "rs_files_crc_update"] fn file_objects_cb_crc_update(c: *mut c_uint, buf: *const c_void, len: c_int) -> c_uint;
     #[link_name = "rs_files_sp_init"] fn file_objects_cb_StringPool_Init(p: *mut StringPool, pool: *mut c_char, max_length: c_int, allocated: bool);
-    #[link_name = "rs_files_sp_allocate"] fn file_objects_cb_StringPool_Allocate(p: *mut StringPool, max_length: c_int);
-    #[link_name = "rs_files_sp_release"] fn file_objects_cb_StringPool_Release(p: *mut StringPool);
     #[link_name = "rs_parse_strings_TextBuffer_clear"] fn file_objects_cb_TextBuffer_clear(t: *mut TextBuffer);
     #[link_name = "rs_parse_strings_TextBuffer_append"] fn file_objects_cb_TextBuffer_append(t: *mut TextBuffer, s: *const c_char);
-    #[link_name = "_Znay"] fn file_objects_cb_new_array(size: usize) -> *mut c_char;
     #[link_name = "rs_allocators_delete"] fn file_objects_cb_delete(p: *mut c_void);
     #[link_name = "fclose"] fn file_objects_cb_fclose(fp: *mut c_void) -> c_int;
     fn file_objects_textbuffer_min_size_ptr() -> *mut c_int;
@@ -133,6 +124,24 @@ extern "C" {
     fn strcpy(d: *mut c_char, s: *const c_char) -> *mut c_char;
     fn strlen(s: *const c_char) -> usize;
 }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_TextFile_Close(t: *mut TextFile) { crate::parse_strings::rs_parse_strings_Close(t.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_TextFile_Rewind(t: *mut TextFile) { crate::parse_strings::rs_parse_strings_Rewind(t.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_File_open(f: *mut File, name: *const c_char, mode: c_int, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_open(f.cast(), name.cast(), mode, path_id) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_File_size(f: *mut File, name: *const c_char, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_size(f.cast(), name.cast(), path_id) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_File_read(f: *mut File, buf: *mut c_void, len: c_int, min_ver: c_int, unused: c_int) -> c_int { crate::vfile::rs_vfile_File_read(f.cast(), buf, len, min_ver, unused) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_File_close(f: *mut File) -> c_int { crate::vfile::rs_vfile_File_close(f.cast()) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_StringPool_Allocate(p: *mut StringPool, max_length: c_int) { crate::files::rs_files_sp_allocate(p.cast(), max_length) }
+#[inline(always)] #[allow(non_snake_case)]
+unsafe fn file_objects_cb_StringPool_Release(p: *mut StringPool) { crate::files::rs_files_sp_release(p.cast()) }
+#[inline(always)]
+unsafe fn file_objects_cb_new_array(size: usize) -> *mut c_char { crate::repro_host::operator_new_array(size).cast() }
 
 // ---- TextFile (vsdk/parse.cpp) --------------------------------------------------------------------------------------
 /// 0x515960 TextFile::TextFile

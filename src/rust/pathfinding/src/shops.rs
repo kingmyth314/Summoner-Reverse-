@@ -340,7 +340,6 @@ extern "C" {
     // The glue's shims (modern/rust_shops.cpp).
     #[link_name = "rs_ui_core_ui_get_scale"] fn shops_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn shops_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn shops_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn shops_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     fn shops_cb_new_icam_load(table: *mut c_void, name: *const c_char);
     #[link_name = "rs_ui_core_new_icam_get"] fn shops_cb_new_icam_get(table: *mut c_void, name: *const c_char, orient: *mut f32, pos: *mut f32);
@@ -359,7 +358,6 @@ extern "C" {
     fn shops_cb_char_handle(c: *mut c_void) -> i32;
     fn shops_cb_player_next(p: *mut c_void) -> *mut c_void;
     fn shops_cb_player_handle(p: *mut c_void) -> i32;
-    #[link_name = "rs_ls_common_level_shopkeeper_find"] fn shops_cb_level_shopkeeper_find(name: *const c_char) -> *mut Shopkeeper;
     #[link_name = "rs_item_type_is_identified"] fn shops_cb_item_type_is_identified(t: *mut u8) -> bool;
     #[link_name = "rs_item_type_is_stackable"] fn shops_cb_item_type_is_stackable(t: *mut u8) -> bool;
     #[link_name = "rs_item_type_shop_category"] fn shops_cb_item_type_shop_category(t: i32) -> i32;
@@ -368,8 +366,6 @@ extern "C" {
     #[link_name = "rs_party_inventory_add_type"] fn shops_cb_party_inventory_add_type(t: i32, count: i32, charges: i32, sort: i32);
     #[link_name = "rs_party_inventory_remove"] fn shops_cb_party_inventory_remove(slot: i32, free_item: bool, sort: i32);
     #[link_name = "rs_ui_core_ui_message_box_is_active"] fn shops_cb_ui_message_box_is_active() -> bool;
-    #[link_name = "rs_ui_core_ui_message_box_show"] fn shops_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32,
-                                    buttons: *mut *mut c_char, callback: *mut c_void, flags: i32);
     #[link_name = "rs_inventory_item_info_popup_is_active"] fn shops_cb_item_info_popup_is_active() -> bool;
     #[link_name = "rs_inventory_item_info_popup_frame"] fn shops_cb_item_info_popup_frame(key: i32) -> i32;
     #[link_name = "rs_inventory_item_info_popup_render"] fn shops_cb_item_info_popup_render();
@@ -385,35 +381,50 @@ extern "C" {
     #[link_name = "rs_ui_core_ui_tooltip_set"] fn shops_cb_ui_tooltip_set(x: i32, y: i32, w: i32, h: i32, text: *const c_char);
     #[link_name = "rs_mem_time_rt_invalidate"] fn shops_cb_timer_invalidate(t: *mut i32);
     #[link_name = "rs_mem_time_rt_SetTimeout"] fn shops_cb_timer_set_timeout(t: *mut i32, ms: i32);
-    #[link_name = "rs_mem_time_rt_valid"] fn shops_cb_timer_valid(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_rt_elapsed"] fn shops_cb_timer_elapsed(t: *mut i32) -> bool;
     #[link_name = "rs_gr2d_set_color"] fn shops_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn shops_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn shops_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
     #[link_name = "rs_gr2d_get_font_height"] fn shops_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_gr2d_get_string_size"] fn shops_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn shops_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
     fn shops_cb_sprintf_d(out: *mut c_char, v: i32) -> i32;
     #[link_name = "rs_item_get_display_name"] fn shops_cb_item_get_display_name(buf: *mut c_char, t: *mut u8);
-    #[link_name = "rs_character_meets_item_requirements"] fn shops_cb_character_meets_item_requirements(c: *mut c_void, t: *mut u8) -> bool;
     #[link_name = "rs_ui_core_ui_3d_begin"] fn shops_cb_ui_3d_begin(pos: *mut f32);
     #[link_name = "rs_ui_core_ui_3d_end"] fn shops_cb_ui_3d_end();
     fn shops_cb_gr_offset_get(x: *mut i32, y: *mut i32);
     fn shops_cb_gr_offset_set(x: i32, y: i32);
-    #[link_name = "rs_matrix_make_identity"] fn shops_cb_matrix_make_identity(m: *mut f32);
-    #[link_name = "rs_gr3d_setup_3d"] fn shops_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32);
     #[link_name = "rs_ca_mesh_set_mesh"] fn shops_cb_ca_render_set_mesh(mesh: *mut c_void);
-    #[link_name = "rs_ca_mesh_render_mesh"] fn shops_cb_ca_render_mesh(pos: *mut f32, orient: *mut f32, light: *mut u8);
     fn shops_cb_light_desc_construct(light: *mut u8);
     #[link_name = "rs_path_assets_vim_load"] fn shops_cb_vim_load(name: *const c_char, arg: i32) -> *mut c_void;
     fn shops_cb_vim_num_textures(v: *mut c_void) -> i32;
     fn shops_cb_vim_texture(v: *mut c_void, i: i32) -> i32;
-    #[link_name = "rs_skeleton_vim_find_tag"] fn shops_cb_vim_find_tag(v: *mut c_void, name: *const c_char) -> i32;
     #[link_name = "rs_gr2d_page_in"] fn shops_cb_gr_page_in(bm: i32, flags: i32);
-    #[link_name = "rs_allocators_set_current_mempool"] fn shops_cb_set_current_mempool(pool: *mut Mempool);
     fn shops_cb_printf(s: *const c_char);
     #[link_name = "rs_mem_time_DebugError"] fn shops_cb_debug_error(file: *const c_char, line: i32, msg: *const c_char);
 }
+#[inline(always)]
+unsafe fn shops_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn shops_cb_level_shopkeeper_find(name: *const c_char) -> *mut Shopkeeper { crate::ls_common::common::rs_ls_common_level_shopkeeper_find(name).cast() }
+#[inline(always)]
+unsafe fn shops_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, num_buttons: i32, buttons: *mut *mut c_char, callback: *mut c_void, flags: i32) { crate::ui_core::rs_ui_core_ui_message_box_show(title, text, x, y, num_buttons, buttons, core::mem::transmute(callback), flags) }
+#[inline(always)]
+unsafe fn shops_cb_timer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_rt_valid(t.cast_const()) }
+#[inline(always)]
+unsafe fn shops_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const()) }
+#[inline(always)]
+unsafe fn shops_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn shops_cb_character_meets_item_requirements(c: *mut c_void, t: *mut u8) -> bool { crate::items::rs_character_meets_item_requirements(c.cast(), t) }
+#[inline(always)]
+unsafe fn shops_cb_matrix_make_identity(m: *mut f32) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+#[inline(always)]
+unsafe fn shops_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32) { crate::gr3d::rs_gr3d_setup_3d(orient.cast_const().cast(), pos.cast_const().cast(), fov, zbuffer, a5) }
+#[inline(always)]
+unsafe fn shops_cb_ca_render_mesh(pos: *mut f32, orient: *mut f32, light: *mut u8) { crate::ca_mesh::rs_ca_mesh_render_mesh(pos.cast(), orient.cast(), light) }
+#[inline(always)]
+unsafe fn shops_cb_vim_find_tag(v: *mut c_void, name: *const c_char) -> i32 { crate::skeleton::rs_skeleton_vim_find_tag(v.cast(), name) }
+#[inline(always)]
+unsafe fn shops_cb_set_current_mempool(pool: *mut Mempool) { crate::allocators::rs_allocators_set_current_mempool(pool.cast()) }
 
 // ---- Small accessors ------------------------------------------------------------------------------------------------
 

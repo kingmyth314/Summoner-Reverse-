@@ -365,12 +365,9 @@ mod game {
         #[link_name = "_time64"] fn files_w_time(t: *mut i64) -> i64;
         #[link_name = "GetCommandLineA"] fn files_w_GetCommandLineA() -> *mut u8;
         #[link_name = "atexit"] fn files_w_atexit(f: unsafe extern "C" fn()) -> c_int;
-        #[link_name = "_Znay"] fn files_w_new_chars(n: usize) -> *mut u8;
         fn files_w_delete_chars(p: *mut u8, array_form: c_int);
         fn files_w_linefile_new() -> *mut LineFile;
         fn files_w_linefile_delete(f: *mut LineFile);
-        #[link_name = "rs_allocators_allocate_in_commonblock"] fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8;
-        #[link_name = "rs_allocators_deallocate_from_commonblock"] fn files_w_deallocate_from_commonblock(p: *mut u8);
         #[link_name = "_Z20modern_RegOpenKeyExAP6HKEY__PKcmmPS0_"] fn files_w_RegOpenKeyExA(h: HKEY, sub: *const u8, opt: u32, sam: u32, out: *mut HKEY) -> i32;
         #[link_name = "_Z22modern_RegCreateKeyExAP6HKEY__PKcmPcmmP20_SECURITY_ATTRIBUTESPS0_Pm"] fn files_w_RegCreateKeyExA(h: HKEY, sub: *const u8, res: u32, cls: *mut u8, opt: u32, sam: u32, sa: *mut c_void,
                                    out: *mut HKEY, disp: *mut u32) -> i32;
@@ -397,19 +394,27 @@ mod game {
         #[link_name = "rs_ui_core_ui_draw_text_box"] fn files_w_ui_draw_text_box(x: c_int, y: c_int, w: c_int, h: c_int);
         fn files_w_gr_string(x: c_int, y: c_int, text: *const c_char, len: c_int);
         #[link_name = "rs_gr2d_flip"] fn files_w_gr_flip();
-        #[link_name = "rs_mem_time_DebugError"] fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8);
 
         // other units
         #[link_name = "rs_vfile_file_get_filename"] fn files_cb_file_get_filename(out: *mut u8, path: *const u8);
         #[link_name = "rs_vfile_file_set_cd_root"] fn files_cb_file_set_cd_root(path: *const u8);
         #[link_name = "rs_vfile_file_get_full_dir"] fn files_cb_file_get_full_dir(path_id: c_int, out: *mut u8) -> *mut u8;
-        #[link_name = "rs_parse_strings_ParseString"] fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int;
         fn files_cb_xstr(id: c_int) -> *const c_char;
         fn files_cb_install_path() -> *const u8;
         fn files_cb_cd_root_path() -> *const u8;
         fn files_cb_path_models_levels_copy() -> c_int;
         #[link_name = "rs_files_cmdline_free"] fn files_cb_cmdline_free_public();
     }
+    #[inline(always)]
+    unsafe fn files_w_new_chars(n: usize) -> *mut u8 { crate::repro_host::operator_new_array(n).cast() }
+    #[inline(always)]
+    unsafe fn files_w_allocate_in_commonblock(size: c_int) -> *mut u8 { crate::allocators::rs_allocators_allocate_in_commonblock(size).cast() }
+    #[inline(always)]
+    unsafe fn files_w_deallocate_from_commonblock(p: *mut u8) { crate::allocators::rs_allocators_deallocate_from_commonblock(p.cast()) }
+    #[inline(always)]
+    unsafe fn files_w_debug_error(file: *const u8, line: c_int, msg: *const u8) { crate::mem_time::rs_mem_time_DebugError(file.cast(), line, msg.cast()) }
+    #[inline(always)]
+    unsafe fn files_cb_parse_string(tf: *mut c_void, dest: *mut u8, size: c_int, open: c_char, close: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(tf.cast(), dest.cast(), size, open, close) }
 
     // ---- C strings over raw pointers (the C++'s, unbounded as in the CRT) ------------------------------------------------
 

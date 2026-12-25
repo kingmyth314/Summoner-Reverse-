@@ -441,20 +441,16 @@ extern "C" {
     #[link_name = "rs_ui_core_new_icam_get"] fn inventory_cb_new_icam_get(table: *mut c_void, name: *const c_char, orient: *mut f32, pos: *mut f32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn inventory_cb_ui_get_scale() -> f32;
     #[link_name = "rs_ui_gadget_progress_update"] fn inventory_cb_progress_update(flags: i32) -> bool;
-    #[link_name = "rs_bitmaps_load"] fn inventory_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn inventory_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_level_load_game_is_paused"] fn inventory_cb_game_is_paused() -> bool;
     #[link_name = "rs_level_load_game_pause"] fn inventory_cb_game_pause(a: i32, b: i32);
     #[link_name = "rs_level_load_game_unpause"] fn inventory_cb_game_unpause();
     fn inventory_cb_ui_screen_stop_player();
-    #[link_name = "rs_ui_core_statscreen_refresh_anim"] fn inventory_cb_statscreen_refresh_anim(c: Ch);
     #[link_name = "rs_ui_core_interface_set_screen"] fn inventory_cb_interface_set_screen(id: i32, arg: *mut c_void);
     #[link_name = "rs_shops_find_player_slot"] fn inventory_cb_item_paging_find_player_slot(c: Ch, s1: *mut i32, s2: *mut i32);
     #[link_name = "rs_shops_item_page_in"] fn inventory_cb_item_page_in(type_: i32, slot: i32, unused: i32) -> i32;
     #[link_name = "rs_shops_item_page_out_all"] fn inventory_cb_item_page_out_all(slot: i32);
     #[link_name = "rs_party_inventory_find_first_in_category"] fn inventory_cb_party_inventory_find_first_in_category(cat: i32, list: *mut Entry, count: i32) -> i32;
-    #[link_name = "rs_item_is_identified"] fn inventory_cb_item_is_identified(item: *mut ItemInfo) -> bool;
-    #[link_name = "rs_item_type_is_identified"] fn inventory_cb_item_type_is_identified(t: *mut ItemType) -> bool;
     #[link_name = "rs_party_count_active"] fn inventory_cb_party_count_active() -> i32;
     #[link_name = "rs_shops_set_shopkeeper_from_char"] fn inventory_cb_shop_set_shopkeeper_from_char(c: *mut c_void);
     #[link_name = "rs_ui_core_ui_message_box_is_active"] fn inventory_cb_ui_message_box_is_active() -> bool;
@@ -465,23 +461,15 @@ extern "C" {
     #[link_name = "rs_input_os_mouse_is_down"] fn inventory_cb_mouse_is_down(b: i32) -> bool;
     #[link_name = "rs_input_os_mouse_get_delta"] fn inventory_cb_mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
     #[link_name = "rs_game_sound_game_play_sound"] fn inventory_cb_game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
-    #[link_name = "rs_localize_string_or_invalid"] fn inventory_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char;
     #[link_name = "rs_ui_core_ui_choice_popup_show"] fn inventory_cb_ui_choice_popup_show(title: *const c_char, x: i32, y: i32, num: i32, items: *mut *mut c_char, a: i32,
                                          b: i32, c: i32);
     #[link_name = "rs_ui_core_ui_choice_popup_frame"] fn inventory_cb_ui_choice_popup_frame(key: i32) -> i32;
     #[link_name = "rs_ui_core_ui_choice_popup_draw"] fn inventory_cb_ui_choice_popup_draw();
-    #[link_name = "rs_mem_time_rt_invalidate"] fn inventory_cb_timer_invalidate(t: *mut u32);
-    #[link_name = "rs_mem_time_rt_SetTimeout"] fn inventory_cb_timer_set_timeout(t: *mut u32, ms: i32);
-    #[link_name = "rs_mem_time_rt_valid"] fn inventory_cb_timer_valid(t: *mut u32) -> bool;
-    #[link_name = "rs_mem_time_rt_elapsed"] fn inventory_cb_timer_elapsed(t: *mut u32) -> bool;
-    #[link_name = "rs_mem_time_gt_elapsed"] fn inventory_cb_gametimer_elapsed(t: *mut u8) -> bool;
     #[link_name = "rs_gr2d_get_font_height"] fn inventory_cb_gr_get_font_height(font: i32) -> i32;
     #[link_name = "rs_shops_has_owner_character"] fn inventory_cb_ui_has_owner_character() -> bool;
     #[link_name = "rs_item_has_magic_info"] fn inventory_cb_item_has_magic_info(item: *mut ItemInfo) -> bool;
     #[link_name = "rs_item_can_destroy"] fn inventory_cb_item_can_destroy(item: *mut ItemInfo) -> bool;
-    #[link_name = "rs_skill_spell_skill_is_available"] fn inventory_cb_skill_is_available(skill: i32, c: Ch) -> bool;
     #[link_name = "rs_living_from_handle"] fn inventory_cb_living_from_handle(handle: i32) -> Ch;
-    #[link_name = "rs_item_get_display_name"] fn inventory_cb_item_get_display_name(buf: *mut c_char, t: *mut ItemType);
     #[link_name = "rs_ui_core_ui_tooltip_set"] fn inventory_cb_ui_tooltip_set(x: i32, y: i32, w: i32, h: i32, text: *const c_char);
     #[link_name = "rs_ui_core_statscreen_show_prev_member"] fn inventory_cb_statscreen_show_prev_member(skip: bool);
     #[link_name = "rs_ui_core_statscreen_show_next_member"] fn inventory_cb_statscreen_show_next_member(skip: bool);
@@ -491,22 +479,13 @@ extern "C" {
     fn inventory_cb_add_cast_spell(c: Ch, spell: i32, priority: i32) -> i32;
     #[link_name = "rs_world_pick_set_skill_filter"] fn inventory_cb_world_pick_set_skill_filter(skill: i32);
     #[link_name = "rs_world_pick_clear_filter"] fn inventory_cb_world_pick_clear_filter();
-    #[link_name = "rs_char_harm_get_skill"] fn inventory_cb_get_skill(c: Ch, skill: i32) -> f32;
-    #[link_name = "rs_skill_spell_character_use_skill"] fn inventory_cb_character_use_skill(skill: i32, target: *mut c_void, user: Ch) -> bool;
     #[link_name = "rs_ui_core_ui_message_box_show"] fn inventory_cb_ui_message_box_show(title: *const c_char, text: *const c_char, x: i32, y: i32, n: i32,
                                         buttons: *mut *mut c_char, cb: Option<extern "C" fn(i32)>, flags: i32);
     #[link_name = "rs_party_inventory_remove"] fn inventory_cb_party_inventory_remove(slot: i32, free_item: bool, sort: i32);
-    #[link_name = "rs_character_meets_item_requirements"] fn inventory_cb_character_meets_item_requirements(c: Ch, t: *mut ItemType) -> bool;
     #[link_name = "rs_items_same_type"] fn inventory_cb_items_same_type(a: *mut ItemInfo, b: *mut ItemInfo) -> i32;
-    #[link_name = "rs_character_equip_item"] fn inventory_cb_character_equip_item(o1: *mut *mut ItemInfo, o2: *mut *mut ItemInfo, c: Ch, slot: i32, item: *mut ItemInfo);
-    #[link_name = "rs_item_create_by_name"] fn inventory_cb_item_create_by_name(name: *const c_char) -> *mut ItemInfo;
     fn inventory_cb_mp_send_equip_item(c: Ch, slot: i32, type_: i32);
-    #[link_name = "rs_party_inventory_add_item"] fn inventory_cb_party_inventory_add_item(item: *mut ItemInfo, count: i32, sort: i32);
-    #[link_name = "rs_character_unequip_slot"] fn inventory_cb_character_unequip_slot(c: Ch, slot: i32, update_model: bool) -> *mut ItemInfo;
     fn inventory_cb_mp_send_unequip_item(c: Ch, slot: i32);
-    #[link_name = "rs_item_free"] fn inventory_cb_item_free(item: *mut ItemInfo);
     #[link_name = "rs_gr2d_set_color"] fn inventory_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn inventory_cb_gr_set_color_ptr(c: *mut c_void);
     #[link_name = "rs_ui_core_ui_bitmap_scaled"] fn inventory_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32, mode: u32);
     fn inventory_cb_sprintf_d(out: *mut c_char, v: i32) -> i32;
     #[link_name = "_Z12ui_gr_stringiiPKciN2gr4ModeE"] fn inventory_cb_gr_string(x: i32, y: i32, s: *const c_char, font: i32, mode: u32);
@@ -515,27 +494,77 @@ extern "C" {
     #[link_name = "rs_character_can_equip_item"] fn inventory_cb_character_can_equip_item(c: Ch, item: *mut ItemInfo) -> bool;
     #[link_name = "rs_ui_core_ui_3d_begin"] fn inventory_cb_ui_3d_begin(pos: *mut f32);
     #[link_name = "rs_ui_core_ui_3d_end"] fn inventory_cb_ui_3d_end();
-    #[link_name = "rs_matrix_make_identity"] fn inventory_cb_matrix_make_identity(m: *mut f32);
-    #[link_name = "rs_gr3d_setup_3d"] fn inventory_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32);
     #[link_name = "rs_ca_mesh_set_mesh"] fn inventory_cb_ca_render_set_mesh(mesh: *mut c_void);
-    #[link_name = "rs_ca_mesh_render_mesh"] fn inventory_cb_ca_render_mesh(pos: *mut f32, orient: *mut f32, light: *mut u8);
     fn inventory_cb_light_construct(light: *mut u8);
-    #[link_name = "rs_ci_process"] fn inventory_cb_instance_process(inst: *mut c_void, frametime: f32, culled: bool, lod: i32);
     #[link_name = "rs_character_wearing_servant_disguise"] fn inventory_cb_character_wearing_servant_disguise(c: Ch) -> bool;
-    #[link_name = "rs_ci_get_bone_world_transform"] fn inventory_cb_get_bone_world_transform(inst: *mut c_void, bone: i32, io: *mut f32, ip: *mut f32, oo: *mut f32,
-                                             op: *mut f32);
-    #[link_name = "rs_characterinfo_charinfo_get_multi_appearance"] fn inventory_cb_charinfo_get_multi_appearance(info: *mut u8) -> *mut c_void;
     fn inventory_cb_hero_model_prefix(c: Ch) -> *const c_char;
-    #[link_name = "rs_lights_ci_render"] fn inventory_cb_instance_render(inst: *mut c_void, pos: *mut f32, orient: *mut f32, light: *mut u8);
-    #[link_name = "rs_localize_item_name"] fn inventory_cb_localize_item_name(name: *const c_char) -> *mut c_char;
     #[link_name = "rs_ring_format_info"] fn inventory_cb_ring_format_info(item: *mut ItemInfo) -> *mut c_char;
-    #[link_name = "rs_item_create"] fn inventory_cb_item_create(type_: i32) -> *mut ItemInfo;
     #[link_name = "_Z10ui_gr_rectiiiiN2gr4ModeEf"] fn inventory_cb_gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
     #[link_name = "_Z18ui_gr_screen_widthv"] fn inventory_cb_gr_screen_width() -> i32;
     #[link_name = "_Z19ui_gr_screen_heightv"] fn inventory_cb_gr_screen_height() -> i32;
     #[link_name = "_Z14ui_gr_get_clipPiS_S_S_"] fn inventory_cb_gr_get_clip(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32);
     #[link_name = "_ZN2gr11ui_set_clipEiiii"] fn inventory_cb_gr_set_clip(x: i32, y: i32, w: i32, h: i32);
 }
+#[inline(always)]
+unsafe fn inventory_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn inventory_cb_statscreen_refresh_anim(c: Ch) { crate::ui_core::rs_ui_core_statscreen_refresh_anim(c.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_item_is_identified(item: *mut ItemInfo) -> bool { crate::items::rs_item_is_identified(item.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_item_type_is_identified(t: *mut ItemType) -> bool { crate::items::rs_item_type_is_identified(t.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut c_char { crate::localize::rs_localize_string_or_invalid(p.cast()).cast() }
+#[inline(always)]
+unsafe fn inventory_cb_timer_invalidate(t: *mut u32) { crate::mem_time::rs_mem_time_rt_invalidate(t.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_timer_set_timeout(t: *mut u32, ms: i32) { crate::mem_time::rs_mem_time_rt_SetTimeout(t.cast(), ms) }
+#[inline(always)]
+unsafe fn inventory_cb_timer_valid(t: *mut u32) -> bool { crate::mem_time::rs_mem_time_rt_valid(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_timer_elapsed(t: *mut u32) -> bool { crate::mem_time::rs_mem_time_rt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_gametimer_elapsed(t: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const().cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_skill_is_available(skill: i32, c: Ch) -> bool { crate::skill_spell::rs_skill_spell_skill_is_available(skill, c.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_item_get_display_name(buf: *mut c_char, t: *mut ItemType) { crate::items::rs_item_get_display_name(buf, t.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_get_skill(c: Ch, skill: i32) -> f32 { crate::char_harm::stats::rs_char_harm_get_skill(c.cast(), skill) }
+#[inline(always)]
+unsafe fn inventory_cb_character_use_skill(skill: i32, target: *mut c_void, user: Ch) -> bool { crate::skill_spell::rs_skill_spell_character_use_skill(skill, target, user.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_character_meets_item_requirements(c: Ch, t: *mut ItemType) -> bool { crate::items::rs_character_meets_item_requirements(c, t.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_character_equip_item(o1: *mut *mut ItemInfo, o2: *mut *mut ItemInfo, c: Ch, slot: i32, item: *mut ItemInfo) { crate::party_inventory::rs_character_equip_item(o1.cast(), o2.cast(), c, slot, item.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_item_create_by_name(name: *const c_char) -> *mut ItemInfo { crate::items::rs_item_create_by_name(name).cast() }
+#[inline(always)]
+unsafe fn inventory_cb_party_inventory_add_item(item: *mut ItemInfo, count: i32, sort: i32) { crate::party_inventory::rs_party_inventory_add_item(item.cast(), count, sort) }
+#[inline(always)]
+unsafe fn inventory_cb_character_unequip_slot(c: Ch, slot: i32, update_model: bool) -> *mut ItemInfo { crate::party_inventory::rs_character_unequip_slot(c, slot, update_model).cast() }
+#[inline(always)]
+unsafe fn inventory_cb_item_free(item: *mut ItemInfo) { crate::items::rs_item_free(item.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_gr_set_color_ptr(c: *mut c_void) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_matrix_make_identity(m: *mut f32) { crate::matrix::rs_matrix_make_identity(m.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_gr_setup_3d(orient: *mut f32, pos: *mut f32, fov: f32, zbuffer: bool, a5: i32) { crate::gr3d::rs_gr3d_setup_3d(orient.cast_const().cast(), pos.cast_const().cast(), fov, zbuffer, a5) }
+#[inline(always)]
+unsafe fn inventory_cb_ca_render_mesh(pos: *mut f32, orient: *mut f32, light: *mut u8) { crate::ca_mesh::rs_ca_mesh_render_mesh(pos.cast(), orient.cast(), light) }
+#[inline(always)]
+unsafe fn inventory_cb_instance_process(inst: *mut c_void, frametime: f32, culled: bool, lod: i32) { crate::character_instance::rs_ci_process(inst.cast(), frametime, culled, lod) }
+#[inline(always)]
+unsafe fn inventory_cb_get_bone_world_transform(inst: *mut c_void, bone: i32, io: *mut f32, ip: *mut f32, oo: *mut f32, op: *mut f32) { crate::character_instance::rs_ci_get_bone_world_transform(inst.cast(), bone, io.cast(), ip.cast(), oo.cast(), op.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_charinfo_get_multi_appearance(info: *mut u8) -> *mut c_void { crate::characterinfo::rs_characterinfo_charinfo_get_multi_appearance(info).cast() }
+#[inline(always)]
+unsafe fn inventory_cb_instance_render(inst: *mut c_void, pos: *mut f32, orient: *mut f32, light: *mut u8) { crate::lights::rs_lights_ci_render(inst.cast(), pos.cast(), orient.cast(), light.cast()) }
+#[inline(always)]
+unsafe fn inventory_cb_localize_item_name(name: *const c_char) -> *mut c_char { crate::localize::rs_localize_item_name(name.cast()).cast() }
+#[inline(always)]
+unsafe fn inventory_cb_item_create(type_: i32) -> *mut ItemInfo { crate::items::rs_item_create(type_).cast() }
 
 // ---- Accessors ---------------------------------------------------------------------------------------------------------
 

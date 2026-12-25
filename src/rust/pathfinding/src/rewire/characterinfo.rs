@@ -7,7 +7,9 @@ use core::ffi::c_char;
 /// `const char *rs_characterinfo_cb_pool_add_unique(const char *s) { return charinfo_string_pool.AddUnique(s); }`: argument 1 = &charinfo_string_pool; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_pool_add_unique(a0: *mut u8) -> *mut u8 {
-    extern "C" { static mut charinfo_string_pool: u8; fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8; }
+    extern "C" { static mut charinfo_string_pool: u8;  }
+    #[inline(always)]
+    unsafe fn rs_files_sp_add_unique(a0: *mut u8, a1: *mut u8) -> *mut u8 { crate::files::rs_files_sp_add_unique(a0.cast(), a1.cast_const()).cast_mut() }
     rs_files_sp_add_unique(&raw mut charinfo_string_pool, a0)
 }
 
@@ -21,7 +23,8 @@ pub unsafe extern "C" fn rs_characterinfo_cb_pool_add_unique_quoted(a0: *mut u8)
 /// `void rs_characterinfo_cb_print_to_console(const char *text) { print_to_console(text, 0); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_print_to_console(a0: *mut u8) {
-    extern "C" { fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32); }
+    #[inline(always)]
+    unsafe fn rs_engine_misc_print_to_console(a0: *mut u8, a1: i32) { crate::engine_misc::console::rs_engine_misc_print_to_console(a0.cast_const(), a1) }
     rs_engine_misc_print_to_console(a0, 0)
 }
 
@@ -70,14 +73,16 @@ pub unsafe extern "C" fn rs_characterinfo_cb_snd_load(a0: i32) {
 /// `void rs_characterinfo_cb_sound_ref_load(sound_ref *r) { sound_ref_load(r, false); }`: argument 2 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_sound_ref_load(a0: *mut u8) {
-    extern "C" { fn rs_game_sound_sound_ref_load(a0: *mut u8, a1: bool); }
+    #[inline(always)]
+    unsafe fn rs_game_sound_sound_ref_load(a0: *mut u8, a1: bool) { crate::game_sound::rs_game_sound_sound_ref_load(a0.cast(), a1) }
     rs_game_sound_sound_ref_load(a0, false)
 }
 
 /// `int rs_characterinfo_cb_tf_open(TextFile *tf, const char *name) { return tf->Open(name, PATH_ANY); }`: argument 3 = 9999999.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_tf_open(a0: *mut u8, a1: *mut u8) -> i32 {
-    extern "C" { fn rs_file_objects_TextFile_Open(a0: *mut u8, a1: *mut u8, a2: i32) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_Open(a0: *mut u8, a1: *mut u8, a2: i32) -> i32 { crate::file_objects::rs_file_objects_TextFile_Open(a0.cast(), a1.cast_const().cast(), a2) }
     rs_file_objects_TextFile_Open(a0, a1, 9999999)
 }
 
@@ -115,7 +120,8 @@ pub unsafe extern "C" fn rs_characterinfo_cb_tf_parse_float_list(a0: *mut u8, a1
 /// `void rs_characterinfo_cb_tf_read_line(TextFile *tf, char *buf, int size) { tf->ReadLine(buf, size); }`: the result is dropped.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_tf_read_line(a0: *mut u8, a1: *mut u8, a2: i32) {
-    extern "C" { fn rs_parse_strings_ReadLine(a0: *mut u8, a1: *mut u8, a2: i32) -> bool; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ReadLine(a0: *mut u8, a1: *mut u8, a2: i32) -> bool { crate::parse_strings::rs_parse_strings_ReadLine(a0.cast(), a1.cast(), a2) }
     rs_parse_strings_ReadLine(a0, a1, a2);
 }
 
@@ -139,7 +145,8 @@ pub unsafe extern "C" fn rs_characterinfo_cb_error(line: i32, msg: *const c_char
 /// vector3::len as the clang build computes it: the sum and the root in double, rounded once.
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_head_height(ci: *mut u8, tag: i32) -> f32 {
-    extern "C" { fn rs_ci_get_bone_world_transform(ci: *mut u8, b: i32, inst_orient: *mut [f32; 9], inst_pos: *mut [f32; 3], out_orient: *mut [f32; 9], out_pos: *mut [f32; 3]); }
+    #[inline(always)]
+    unsafe fn rs_ci_get_bone_world_transform(ci: *mut u8, b: i32, inst_orient: *mut [f32; 9], inst_pos: *mut [f32; 3], out_orient: *mut [f32; 9], out_pos: *mut [f32; 3]) { crate::character_instance::rs_ci_get_bone_world_transform(ci.cast(), b, inst_orient.cast(), inst_pos.cast(), out_orient.cast(), out_pos.cast()) }
     let mut pos = [0f32; 3];
     let mut orient = [1f32, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
     let mut out_orient = [0f32; 9];
@@ -160,7 +167,8 @@ pub unsafe extern "C" fn rs_characterinfo_cb_heavy_armour(c: *mut u8) -> bool {
 /// `void rs_characterinfo_cb_message_box(const char *title, const char *text, char **buttons) { ui_message_box_show(title, text, -1, -1, 1, buttons, NULL, 1); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_message_box(title: *const u8, text: *const u8, buttons: *mut u8) {
-    extern "C" { fn rs_ui_core_ui_message_box_show(title: *const u8, text: *const u8, x: i32, y: i32, num_buttons: i32, buttons: *mut u8, callback: *const u8, flags: i32); }
+    #[inline(always)]
+    unsafe fn rs_ui_core_ui_message_box_show(title: *const u8, text: *const u8, x: i32, y: i32, num_buttons: i32, buttons: *mut u8, callback: *const u8, flags: i32) { crate::ui_core::rs_ui_core_ui_message_box_show(title.cast(), text.cast(), x, y, num_buttons, buttons.cast(), core::mem::transmute(callback), flags) }
     rs_ui_core_ui_message_box_show(title, text, -1, -1, 1, buttons, core::ptr::null(), 1)
 }
 
@@ -169,12 +177,16 @@ pub unsafe extern "C" fn rs_characterinfo_cb_message_box(title: *const u8, text:
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_parse_table(filename: *const u8) -> *mut u8 {
     extern "C" {
-        fn rs_file_objects_File_ctor(f: *mut u8);
-        fn rs_file_objects_File_dtor(f: *mut u8);
-        fn rs_file_objects_TextFile_ctor(t: *mut u8);
-        fn rs_file_objects_TextFile_dtor(t: *mut u8);
         fn rs_characterinfo_characterinfo_parse_table(tf: *mut u8, filename: *const u8) -> *mut u8;
     }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_ctor(f: *mut u8) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_File_dtor(f: *mut u8) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_ctor(t: *mut u8) { crate::file_objects::rs_file_objects_TextFile_ctor(t.cast()) }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_file_objects_TextFile_dtor(t: *mut u8) { crate::file_objects::rs_file_objects_TextFile_dtor(t.cast()) }
     let mut file = core::mem::MaybeUninit::<[u64; 0x118 / 8]>::uninit();
     let mut text = core::mem::MaybeUninit::<[u64; 0x58 / 8]>::uninit();
     let (f, t) = (file.as_mut_ptr() as *mut u8, text.as_mut_ptr() as *mut u8);
@@ -193,9 +205,11 @@ pub unsafe extern "C" fn rs_characterinfo_cb_reinit_instance(c: *mut u8) {
     extern "C" {
         fn rs_ci_reset_anims(ci: *mut u8, clear_weights: bool);
         fn rs_object_life_fill_locomotion_anims(c: *mut u8);
-        fn rs_ci_clear_state_anims(ci: *mut u8);
-        fn rs_ci_clear_action_anims(ci: *mut u8);
     }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_state_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_state_anims(ci.cast()) }
+    #[inline(always)]
+    unsafe fn rs_ci_clear_action_anims(ci: *mut u8) { crate::character_instance::rs_ci_clear_action_anims(ci.cast()) }
     let inst = c.add(0x328) as *const *mut u8;
     rs_ci_reset_anims(inst.read(), true);
     rs_object_life_fill_locomotion_anims(c);
@@ -213,7 +227,8 @@ pub unsafe extern "C" fn rs_characterinfo_cb_snd_get_handle(name: *const u8, a: 
 /// `void rs_characterinfo_cb_tf_parse_string(TextFile *tf, char *buf, int size) { tf->ParseString(buf, size, '"', '"'); }`
 #[no_mangle]
 pub unsafe extern "C" fn rs_characterinfo_cb_tf_parse_string(tf: *mut u8, buf: *mut c_char, size: i32) {
-    extern "C" { fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut c_char, size: i32, open_quote: c_char, close_quote: c_char) -> i32; }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_parse_strings_ParseString(t: *mut u8, dest: *mut c_char, size: i32, open_quote: c_char, close_quote: c_char) -> i32 { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest, size, open_quote, close_quote) }
     rs_parse_strings_ParseString(tf, buf, size, b'"' as c_char, b'"' as c_char);
 }
 

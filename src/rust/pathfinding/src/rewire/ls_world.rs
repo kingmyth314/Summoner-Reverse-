@@ -6,7 +6,8 @@
 /// `void ls_world_cb_char_extract_angles(Character *c, float *p, float *b, float *h) { c->orient.extract_angles(p, b, h); }`: argument 1 = argument 1 + 0x48.
 #[no_mangle]
 pub unsafe extern "C" fn ls_world_cb_char_extract_angles(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: *mut u8) {
-    extern "C" { fn rs_matrix_extract_angles(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: *mut u8); }
+    #[inline(always)]
+    unsafe fn rs_matrix_extract_angles(a0: *mut u8, a1: *mut u8, a2: *mut u8, a3: *mut u8) { crate::matrix::rs_matrix_extract_angles(a0.cast_const().cast(), a1.cast(), a2.cast(), a3.cast()) }
     rs_matrix_extract_angles(a0.wrapping_offset(0x48), a1, a2, a3)
 }
 
@@ -62,14 +63,18 @@ pub unsafe extern "C" fn ls_world_cb_set_topic_available(a0: *mut u8, a1: *mut u
 /// `bool ls_world_cb_wm_timer_elapsed() { return ls_worldmap1_encounter_timer.elapsed(); }`: argument 1 = &ls_worldmap1_encounter_timer.
 #[no_mangle]
 pub unsafe extern "C" fn ls_world_cb_wm_timer_elapsed() -> bool {
-    extern "C" { static mut ls_worldmap1_encounter_timer: u8; fn rs_mem_time_gt_elapsed(a0: *mut u8) -> bool; }
+    extern "C" { static mut ls_worldmap1_encounter_timer: u8;  }
+    #[inline(always)]
+    unsafe fn rs_mem_time_gt_elapsed(a0: *mut u8) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(a0.cast_const().cast()) }
     rs_mem_time_gt_elapsed(&raw mut ls_worldmap1_encounter_timer)
 }
 
 /// `void ls_world_cb_wm_timer_set_timeout(int ms) { ls_worldmap1_encounter_timer.SetTimeout(ms); }`: argument 1 = &ls_worldmap1_encounter_timer; argument 2 = argument 1.
 #[no_mangle]
 pub unsafe extern "C" fn ls_world_cb_wm_timer_set_timeout(a0: i32) {
-    extern "C" { static mut ls_worldmap1_encounter_timer: u8; fn rs_mem_time_gt_SetTimeout(a0: *mut u8, a1: i32); }
+    extern "C" { static mut ls_worldmap1_encounter_timer: u8;  }
+    #[inline(always)] #[allow(non_snake_case)]
+    unsafe fn rs_mem_time_gt_SetTimeout(a0: *mut u8, a1: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(a0.cast(), a1) }
     rs_mem_time_gt_SetTimeout(&raw mut ls_worldmap1_encounter_timer, a0)
 }
 

@@ -240,8 +240,6 @@ extern "C" {
     #[link_name = "rs_gr3d_scale_by_far_clip"] pub fn gr_scale_by_far_clip(f: f32) -> f32;
     #[link_name = "rs_gr3d_check_normal_facing"] pub fn gr_check_normal_facing(normal: *const V3, point: *const V3) -> bool;
     #[link_name = "rs_vq_v3_rotate"] pub fn vector3_rotate(this: *mut V3, m: *const Mat);
-    #[link_name = "rs_vq_v3_unrotate"] pub fn vector3_unrotate(this: *mut V3, m: *const Mat);
-    #[link_name = "rs_vq_v3_normalize"] pub fn vector3_normalize(this: *mut V3);
     #[link_name = "rs_levelrender_wave_lobj"] pub fn levelrender_wave_lobj(l: *const Lobj, out: *mut V3);
     #[link_name = "rs_levelrender_sum_point_lights"] pub fn levelrender_sum_point_lights(out: *mut V3, pos: *const V3, normal: *const V3, count: i32, lights: *mut *mut c_void) -> i32;
     #[link_name = "_Z30levelrender_face_vertex_colorsP4lobjP8s3d_faceiPfPhP7vector3PiS6_i"]
@@ -260,6 +258,10 @@ extern "C" {
     #[link_name = "rs_allocators_delete_array"] pub fn operator_delete_array(p: *mut c_void);
     #[link_name = "rs_ca_mesh_morph_vertices"] pub fn ca_render_morph_vertices(sm: *mut Submesh);
 }
+#[inline(always)]
+pub unsafe fn vector3_unrotate(this: *mut V3, m: *const Mat) { crate::vecquat::rs_vq_v3_unrotate(this.cast(), m.cast()) }
+#[inline(always)]
+pub unsafe fn vector3_normalize(this: *mut V3) { crate::vecquat::rs_vq_v3_normalize(this.cast()) }
 
 /// A NUL-terminated literal.
 macro_rules! cs {

@@ -363,10 +363,7 @@ extern "C" {
     fn ui_window_cb_gadget_delete(g: *mut UiGadget);
     fn ui_window_cb_gadget_is_owned(g: *mut UiGadget) -> u8;
     #[link_name = "rs_ui_gadget_hit_test"] fn ui_window_cb_gadget_hit_test(g: *mut UiGadget, x: i32, y: i32) -> *mut UiGadget;
-    #[link_name = "rs_ui_gadget_get_screen_x"] fn ui_window_cb_gadget_get_screen_x(g: *mut UiGadget, offset: i32) -> i32;
-    #[link_name = "rs_ui_gadget_get_screen_y"] fn ui_window_cb_gadget_get_screen_y(g: *mut UiGadget, offset: i32) -> i32;
     fn ui_window_cb_gadget_find_nearest(dir: i32, g: *mut UiGadget, x: i32, y: i32);
-    #[link_name = "rs_ui_gadget_clear_focus"] fn ui_window_cb_gadget_clear_focus(g: *mut UiGadget);
     #[link_name = "rs_ui_widgets_el_get_size"] fn ui_window_cb_element_get_size(e: *mut c_void, w: *mut i32, h: *mut i32);
     #[link_name = "rs_ui_widgets_el_init"] fn ui_window_cb_element_init(e: *mut c_void, kind: i32, x: i32, y: i32, w: i32, h: i32, id: i32);
     #[link_name = "rs_ui_widgets_el_dtor"] fn ui_window_cb_element_dtor(e: *mut c_void);
@@ -376,7 +373,6 @@ extern "C" {
     // 2D (through the widescreen wrappers, as the units call them).
     #[link_name = "rs_gr2d_reset_clip"] fn ui_window_cb_gr_reset_clip();
     #[link_name = "rs_gr2d_set_color"] fn ui_window_cb_gr_set_color(r: i32, g: i32, b: i32, a: i32);
-    #[link_name = "rs_gr2d_set_color_ptr"] fn ui_window_cb_gr_set_color_ptr(c: *mut Color);
     fn ui_window_cb_gr_set_color_text();
     fn ui_window_cb_gr_bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32);
     fn ui_window_cb_gr_rect(x: i32, y: i32, w: i32, h: i32);
@@ -385,7 +381,6 @@ extern "C" {
     fn ui_window_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8);
     #[link_name = "rs_gr2d_get_font_height"] fn ui_window_cb_gr_get_font_height(font: i32) -> i32;
     fn ui_window_cb_ui_bitmap_scaled(bm: i32, x: i32, y: i32);
-    #[link_name = "rs_bitmaps_load"] fn ui_window_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32;
     #[link_name = "rs_bitmaps_get_dimensions"] fn ui_window_cb_bm_get_dimensions(bm: i32, w: *mut i32, h: *mut i32);
     #[link_name = "rs_ui_core_ui_get_scale"] fn ui_window_cb_ui_get_scale() -> f32;
     fn ui_window_cb_progress_update(flags: i32);
@@ -408,18 +403,32 @@ extern "C" {
     fn ui_window_cb_mp_send_container_close(c: *mut c_void, num_taken: i32, num_items: i32, items: *mut *mut c_void,
                                             selected: *mut u8);
     fn ui_window_cb_container_num_items(c: *mut c_void) -> i32;
-    #[link_name = "rs_container_get_item"] fn ui_window_cb_container_get_item(c: *mut c_void, i: i32) -> *mut c_void;
-    #[link_name = "rs_container_remove_item"] fn ui_window_cb_container_remove_item(c: *mut c_void, it: *mut c_void);
-    #[link_name = "rs_item_obj_is_gold"] fn ui_window_cb_item_is_gold(it: *mut c_void) -> i32;
     fn ui_window_cb_item_count(it: *mut c_void) -> i32;
     fn ui_window_cb_item_display_name(buf: *mut u8, it: *mut c_void);
-    #[link_name = "rs_item_obj_pickup"] fn ui_window_cb_item_obj_pickup(it: *mut c_void, flag: i32);
     fn ui_window_cb_party_inventory_sort();
     #[link_name = "rs_game_misc_obj_mark_for_delete"] fn ui_window_cb_obj_mark_for_delete(o: *mut c_void);
     fn ui_window_cb_message_one();
     fn ui_window_cb_message_many(picked: i32);
     fn ui_window_cb_interface_close_to_play();
 }
+#[inline(always)]
+unsafe fn ui_window_cb_gadget_get_screen_x(g: *mut UiGadget, offset: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_x(g.cast(), offset) }
+#[inline(always)]
+unsafe fn ui_window_cb_gadget_get_screen_y(g: *mut UiGadget, offset: i32) -> i32 { crate::ui_gadget::rs_ui_gadget_get_screen_y(g.cast(), offset) }
+#[inline(always)]
+unsafe fn ui_window_cb_gadget_clear_focus(g: *mut UiGadget) { crate::ui_gadget::rs_ui_gadget_clear_focus(g.cast()) }
+#[inline(always)]
+unsafe fn ui_window_cb_gr_set_color_ptr(c: *mut Color) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
+#[inline(always)]
+unsafe fn ui_window_cb_bm_load(name: *const c_char, path_id: i32, unk: i32) -> i32 { crate::bitmaps::rs_bitmaps_load(name.cast(), path_id, unk) }
+#[inline(always)]
+unsafe fn ui_window_cb_container_get_item(c: *mut c_void, i: i32) -> *mut c_void { crate::objects::rs_container_get_item(c.cast(), i).cast() }
+#[inline(always)]
+unsafe fn ui_window_cb_container_remove_item(c: *mut c_void, it: *mut c_void) { crate::objects::rs_container_remove_item(c.cast(), it.cast()) }
+#[inline(always)]
+unsafe fn ui_window_cb_item_is_gold(it: *mut c_void) -> i32 { crate::objects::rs_item_obj_is_gold(it.cast()) }
+#[inline(always)]
+unsafe fn ui_window_cb_item_obj_pickup(it: *mut c_void, flag: i32) { crate::party_inventory::rs_item_obj_pickup(it.cast(), flag) }
 
 #[inline(always)]
 unsafe fn res() -> isize {

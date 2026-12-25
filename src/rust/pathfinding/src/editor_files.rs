@@ -432,17 +432,13 @@ use crate::glue::cfmt::{atoi, sprintf};
 
 // The public C++ names (mangled).
 extern "C" {
-    #[link_name = "rs_allocators_new"] fn op_new(n: usize) -> *mut c_void;
     #[link_name = "rs_allocators_delete"] fn op_delete(p: *mut c_void);
-    #[link_name = "rs_gr2d_color_set"] fn Color_set(c: *mut c_void, r: c_int, g: c_int, b: c_int, a: c_int);
     #[link_name = "rs_gr2d_get_string_size"] fn gr_get_string_size(w: *mut c_int, h: *mut c_int, s: *const c_char, len: c_int, font: c_int);
     #[link_name = "rs_gr2d_split_str"] fn gr_split_str(lens: *mut c_int, offs: *mut c_int, s: *const c_char, max_w: c_int, max_lines: c_int, ignore: c_char, font: c_int) -> c_int;
     #[link_name = "rs_gr2d_screen_width"] fn gr_screen_width() -> c_int;
     #[link_name = "rs_gr2d_screen_height"] fn gr_screen_height() -> c_int;
     #[link_name = "rs_ctor_ui_window"] fn ui_window_ctor(w: *mut c_void);
     #[link_name = "rs_ui_window_init"] fn ui_window_init(w: *mut c_void, x: c_int, y: c_int, wd: c_int, h: c_int, id: c_int, flags: c_int);
-    #[link_name = "rs_ui_window_dtor"] fn ui_window_dtor(w: *mut c_void);
-    #[link_name = "rs_ui_window_is_disabled"] fn ui_window_is_disabled(w: *mut c_void) -> bool;
     #[link_name = "rs_ctor_ui_static"] fn ui_static_ctor(s: *mut c_void);
     #[link_name = "rs_ui_gadget_static_create"] fn ui_static_create(s: *mut c_void, parent: *mut c_void, x: c_int, y: c_int, w: c_int, h: c_int, id: c_int, owned: bool);
     #[link_name = "rs_ui_gadget_static_set_text"] fn ui_static_set_text(s: *mut c_void, t: *const c_char);
@@ -454,13 +450,9 @@ extern "C" {
     #[link_name = "rs_ui_widgets_el_set_visible"] fn ui_element_set_visible(e: *mut c_void, v: bool);
     #[link_name = "rs_ui_widgets_el_set_enabled"] fn ui_element_set_enabled(e: *mut c_void, v: bool);
     #[link_name = "rs_ui_widgets_el_set_disabled"] fn ui_element_set_disabled(e: *mut c_void, v: bool);
-    #[link_name = "rs_ui_gadget_set_focus"] fn ui_gadget_set_focus(g: *mut c_void);
     #[link_name = "rs_ui_gadget_is_shown"] fn ui_gadget_is_shown(g: *mut c_void) -> bool;
     #[link_name = "rs_ui_widgets_cb_is_checked"] fn ui_checkbox_is_checked(c: *mut c_void) -> bool;
     #[link_name = "rs_ui_widgets_cb_set_checked"] fn ui_checkbox_set_checked(c: *mut c_void, v: bool);
-    #[link_name = "rs_ui_widgets_ib_get_text"] fn ui_inputbox_get_text(i: *mut c_void) -> *mut c_char;
-    #[link_name = "rs_ui_widgets_ib_set_text"] fn ui_inputbox_set_text(i: *mut c_void, t: *const c_char) -> c_int;
-    #[link_name = "rs_game_misc_cutscene_script_table"] fn cutscene_script_table() -> *mut c_char;
     #[link_name = "rs_game_misc_cutscene_script_is_active"] fn cutscene_script_is_active() -> bool;
     #[link_name = "rs_game_misc_cutscene_script_unload"] fn cutscene_script_unload();
     #[link_name = "rs_path_assets_cutscene_script_load"] fn cutscene_script_load(name: *const c_char) -> bool;
@@ -468,51 +460,101 @@ extern "C" {
     #[link_name = "rs_cutscene_set_data_path"] fn cutscene_set_data_path(c: *mut c_void, name: *const c_char) -> c_int;
     #[link_name = "rs_ls_common_level_script_reload"] fn level_script_reload();
     #[link_name = "rs_ui_widgets_pop_group"] fn ui_pop_group();
-    #[link_name = "rs_camera_set_target"] fn camera_set_target(cam: *mut c_void, c: *mut c_void);
     #[link_name = "rs_level_load_game_pause"] fn game_pause(a: c_int, b: c_int);
-    #[link_name = "rs_character_is_serpent_part"] fn character_is_serpent_part(c: *mut c_void) -> bool;
-    #[link_name = "rs_char_records_get_name"] fn Character_get_name(c: *mut c_void) -> *mut c_char;
-    #[link_name = "rs_char_records_get_team"] fn Character_get_team(c: *mut c_void) -> c_int;
-    #[link_name = "rs_files_sp_add"] fn StringPool_Add(p: *mut c_void, s: *const c_char) -> *mut c_char;
-    #[link_name = "rs_characterinfo_charinfo_find_move_any"] fn charinfo_find_move_any(info: *mut c_void, anim: c_int, loaded: bool) -> *mut c_void;
     #[link_name = "rs_item_type_find"] fn item_type_find(name: *const c_char) -> c_int;
-    #[link_name = "rs_characterinfo_charinfo_find_move"] fn charinfo_find_move(info: *mut c_void, cat: c_int, id: c_int, loaded: bool) -> *mut c_void;
     #[link_name = "rs_path_assets_charinfo_load_script_anim"] fn charinfo_load_script_anim(info: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_file_find_files"] fn file_find_files(list: *mut c_void, path_id: c_int, pattern: *const c_char, flags: c_int, cb: *const c_void);
     #[link_name = "rs_parse_strings_int_to_string"] fn int_to_string(buf: *mut c_char, size: c_int, v: c_int) -> *mut c_char;
-    #[link_name = "rs_item_create_weapon"] fn item_create_weapon(t: c_int) -> *mut c_void;
-    #[link_name = "rs_character_equip_item"] fn character_equip_item(o1: *mut *mut c_void, o2: *mut *mut c_void, c: *mut c_void, slot: c_int, item: *mut c_void);
-    #[link_name = "rs_item_free"] fn item_free(i: *mut c_void);
     #[link_name = "rs_ls_common_str_copy_append_32"] fn str_copy_append_32(out: *mut c_char, base: *const c_char, suffix: *const c_char);
     #[link_name = "rs_ls_common_filename_has_cscript_suffix"] fn filename_has_cscript_suffix(name: *const c_char) -> bool;
-    #[link_name = "rs_goals_doors_door_from_lobj"] fn door_from_lobj(l: *mut c_void) -> *mut c_void;
-    #[link_name = "rs_allocators_NoRlsAllocPool_Alloc"] fn NoRlsAllocPool_Alloc(p: *mut c_void, n: c_int) -> *mut c_void;
-    #[link_name = "rs_allocators_NoRlsAllocPool_Init"] fn NoRlsAllocPool_Init(p: *mut c_void, buf: *mut c_void, n: c_int);
     #[link_name = "rs_parse_strings_vector3_to_cstr"] fn vector3_to_cstr(buf: *mut c_char, n: c_int, v: *const c_void, prec: c_int);
     #[link_name = "rs_parse_strings_matrix3_to_cstr"] fn matrix3_to_cstr(buf: *mut c_char, n: c_int, m: *const c_void, prec: c_int);
-    #[link_name = "rs_matrix_set_from_angles"] fn matrix_set_from_angles(m: *mut c_void, p: f32, b: f32, h: f32);
     // File, TextFile (device 1's public constructors and destructors)
-    #[link_name = "rs_file_objects_File_ctor"] fn File_ctor(f: *mut c_void);
-    #[link_name = "rs_file_objects_File_dtor"] fn File_dtor(f: *mut c_void);
-    #[link_name = "rs_vfile_File_find"] fn File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool;
     #[link_name = "rs_vfile_File_get_attributes"] fn File_get_attributes(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_open"] fn File_open(f: *mut c_void, name: *const c_char, mode: c_int, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_close"] fn File_close(f: *mut c_void) -> c_int;
-    #[link_name = "rs_vfile_File_write_line"] fn File_write_line(f: *mut c_void, text: *const c_char, len: c_int);
-    #[link_name = "rs_vfile_File_Delete"] fn File_Delete(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_vfile_File_make_backup"] fn File_make_backup(f: *mut c_void, new_name: *const c_char, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_file_objects_TextFile_ctor"] fn TextFile_ctor(t: *mut c_void);
-    #[link_name = "rs_file_objects_TextFile_dtor"] fn TextFile_dtor(t: *mut c_void);
-    #[link_name = "rs_file_objects_TextFile_Open"] fn TextFile_Open(t: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
-    #[link_name = "rs_parse_strings_Close"] fn TextFile_Close(t: *mut c_void);
-    #[link_name = "rs_parse_strings_ReadLine"] fn TextFile_ReadLine(t: *mut c_void, dest: *mut c_char, n: c_int) -> bool;
-    #[link_name = "rs_parse_strings_SkipTo"] fn TextFile_SkipTo(t: *mut c_void, s: *const c_char, stop: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_Accept"] fn TextFile_Accept(t: *mut c_void, s: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_Expect"] fn TextFile_Expect(t: *mut c_void, s: *const c_char);
-    #[link_name = "rs_parse_strings_Peek"] fn TextFile_Peek(t: *mut c_void, s: *const c_char) -> bool;
-    #[link_name = "rs_parse_strings_ParseInt"] fn TextFile_ParseInt(t: *mut c_void) -> c_int;
-    #[link_name = "rs_parse_strings_ParseString"] fn TextFile_ParseString(t: *mut c_void, dest: *mut c_char, n: c_int, open: c_char, close: c_char) -> c_int;
 }
+#[inline(always)]
+unsafe fn op_new(n: usize) -> *mut c_void { crate::allocators::rs_allocators_new(n as _) }
+#[inline(always)]
+unsafe fn Color_set(c: *mut c_void, r: c_int, g: c_int, b: c_int, a: c_int) { crate::gr2d::rs_gr2d_color_set(c.cast(), r, g, b, a) }
+#[inline(always)]
+unsafe fn ui_window_dtor(w: *mut c_void) { crate::ui_window::rs_ui_window_dtor(w.cast()) }
+#[inline(always)]
+unsafe fn ui_window_is_disabled(w: *mut c_void) -> bool { crate::ui_window::rs_ui_window_is_disabled(w.cast()) }
+#[inline(always)]
+unsafe fn ui_gadget_set_focus(g: *mut c_void) { crate::ui_gadget::rs_ui_gadget_set_focus(g.cast()) }
+#[inline(always)]
+unsafe fn ui_inputbox_get_text(i: *mut c_void) -> *mut c_char { crate::ui_widgets::rs_ui_widgets_ib_get_text(i).cast() }
+#[inline(always)]
+unsafe fn ui_inputbox_set_text(i: *mut c_void, t: *const c_char) -> c_int { crate::ui_widgets::rs_ui_widgets_ib_set_text(i, t.cast()) }
+#[inline(always)]
+unsafe fn cutscene_script_table() -> *mut c_char { crate::game_misc::cutscene::rs_game_misc_cutscene_script_table().cast() }
+#[inline(always)]
+unsafe fn camera_set_target(cam: *mut c_void, c: *mut c_void) { crate::camera::rs_camera_set_target(cam.cast(), c) }
+#[inline(always)]
+unsafe fn character_is_serpent_part(c: *mut c_void) -> bool { crate::boss_ai::rs_character_is_serpent_part(c.cast()) }
+#[inline(always)]
+unsafe fn Character_get_name(c: *mut c_void) -> *mut c_char { crate::char_records::game::rs_char_records_get_name(c.cast()) }
+#[inline(always)]
+unsafe fn Character_get_team(c: *mut c_void) -> c_int { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+#[inline(always)]
+unsafe fn StringPool_Add(p: *mut c_void, s: *const c_char) -> *mut c_char { crate::files::rs_files_sp_add(p.cast(), s.cast()).cast() }
+#[inline(always)]
+unsafe fn charinfo_find_move_any(info: *mut c_void, anim: c_int, loaded: bool) -> *mut c_void { crate::characterinfo::rs_characterinfo_charinfo_find_move_any(info.cast(), anim, loaded).cast() }
+#[inline(always)]
+unsafe fn charinfo_find_move(info: *mut c_void, cat: c_int, id: c_int, loaded: bool) -> *mut c_void { crate::characterinfo::rs_characterinfo_charinfo_find_move(info.cast(), cat, id, loaded).cast() }
+#[inline(always)]
+unsafe fn file_find_files(list: *mut c_void, path_id: c_int, pattern: *const c_char, flags: c_int, cb: *const c_void) { crate::vfile::rs_vfile_file_find_files(list.cast(), path_id, pattern.cast(), flags, core::mem::transmute(cb)) }
+#[inline(always)]
+unsafe fn item_create_weapon(t: c_int) -> *mut c_void { crate::items::rs_item_create_weapon(t).cast() }
+#[inline(always)]
+unsafe fn character_equip_item(o1: *mut *mut c_void, o2: *mut *mut c_void, c: *mut c_void, slot: c_int, item: *mut c_void) { crate::party_inventory::rs_character_equip_item(o1.cast(), o2.cast(), c.cast(), slot, item.cast()) }
+#[inline(always)]
+unsafe fn item_free(i: *mut c_void) { crate::items::rs_item_free(i.cast()) }
+#[inline(always)]
+unsafe fn door_from_lobj(l: *mut c_void) -> *mut c_void { crate::goals_doors::rs_goals_doors_door_from_lobj(l.cast()).cast() }
+#[inline(always)]
+unsafe fn NoRlsAllocPool_Alloc(p: *mut c_void, n: c_int) -> *mut c_void { crate::allocators::rs_allocators_NoRlsAllocPool_Alloc(p.cast(), n) }
+#[inline(always)]
+unsafe fn NoRlsAllocPool_Init(p: *mut c_void, buf: *mut c_void, n: c_int) { crate::allocators::rs_allocators_NoRlsAllocPool_Init(p.cast(), buf, n) }
+#[inline(always)]
+unsafe fn matrix_set_from_angles(m: *mut c_void, p: f32, b: f32, h: f32) { crate::matrix::rs_matrix_set_from_angles(m.cast(), p, b, h) }
+#[inline(always)]
+unsafe fn File_ctor(f: *mut c_void) { crate::file_objects::rs_file_objects_File_ctor(f.cast()) }
+#[inline(always)]
+unsafe fn File_dtor(f: *mut c_void) { crate::file_objects::rs_file_objects_File_dtor(f.cast()) }
+#[inline(always)]
+unsafe fn File_find(f: *mut c_void, name: *const c_char, path_id: c_int) -> bool { crate::vfile::rs_vfile_File_find(f.cast(), name.cast(), path_id) }
+#[inline(always)]
+unsafe fn File_open(f: *mut c_void, name: *const c_char, mode: c_int, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_open(f.cast(), name.cast(), mode, path_id) }
+#[inline(always)]
+unsafe fn File_close(f: *mut c_void) -> c_int { crate::vfile::rs_vfile_File_close(f.cast()) }
+#[inline(always)]
+unsafe fn File_write_line(f: *mut c_void, text: *const c_char, len: c_int) { crate::vfile::rs_vfile_File_write_line(f.cast(), text.cast(), len) }
+#[inline(always)]
+unsafe fn File_Delete(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_Delete(f.cast(), name.cast(), path_id) }
+#[inline(always)]
+unsafe fn File_make_backup(f: *mut c_void, new_name: *const c_char, name: *const c_char, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_make_backup(f.cast(), new_name.cast(), name.cast(), path_id) }
+#[inline(always)]
+unsafe fn TextFile_ctor(t: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_ctor(t.cast()) }
+#[inline(always)]
+unsafe fn TextFile_dtor(t: *mut c_void) { crate::file_objects::rs_file_objects_TextFile_dtor(t.cast()) }
+#[inline(always)]
+unsafe fn TextFile_Open(t: *mut c_void, name: *const c_char, path_id: c_int) -> c_int { crate::file_objects::rs_file_objects_TextFile_Open(t.cast(), name, path_id) }
+#[inline(always)]
+unsafe fn TextFile_Close(t: *mut c_void) { crate::parse_strings::rs_parse_strings_Close(t.cast()) }
+#[inline(always)]
+unsafe fn TextFile_ReadLine(t: *mut c_void, dest: *mut c_char, n: c_int) -> bool { crate::parse_strings::rs_parse_strings_ReadLine(t.cast(), dest, n) }
+#[inline(always)]
+unsafe fn TextFile_SkipTo(t: *mut c_void, s: *const c_char, stop: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_SkipTo(t.cast(), s, stop) }
+#[inline(always)]
+unsafe fn TextFile_Accept(t: *mut c_void, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Accept(t.cast(), s) }
+#[inline(always)]
+unsafe fn TextFile_Expect(t: *mut c_void, s: *const c_char) { crate::parse_strings::rs_parse_strings_Expect(t.cast(), s) }
+#[inline(always)]
+unsafe fn TextFile_Peek(t: *mut c_void, s: *const c_char) -> bool { crate::parse_strings::rs_parse_strings_Peek(t.cast(), s) }
+#[inline(always)]
+unsafe fn TextFile_ParseInt(t: *mut c_void) -> c_int { crate::parse_strings::rs_parse_strings_ParseInt(t.cast()) }
+#[inline(always)]
+unsafe fn TextFile_ParseString(t: *mut c_void, dest: *mut c_char, n: c_int, open: c_char, close: c_char) -> c_int { crate::parse_strings::rs_parse_strings_ParseString(t.cast(), dest, n, open, close) }
 
 // ---- Small helpers ------------------------------------------------------------------------------------------------------
 

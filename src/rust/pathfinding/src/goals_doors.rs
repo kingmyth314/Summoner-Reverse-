@@ -306,28 +306,19 @@ mod game {
         fn goals_doors_cb_nw_addr_equal(a: *const u8, b: *const c_void, check_port: bool) -> i32;
         #[link_name = "rs_handle_to_index"] fn goals_doors_cb_handle_to_index(h: i32) -> i32;
         #[link_name = "rs_obj_from_handle"] fn goals_doors_cb_obj_from_handle(h: i32) -> P;
-        #[link_name = "rs_player_from_handle"] fn goals_doors_cb_player_from_handle(h: i32) -> P;
         #[link_name = "rs_player_is_leader"] fn goals_doors_cb_player_is_leader(p: P) -> bool;
         fn goals_doors_cb_mp_broadcast_packet(data: *mut u8, len: i32, skip_flagged: bool);
         fn goals_doors_cb_multi_send_packet(data: *mut u8, len: i32, to: P, flush: bool);
         #[link_name = "rs_ai_is_mode"] fn goals_doors_cb_is_mode(ai: P, mode: i32, sub: i32) -> bool;
         #[link_name = "rs_ai_is_casting"] fn goals_doors_cb_is_casting(ai: P) -> bool;
         #[link_name = "rs_ai_is_combat_e_or_sneak_attack"] fn goals_doors_cb_is_combat_e_or_sneak_attack(ai: P) -> bool;
-        #[link_name = "rs_ai_path_get_destination"] fn goals_doors_cb_path_get_destination(ai: P, out: *mut f32) -> bool;
         #[link_name = "rs_ai_can_backstab_target"] fn goals_doors_cb_can_backstab_target(ai: P, t: P) -> bool;
         #[link_name = "rs_living_from_handle"] fn goals_doors_cb_living_from_handle(h: i32) -> P;
         #[link_name = "rs_game_misc_cutscene_script_is_active"] fn goals_doors_cb_cutscene_script_is_active() -> bool;
-        #[link_name = "rs_char_records_get_team"] fn goals_doors_cb_get_team(c: P) -> i32;
-        #[link_name = "rs_char_harm_has_status"] fn goals_doors_cb_has_status(c: P, id: i32) -> bool;
         #[link_name = "rs_obj_is_dead_type"] fn goals_doors_cb_is_dead_type(c: P) -> bool;
         #[link_name = "rs_char_motion_is_rider"] fn goals_doors_cb_is_rider(c: P) -> bool;
-        #[link_name = "rs_char_motion_get_mount"] fn goals_doors_cb_get_mount(c: P) -> P;
-        #[link_name = "rs_char_motion_set_6ac"] fn goals_doors_cb_set_6ac(c: P, v: f32);
         #[link_name = "rs_char_motion_set_locomotion_speed"] fn goals_doors_cb_set_locomotion_speed(c: P, v: f32);
-        #[link_name = "rs_char_motion_find_ground"] fn goals_doors_cb_find_ground(c: P);
         fn goals_doors_cb_session_time() -> f32;
-        #[link_name = "rs_ai_path_free"] fn goals_doors_cb_ai_path_free(path: P);
-        #[link_name = "rs_char_motion_set_speed_scale"] fn goals_doors_cb_set_speed_scale(c: P, speed: f32, now: bool);
         fn goals_doors_cb_goal_do_attack(ai: P, target: i32, flags: u32);
         fn goals_doors_cb_goal_do_follow(ai: P, target: i32);
         fn goals_doors_cb_goal_do_approach_party(ai: P, target: i32);
@@ -353,17 +344,41 @@ mod game {
         fn goals_doors_cb_srv_req_unknown(ty: i32);
         fn goals_doors_cb_two_stage_get(open: *mut bool, locked: *mut bool, l: P);
         fn goals_doors_cb_two_stage_set(open: bool, locked: bool, l: P);
-        #[link_name = "rs_mem_time_gt_GetElapsedTime"] fn goals_doors_cb_timer_elapsed_time(t: P) -> i32;
-        #[link_name = "rs_mem_time_gt_SetTimeout"] fn goals_doors_cb_timer_set(t: P, ms: i32);
         fn goals_doors_cb_sound_play_3d_at(handle: i32, pos: *const f32);
         fn goals_doors_cb_level_script_use(name: *const c_char);
         #[link_name = "rs_pf_cells_in_box"] fn goals_doors_cb_pf_cells_in_box(layer: i32, size: i32, pt: *const f32, half: f32) -> i32;
-        #[link_name = "rs_game_misc_lobj_raycast"] fn goals_doors_cb_lobj_raycast(index: i32, ray: *mut u8, hit: *mut u8, clear: bool);
-        #[link_name = "rs_pf_point_is_navigable"] fn goals_doors_cb_pf_point_is_navigable(pos: *const f32, size: i32, layer: i32) -> bool;
         #[link_name = "rs_pf_layer_from_edges"] fn goals_doors_cb_pf_layer_from_edges(a: i32, b: i32, pos: *const f32) -> i32;
-        #[link_name = "rs_vq_q_slerp"] fn goals_doors_cb_quaternion_slerp(out: *mut u8, a: *const u8, b: *const u8, t: f32);
-        #[link_name = "rs_vq_q_to_matrix_b"] fn goals_doors_cb_quaternion_to_matrix_b(q: *const u8, out: *mut u8);
     }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_player_from_handle(h: i32) -> P { crate::player::rs_player_from_handle(h).cast() }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_path_get_destination(ai: P, out: *mut f32) -> bool { crate::ai::rs_ai_path_get_destination(ai, out.cast()) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_get_team(c: P) -> i32 { crate::char_records::game::rs_char_records_get_team(c.cast()) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_has_status(c: P, id: i32) -> bool { crate::char_harm::status::rs_char_harm_has_status(c.cast(), id) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_get_mount(c: P) -> P { crate::char_motion::rs_char_motion_get_mount(c.cast()).cast() }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_set_6ac(c: P, v: f32) { crate::char_motion::rs_char_motion_set_6ac(c.cast(), v) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_find_ground(c: P) { crate::char_motion::rs_char_motion_find_ground(c.cast()) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_ai_path_free(path: P) { crate::search::rs_ai_path_free(path.cast()) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_set_speed_scale(c: P, speed: f32, now: bool) { crate::char_motion::rs_char_motion_set_speed_scale(c.cast(), speed, now) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_timer_elapsed_time(t: P) -> i32 { crate::mem_time::rs_mem_time_gt_GetElapsedTime(t.cast_const().cast()) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_timer_set(t: P, ms: i32) { crate::mem_time::rs_mem_time_gt_SetTimeout(t.cast(), ms) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_lobj_raycast(index: i32, ray: *mut u8, hit: *mut u8, clear: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(index, ray.cast(), hit.cast(), clear) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_pf_point_is_navigable(pos: *const f32, size: i32, layer: i32) -> bool { crate::pfgeom::rs_pf_point_is_navigable(pos.cast(), size, layer) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_quaternion_slerp(out: *mut u8, a: *const u8, b: *const u8, t: f32) { crate::vecquat::rs_vq_q_slerp(out.cast(), a.cast(), b.cast(), t) }
+    #[inline(always)]
+    unsafe fn goals_doors_cb_quaternion_to_matrix_b(q: *const u8, out: *mut u8) { crate::vecquat::rs_vq_q_to_matrix_b(q.cast(), out.cast()) }
 
     // ---- Small helpers -----------------------------------------------------------------------------------------------
     #[inline(always)]

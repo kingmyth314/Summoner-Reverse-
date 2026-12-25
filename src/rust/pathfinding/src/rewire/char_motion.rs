@@ -15,7 +15,8 @@ pub unsafe extern "C" fn char_motion_cb_conversation_is_idle() -> bool {
 /// `bool char_motion_cb_cull_sphere(const vector3 *pos, float radius) { return gr_cull_sphere(pos, radius, 0); }`: argument 3 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn char_motion_cb_cull_sphere(a0: *mut u8, a1: f32) -> bool {
-    extern "C" { fn rs_gr3d_cull_sphere(a0: *mut u8, a1: f32, a2: bool) -> bool; }
+    #[inline(always)]
+    unsafe fn rs_gr3d_cull_sphere(a0: *mut u8, a1: f32, a2: bool) -> bool { crate::gr3d::rs_gr3d_cull_sphere(a0.cast_const().cast(), a1, a2) }
     rs_gr3d_cull_sphere(a0, a1, false)
 }
 
@@ -57,14 +58,16 @@ pub unsafe extern "C" fn char_motion_cb_fx_is_finished(a0: i32) -> bool {
 /// `void char_motion_cb_process(character_instance *i, float dt) { i->process(dt, false, 0); }`: argument 3 = 0; argument 4 = 0.
 #[no_mangle]
 pub unsafe extern "C" fn char_motion_cb_process(a0: *mut u8, a1: f32) {
-    extern "C" { fn rs_ci_process(a0: *mut u8, a1: f32, a2: bool, a3: i32); }
+    #[inline(always)]
+    unsafe fn rs_ci_process(a0: *mut u8, a1: f32, a2: bool, a3: i32) { crate::character_instance::rs_ci_process(a0.cast(), a1, a2, a3) }
     rs_ci_process(a0, a1, false, 0)
 }
 
 /// `void char_motion_cb_raycast(int index, lobj_ray *ray, lobj_hit *hit) { lobj_raycast(index, ray, hit, true); }`: argument 4 = 1.
 #[no_mangle]
 pub unsafe extern "C" fn char_motion_cb_raycast(a0: i32, a1: *mut u8, a2: *mut u8) {
-    extern "C" { fn rs_game_misc_lobj_raycast(a0: i32, a1: *mut u8, a2: *mut u8, a3: bool); }
+    #[inline(always)]
+    unsafe fn rs_game_misc_lobj_raycast(a0: i32, a1: *mut u8, a2: *mut u8, a3: bool) { crate::game_misc::lobj::rs_game_misc_lobj_raycast(a0, a1.cast(), a2.cast(), a3) }
     rs_game_misc_lobj_raycast(a0, a1, a2, true)
 }
 
@@ -95,7 +98,8 @@ pub unsafe extern "C" fn char_motion_cb_snd_get_frequency(a0: i32, a1: *mut u8) 
 /// `int char_motion_cb_fx_attach(const char *effect, int handle) { return fx_attach_to_character(effect, handle, -1, -1, 0, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_motion_cb_fx_attach(effect: *const u8, handle: i32) -> i32 {
-    extern "C" { fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_fx_fx_attach_to_character(effect: *const u8, h: i32, tag: i32, source: i32, a: bool, b: bool) -> i32 { crate::fx::rs_fx_fx_attach_to_character(effect.cast(), h, tag, source, a, b) }
     rs_fx_fx_attach_to_character(effect, handle, -1, -1, false, false)
 }
 
@@ -163,7 +167,8 @@ pub unsafe extern "C" fn char_motion_cb_print_blend(name: *const c_char, blend: 
 /// `void char_motion_cb_raycast_draw_lists(lobj_ray *ray, lobj_hit *hit, int *index, bool *blocked) { lobj_raycast_draw_lists(ray, hit, index, blocked, 0); }`
 #[no_mangle]
 pub unsafe extern "C" fn char_motion_cb_raycast_draw_lists(ray: *mut u8, hit: *mut u8, index: *mut u8, blocked: *mut u8) {
-    extern "C" { fn rs_scene_effects_lobj_raycast_draw_lists(ray: *mut u8, hit: *mut u8, index: *mut u8, stage: *mut u8, attach_only: bool) -> i32; }
+    #[inline(always)]
+    unsafe fn rs_scene_effects_lobj_raycast_draw_lists(ray: *mut u8, hit: *mut u8, index: *mut u8, stage: *mut u8, attach_only: bool) -> i32 { crate::scene_effects::rs_scene_effects_lobj_raycast_draw_lists(ray, hit.cast(), index.cast(), stage.cast(), attach_only) }
     rs_scene_effects_lobj_raycast_draw_lists(ray, hit, index, blocked, false);
 }
 

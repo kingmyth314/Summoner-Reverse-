@@ -354,26 +354,18 @@ extern "C" {
     #[link_name = "rs_level_load_FrameEnd"] pub fn game_misc_cb_frame_end();
     // GameTimer (vsdk/os/timestamp.cpp)
     #[link_name = "rs_mem_time_gt_invalidate"] pub fn game_misc_cb_timer_invalidate(t: *mut i32);
-    #[link_name = "rs_mem_time_gt_valid"] pub fn game_misc_cb_timer_valid(t: *mut i32) -> bool;
-    #[link_name = "rs_mem_time_gt_elapsed"] pub fn game_misc_cb_timer_elapsed(t: *mut i32) -> bool;
     // handle slots
     #[link_name = "rs_game_misc_effect_stream_flush"] pub fn game_misc_cb_effect_stream_flush();
     // containers
     pub fn game_misc_cb_container_deinit(c: *mut u8);
     #[link_name = "rs_engine_misc_frand_range"] pub fn game_misc_cb_frand_range(lo: f32, hi: f32) -> f32;
-    #[link_name = "rs_item_type_find"] pub fn game_misc_cb_item_type_find(name: *const u8) -> i32;
     #[link_name = "rs_obj_link_new"] pub fn game_misc_cb_obj_link_new(c: *mut u8, kind: i32);
-    #[link_name = "rs_matrix_set_from_axis_angle"] pub fn game_misc_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32);
     // cutscene scripts and characters
-    #[link_name = "rs_character_equip_item"] pub fn game_misc_cb_character_equip_item(old1: *mut *mut c_void, old2: *mut *mut c_void, c: *mut Character, slot: i32,
-                                             item: *mut c_void);
     pub fn game_misc_cb_character_unequip_slot(c: *mut Character, slot: i32) -> *mut c_void;
-    #[link_name = "rs_item_free"] pub fn game_misc_cb_item_free(item: *mut c_void);
     pub fn game_misc_cb_living_sentinel() -> *mut Character;
     pub fn game_misc_cb_char_live_next(c: *mut Character) -> *mut Character;
     pub fn game_misc_cb_char_start_navpoint(c: *mut Character) -> *mut navpoint;
     pub fn game_misc_cb_char_type(c: *mut Character) -> i32;
-    #[link_name = "rs_char_records_deinit"] pub fn game_misc_cb_char_deinit(c: *mut Character);
     pub fn game_misc_cb_char_cutscene_object(c: *mut Character) -> i32;
     pub fn game_misc_cb_char_set_cutscene_object(c: *mut Character, v: i32);
     pub fn game_misc_cb_char_flags(c: *mut Character) -> u32;
@@ -385,7 +377,6 @@ extern "C" {
     #[link_name = "rs_ls_common_script_entry_jump_to_sequence"] pub fn game_misc_cb_script_entry_jump_to_sequence(so: *mut script_object, c: *mut Character);
     pub fn game_misc_cb_cutscene_stringpool_reset();
     pub fn game_misc_cb_camera_target_cur_character();
-    #[link_name = "rs_living_from_handle"] pub fn game_misc_cb_living_from_handle(h: i32) -> *mut Character;
     pub fn game_misc_cb_cutscene_sequence_started() -> bool;
     // effect streamer
     #[link_name = "rs_effect_mem_effects_get_num_bases"] pub fn game_misc_cb_effects_get_num_bases() -> i32;
@@ -402,8 +393,6 @@ extern "C" {
     #[link_name = "rs_effect_mem_effects_find_base"] pub fn game_misc_cb_effects_find_base(name: *const u8) -> i32;
     #[link_name = "rs_effect_mem_effect_base_alloc_stream_buffer"] pub fn game_misc_cb_effect_base_alloc_stream_buffer(i: i32) -> *mut u8;
     #[link_name = "rs_effect_mem_effect_base_finish_stream"] pub fn game_misc_cb_effect_base_finish_stream(i: i32);
-    #[link_name = "rs_allocators_get_current_mempool"] pub fn game_misc_cb_get_current_mempool() -> *mut Mempool;
-    #[link_name = "rs_allocators_set_current_mempool"] pub fn game_misc_cb_set_current_mempool(p: *mut Mempool);
     pub fn game_misc_cb_skeleton_read(target: *mut c_void, size: i32);
     pub fn game_misc_cb_vim_load(size: i32) -> *mut c_void;
     // level objects and the ray tests (vsdk/math/ix.cpp, the vector unit)
@@ -418,16 +407,10 @@ extern "C" {
     #[link_name = "rs_engine_misc_ix_sphere_polygon"] pub fn game_misc_cb_ix_sphere_polygon(hit: *mut vector3, p0: *const vector3, d: *const vector3, r: f32, n: i32,
                                           verts: *mut *mut vector3, t: *mut f32) -> bool;
     // level scripts
-    #[link_name = "rs_game_sound_music_find_by_name"] pub fn game_misc_cb_music_find_by_name(name: *const u8) -> i32;
     pub fn game_misc_cb_level_script_name() -> *const u8;
     pub fn game_misc_cb_get_flag(level: i32, name: *const u8) -> i32;
-    #[link_name = "rs_ls_common_script_npc_set_disabled"] pub fn game_misc_cb_npc_set_disabled(name: *const u8, disabled: bool);
-    #[link_name = "rs_ls_common_script_npc_goto_label"] pub fn game_misc_cb_npc_goto_label(name: *const u8, label: i32);
     #[link_name = "rs_ls_core_game_stage_set"] pub fn game_misc_cb_game_stage_set(stage: i32);
     #[link_name = "rs_ls_common_party_set_level"] pub fn game_misc_cb_party_set_level(level: i32);
-    #[link_name = "rs_gameplay_party_member_join"] pub fn game_misc_cb_party_member_join(name: *const u8, level: i32, leader: bool, place: bool, idx: i32) -> *mut Character;
-    #[link_name = "rs_item_create_by_name"] pub fn game_misc_cb_item_create_by_name(name: *const u8) -> *mut c_void;
-    #[link_name = "rs_party_inventory_add_item"] pub fn game_misc_cb_party_inventory_add_item(item: *mut c_void, a: i32, b: i32);
     pub fn game_misc_cb_char_set_skill(c: *mut Character, skill: i32, v: i32);
     pub fn game_misc_cb_cur_character() -> *mut Character;
     pub fn game_misc_cb_char_species(c: *mut Character) -> i32;
@@ -455,3 +438,35 @@ extern "C" {
     pub fn game_misc_cb_apply_net_exchange(a: *mut Character, hit: i32, variant: i32, defence: i32, skill: i32, special: bool);
     pub fn game_misc_cb_mp_forward_cur_packet_buffered(from: *mut c_void);
 }
+#[inline(always)]
+pub unsafe fn game_misc_cb_timer_valid(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_valid(t.cast_const()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_timer_elapsed(t: *mut i32) -> bool { crate::mem_time::rs_mem_time_gt_elapsed(t.cast_const()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_item_type_find(name: *const u8) -> i32 { crate::items::rs_item_type_find(name.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_set_from_axis_angle(m: *mut matrix, axis: *const vector3, angle: f32) { crate::matrix::rs_matrix_set_from_axis_angle(m.cast(), axis.cast(), angle) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_character_equip_item(old1: *mut *mut c_void, old2: *mut *mut c_void, c: *mut Character, slot: i32, item: *mut c_void) { crate::party_inventory::rs_character_equip_item(old1.cast(), old2.cast(), c.cast(), slot, item.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_item_free(item: *mut c_void) { crate::items::rs_item_free(item.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_char_deinit(c: *mut Character) { crate::char_records::game::rs_char_records_deinit(c.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_living_from_handle(h: i32) -> *mut Character { crate::objects::rs_living_from_handle(h).cast() }
+#[inline(always)]
+pub unsafe fn game_misc_cb_get_current_mempool() -> *mut Mempool { crate::allocators::rs_allocators_get_current_mempool().cast() }
+#[inline(always)]
+pub unsafe fn game_misc_cb_set_current_mempool(p: *mut Mempool) { crate::allocators::rs_allocators_set_current_mempool(p.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_music_find_by_name(name: *const u8) -> i32 { crate::game_sound::rs_game_sound_music_find_by_name(name.cast()) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_npc_set_disabled(name: *const u8, disabled: bool) { crate::ls_common::common::rs_ls_common_script_npc_set_disabled(name.cast(), disabled) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_npc_goto_label(name: *const u8, label: i32) { crate::ls_common::common::rs_ls_common_script_npc_goto_label(name.cast(), label) }
+#[inline(always)]
+pub unsafe fn game_misc_cb_party_member_join(name: *const u8, level: i32, leader: bool, place: bool, idx: i32) -> *mut Character { crate::gameplay::rs_gameplay_party_member_join(name.cast(), level, leader, place, idx).cast() }
+#[inline(always)]
+pub unsafe fn game_misc_cb_item_create_by_name(name: *const u8) -> *mut c_void { crate::items::rs_item_create_by_name(name.cast()).cast() }
+#[inline(always)]
+pub unsafe fn game_misc_cb_party_inventory_add_item(item: *mut c_void, a: i32, b: i32) { crate::party_inventory::rs_party_inventory_add_item(item.cast(), a, b) }

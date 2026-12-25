@@ -322,7 +322,9 @@ pub unsafe extern "C" fn ui_core_cb_light_create_point(pos: *mut f32, a: f32, ra
 /// `void ui_core_cb_gr_setup_3d_camera(float fov) { gr_setup_3d(&camera_view_orient, &camera_view_pos, fov, 1, 1); }`
 #[no_mangle]
 pub unsafe extern "C" fn ui_core_cb_gr_setup_3d_camera(fov: f32) {
-    extern "C" { static mut game_camera: u8; fn rs_gr3d_setup_3d(orient: *const u8, pos: *const u8, fov: f32, zbuffer: bool, a5: i32); }
+    extern "C" { static mut game_camera: u8;  }
+    #[inline(always)]
+    unsafe fn rs_gr3d_setup_3d(orient: *const u8, pos: *const u8, fov: f32, zbuffer: bool, a5: i32) { crate::gr3d::rs_gr3d_setup_3d(orient.cast(), pos.cast(), fov, zbuffer, a5) }
     rs_gr3d_setup_3d((&raw const game_camera).add(0x294), (&raw const game_camera).add(0x288), fov, true, 1)
 }
 
