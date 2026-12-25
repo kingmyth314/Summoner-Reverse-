@@ -4,7 +4,7 @@
 //! `editor_files.rs` collects the values and writes the file.
 
 #[cfg(not(test))]
-use alloc::{vec, vec::Vec};
+use alloc::{format, string::String, vec, vec::Vec};
 
 /// A cursor over a table with the game's idea of white space (`TextFile`: spaces and control characters, `//` and block comments).
 struct Scan<'a> {
@@ -129,6 +129,22 @@ fn ambient_line(l: &[u8]) -> Option<AmbientLine<'_>> {
     let v = [s.float()?, s.float()?, s.float()?];
     let delay = s.float().unwrap_or(0.0);
     Some(AmbientLine { name, sound, v, delay_ms: (delay as f64 * 1000.0) as i32 })
+}
+/// A number for a table: one decimal as the editor has it, more only when the loader would read another number from that.
+fn number(v: f32) -> String {
+    (1..=6).map(|d| format!("{v:.d$}")).find(|s| s.parse() == Ok(v)).unwrap_or_else(|| format!("{v:.6}"))
+}
+/// The delay in seconds; the loader cuts seconds * 1000 to whole milliseconds.
+fn seconds(ms: i32) -> String {
+    let s = ms as f64 / 1000.0;
+    let tries = (1..=3).map(|d| format!("{s:.d$}")).chain([format!("{:.4}", s + 0.0005)]);
+    let read = |s: &String| s.parse::<f32>().map(|v| (v as f64 * 1000.0) as i32) == Ok(ms);
+    tries.into_iter().find(read).unwrap_or_else(|| format!("{s:.3}"))
+}
+/// `Ambient::text`. EDITOR_FIX: (K220's neighbour) the original printed one decimal always, so a volume of 0.75 became 0.8.
+pub fn ambient_text(sound: &[u8], min_range: f32, volume: f32, rolloff: f32, delay_ms: i32) -> Vec<u8> {
+    let numbers = format!("\"\t{}\t{}\t{}\t{}", number(min_range), number(volume), number(rolloff), seconds(delay_ms));
+    [b"\t\"", sound, numbers.as_bytes()].concat()
 }
 impl Ambient {
     /// The line says what plays: the values of the file survive as they are written there.
@@ -402,6 +418,15 @@ mod tests {
         let long = "x".repeat(2000);
         let old = format!("//{long}\n#Ambient Sounds\n{}", l("$a", "s", "2.0", "1.0").replace("\r\n", "\n"));
         assert_eq!(text(rewrite_level_table(old.as_bytes(), &[nav("$a", 1.0)], &[snd(1.0, "s", 2.0, 1.0)])), old.replace('\n', "\r\n"));
+    }
+    #[test]
+    fn a_typed_number_is_written_as_typed() {
+        let t = |min, vol, roll, ms| String::from_utf8(ambient_text(b"a.wav", min, vol, roll, ms)).unwrap();
+        assert_eq!(t(25.0, 0.75, 1.0, 0), "\t\"a.wav\"\t25.0\t0.75\t1.0\t0.0");
+        assert_eq!(t(10.0, 0.8, 0.05, 2250), "\t\"a.wav\"\t10.0\t0.8\t0.05\t2.25");
+        for ms in 0..20000 {
+            assert_eq!((seconds(ms).parse::<f32>().unwrap() as f64 * 1000.0) as i32, ms);
+        }
     }
     #[test]
     fn g221_foreign_lines_stay_as_they_are() {

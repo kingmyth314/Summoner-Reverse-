@@ -1,0 +1,66 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
+# Round 17 (2026-12-25): the no-edit check for a cutscene (tools/editor-unchanged.mjs does levels). barbarian-intro loaded and saved without an
+# edit, loaded again from the saved file and saved again: the .bak is the first Save, the .tbl the second. Compare each with the packed file with
+# tools/editor-unchanged.mjs --compare. Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+click 236 422
+wait 500
+click 338 146
+wait 450
+click 546 242
+wait 1500
+click 236 422
+wait 500
+click 465 213
+wait 600
+click 338 146
+wait 450
+click 546 242
+wait 1500
+click 565 440
+wait 500
+capture n1
+wait 200
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture n2
+wait 200
+click 236 422
+wait 500
+click 465 213
+wait 600
+click 338 146
+wait 450
+click 546 242
+wait 1500
+capture n3
+wait 200
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture n4
+wait 200
+waitframes 60
+atframe 6000

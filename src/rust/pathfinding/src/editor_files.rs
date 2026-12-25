@@ -2567,8 +2567,6 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const 
     count(F_SCRIPT_WRITE_LEVEL_TABLE);
     // EDITOR_FIX: C221 a table without the section is left alone
     let Some(old) = read_table(table, path_tables_levels) else { return TABLE_UNUSABLE };
-    let mut line = [0 as c_char; 0x200];
-    let l = line.as_mut_ptr();
     let mut sounds_now = Vec::new();
     for i in 0..level_ambient_count {
         let la = ambient_at(i);
@@ -2579,11 +2577,10 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const 
         let s = (g!(sounds) as *mut u8).offset(SND_SIZE as isize * sh::sound_emitter_get_sound(e) as isize) as *mut c_void;
         let (min_range, volume, rolloff) = (rd::<f32>(s, SND_MIN_RANGE), rd::<f32>(s, SND_VOLUME), rd::<f32>(s, SND_ROLLOFF));
         let delay_ms = sh::sound_emitter_get_repeat_delay(e);
-        sprintf!(l, cs(c"\t\"%s\"\t%0.1f\t%0.1f\t%0.1f\t%0.1f"), at::<c_char>(s, SND_NAME), min_range as f64, volume as f64, rolloff as f64,
-                (delay_ms as f64) * (0.001f32 as f64));
-        sounds_now.push(tables::Ambient {
-            pos: rd::<[f32; 3]>(la, LA_POS), sound: c_bytes(at::<c_char>(s, SND_NAME)), min_range, volume, rolloff, delay_ms, text: c_bytes(l),
-        });
+        let sound = c_bytes(at::<c_char>(s, SND_NAME));
+        // EDITOR_FIX: (K220's neighbour) the numbers as typed, not cut to one decimal
+        let text = tables::ambient_text(&sound, min_range, volume, rolloff, delay_ms);
+        sounds_now.push(tables::Ambient { pos: rd::<[f32; 3]>(la, LA_POS), sound, min_range, volume, rolloff, delay_ms, text });
     }
     // EDITOR_FIX: G221 every line the open script does not define stays, byte for byte
     let navs: Vec<tables::AmbientNav> = ambient_navpoints().map(|np| {

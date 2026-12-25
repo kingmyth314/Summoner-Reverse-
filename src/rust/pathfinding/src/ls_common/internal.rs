@@ -365,7 +365,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         }
         c = cc;
     }
-    crate::editor_keep::keep().object(ch_handle(c), level, kept, &|h| !rs_ls_common_cb_living_from_handle(h).is_null());
+    crate::editor_keep::keep().object(ch_handle(c), level, kept, &|h| !rs_ls_common_cb_obj_from_handle(h).is_null()); // the dead count: Save writes them
 
     let mut so: P = null_mut();
     while rs_ls_common_cb_tf_accept(tf, c"+Action:".as_ptr()) {
