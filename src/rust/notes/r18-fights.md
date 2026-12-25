@@ -83,15 +83,19 @@ spells tried after it can go to that record instead of the caster's target. **Ob
 - On the map (TempleInt, x = -44): layer 10 runs from the edge to layer 16 at z = 13.78 to the edge to layer 15 at z = -13.78, and an edge between
   layers 10 and 11 lies over it at z = -4.13. By list order the trace goes 16, 10, 15 and every part is on the floor; the nearest edge sends it to layer 11,
   where there is none. An edge has no height in this data, so a stacked layer's edge catches a move that passes under or over it; the distance is not the cause.
-- **Golden scenarios**: being counted.
+- **Golden scenarios**: 257 of the 421 played with the probe, those in levels with many layers first. **Observed:** no call where the two measures differ (the probe
+  writes such a call at once). At least 7,450,000 calls, at least 40 of them with a choice between edges, in 15 scenarios. Both are minimums: the totals are written
+  every 5,000 calls, and 24 short runs never got that far. **Inferred:** a fix would move none of these traces, and a player is unlikely to meet the case.
 - Levels were counted at the size class the search had selected (1, medium, in most).
 
 ### K251 (not fixed)
 - **Observed** (`TempleInt2`, his size class, the walls the function reads): going up from every navigable point of layer 0 (a 2 m grid, 5,562 lines to the six
   balcony points) and coming down from every navigable point within 2 m of a balcony point to the three floor points: never two different edges.
-  Counts of two or three are one wall listed in several grid cells. **Observed** in the code: he never walks (his choices are spells and leaps), so he only
-  ever leaps from the floor, layer 0, or from a balcony point. The two golden runs with a leap crossed one edge each.
-- Lines with several edges exist from layers he does not stand on, and from the rooms behind the balconies (x beyond 39 on both sides).
+  Counts of two or three are one wall listed in several grid cells. Farther along the balconies it is the same up to x = 38.8, about
+  5 m past the points. **Observed** in the code: his own choices are spells and leaps, no walking, so he leaps from the floor, layer 0, or from a balcony
+  point (whether a cast can make him step closer was not checked). The five leaps in the golden runs (`lateboss-evil_urath`, `late_bosses-urath-console`,
+  three in `pyrul_machival-machival-teleport`, one of them coming down) crossed one edge each.
+- Lines with several edges exist from layers he does not stand on, and from the rooms behind the balconies (x beyond 38.8 on both sides).
 - Coming down, the nearest edge would not be plainly right either: the height starts to fall 3 m past the edge used, so with a second edge still ahead he
   would sink before clearing it. Going up, nearest is right. If the lead wants it: `if len < *dist { *dist = len; }` in place of `*dist = len;`.
 
@@ -103,4 +107,5 @@ spells tried after it can go to that record instead of the caster's target. **Ob
 - `goals_doors-doors-v2`: one picture cell at frame 600 with the same OpenGL calls; a second run was identical.
 
 ## Not checked
-G240 in a running fight; G242 for size classes other than the one selected, and with a real move exactly along z; the fixed game with Vulkan.
+The other 164 golden scenarios with the probe, and the other 391 with the fixed exe (only `phoenix.rs` changed; of the 257 probed, `writer-ls-worldmap-phoenix` alone
+reaches the changed branch); G240 in a running fight; G242 for size classes other than the one selected, and with a real move exactly along z; the fixed game with Vulkan.
