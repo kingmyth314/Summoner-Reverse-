@@ -132,6 +132,9 @@ section("4. setting names (.fixes markers, SummonerFix, config app, summonerfix.
     if (near) err(`${m.f}: marker ${m.kind}: ${m.id} ${m.key}: no setting has that name; did it mean ${near}?`);
     else sourceOnly.push(m.key);
   }
+  //    and every numbered fix has a row on the page that lists the 64-bit game's fixes (2026-12-25)
+  const fixPage = read("docs/rust-game-fixes.md");
+  for (const m of markers) if (/^[CGK]\d+$/.test(m.id) && !new RegExp("^\\| " + m.id + " \\|", "m").test(fixPage)) err(`${m.f}: ${m.id} ${m.key}: no row in docs/rust-game-fixes.md`);
   // c. every key SummonerFix stands down for has a marker that writes it into .fixes
   for (const k of new Set([...fixOn, ...inSource])) if (inSource.has(k) && !markerKeys.has(k)) err(`RebuiltFixInSource("${k}"): no // FIXED_BUILD or EXPERIMENTAL_BUILD marker has the key ${k}`);
   const standDown = [...fixOn].filter((k) => !markerKeys.has(k));

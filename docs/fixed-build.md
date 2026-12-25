@@ -5,6 +5,8 @@ nav_order: 6.475
 
 # Fixed build: the source fixes
 
+The 64-bit Rust game has the same fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md) (2026-12-25) lists them for players.
+
 **Status (2026-11-01):** the fixed build also has the experimental build's features that do not change how the game
 plays: the widescreen interface, the game options, the controller, the frame-rate cap and vsync, the upscaled
 interface, the level reverb and dgVoodoo 2 (see "Features from the experimental build" below). Autosave and the

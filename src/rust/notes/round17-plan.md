@@ -1,6 +1,6 @@
-# Round 17: SummonerFix into the game, the script editor for players (plan, 2026-12-24)
+# Round 17: SummonerFix into the game, the script editor for players (plan, 2026-12-24, settled 2026-12-25)
 
-**Draft: waits for the owner's answers (last section).** The owner asked for it on 2026-12-24. Base: main 844355e5 (round 16, the switch).
+**Planned, not started.** The owner asked for it on 2026-12-24 and answered its three questions on 2026-12-25 (last section). Base: main 844355e5 (round 16, the switch).
 The controller check with the owner stays last and is not part of this round's bar.
 
 ## What is there today (read in the code 2026-12-24, nothing run)
@@ -28,11 +28,41 @@ The controller check with the owner stays last and is not part of this round's b
 | 0b | **The minimise fault** (found 2026-12-24 in both versions): `Mode=Exclusive` under OpenGL, minimise and restore during a movie; the window flips and can stay minimised. Fixed in the Rust and in `modern/display.cpp` | ten minimise and restore cycles, in a movie and in play: one minimise and one restore call each, never stuck (needs the owner's desktop) |
 | 1 | **One file for the player:** the game starts with sensible settings when there is no ini, and writes the ini when a setting is first changed | only `Summoner-x64.exe` added to a game folder: it plays, windowed and full screen, OpenGL and Vulkan |
 | 2 | **The settings window in Rust, inside the game's exe:** the six windows of `config.c` (keys, display, features, fixes, controller, cheats). `F10` opens it in play; `Summoner-x64.exe -settings` without the game | the same clicks in the C and the Rust window write byte-identical ini files, for every control; the running game takes key changes live as before |
-| 3 | **Only settings that do something** in that window: no switches for fixes that are always on; the opt-in fixes stay | every control shown is read by the game (a check in `tools/check.mjs`) |
+| 3 | **Only settings that do something** in that window: no switches for fixes that are always on; the opt-in fixes stay | every control shown is read by the game (a check in `tools/check.mjs`); the window links to or names the page of always-on fixes |
 | 4 | **The script editor as a setting:** `[Editor] Enabled=0` and `Key`, in the settings window. The input gate becomes this setting; the old `ScriptEditorKey` still works. The same gate in the C++ builds, and through SummonerFix for `Sum.exe` (owner, 2026-12-21: for all versions) | the 14 editor scenarios identical with agent mode off as the gate; with the setting off, nothing in the game changes |
 | 5 | **Saving that a player can use:** before the first Save of a level its packed files are copied out to where the game reads them, and every Save keeps a dated copy of all three files | a level edited from a clean folder, saved, reloaded and played shows the edit; the copy restores it |
-| 6 | **The editor's data-losing bugs**, only if the owner says yes: fixed one by one in the Rust, each confirmed in the game before it counts as fixed | per bug: the fault shown without the fix, gone with it; a save without the bug's trigger stays byte-identical |
+| 6 | **The editor's data-losing bugs** (table below), fixed one by one in the Rust, each confirmed in the game before it counts as fixed | per bug: the fault shown without the fix, gone with it; a save without the bug's trigger stays byte-identical |
 | 7 | Retest: the 417 OpenGL, 14 editor and 30 Vulkan recordings, the unit tests, saves both ways, the sweep; the player's instructions rewritten | no unexplained difference |
+
+### Step 6, bug by bug
+
+What each bug does: `docs/sum-exe/game-bugs.md`. The column "Fix" is the design, nothing is written yet.
+
+| Bug | Fix | Test |
+|---|---|---|
+| C220 | the three missing pointer checks: no navpoint, no death move, no cutscene script loaded | three new scenarios; the first two are crashes that lose the unsaved work |
+| C221 | the copy loops stop at the end of the file; Save then refuses with a message and leaves the old file as it was | `editor-c221`, today stopped by a watcher |
+| C222 | Camera mode's New refuses at 750 navpoints, as Navpoint mode does | `editor-c222` |
+| G220 | Save writes the character's header whatever kind its navpoint is; if the format cannot say it, the placement is refused | new scenario, saved and loaded again |
+| G221 | Save keeps every `$Ambient:` line whose name the open script does not define | new scenario from `masad_v2`: 37 lines before and after |
+| G222 | Save writes only the items of the open script from memory, the others as they were in the file | new scenario in `sewer` after a level with more items |
+| G223 | deleting a navpoint also moves the references of dead characters, cutscene actions and level items; "in use" looks at them too | new scenario for each of the three |
+| G224 | deleting the last cutscene action removes the record from the cutscene table | `editor-cutscene-del` |
+| G225 | removing a level item renumbers the later ones | new scenario: remove, then edit another |
+| G226 | skills scale with the level, and level 0 uses the leader's. Not saved to a file, but wrong in the running game | new scenario, values read back |
+| G227 | `+Prop:` lines are kept and written back | `sewer` opened and saved: its `+Prop:` lines unchanged |
+| K220 | the door window shows the real range, volume and roll-off | `editor-door-1`: OK without a change leaves the sound lines as they were |
+
+- **The C++ builds and `Sum.exe` keep these bugs:** the C++ is the reference the recordings come from. There the editor gets its setting (step 4) and the setting's text says what Save can lose.
+- **Recordings that will differ on purpose:** `editor-c221`, `editor-c222`, `editor-cutscene-del` and the door scenarios, perhaps others that delete navpoints or open the creature window (**Inferred**
+  from their headers). Before the first fix, each scenario's saved files are listed against the bugs it touches; a difference counts as explained only if that list predicted it. The old recordings stay.
+
+### Order
+
+1. Step 0 alone: its answers decide steps 1 and 5.
+2. Side by side: settings (steps 1 to 3) and editor (4, then 5, then 6). In step 6 the bugs of one source file go to one agent.
+3. Step 0b's code can be written at any time; its test, and the full-screen part of steps 1 and 2, wait for one block on the owner's desktop, which needs a new OK.
+4. Step 7 last, on the merged build.
 
 Steps 1 to 3 (settings) and 4 to 6 (editor) touch different files and can run side by side. They meet in the settings window (step 4's two controls).
 
@@ -48,7 +78,7 @@ Steps 1 to 3 (settings) and 4 to 6 (editor) touch different files and can run si
 - **A loose file hides the packed one** for every exe in that folder, the original too. The settings window must be able to undo all of the editor's files.
 - **Testing the settings window** needs clicks on a window of its own: messages are sent to its controls, never the real mouse, so it can run beside other tests.
 
-## Questions for the owner
-1. **Switches for the bug fixes** in the 64-bit game? Recommended: no, always fixed, as today. Switches would need the original's code kept beside each of the fixes.
-2. **The settings window:** a normal Windows window as now (recommended for this round), or a screen inside the game in its own style? The second is a larger piece of work and could follow later.
-3. **The editor's own bugs:** fix those that lose data (recommended), or leave the editor as Volition made it, with only the safety copies?
+## The owner's answers (2026-12-25)
+1. **Switches for the bug fixes:** none in the 64-bit game, always on, and documented for this version. The list: `docs/rust-game-fixes.md`; `tools/check.mjs` fails when a numbered fix has no row there.
+2. **The settings window:** a normal Windows window.
+3. **The editor's data-losing bugs:** fix them.

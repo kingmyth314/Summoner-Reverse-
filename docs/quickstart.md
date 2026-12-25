@@ -75,7 +75,7 @@ Output: `build\rust\Summoner-x64.exe`, one file that needs no other DLL and no S
 | `SummonerFixConfig.exe` (optional) | `tools/build-summonerfix.ps1`; edits the ini, `F10` opens it in game |
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
-it found. Multiplayer is not part of this game (owner, 2026-12-24): the menu entry shows a message. `Renderer=Direct3D` and `Glide` start OpenGL.
+it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Multiplayer is not part of this game (owner, 2026-12-24): the menu entry shows a message. `Renderer=Direct3D` and `Glide` start OpenGL.
 
 ## Step 3b: the 64-bit C++ build
 
