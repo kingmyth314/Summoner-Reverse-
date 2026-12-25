@@ -330,6 +330,7 @@ extern "C" {
     #[link_name = "rs_gr2d_color_set"] fn color_set(this: P, r: i32, g: i32, b: i32, a: i32);
     #[link_name = "rs_char_records_get_team"] fn character_get_team(this: P) -> i32;
     #[link_name = "rs_char_records_set_team"] fn character_set_team(this: P, team: i32);
+    #[link_name = "rs_living_from_handle"] fn living_from_handle(h: i32) -> P;
     #[link_name = "rs_char_records_scale_stats"] fn character_scale_stats_to_level(this: P);
     #[link_name = "rs_gameplay_xp_for_level"] fn xp_for_level(level: i32) -> i32;
     #[link_name = "rs_ls_core_level_script_find_index"] fn level_script_find_index(level: i32, name: *const c_char) -> i32;
@@ -1249,29 +1250,75 @@ pub unsafe extern "C" fn rs_editor_windows_ambient_field_cb(event: i32, value: i
 /// 0x4eb3d0 OK of the ambient window: the ambient at the selected navpoint replaced by one with the chosen sound
 /// ("ambient\<name>") and parameters; the level table marked for saving. Game bug kept: the replaced sound's handle is
 /// not released.
+/// EDITOR_FIX: K220 the same in this window: a number keeps its exact value while its box shows it (0.75 shows as 0.8), the sound its own path
+/// while the name is the same, and OK without a change neither replaces the sound nor marks the table.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_ambient_ok(event: i32, value: i32) -> bool {
     count(F_AMBIENT_OK);
     if value != id_of(g!(script_editor_ambient_ok_button)) || event != UI_EVENT_PRESSED {
         return false;
     }
-    let mut name = [0 as c_char; 0x100];
-    sprintf!(name.as_mut_ptr(), c"ambient\\%s".as_ptr(), ui_inputbox_get_text(g!(script_editor_ambient_name_inputbox)));
-    let min_range = atof(ui_inputbox_get_text(g!(script_editor_ambient_min_range_inputbox))) as f32;
-    let volume = atof(ui_inputbox_get_text(g!(script_editor_ambient_volume_inputbox))) as f32;
-    let rolloff = atof(ui_inputbox_get_text(g!(script_editor_ambient_rolloff_inputbox))) as f32;
-    let delay = crate::glue::cvtt(atof(ui_inputbox_get_text(g!(script_editor_ambient_loop_delay_inputbox))) * 1000.0);
     let index = level_ambient_find_at(at(sel_object(), NP_POS));
+    let old = AmbientSound::at(index);
+    let text = ui_inputbox_get_text(g!(script_editor_ambient_name_inputbox));
+    let mut file = [0 as c_char; 0x100];
+    file_get_filename(file.as_mut_ptr(), old.path.as_ptr());
+    let mut changed = _stricmp(text, file.as_ptr()) != 0;
+    let mut name = old.path;
+    if changed {
+        sprintf!(name.as_mut_ptr(), c"ambient\\%s".as_ptr(), text);
+    }
+    let mut n = old.numbers;
+    for (b, v) in ambient_boxes().into_iter().zip(n.iter_mut()) {
+        let mut shown = [0 as c_char; 0x20];
+        sprintf!(shown.as_mut_ptr(), c"%.1f".as_ptr(), *v as f64);
+        if strcmp(ui_inputbox_get_text(b), shown.as_ptr()) != 0 {
+            *v = atof(ui_inputbox_get_text(b)) as f32;
+            changed = true;
+        }
+    }
+    ui_element_set_disabled(g!(script_editor_ambient_window), true);
+    if !changed {
+        return true;
+    }
+    let delay = if n[3] == old.numbers[3] { old.delay_ms } else { crate::glue::cvtt(atof(ui_inputbox_get_text(ambient_boxes()[3])) * 1000.0) };
     if index >= 0 {
         level_ambient_remove(index);
     }
-    let snd = snd_get_handle(name.as_ptr(), min_range, volume, rolloff, 0, false);
+    let snd = snd_get_handle(name.as_ptr(), n[0], n[1], n[2], 0, false);
     if snd >= 0 {
         level_ambient_add(snd, at(sel_object(), NP_POS), delay);
     }
     wr::<u8>(g!(script_ambients_dirty), 0, 1);
-    ui_element_set_disabled(g!(script_editor_ambient_window), true);
     true
+}
+
+/// What the ambient window shows of level_ambients[index]: the sound's path, min range, volume, roll-off and repeat delay in seconds; for no
+/// ambient the window's defaults.
+struct AmbientSound {
+    path: [c_char; 0x100],
+    numbers: [f32; 4],
+    delay_ms: i32,
+}
+impl AmbientSound {
+    unsafe fn at(index: i32) -> AmbientSound {
+        let mut a = AmbientSound { path: [0; 0x100], numbers: [1.0, 1.0, 1.0, 0.0], delay_ms: 0 };
+        if index >= 0 {
+            let amb = at(g!(level_ambients), index as usize * AMB_SIZE);
+            let s = at(g!(sounds), (sh::sound_emitter_get_sound(rd::<i32>(amb, AMB_EMITTER)) as isize as usize).wrapping_mul(SND_SIZE));
+            strcpy(a.path.as_mut_ptr(), at(s, SND_NAME) as *const c_char);
+            a.delay_ms = sh::sound_emitter_get_repeat_delay(rd::<i32>(amb, AMB_EMITTER));
+            a.numbers = [rd::<f32>(s, SND_MIN_RANGE), rd::<f32>(s, SND_VOLUME), rd::<f32>(s, SND_ROLLOFF), (a.delay_ms as f64 * 0.001f32 as f64) as f32];
+        }
+        a
+    }
+}
+/// The number boxes in the order of AmbientSound::numbers.
+unsafe fn ambient_boxes() -> [P; 4] {
+    [
+        g!(script_editor_ambient_min_range_inputbox), g!(script_editor_ambient_volume_inputbox),
+        g!(script_editor_ambient_rolloff_inputbox), g!(script_editor_ambient_loop_delay_inputbox),
+    ]
 }
 
 /// 0x4eb500
@@ -1775,6 +1822,8 @@ pub unsafe extern "C" fn rs_editor_windows_creature_level_cb(event: i32, value: 
 /// EDITOR_FIX: G226 the stats are the loader's own (Character::scale_stats_to_level on the level the creature now has: the original scaled by
 /// the box's 0 to no health at all and made every skill but one 100); a team that was not changed leaves the type alone (OK made a
 /// monster of a boss and of a hostile villager); a party member keeps its type, experience and stats.
+/// The window shows and changes the script's team and level (editor_author.rs), not those the level load or play gave the living creature;
+/// OK without a change does nothing.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -> bool {
     count(F_CREATURE_OK);
@@ -1792,16 +1841,32 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
     } else {
         return false;
     };
-    if team != character_get_team(sel_object()) {
+    ui_element_set_disabled(g!(script_editor_creature_window), true);
+    let old = author_of(sel_object());
+    let mut author = old;
+    if team != old.team {
         character_set_team(sel_object(), team);
-        let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
-        wr::<i32>(sel_object(), CH_TYPE, ty);
+        author.team = team;
+        author.ty = crate::editor_logic::type_for_team(old.ty, team);
+        if rd::<i32>(sel_object(), CH_TYPE) != CH_TYPE_PARTY {
+            wr::<i32>(sel_object(), CH_TYPE, author.ty);
+        }
     }
     if rd::<i32>(sel_object(), CH_TYPE) == CH_TYPE_PARTY {
-        ui_element_set_disabled(g!(script_editor_creature_window), true);
         return true;
     }
     let level = atoi(ui_inputbox_get_text(g!(script_editor_creature_level_inputbox))).min(i16::MAX as i32);
+    let same_level = level.max(0) == old.level.unwrap_or(0);
+    if !same_level {
+        author.level = (level > 0).then_some(level);
+    }
+    if author == old {
+        return true;
+    }
+    crate::editor_author::set(rd::<i32>(sel_object(), CH_HANDLE), author, &|h| !living_from_handle(h).is_null());
+    if same_level && level > 0 {
+        return true;
+    }
     if level > 0 {
         wr::<i16>(sel_object(), CH_LEVEL, level as i16);
         wr::<i32>(sel_object(), CH_XP, xp_for_level(level));
@@ -1816,8 +1881,16 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) & !0x400000);
     }
     character_scale_stats_to_level(sel_object());
-    ui_element_set_disabled(g!(script_editor_creature_window), true);
     true
+}
+
+/// The script's type, team and level of a creature; without a record (a party member) the living one's.
+unsafe fn author_of(c: P) -> crate::editor_author::Author {
+    crate::editor_author::find(rd::<i32>(c, CH_HANDLE)).unwrap_or_else(|| crate::editor_author::Author {
+        ty: rd::<i32>(c, CH_TYPE),
+        team: character_get_team(c),
+        level: (rd::<u32>(c, CH_FLAGS) & 0x400000 != 0).then(|| rd::<i16>(c, CH_LEVEL) as i32),
+    })
 }
 
 /// The "+Levelcap" of a level's script (levels.tbl; 100 without one).
@@ -2040,7 +2113,9 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_cancel_cb(event: i32, valu
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_show_creature_info(c: P) {
     count(F_SHOW_CREATURE_INFO);
-    let team = character_get_team(c);
+    // EDITOR_FIX: G226 the script's values (see creature_ok)
+    let author = author_of(c);
+    let team = author.team;
     if !(0..=3).contains(&team) {
         return;
     }
@@ -2052,12 +2127,7 @@ pub unsafe extern "C" fn rs_editor_windows_show_creature_info(c: P) {
         ui_checkbox_set_checked(*r, k as i32 == team);
     }
     let mut buf = [0 as c_char; 64];
-    let sel = sel_object();
-    if rd::<u32>(sel, CH_FLAGS) & 0x400000 != 0 {
-        sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i16>(sel_object(), CH_LEVEL) as c_int);
-    } else {
-        sprintf!(buf.as_mut_ptr(), c"0".as_ptr());
-    }
+    sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), author.level.unwrap_or(0) as c_int);
     ui_inputbox_set_text(g!(script_editor_creature_level_inputbox), buf.as_ptr());
     sprintf!(buf.as_mut_ptr(), c"(default level = %d)".as_ptr(), rd::<i32>(rd::<P>(sel_object(), CH_INFO), CI_LEVEL));
     ui_static_set_text(g!(script_editor_creature_info_label), buf.as_ptr());
@@ -2109,28 +2179,12 @@ unsafe fn free_file_list(list: &mut FileList) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_list_ambient_sounds(np: P) {
     count(F_LIST_AMBIENT_SOUNDS);
-    let mut path = [0 as c_char; 0x100];
     let mut name = [0 as c_char; 0x100];
     let mut buf = [0 as c_char; 0x20];
-    let (mut min_range, mut volume, mut rolloff, mut delay) = (1.0f32, 1.0f32, 1.0f32, 0.0f32);
-    let index = level_ambient_find_at(at(np, NP_POS));
-    if index >= 0 {
-        let amb = at(g!(level_ambients), index as usize * AMB_SIZE);
-        let s = at(g!(sounds), (sh::sound_emitter_get_sound(rd::<i32>(amb, AMB_EMITTER)) as isize as usize).wrapping_mul(SND_SIZE));
-        strcpy(path.as_mut_ptr(), at(s, SND_NAME) as *const c_char);
-        file_get_filename(name.as_mut_ptr(), path.as_ptr());
-        min_range = rd::<f32>(s, SND_MIN_RANGE);
-        volume = rd::<f32>(s, SND_VOLUME);
-        rolloff = rd::<f32>(s, SND_ROLLOFF);
-        delay = (sh::sound_emitter_get_repeat_delay(rd::<i32>(amb, AMB_EMITTER)) as f64 * 0.001f32 as f64) as f32;
-    }
+    let sound = AmbientSound::at(level_ambient_find_at(at(np, NP_POS)));
+    file_get_filename(name.as_mut_ptr(), sound.path.as_ptr());
     ui_inputbox_set_text(g!(script_editor_ambient_name_inputbox), name.as_ptr());
-    for (b, v) in [
-        (g!(script_editor_ambient_min_range_inputbox), min_range),
-        (g!(script_editor_ambient_volume_inputbox), volume),
-        (g!(script_editor_ambient_rolloff_inputbox), rolloff),
-        (g!(script_editor_ambient_loop_delay_inputbox), delay),
-    ] {
+    for (b, v) in ambient_boxes().into_iter().zip(sound.numbers) {
         sprintf!(buf.as_mut_ptr(), c"%.1f".as_ptr(), v as f64);
         ui_inputbox_set_text(b, buf.as_ptr());
     }

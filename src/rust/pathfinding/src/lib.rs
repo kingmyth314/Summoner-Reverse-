@@ -142,6 +142,7 @@ pub mod startup;
 pub mod editor_shared;
 pub mod listbox;
 pub mod editor_logic;
+pub mod editor_author;
 pub mod editor_files;
 // Round 17 (2026-12-25): a Save a player can use (backups, packed files, undo); not in the original.
 pub mod editor_backup;

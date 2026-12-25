@@ -88,3 +88,10 @@ The cutscene was not played. g224 was checked through its level script.
 - A fresh load scales creatures by 0.8 to 1.2 of the leader's level and Save writes that level (**Inferred**, code).
 - Deleting a `$playerNN` start is not refused; `remove_nav` in the console has its own, narrower test of use.
 - The cutscene Save drops a party member's script whose start navpoint is unset after a savegame load.
+
+## Second part: what a Save without an edit changes (2026-12-25)
+
+**Predicted before the first run of the fixed exe.** The golden scenarios load a savegame in which the fight at the start of Masad was played: the
+Barbarian Fighter at `$npc037` turned hostile, and the original's Save wrote `+Monster` for him, which the script does not have. With the fix his
+line goes in `editor-actions-1`, `-2`, `-3`, `editor-c222`, `editor-console`, `editor-masad` and `editor-objects`; nothing else changes in any
+golden scenario beside the five differences above. No golden scenario deletes a start place of the party or opens an ambient's window and leaves it as it is.

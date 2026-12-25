@@ -1,0 +1,82 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+# Round 17 (2026-12-25): the ambient window, the same fault as K220. $ambient006 (record 5): its window, OK without a change: record 5 must stay
+# as it is and the level table unmarked (0x255b4d8). Then its sound's volume poked to 0.75 (the box shows 0.8) and only the min range typed: 25;
+# record 5 must get a sound with 25.0 and 0.75. Save. Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+click 692 404
+wait 500
+click 659 345
+wait 450
+click 662 391
+wait 500
+peek 255b4d8 1
+peek 24904a8 32
+peek 2491a58 4
+click 689 156   # @at -183.17 -17.44 139.68
+wait 500
+move 689 156   # @at -183.17 -17.44 139.68
+wait 300
+click right 689 156   # @at -183.17 -17.44 139.68
+wait 800
+capture a1
+wait 200
+click 546 241
+wait 600
+peek 255b4d8 1
+peek 24904a8 32
+peek 2491a58 4
+click 689 156   # @at -183.17 -17.44 139.68
+wait 500
+move 689 156   # @at -183.17 -17.44 139.68
+wait 300
+click right 689 156   # @at -183.17 -17.44 139.68
+wait 800
+capture a2
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 2   #t
+wait 60   #t
+key 5   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+capture a3
+wait 200
+click 546 241
+wait 600
+peek 255b4d8 1
+peek 24904a8 32
+peek 2491a58 4
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture a4
+wait 200
+waitframes 60
+atframe 6000

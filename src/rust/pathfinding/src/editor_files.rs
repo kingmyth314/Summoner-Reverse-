@@ -2327,7 +2327,9 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
         File_write_line(f, sb(), -1);
         sprintf!(sb(), cs(c"$Character:\t\t\t\"%s\""), rd::<*mut c_char>(ch_info(c), CI_NAME));
         File_write_line(f, sb(), -1);
-        match rd::<c_int>(c, CH_TYPE) {
+        // EDITOR_FIX: G226 the author's type, team and level, not what the running game made of them
+        let author = crate::editor_author::find(rd::<c_int>(c, CH_HANDLE));
+        match author.map_or(rd::<c_int>(c, CH_TYPE), |a| a.ty) {
             5 | 6 => File_write_line(f, cs(c"+Monster"), -1),
             9 | 10 => File_write_line(f, cs(c"+Boss"), -1),
             _ => {}
@@ -2346,12 +2348,14 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
                 File_write_line(f, sb(), -1);
             }
         }
-        if Character_get_team(c) != rd::<c_int>(ch_info(c), CI_TEAM) {
-            sprintf!(sb(), cs(c"+Team:\t\"%s\""), *team_names.as_ptr().offset(Character_get_team(c) as isize));
+        let team = author.map_or(Character_get_team(c), |a| a.team);
+        if team != rd::<c_int>(ch_info(c), CI_TEAM) {
+            sprintf!(sb(), cs(c"+Team:\t\"%s\""), *team_names.as_ptr().offset(team as isize));
             File_write_line(f, sb(), -1);
         }
-        if rd::<c_int>(c, CH_TYPE) != 7 && rd::<u32>(c, CH_FLAGS) & 0x400000 != 0 {
-            sprintf!(sb(), cs(c"+Level:\t%d"), rd::<i16>(c, CH_LEVEL) as c_int);
+        let live = (rd::<c_int>(c, CH_TYPE) != 7 && rd::<u32>(c, CH_FLAGS) & 0x400000 != 0).then(|| rd::<i16>(c, CH_LEVEL) as c_int);
+        if let Some(level) = author.map_or(live, |a| a.level) {
+            sprintf!(sb(), cs(c"+Level:\t%d"), level);
             File_write_line(f, sb(), -1);
         }
         sprintf!(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
