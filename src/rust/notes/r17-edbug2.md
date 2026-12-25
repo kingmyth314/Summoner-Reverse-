@@ -105,8 +105,9 @@ golden scenario beside the five differences above. No golden scenario deletes a 
   for the whole load; only creatures not above the leader. edsave found and fixed the same (`editor_values.rs`, r17-edsave.md); I took my own fix out.
 - **The creature window with edsave's hook**: `editor-window-none`, `-level`, `-team`. A Rat of the script (hostile, level 3) with its living level poked
   to 5. OK without a change: the file is the same, byte for byte. Only the level, 9: only `+Level:` changes, 3 to 9. Only the team, friendly: only
-  `+Monster` and `+Team:` go, `+Level: 3` stays. One gap (code): the box shows the living level, so an author who wants exactly
-  that number (5 here) sees it already there, and OK keeps the file's 3.
+  `+Monster` and `+Team:` go, `+Level: 3` stays. The box first
+  showed the living level, so the number the creature happened to have could not be given to it. Now it shows the script's (3 here, with
+  5 living), and `editor-window-same` types that 5: `+Level: 5` is saved. A creature without a value from the file shows the living one.
 - **K220, the ambient window** (`editor-k220-ambient`). OK without a change replaced the emitter and marked the level table; now neither. With the
   volume at 0.75 (box: 0.8) and only the min range typed, the new sound got 0.8; now 0.75 (its record, 0x2cb7ad8). The writer prints one decimal, so
   that edited line is still saved as 0.8; a line nobody edited is not touched. All numbers of the game's own tables have one decimal.
