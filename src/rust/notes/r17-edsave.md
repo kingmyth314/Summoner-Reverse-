@@ -94,3 +94,10 @@ puts the values into the character for the time of the call. In the window the l
 The C++ builds and Sum.exe keep the bug (from the code; not run there).
 
 Scenario `tools/repro/editor-values.txt`, checked by `tools/editor-values.mjs` against `tables.vpp`.
+
+**Runs (Observed 2026-12-25, the 64-bit Rust game).** The three levels of the scenario and the nine-level runs: every `+Level:`, `+Monster`, `+Boss`, `+Team:` and `+Hidden` as packed,
+the second Save the same bytes. The one difference left there is sewer's four `+Prop: "Dagger"` lines (G227, not fixed on this branch).
+`tools/repro/editor-level.txt`: a creature from the file set to level 9 in the window: only its `+Level:` changes, 3 to 9.
+The 14 golden scenarios: `editor-actions-1` to `-3`, `editor-masad` and `editor-console` differ from the golden files in one line, the barbarian's false `+Monster`, now gone;
+`editor-objects` and `editor-c222` in that line and in what r17-edbug2.md predicts; `editor-door-1` to `-3` only in what it predicts; the other four are the same.
+Unit tests 310 pass. Not run: a type (team) changed in the window on a creature from the file (unit test only), and a cutscene script whose creatures changed.
