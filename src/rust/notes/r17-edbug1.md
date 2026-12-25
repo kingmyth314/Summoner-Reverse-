@@ -87,6 +87,9 @@ of type and level came after). No `$Ambient:`, `$Name:` item record, `+Prop:`, `
 **The golden scenarios**, all 14 on the last merged tree: `editor-cancel` and `editor-town` identical; `editor-cutscene` and `-cutscene-del` differ as predicted in section 1; `editor-masad`, `-actions-1` to `-3` and `-console` only by
 the barbarian's `+Monster` (G314); `-c222`, `-door-1` to `-3` and `-objects` by edbug2's fixes. One difference I had not predicted, a blank line after a new level item, was a fault of mine and is fixed.
 
+**The tree these results are from**: merged with `r17-settings-editor` at 0fb64413 (exe m7). Its 127 saved files are byte-identical to those of the build before that merge. One Save and then the settings window's undo, Observed: the script and
+the two tables equal the packed files again.
+
 ## 4. Not checked
 - The cutscenes saved were loaded in the editor, not played. Nothing was fought in the saved levels.
 - C220 (1) with no navpoint at all; an own item whose type is unknown; two sounds at one navpoint: unit tests or code only.
