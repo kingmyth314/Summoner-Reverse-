@@ -1,22 +1,49 @@
-#save testsaves/playthrough/pt-03-lenele-arrival.sav
-#level lenele1b
-#loose lenele1b_script.tbl lenele1b.tbl level_items.tbl
-# Round 17 (2026-12-25), edbug1: C220, second pointer. Die for a cat, which has no death move: the window offers its other moves, and OK reads
-# through NULL in the original. Now the chosen move is stored.
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+# Round 17 (2026-12-25), edbug1: C220, second pointer. Die for a rat, which has no death move: the window stays empty, and Ok reads through NULL in
+# the original. Now it changes nothing.
 atframe 300
 poke 5fbfd8 81
 wait 1500
 click 186 440
 wait 1500
-click 537 422
+click 692 404
+wait 500
+click 659 319
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 449 330
+wait 600
+click 692 404
+wait 500
+click 659 306
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+wait 300
+click 580 288
+wait 300
+capture n
+wait 200
+click 590 377
+wait 500
+move 448 319
+wait 300
+click 448 319
+wait 800
+click 449 315
+wait 500
+click 477 404
 wait 500
 capture a
 wait 200
-click 477 404
-wait 500
-capture a1
-wait 200
-click 513 149
+click 513 137
 wait 500
 click 498 379
 wait 500
@@ -26,6 +53,8 @@ click 498 379
 wait 500
 capture c
 wait 200
+click 558 379
+wait 500
 # Save (Ctrl+S, the dialog's button)
 keydown LCtrl
 wait 100

@@ -10,6 +10,12 @@ click 186 440
 wait 1500
 click 236 422
 wait 500
+click 338 146
+wait 500
+click 546 242
+wait 1500
+click 236 422
+wait 500
 click 465 213
 wait 500
 click 338 146
