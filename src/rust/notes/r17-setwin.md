@@ -8,7 +8,9 @@
 - `game/src/main.rs` looks for `-settings` before anything of the game starts: no log, no mutex, no game window.
 - `host_keys.rs open_config_app`: brings this folder's window forward (class `SummonerSettings`, property `SummonerSettingsFolder` = a hash of the exe's
   folder), or starts its own exe with `-settings`. Agent command `configkey` calls the same code without a key press.
-- Script editor: the marked block in `pages.rs` (`[Editor] Enabled`, `Key`, default ScrollLock).
+- Script editor: the marked block in `pages.rs`: `[Editor] Enabled`, `Key` (default ScrollLock), and "Undo the script editor's changes...", which calls `editor_backup.rs`
+  (`rs_editor_backup_count`, `rs_editor_backup_undo`) with the exe's folder; those need nothing of the game. Grey when there is nothing to undo; it works at once, not with Save.
+  After a failed undo it names the files of `editor-files.txt` that cannot be opened for moving.
 
 ## Rules of the window
 - A value is written only if it differs from what the page showed when it was filled; pairs (width and height) go together. No change: no write, no file.
@@ -17,7 +19,7 @@
 
 ## All 146 keys of summonerfix.ini
 **Observed** in the source (`node tools/check.mjs --quick --list-keys`). [KeyBindings], [ConsoleKeys] and [Registry] are lists, not single keys: all three are read by the game,
-the first two are written by the main window. `[Editor]` comes with lane edsave.
+the first two are written by the main window. `[Editor]` (Enabled, Key; read by the game, in the window) came with lane edsave.
 
 | Section | Keys | Count | Read by the Rust game | In the window | Why |
 |---|---|---|---|---|---|
@@ -38,8 +40,8 @@ the first two are written by the main window. `[Editor]` comes with lane edsave.
 | [Debug] | ExperimentalLog, ScriptEditorKey, TestSaves, VulkanValidation, VulkanTiming | 5 | yes | no | test keys: never in the window |
 
 ## Different from the C app, on purpose
-- Hotkey names are written whole. The C app cuts them at 7 letters (`char name[8]` in `Assign` and `AssignConsole`): "PageDow", "Backspa", which nothing reads. It also
-  cuts the list's "Game key" column at 15 letters. Both are faults of config.c, not changed here.
+- The C app cuts the list's "Game key" column at 15 letters (display only, not changed). Until 2026-12-25 it also cut hotkey names at 7 letters (`char name[8]` in `Assign` and
+  `AssignConsole`): "PageDow", "Backspa", which nothing reads. Fixed in config.c.
 - Everything is checked before anything is written; the C app writes the options up to the first bad one. A file that cannot be written is reported and the page stays open.
 - "Clear" on an action without extra keys writes nothing. Cheat keys must be keyboard keys (the game ignores others).
 - Left out: single-fix boxes, "Enabled", Direct3D, Glide, dgVoodoo, ExperimentalLog, the Smart App Control warning. Direct3D or Glide in the ini shows as OpenGL and stays in
@@ -49,19 +51,27 @@ the first two are written by the main window. `[Editor]` comes with lane edsave.
 
 ## Evidence
 All **Observed**, 2026-12-25, unless marked.
-- `tools/settings-window-test.ps1` (42 s) drives the C app and the Rust window through window messages, each on its own copy of an ini, and compares the files byte
-  for byte: options 138 checks, display 315, keys and lists 513, the Rust window alone 22 (no ini, refusals, write-protected file, second start, no log written), text widths 4;
+- `tools/settings-window-test.ps1` (43 s) drives the C app and the Rust window through window messages, each on its own copy of an ini, and compares the files byte
+  for byte: options 138 checks, display 315, keys and lists 645 (PageDown and Backspace included), the Rust window alone 30 (no ini, refusals,
+  write-protected file, second start, no log written, undo with hand-made files: Cancel, a file in use, done), text widths 4;
   0 different. The ini is first saved once by the C app, because it writes every key of a page and the Rust window only the changed ones. The C side is config.c compiled with
   a replaced `GetMessageA`: posted messages do not reach its hooks. The test allows the 15-letter cut of the C list.
-- Unit tests: 297 passed, 9 of them of this module.
+- Unit tests: 304 passed (with edsave's), 9 of them of this module.
 - The game in a window: with a settings window already open, and `MultiInstance=0`, the game started. `configkey` started the window; a second one brought it forward (still two
   processes). Inventory put on E in the window: E opened the inventory in the running game (screen 0 to 1), and no longer after "Clear". A console key worked at once.
   The game's log kept its first line. Closing the window left the game running.
 - Texts fit at 96, 120, 144 and 192 dpi (`-dpi N`, measured, and pictures looked at).
 
+- The script editor in play, on edsave's code (df181f2c), with `[Debug] Agent` set to 0 after the start: with the setting off ScrollLock opened nothing; Enabled and Key=F11 set in the
+  window acted at once (ScrollLock nothing, F11 opened and closed it), and so did ScrollLock again.
+- Undo with files of a real Save (the edits of `editor-masad.txt` from packed files: three loose files). Cancel: the same files, same hashes. OK with the game running: all three moved, only the
+  packed level left. After loading the level again, Save wrote a script of 35,723 bytes instead of 36,292: the game had read the packed one. Undo with the editor open, and after the
+  game was closed: the same. The game then started and loaded the level from the packed files.
+
 ## Not checked
 - A real press of F10 (no real keys in this round): `configkey` replaces only the key test, `GetAsyncKeyState` and "the game is in front".
 - F10 in exclusive full screen; the code that minimises the game was not changed (**Inferred**: works as before).
 - A monitor really set to another scale, two monitors with different scales, Windows 10.
-- The script editor's two settings in the game: they need lane edsave's code.
+- **Inferred**: an edited level that is still open writes its changes again at the next Save after an undo (the question says to load it again). Undo during a Save was not tried.
+- The undo button turning on by itself when the page comes to the front again after a Save (the page was opened anew each time).
 - That the opened window really is in front of the game: only the log line and the process count were read.
