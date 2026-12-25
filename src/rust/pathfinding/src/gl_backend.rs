@@ -243,8 +243,7 @@ pub mod pure {
     }
 
     /// gl_build_mipmaps: the stored levels copied, then each further level box-filtered from the one before, down to 1x1
-    /// (565, 888 and 8888; the loop runs without writing for the others). The 565 filter's known defect is kept: its
-    /// source never skips the second row of a pair. Returns the end of what it wrote.
+    /// (565, 888 and 8888; the loop runs without writing for the others). Returns the end of what it wrote.
     pub unsafe fn build_mipmaps(
         format: i32, bpp: i32, levels: i32, mut wd: i32, mut h: i32, mut src: *const u8, mut dst: *mut u8,
     ) -> *mut u8 {
@@ -264,10 +263,12 @@ pub mod pure {
             let level = dst as *const u8;
             match format {
                 FMT_565 => {
-                    let mut s = prev;
                     let row = pw as isize * 2;
                     let mut y = 0;
                     while y < ph {
+                        // RUST_FIX: K50 (2026-12-25): each output row starts at its own pair of source rows, as for 888 and 8888. The
+                        // original never skips the second row of a pair, so the lower half of the source was not used.
+                        let mut s = prev.offset(y as isize * row);
                         let mut x = 0;
                         while x < pw {
                             let p = [rd16(s), rd16(s.add(2)), rd16(s.offset(row)), rd16(s.offset(row + 2))];
@@ -411,6 +412,24 @@ mod tests {
             assert_eq!(end.offset_from(base), 32 + 8 + 4);
             assert_eq!(d[..32], src[..]);
             assert_eq!(d[32], ((16 + 64 + 80) / 4) as u8);
+        }
+    }
+    #[test]
+    fn mipmaps_565_use_every_row() {
+        // RUST_FIX K50: 4x4 with one stored level, row k all blue 4k; the 2x2 level averages rows 0 and 1, then 2 and 3.
+        unsafe {
+            let src: [u16; 16] = core::array::from_fn(|i| (i as u16 / 4) * 4);
+            let mut d = [0u16; 32];
+            let base = d.as_mut_ptr() as *mut u8;
+            let end = build_mipmaps(FMT_565, 2, 1, 4, 4, src.as_ptr() as *const u8, base);
+            assert_eq!(end.offset_from(base), 2 * (16 + 4 + 1));
+            assert_eq!(d[..16], src[..]);
+            assert_eq!(d[16..20], [2, 2, 10, 10]); // the original: 2, 2, 6, 6
+            assert_eq!(d[20], 6);
+            // the columns and the other two channels: 4x2, red 8 x column, green 4 x column
+            let src: [u16; 8] = core::array::from_fn(|i| ((i as u16 % 4) * 8) << 11 | ((i as u16 % 4) * 4) << 5);
+            build_mipmaps(FMT_565, 2, 1, 4, 2, src.as_ptr() as *const u8, base);
+            assert_eq!(d[8..10], [4 << 11 | 2 << 5, 20 << 11 | 10 << 5]);
         }
     }
     #[test]

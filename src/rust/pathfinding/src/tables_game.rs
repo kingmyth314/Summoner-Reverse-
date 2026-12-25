@@ -1081,6 +1081,15 @@ unsafe fn parse_triggered_effect(tf: Tf, pool: *mut c_void, bp: *mut c_char) -> 
     }
 }
 
+/// One string of the credits' buffer: copied to `out`, ended, counted.
+unsafe fn credits_put(buf: *mut c_char, out: &mut c_int, count: &mut c_int, piece: *const c_char, len: c_int) {
+    let to = buf.wrapping_offset(*out as isize);
+    strncpy(to, piece, len as isize as usize);
+    *to.wrapping_offset(len as isize) = 0;
+    *out += len + 1;
+    *count += 1;
+}
+
 // ---- 0x408620 credits_parse_table -------------------------------------------------------------------------------------
 
 /// The "#<language>" section of credits.tbl into credits_lines (0x2000 bytes from level_mempool), wrapping lines wider
@@ -1132,22 +1141,15 @@ pub unsafe extern "C" fn rs_tables_game_credits_parse_table(tf: Tf, pos: *mut c_
             let mut i: c_int = 0;
             while i < cnt {
                 let end: c_int = if i == cnt - 1 { strlen(lp) as c_int } else { *starts.as_ptr().wrapping_offset(i as isize + 1) };
-                strncpy(credits_lines.wrapping_offset(out as isize), lp.wrapping_offset(start as isize), (end - start) as isize as usize);
-                *credits_lines.wrapping_offset((out + end - start) as isize) = 0;
-                out += end - start + 1;
-                // the output buffer indexed by the input offset (the original's test, kept)
-                if *credits_lines.wrapping_offset(start as isize) != b'&' as c_char {
-                    credits_line_count += 1;
-                }
+                // RUST_FIX: K8 (2026-12-25): every piece counts, as a line that is not wrapped does: credits_draw draws that many strings.
+                // The original leaves a piece out when the output buffer holds a '&' at the piece's offset in the input line.
+                credits_put(credits_lines, &mut out, &mut *addr_of_mut!(credits_line_count), lp.wrapping_offset(start as isize), end - start);
                 start = end;
                 i += 1;
             }
         } else {
             let len = strlen(lp) as c_int;
-            strncpy(credits_lines.wrapping_offset(out as isize), lp, len as isize as usize);
-            *credits_lines.wrapping_offset((out + len) as isize) = 0;
-            out += len + 1;
-            credits_line_count += 1;
+            credits_put(credits_lines, &mut out, &mut *addr_of_mut!(credits_line_count), lp, len);
         }
         rs_tables_game_cb_tf_get_position(tf, pos);
         if accept(tf, c"#end") {
@@ -2008,3 +2010,24 @@ static TABLES_GAME_GS_D: GsData = {
         }
     }
 };
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// RUST_FIX K8: the count is the number of strings in the buffer (what credits_draw walks), a '&' in the text or not.
+    #[test]
+    fn credits_count_every_piece() {
+        let mut buf = [b'#' as c_char; 64];
+        let (mut out, mut count) = (0, 0);
+        let line = c"&one two&three";
+        for (from, to) in [(0, 5), (5, 8), (8, 14)] {
+            unsafe { credits_put(buf.as_mut_ptr(), &mut out, &mut count, line.as_ptr().wrapping_add(from), (to - from) as c_int) };
+        }
+        assert_eq!((count, out), (3, 17));
+        let ends = buf[..out as usize].iter().filter(|&&c| c == 0).count();
+        assert_eq!(ends as c_int, count);
+        assert_eq!(buf[..17].map(|c| c as u8), *b"&one \0two\0&three\0");
+        assert_eq!(buf[17], b'#' as c_char);
+    }
+}

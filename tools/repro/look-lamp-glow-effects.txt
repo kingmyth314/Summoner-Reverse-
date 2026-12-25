@@ -1,0 +1,26 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (LPalaceInt02, the palace hall with its torches)
+# Round 18, lane look, 2026-12-25: K271. The camera turns twice round in the hall, whose torches are one level effect of 260 meshes
+# (lpalaceint02-torches.vfx). With the retail data nothing may differ: no mesh of the retail effects has the lamp glow flag (0x40), so no effect has a glow.
+# A trial with the flag set on some of these meshes showed no glow either (src/rust/notes/r18-look.md): this scenario does not reach the fault.
+# Player path (the camera keys, the mouse).
+# 900 frames = 15 s.
+atframe 120
+capturefull llg-120
+postkey Left 180
+atframe 310
+capturefull llg-310
+atframe 360
+capturefull llg-360
+move 640 200
+atframe 366
+down left
+atframe 480
+up left
+postkey Left 180
+atframe 670
+capturefull llg-670
+atframe 740
+capturefull llg-740
+atframe 900
+info
+party

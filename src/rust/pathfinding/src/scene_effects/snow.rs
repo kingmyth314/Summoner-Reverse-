@@ -261,11 +261,9 @@ unsafe fn scroll_grid() {
             }
             (*c).x = (*c).x.wrapping_add(G);
             *slot(GRID - 1, j) = c;
-            // The original's slip, kept: towards +x a cell fills when update says it has no block, the other three
-            // directions when it has one, so the cells that scroll in here keep their old flakes.
-            if rs_scene_effects_snow_cell_update(c) {
-                rs_scene_effects_snow_cell_fill(c);
-            }
+            // RUST_FIX: K210 (2026-12-25): filled when it has a block, as in the other three directions. The original tests the
+            // other way round here, so a cell that scrolled in kept the old flakes of its block.
+            refill(c);
         }
     } else if snow_grid_x < (*centre()).x {
         for j in 0..GRID {
