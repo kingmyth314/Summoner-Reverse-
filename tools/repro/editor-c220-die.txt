@@ -1,0 +1,45 @@
+#save testsaves/playthrough/pt-03-lenele-arrival.sav
+#level lenele1b
+#loose lenele1b_script.tbl lenele1b.tbl level_items.tbl
+# Round 17 (2026-12-25), edbug1: C220, second pointer. Die for a cat, which has no death move: the window offers its other moves, and OK reads
+# through NULL in the original. Now the chosen move is stored.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 537 422
+wait 500
+capture a
+wait 200
+click 477 404
+wait 500
+capture a1
+wait 200
+click 513 149
+wait 500
+click 498 379
+wait 500
+capture b
+wait 200
+click 498 379
+wait 500
+capture c
+wait 200
+# Save (Ctrl+S, the dialog's button)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+capture d
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture e
+wait 200
+waitframes 60
+atframe 4000

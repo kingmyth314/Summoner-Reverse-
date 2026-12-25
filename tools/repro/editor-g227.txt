@@ -1,0 +1,45 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level lenele2aa
+#loose lenele2aa_script.tbl lenele2aa.tbl level_items.tbl
+#noc221
+# Round 17 (2026-12-25), edbug1: G227. lenele2aa opened and saved without an edit: the original drops the "+Prop:" line (a Kothudin Lance).
+atframe 60
+poke 2493a16 1
+atframe 300
+level lenele2aa lenele2aa
+atframe 900
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+# Save (Ctrl+S, the dialog's button)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+capture a
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture b
+wait 200
+# the saved files read back: the level loads again and plays on
+click 186 440
+wait 500
+poke 5fbfd8 01
+level lenele2aa lenele2aa
+wait 8000
+capture c
+wait 200
+peek 2491a58 4
+peek 2539f10 4
+party
+waitframes 600
+capture c2
+wait 200
+waitframes 60
+atframe 6000

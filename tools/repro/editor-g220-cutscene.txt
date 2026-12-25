@@ -1,0 +1,106 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl barbarian-intro_cscript.tbl
+# Round 17 (2026-12-25), edbug1: G220. An actor of a cutscene script (a creature on a cutscene navpoint) that also has a level action. The level
+# Save wrote that action without a record; now it writes none and says so. Then the cutscene script is saved, with the actor.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 1500
+click 236 422
+wait 500
+click 465 213
+wait 500
+click 338 146
+wait 500
+click 546 242
+wait 1500
+click 565 440
+wait 500
+click 692 404
+wait 500
+click 659 319
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 449 330
+wait 600
+click 692 404
+wait 500
+click 659 306
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+wait 300
+click 580 288
+wait 300
+click 590 377
+wait 500
+move 448 319
+wait 300
+click 448 319
+wait 800
+click 449 315
+wait 500
+click 477 404
+wait 500
+click 513 149
+wait 500
+click 498 379
+wait 500
+capture a
+wait 200
+# the level action
+click 565 440
+wait 500
+click 449 315
+wait 500
+click 477 404
+wait 500
+click 513 149
+wait 500
+click 498 379
+wait 500
+capture b
+wait 200
+# Save (Ctrl+S, the dialog's button)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+capture c
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture d
+wait 200
+key Enter
+wait 500
+click 565 440
+wait 500
+# Save (Ctrl+S, the dialog's button)
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 500
+capture e
+wait 200
+click 546 218
+wait 3000
+key Enter
+wait 500
+capture f
+wait 200
+waitframes 60
+atframe 6000

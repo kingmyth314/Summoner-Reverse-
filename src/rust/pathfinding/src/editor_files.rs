@@ -988,6 +988,8 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_sync_cutscene_button() {
     if cutscene_script_is_active() {
         ui_element_set_visible(g!(script_editor_cutscene_button), true);
     } else {
+        // EDITOR_FIX: C220 the hidden button does not stay pressed: without its script the editor edits the level script
+        sh::ui_button_set_latched(g!(script_editor_cutscene_button), false);
         ui_element_set_hidden(g!(script_editor_cutscene_button), true);
     }
 }
@@ -1229,8 +1231,6 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_cutscene_button_cb(event:
         }
         0xf => {
             cutscene_script_unload();
-            // EDITOR_FIX: C220 the hidden button does not stay pressed: without its script the editor edits the level script
-            sh::ui_button_set_latched(g!(script_editor_cutscene_button), false);
             sh::script_editor_sync_cutscene_button();
             sh::script_editor_fill_action_list();
             sh::script_editor_show_selection_panel();
@@ -1642,6 +1642,10 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_apply_action_params() {
     let tl = g!(script_editor_action_type_listbox);
     ui_element_set_disabled(g!(script_editor_action_window), true);
     sh::ui_listbox_set_sorted(tl, false);
+    // EDITOR_FIX: C220 OK on an empty list (a chicken has neither a death move nor moves to play) changes nothing
+    if script_editor_action_list_kind != 1 && sh::ui_listbox_get_selected(tl).is_null() {
+        return;
+    }
     match script_editor_action_list_kind {
         1 => {
             sh::script_create();
@@ -1705,13 +1709,9 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_apply_action_params() {
         9 => {
             let index = le_data(sh::ui_listbox_get_selected(lb));
             let mut m = charinfo_find_move(ch_info(sel_object()), 6, 0x22, true);
-            // EDITOR_FIX: C220 no death move: the move chosen in the list; an empty list changes nothing
+            // EDITOR_FIX: C220 no death move: the move chosen in the list
             if m.is_null() {
-                let e = sh::ui_listbox_get_selected(tl);
-                if e.is_null() {
-                    return;
-                }
-                m = charinfo_find_move(ch_info(sel_object()), 8, le_data(e), true);
+                m = charinfo_find_move(ch_info(sel_object()), 8, le_data(sh::ui_listbox_get_selected(tl)), true);
                 if m.is_null() {
                     return;
                 }
