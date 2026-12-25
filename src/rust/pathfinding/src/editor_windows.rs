@@ -1821,8 +1821,6 @@ pub unsafe extern "C" fn rs_editor_windows_creature_level_cb(event: i32, value: 
 /// EDITOR_FIX: G226 the stats are the loader's own (Character::scale_stats_to_level on the level the creature now has: the original scaled by
 /// the box's 0 to no health at all and made every skill but one 100); a team that was not changed leaves the type alone (OK made a
 /// monster of a boss and of a hostile villager); a party member keeps its type, experience and stats.
-/// The window shows and changes the script's team and level (editor_author.rs), not those the level load or play gave the living creature;
-/// OK without a change does nothing.
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -> bool {
     count(F_CREATURE_OK);
@@ -1840,33 +1838,16 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
     } else {
         return false;
     };
-    ui_element_set_disabled(g!(script_editor_creature_window), true);
-    let old = author_of(sel_object());
-    let mut author = old;
-    if team != old.team {
+    if team != character_get_team(sel_object()) {
         character_set_team(sel_object(), team);
-        author.team = team;
-        author.ty = crate::editor_logic::type_for_team(old.ty, team);
-        if rd::<i32>(sel_object(), CH_TYPE) != CH_TYPE_PARTY {
-            let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
-            wr::<i32>(sel_object(), CH_TYPE, ty);
-        }
+        let ty = crate::editor_logic::type_for_team(rd::<i32>(sel_object(), CH_TYPE), team);
+        wr::<i32>(sel_object(), CH_TYPE, ty);
     }
     if rd::<i32>(sel_object(), CH_TYPE) == CH_TYPE_PARTY {
+        ui_element_set_disabled(g!(script_editor_creature_window), true);
         return true;
     }
     let level = atoi(ui_inputbox_get_text(g!(script_editor_creature_level_inputbox))).min(i16::MAX as i32);
-    let same_level = level.max(0) == old.level.unwrap_or(0);
-    if !same_level {
-        author.level = (level > 0).then_some(level);
-    }
-    if author == old {
-        return true;
-    }
-    crate::editor_author::set(rd::<i32>(sel_object(), CH_HANDLE), author);
-    if same_level && level > 0 {
-        return true;
-    }
     if level > 0 {
         wr::<i16>(sel_object(), CH_LEVEL, level as i16);
         wr::<i32>(sel_object(), CH_XP, xp_for_level(level));
@@ -1881,16 +1862,8 @@ pub unsafe extern "C" fn rs_editor_windows_creature_ok(event: i32, value: i32) -
         wr::<u32>(sel_object(), CH_FLAGS, rd::<u32>(sel_object(), CH_FLAGS) & !0x400000);
     }
     character_scale_stats_to_level(sel_object());
+    ui_element_set_disabled(g!(script_editor_creature_window), true);
     true
-}
-
-/// The script's type, team and level of a creature; without a record (a party member) the living one's.
-unsafe fn author_of(c: P) -> crate::editor_author::Author {
-    crate::editor_author::find(rd::<i32>(c, CH_HANDLE)).unwrap_or_else(|| crate::editor_author::Author {
-        ty: rd::<i32>(c, CH_TYPE),
-        team: character_get_team(c),
-        level: (rd::<u32>(c, CH_FLAGS) & 0x400000 != 0).then(|| rd::<i16>(c, CH_LEVEL) as i32),
-    })
 }
 
 /// The "+Levelcap" of a level's script (levels.tbl; 100 without one).
@@ -2113,9 +2086,7 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_cancel_cb(event: i32, valu
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_windows_show_creature_info(c: P) {
     count(F_SHOW_CREATURE_INFO);
-    // EDITOR_FIX: G226 the script's values (see creature_ok)
-    let author = author_of(c);
-    let team = author.team;
+    let team = character_get_team(c);
     if !(0..=3).contains(&team) {
         return;
     }
@@ -2127,7 +2098,12 @@ pub unsafe extern "C" fn rs_editor_windows_show_creature_info(c: P) {
         ui_checkbox_set_checked(*r, k as i32 == team);
     }
     let mut buf = [0 as c_char; 64];
-    sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), author.level.unwrap_or(0) as c_int);
+    let sel = sel_object();
+    if rd::<u32>(sel, CH_FLAGS) & 0x400000 != 0 {
+        sprintf!(buf.as_mut_ptr(), c"%d".as_ptr(), rd::<i16>(sel_object(), CH_LEVEL) as c_int);
+    } else {
+        sprintf!(buf.as_mut_ptr(), c"0".as_ptr());
+    }
     ui_inputbox_set_text(g!(script_editor_creature_level_inputbox), buf.as_ptr());
     sprintf!(buf.as_mut_ptr(), c"(default level = %d)".as_ptr(), rd::<i32>(rd::<P>(sel_object(), CH_INFO), CI_LEVEL));
     ui_static_set_text(g!(script_editor_creature_info_label), buf.as_ptr());

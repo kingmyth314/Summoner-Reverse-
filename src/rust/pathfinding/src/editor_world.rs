@@ -152,7 +152,6 @@ pub struct Plane {
 
 // Character
 pub const CH_TYPE: usize = 0x18;
-pub const CH_HANDLE: usize = 0x90;
 pub const CH_POS: usize = 0x1c;
 pub const CH_START_NAV: usize = 0x40;
 pub const CH_ORIENT: usize = 0x48;
@@ -506,7 +505,6 @@ extern "C" {
     #[link_name = "rs_char_records_get_name"] fn character_get_name(c: *mut u8) -> *mut c_char;
     #[link_name = "rs_char_records_set_name"] fn character_set_name(c: *mut u8, name: *const c_char);
     #[link_name = "rs_char_records_set_team"] fn character_set_team(c: *mut u8, t: i32);
-    #[link_name = "rs_char_records_get_team"] fn character_get_team(c: *mut u8) -> i32;
     #[link_name = "rs_char_records_deinit"] fn character_deinit(c: *mut u8);
     #[link_name = "rs_char_harm_resurrect"] fn character_resurrect(c: *mut u8);
     #[link_name = "rs_obj_is_living"] fn obj_is_living(o: *mut u8) -> bool;
@@ -1540,9 +1538,6 @@ pub unsafe extern "C" fn rs_editor_world_place_creature() {
     }
     // (The C++'s empty walk to the end of the live list before set_name has no effect; left out.)
     character_set_name(nc, name.as_ptr());
-    // EDITOR_FIX: G226 what Save writes of it (editor_author.rs)
-    let author = crate::editor_author::Author { ty: t, team: character_get_team(nc), level: None };
-    crate::editor_author::set(rd::<i32>(nc, CH_HANDLE), author);
     set_latched(obj!(script_editor_new_button), false);
 }
 
