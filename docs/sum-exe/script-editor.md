@@ -123,7 +123,8 @@ The 64-bit game has both in its settings window (`F10`).
   old files back. Nothing is deleted, and a file that something else changed since is left alone. A level that is loaded keeps the changes until it is
   loaded again.
 - **Load** also lists the scripts that are packed.
-- **The level box** of a creature shows the running game's level, which the game scales on entering a level. OK without a change keeps the script's own level.
+- **Creature levels and types** are saved as the script has them. The running game scales levels on entering a level; the creature window shows the
+  script's own number, the one Save writes.
 
 Not tested: a full disk, a power cut in the middle of the exchange, a game folder that needs administrator rights.
 
