@@ -268,6 +268,53 @@ void modern_window_setup(HWND hwnd)
                r.right - r.left, r.bottom - r.top, r.left, r.top, gr_screen.max_w, gr_screen.max_h);
 }
 
+// Exclusive mode, losing and getting back the focus (round 17, 2026-12-25). The activation message only notes the change; the
+// work is done once, a moment later, from a timer: ShowWindow inside the message sent the next one, and the window flipped
+// or stayed minimised.
+#define SETTLE_TIMER 0x5346
+#define SETTLE_MS 30
+#define AWAY_MS 250   // while minimised it looks by itself, so coming back does not depend on a message
+static bool display_in_front = true;   // what was last carried out
+static bool display_noted = true;      // the last message, for the moment when no window is in front
+static bool display_settling;
+
+static VOID CALLBACK exclusive_settle(HWND hwnd, UINT, UINT_PTR, DWORD)
+{
+    if (display_settling)
+        return;   // a message loop inside ShowWindow or the mode change: the timer comes again
+    KillTimer(hwnd, SETTLE_TIMER);
+    HWND fg = GetForegroundWindow();
+    bool front = fg ? fg == hwnd : display_noted;
+    // Windows makes a minimised window the active one when nothing else is there: that is not the player coming back.
+    if (front == display_in_front || (front && IsIconic(hwnd))) {
+        if (!display_in_front)
+            SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, exclusive_settle);
+        return;
+    }
+    display_settling = true;
+    display_in_front = front;
+    if (front) {
+        exclusive_enter();
+        RECT r;
+        window_rect(hwnd, &r);
+        BOOL ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+        if (modern_host_trace_on())
+            modern_host_trace("SetWindowPos game HWND_TOP %ld %ld %ld %ld SWP_NOACTIVATE -> %d", r.left, r.top, r.right - r.left,
+                              r.bottom - r.top, ok ? 1 : 0);
+        modern_log("modern display: exclusive: focus back");
+    } else {
+        // The desktop's mode back and the window minimised (not activating anything: the program being switched to is),
+        // as full-screen games do; activation (the taskbar, Alt+Tab) restores both.
+        exclusive_leave();
+        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+        if (modern_host_trace_on())
+            modern_host_trace("ShowWindow game SW_SHOWMINNOACTIVE");
+        modern_log("modern display: exclusive: focus lost, minimised");
+    }
+    display_settling = false;
+    SetTimer(hwnd, SETTLE_TIMER, SETTLE_MS, exclusive_settle);   // look once more: the focus may have moved meanwhile
+}
+
 // The game makes its window topmost and screen-sized on activation and pulls it back to the front when it loses
 // the focus, so Alt+Tab to another program failed (SummonerFix's SetWindowPos hook). Losing the focus sends the
 // window to the back; gaining it keeps the output geometry.
@@ -279,28 +326,14 @@ bool modern_window_activate(HWND hwnd, bool active)
     if (display_exclusive && modern_vk_active)
         vk_window_active(active);   // full-screen exclusive released now, acquired again at the next frame
 #endif
-    if (!active && display_exclusive) {
-        // Exclusive: the desktop's mode back and the window minimised (not activating anything: the program being
-        // switched to is), as full-screen games do; activation (the taskbar, Alt+Tab) restores both.
-        exclusive_leave();
-        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
-        if (modern_host_trace_on())
-            modern_host_trace("ShowWindow game SW_SHOWMINNOACTIVE");
-        modern_log("modern display: exclusive: focus lost, minimised");
+    if (display_exclusive) {
+        display_noted = active;
+        SetTimer(hwnd, SETTLE_TIMER, SETTLE_MS, exclusive_settle);
     } else if (!active) {
         BOOL ok = SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         if (modern_host_trace_on())
             modern_host_trace("SetWindowPos game HWND_BOTTOM SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE -> %d", ok ? 1 : 0);
     } else {
-        if (display_exclusive) {
-            exclusive_enter();
-            if (IsIconic(hwnd)) {
-                ShowWindow(hwnd, SW_RESTORE);
-                if (modern_host_trace_on())
-                    modern_host_trace("ShowWindow game SW_RESTORE");
-            }
-            modern_log("modern display: exclusive: focus back");
-        }
         RECT r;
         window_rect(hwnd, &r);
         BOOL ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
