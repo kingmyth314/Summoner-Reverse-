@@ -80,13 +80,15 @@ The cutscene was not played. g224 was checked through its level script.
 
 ## Found on the way, not fixed
 
-- **Save, then Load (or `level`) in the same session, reads a cut file** (**Observed** in the base exe): `file_close` in `vfile.rs` never closes a
+- **Save, then Load (or `level`) in the same session, reads a cut file** (**Observed** in the base exe; gone since Save
+  writes under a temporary name): `file_close` in `vfile.rs` never closes a
   file opened for writing whose name is also in a .vpp, because `packentry` stays set; the last buffer reaches the disk when the game exits. The
   load stops in a parse error box. My scenarios therefore do not load again in the same session.
 - A roll-off of 0.05 typed in the door window is saved as 0.0 (the byte holds whole numbers); as before.
-- The ambient window shows one decimal and always replaces the sound on OK.
-- A fresh load scales creatures by 0.8 to 1.2 of the leader's level and Save writes that level (**Inferred**, code).
-- Deleting a `$playerNN` start is not refused; `remove_nav` in the console has its own, narrower test of use.
+- The ambient window shows one decimal and always replaces the sound on OK. (Fixed later the same day, second part.)
+- A fresh load scales creatures by 0.8 to 1.2 of the leader's level and Save writes that level (**Inferred**, code). (Confirmed and fixed
+  later the same day, second part.)
+- Deleting a `$playerNN` start is not refused (now it is, second part); `remove_nav` in the console has its own, narrower test of use.
 - The cutscene Save drops a party member's script whose start navpoint is unset after a savegame load.
 
 ## Second part: what a Save without an edit changes (2026-12-25)
@@ -95,3 +97,42 @@ The cutscene was not played. g224 was checked through its level script.
 Barbarian Fighter at `$npc037` turned hostile, and the original's Save wrote `+Monster` for him, which the script does not have. With the fix his
 line goes in `editor-actions-1`, `-2`, `-3`, `editor-c222`, `editor-console`, `editor-masad` and `editor-objects`; nothing else changes in any
 golden scenario beside the five differences above. No golden scenario deletes a start place of the party or opens an ambient's window and leaves it as it is.
+
+**The faults, and the fixes.** All in the game, `Sumeditor-edbug2-m` = the code before, `-r` = after, with edsave's follow-up merged. **Observed** unless tagged.
+
+- **Levels (G314): true, every Save changed data.** The sewer entered with the party near level 4 and saved without an edit: seven creatures with
+  `+Level: 4` were written with 3 (seed 12345) or by chance 4 (seed 777); the file with 3, loaded with seed 12346, was written with 4. One factor
+  for the whole load; only creatures not above the leader. edsave found and fixed the same (`editor_values.rs`, r17-edsave.md); I took my own fix out.
+- **The creature window with edsave's hook**: `editor-window-none`, `-level`, `-team`. A Rat of the script (hostile, level 3) with its living level poked
+  to 5. OK without a change: the file is the same, byte for byte. Only the level, 9: only `+Level:` changes, 3 to 9. Only the team, friendly: only
+  `+Monster` and `+Team:` go, `+Level: 3` stays. One gap (code): the box shows the living level, so an author who wants exactly
+  that number (5 here) sees it already there, and OK keeps the file's 3.
+- **K220, the ambient window** (`editor-k220-ambient`). OK without a change replaced the emitter and marked the level table; now neither. With the
+  volume at 0.75 (box: 0.8) and only the min range typed, the new sound got 0.8; now 0.75 (its record, 0x2cb7ad8). The writer prints one decimal, so
+  that edited line is still saved as 0.8; a line nobody edited is not touched. All numbers of the game's own tables have one decimal.
+- **G223, the party's start places** (`editor-g223-start`). `$player1-01` could be deleted; now "used as the party's start place". Refused are only the
+  four of the entry by which the level was entered, while they have their names. The starts of the other entries (`$player2-01` ...) are used
+  only by the exits of other levels, which the open level does not know: they can still be deleted.
+
+**The no-edit check** (`tools/editor-unchanged.mjs`, and `editor-unchanged-cut` for a cutscene): load, Save without an edit, load the saved files in
+a new process, Save again; both tables are marked by poke so that they are written too. Seven levels and one cutscene. Every value that differs
+from the packed source, or between the two Saves, with the merged code (edbug1's writers were not in it yet):
+
+| Level | Difference | What it is |
+|---|---|---|
+| `wolong`, `masad`, `jadetemple`, `Lenele3d` | none (`masad`: the case of two texts) | |
+| `sewer` | `+Prop: "Dagger"` gone at four creatures | changed data: G227 (edbug1) |
+| `sewer`, `IonaExt02` | `level_items.tbl`: the level's own items twice after a Save (`IonaExt02` the first, `sewer` the second), more each time | changed data: the table's writer (edbug1, G222) |
+| `TempleInt`, `IonaExt02` | two and five `$Ambient:` lines gone | changed data: the table's writer (edbug1, G221) |
+| `IonaExt02_v2` | `+Plane:` of 48 navpoints | harmless: the loader takes the layer from the floor below and never uses the file's number (code); the second Save equals the first |
+| `IonaExt02_v2` | one number rounded, the case of two texts | harmless |
+| cutscene `barbarian-intro` | Joseph's record gone (loaded from a savegame) | changed data: the cutscene writer (edbug1, G220) |
+
+No navpoint moved in any of them. White space, comments and the order of records are not compared.
+
+**The golden scenarios**, all 14 again with the merged code: as predicted. `editor-actions-1`, `-2`, `-3`, `-c222`, `-console`, `-masad` and `-objects`
+lose the fighter's `+Monster` and nothing else beside the first part's differences; the doors are as in the first part; the other four are identical.
+One thing for `editor_keep.rs` (edbug1), found when my own table lost the dead fighter: `living_from_handle` is null for a dead creature, so what is
+kept of the dead goes when another record is read. `obj_from_handle` finds them.
+
+**Not checked:** a boss or a party member in the window; the check with edbug1's writers.

@@ -1,0 +1,131 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+# Round 17 (2026-12-25): the creature window on a creature of the script file whose running level is not the file's. editor-level.txt's Rat (file: hostile,
+# level 3), its living level poked to 5; the window, only the team, friendly changed, OK, Save. masad_script.tbl against its .bak must differ in that alone
+# (editor_values.rs and the window's OK together). GameWidth=1024, GameHeight=768. Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+waitframes 60
+click 690 403
+wait 500
+click 659 319
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 900 560
+wait 600
+move 905 555
+wait 300
+click right 905 555
+wait 800
+click 330 183
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 677 345
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 400
+click 1000 470
+wait 600
+move 1003 466
+wait 300
+click right 1003 466
+wait 800
+click 460 128
+wait 800
+key M
+wait 100
+key A
+key S
+key A
+key D
+key Minus
+key N
+key O
+key Minus
+key P
+key E
+key O
+key P
+key L
+key E
+key Period
+key W
+key A
+key V
+wait 300
+click 546 241
+wait 500
+click 690 403
+wait 500
+click 659 306
+wait 300
+click 655 388 150
+wait 500
+click 658 439
+wait 800
+click 580 288
+wait 300
+click 590 377
+wait 500
+move 905 555
+wait 300
+click 905 555
+wait 800
+capture lv-rat
+wait 200
+move 905 545
+wait 300
+click right 905 545
+wait 800
+click 464 145
+wait 300
+click 344 171
+wait 800
+key 3
+wait 300
+click 546 241
+wait 500
+click 186 421
+wait 800
+click 546 217
+wait 3000
+click 236 422
+wait 700
+click 338 146
+wait 450
+click 546 242
+wait 3000
+peek 90a258 4
+peek 90a8a4 2
+poke 90a8a4 05
+wait 200
+move 780 390
+wait 300
+click 780 390
+wait 800
+move 640 365
+wait 300
+click right 640 365
+wait 800
+capture lv-window
+click 296 145
+wait 400
+capture w1
+wait 200
+click 546 241
+wait 600
+peek 90a258 4
+peek 90a8a4 2
+click 186 421
+wait 800
+click 546 217
+wait 3000
+atframe 5200
