@@ -19,6 +19,9 @@
 //! dialogs' window and gadgets: `operator new` and the public constructors directly; the deletes of a window, a static
 //! and a button (their destructors are inline in the C++ unit) through the glue's shims `editor_files_cb_delete_*`.
 //!
+//! Round 17 (2026-12-25): the editor's save bugs are fixed here (`EDITOR_FIX: <id>`; notes/r17-edbug1.md), so the bodies marked so are no
+//! longer the C++'s; the two shared tables are rewritten by `editor_tables.rs`.
+//!
 //! Never-written reads of the original (settled here and, under `RUST_EDITOR_FILES || SETTLE_UNINIT`, in the C++):
 //! editor_dialog_show's `buf` with an empty text (zero lines); script_action_format's `buf` for a type above 0x20.
 #![cfg(not(test))] // it calls C names (cargo test links no C++: src/rust/notes/devices.md)
@@ -28,7 +31,10 @@ use core::ffi::{c_char, c_int, c_void};
 use core::mem::MaybeUninit;
 use core::ptr::{addr_of_mut, null_mut};
 
+use crate::editor_keep::keep;
+use alloc::{ffi::CString, vec, vec::Vec};
 use crate::editor_shared as sh;
+use crate::editor_tables as tables;
 
 // ---- Counters -------------------------------------------------------------------------------------------------------
 
@@ -468,6 +474,7 @@ extern "C" {
     #[link_name = "rs_char_records_get_team"] fn Character_get_team(c: *mut c_void) -> c_int;
     #[link_name = "rs_files_sp_add"] fn StringPool_Add(p: *mut c_void, s: *const c_char) -> *mut c_char;
     #[link_name = "rs_characterinfo_charinfo_find_move_any"] fn charinfo_find_move_any(info: *mut c_void, anim: c_int, loaded: bool) -> *mut c_void;
+    #[link_name = "rs_item_type_find"] fn item_type_find(name: *const c_char) -> c_int;
     #[link_name = "rs_characterinfo_charinfo_find_move"] fn charinfo_find_move(info: *mut c_void, cat: c_int, id: c_int, loaded: bool) -> *mut c_void;
     #[link_name = "rs_path_assets_charinfo_load_script_anim"] fn charinfo_load_script_anim(info: *mut c_void, name: *const c_char, path_id: c_int) -> c_int;
     #[link_name = "rs_vfile_file_find_files"] fn file_find_files(list: *mut c_void, path_id: c_int, pattern: *const c_char, flags: c_int, cb: *const c_void);
@@ -1122,14 +1129,18 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_save_button_cb(event: c_i
     false
 }
 
-/// 0x4e6fe0. A cutscene script table name without "_cscript.tbl" makes strstr return NULL, which the C++ writes to.
+/// 0x4e6fe0. A cutscene script table name without "_cscript.tbl" makes strstr return NULL, which the C++ writes to (C220, fixed here).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_editor_show_script_dialog() {
     count(F_SHOW_SCRIPT_DIALOG);
     let mut name = [0 as c_char; 0x24];
-    if sh::ui_button_is_latched(g!(script_editor_cutscene_button)) {
+    // EDITOR_FIX: C220 no cutscene script loaded: the dialog is the level script's
+    if sh::ui_button_is_latched(g!(script_editor_cutscene_button)) && *cutscene_script_table() != 0 {
         strcpy(name.as_mut_ptr(), cutscene_script_table());
-        *strstr(name.as_ptr(), cs(c"_cscript.tbl")) = 0;
+        let suffix = strstr(name.as_ptr(), cs(c"_cscript.tbl"));
+        if !suffix.is_null() {
+            *suffix = 0;
+        }
         ui_checkbox_set_checked(g!(script_editor_save_level_radio), false);
         ui_checkbox_set_checked(g!(script_editor_save_cutscene_radio), true);
         ui_inputbox_set_text(g!(script_editor_save_name_inputbox), name.as_ptr());
@@ -1218,6 +1229,8 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_cutscene_button_cb(event:
         }
         0xf => {
             cutscene_script_unload();
+            // EDITOR_FIX: C220 the hidden button does not stay pressed: without its script the editor edits the level script
+            sh::ui_button_set_latched(g!(script_editor_cutscene_button), false);
             sh::script_editor_sync_cutscene_button();
             sh::script_editor_fill_action_list();
             sh::script_editor_show_selection_panel();
@@ -1618,8 +1631,7 @@ unsafe fn update_action_line(a: *mut c_void, name: *mut c_char, args: *mut c_cha
     le_set_text_virtual(script_editor_cur_action, sb());
 }
 
-/// 0x4e84b0. Kind 9 takes the char_info's move 6 / 0x22, NULL when the list showed category 8 moves (the original's
-/// NULL dereference, kept).
+/// 0x4e84b0. Kind 9 takes the char_info's move 6 / 0x22, or the chosen one when the list showed category 8 moves (C220).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_editor_apply_action_params() {
     count(F_APPLY_ACTION_PARAMS);
@@ -1692,7 +1704,18 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_apply_action_params() {
         }
         9 => {
             let index = le_data(sh::ui_listbox_get_selected(lb));
-            let m = charinfo_find_move(ch_info(sel_object()), 6, 0x22, true);
+            let mut m = charinfo_find_move(ch_info(sel_object()), 6, 0x22, true);
+            // EDITOR_FIX: C220 no death move: the move chosen in the list; an empty list changes nothing
+            if m.is_null() {
+                let e = sh::ui_listbox_get_selected(tl);
+                if e.is_null() {
+                    return;
+                }
+                m = charinfo_find_move(ch_info(sel_object()), 8, le_data(e), true);
+                if m.is_null() {
+                    return;
+                }
+            }
             wr::<c_int>(action(script_editor_cur_script, index), SA_ARG0C, rd::<c_int>(m, MI_ANIM));
             update_action_line(action(script_editor_cur_script, index), n, ar);
         }
@@ -1711,6 +1734,12 @@ pub unsafe extern "C" fn rs_editor_files_script_create() {
     count(F_SCRIPT_CREATE);
     let cutscene = sh::ui_button_is_latched(g!(script_editor_cutscene_button));
     let ty = le_data(sh::ui_listbox_get_selected(g!(script_editor_action_type_listbox)));
+    let def = (g!(script_action_default_table) as *mut u8).offset(AD_SIZE as isize * ty as isize) as *mut c_void;
+    // EDITOR_FIX: C220 an action that needs a navpoint is refused when there is none, before anything is added
+    if rd::<u8>(def, AD_NEEDS_NAV) != 0 && default_action_navpoint(cutscene).is_null() {
+        sh::script_editor_set_status(cs(c"Unable to add script entry -- there is no navpoint it could use.") as *mut c_char);
+        return;
+    }
     if script_editor_cur_script.is_null() {
         if cutscene {
             if cutscene_script_object_count == MAX_CUTSCENE_SCRIPT_OBJECTS {
@@ -1737,13 +1766,14 @@ pub unsafe extern "C" fn rs_editor_files_script_create() {
         wr::<c_int>(so, SO_TRIGGER_LEVEL, -1);
         wr::<c_int>(so, SO_HANDLE, rd::<c_int>(sel_object(), CH_HANDLE));
         wr::<c_int>(so, SO_END_MODE, if cutscene { 2 } else { 0 });
+        // EDITOR_FIX: G220 the slot keeps the last user's "hidden", which Save would write as this character's "+Hidden"
+        wr::<u8>(so, SO_HIDDEN, 0);
     }
     let n = rd::<c_int>(script_editor_cur_script, SO_NUM_ACTIONS);
     if n == 54 {
         sh::script_editor_set_status(cs(c"Unable to add script entry -- maximum script entries reached for this script.") as *mut c_char);
         return;
     }
-    let def = (g!(script_action_default_table) as *mut u8).offset(AD_SIZE as isize * ty as isize) as *mut c_void;
     wr::<c_int>(script_editor_cur_script, SO_NUM_ACTIONS, n + 1);
     wr::<c_int>(action(script_editor_cur_script, n), SA_TYPE, ty);
     wr::<c_int>(action(script_editor_cur_script, n), SA_ARG0C, rd::<c_int>(def, AD_ARG0C));
@@ -1833,30 +1863,23 @@ pub unsafe extern "C" fn rs_editor_files_script_create() {
     sh::script_editor_fill_action_list();
 }
 
-/// 0x4e8cf0. Without cutscene navpoints the C++'s search tests the type through a NULL pointer (the original reads
-/// address 0x28: an access violation whenever there is a level navpoint); kept, through the same NULL.
+/// The navpoint a new action starts with: the last one of the script being edited; for a cutscene script without navpoints the last
+/// level navpoint. NULL when there is none.
+unsafe fn default_action_navpoint(cutscene: bool) -> *mut c_void {
+    if !cutscene {
+        return if navpoint_count > 0 { navpoint_at(navpoint_count - 1) } else { null_mut() };
+    }
+    if cutscene_navpoint_count > 0 {
+        return cutscene_navpoint_at(cutscene_navpoint_count - 1);
+    }
+    (0..navpoint_count).rev().map(|i| navpoint_at(i)).find(|&np| rd::<c_int>(np, NP_TYPE) == NAVPOINT_TYPE_LEVEL).unwrap_or(null_mut())
+}
+
+/// 0x4e8cf0. Without cutscene navpoints the original tests the type through a NULL pointer (C220, fixed here: EDITOR_FIX).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_editor_default_action_navpoint() -> *mut c_void {
     count(F_DEFAULT_ACTION_NAVPOINT);
-    let np: *mut c_void = null_mut();
-    if sh::ui_button_is_latched(g!(script_editor_cutscene_button)) {
-        if cutscene_navpoint_count > 0 {
-            return cutscene_navpoint_at(cutscene_navpoint_count - 1);
-        }
-        let mut found: *mut c_void = null_mut();
-        if navpoint_count > 0 {
-            let mut i = navpoint_count - 1;
-            while i >= 0 {
-                found = navpoint_at(navpoint_count - 1);
-                if core::ptr::read_volatile((np as *mut u8).wrapping_add(NP_TYPE) as *const c_int) == NAVPOINT_TYPE_LEVEL {
-                    return found;
-                }
-                i -= 1;
-            }
-        }
-        return found;
-    }
-    navpoint_at(navpoint_count - 1)
+    default_action_navpoint(sh::ui_button_is_latched(g!(script_editor_cutscene_button)))
 }
 
 /// 0x4e8d60
@@ -2002,6 +2025,9 @@ unsafe fn door_sound_line(buf: *mut c_char, fmt: *const c_char, sr: *mut c_void)
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *const c_char, level: bool) -> c_int {
     count(F_SCRIPT_WRITE_LEVEL_SCRIPT);
+    if level && script_ambients_dirty {
+        rename_borrowed_ambients();
+    }
     let mut st = MaybeUninit::<FileStore>::uninit();
     let f = st.as_mut_ptr() as *mut c_void;
     let mut buf = [0 as c_char; 0x100];
@@ -2058,6 +2084,16 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_script(filename: *co
                 File_write_line(f, core::ptr::null(), -1);
             }
             c = live_next(c);
+        }
+    }
+    // EDITOR_FIX: G220 the records of characters who were not there when the cutscene script was loaded
+    if !level && *cutscene_script_table() != 0 {
+        for r in keep().skipped_records() {
+            for l in r.split(|&c| c == b'\n') {
+                let l = l.strip_suffix(b"\r").unwrap_or(l);
+                File_write_line(f, l.as_ptr() as *const c_char, l.len() as c_int);
+            }
+            File_write_line(f, core::ptr::null(), -1);
         }
     }
     if level {
@@ -2210,8 +2246,17 @@ pub unsafe extern "C" fn rs_editor_files_script_write_navpoint(f: *mut c_void, n
     File_write_line(f, sb(), -1);
 }
 
-/// 0x4e9ce0. A character with a script whose start navpoint is of another type gets its "+Action:" lines with no
-/// header, and "+Trigger:" ends with its own "\n" (the original's .tbl bugs, kept).
+/// The header line of one text (a name of the game or of the side table).
+unsafe fn header_line(f: *mut c_void, fmt: *const c_char, s: *const c_char) {
+    sprintf!(sb(), fmt, s);
+    File_write_line(f, sb(), -1);
+}
+fn c_text(s: &[u8]) -> CString {
+    CString::new(s).unwrap_or_default()
+}
+
+/// 0x4e9ce0. "+Trigger:" ends with its own "\n" (kept). In the original a character whose start navpoint is of another type gets its
+/// "+Action:" lines with no header, and they join the character before (G220, fixed here).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c: *mut c_void, level: bool) -> bool {
     count(F_SCRIPT_WRITE_OBJECTS);
@@ -2249,11 +2294,29 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
         }
     }
     let np = rd::<*mut c_void>(c, CH_START_NAVPOINT);
+    let kept = keep().find(rd::<c_int>(c, CH_HANDLE), level);
+    // EDITOR_FIX: G220 whose record it is depends on the table the start navpoint stands in, not on its type
+    let first = g!(cutscene_navpoints) as usize;
+    let of_cutscene = (np as usize) >= first && (np as usize) < first + NP_SIZE * cutscene_navpoint_count.max(0) as usize;
     if np.is_null() {
+        // The leader and the party have no start navpoint after a saved game is loaded; a cutscene script's record of them needs one only
+        // as a text (the parser does not look it up).
+        if level || so.is_null() || rd::<c_int>(so, SO_NUM_ACTIONS) == 0 {
+            return false;
+        }
+        header_line(f, cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
+        File_write_line(f, cs(c"+No create"), -1);
+        let start = if kept.start.is_empty() { c_text(b"$player1-01") } else { c_text(&kept.start) };
+        header_line(f, cs(c"$Start position:\t\"%s\""), start.as_ptr());
+    } else if level && of_cutscene {
+        // An actor of the cutscene script. The level script cannot name its navpoint, so it can hold neither the actor nor its actions.
+        if !so.is_null() && rd::<c_int>(so, SO_NUM_ACTIONS) > 0 {
+            sprintf!(msg.as_mut_ptr(), cs(c"The level actions of %s are not saved: it starts at a navpoint of the cutscene script."), Character_get_name(c));
+            sh::editor_dialog_show(400, cs(c"Warning!") as *mut c_char, msg.as_mut_ptr(), EDITOR_DIALOG_OK, core::ptr::null(),
+                                   core::ptr::null(), core::ptr::null(), 0xb);
+        }
         return false;
-    }
-    let np_type = rd::<c_int>(np, NP_TYPE);
-    if (level && np_type == NAVPOINT_TYPE_LEVEL) || (!level && np_type == NAVPOINT_TYPE_CUTSCENE) {
+    } else if level != of_cutscene {
         sprintf!(sb(), cs(c"$Name:\t\t\t\t\"%s\""), Character_get_name(c));
         File_write_line(f, sb(), -1);
         sprintf!(sb(), cs(c"$Character:\t\t\t\"%s\""), rd::<*mut c_char>(ch_info(c), CI_NAME));
@@ -2266,16 +2329,18 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
         if rd::<u32>(c, CH_FLAGS) & 0x40 != 0 {
             File_write_line(f, cs(c"+Miniboss"), -1);
         }
-        if !so.is_null() {
-            if rd::<u8>(so, SO_HIDDEN) != 0 {
-                sprintf!(sb(), cs(c"+Hidden"));
-                File_write_line(f, sb(), -1);
-            }
-            if rd::<c_int>(so, SO_TRIGGER_LEVEL) != -1 {
-                sprintf!(sb(), cs(c"+Trigger: \"%s\" \"%s\"\n"), level_script_table_name(rd::<c_int>(so, SO_TRIGGER_LEVEL)),
-                        at::<c_char>(so, SO_TRIGGER));
-                File_write_line(f, sb(), -1);
-            }
+        if kept.hidden || (!so.is_null() && rd::<u8>(so, SO_HIDDEN) != 0) {
+            sprintf!(sb(), cs(c"+Hidden"));
+            File_write_line(f, sb(), -1);
+        }
+        if !so.is_null() && rd::<c_int>(so, SO_TRIGGER_LEVEL) != -1 {
+            sprintf!(sb(), cs(c"+Trigger: \"%s\" \"%s\"\n"), level_script_table_name(rd::<c_int>(so, SO_TRIGGER_LEVEL)),
+                    at::<c_char>(so, SO_TRIGGER));
+            File_write_line(f, sb(), -1);
+        } else if let Some((lv, flag)) = &kept.trigger {
+            let (lv, flag) = (c_text(lv), c_text(flag));
+            sprintf!(sb(), cs(c"+Trigger: \"%s\" \"%s\"\n"), lv.as_ptr(), flag.as_ptr());
+            File_write_line(f, sb(), -1);
         }
         if Character_get_team(c) != rd::<c_int>(ch_info(c), CI_TEAM) {
             sprintf!(sb(), cs(c"+Team:\t\"%s\""), *team_names.as_ptr().offset(Character_get_team(c) as isize));
@@ -2285,9 +2350,13 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
             sprintf!(sb(), cs(c"+Level:\t%d"), rd::<i16>(c, CH_LEVEL) as c_int);
             File_write_line(f, sb(), -1);
         }
+        // EDITOR_FIX: G227 the item the script puts into the character's hand
+        if let Some(p) = &kept.prop {
+            header_line(f, cs(c"+Prop:\t\t\t\t\"%s\""), c_text(p).as_ptr());
+        }
         sprintf!(sb(), cs(c"$Start position:\t\"%s\""), at::<c_char>(rd::<*mut c_void>(c, CH_START_NAVPOINT), NP_NAME));
         File_write_line(f, sb(), -1);
-    } else if !level && np_type == NAVPOINT_TYPE_LEVEL {
+    } else {
         if so.is_null() {
             return false;
         }
@@ -2335,227 +2404,178 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
     true
 }
 
-/// 0x4ea1e0. The copy loop runs until a line equals "#Ambient Sounds": a table without it never ends (C221, kept).
+/// The whole of a table, as TextFile reads it; None when it cannot be opened.
+unsafe fn read_table(name: *const c_char, path_id: c_int) -> Option<Vec<u8>> {
+    let mut store = MaybeUninit::<TextFileStore>::uninit();
+    let tf = store.as_mut_ptr() as *mut c_void;
+    TextFile_ctor(tf);
+    let text = if TextFile_Open(tf, name, path_id) == 0 {
+        let v = core::slice::from_raw_parts(rd::<*const u8>(tf, TF_BUFFER), rd::<c_int>(tf, TF_SIZE).max(0) as usize).to_vec();
+        TextFile_Close(tf);
+        Some(v)
+    } else {
+        None
+    };
+    TextFile_dtor(tf);
+    text
+}
+const TF_BUFFER: usize = 0x0;
+const TF_SIZE: usize = 0x54;
+
+/// The new text into `temp`, then in place of the table. The old file goes only once the new one is written and closed without an error;
+/// the original deleted it first.
+unsafe fn replace_table(name: *const c_char, temp: *const c_char, path_id: c_int, lines: &[Vec<u8>]) -> c_int {
+    let mut os = MaybeUninit::<FileStore>::uninit();
+    let mut us = MaybeUninit::<FileStore>::uninit();
+    let (old, out) = (os.as_mut_ptr() as *mut c_void, us.as_mut_ptr() as *mut c_void);
+    File_ctor(old);
+    File_ctor(out);
+    let mut err = File_open(out, temp, 0x80000002u32 as c_int, path_id);
+    if err == 0 {
+        for l in lines {
+            File_write_line(out, l.as_ptr() as *const c_char, l.len() as c_int);
+        }
+        err = File_close(out);
+        if err == 0 {
+            err = File_Delete(old, name, path_id);
+        }
+        if err == 0 {
+            err = File_make_backup(out, name, temp, path_id);
+        } else {
+            File_Delete(out, temp, path_id);
+        }
+    }
+    File_dtor(out);
+    File_dtor(old);
+    err
+}
+/// The result of a table that Save cannot use (any value but 0: script_save shows "Error occurred while writing").
+const TABLE_UNUSABLE: c_int = -1;
+
+unsafe fn c_bytes(s: *const c_char) -> Vec<u8> {
+    core::ffi::CStr::from_ptr(s).to_bytes().to_vec()
+}
+unsafe fn ambient_navpoints() -> impl Iterator<Item = *mut c_void> {
+    (0..navpoint_count).map(|i| navpoint_at(i)).filter(|&np| rd::<c_int>(np, NP_TYPE) == NAVPOINT_TYPE_AMBIENT)
+}
+unsafe fn ambient_at(i: c_int) -> *mut c_void {
+    (g!(level_ambients) as *mut u8).add(LA_SIZE * i as usize) as *mut c_void
+}
+unsafe fn has_ambient(np: *mut c_void) -> bool {
+    let pos = rd::<[f32; 3]>(np, NP_POS);
+    (0..level_ambient_count).any(|i| rd::<c_int>(ambient_at(i), LA_EMITTER) >= 0 && rd::<[f32; 3]>(ambient_at(i), LA_POS) == pos)
+}
+
+/// EDITOR_FIX: G221 a new ambient navpoint gets the first name free in the open script, which can be the name of another script's line in
+/// the level table they share ("$ambient001" in masad_v2). With a sound of its own it gets a name that no line has.
+unsafe fn rename_borrowed_ambients() {
+    for np in ambient_navpoints() {
+        let name = c_bytes(at::<c_char>(np, NP_NAME));
+        if !keep().is_foreign(&name) || !has_ambient(np) {
+            continue;
+        }
+        let taken = |n: &[u8]| (0..navpoint_count).any(|i| c_bytes(at::<c_char>(navpoint_at(i), NP_NAME)).eq_ignore_ascii_case(n))
+            || (0..cutscene_navpoint_count).any(|i| c_bytes(at::<c_char>(cutscene_navpoint_at(i), NP_NAME)).eq_ignore_ascii_case(n));
+        let new = keep().free_ambient_name(&taken);
+        if new.len() < 0x10 {
+            strcpy(at::<c_char>(np, NP_NAME), c_text(&new).as_ptr());
+        }
+    }
+}
+
+/// 0x4ea1e0. The original copies the old table until a line equals "#Ambient Sounds", for ever without one (C221), and writes back only
+/// the lines whose navpoints the open script has (G221).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const c_char, temp: *const c_char) -> c_int {
     count(F_SCRIPT_WRITE_LEVEL_TABLE);
-    let mut ts = MaybeUninit::<TextFileStore>::uninit();
-    let mut os = MaybeUninit::<FileStore>::uninit();
-    let mut us = MaybeUninit::<FileStore>::uninit();
-    let (tf, old, out) = (ts.as_mut_ptr() as *mut c_void, os.as_mut_ptr() as *mut c_void, us.as_mut_ptr() as *mut c_void);
+    // EDITOR_FIX: C221 a table without the section is left alone
+    let Some(old) = read_table(table, path_tables_levels) else { return TABLE_UNUSABLE };
     let mut line = [0 as c_char; 0x200];
     let l = line.as_mut_ptr();
-    TextFile_ctor(tf);
-    File_ctor(old);
-    File_ctor(out);
-
-    TextFile_Open(tf, table, path_tables_levels);
-    File_open(out, temp, 0x80000002u32 as c_int, path_tables_levels);
-    loop {
-        TextFile_ReadLine(tf, l, 0x200);
-        File_write_line(out, l, -1);
-        if strcmp(l, cs(c"#Ambient Sounds")) == 0 {
-            break;
-        }
-    }
-    File_write_line(out, cs(c"//-------------"), -1);
-    File_write_line(out, core::ptr::null(), -1);
-    let mut i = 0;
-    while i < navpoint_count {
-        let np = navpoint_at(i);
-        if rd::<c_int>(np, NP_TYPE) != NAVPOINT_TYPE_AMBIENT {
-            i += 1;
+    let mut sounds_now = Vec::new();
+    for i in 0..level_ambient_count {
+        let la = ambient_at(i);
+        let e = rd::<c_int>(la, LA_EMITTER);
+        if e < 0 {
             continue;
         }
-        let mut j = 0;
-        while j < level_ambient_count {
-            let la = (g!(level_ambients) as *mut u8).add(LA_SIZE * j as usize) as *mut c_void;
-            if rd::<f32>(la, LA_POS) == rd::<f32>(np, NP_POS) && rd::<f32>(la, LA_POS + 4) == rd::<f32>(np, NP_POS + 4)
-                && rd::<f32>(la, LA_POS + 8) == rd::<f32>(np, NP_POS + 8)
-            {
-                break;
-            }
-            j += 1;
-        }
-        if j == level_ambient_count {
-            i += 1;
-            continue;
-        }
-        let la = (g!(level_ambients) as *mut u8).add(LA_SIZE * j as usize) as *mut c_void;
-        if rd::<c_int>(la, LA_EMITTER) < 0 {
-            i += 1;
-            continue;
-        }
-        let s = (g!(sounds) as *mut u8).offset(SND_SIZE as isize * sh::sound_emitter_get_sound(rd::<c_int>(la, LA_EMITTER)) as isize) as *mut c_void;
-        let (min_range, volume, rolloff) = (rd::<f32>(s, SND_MIN_RANGE) as f64, rd::<f32>(s, SND_VOLUME) as f64, rd::<f32>(s, SND_ROLLOFF) as f64);
-        let delay = (sh::sound_emitter_get_repeat_delay(rd::<c_int>(la, LA_EMITTER)) as f64) * (0.001f32 as f64);
-        sprintf!(l, cs(c"$Ambient: \"%s\"\t\"%s\"\t%0.1f\t%0.1f\t%0.1f\t%0.1f"), at::<c_char>(np, NP_NAME), at::<c_char>(s, SND_NAME),
-                min_range, volume, rolloff, delay);
-        File_write_line(out, l, -1);
-        i += 1;
+        let s = (g!(sounds) as *mut u8).offset(SND_SIZE as isize * sh::sound_emitter_get_sound(e) as isize) as *mut c_void;
+        let (min_range, volume, rolloff) = (rd::<f32>(s, SND_MIN_RANGE), rd::<f32>(s, SND_VOLUME), rd::<f32>(s, SND_ROLLOFF));
+        let delay_ms = sh::sound_emitter_get_repeat_delay(e);
+        sprintf!(l, cs(c"\t\"%s\"\t%0.1f\t%0.1f\t%0.1f\t%0.1f"), at::<c_char>(s, SND_NAME), min_range as f64, volume as f64, rolloff as f64,
+                (delay_ms as f64) * (0.001f32 as f64));
+        sounds_now.push(tables::Ambient {
+            pos: rd::<[f32; 3]>(la, LA_POS), sound: c_bytes(at::<c_char>(s, SND_NAME)), min_range, volume, rolloff, delay_ms, text: c_bytes(l),
+        });
     }
-    File_write_line(out, core::ptr::null(), -1);
-    File_write_line(out, cs(c"//-------------"), -1);
-    TextFile_SkipTo(tf, cs(c"#Triggers"), core::ptr::null());
-    while TextFile_ReadLine(tf, l, 0x200) {
-        File_write_line(out, l, -1);
-    }
-    TextFile_Close(tf);
-    let mut err = File_Delete(old, table, path_tables_levels);
-    if err == 0 {
-        err = File_close(out);
-        if err == 0 {
-            err = File_make_backup(out, table, temp, path_tables_levels);
+    // EDITOR_FIX: G221 every line the open script does not define stays, byte for byte
+    let navs: Vec<tables::AmbientNav> = ambient_navpoints().map(|np| {
+        let name = c_bytes(at::<c_char>(np, NP_NAME));
+        if has_ambient(np) {
+            keep().sounds_now(&name);
         }
+        tables::AmbientNav { pos: rd::<[f32; 3]>(np, NP_POS), keep_line: keep().is_foreign(&name) || keep().is_silent(&name), name }
+    }).collect();
+    match tables::rewrite_level_table(&old, &navs, &sounds_now) {
+        Some(lines) => replace_table(table, temp, path_tables_levels, &lines),
+        None => TABLE_UNUSABLE,
     }
-    File_dtor(out);
-    File_dtor(old);
-    TextFile_dtor(tf);
-    err
 }
 
-/// 0x4ea500. The "#Level:" search compares whole lines, and at end of file without "#End" the first loop never ends
-/// (the original's .tbl bugs, kept).
+/// 0x4ea500. The original's "#Level:" search never ends at the end of a file without "#End" (C221), and it writes every item in memory
+/// that has a navpoint pointer: an item of another script keeps the pointer its slot held in an earlier level (level_items_parse_table
+/// sets it for the open script's items only), so it came out twice (G222).
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_char) -> c_int {
     count(F_LEVEL_ITEMS_WRITE_TABLE);
-    let mut ts = MaybeUninit::<TextFileStore>::uninit();
-    let mut os = MaybeUninit::<FileStore>::uninit();
-    let mut us = MaybeUninit::<FileStore>::uninit();
-    let (tf, old, out) = (ts.as_mut_ptr() as *mut c_void, os.as_mut_ptr() as *mut c_void, us.as_mut_ptr() as *mut c_void);
-    let mut line = [0 as c_char; 0x200];
-    let mut level_line = [0 as c_char; 0x40];
-    let mut name = [0 as c_char; 0x40];
-    let mut script = [0 as c_char; 0x40];
-    let mut buf = [0 as c_char; 0x40];
-    let l = line.as_mut_ptr();
-    let q = b'"' as c_char;
-    TextFile_ctor(tf);
-    File_ctor(old);
-    File_ctor(out);
-
-    TextFile_Open(tf, cs(c"level_items.tbl"), path_tables);
-    File_open(out, temp, 0x80000002u32 as c_int, path_tables);
-    sprintf!(level_line.as_mut_ptr(), cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
-    let at_end: bool;
-    let mut found_section = false;
-    loop {
-        TextFile_ReadLine(tf, l, 0x200);
-        if strncmp(l, cs(c"#End"), 4) == 0 {
-            File_write_line(out, cs(c"// -----------------------------------------------------------------------------"), -1);
-            File_write_line(out, cs(c"//"), -1);
-            sprintf!(l, cs(c"#Level: \"%s\""), level_script_table_name(cur_level_index));
-            File_write_line(out, l, -1);
-            File_write_line(out, core::ptr::null(), -1);
-            break;
-        }
-        File_write_line(out, l, -1);
-        if strcmp(l, level_line.as_ptr()) == 0 {
-            found_section = true;
-            break;
-        }
-    }
-    if found_section {
-        File_write_line(out, core::ptr::null(), -1);
-        while TextFile_Accept(tf, cs(c"$Name:")) {
-            TextFile_ParseString(tf, name.as_mut_ptr(), 0x40, q, q);
-            TextFile_Expect(tf, cs(c"$Script:"));
-            TextFile_ParseString(tf, script.as_mut_ptr(), 0x40, q, q);
-            let keep = _stricmp(script.as_ptr(), level_script_name_p()) != 0;
-            if keep {
-                sprintf!(l, cs(c"$Name: \"%s\""), name.as_ptr());
-                File_write_line(out, l, -1);
-                sprintf!(l, cs(c"$Script: \"%s\""), script.as_ptr());
-                File_write_line(out, l, -1);
-            }
-            TextFile_Expect(tf, cs(c"$Item:"));
-            TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
-            if keep {
-                sprintf!(l, cs(c"$Item: \"%s\""), buf.as_ptr());
-                File_write_line(out, l, -1);
-            }
-            TextFile_Expect(tf, cs(c"$Navpoint:"));
-            TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
-            if keep {
-                sprintf!(l, cs(c"$Navpoint: \"%s\""), buf.as_ptr());
-                File_write_line(out, l, -1);
-            }
-            if TextFile_Peek(tf, cs(c"+Count:")) {
-                TextFile_Expect(tf, cs(c"+Count:"));
-                let count_v = TextFile_ParseInt(tf);
-                if keep {
-                    sprintf!(l, cs(c"+Count: %d"), count_v);
-                    File_write_line(out, l, -1);
-                }
-            }
-            if TextFile_Peek(tf, cs(c"+Event:")) {
-                TextFile_Expect(tf, cs(c"+Event:"));
-                TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
-                sprintf!(l, cs(c"+Event: \"%s\" \""), buf.as_ptr());
-                TextFile_ParseString(tf, buf.as_mut_ptr(), 0x40, q, q);
-                strcat(l, buf.as_ptr());
-                strcat(l, cs(c"\""));
-                if keep {
-                    File_write_line(out, l, -1);
-                }
-            }
-            if keep {
-                File_write_line(out, core::ptr::null(), -1);
-            }
-        }
-        at_end = !TextFile_SkipTo(tf, cs(c"#Level:"), cs(c"#End"));
-    } else {
-        at_end = true;
-    }
-    // write_items:
-    let mut i = 0;
-    while i < level_item_count {
-        let li = (g!(level_items) as *mut u8).add(LI_SIZE * i as usize) as *mut c_void;
-        let nav = rd::<*mut c_void>(li, LI_NAVPOINT);
-        if nav.is_null() {
-            i += 1;
-            continue;
-        }
+    let table = cs(c"level_items.tbl");
+    // EDITOR_FIX: C221 a table without the section and without its end is left alone
+    let Some(old) = read_table(table, path_tables) else { return TABLE_UNUSABLE };
+    let script = c_bytes(level_script_name_p());
+    // EDITOR_FIX: G222 only the items of the open script come from memory
+    let mine: Vec<*mut c_void> = (0..level_item_count).map(|i| (g!(level_items) as *mut u8).add(LI_SIZE * i as usize) as *mut c_void)
+        .filter(|&li| c_bytes(at::<c_char>(li, LI_SCRIPT)).eq_ignore_ascii_case(&script)).collect();
+    let used = core::cell::RefCell::new(vec![false; mine.len()]);
+    let text = |li: *mut c_void, event: Option<(&[u8], &[u8])>| {
+        let mut v = Vec::new();
+        let mut line = [0 as c_char; 0x200];
+        let l = line.as_mut_ptr();
         sprintf!(l, cs(c"$Name: \"%s\""), at::<c_char>(li, LI_NAME));
-        File_write_line(out, l, -1);
+        v.push(c_bytes(l));
         sprintf!(l, cs(c"$Script: \"%s\""), at::<c_char>(li, LI_SCRIPT));
-        File_write_line(out, l, -1);
+        v.push(c_bytes(l));
         sprintf!(l, cs(c"$Item: \"%s\""), rd::<*mut c_char>(rd::<*mut c_void>(li, LI_TYPE), IT_NAME));
-        File_write_line(out, l, -1);
+        v.push(c_bytes(l));
         sprintf!(l, cs(c"$Navpoint: \"%s\""), at::<c_char>(rd::<*mut c_void>(li, LI_NAVPOINT), NP_NAME));
-        File_write_line(out, l, -1);
+        v.push(c_bytes(l));
         if rd::<c_int>(li, LI_COUNT) > 1 {
             sprintf!(l, cs(c"+Count: %d"), rd::<c_int>(li, LI_COUNT));
-            File_write_line(out, l, -1);
+            v.push(c_bytes(l));
         }
         if rd::<c_int>(li, LI_FLAG_LEVEL) != -1 {
             sprintf!(l, cs(c"+Event: \"%s\" \"%s\""), level_script_table_name(rd::<c_int>(li, LI_FLAG_LEVEL)), at::<c_char>(li, LI_FLAG));
-            File_write_line(out, l, -1);
+            v.push(c_bytes(l));
+        } else if let Some((lv, flag)) = event {
+            v.push([b"+Event: \"", lv, b"\" \"", flag, b"\""].concat()); // a level the game does not know
         }
-        File_write_line(out, core::ptr::null(), -1);
-        i += 1;
-    }
-    if at_end {
-        File_write_line(out, cs(c"#End"), -1);
-    } else {
-        File_write_line(out, cs(c"// -----------------------------------------------------------------------------"), -1);
-        File_write_line(out, cs(c"//"), -1);
-        while TextFile_ReadLine(tf, l, 0x200) {
-            File_write_line(out, l, -1);
+        v
+    };
+    let mut own = |r: &tables::ItemRecord| {
+        let Some(k) = (0..mine.len()).find(|&k| !used.borrow()[k] && c_bytes(at::<c_char>(mine[k], LI_NAME)).eq_ignore_ascii_case(r.name)) else {
+            return tables::Own::Drop;
+        };
+        used.borrow_mut()[k] = true;
+        // An item or a navpoint the game did not find is not in memory: the file's text is all there is.
+        if rd::<*mut c_void>(mine[k], LI_NAVPOINT).is_null() || item_type_find(c_text(r.item).as_ptr()) < 0 {
+            return tables::Own::Keep;
         }
+        tables::Own::Write(text(mine[k], r.event))
+    };
+    let mut new = || (0..mine.len()).filter(|&k| !used.borrow()[k] && !rd::<*mut c_void>(mine[k], LI_NAVPOINT).is_null()).map(|k| text(mine[k], None)).collect();
+    match tables::rewrite_level_items(&old, &c_bytes(level_script_table_name(cur_level_index)), &script, &mut own, &mut new) {
+        Some(lines) => replace_table(table, temp, path_tables, &lines),
+        None => TABLE_UNUSABLE,
     }
-    TextFile_Close(tf);
-    let mut r = File_Delete(old, cs(c"level_items.tbl"), path_tables);
-    if r == 0 {
-        r = File_close(out);
-        if r == 0 {
-            r = File_make_backup(out, cs(c"level_items.tbl"), temp, path_tables);
-        }
-    }
-    File_dtor(out);
-    File_dtor(old);
-    TextFile_dtor(tf);
-    r
 }
 
 /// The save error box (SE_SAVE_ERROR).

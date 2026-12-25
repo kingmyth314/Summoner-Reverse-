@@ -106,6 +106,9 @@ unsafe fn ground_ray(np: P) -> (LobjRay, LobjHit) {
     (ray, hit)
 }
 
+/// TextFile::cursor.
+const TF_CURSOR: usize = 0x8;
+
 /// The end of both parsers: the layer of the floor, the snap onto it, level_item -1.
 unsafe fn navpoint_snap(np: P, hit: &LobjHit, hit_pos: V3) {
     let l = rs_ls_common_cb_lobj_from_index(hit.face);
@@ -219,6 +222,10 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
     let c: P;
     let ls = lsg!(living_list);
     let party = lsg!(party_list);
+    // EDITOR_FIX: G227, G220 what the file says and the game does not keep, for the script editor's Save (editor_keep.rs)
+    let mut kept = crate::editor_keep::Kept::default();
+    let record = rp(tf, TF_CURSOR);
+    let bytes = |s: &[c_char]| core::ffi::CStr::from_ptr(s.as_ptr()).to_bytes().to_vec();
 
     rs_ls_common_cb_tf_expect(tf, c"$Name:".as_ptr());
     rs_ls_common_cb_tf_parse_string(tf, name.as_mut_ptr(), 0x20);
@@ -227,6 +234,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         no_create = true;
         rs_ls_common_cb_tf_expect(tf, c"$Start position:".as_ptr());
         rs_ls_common_cb_tf_parse_string(tf, navname.as_mut_ptr(), 0xf);
+        kept.start = bytes(&navname);
         let mut cc = rp(ls, CH_LIVE_NEXT);
         while cc != ls {
             if _stricmp(rs_ls_common_cb_get_name(cc), name.as_ptr()) == 0 {
@@ -250,6 +258,10 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
             if p == party {
                 if !rs_ls_common_cb_tf_skip_to(tf, c"$Name".as_ptr(), c"#End".as_ptr()) {
                     rs_ls_common_cb_tf_skip_to(tf, c"#End".as_ptr(), null());
+                }
+                if !level {
+                    let n = (rp(tf, TF_CURSOR) as usize).wrapping_sub(record as usize);
+                    crate::editor_keep::keep().skipped(core::slice::from_raw_parts(record, n));
                 }
                 return;
             }
@@ -310,6 +322,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         let mut prop = -1;
         if rs_ls_common_cb_tf_accept(tf, c"+Prop:".as_ptr()) {
             rs_ls_common_cb_tf_parse_string(tf, propname.as_mut_ptr(), 0x20);
+            kept.prop = Some(bytes(&propname));
             prop = rs_ls_common_cb_item_type_find(propname.as_ptr());
             if prop < 0 {
                 sprintf!(lsg!(string_buffer) as *mut c_char, c"Unable to find prop %s for character %s\n".as_ptr(), propname.as_ptr(), name.as_ptr());
@@ -327,6 +340,10 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         }
         rs_ls_common_cb_set_team(cc, team);
         rs_ls_common_cb_set_name(cc, name.as_ptr());
+        kept.hidden = hidden;
+        if trigger_level != -1 {
+            kept.trigger = Some((bytes(&text), bytes(&trigger)));
+        }
         if rs_ls_common_cb_species_is_hero(rd::<i32>(ch_info(cc), CI_SPECIES)) != 0 {
             for list in [party, lsg!(player_list_other)] {
                 let mut p = rp(list, PL_NEXT);
@@ -345,6 +362,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_objects(tf: P, level: bool) {
         }
         c = cc;
     }
+    crate::editor_keep::keep().object(ch_handle(c), level, kept, &|h| !rs_ls_common_cb_living_from_handle(h).is_null());
 
     let mut so: P = null_mut();
     while rs_ls_common_cb_tf_accept(tf, c"+Action:".as_ptr()) {

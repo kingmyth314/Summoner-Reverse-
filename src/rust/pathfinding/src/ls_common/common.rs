@@ -387,11 +387,23 @@ pub unsafe extern "C" fn rs_ls_common_level_script_reparse() {
         level_unk_2490c78 = 0;
         lc_entry_count = 0;
     }
+    crate::editor_keep::keep().level_start(); // EDITOR_FIX: G227 the script's records are read anew
     rs_ls_common_cb_level_script_parse_table();
     rs_ls_common_cb_level_items_parse_table();
     rs_ls_common_cb_level_parse_table();
     rs_ls_common_level_find_player_starts();
     rs_ls_common_script_avoid_splines_reset();
+}
+
+/// Tells the script editor's side table (editor_keep.rs) at the end of one `$Ambient:` line, on every path, what became of it.
+struct NoteAmbient(*const c_char, i32);
+impl Drop for NoteAmbient {
+    fn drop(&mut self) {
+        unsafe {
+            let defined = (0..navpoint_count).any(|i| _stricmp(elem(lsg!(navpoints), i as i64, NP_SIZE) as *const c_char, self.0) == 0);
+            crate::editor_keep::keep().ambient(core::ffi::CStr::from_ptr(self.0).to_bytes(), defined, level_ambient_count > self.1);
+        }
+    }
 }
 
 #[no_mangle]
@@ -402,8 +414,12 @@ pub unsafe extern "C" fn rs_ls_common_level_parse_ambient(tf: P) {
     let mut line = [0 as c_char; 0x80];
     let mut pos = V3::default();
     let mut orient = M3::default();
+    crate::editor_keep::keep().ambients_start();
     while rs_ls_common_cb_tf_accept(tf, c"$Ambient:".as_ptr()) {
         rs_ls_common_cb_tf_parse_string(tf, name.as_mut_ptr(), 0x80);
+        // EDITOR_FIX: G221 which lines the open script does not define, or that give no sound: Save leaves them as they are
+        let before = level_ambient_count;
+        let _note = NoteAmbient(name.as_ptr(), before);
         rs_ls_common_cb_tf_parse_string(tf, sound.as_mut_ptr(), 0x80);
         let p1 = rs_ls_common_cb_tf_parse_float(tf);
         let p2 = rs_ls_common_cb_tf_parse_float(tf);
