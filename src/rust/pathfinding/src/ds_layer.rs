@@ -1024,7 +1024,13 @@ pub unsafe extern "C" fn rs_ds_layer_ds_find_free_channel(_priority: i32) -> i32
             }
             if status & DSBSTATUS_PLAYING == 0 {
                 free_channel = i;
-                rs_ds_layer_ds_channel_release(i);
+                // RUST_FIX: K294. A sound that ended while it faded: its fade flag kept ds_channel_release from freeing the
+                // buffer and went on to the next sound, which was faded out in its place.
+                if (*c).flags & DS_CHANNEL_FADING != 0 {
+                    end_fade(i);
+                } else {
+                    rs_ds_layer_ds_channel_release(i);
+                }
                 break;
             }
         }
@@ -1213,13 +1219,35 @@ pub unsafe extern "C" fn rs_ds_layer_ds_do_frame() {
     }
 }
 
+/// Frees a fading channel whose sound has ended (RUST_FIX K294). A stream that ends stops itself on the timer thread
+/// (snd_stream_service) and leaves its slot's number here; a stream started since may use that slot, and
+/// ds_channel_release would stop it, so the number is dropped unless the slot still plays into this channel.
+unsafe fn end_fade(channel: i32) {
+    let c = chan(channel);
+    (*c).flags &= !DS_CHANNEL_FADING;
+    if (*c).stream >= 0 {
+        ds_layer_lock();
+        let s = (addr_of!(snd_streams) as *const SndStreamSlot).offset((*c).stream as isize);
+        if core::ptr::read_volatile(addr_of!((*s).channel)) != channel {
+            (*c).stream = -1;
+        }
+        ds_layer_unlock();
+    }
+    rs_ds_layer_ds_channel_release(channel);
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_ds_layer_ds_channel_update_fade(channel: i32) {
     count(F_CHANNEL_UPDATE_FADE);
+    let c = chan(channel);
     if rs_ds_layer_ds_channel_is_playing(channel) == 0 {
+        // RUST_FIX: K294. The sound ended before its fade did: the channel is freed here. The original left the fade flag, and
+        // a streamed sound (a cutscene's soundtrack) then kept its channel for good. A paused sound goes on fading later.
+        if (*c).flags & DS_CHANNEL_PAUSED == 0 {
+            end_fade(channel);
+        }
         return;
     }
-    let c = chan(channel);
     if ds_layer_rt_elapsed(addr_of_mut!((*c).fade_timer)) {
         ds_layer_rt_set_timeout(addr_of_mut!((*c).fade_timer), 75);
         let v = (w((*c).volume) - w((*c).fade_step)) as f32;
