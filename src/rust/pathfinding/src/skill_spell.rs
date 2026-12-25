@@ -1701,9 +1701,16 @@ pub unsafe extern "C" fn rs_skill_spell_character_use_skill(skill: i32, target: 
                     if lock == 0.0 {
                         return true;
                     }
+                    let (mut open, mut locked) = (false, false);
+                    skill_spell_cb_two_stage_get(&mut open, &mut locked, l);
+                    // RUST_FIX: K171. The original rolls again for a door that is not locked any more: the lock value stays after a
+                    // pick, a key or a script, and only the two-stage flag says "locked" (a script may set it again, and then the
+                    // value counts again). The message is the one the original's multiplayer client shows for such a door.
+                    if !locked {
+                        skill_spell_cb_hud_show_message(xstr(246));
+                        return true;
+                    }
                     if pick_beats(skill_spell_cb_char_get_skill(user, sk::PICK_LOCK), lock) {
-                        let (mut open, mut locked) = (false, false);
-                        skill_spell_cb_two_stage_get(&mut open, &mut locked, l);
                         skill_spell_cb_two_stage_set(open, false, l);
                         skill_spell_cb_level_script_use(skill_spell_cb_lobj_name(l));
                         sound(6);
