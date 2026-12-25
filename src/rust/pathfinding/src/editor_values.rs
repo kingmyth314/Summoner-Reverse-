@@ -31,6 +31,7 @@ impl Values {
         self.0.push(Said { handle, ty: Some(ty), level: level.map(|l| l as i16) });
     }
     /// After the creature window's OK: a value the player changed is the character's own from now on.
+    /// The levels are the box's, before and after: the living one can already be the number the player typed.
     pub fn edited(&mut self, handle: i32, before: (i32, i16), now: (i32, i16)) {
         if let Some(s) = self.0.iter_mut().find(|s| s.handle == handle) {
             if before.0 != now.0 {
@@ -87,6 +88,11 @@ mod tests {
         v.parsed(10, 4, Some(3));
         v.edited(10, (5, 4), (5, 4)); // OK without a change
         assert_eq!(v.for_writing(10, (5, 4)), (4, 3));
+        // the file's 3 in the box, the living 4 typed
+        let mut same = Values::new();
+        same.parsed(10, 4, Some(3));
+        same.edited(10, (5, 3), (5, 4));
+        assert_eq!(same.for_writing(10, (5, 4)), (4, 4));
         v.edited(10, (5, 4), (5, 12));
         assert_eq!(v.for_writing(10, (5, 12)), (4, 12));
         v.edited(10, (5, 12), (4, 12));

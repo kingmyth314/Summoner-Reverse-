@@ -89,7 +89,7 @@ a character's type and level from the living character. On entering a level `lev
 level, and the script action "turn hostile" and a death change the type. A Save without an edit so wrote other `+Level:` numbers and added or dropped `+Monster`:
 sewer 7 levels, other ones again at the next Save; Liangshan 15 levels, 16 to 19 became 20, and General Wentao's `+Monster`; Catacombs Carados'; Masad the barbarian's.
 Now the parser notes both values, the creature window's OK forgets the ones the player changed, and Save writes the noted ones. The writer itself is unchanged: its caller
-puts the values into the character for the time of the call. In the window the level box still shows the running game's level; OK without changing it keeps the file's.
+puts the values into the character for the time of the call. The window's level box shows the file's level too (edbug2, 9e13d368).
 The C++ builds and Sum.exe keep the bug (from the code; not run there).
 
 Scenario `tools/repro/editor-values.txt`, checked by `tools/editor-values.mjs` against `tables.vpp`.
