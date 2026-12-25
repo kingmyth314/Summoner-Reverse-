@@ -311,6 +311,8 @@ Until 2026-10-14 this family was named `shadow_*` (`shadow_slots`, `shadow_creat
   top. `snow_render` (`0x495010`, from `levelrender_render_scene`) draws each flake with `gr_bitmap_3d` (size 0.07,
   additive). The `snow` and `snow_render` console toggles switch it off; the "Nar-LeneleAct4" cutscene clears and
   restores `Snow_enabled`. Rows that scroll in on the +x side are not refilled (game bug K210). **Observed.**
+  2026-12-25: the per-frame loop does not fill those cells either, so walking towards +x most of the sky ahead has no
+  flakes (**Observed** in the game; fixed in the [64-bit Rust game](../rust-game-fixes.md) only).
 - The console command `show_effect_mem` prints effect memory use.
 
 ## Open questions
