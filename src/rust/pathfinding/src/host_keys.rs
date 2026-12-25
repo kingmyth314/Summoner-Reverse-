@@ -353,9 +353,9 @@ unsafe fn load_game_keys() {
     SPEED_TOGGLE.store(toggle, Relaxed);
 }
 
-/// The settings window (settings.rs): this exe with -settings, a process of its own. In exclusive full screen the game minimises when the
-/// window takes the focus (host_display).
 unsafe fn open_config_app() {
+    // The settings window (settings.rs): this exe with -settings, a process of its own. In exclusive full screen the game minimises when the
+    // window takes the focus (host_display).
     // AllowSetForegroundWindow(ASFW_ANY), looked up as the C++ does.
     type AllowFn = unsafe extern "system" fn(u32) -> i32;
     let p = sys_get_proc(GetModuleHandleA(cs!("user32.dll")), cs!("AllowSetForegroundWindow"));
