@@ -381,6 +381,7 @@ pub unsafe extern "C" fn rs_ls_common_level_script_reparse() {
         level_music = -1;
         level_effect_count = 0;
         script_object_count = 0;
+        crate::editor_values::values().level_start(); // EDITOR_FIX: G314 Save writes the file's type and level
         level_trigger_count = 0;
         level_shopkeeper_count = 0;
         level_shop_item_count = 0;

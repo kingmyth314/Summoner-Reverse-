@@ -150,6 +150,8 @@ static bool get_map(display_map *m)
         return false;
     m->cw = rc.right - rc.left;
     m->ch = rc.bottom - rc.top;
+    if (display_exclusive && display_mode_wanted && m->cw == (int)display_dm.dmPelsWidth + 1)
+        m->cw--;   // exclusive_place's extra column
     if (m->cw <= 0 || m->ch <= 0)
         return false;
     double sx = (double)m->cw / gr_screen.max_w, sy = (double)m->ch / gr_screen.max_h;
@@ -230,6 +232,8 @@ static void window_rect(HWND, RECT *out)
     SetRect(out, x, y, x + w, y + h);
 }
 
+static void exclusive_watch(HWND hwnd);   // below
+
 void modern_window_setup(HWND hwnd)
 {
     char mode[32];
@@ -263,6 +267,8 @@ void modern_window_setup(HWND hwnd)
         modern_host_trace("SetActiveWindow game");
         modern_host_trace("SetForegroundWindow game -> %d", front ? 1 : 0);
     }
+    if (display_exclusive)
+        exclusive_watch(hwnd);
     modern_log("modern display: %s %ldx%ld at %ld,%ld, game %dx%d",
                display_exclusive ? "exclusive" : display_borderless ? "borderless" : "window",
                r.right - r.left, r.bottom - r.top, r.left, r.top, gr_screen.max_w, gr_screen.max_h);
@@ -273,10 +279,113 @@ void modern_window_setup(HWND hwnd)
 // or stayed minimised.
 #define SETTLE_TIMER 0x5346
 #define SETTLE_MS 30
-#define AWAY_MS 250   // while minimised it looks by itself, so coming back does not depend on a message
+// It also looks by itself all the time: a minimised window that Windows still calls the active one gets no message.
+#define AWAY_MS 250
+static bool display_was_front;         // started behind another program: left alone until it was in front, or is minimised
 static bool display_in_front = true;   // what was last carried out
 static bool display_noted = true;      // the last message, for the moment when no window is in front
 static bool display_settling;
+// Windows moves windows by itself for a moment after the desktop's size changed: it put the minimised window back up, and it
+// took the game's mode away again after the return (seen 2026-12-25 at 1920x1080 on a 2560x1440 desktop). So each change is
+// looked after for a while.
+#define LOOKS 8     // AWAY_MS apart
+#define REPAIRS 3   // per change, so it cannot fight another program for long
+static int display_looks_left, display_repairs_left;
+static bool display_up_seen;   // up while away at the last look too: once can be the player's click on the taskbar
+
+static bool exclusive_vulkan()
+{
+#ifdef _WIN64
+    return modern_vk_active;
+#else
+    return false;
+#endif
+}
+
+static void exclusive_rect(HWND hwnd, RECT *r)
+{
+    window_rect(hwnd, r);
+    // Not exactly the screen. The OpenGL driver (Intel Arc, 2026-12-25) takes over a window that covers it, and after a return
+    // it then took the game's mode away each time it was set. get_map leaves the extra column out of the picture.
+    if (display_mode_wanted && !exclusive_vulkan())
+        r->right += 1;
+}
+
+static void exclusive_place(HWND hwnd)
+{
+    RECT r;
+    exclusive_rect(hwnd, &r);
+    BOOL ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+    if (modern_host_trace_on())
+        modern_host_trace("SetWindowPos game HWND_TOP %ld %ld %ld %ld SWP_NOACTIVATE -> %d", r.left, r.top, r.right - r.left,
+                          r.bottom - r.top, ok ? 1 : 0);
+}
+
+static void exclusive_minimise(HWND hwnd)
+{
+    ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+    if (modern_host_trace_on())
+        modern_host_trace("ShowWindow game SW_SHOWMINNOACTIVE");
+}
+
+// While minimised: the window comes back smaller than the screen. If it comes back filling the desktop before the game's mode
+// is on, the OpenGL driver takes it over at the desktop's size.
+static void exclusive_small(HWND hwnd)
+{
+    if (!display_mode_wanted || exclusive_vulkan() || !IsIconic(hwnd))
+        return;
+    WINDOWPLACEMENT p;
+    memset(&p, 0, sizeof p);
+    p.length = sizeof p;
+    if (!GetWindowPlacement(hwnd, &p))
+        return;
+    int w = (int)display_dm.dmPelsWidth / 2, h = (int)display_dm.dmPelsHeight / 2;
+    if (p.rcNormalPosition.right - p.rcNormalPosition.left == w && p.rcNormalPosition.bottom - p.rcNormalPosition.top == h)
+        return;   // as it should be: setting it again would minimise a window the player is just bringing back
+    p.flags = 0;
+    p.showCmd = SW_SHOWMINNOACTIVE;
+    SetRect(&p.rcNormalPosition, 0, 0, w, h);
+    SetWindowPlacement(hwnd, &p);
+}
+
+// Is the last change still as it was made? If not, it is made again.
+static void exclusive_look(HWND hwnd)
+{
+    display_looks_left--;
+    if (display_repairs_left <= 0)
+        return;
+    if (!display_in_front) {
+        bool up = !IsIconic(hwnd);
+        if (up && display_up_seen) {
+            display_repairs_left--;
+            exclusive_minimise(hwnd);
+            modern_log("modern display: exclusive: minimised again");
+        }
+        display_up_seen = up;
+        exclusive_small(hwnd);   // the desktop's change can have moved it
+        return;
+    }
+    DEVMODEA cur;
+    memset(&cur, 0, sizeof cur);
+    cur.dmSize = sizeof cur;
+    if (display_mode_wanted && display_mode_set && EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &cur)
+        && (cur.dmPelsWidth != display_dm.dmPelsWidth || cur.dmPelsHeight != display_dm.dmPelsHeight)) {
+        display_repairs_left--;
+        display_mode_set = false;
+        exclusive_enter();
+        exclusive_place(hwnd);
+        modern_log("modern display: exclusive: mode set again");
+        return;
+    }
+    // Windows' own restore can end after exclusive_place and leave the window at its small size.
+    RECT want, rc;
+    exclusive_rect(hwnd, &want);
+    if (GetWindowRect(hwnd, &rc) && (rc.right - rc.left != want.right - want.left || rc.bottom - rc.top != want.bottom - want.top)) {
+        display_repairs_left--;
+        exclusive_place(hwnd);
+        modern_log("modern display: exclusive: window placed again");
+    }
+}
 
 static VOID CALLBACK exclusive_settle(HWND hwnd, UINT, UINT_PTR, DWORD)
 {
@@ -284,35 +393,43 @@ static VOID CALLBACK exclusive_settle(HWND hwnd, UINT, UINT_PTR, DWORD)
         return;   // a message loop inside ShowWindow or the mode change: the timer comes again
     KillTimer(hwnd, SETTLE_TIMER);
     HWND fg = GetForegroundWindow();
-    bool front = fg ? fg == hwnd : display_noted;
     // Windows makes a minimised window the active one when nothing else is there: that is not the player coming back.
-    if (front == display_in_front || (front && IsIconic(hwnd))) {
-        if (!display_in_front)
-            SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, exclusive_settle);
+    bool front = (fg ? fg == hwnd : display_noted) && !IsIconic(hwnd);
+    if (front)
+        display_was_front = true;
+    if (front == display_in_front || (!display_was_front && !IsIconic(hwnd))) {
+        if (display_looks_left > 0) {
+            display_settling = true;
+            exclusive_look(hwnd);
+            display_settling = false;
+        }
+        SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, exclusive_settle);
         return;
     }
     display_settling = true;
     display_in_front = front;
+    display_looks_left = LOOKS;
+    display_repairs_left = REPAIRS;
+    display_up_seen = false;
     if (front) {
         exclusive_enter();
-        RECT r;
-        window_rect(hwnd, &r);
-        BOOL ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
-        if (modern_host_trace_on())
-            modern_host_trace("SetWindowPos game HWND_TOP %ld %ld %ld %ld SWP_NOACTIVATE -> %d", r.left, r.top, r.right - r.left,
-                              r.bottom - r.top, ok ? 1 : 0);
+        exclusive_place(hwnd);
         modern_log("modern display: exclusive: focus back");
     } else {
-        // The desktop's mode back and the window minimised (not activating anything: the program being switched to is),
+        // The window minimised, then the desktop's mode back (not activating anything: the program being switched to is),
         // as full-screen games do; activation (the taskbar, Alt+Tab) restores both.
+        exclusive_minimise(hwnd);
         exclusive_leave();
-        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
-        if (modern_host_trace_on())
-            modern_host_trace("ShowWindow game SW_SHOWMINNOACTIVE");
+        exclusive_small(hwnd);
         modern_log("modern display: exclusive: focus lost, minimised");
     }
     display_settling = false;
     SetTimer(hwnd, SETTLE_TIMER, SETTLE_MS, exclusive_settle);   // look once more: the focus may have moved meanwhile
+}
+
+static void exclusive_watch(HWND hwnd)
+{
+    SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, exclusive_settle);
 }
 
 // The game makes its window topmost and screen-sized on activation and pulls it back to the front when it loses
