@@ -1977,7 +1977,16 @@ pub unsafe extern "C" fn rs_editor_world_navpoint_in_use() -> bool {
             return true;
         }
     }
-    false
+    // EDITOR_FIX: G223 the party's start places at the entry the level was entered by; the level looks them up by name (level_find_player_starts),
+    // so a renamed one is free. Those of the other entries are named only in other levels' exits: not known here, not refused.
+    let starts = f::<*mut u8>(obj!(level_info), LI_PLAYER_STARTS);
+    let name = core::ffi::CStr::from_ptr(np as *const c_char).to_bytes();
+    if !(0..4).any(|k| *starts.add(k) == np) || !name.get(..7).is_some_and(|n| n.eq_ignore_ascii_case(b"$player")) {
+        return false;
+    }
+    sprintf!(sb, c"This navpoint is used as the party's start place \"%s\"".as_ptr(), np as *const c_char);
+    set_status(sb);
+    true
 }
 
 /// level_items[i]
