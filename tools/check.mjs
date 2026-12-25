@@ -1,7 +1,7 @@
 // The repository checks of AGENTS.md ("Invariants: check before every commit") in one command, plus a cross-check of
 // the setting names that tie the builds, SummonerFix, its config app and summonerfix.ini together.
 //
-//   node tools/check.mjs [--sweep|--no-sweep] [--quick]
+//   node tools/check.mjs [--sweep|--no-sweep] [--quick] [--list-keys]   (--list-keys: each key of summonerfix.ini, read by the Rust game, in its window)
 //
 // 1. docs: tools/docs-check.mjs (links, front matter).
 // 2. tools: every tools/**/*.mjs passes node --check; every tools/*.ps1 parses (Windows PowerShell).
@@ -9,7 +9,7 @@
 // 4. keys: the names in the `// FIXED_BUILD: <id> <Key>` / `// EXPERIMENTAL_BUILD: <id> <Key>` markers (the .fixes
 //    handshake), SummonerFix's FixOn / RebuiltFixInSource keys, the config app's fix list and the keys it writes, the
 //    keys the game and SummonerFix read, and src/summonerfix/summonerfix.ini. A marker key nobody reads is how
-//    LevelReverb went out as "reverb" on 2026-11-01.
+//    LevelReverb went out as "reverb" on 2026-11-01. And every key the Rust game's settings window writes is read by the Rust game.
 // 5. sweep: VC6_STRICT=1 vc6-sweep --check src/decomp/vc6-matches.txt, when src/decomp's game, engine or header
 //    source differs from origin/main or the working tree has changes there (--sweep forces it, --no-sweep skips it;
 //    needs VC6_DIR). The link builds (invariant 2) are not run here: they depend on which configurations changed.
@@ -140,11 +140,31 @@ section("4. setting names (.fixes markers, SummonerFix, config app, summonerfix.
   const standDown = [...fixOn].filter((k) => !markerKeys.has(k));
   // d. the config app writes nothing nobody reads
   for (const p of cfgWrites) if (!reads.has(p)) err(`config app writes [${p.replace(".", "] ")}, which neither SummonerFix nor the game reads`);
+  // d2. nor does the settings window of the Rust game (round 17): what src/settings names with key! (or writes as a whole section) is read by the
+  //     game's Rust source, and is no test key
+  const crate = join(repo, "src", "rust", "pathfinding", "src"), isWindow = (f) => /\/src\/settings(\.rs|\/)/.test(f);
+  const rsFiles = walk(crate, /\.rs$/).map((q) => [rel(q), readFileSync(q, "latin1").replace(/^\s*\/\/.*$/gm, "")]);
+  const rsGame = rsFiles.filter(([f]) => !isWindow(f)), rsWindow = rsFiles.filter(([f]) => isWindow(f)).map(([f, t]) => [f, t.replace(/#\[cfg\(test\)\]\s*mod [\s\S]*$/, "")]);
+  const lit = String.raw`(?:\w+!\(\s*"(\w+)"\s*\)|c"(\w+)"(?:\.as_ptr\(\))?|b"(\w+)\\0"(?:\.as_ptr\(\))?)`, one = (m, i) => m[i] ?? m[i + 1] ?? m[i + 2];
+  const rsReads = new Set(all(rsGame, new RegExp(String.raw`(?:ini_int\w*|ini_str\w*|GetPrivateProfile(?:Int|String)A)\(\s*${lit}\s*,\s*${lit}`, "g")).map(({ m }) => `${one(m, 1)}.${one(m, 4)}`));
+  for (const { m } of all(rsGame, new RegExp(String.raw`GetPrivateProfileSectionA\(\s*${lit}`, "g"))) rsReads.add(`${one(m, 1)}.*`);
+  // helpers that take the key alone: the file they are in, their name, their section
+  for (const [file, fn, section] of [[/host_keys\.rs$/, "vk_from_ini", "Game"], [/features\/gameopts\.rs$/, "gameopts_float", "Game"], [/features\/cheats\.rs$/, "key_from_ini", "Cheats"], [/./, "fix_opt_in", "Fixes"]])
+    for (const { m } of all(rsGame.filter(([f]) => file.test(f)), new RegExp(String.raw`${fn}\(\s*${lit}`, "g"))) rsReads.add(`${section}.${one(m, 1)}`);
+  for (const { m } of all(rsGame.filter(([f]) => f.endsWith("host_keys/controller.rs")), /\bpi!\("(\w+)"/g)) rsReads.add(`Controller.${m[1]}`);
+  const rsWrites = new Set([...all(rsWindow, /\bkey!\(\s*"(\w+)"\s*,\s*"(\w+)"\s*\)/g).map(({ m }) => `${m[1]}.${m[2]}`), ...all(rsWindow, /\bset_section\(\s*c"(\w+)"/g).map(({ m }) => `${m[1]}.*`)]);
+  if (rsWrites.size < 60) err(`only ${rsWrites.size} keys found in the Rust settings window: the pattern above no longer fits its source`);
+  for (const w of rsWrites) {
+    if (!rsReads.has(w)) err(`the settings window writes [${w.replace(".", "] ")}, which the Rust game does not read`);
+    if (w.startsWith("Debug.")) err(`the settings window shows the test key [${w.replace(".", "] ")}`);
+  }
+  if (process.argv.includes("--list-keys")) console.log([...iniKeys].map((k) => `${k}\t${rsReads.has(k) ? "read" : "-"}\t${rsWrites.has(k) ? "window" : "-"}`).join("\n"));
   // e. settings the player may set are in summonerfix.ini (Debug keys are testing switches: not required)
   for (const k of keyOnly) if (![...iniKeys].some((p) => p.endsWith("." + k))) warn(`key binding ${k} is read but not in src/summonerfix/summonerfix.ini`);
   for (const p of [...reads].sort()) if (!p.startsWith("Debug.") && !p.startsWith("Hybrid.") && !iniKeys.has(p)) warn(`[${p.replace(".", "] ")} is read but not in src/summonerfix/summonerfix.ini`);
   console.log(`  ${markers.length} markers (${markerKeys.size} keys), ${fixOn.size} [Fixes] keys (${standDown.length} patched by SummonerFix only, no source fix),`);
   if (sourceOnly.length) console.log(`  fixes with no switch (always on in the build): ${sourceOnly.join(", ")}`);
+  console.log(`  the Rust game: ${rsReads.size} keys and sections read, ${rsWrites.size} written by its settings window`);
   console.log(`  ${inSource.size} other stand-down keys, ${cfgWrites.size} keys the config app writes, ${reads.size} keys read, ${iniKeys.size} in summonerfix.ini`);
 }
 

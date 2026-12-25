@@ -112,6 +112,8 @@ extern "system" {
     pub fn SetActiveWindow(w: HWND) -> HWND;
     pub fn SetForegroundWindow(w: HWND) -> BOOL;
     pub fn GetForegroundWindow() -> HWND;
+    pub fn SetTimer(hwnd: HWND, id: usize, ms: u32, proc_: Option<unsafe extern "system" fn(HWND, u32, usize, u32)>) -> usize;
+    pub fn KillTimer(hwnd: HWND, id: usize) -> BOOL;
     pub fn IsIconic(w: HWND) -> BOOL;
     pub fn ChangeDisplaySettingsA(dm: *mut DEVMODEA, flags: u32) -> i32;
     pub fn EnumDisplaySettingsA(dev: *const c_char, mode: u32, dm: *mut DEVMODEA) -> BOOL;

@@ -8,7 +8,8 @@
 //   [ConsoleKeys]  Key=command: the developer console command runs when the key is pressed (execute_command_line).
 //   [Game]         ConfigKey (F10) opens SummonerFixConfig.exe; SpeedKey (F11), SpeedFactor (3), SpeedMode
 //                  (Toggle or Hold): fast mode through frametime_divisor.
-//   [Debug]        ScriptEditorKey toggles the level script editor (game_flags 0x80) in play.
+//   [Editor]       Enabled=1: Key (ScrollLock) toggles the level script editor (game_flags 0x80) in play; its windows get
+//                  the mouse and the keys (input_drain_events). [Debug] ScriptEditorKey, the older setting, does the same.
 // The sections are re-read when the ini changes (a watcher thread), so the config app's changes apply live. Off,
 // with every call passing codes through, while SummonerFix is loaded (it installs its own).
 #include <windows.h>
@@ -180,6 +181,8 @@ static volatile UINT config_vk, speed_vk;
 static volatile int speed_toggle = 1;   // SpeedMode: 1 Toggle, 0 Hold
 static volatile float speed_factor = 3.0f;
 static volatile int editor_scan;        // [Debug] ScriptEditorKey, 0 = off
+static volatile int editor_key_scan;    // [Editor] Key while [Editor] Enabled=1, 0 = off (round 17, 2026-12-25)
+static volatile int editor_opened_by;   // the key that opened the editor: it closes it too when the setting was turned off meanwhile
 static volatile int speed_on;          // fast mode active (the badge, modern/gamma.cpp)
 static volatile int speed_badge = 1;   // [Game] SpeedBadge: 1 = draw "FAST xN" while fast mode is on (default)
 static volatile int agent_speed_req;    // agent mode's speedkey: 1 = fast mode off, 2 = on
@@ -212,6 +215,26 @@ static UINT vk_from_ini(const char *key, const char *def)
     return vk;
 }
 
+// [Editor] Enabled=0, Key=ScrollLock.
+static void load_editor_key()
+{
+    char name[32] = "";
+    int scan = 0;
+    if (modern_ini_int("Editor", "Enabled", 0) != 0) {
+        modern_ini_str("Editor", "Key", "ScrollLock", name, sizeof name);
+        if (name[0] && _stricmp(name, "none") != 0) {
+            scan = KeyParse(name);
+            if (scan < 1 || scan > 255) {
+                modern_log("hotkeys: unknown key \"%s\" for [Editor] Key", name);
+                scan = 0;
+            }
+        }
+    }
+    if (scan != editor_key_scan)
+        modern_log("hotkeys: [Editor] key %s", scan ? name : "off");
+    editor_key_scan = scan;
+}
+
 static void load_game_keys()
 {
     UINT config = vk_from_ini("ConfigKey", "F10"), speed = vk_from_ini("SpeedKey", "F11");
@@ -239,6 +262,7 @@ static void load_game_keys()
     if (scan != editor_scan)
         modern_log("hotkeys: script editor key %s", scan ? ed : "off");
     editor_scan = scan;
+    load_editor_key();
     config_vk = config;
     speed_vk = speed;
     speed_factor = factor;
@@ -347,8 +371,10 @@ static void keys_msg_handler(UINT msg, WPARAM wp, LPARAM lp)
 {
     if ((msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && !(lp & 0x40000000)) {
         int scan = (int)((lp >> 16) & 0xff) | ((lp & 0x01000000) ? 0x80 : 0);
-        if (editor_scan && scan == editor_scan && gameseq_state_cur == 4) {
+        int opened_by = (game_flags & 0x80) ? editor_opened_by : 0;
+        if (scan && (scan == editor_scan || scan == editor_key_scan || scan == opened_by) && gameseq_state_cur == 4) {
             game_flags ^= 0x80;
+            editor_opened_by = (game_flags & 0x80) ? scan : 0;
             modern_log("script editor %s", (game_flags & 0x80) ? "on" : "off");
         }
         run_console_key(scan);

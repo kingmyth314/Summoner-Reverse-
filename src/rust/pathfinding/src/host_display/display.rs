@@ -256,6 +256,55 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
     log(&b);
 }
 
+// Exclusive mode, losing and getting back the focus (round 17, 2026-12-25). The activation message only notes the change; the work is done
+// once, a moment later, from a timer: ShowWindow inside the message sent the next one, and the window flipped or stayed minimised.
+const SETTLE_TIMER: usize = 0x5346;
+const SETTLE_MS: u32 = 30;
+const AWAY_MS: u32 = 250; // while minimised it looks by itself, so coming back does not depend on a message
+static mut IN_FRONT: bool = true; // what was last carried out
+static mut NOTED: bool = true; // the last message, for the moment when no window is in front
+static mut SETTLING: bool = false;
+
+unsafe extern "system" fn exclusive_settle(hwnd: HWND, _msg: u32, _id: usize, _ms: u32) {
+    if SETTLING {
+        return; // a message loop inside ShowWindow or the mode change: the timer comes again
+    }
+    KillTimer(hwnd, SETTLE_TIMER);
+    let fg = GetForegroundWindow();
+    let front = if fg.is_null() { NOTED } else { fg == hwnd };
+    // Windows makes a minimised window the active one when nothing else is there: that is not the player coming back.
+    if front == IN_FRONT || (front && IsIconic(hwnd) != 0) {
+        if !IN_FRONT {
+            SetTimer(hwnd, SETTLE_TIMER, AWAY_MS, Some(exclusive_settle));
+        }
+        return;
+    }
+    SETTLING = true;
+    IN_FRONT = front;
+    if front {
+        exclusive_enter();
+        let r = window_rect();
+        let ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
+        if trace_on() {
+            let mut b: Buf<1024> = Buf::new();
+            b.s(b"SetWindowPos game HWND_TOP ").d(r.left as i64).s(b" ").d(r.top as i64).s(b" ").d((r.right - r.left) as i64).s(b" ")
+                .d((r.bottom - r.top) as i64).s(b" SWP_NOACTIVATE -> ").d((ok != 0) as i64);
+            trace(&mut b);
+        }
+    } else {
+        exclusive_leave();
+        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
+        if trace_on() {
+            trace_lit(b"ShowWindow game SW_SHOWMINNOACTIVE");
+        }
+    }
+    let mut b: Buf<2048> = Buf::new();
+    b.s(if front { b"modern display: exclusive: focus back" as &[u8] } else { b"modern display: exclusive: focus lost, minimised" });
+    log(&b);
+    SETTLING = false;
+    SetTimer(hwnd, SETTLE_TIMER, SETTLE_MS, Some(exclusive_settle)); // look once more: the focus may have moved meanwhile
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_host_display_window_activate(hwnd: HWND, active: c_int) -> c_int {
     if !host::host_on() || hwnd != WND || WND.is_null() {
@@ -265,15 +314,9 @@ pub unsafe extern "C" fn rs_host_display_window_activate(hwnd: HWND, active: c_i
     if EXCLUSIVE && dh_vk_active() != 0 {
         dh_vk_window_active(active as c_int);
     }
-    if !active && EXCLUSIVE {
-        exclusive_leave();
-        ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
-        if trace_on() {
-            trace_lit(b"ShowWindow game SW_SHOWMINNOACTIVE");
-        }
-        let mut b: Buf<2048> = Buf::new();
-        b.s(b"modern display: exclusive: focus lost, minimised");
-        log(&b);
+    if EXCLUSIVE {
+        NOTED = active;
+        SetTimer(hwnd, SETTLE_TIMER, SETTLE_MS, Some(exclusive_settle));
     } else if !active {
         let ok = SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         if trace_on() {
@@ -282,18 +325,6 @@ pub unsafe extern "C" fn rs_host_display_window_activate(hwnd: HWND, active: c_i
             trace(&mut b);
         }
     } else {
-        if EXCLUSIVE {
-            exclusive_enter();
-            if IsIconic(hwnd) != 0 {
-                ShowWindow(hwnd, SW_RESTORE);
-                if trace_on() {
-                    trace_lit(b"ShowWindow game SW_RESTORE");
-                }
-            }
-            let mut b: Buf<2048> = Buf::new();
-            b.s(b"modern display: exclusive: focus back");
-            log(&b);
-        }
         let r = window_rect();
         let ok = SetWindowPos(hwnd, HWND_TOP, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE);
         if trace_on() {

@@ -1069,6 +1069,9 @@ pub unsafe fn run_line(line: *mut u8) {
     } else if is(cs!("speedkey")) && argc >= 2 {
         harness_agent_speed((atoi(a(1)) != 0) as c_int);
         out!("speedkey %s: ok", a(1));
+    } else if is(cs!("configkey")) {
+        harness_agent_config();
+        out!("configkey: ok");
     } else if is(cs!("shop")) && argc >= 2 {
         join_words(SHOP_NAME.as_mut_ptr(), 64, &argv[..argc], 1);
         let ok = run_sync(shop_body, core::ptr::null_mut());

@@ -1,5 +1,6 @@
 //! Summoner's entry point (since 2026-12-24 the whole exe is Rust; before, round 5's inversion spike, src/rust/notes/spike.md). The C runtime's
 //! start-up code calls `main`, which calls the game's `WinMain` (main_loop) as the original's runtime did.
+//! With `-settings` it shows the settings window instead (pathfinding::settings) and the game does not start.
 //! `no_std` and `no_main`: the pathfinding crate has its own panic handler and allocators.
 
 #![no_std]
@@ -45,6 +46,11 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
         si.cb = core::mem::size_of::<STARTUPINFOA>() as u32;
         GetStartupInfoA(&mut si);
         let show = if si.dwFlags & STARTF_USESHOWWINDOW != 0 { si.wShowWindow as i32 } else { SW_SHOWDEFAULT };
-        WinMain(GetModuleHandleA(core::ptr::null()) as *mut c_void, core::ptr::null_mut(), command_tail(GetCommandLineA()), show)
+        let line = command_tail(GetCommandLineA());
+        // Before anything of the game: no log, no single-instance check, no window of the game.
+        if pathfinding::settings::wanted(line) {
+            return pathfinding::settings::run(line, show);
+        }
+        WinMain(GetModuleHandleA(core::ptr::null()) as *mut c_void, core::ptr::null_mut(), line, show)
     }
 }
