@@ -10,10 +10,10 @@ All ideas of `ideas-2026-12-25.md` are therefore on the list, one round after th
 | 21 | Graphics: anisotropic filtering, interface above 100 %, larger text; then light per pixel and real shadows (Vulkan) | 1, 5, 6 |
 | 22 | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
 | 23 | Sound: our own mixer with echo and headphone sound | 4 |
-| 24 | Reach: controller comfort, Linux and Steam Deck | 10, 12 |
-| last | the controller test with the owner, signing, the first release | |
+| 24 | Reach: Linux and Steam Deck | 10 |
+| last | everything for the controller together: the test with the owner, then the comfort features and its page in the settings; signing, the first release | 12 |
 
-Needs an answer from the owner before its round: 23 replaces DirectSound, which the owner chose to keep on 2026-11-01. 24's controller comfort comes after the controller test, which the owner wants last: one of the two has to move.
+**Answered by the owner, 2026-12-25:** the new sound (round 23) is fine, with the old DirectSound way kept as a setting. All controller work goes to the end, together with the controller test.
 
 ## Round 19 A, settings in the game
 
@@ -21,7 +21,8 @@ Needs an answer from the owner before its round: 23 replaces DirectSound, which 
 sound and music volume, EAX, camera speed and direction, conversation camera, solo question, gamma, and the detail options (models, textures, light maps, lights, fog, anti-aliasing).
 **What we have since round 17:** the launcher's part in a Windows window (`-settings`, F10).
 
-**Goal:** a player never has to leave the game. The Options screen gets pages, drawn by the game in its own style, for mouse, keyboard and controller: Game, Display and graphics, Sound, Controls (key bindings), Controller, Extras (features, cheats, script editor).
+**Goal:** a player never has to leave the game. The Options screen gets pages, drawn by the game in its own style, for mouse and keyboard: Game, Display and graphics, Sound, Controls (key bindings), Controller, Extras (features, cheats, script editor). The Controller page takes over the present
+   settings as they are; steering the pages with a controller waits for the controller work at the end.
 1. One table of settings (name, kind, range, text, when it takes effect) read by both the new pages and the Windows window, so the two cannot disagree. Today the window's pages hold them.
 2. What can change at once and what needs a restart: to measure per setting (renderer, resolution and window mode are the hard ones). A display change asks "keep these settings?" and goes back by itself after 15 s.
 3. The pages: the game's own fonts, buttons, sliders. Text must fit at 640x480 up to 4K and at every interface scale.
