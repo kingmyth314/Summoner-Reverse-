@@ -141,6 +141,7 @@ pub mod startup;
 // Round 13 of the parallel port (2026-12-21): the list box and the script editor; editor_shared declares what the lanes call of each other.
 pub mod editor_shared;
 pub mod listbox;
+pub mod editor_logic;
 pub mod editor_files;
 pub mod editor_windows;
 pub mod editor_world;

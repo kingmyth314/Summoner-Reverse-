@@ -1,0 +1,231 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+#level masad
+#loose masad_script.tbl masad.tbl level_items.tbl
+# Round 17 (2026-12-25): G225. Two new navpoints, a level item on each (Amethyst 3 and Aeros Medallion 2: records 3 and 4); the first one's item
+# removed (count 0), so the second is record 3; its window again: count 7. level_items.tbl must have it with 7. Then the saved level again.
+# Run with tools/editor-run.mjs.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+wait 1500
+click 692 404
+wait 500
+click 659 319
+wait 450
+click 662 391
+wait 500
+click 659 440
+wait 500
+click 308 273   # @at -217.5 -13.20 70.5
+wait 600
+poke 24e5e64 00
+poke 24e5e65 80
+poke 24e5e66 59
+poke 24e5e67 c3
+poke 24e5e68 33
+poke 24e5e69 33
+poke 24e5e6a 53
+poke 24e5e6b c1
+poke 24e5e6c 00
+poke 24e5e6d 00
+poke 24e5e6e 8d
+poke 24e5e6f 42
+wait 100
+click 659 440
+wait 500
+click 449 330   # @at -215.3 -13.30 67.15
+wait 600
+poke 24e5e94 cd
+poke 24e5e95 4c
+poke 24e5e96 57
+poke 24e5e97 c3
+poke 24e5e98 cd
+poke 24e5e99 cc
+poke 24e5e9a 54
+poke 24e5e9b c1
+poke 24e5e9c cd
+poke 24e5e9d 4c
+poke 24e5e9e 86
+poke 24e5e9f 42
+wait 100
+move 307 264   # @at -217.5 -13.05 70.5
+wait 300
+click right 307 264   # @at -217.5 -13.05 70.5
+wait 800
+click 338 129
+wait 450
+keydown LShift   #t
+key A   #t
+wait 60   #t
+keyup LShift   #t
+key M   #t
+wait 60   #t
+key E   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+key H   #t
+wait 60   #t
+key Y   #t
+wait 60   #t
+key S   #t
+wait 60   #t
+key T   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 3   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+capture i1
+wait 200
+click 546 242
+wait 600
+move 448 319   # @at -215.3 -13.15 67.15
+wait 300
+click right 448 319   # @at -215.3 -13.15 67.15
+wait 800
+click 338 129
+wait 450
+keydown LShift   #t
+key A   #t
+wait 60   #t
+keyup LShift   #t
+key E   #t
+wait 60   #t
+key R   #t
+wait 60   #t
+key O   #t
+wait 60   #t
+key S   #t
+wait 60   #t
+key Space   #t
+wait 60   #t
+keydown LShift   #t
+key M   #t
+wait 60   #t
+keyup LShift   #t
+key E   #t
+wait 60   #t
+key D   #t
+wait 60   #t
+key A   #t
+wait 60   #t
+key L   #t
+wait 60   #t
+key L   #t
+wait 60   #t
+key I   #t
+wait 60   #t
+key O   #t
+wait 60   #t
+key N   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 2   #t
+wait 60   #t
+wait 200
+key Tab
+wait 200
+capture i2
+wait 200
+click 546 242
+wait 600
+peek 2539f10 4
+peek 24e5e7c 4
+peek 24e5eac 4
+# the first one's: count 0
+move 307 264   # @at -217.5 -13.05 70.5
+wait 300
+click right 307 264   # @at -217.5 -13.05 70.5
+wait 800
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 0   #t
+wait 60   #t
+wait 200
+capture i3
+wait 200
+click 546 242
+wait 600
+peek 2539f10 4
+peek 24e5e7c 4
+peek 24e5eac 4
+# the second one's: count 7
+move 448 319   # @at -215.3 -13.15 67.15
+wait 300
+click right 448 319   # @at -215.3 -13.15 67.15
+wait 800
+capture i4
+wait 200
+key Tab
+wait 200
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key Backspace   #t
+wait 60   #t
+key 7   #t
+wait 60   #t
+wait 200
+capture i5
+wait 200
+click 546 242
+wait 600
+move 448 319   # @at -215.3 -13.15 67.15
+wait 300
+click right 448 319   # @at -215.3 -13.15 67.15
+wait 800
+capture i6
+wait 200
+click 603 242
+wait 600
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 400
+click 546 218
+wait 3000
+key Enter
+wait 1200
+capture i7
+wait 200
+# the saved level loaded again: it plays (editor off, the state, the party)
+poke 5fbfd8 01
+wait 300
+level masad masad
+wait 6000
+info
+party
+capture i8
+wait 200
+waitframes 60
+atframe 9000
