@@ -66,6 +66,8 @@ folder, so no write goes round edsave's copies. Outside the editor: `console_com
 | G221 | `editor-g221-g222` | 37 `$Ambient:` lines of `masad.tbl` lost | all stay, one line added |
 | G222 | the same | masad's three items a second time, at wrong navpoints | untouched, one item added; four items after a new load |
 | G227 | `editor-g227` | `+Prop:` lost | stays |
+| G227, the dead | `editor-g227-dead` | (this branch before the last fix) `IonaEXT`'s killed aspirant loses `+Prop:` once a cutscene script is read | both `+Prop:` lines stay |
+| ambient numbers | `editor-k220-ambient` | a volume of 0.75 written as 0.8 (edbug2) | `25.0 0.75 2.0 0.0`; no other line of `masad.tbl` changed |
 | open file | `editor-save-load` | after Save the cutscene script has 0 bytes on disk and the level script 34,171 of 35,723; `level` stops in an error box | whole files; Load and `level` work, a second Save writes the same bytes |
 
 **Undo.** The Save of `editor-g221-g222`, then the settings window's undo button (by window messages) with the game running: the script and both tables are byte for byte the retail ones, the level loads
@@ -79,11 +81,22 @@ of type and level came after). No `$Ambient:`, `$Name:` item record, `+Prop:`, `
 - a `#Level:` heading is added to `level_items.tbl` for a level that has none (no records: harmless);
 - `+Level:` and `+Monster` of the running game: fixed by edsave (G314).
 
+**The no-edit check of edbug2** (`tools/editor-unchanged.mjs`, last merged tree): `sewer`, `IonaExt02`, `TempleInt`, `masad`, `wolong`, `jadetemple`, `Lenele3d`: 0 changed values in all three files, first and second Save;
+`IonaExt02_v2` only its 48 `+Plane:` numbers. `editor-values`: sewer, Liangshan, Catacombs as packed.
+
+**The golden scenarios**, all 14 on the last merged tree: `editor-cancel` and `editor-town` identical; `editor-cutscene` and `-cutscene-del` differ as predicted in section 1; `editor-masad`, `-actions-1` to `-3` and `-console` only by
+the barbarian's `+Monster` (G314); `-c222`, `-door-1` to `-3` and `-objects` by edbug2's fixes. One difference I had not predicted, a blank line after a new level item, was a fault of mine and is fixed.
+
 ## 4. Not checked
 - The cutscenes saved were loaded in the editor, not played. Nothing was fought in the saved levels.
 - C220 (1) with no navpoint at all; an own item whose type is unknown; two sounds at one navpoint: unit tests or code only.
 - A skipped `+No create` record whose character comes back and gets new actions could be written twice (**Inferred**).
 - The C++ and Sum.exe: from the code only, they keep all of this.
+- The unedited Saves of all retail scripts were not repeated after the last merge.
+
+## 4a. Two later fixes
+- What is kept of a creature went when `living_from_handle` no longer knew it, which is so for the dead, whom Save still writes; now `obj_from_handle` (found by edbug2).
+- `$Ambient:` numbers of an edited line have as many decimals as the loader needs to read the same number again (one, as before, if that is enough); a delay the same way in milliseconds.
 
 ## 5. Found on the way, not fixed
 - **Ctrl+S in the editor is also the game's quicksave** (**Observed**): each such Save writes a quicksave too, and after an editor Load it can crash the game in `write_groups` (`ls_core.rs`): a group whose

@@ -1,16 +1,18 @@
 #save testsaves/playthrough/pt-01-masad-after-barbarian.sav
-#level lenele2aa
-#loose lenele2aa_script.tbl lenele2aa.tbl level_items.tbl barbarian-intro_cscript.tbl
+#level IonaExt
+#loose IonaEXT_script.tbl IonaExt.tbl level_items.tbl Rosl-Intro_cscript.tbl
 #noc221
-# Round 17 (2026-12-25), edbug1: G227 for a creature that died before the Save. The Kothudin with the Lance is killed, then a cutscene script is
-# loaded (its records are read), then the level script saved: his "+Prop:" line must stay.
+# Round 17 (2026-12-25), edbug1: G227 for a creature that died before the Save. Aspirant#wood1, who has one, is killed, then a cutscene script is
+# loaded (its records are read), then the level script saved: both "+Prop:" lines must stay.
 atframe 60
 poke 2493a16 1
 atframe 300
-level lenele2aa lenele2aa
+level IonaExt IonaEXT
 atframe 900
-npckill Kothudin
-wait 5000
+npcgoto Aspirant#wood1
+wait 1500
+npckill Aspirant#wood1
+wait 8000
 poke 5fbfd8 81
 wait 1500
 click 186 440
