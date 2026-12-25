@@ -416,7 +416,7 @@ fn create(w: HWND) {
     label(w, "More settings:", 770, 372, 230);
     button(w, CONTROLLER, "Co&ntroller...", 770, 390, 120);
     button(w, CHEATS, "Chea&ts...", 900, 390, 100);
-    button(w, FEATURES, "Fe&atures...", 770, 442, 120);
+    button(w, FEATURES, "Fe&atures...", 770, 431, 120);
     button(w, DISPLAY, "&Display / resolution...", 770, 472, 170);
     control(w, b"STATIC", "", STATUS, SS_NOPREFIX, 0, [10, 510, 990, 20]);
 

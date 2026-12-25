@@ -269,6 +269,8 @@ static SPEED_ON: AtomicI32 = AtomicI32::new(0);
 static SPEED_BADGE: AtomicI32 = AtomicI32::new(1);
 /// agent mode's speedkey: 1 = fast mode off, 2 = on.
 static AGENT_SPEED_REQ: AtomicI32 = AtomicI32::new(0);
+/// agent mode's configkey: the ConfigKey was pressed.
+static AGENT_CONFIG_REQ: AtomicBool = AtomicBool::new(false);
 
 #[inline]
 fn speed_factor() -> f32 {
@@ -400,7 +402,7 @@ unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
         let focused = !game.is_null() && GetForegroundWindow() == game;
         let (cvk, svk) = (CONFIG_VK.load(Relaxed), SPEED_VK.load(Relaxed));
         let config_down = cvk != 0 && (GetAsyncKeyState(cvk as i32) as u16 & 0x8000) != 0;
-        if config_down && !config_was && focused {
+        if config_down && !config_was && focused || AGENT_CONFIG_REQ.swap(false, Relaxed) {
             open_config_app();
         }
         config_was = config_down;
@@ -547,6 +549,11 @@ pub unsafe extern "C" fn rs_host_keys_mouse_button(button: c_int, down: c_int) {
 #[no_mangle]
 pub extern "C" fn rs_host_keys_agent_speed(on: c_int) {
     agent_speed(on != 0);
+}
+/// agent mode's configkey (2026-12-25): what ConfigKey does, without a key press.
+#[no_mangle]
+pub extern "C" fn rs_host_keys_agent_config() {
+    AGENT_CONFIG_REQ.store(true, Relaxed);
 }
 #[no_mangle]
 pub extern "C" fn rs_host_keys_speed_active() -> f32 {
