@@ -66,3 +66,4 @@ info
 capture st8-c
 atframe 1200
 info
+#ini Debug OldMultiplayer=1

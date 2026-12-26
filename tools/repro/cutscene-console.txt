@@ -17,3 +17,4 @@ party
 atframe 1500
 postkey Numpad2
 atframe 6000
+#ini Debug OldMultiplayer=1

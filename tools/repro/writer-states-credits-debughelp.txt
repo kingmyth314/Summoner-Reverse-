@@ -41,3 +41,4 @@ info
 capture sd-d
 atframe 1800
 info
+#ini Debug OldMultiplayer=1

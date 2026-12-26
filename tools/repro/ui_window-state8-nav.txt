@@ -55,3 +55,4 @@ info
 capture wn-d
 atframe 1200
 info
+#ini Debug OldMultiplayer=1

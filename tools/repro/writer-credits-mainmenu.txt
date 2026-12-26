@@ -60,3 +60,4 @@ info
 capture cr-g
 atframe 5180
 info
+#ini Debug OldMultiplayer=1

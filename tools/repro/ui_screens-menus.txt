@@ -116,3 +116,4 @@ capture ui-j
 atframe 1700
 info
 atframe 1800
+#ini Debug OldMultiplayer=1

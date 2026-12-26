@@ -170,3 +170,4 @@ info
 capture opm-e
 atframe 1890
 info
+#ini Debug OldMultiplayer=1

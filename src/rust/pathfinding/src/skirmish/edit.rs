@@ -824,8 +824,8 @@ impl Editor {
     pub fn mouse(&mut self, l: &Layout, (x, y): (i32, i32), mut pressed: bool, down: bool, wheel: i32) -> Option<Do> {
         if pressed {
             if let Some(f) = self.field.take() {
-                pressed = false; // a click ends a field as Enter does
-                self.take_field(f);
+                self.take_field(f); // a click ends a field as Enter does, and then does what it is for
+                pressed = self.field.is_none();
             }
         }
         self.drag &= down;

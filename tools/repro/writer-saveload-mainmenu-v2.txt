@@ -144,3 +144,4 @@ info
 party
 atframe 2400
 info
+#ini Debug OldMultiplayer=1

@@ -145,8 +145,12 @@ fn a_battle_put_together_by_clicks() {
     assert_eq!(e.setup.hero_level, 30);
     // a click on the number begins a field, a click elsewhere ends it
     click_row(&mut e, Row::HeroLevel, 0.97);
+    write(&mut e, "99");
+    let start = mid(l.buttons[START]);
+    assert_eq!((click(&mut e, start.0, start.1), e.help().1), (None, true)); // the number is wrong: nothing begins
     write(&mut e, "9");
-    click(&mut e, 1, 1);
+    assert_eq!(click(&mut e, start.0, start.1), Some(Do::Start));
+    to(&mut e, |r| *r == Row::HeroLevel);
     assert_eq!((e.setup.hero_level, e.entry(2)), (9, None));
     // the arrows of a group step through the kinds, its middle opens them; a click takes one, the first row takes the group away
     let tab = mid(l.tabs[3]);
