@@ -1134,6 +1134,7 @@ mod game {
         let leaving_game = next != 4;
         count(C_LEVEL_UNLOAD);
         level_unload(leaving_game);
+        crate::skirmish::battle::level_unloaded(); // round 19: the battle mode
         if leaving_game {
             rs_gameplay_cb_party_inventory_zero_count();
         }

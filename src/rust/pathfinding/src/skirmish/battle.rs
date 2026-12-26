@@ -202,6 +202,9 @@ pub unsafe fn start(setup: &Setup) -> Result<(), String> {
         hero_damage: 0.0,
         notes: Vec::new(),
     });
+    if (*addr_of!(BEFORE)).is_empty() {
+        BEFORE = core::slice::from_raw_parts(pool_at(0) as *const u8, crate::characters::POOL_BYTES).to_vec();
+    }
     RUNNING = true;
     rs_visibility_states_game_change_level(zs(place.level).as_ptr() as _, null_mut());
     Ok(())
@@ -213,10 +216,31 @@ pub unsafe fn level_left() {
         off();
     }
 }
+/// The free character records as they were before the first battle. A new character keeps some of what the last one in its record had (where it
+/// wanted to go, its timers; the original does the same from level to level), and a battle uses many records, so a story game loaded after one
+/// played differently.
+static mut BEFORE: Vec<u8> = Vec::new();
+
+/// The level is unloaded (after level_left).
+pub unsafe fn level_unloaded() {
+    let before = core::mem::take(&mut *addr_of_mut!(BEFORE));
+    if RUNNING {
+        BEFORE = before; // the next battle's level comes
+        return;
+    }
+    let size = crate::characters::CHAR_SIZE;
+    for (i, old) in before.chunks_exact(size).enumerate() {
+        let was = old.as_ptr() as Ch;
+        if (*pool_at(i)).type_ == 0 && core::ptr::read_unaligned(addr_of!((*was).type_)) == 0 {
+            core::ptr::copy_nonoverlapping(old.as_ptr(), pool_at(i).cast(), size);
+        }
+    }
+}
 /// The battle's level could not be loaded.
 pub unsafe fn load_failed() {
     if RUNNING {
         off();
+        level_unloaded();
     }
 }
 unsafe fn off() {
