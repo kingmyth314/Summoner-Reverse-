@@ -569,6 +569,29 @@ unsafe fn vk_create_msaa_image() -> bool {
     true
 }
 
+/// The depth buffer at the target's size; false when the driver has no room for it.
+unsafe fn vk_create_depth_image() -> bool {
+    let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT);
+    if vkf!(vkCreateImage)(vkc.device, &ii, null(), &raw mut vkc.depth_image) != vk::Result::SUCCESS {
+        vkc.depth_image = vk::Image::null();
+        return false;
+    }
+    let mut req = vk::MemoryRequirements::default();
+    vkf!(vkGetImageMemoryRequirements)(vkc.device, vkc.depth_image, &mut req);
+    let ai = vk::MemoryAllocateInfo {
+        allocation_size: req.size,
+        memory_type_index: rs_vk_memory_type(req.memory_type_bits, vk::MemoryPropertyFlags::DEVICE_LOCAL),
+        ..Default::default()
+    };
+    if vkf!(vkAllocateMemory)(vkc.device, &ai, null(), &raw mut vkc.depth_memory) != vk::Result::SUCCESS {
+        vkc.depth_memory = vk::DeviceMemory::null();
+        return false; // the image goes with vk_destroy_swapchain_images
+    }
+    vkf!(vkBindImageMemory)(vkc.device, vkc.depth_image, vkc.depth_memory, 0);
+    vkc.depth_view = vk_make_view(vkc.depth_image, vkc.depth_format, vk::ImageAspectFlags::DEPTH);
+    vkc.depth_view != vk::ImageView::null()
+}
+
 // ---- swapchain ----
 unsafe fn vk_destroy_msaa_image() {
     if vkc.msaa_view != vk::ImageView::null() {
@@ -649,7 +672,7 @@ unsafe fn vk_choose_present_mode() -> vk::PresentModeKHR {
     let mbx = vk::PresentModeKHR::MAILBOX;
     let fifo = vk::PresentModeKHR::FIFO;
     if _stricmp(want.as_ptr(), c"Auto".as_ptr()) == 0 {
-        if ini_int(c"Experimental", c"VSync", 0) != 0 {
+        if live_vsync_now() {
             return fifo;
         }
         return if has[mbx.as_raw() as usize] {
@@ -745,7 +768,12 @@ unsafe fn vk_create_swapchain() -> bool {
         htrace!("vkReleaseFullScreenExclusiveModeEXT swapchain-remake -> %d", rel.as_raw());
     }
     vkc.fse_acquired = false;
-    let r = vkf!(vkCreateSwapchainKHR)(vkc.device, &si, null(), &raw mut vkc.swapchain);
+    let r = if live_fail > 0 {
+        live_fail -= 1;
+        vk::Result::ERROR_OUT_OF_DEVICE_MEMORY
+    } else {
+        vkf!(vkCreateSwapchainKHR)(vkc.device, &si, null(), &raw mut vkc.swapchain)
+    };
     if old != vk::SwapchainKHR::null() {
         vk_destroy_swapchain_images();
         vkf!(vkDestroySwapchainKHR)(vkc.device, old, null());
@@ -811,18 +839,15 @@ unsafe fn vk_create_swapchain() -> bool {
             vlog!("remaking the pipelines for one sample failed");
         }
     }
-    let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT);
-    vkf!(vkCreateImage)(vkc.device, &ii, null(), &raw mut vkc.depth_image);
-    let mut req = vk::MemoryRequirements::default();
-    vkf!(vkGetImageMemoryRequirements)(vkc.device, vkc.depth_image, &mut req);
-    let ai = vk::MemoryAllocateInfo {
-        allocation_size: req.size,
-        memory_type_index: rs_vk_memory_type(req.memory_type_bits, vk::MemoryPropertyFlags::DEVICE_LOCAL),
-        ..Default::default()
-    };
-    vkf!(vkAllocateMemory)(vkc.device, &ai, null(), &raw mut vkc.depth_memory);
-    vkf!(vkBindImageMemory)(vkc.device, vkc.depth_image, vkc.depth_memory, 0);
-    vkc.depth_view = vk_make_view(vkc.depth_image, vkc.depth_format, vk::ImageAspectFlags::DEPTH);
+    if !vk_create_depth_image() {
+        vlog!("the depth buffer (%ux%u, %d sample(s)) could not be made", vkc.target_extent.width, vkc.target_extent.height, vkc.samples.as_raw() as i32);
+        if vkc.render_scale != 1.0 {
+            vkc.render_scale = 1.0;
+            return vk_create_swapchain();
+        }
+        vkc.extent.width = 0; // tried again at the next frame
+        return false;
+    }
     let fse_note: &CStr = if vkc.fse_acquired { c", full-screen exclusive" } else { c"" };
     vlog!(
         "swapchain %ux%u, %u images, present mode %d, %d sample(s)%s",
@@ -939,6 +964,14 @@ unsafe fn vk_shutdown() {
     vk_rendering = false;
 }
 
+/// [Display] RenderScale as used.
+pub fn render_scale(v: f64) -> f32 {
+    let v = v as f32;
+    let d = (v - 1.0f32) as f64;
+    let v = if !(v > 0.0) || (if d < 0.0 { -d } else { d }) < 0.01 { 1.0 } else { v };
+    if v < 0.5 { 0.5 } else if v > 2.0 { 2.0 } else { v }
+}
+
 pub unsafe fn rs_vk_init(hwnd: *mut c_void) -> bool {
     if !vk_load_loader() || !vk_create_instance() {
         return false;
@@ -947,12 +980,7 @@ pub unsafe fn rs_vk_init(hwnd: *mut c_void) -> bool {
     vkc.hwnd = hwnd;
     // [Display] RenderScale: 0.5 to 2; 1, an unreadable value or one within 1% of 1 draws into the swapchain image.
     let rs = ini_str32(c"Display", c"RenderScale", c"1");
-    vkc.render_scale = atof(rs.as_ptr()) as f32;
-    let d = (vkc.render_scale - 1.0f32) as f64;
-    if !(vkc.render_scale > 0.0) || (if d < 0.0 { -d } else { d }) < 0.01 {
-        vkc.render_scale = 1.0;
-    }
-    vkc.render_scale = if vkc.render_scale < 0.5 { 0.5 } else if vkc.render_scale > 2.0 { 2.0 } else { vkc.render_scale };
+    vkc.render_scale = render_scale(atof(rs.as_ptr()));
     let si = vk::Win32SurfaceCreateInfoKHR { hinstance: GetModuleHandleA(null()) as vk::HINSTANCE, hwnd: hwnd as vk::HWND, ..Default::default() };
     if vkf!(vkCreateWin32SurfaceKHR)(vkc.instance, &si, null(), &raw mut vkc.surface) != vk::Result::SUCCESS {
         vlog!("vkCreateWin32SurfaceKHR failed");
@@ -1090,6 +1118,10 @@ pub unsafe fn rs_vk_begin_frame() {
         vkf!(vkDeviceWaitIdle)(vkc.device);
         if !vk_create_swapchain() {
             return;
+        }
+        if live_view_due {
+            live_view_due = false;
+            vkh_set_viewport();
         }
     }
     let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
@@ -1531,4 +1563,67 @@ pub unsafe fn rs_vk_window_active_body(active: bool) {
     } else {
         vkc.fse_reacquire = true;
     }
+}
+
+// ---- VSync, RenderScale and the window's size while the game runs (settings/live.rs, round 19) ----
+static mut live_vsync: Option<bool> = None; // None: the ini's
+static mut live_view_due: bool = false; // changed while minimised: the viewport at the first frame with a picture
+static mut live_fail: i32 = 0; // the agent's "applysetting fail N": the next N new swapchains count as refused
+
+pub unsafe fn live_vsync_now() -> bool {
+    live_vsync.unwrap_or_else(|| ini_int(c"Experimental", c"VSync", 0) != 0)
+}
+pub unsafe fn live_scale_now() -> f32 {
+    vkc.render_scale
+}
+pub unsafe fn live_fail_next(n: i32) {
+    live_fail = n;
+}
+/// For the agent: the swapchain's size, what the game draws into, the present mode, validation messages.
+pub unsafe fn live_measured() -> (u32, u32, u32, u32, i32, i32) {
+    (vkc.extent.width, vkc.extent.height, vkc.target_extent.width, vkc.target_extent.height, vkc.present_mode.as_raw(), vkc.validation_errors)
+}
+
+/// What a frame has recorded so far is sent and waited for, and its picture is not shown: the swapchain it belongs to goes.
+unsafe fn live_drop_frame() {
+    if !vk_recording {
+        return;
+    }
+    rs_vk_suspend_rendering();
+    let f: *mut VkFrame = &raw mut vk_frames.0[vk_frame_index as usize];
+    vk_submit(false);
+    vkf!(vkWaitForFences)(vkc.device, 1, &raw const (*f).done, vk::TRUE, u64::MAX);
+    vk_recording = false;
+    vk_frame_index = (vk_frame_index + 1) % VK_FRAMES as i32;
+}
+
+/// A new swapchain with this VSync and render scale, for the window as it is now. False: something of it could not be made; the caller calls again
+/// with the old values. (Vulkan retires the old swapchain with the attempt, so it cannot simply be kept: it is made again.)
+pub unsafe fn live_remake(vsync: bool, scale: f32) -> bool {
+    if vkc.device == vk::Device::null() {
+        return false;
+    }
+    let samples = vkc.samples;
+    live_drop_frame();
+    vkf!(vkDeviceWaitIdle)(vkc.device);
+    live_vsync = Some(vsync);
+    vkc.render_scale = scale;
+    let (w, h) = client_size(vkc.hwnd);
+    if w <= 0 || h <= 0 {
+        vkc.extent.width = 0; // minimised: at the next frame with a picture
+        live_view_due = true;
+        return true;
+    }
+    let ok = vk_create_swapchain() && vkc.render_scale == scale && vkc.samples == samples;
+    if vkc.samples != samples {
+        vkc.samples = samples; // vk_create_swapchain gave up antialiasing for this size
+        if !vk_draw_set_samples() || !vk_post_set_samples() {
+            vlog!("remaking the pipelines for %d samples failed", samples.as_raw() as i32);
+        }
+        vkc.extent.width = 0;
+    }
+    if ok {
+        vkh_set_viewport();
+    }
+    ok
 }

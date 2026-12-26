@@ -446,6 +446,33 @@ unsafe extern "C" fn settings_page_body(_: *mut c_void) {
     }
 }
 
+static mut APPLY_TEXT: [u8; 512] = [0; 512];
+static mut APPLY_ARGS: [*mut c_char; 12] = [core::ptr::null_mut(); 12];
+static mut APPLY_ARGC: usize = 0;
+/// applysetting: settings/live.rs's apply, for tests. "applysetting" alone shows what is in use, "applysetting fail N" makes the next N new
+/// Vulkan swapchains fail; "-" is an empty value.
+unsafe extern "C" fn apply_setting_body(_: *mut c_void) {
+    use crate::settings::{ini, live};
+    let words: alloc::vec::Vec<&str> =
+        (1..APPLY_ARGC).map(|i| core::ffi::CStr::from_ptr(APPLY_ARGS[i]).to_str().unwrap_or("?")).map(|w| if w == "-" { "" } else { w }).collect();
+    let r = if words.len() == 2 && words[0] == "fail" {
+        live::fail_next(ini::atoi(words[1].as_bytes()));
+        Ok(())
+    } else {
+        let pairs: alloc::vec::Vec<(&str, &str)> = words.chunks_exact(2).map(|p| (p[0], p[1])).collect();
+        match pairs.iter().find(|p| !live::can_apply(p.0)) {
+            Some(p) => Err(alloc::format!("{} is not live", p.0)),
+            None => live::apply(&pairs),
+        }
+    };
+    let t = match r {
+        Ok(()) => alloc::format!("ok | {}", live::describe()),
+        Err(e) => alloc::format!("FAILED: {} | {}", e, live::describe()),
+    };
+    let z = ini::z(t.as_bytes());
+    lstrcpyn(APPLY_TEXT.as_mut_ptr() as *mut c_char, z.as_ptr() as *const c_char, 512);
+}
+
 unsafe extern "C" fn shop_body(_: *mut c_void) {
     let name = SHOP_NAME.as_ptr() as *const c_char;
     let npc = harness_find_character(name);
@@ -1088,6 +1115,12 @@ pub unsafe fn run_line(line: *mut u8) {
         SETTINGS_PAGE = if ieq(a(1), cs!("fit")) { 2 } else { (atoi(a(1)) != 0) as c_int };
         let ok = run_sync(settings_page_body, core::ptr::null_mut());
         out!("settingspage %s: %s", a(1), rq(ok));
+    } else if is(cs!("applysetting")) {
+        APPLY_ARGS = argv;
+        APPLY_ARGC = argc;
+        APPLY_TEXT[0] = 0;
+        run_sync(apply_setting_body, core::ptr::null_mut());
+        out!("applysetting %s: %s", if argc > 1 { a(1) } else { cs!("(none)") }, APPLY_TEXT.as_ptr());
     } else if is(cs!("shop")) && argc >= 2 {
         join_words(SHOP_NAME.as_mut_ptr(), 64, &argv[..argc], 1);
         let ok = run_sync(shop_body, core::ptr::null_mut());

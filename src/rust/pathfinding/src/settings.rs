@@ -8,6 +8,8 @@ pub mod ini;
 pub mod keys;
 #[path = "settings/table.rs"]
 pub mod table;
+#[path = "settings/live.rs"]
+pub mod live;
 #[path = "settings/win.rs"]
 pub mod win;
 #[path = "settings/pages.rs"]

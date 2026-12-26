@@ -15,6 +15,13 @@ type SwapInterval = unsafe extern "system" fn(c_int) -> i32;
 type GetSwapInterval = unsafe extern "system" fn() -> c_int;
 
 static mut CAP_DT: f32 = 0.0; // 0 = no cap set
+// What settings/live.rs changed while the game runs (round 19): used instead of the ini, also by an init that comes later (a movie before the first frame).
+static mut LIVE_CAP: Option<c_int> = None;
+static mut LIVE_FOV: Option<f32> = None;
+static mut LIVE_VSYNC: Option<bool> = None;
+static mut STARTED: bool = false;
+static mut GAME_MIN: f32 = 0.0; // the game's own min frame time and vertical fov, from before the first change
+static mut GAME_FOV: f32 = 0.0;
 static mut VSYNC: c_int = 0;
 static mut VSYNC_LOOKED_UP: bool = false;
 static mut SWAP_INTERVAL: Option<SwapInterval> = None;
@@ -41,6 +48,20 @@ unsafe fn renderer_name(mode: c_int) -> *const c_char {
     }
 }
 
+unsafe fn vsync_look_up() {
+    if VSYNC_LOOKED_UP {
+        return;
+    }
+    VSYNC_LOOKED_UP = true;
+    let p = wglGetProcAddress(cs!("wglSwapIntervalEXT"));
+    SWAP_INTERVAL = if p.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, SwapInterval>(p)) };
+    let q = wglGetProcAddress(cs!("wglGetSwapIntervalEXT"));
+    GET_SWAP_INTERVAL = if q.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, GetSwapInterval>(q)) };
+    if SWAP_INTERVAL.is_none() {
+        exp_log!(cs!("display: VSync: the driver has no wglSwapIntervalEXT"));
+    }
+}
+
 /// OpenGL: the swap interval for the current context (looked up once, the first time a context exists).
 unsafe fn vsync_apply() {
     let rc = wglGetCurrentContext();
@@ -53,16 +74,7 @@ unsafe fn vsync_apply() {
     }
     VSYNC_RC = rc;
     VSYNC_DC = dc;
-    if !VSYNC_LOOKED_UP {
-        VSYNC_LOOKED_UP = true;
-        let p = wglGetProcAddress(cs!("wglSwapIntervalEXT"));
-        SWAP_INTERVAL = if p.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, SwapInterval>(p)) };
-        let q = wglGetProcAddress(cs!("wglGetSwapIntervalEXT"));
-        GET_SWAP_INTERVAL = if q.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, GetSwapInterval>(q)) };
-        if SWAP_INTERVAL.is_none() {
-            exp_log!(cs!("display: VSync: the driver has no wglSwapIntervalEXT"));
-        }
-    }
+    vsync_look_up();
     let Some(swap) = SWAP_INTERVAL else { return };
     let ok = swap(1);
     let now = match GET_SWAP_INTERVAL {
@@ -72,11 +84,18 @@ unsafe fn vsync_apply() {
     exp_log!(cs!("display: VSync: wglSwapIntervalEXT(1) = %d, interval now %d"), (ok != 0) as c_int, now);
 }
 
-/// [Display] FieldOfView: the in-game view's vertical fov scaled once.
-unsafe fn fov_init() {
+unsafe fn fov_wanted() -> f32 {
+    if let Some(f) = LIVE_FOV {
+        return f;
+    }
     let mut buf = [0 as c_char; 32];
     ini_string(cs!("Display"), cs!("FieldOfView"), cs!(""), buf.as_mut_ptr(), 32);
-    let mut fov = if buf[0] != 0 { atof(buf.as_ptr()) as f32 } else { 0.0 };
+    if buf[0] != 0 { atof(buf.as_ptr()) as f32 } else { 0.0 }
+}
+
+/// [Display] FieldOfView: the in-game view's vertical fov scaled once, from the game's own.
+unsafe fn fov_init() {
+    let mut fov = fov_wanted();
     let vfov = ft_interface_view_fov();
     if fov <= 0.0 {
         exp_log!(cs!("display: FieldOfView off (the game's vertical fov %.2f)"), *vfov as f64);
@@ -94,13 +113,16 @@ unsafe fn fov_init() {
             *vfov as f64, ft_levelrender_list_cap());
 }
 
-/// exp_display_init's Rust body.
-pub unsafe fn init() {
-    fov_init();
+unsafe fn cap_wanted() -> c_int {
+    LIVE_CAP.unwrap_or_else(|| ini_int(cs!("Experimental"), cs!("FrameRateCap"), 0))
+}
+unsafe fn vsync_wanted() -> bool {
+    LIVE_VSYNC.unwrap_or_else(|| ini_int(cs!("Experimental"), cs!("VSync"), 0) != 0)
+}
 
-    let cap = ini_int(cs!("Experimental"), cs!("FrameRateCap"), 0);
-    VSYNC = (ini_int(cs!("Experimental"), cs!("VSync"), 0) != 0) as c_int;
-
+/// [Experimental] FrameRateCap: the min frame time, from the game's own.
+unsafe fn cap_init() {
+    let cap = cap_wanted();
     let minf = ft_min_reported_frametime();
     if cap > 0 {
         let (c, dt) = pure::display_cap(cap);
@@ -117,6 +139,73 @@ pub unsafe fn init() {
     } else {
         exp_log!(cs!("display: FrameRateCap off (the game's min frame time %.6f s)"), *minf as f64);
     }
+}
+
+/// The cap, the field of view and VSync as they are now (settings/live.rs).
+pub unsafe fn live_now() -> (c_int, f32, bool) {
+    (cap_wanted(), fov_wanted(), vsync_wanted())
+}
+
+/// Both at once, always counted from the game's own values, so the old settings give the old bits.
+pub unsafe fn live_cap_and_fov(cap: c_int, fov: f32) {
+    let (old_cap, old_fov, _) = live_now();
+    LIVE_CAP = Some(cap);
+    LIVE_FOV = Some(fov);
+    if !STARTED {
+        return; // init uses them
+    }
+    if cap != old_cap {
+        CAP_DT = 0.0;
+        exp_display_exact_ms = 0;
+        *ft_min_reported_frametime() = GAME_MIN;
+        cap_init();
+    }
+    if fov != old_fov {
+        *ft_interface_view_fov() = GAME_FOV;
+        fov_init();
+    }
+}
+
+/// VSync. Under Vulkan (no OpenGL context) only noted: the swapchain does it. False: the driver did not take it.
+pub unsafe fn live_vsync(on: bool) -> bool {
+    if !wglGetCurrentContext().is_null() {
+        vsync_look_up();
+        let Some(swap) = SWAP_INTERVAL else { return !on };
+        // Off is 0, not what the driver said before we set anything: that is 1 here (Intel Arc), but until the interval is set the driver does not
+        // wait (240 frames a second on a 144 Hz monitor), and once 1 is set it does.
+        let want = on as c_int;
+        let ok = swap(want) != 0 && GET_SWAP_INTERVAL.is_none_or(|g| g() == want);
+        exp_log!(cs!("display: VSync: live: wglSwapIntervalEXT(%d): %d"), want, ok as c_int);
+        if !ok {
+            return false;
+        }
+        VSYNC_RC = wglGetCurrentContext();
+        VSYNC_DC = wglGetCurrentDC();
+    }
+    LIVE_VSYNC = Some(on);
+    VSYNC = on as c_int;
+    true
+}
+
+/// For the agent: the swap interval now (-1: no OpenGL context or not known), the min frame time, the vertical fov.
+pub unsafe fn live_measured() -> (c_int, f32, f32) {
+    let i = if wglGetCurrentContext().is_null() {
+        -1
+    } else {
+        vsync_look_up();
+        GET_SWAP_INTERVAL.map_or(-1, |g| g())
+    };
+    (i, *ft_min_reported_frametime(), *ft_interface_view_fov())
+}
+
+/// exp_display_init's Rust body.
+pub unsafe fn init() {
+    GAME_FOV = *ft_interface_view_fov();
+    GAME_MIN = *ft_min_reported_frametime();
+    STARTED = true;
+    fov_init();
+    VSYNC = vsync_wanted() as c_int;
+    cap_init();
 
     if VSYNC != 0 {
         if ft_gr_mode() as i64 == k(K_GR_OPENGL) {
