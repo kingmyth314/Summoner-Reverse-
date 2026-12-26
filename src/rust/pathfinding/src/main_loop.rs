@@ -1133,7 +1133,7 @@ pub unsafe extern "C" fn rs_main_loop_state_game_frame() {
         && ((gf & GF_MULTIPLAYER) == 0 || *d.mp_netgame_state == 5 || *d.mp_netgame_state == 6)
     {
         match rs_main_loop_cb_interface_get_screen() {
-            _ if crate::settings::game_page::covers() => {}
+            _ if crate::settings::page_host::is_open() => {}
             4 | 9 | 13 | 20 => {}
             _ => rs_main_loop_cb_world_mouse_frame(d.player_input, pos),
         }

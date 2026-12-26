@@ -22,22 +22,9 @@ pub mod game_page;
 /// The unit tests have no game: the pages are never open.
 #[cfg(test)]
 pub mod game_page {
-    pub fn covers() -> bool {
-        false
-    }
-    pub fn is_open() -> bool {
-        false
-    }
     pub fn request() {}
     pub fn request_by_agent() {}
     pub fn log(_: &str) {}
-    pub unsafe fn message(_: u32, _: usize, _: isize) -> bool {
-        false
-    }
-    pub unsafe fn frame() -> bool {
-        false
-    }
-    pub unsafe fn draw() {}
     pub unsafe fn instead_of_options() -> bool {
         false
     }
@@ -47,6 +34,28 @@ pub mod game_page {
         alloc::string::String::new()
     }
 }
+/// The screens built from page_parts.rs, as the game sees them.
+#[cfg(not(test))]
+#[path = "settings/page_host.rs"]
+pub mod page_host;
+#[cfg(test)]
+pub mod page_host {
+    pub fn covers() -> bool {
+        false
+    }
+    pub fn is_open() -> bool {
+        false
+    }
+    pub unsafe fn message(_: u32, _: usize, _: isize) -> bool {
+        false
+    }
+    pub unsafe fn frame() -> bool {
+        false
+    }
+    pub unsafe fn draw() {}
+}
+#[path = "settings/page_parts.rs"]
+pub mod page_parts;
 #[path = "settings/game_page_model.rs"]
 pub mod game_page_model;
 #[path = "settings/game_page_layout.rs"]

@@ -116,7 +116,7 @@ pub fn hero_by_name(s: &str) -> Option<Hero> {
 pub fn kind_by_name(s: &str) -> Option<&'static str> {
     KINDS.into_iter().find(|k| same(k, s))
 }
-fn number(groups: &[Group]) -> usize {
+pub fn number(groups: &[Group]) -> usize {
     // a file can say anything: no overflow on the way to "too many"
     groups.iter().fold(0usize, |n, g| n.saturating_add(g.count))
 }
@@ -181,6 +181,22 @@ impl Setup {
     /// Everybody on the field: the party and both sides' groups.
     pub fn total(&self) -> usize {
         1 + self.companions.len() + number(&self.friends).saturating_add(number(&self.enemies))
+    }
+
+    /// The battle in a sentence for the list.
+    pub fn describe(&self) -> String {
+        let men = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+        let mut with: Vec<String> = self.companions.iter().map(|c| c.name().into()).collect();
+        if !self.friends.is_empty() {
+            with.push(men(number(&self.friends), "friend", "friends"));
+        }
+        let with = match with.split_last() {
+            None => "alone".into(),
+            Some((last, [])) => format!("with {last}"),
+            Some((last, more)) => format!("with {} and {last}", more.join(", ")),
+        };
+        let place = self.place().map_or("?", |p| p.shown);
+        format!("{place}: {}, level {}, {with} against {}.", self.hero.name(), self.hero_level, men(number(&self.enemies), "enemy", "enemies"))
     }
 
     /// The setup as its file's text.

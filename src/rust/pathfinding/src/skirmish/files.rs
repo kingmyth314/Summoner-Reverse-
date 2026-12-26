@@ -1,6 +1,6 @@
 //! The player's battle setups on the disk: `skirmish\NAME.txt` beside summonerfix.ini. A name is checked before it becomes part of a path
 //! (`setup::name_ok`); a file of the player's hides the built-in setup of the same name, and removing it brings that one back.
-use super::setup::{built_in, name_ok, Setup};
+use super::setup::{built_in, name_ok, number, Setup};
 use crate::settings::ini::z;
 use alloc::format;
 use alloc::string::String;
@@ -16,7 +16,8 @@ use windows_sys::Win32::Storage::FileSystem::{
 
 /// A setup's text is well under 2 KB; what is longer is no setup.
 const MAX_FILE: usize = 16 * 1024;
-const MAX_FILES: usize = 500;
+/// More are not listed.
+pub const MAX_FILES: usize = 500;
 const BAD_NAME: &str = "A file name may have letters, digits, spaces, - and _, 32 at most.";
 
 /// One row of the list: the file name without ending, what the player reads, whether it comes with the game, and what is wrong with it.
@@ -25,6 +26,9 @@ pub struct Entry {
     pub name: String,
     pub built_in: bool,
     pub fault: Option<String>,
+    /// The battle in a sentence, and how many fight on each side.
+    pub text: String,
+    pub sides: (usize, usize),
 }
 
 /// The folder with its closing backslash.
@@ -40,7 +44,16 @@ impl Folder {
         z(&[&self.0, name.as_bytes(), ending.as_bytes()].concat())
     }
 
-    fn has(&self, name: &str) -> bool {
+    /// For the check of the texts: no folder can have this name.
+    pub fn nowhere() -> Folder {
+        Folder(b"?\\".to_vec())
+    }
+    #[cfg(test)]
+    pub fn at(path: &str) -> Folder {
+        Folder(path.as_bytes().to_vec())
+    }
+
+    pub fn has(&self, name: &str) -> bool {
         unsafe { GetFileAttributesA(self.path(name, ".txt").as_ptr()) != INVALID_FILE_ATTRIBUTES }
     }
 
@@ -142,8 +155,8 @@ impl Folder {
         }
         own.sort_by_key(|n| n.to_ascii_lowercase());
         let entry = |file: &str, built_in: bool| match self.load(file) {
-            Ok(s) => Entry { file: file.into(), name: s.name, built_in, fault: None },
-            Err(e) => Entry { file: file.into(), name: file.into(), built_in, fault: Some(e) },
+            Ok(s) => Entry { file: file.into(), text: s.describe(), sides: (s.total() - number(&s.enemies), number(&s.enemies)), name: s.name, built_in, fault: None },
+            Err(e) => Entry { file: file.into(), name: file.into(), built_in, fault: Some(e), text: String::new(), sides: (0, 0) },
         };
         let mut all: Vec<Entry> = built_in().iter().map(|b| entry(b.0, !self.has(b.0))).collect();
         all.extend(own.iter().filter(|n| !built_in().iter().any(|b| b.0.eq_ignore_ascii_case(n))).map(|n| entry(n, false)));

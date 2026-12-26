@@ -379,12 +379,28 @@ unsafe fn xstr(id: usize) -> *mut c_char {
     *(core::ptr::addr_of!(localize_strings) as *const *mut c_char).add(id)
 }
 
+/// `[Debug] OldMultiplayer=1`: the button says Multiplayer and opens its message.
+unsafe fn old_multiplayer() -> bool {
+    use crate::settings::ini::{Ini, Key};
+    static OLD: Key = Key { section: c"Debug", name: c"OldMultiplayer" };
+    static mut WANTED: Option<bool> = None;
+    if WANTED.is_none() {
+        let ini = Ini::new();
+        ini.set_path(&[&crate::settings::folder()[..], b"summonerfix.ini"].concat());
+        WANTED = Some(ini.int(&OLD, 0) != 0);
+    }
+    WANTED == Some(true)
+}
+
 /// 0x41dae0 mainmenu_check_network.
 #[no_mangle]
 pub unsafe extern "C" fn rs_mainmenu_check_network() {
     count(C_CHECK_NETWORK);
-    // Multiplayer is not in the Rust game (owner, 2026-12-24: not ported, tell the player): one box with Ok, then the menu again.
-    {
+    // Multiplayer is not in the Rust game (owner, 2026-12-24: not ported). Its button opens the battle setup since round 19 (2026-12-25);
+    // `[Debug] OldMultiplayer=1` keeps the box that says so, for the scenarios that click it.
+    if !old_multiplayer() {
+        crate::skirmish::setup_screen::open();
+    } else {
         let mut ok: [*mut c_char; 1] = [xstr(213)]; // "Ok"
         let (title, text) = crate::mp_stub::multiplayer_menu_message();
         rs_mainmenu_cb_ui_message_box_show(title, text, -1, -1, 1, ok.as_mut_ptr(), rs_mainmenu_cb_network_cb, 2);
@@ -491,6 +507,11 @@ pub unsafe extern "C" fn rs_mainmenu_draw() {
         let b = button(i);
         if ((*b).flags & 3) != 0 {
             rs_mainmenu_cb_ui_bitmap_scaled((*b).bitmap, (*b).x, (*b).y, gr_bitmap_wrap_mode);
+            // "Battle" over the word Multiplayer (entries 5 and 6; 3 and 4 are the Load button's pictures, which lend it a letter)
+            if matches!(i, 0 | 5 | 6) && !old_multiplayer() {
+                let lit = if i == 0 { None } else { Some(((*b).bitmap, (*button(i - 2)).bitmap)) };
+                crate::skirmish::menu_word::draw((*button(0)).bitmap, (*button(5)).x, (*button(5)).y, lit, gr_bitmap_wrap_mode);
+            }
         }
     }
 }

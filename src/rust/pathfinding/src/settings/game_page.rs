@@ -1,40 +1,30 @@
 //! The settings pages drawn by the game (round 19, src/rust/notes/r19-pages.md): F10, F2 and both Options buttons open them over whatever screen
 //! is there; a running game pauses. The pages take every key and click. Values are edited in game_page_model.rs and drawn by game_page_draw.rs;
-//! this file opens and closes, reads the input, and saves.
-//!
-//! Input: the window's own messages (`message`), not the game's key queue, because the pages must see the key itself, before [KeyBindings] turn it into
-//! another, and typed characters. While the pages are closed the game asks `is_open` a few times a frame and nothing else.
+//! this file opens and closes, does what the input says, and saves. Its parts are shared with the battle setup: page_parts.rs, page_host.rs.
 //!
 //! Save writes summonerfix.ini first (only what changed), then summoner.cfg the way the Options screen does. Display settings that could leave the
 //! player without a picture are asked about: used at once through live.rs and written after Yes, or written with [Pending] (pending.rs) and asked
 //! about after the restart.
 use super::game_page_draw as pic;
-use super::game_page_layout::Layout;
+use super::game_page_layout::{Hit, Layout};
 use super::game_page_model::{dotted, plan, tried_at_once, typed, values, Change, Model, Row, Start, PAGES};
 use super::ini::{atof, atoi, save_changed, Ini};
 use super::keys::COMMAND_ROOM;
+use super::page_host::{self as host, just_switched, sound, Who};
+use super::page_parts::{key, Dialog, Ev, Field, List, SOUND_CLICK, SOUND_NO, SOUND_YES};
 use super::table::{self as t, cfg_put, cfg_text, Kind, Page, Setting, When, CFG_SIZE};
 use super::{live, pending, win};
 use alloc::string::String;
 use alloc::vec::Vec;
 use alloc::{format, vec};
-use core::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+use core::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use windows_sys::Win32::System::SystemInformation::GetTickCount64;
-use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 extern "C" {
-    static exp_mouse_raw_x: i32;
-    static exp_mouse_raw_y: i32;
-    static mut ui_tooltip_visible: bool;
     static game_flags: i32;
     static interface_cur_screen: i32;
     static mut Summoner_options: [u8; CFG_SIZE];
     #[link_name = "rs_input_os_mouse_is_down"] fn mouse_is_down(b: i32) -> bool;
-    #[link_name = "rs_input_os_mouse_was_pressed"] fn mouse_was_pressed(b: i32) -> bool;
-    #[link_name = "rs_input_os_mouse_get_delta"] fn mouse_get_delta(dx: *mut i32, dy: *mut i32, dz: *mut i32);
-    #[link_name = "rs_input_os_mouse_flush"] fn mouse_flush();
-    #[link_name = "rs_input_os_key_flush"] fn key_flush();
-    #[link_name = "rs_game_sound_game_play_sound"] fn game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
     #[link_name = "_Z20snd_set_group_volumeif"] fn snd_set_group_volume(group: i32, volume: f32);
     #[link_name = "rs_game_sound_music_set_volume"] fn music_set_volume(volume: f32);
     #[link_name = "rs_gr2d_set_gamma"] fn gr_set_gamma(gamma: f32);
@@ -61,32 +51,8 @@ const SCREEN_MAIN_MENU: i32 = 14;
 const GF_NEVER: i32 = 0x20 | 0x80;
 const GF_NOT_FROM_PLAY: i32 = 0x100 | 0x10000 | 0x40000;
 
-const SOUND_YES: i32 = 0x23;
-const SOUND_NO: i32 = 0x24;
-const SOUND_CLICK: i32 = 0x28;
-
 /// How long "Keep these settings?" waits, in real time.
 const ASK_MS: u64 = 15_000;
-
-/// The keys of the pages (scan codes, 0x80 added for the extended ones).
-mod key {
-    pub const ESC: i32 = 0x01;
-    pub const BACKSPACE: i32 = 0x0e;
-    pub const TAB: i32 = 0x0f;
-    pub const ENTER: i32 = 0x1c;
-    pub const ENTER_PAD: i32 = 0x9c;
-    pub const SPACE: i32 = 0x39;
-    pub const SHIFT: [i32; 2] = [0x2a, 0x36];
-    pub const HOME: i32 = 0xc7;
-    pub const UP: i32 = 0xc8;
-    pub const PAGE_UP: i32 = 0xc9;
-    pub const LEFT: i32 = 0xcb;
-    pub const RIGHT: i32 = 0xcd;
-    pub const END: i32 = 0xcf;
-    pub const DOWN: i32 = 0xd0;
-    pub const PAGE_DOWN: i32 = 0xd1;
-    pub const DELETE: i32 = 0xd3;
-}
 
 // ---- What is on the screen ---------------------------------------------------------------------------------------------------------------------
 
@@ -95,8 +61,7 @@ enum Mode {
     Pages,
     /// The next key or mouse button is the row's; with a command: a new console key.
     Key(Option<Vec<u8>>),
-    /// A field being typed in. `fresh`: the first character replaces the old text.
-    Text { text: Vec<u8>, fresh: bool },
+    Text(Field),
 }
 
 enum Question {
@@ -110,30 +75,15 @@ enum Question {
 
 pub struct Ask {
     what: Question,
-    text: String,
-    pub buttons: &'static [&'static str],
-    pub focus: usize,
-    /// GetTickCount64 of the answer "no"; 0: waits.
-    until: u64,
-}
-
-impl Ask {
-    pub fn text(&self) -> String {
-        if self.until == 0 {
-            return self.text.clone();
-        }
-        let left = self.until.saturating_sub(unsafe { GetTickCount64() }).div_ceil(1000);
-        format!("{} The old ones come back in {left} seconds.", self.text)
-    }
+    pub dialog: Dialog,
 }
 
 pub struct State {
     ini: Ini,
     pub model: Option<Model>,
     pub page: usize,
-    /// Per page: the selected row (the three buttons follow the rows), and the first row shown.
-    pub selected: [usize; PAGES.len()],
-    pub first: [usize; PAGES.len()],
+    /// Per page; the three buttons follow the rows.
+    pub lists: [List; PAGES.len()],
     mode: Mode,
     drag: bool,
     /// What the last action did, or why it did not (true); shown until another row is selected.
@@ -146,35 +96,26 @@ pub struct State {
 }
 
 static mut STATE: State = State {
-    ini: Ini::new(), model: None, page: 0, selected: [0; PAGES.len()], first: [0; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false, running: Vec::new(),
+    ini: Ini::new(), model: None, page: 0, lists: [List { at: 0, first: 0 }; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false, running: Vec::new(),
 };
 
 unsafe fn st() -> &'static mut State {
     &mut *(&raw mut STATE)
 }
 
-/// Something of this file is on the screen. Read by the hotkey thread too.
-static OPEN: AtomicBool = AtomicBool::new(false);
 /// F10 (host_keys.rs, its own thread).
 static REQUEST: AtomicBool = AtomicBool::new(false);
 /// The question of the last restart still has to be asked.
 static ASK_AT_START: AtomicBool = AtomicBool::new(false);
-/// When the pages were opened or closed (GetTickCount64): one press of F10 reaches the game twice, from the hotkey thread and as a message.
-static SWITCHED: AtomicU64 = AtomicU64::new(0);
 
 #[inline(always)]
-pub fn is_open() -> bool {
-    OPEN.load(Relaxed)
+fn is_open() -> bool {
+    host::shows(Who::Settings)
 }
 
 /// The pages fill the screen (a question over the main menu does not).
-#[inline(always)]
 pub fn covers() -> bool {
     is_open() && unsafe { (*(&raw const STATE)).model.is_some() }
-}
-
-unsafe fn just_switched() -> bool {
-    GetTickCount64().wrapping_sub(SWITCHED.load(Relaxed)) < 300
 }
 
 pub fn log(s: &str) {
@@ -182,22 +123,18 @@ pub fn log(s: &str) {
     unsafe { crate::host_keys::sys::klog!("%s", t.as_ptr() as *const core::ffi::c_char) };
 }
 
-unsafe fn sound(handle: i32) {
-    game_play_sound(handle, 1.0, 0.0, 0, 0);
-}
-
 // ---- Opening and closing -----------------------------------------------------------------------------------------------------------------------
 
 /// The hotkey thread: the settings key was pressed. While the pages are open they see the key themselves.
 pub fn request() {
-    if !is_open() && !unsafe { just_switched() } {
+    if !host::is_open() && !unsafe { just_switched() } {
         REQUEST.store(true, Relaxed);
     }
 }
 
 /// Agent mode's `configkey`: the same without the clock, so that a scenario plays the same at any speed.
 pub fn request_by_agent() {
-    REQUEST.store(!is_open(), Relaxed);
+    REQUEST.store(!host::is_open(), Relaxed);
 }
 
 /// The settings key opens the pages in the main menu and in play; not in a cutscene, a conversation, the script editor or under a message box.
@@ -241,7 +178,7 @@ unsafe fn read(ini: &Ini, s: &'static Setting) -> Vec<u8> {
 
 /// Game thread.
 pub unsafe fn open() {
-    if is_open() || game_flags & GF_NEVER != 0 {
+    if host::is_open() || game_flags & GF_NEVER != 0 {
         return;
     }
     let st = st();
@@ -254,25 +191,14 @@ pub unsafe fn open() {
     }
     (st.mode, st.drag, st.said, st.ask) = (Mode::Pages, false, None, None);
     for p in 0..PAGES.len() {
-        (st.selected[p], st.first[p]) = (0, 0);
+        st.lists[p] = List::default();
         st.skip_heads(p, 1);
     }
     if gameseq_get_state() == STATE_PLAY && game_flags & 1 != 0 && !game_is_paused() {
         game_pause(0, 0);
         st.paused = true;
     }
-    shown(true);
-}
-
-unsafe fn shown(on: bool) {
-    QUEUE.clear();
-    if !on {
-        key_flush(); // what was pressed here is not for the screen below
-        mouse_flush();
-    }
-    SHIFT = false;
-    SWITCHED.store(GetTickCount64(), Relaxed);
-    OPEN.store(on, Relaxed);
+    host::show(Who::Settings);
 }
 
 unsafe fn close() {
@@ -281,7 +207,7 @@ unsafe fn close() {
     if core::mem::take(&mut st.paused) && gameseq_get_state() == STATE_PLAY {
         game_unpause();
     }
-    shown(false);
+    host::show(Who::Nobody);
 }
 
 /// Esc, Cancel: what was tried at once goes back.
@@ -319,70 +245,27 @@ pub unsafe fn at_start() {
 
 // ---- Input -------------------------------------------------------------------------------------------------------------------------------------
 
-#[derive(Clone, Copy, PartialEq)]
-enum Ev {
-    /// A key by its scan code; true: held, repeating.
-    Key(i32, bool),
-    Char(u8),
-    Button(i32),
-}
-static mut QUEUE: Vec<Ev> = Vec::new();
-static mut SHIFT: bool = false;
-
-/// host_keys.rs keys_msg_handler, on the game's thread. True: the message was for the pages.
-pub unsafe fn message(msg: u32, wp: usize, lp: isize) -> bool {
-    if !is_open() {
-        return false;
+/// A frame with nothing open: the settings key was pressed, or the question of the last restart waits.
+pub unsafe fn closed_frame() {
+    if REQUEST.swap(false, Relaxed) && may_open_by_key() {
+        open();
+    } else if ASK_AT_START.load(Relaxed) && interface_cur_screen == SCREEN_MAIN_MENU && !message_box_is_active() {
+        ASK_AT_START.store(false, Relaxed);
+        st().ask(Question::KeepStarted, "The new display settings are in use. Do you want to keep them?".into(), KEEP, 1, ASK_MS);
+        host::show(Who::Settings);
     }
-    let scan = (lp >> 16) as i32 & 0xff | if lp & 0x0100_0000 != 0 { 0x80 } else { 0 };
-    let e = match msg {
-        WM_KEYDOWN | WM_SYSKEYDOWN => {
-            SHIFT |= key::SHIFT.contains(&scan);
-            Ev::Key(scan, lp & 0x4000_0000 != 0)
-        }
-        WM_KEYUP | WM_SYSKEYUP => {
-            if key::SHIFT.contains(&scan) {
-                SHIFT = false;
-            }
-            return false; // a mouse button that a key held down is let go
-        }
-        WM_CHAR if (0x20..0x7f).contains(&wp) => Ev::Char(wp as u8),
-        WM_LBUTTONDOWN => Ev::Button(0),
-        WM_RBUTTONDOWN => Ev::Button(1),
-        WM_MBUTTONDOWN => Ev::Button(2),
-        WM_XBUTTONDOWN => Ev::Button(if wp >> 16 & 0xffff == 1 { 3 } else { 4 }),
-        _ => return false,
-    };
-    let q = &mut *(&raw mut QUEUE);
-    if q.len() < 64 {
-        q.push(e);
-    }
-    !matches!(e, Ev::Button(0..=2)) // the game counts those three itself
 }
 
-/// Every frame, before the interface's own input. True: the pages (or a question) took the frame.
+/// A frame with the pages (or a question) open. False: they closed because the game went somewhere else.
 pub unsafe fn frame() -> bool {
-    if !is_open() {
-        if REQUEST.swap(false, Relaxed) && may_open_by_key() {
-            open();
-        } else if ASK_AT_START.load(Relaxed) && interface_cur_screen == SCREEN_MAIN_MENU && !message_box_is_active() {
-            ASK_AT_START.store(false, Relaxed);
-            let text = "The new display settings are in use. Do you want to keep them?";
-            st().ask = Some(Ask { what: Question::KeepStarted, text: text.into(), buttons: KEEP, focus: 1, until: GetTickCount64() + ASK_MS });
-            shown(true);
-        }
-        return is_open();
-    }
-    ui_tooltip_visible = false; // one of the HUD would be drawn over the page
     if game_flags & GF_NEVER != 0 || !(gameseq_get_state() == STATE_PLAY || interface_cur_screen == SCREEN_MAIN_MENU) {
         cancel(); // the game went somewhere else
         return is_open();
     }
     let st = st();
-    let (s, mouse) = (pic::screen(!covers()), (exp_mouse_raw_x, exp_mouse_raw_y));
+    let s = pic::screen(!covers());
     let l = pic::layout(&s);
-    let events = core::mem::take(&mut *(&raw mut QUEUE));
-    let mut pressed = mouse_was_pressed(0);
+    let (events, mouse, mut pressed) = host::input();
     for e in events {
         if !is_open() {
             break;
@@ -410,11 +293,12 @@ pub unsafe fn frame() -> bool {
     true
 }
 
-pub unsafe fn draw() {
-    pic::draw(st(), !covers(), (exp_mouse_raw_x, exp_mouse_raw_y));
+pub unsafe fn draw(mouse: (i32, i32)) {
+    pic::draw(st(), !covers(), mouse);
 }
 
 const KEEP: &[&str] = &["Keep them", "Old settings"];
+pub const BUTTONS: [&str; 3] = ["Save", "Defaults", "Cancel"];
 const SAVE: usize = 0;
 const DEFAULTS: usize = 1;
 
@@ -424,42 +308,33 @@ impl State {
     }
     /// The selected row, None when it is a button.
     fn row(&self) -> Option<Row> {
-        self.rows().get(self.selected[self.page]).copied()
+        self.rows().get(self.lists[self.page].at).copied()
     }
 
+    fn can_select(&self, page: usize) -> Vec<bool> {
+        self.model.as_ref().map_or_else(Vec::new, |m| m.rows(page).iter().map(Row::can_select).collect())
+    }
     /// A heading cannot be selected: goes on in the direction `by`.
     fn skip_heads(&mut self, page: usize, by: i32) {
-        let Some(m) = &self.model else { return };
-        let rows = m.rows(page);
-        let n = rows.len() + 3;
-        while rows.get(self.selected[page]).is_some_and(|r| !r.can_select()) {
-            self.selected[page] = (self.selected[page] as i32 + by).rem_euclid(n as i32) as usize;
-        }
+        let can = self.can_select(page);
+        self.lists[page].skip(&can, BUTTONS.len(), by);
     }
 
     fn select(&mut self, i: usize) {
-        self.selected[self.page] = i;
+        self.lists[self.page].at = i;
         self.said = None;
     }
 
-    /// Up and down, through the buttons and round the end.
     fn walk(&mut self, by: i32) {
-        let n = self.rows().len();
-        let at = self.selected[self.page];
-        // the three buttons are one step
-        let next = if at >= n { if by > 0 { 0 } else { n - 1 } } else { (at as i32 + by).rem_euclid(n as i32 + 1) as usize };
-        self.select(next);
-        self.skip_heads(self.page, by);
+        let can = self.can_select(self.page);
+        self.lists[self.page].walk(&can, BUTTONS.len(), by);
+        self.said = None;
     }
 
     fn jump(&mut self, by: i32) {
-        let n = self.rows().len();
-        self.select((self.selected[self.page].min(n - 1) as i32 + by).clamp(0, n as i32 - 1) as usize);
-        self.skip_heads(self.page, if by > 0 { 1 } else { -1 });
-        if self.selected[self.page] >= n {
-            self.select(0); // from the heading at the top
-            self.skip_heads(self.page, 1);
-        }
+        let can = self.can_select(self.page);
+        self.lists[self.page].jump(&can, BUTTONS.len(), by);
+        self.said = None;
     }
 
     fn turn_to(&mut self, page: usize) {
@@ -468,27 +343,27 @@ impl State {
 
     /// What the field of row `i` shows while it waits for a key or is typed in.
     pub fn entry(&self, i: usize) -> Option<String> {
-        if i != self.selected[self.page] {
+        if i != self.lists[self.page].at {
             return None;
         }
         match &self.mode {
             Mode::Pages => None,
             Mode::Key(_) => Some("Press a key...".into()),
-            Mode::Text { text, .. } => Some(format!("{}_", super::game_page_model::lossy(text))),
+            Mode::Text(f) => Some(f.shown()),
         }
     }
 
     /// The help line, the line under it, and whether the first is a warning.
     pub fn help(&self) -> (String, String, bool) {
         let (Some(m), Some(r)) = (&self.model, self.row()) else {
-            let i = self.selected[self.page].saturating_sub(self.rows().len());
+            let i = self.lists[self.page].at.saturating_sub(self.rows().len());
             let t = ["Writes the changes of all pages.", "Sets this page back to the standard values. Save writes them.", "Leaves without saving."][i.min(2)];
             return self.said.clone().map_or((t.into(), String::new(), false), |s| (s.0, String::new(), s.1));
         };
         let keys = match self.mode {
             Mode::Key(_) if matches!(r, Row::Action(_)) => "The key or mouse button you press does this from now on. Esc: no change.",
             Mode::Key(_) => "Esc: no change.",
-            Mode::Text { .. } => "Enter: take it. Esc: no change.",
+            Mode::Text(_) => "Enter: take it. Esc: no change.",
             Mode::Pages => "",
         };
         let said = self.said.clone().or_else(|| m.conflict(r).map(|c| (c, true)));
@@ -537,7 +412,7 @@ impl State {
             Start::Key => self.mode = Mode::Key(None),
             Start::Text => {
                 let text = if let Row::Set(s) = r { m.get(s).to_vec() } else { Vec::new() };
-                self.mode = Mode::Text { text, fresh: true };
+                self.mode = Mode::Text(Field { text, fresh: true });
             }
             Start::ResetKeys => {
                 m.reset_keys();
@@ -551,13 +426,13 @@ impl State {
             (Mode::Key(_), Ev::Key(key::ESC, _)) => sound(SOUND_NO),
             (Mode::Key(command), Ev::Key(scan, false)) if scan != 0 => self.assign(command, scan),
             (Mode::Key(command), Ev::Button(b)) => self.assign(command, crate::host_keys::keynames::KEY_MOUSE_BASE + b),
-            (Mode::Text { text, fresh }, e) => self.text_event(text, fresh, e),
+            (Mode::Text(f), e) => self.text_event(f, e),
             (Mode::Pages, Ev::Key(k, held)) => self.key(k, held, l),
             (Mode::Pages, Ev::Char(c)) => {
                 // a digit begins a new number
                 if let Some(Row::Set(s)) = self.row().filter(|_| c.is_ascii_digit()) {
                     if typed(s) {
-                        self.mode = Mode::Text { text: vec![c], fresh: false };
+                        self.mode = Mode::Text(Field { text: vec![c], fresh: false });
                     }
                 }
             }
@@ -577,29 +452,17 @@ impl State {
         // a new command came before the row that adds one; a taken key may have removed one
         let n = self.rows().len();
         if command_row(r) {
-            self.selected[self.page] = self.rows().iter().position(|r| matches!(r, Row::NewConsole)).unwrap_or(n - 1).min(self.selected[self.page]);
+            self.lists[self.page].at = self.rows().iter().position(|r| matches!(r, Row::NewConsole)).unwrap_or(n - 1).min(self.lists[self.page].at);
         }
     }
 
-    unsafe fn text_event(&mut self, mut text: Vec<u8>, mut fresh: bool, e: Ev) {
+    unsafe fn text_event(&mut self, mut f: Field, e: Ev) {
         let command = matches!(self.row(), Some(Row::NewConsole));
-        match e {
-            Ev::Key(key::ESC, _) => return sound(SOUND_NO),
-            Ev::Key(key::ENTER | key::ENTER_PAD, _) => return self.take_text(text),
-            Ev::Key(key::BACKSPACE, _) => drop(text.pop()),
-            Ev::Key(key::DELETE, _) => text.clear(),
-            Ev::Char(c) => {
-                if core::mem::take(&mut fresh) {
-                    text.clear();
-                }
-                if text.len() < if command { COMMAND_ROOM - 1 } else { 10 } {
-                    text.push(c);
-                }
-            }
-            _ => {}
+        match f.event(e, if command { COMMAND_ROOM - 1 } else { 10 }) {
+            Some(true) => self.take_text(f.text),
+            Some(false) => sound(SOUND_NO),
+            None => self.mode = Mode::Text(f),
         }
-        fresh &= matches!(e, Ev::Key(k, _) if k != key::BACKSPACE && k != key::DELETE);
-        self.mode = Mode::Text { text, fresh };
     }
 
     unsafe fn take_text(&mut self, text: Vec<u8>) {
@@ -610,7 +473,7 @@ impl State {
                 Err(e) => {
                     sound(SOUND_NO);
                     self.said = Some((e, true));
-                    self.mode = Mode::Text { text, fresh: true };
+                    self.mode = Mode::Text(Field { text, fresh: true });
                 }
             }
         } else if !text.trim_ascii().is_empty() {
@@ -620,7 +483,7 @@ impl State {
 
     unsafe fn key(&mut self, k: i32, held: bool, l: &Layout) {
         let n = self.rows().len();
-        let at = self.selected[self.page];
+        let at = self.lists[self.page].at;
         let settings_key = self.model.as_ref().map_or(-1, |m| super::keys::key_code(m.was(&t::CONFIG_KEY)));
         match k {
             key::ESC if !held => cancel(),
@@ -630,12 +493,15 @@ impl State {
             key::PAGE_DOWN => self.jump(l.rows as i32 - 1),
             key::HOME => self.jump(-(n as i32)),
             key::END => self.jump(n as i32),
-            key::TAB => self.turn_to((self.page + if SHIFT { PAGES.len() - 1 } else { 1 }) % PAGES.len()),
+            key::TAB => self.turn_to((self.page + if host::shift() { PAGES.len() - 1 } else { 1 }) % PAGES.len()),
             key::LEFT | key::RIGHT => {
                 let by = if k == key::RIGHT { 1 } else { -1 };
                 match self.row() {
                     Some(r) => self.change(r, by),
-                    None => self.select(n + (at - n + 3 + by as usize % 3) % 3),
+                    None => {
+                        self.lists[self.page].side(n, BUTTONS.len(), by);
+                        self.said = None;
+                    }
                 }
             }
             key::ENTER | key::ENTER_PAD | key::SPACE if !held => match self.row() {
@@ -677,14 +543,13 @@ impl State {
     }
 
     unsafe fn mouse_frame(&mut self, l: &Layout, (x, y): (i32, i32), mut pressed: bool) {
-        let (mut dx, mut dy, mut dz) = (0, 0, 0);
-        mouse_get_delta(&mut dx, &mut dy, &mut dz);
+        let wheel = host::wheel();
         if pressed && !matches!(self.mode, Mode::Pages) {
             // a click ends a field as Enter does, and the wait for a key without one
             pressed = false;
-            if let Mode::Text { text, .. } = core::mem::replace(&mut self.mode, Mode::Pages) {
+            if let Mode::Text(f) = core::mem::replace(&mut self.mode, Mode::Pages) {
                 if !matches!(self.row(), Some(Row::NewConsole)) {
-                    self.take_text(text);
+                    self.take_text(f.text);
                 }
             }
         }
@@ -696,17 +561,21 @@ impl State {
         }
         let n = self.rows().len();
         if pressed {
-            if let Some(p) = l.tabs.iter().position(|t| t.has(x, y)) {
+            let first = self.lists[self.page].first;
+            let hit = l.hit(x, y, first, n);
+            if let Some(Hit::Tab(p)) = hit {
                 sound(SOUND_CLICK);
                 self.turn_to(p);
                 return self.scroll(l, 0);
             }
-            if let Some(b) = l.buttons.iter().position(|b| b.has(x, y)) {
+            if let Some(Hit::Button(b)) = hit {
                 return self.press(b);
             }
-            let first = self.first[self.page];
-            let hit = (0..l.rows.min(n - first)).find(|&i| l.row(i).has(x, y));
-            if let Some((i, r)) = hit.map(|i| (i, self.rows()[first + i])).filter(|r| r.1.can_select()) {
+            let row = match hit {
+                Some(Hit::Row(i)) => Some((i, self.rows()[first + i])).filter(|r| r.1.can_select()),
+                _ => None,
+            };
+            if let Some((i, r)) = row {
                 self.select(first + i);
                 let (c, b) = (l.control(i), l.bar(i));
                 match r {
@@ -727,7 +596,7 @@ impl State {
             }
         }
         if let (true, Some(Row::Set(s))) = (self.drag, self.row()) {
-            let i = self.selected[self.page].saturating_sub(self.first[self.page]);
+            let i = self.lists[self.page].at.saturating_sub(self.lists[self.page].first);
             let b = l.bar(i);
             let v = super::game_page_model::at(s, (x - b.x) as f64 / b.w as f64);
             if let Some(m) = &mut self.model {
@@ -739,27 +608,16 @@ impl State {
                 }
             }
         }
-        // the wheel scrolls three rows; the selection comes along
-        let wheel = if dz > 0 { -3 } else if dz < 0 { 3 } else { 0 };
         self.scroll(l, wheel);
     }
 
     fn scroll(&mut self, l: &Layout, wheel: i32) {
-        let (p, n) = (self.page, self.rows().len());
-        if wheel != 0 {
-            let last = n.saturating_sub(l.rows) as i32;
-            let to = (self.first[p] as i32 + wheel).clamp(0, last);
-            let moved = to - self.first[p] as i32;
-            self.first[p] = to as usize;
-            if moved != 0 && self.selected[p] < n {
-                self.select((self.selected[p] as i32 + moved).clamp(0, n as i32 - 1) as usize);
-                self.skip_heads(p, moved.signum());
-            }
+        let can = self.can_select(self.page);
+        let list = &mut self.lists[self.page];
+        if wheel != 0 && list.wheel(&can, BUTTONS.len(), l.rows, wheel) {
+            self.said = None;
         }
-        // the buttons are always there: the rows stay as they are
-        if self.selected[p] < n {
-            self.first[p] = super::game_page_model::scrolled(self.first[p], self.selected[p], n, l.rows);
-        }
+        list.show(can.len(), l.rows);
     }
 
     // ---- Saving ----
@@ -812,7 +670,7 @@ impl State {
         sound(SOUND_YES);
         if !p.live.is_empty() {
             let text = format!("{}The new display settings are in use. Do you want to keep them?", if note.is_empty() { note } else { note + ". " });
-            self.ask = Some(Ask { what: Question::KeepLive(p.live, before, p.restart), text: text.into(), buttons: KEEP, focus: 1, until: GetTickCount64() + ASK_MS });
+            self.ask(Question::KeepLive(p.live, before, p.restart), text, KEEP, 1, ASK_MS);
         } else if p.restart {
             self.ask_restart(&note);
         } else if !note.is_empty() {
@@ -822,43 +680,42 @@ impl State {
         }
     }
 
+    /// `ms`: how long it waits for an answer; 0: as long as it takes.
+    fn ask(&mut self, what: Question, text: String, buttons: &'static [&'static str], focus: usize, ms: u64) {
+        let mut dialog = Dialog::new(text, buttons, focus);
+        if ms != 0 {
+            dialog.until = unsafe { GetTickCount64() } + ms;
+        }
+        self.ask = Some(Ask { what, dialog });
+    }
+
     fn say(&mut self, text: String) {
-        self.ask = Some(Ask { what: Question::Say, text, buttons: &["OK"], focus: 0, until: 0 });
+        self.ask(Question::Say, text, &["OK"], 0, 0);
     }
 
     unsafe fn ask_restart(&mut self, note: &str) {
         let note = if note.is_empty() { String::new() } else { format!("{}. ", sentence(note)) };
-        let (text, buttons): (_, &[&str]) = if gameseq_get_state() == STATE_PLAY {
+        let (text, buttons): (_, &'static [&'static str]) = if gameseq_get_state() == STATE_PLAY {
             ("Some of the saved settings need a restart of the game. Everything since your last saved game would be lost.", &["Restart now", "Go back"])
         } else {
             ("Some of the saved settings need a restart of the game.", &["Restart now", "Later"])
         };
-        self.ask = Some(Ask { what: Question::Restart, text: format!("{note}{text}"), buttons, focus: 1, until: 0 });
+        self.ask(Question::Restart, format!("{note}{text}"), buttons, 1, 0);
     }
 
     unsafe fn ask_event(&mut self, e: Ev) {
-        let Some(a) = &mut self.ask else { return };
-        let n = a.buttons.len();
-        match e {
-            Ev::Key(key::ESC, false) => self.answer(n - 1),
-            Ev::Key(key::ENTER | key::ENTER_PAD | key::SPACE, false) => {
-                let f = a.focus;
-                self.answer(f);
-            }
-            Ev::Key(key::LEFT | key::UP, _) => a.focus = (a.focus + n - 1) % n,
-            Ev::Key(key::RIGHT | key::DOWN | key::TAB, _) => a.focus = (a.focus + 1) % n,
-            _ => {}
+        if let Some(b) = self.ask.as_mut().and_then(|a| a.dialog.event(e)) {
+            self.answer(b);
         }
     }
 
-    unsafe fn ask_frame(&mut self, s: &pic::Screen, l: &Layout, (x, y): (i32, i32), pressed: bool) {
-        let Some(a) = &self.ask else { return };
-        if a.until != 0 && GetTickCount64() >= a.until {
+    unsafe fn ask_frame(&mut self, s: &pic::Screen, l: &Layout, mouse: (i32, i32), pressed: bool) {
+        let Some(d) = self.ask.as_ref().map(|a| &a.dialog) else { return };
+        if d.until != 0 && GetTickCount64() >= d.until {
             log("no answer in 15 seconds");
-            return self.answer(a.buttons.len() - 1);
+            return self.answer(d.buttons.len() - 1);
         }
-        let (_, b) = l.ask(pic::ask_lines(s, l, a).len(), a.buttons.len());
-        if let Some(i) = (0..a.buttons.len()).find(|&i| pressed && b[i].has(x, y)) {
+        if let Some(i) = pic::ask_click(s, l, d, mouse).filter(|_| pressed) {
             self.answer(i);
         }
     }
