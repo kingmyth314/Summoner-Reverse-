@@ -1,0 +1,49 @@
+# testsaves/playthrough/pt-08-act2-lenele-dock.sav (the Lenele dock, lenele1d_v2; Joseph, Flece, Rosalind; no fight)
+# Round 20, 2026-12-26: three quicksaves in turn. Setup: tools/savetest-setup.mjs setup before the run (no quicksave in savetest\), restore after.
+# Ctrl+S four times: quicksave.sav, quicksave2.sav, quicksave3.sav, quicksave.sav again (--filetrace has the names); then F4 (the Load screen: three
+# rows "(Quick)"), Esc, F3 (the Save screen: none of them), Esc, Ctrl+L (the newest). The Rust game only. The files' times are in the Load screen's picture.
+#ini KeyBindings S=S
+#ini Game QuicksaveSlots=3
+atframe 120
+info
+party
+postkeydown LCtrl
+postkey S
+postkeyup LCtrl
+atframe 240
+postkeydown LCtrl
+postkey S
+postkeyup LCtrl
+atframe 360
+postkeydown LCtrl
+postkey S
+postkeyup LCtrl
+atframe 480
+postkeydown LCtrl
+postkey S
+postkeyup LCtrl
+atframe 600
+capture qs-saved
+postkey F4
+atframe 660
+info
+capture qs-load
+atframe 680
+postkey Esc
+atframe 740
+postkey F3
+atframe 800
+info
+capture qs-save
+atframe 820
+postkey Esc
+atframe 900
+postkeydown LCtrl
+postkey L
+postkeyup LCtrl
+atframe 1200
+info
+party
+capture qs-loaded
+atframe 1260
+info

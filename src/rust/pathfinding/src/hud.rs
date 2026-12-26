@@ -300,6 +300,7 @@ pub use game::*;
 #[cfg(not(test))]
 mod game {
 use super::*;
+use crate::features::quicksave;
 use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut, null_mut};
 
@@ -1652,6 +1653,19 @@ pub unsafe extern "C" fn rs_hud_quickload() {
     let mut level_file = [0 as c_char; 64];
     let mut level_name = [0 as c_char; 64];
     let mut description = [0 as c_char; 256];
+    // round 20: the newest of several (features/quicksave.rs)
+    let slots = quicksave::setting();
+    if slots > 1 {
+        for s in quicksave::load_order(slots) {
+            let name = quicksave::file_name(s);
+            if hud_cb_savegame_read_info(name.as_ptr(), level_file.as_mut_ptr(), level_name.as_mut_ptr(), &mut a, &mut b, description.as_mut_ptr()) {
+                hud_cb_savegame_set_pending_load(name.as_ptr(), 0);
+                hud_cb_game_change_level(level_file.as_ptr(), level_name.as_mut_ptr());
+                return;
+            }
+        }
+        return;
+    }
     hud_cb_sprintf_s(filename.as_mut_ptr(), cs(b"quicksave%s\0"), cs(b".sav\0"));
     if hud_cb_savegame_read_info(filename.as_ptr(), level_file.as_mut_ptr(), level_name.as_mut_ptr(), &mut a, &mut b,
                                  description.as_mut_ptr()) {
@@ -1679,15 +1693,22 @@ pub unsafe extern "C" fn rs_hud_quicksave() {
         return;
     }
 
-    if hud_cb_quicksave_count_files() >= 32 {
+    // round 20: several quicksaves in turn (features/quicksave.rs). The original refuses with 32 files, also when it would only replace its own.
+    let slots = quicksave::setting();
+    let mut slot = Some(1);
+    if slots > 1 || hud_cb_quicksave_count_files() >= quicksave::FULL {
+        let (times, count) = quicksave::scan();
+        slot = quicksave::to_write(&times, count, slots);
+    }
+    let Some(slot) = slot else {
         hud_cb_ui_message_box_show(xstr(665), xstr(668), -1, -1, 1, buttons.as_mut_ptr(), None, 1);
         return;
-    }
+    };
 
-    hud_cb_sprintf_s(filename.as_mut_ptr(), cs(b"quicksave%s\0"), cs(b".sav\0"));
+    hud_cb_sprintf_s(filename.as_mut_ptr(), cs(b"%s\0"), quicksave::file_name(slot).as_ptr());
     hud_cb_saveload_capture_thumbnail();
     hud_cb_conversation_save_state();
-    if hud_cb_savegame_write(filename.as_ptr(), 0, cs(b"Quick save\0")) {
+    if hud_cb_savegame_write(filename.as_ptr(), 0, quicksave::description(slot).as_ptr()) {
         hud_cb_sprintf_s(msg, cs(b"%s\0"), xstr(669)); // MODERN_BUILD
         hud_cb_hud_show_message(msg);
         return;

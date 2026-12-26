@@ -11,6 +11,8 @@
 #![allow(clippy::missing_safety_doc)]
 
 pub mod pure;
+/// Round 20 (2026-12-26): several quicksaves in turn.
+pub mod quicksave;
 
 #[cfg(not(test))]
 #[macro_use]

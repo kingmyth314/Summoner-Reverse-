@@ -220,6 +220,7 @@ pub use game::*;
 #[cfg(not(test))]
 mod game {
 use super::*;
+use crate::features::quicksave;
 use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut, null_mut};
 
@@ -613,6 +614,9 @@ pub unsafe extern "C" fn rs_saveload_scan_saves() {
     let head = addr_of_mut!(list);
     saveload_cb_file_find_files(head, path_savegame, c"*.sav".as_ptr(), 6);
     saveload_num_saves = 0;
+    // round 20: a quicksave that a coming one replaces is no place for a save of the player's own; it still takes up room
+    let mut in_turn = 0;
+    quicksave::list_read();
     let mut node = (*head).next;
     while node != head {
         if saveload_num_saves >= SAVELOAD_MAX_SAVES {
@@ -622,6 +626,11 @@ pub unsafe extern "C" fn rs_saveload_scan_saves() {
         if saveload_save_mode && saveload_cb_exp_autosave_enabled()
             && saveload_cb_strnicmp(nname, c"autosave".as_ptr(), 8) == 0
         {
+            node = (*node).next;
+            continue;
+        }
+        if saveload_save_mode && quicksave::in_turn(nname) {
+            in_turn += 1;
             node = (*node).next;
             continue;
         }
@@ -659,7 +668,7 @@ pub unsafe extern "C" fn rs_saveload_scan_saves() {
     (*head).prev = head;
     (*head).next = head;
 
-    if saveload_save_mode && saveload_num_saves < SAVELOAD_MAX_SAVES {
+    if saveload_save_mode && saveload_num_saves + in_turn < SAVELOAD_MAX_SAVES {
         let mut now = 0i64;
         saveload_cb_time(&mut now);
         core::ptr::copy(entry(0), entry(1), saveload_num_saves as usize);
@@ -1231,6 +1240,10 @@ pub unsafe extern "C" fn rs_saveload_draw_list() {
             if saveload_cb_strnicmp(addr_of!((*e).filename) as *const c_char, c"autosave".as_ptr(), 8) == 0 {
                 let mut full = [0 as c_char; 256];
                 saveload_cb_sprintf_s(full.as_mut_ptr(), c"(Auto) %s".as_ptr(), b);
+                saveload_cb_gr_string_truncate_ellipsis(b, full.as_ptr(), t1(addr_of!(saveload_level_name_w)), -1);
+            } else if quicksave::in_turn(addr_of!((*e).filename) as *const c_char) {
+                let mut full = [0 as c_char; 256];
+                saveload_cb_sprintf_s(full.as_mut_ptr(), c"(Quick) %s".as_ptr(), b);
                 saveload_cb_gr_string_truncate_ellipsis(b, full.as_ptr(), t1(addr_of!(saveload_level_name_w)), -1);
             }
             saveload_cb_gr_string(x, y, b, -1, gr_string_mode);
