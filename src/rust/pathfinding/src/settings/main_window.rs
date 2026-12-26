@@ -1,7 +1,8 @@
 //! The main window: the key list, the game options, console commands on keys, and the buttons of the other windows (config.c WndProc).
 //! The next key or mouse button for a binding is taken in the message loop (`take_input`), where config.c uses two thread hooks.
-use super::ini::{atof, atoi, key, save_changed, value, z, Key, Value};
+use super::ini::{save_changed, value, z, Value};
 use super::keys::*;
+use super::table::{self as t, Setting};
 use super::win::*;
 use super::{open_page, pages, UI};
 use crate::host_keys::keynames::{bindings_reset, bindings_set, KEY_MOUSE_BASE};
@@ -38,21 +39,13 @@ const DISPLAY: i32 = 135;
 const CHEATS: i32 = 148;
 
 /// The game's own hotkeys: key names in [Game], not remappings. Rows after the actions.
-static HOTKEYS: [(Key, &str, &str); 2] =
-    [(key!("Game", "SpeedKey"), "F11", "Fast mode on/off (or hold)"), (key!("Game", "ConfigKey"), "F10", "Open this window while playing")];
+static HOTKEYS: [&Setting; 2] = [&t::SPEED_KEY, &t::CONFIG_KEY];
 /// Rows before those of the console keys.
 const FIXED_ROWS: usize = ACTIONS.len() + HOTKEYS.len();
 
-static K_SKIP: Key = key!("Game", "SkipIntroMovies");
-static K_SPEED_MODE: Key = key!("Game", "SpeedMode");
-static K_TENTACLE: Key = key!("Experimental", "TentacleGrab");
-static K_TENTACLE_CHANCE: Key = key!("Experimental", "TentacleGrabChance");
-/// Empty = the game's own value: the control, the key, its label and hint.
-static NUMBERS: [(i32, Key, &str, &str); 3] = [
-    (107, key!("Game", "CameraZoomMax"), "Camera zoom-out limit:", "(standard game is 1)"),
-    (108, key!("Game", "InteractRange"), "Talk / use range:", "(standard game is 5)"),
-    (109, key!("Game", "ContainerRange"), "Container open range:", "(standard game is 5)"),
-];
+/// Empty = the game's own value: the control, the setting, its hint.
+static NUMBERS: [(i32, &Setting, &str); 3] =
+    [(107, &t::CAMERA_ZOOM, "(standard game is 1)"), (108, &t::INTERACT_RANGE, "(standard game is 5)"), (109, &t::CONTAINER_RANGE, "(standard game is 5)")];
 
 /// What the next key press is for.
 #[derive(Clone, Copy, PartialEq)]
@@ -94,7 +87,7 @@ fn row_label(row: usize) -> String {
     if row < ACTIONS.len() {
         ACTIONS[row].1.into()
     } else if row < FIXED_ROWS {
-        HOTKEYS[row - ACTIONS.len()].2.into()
+        HOTKEYS[row - ACTIONS.len()].label.into()
     } else {
         format!("Console: {}", lossy(&UI.console.borrow()[row - FIXED_ROWS].command))
     }
@@ -130,7 +123,7 @@ fn refresh() {
         }
     }
     for (h, k) in HOTKEYS.iter().enumerate() {
-        list_text(ACTIONS.len() + h, 1, &UI.ini.str(&k.0, k.1, 32));
+        list_text(ACTIONS.len() + h, 1, &UI.ini.str(k.key(), k.def, 32));
     }
     // The console keys' rows are made again each time (their number changes).
     let l = item(UI.main.get(), LIST);
@@ -245,7 +238,7 @@ fn assign_hotkey(h: usize, code: i32) {
         status("These hotkeys must be keyboard keys.");
         return;
     }
-    let (k, _, action) = &HOTKEYS[h];
+    let (k, action) = (HOTKEYS[h].key(), HOTKEYS[h].label);
     let name = key_name(code);
     let ok = written(UI.ini.set(k, &name));
     refresh();
@@ -292,7 +285,7 @@ fn clear_row() {
         UI.console.borrow_mut().remove(row - FIXED_ROWS);
         (save_console(), format!("Removed the console key for \"{}\". Saved.", label.trim_start_matches("Console: ")))
     } else if row >= ACTIONS.len() {
-        (written(UI.ini.set(&HOTKEYS[row - ACTIONS.len()].0, b"none")), format!("\"{label}\" is now off. Saved."))
+        (written(UI.ini.set(HOTKEYS[row - ACTIONS.len()].key(), b"none")), format!("\"{label}\" is now off. Saved."))
     } else {
         let extra = extra_keys(&UI.bindings.borrow(), ACTIONS[row].0);
         if extra.is_empty() {
@@ -316,7 +309,7 @@ fn reset_all() {
         return;
     }
     bindings_reset(&mut UI.bindings.borrow_mut());
-    let ok = save_bindings() && HOTKEYS.iter().all(|k| written(UI.ini.set(&k.0, k.1.as_bytes())));
+    let ok = save_bindings() && HOTKEYS.iter().all(|k| written(UI.ini.set(k.key(), k.def.as_bytes())));
     refresh();
     if ok {
         status("All keys are back to the defaults. Saved.");
@@ -326,38 +319,36 @@ fn reset_all() {
 // ---- the options at the right ----
 
 fn load_options(w: HWND) {
-    set_checked(w, SKIP_MOVIES, UI.ini.int(&K_SKIP, 0) != 0);
-    set_checked(w, SPEED_TOGGLES, !UI.ini.str(&K_SPEED_MODE, "Toggle", 16).eq_ignore_ascii_case(b"Hold"));
+    set_checked(w, SKIP_MOVIES, UI.ini.int(t::SKIP_MOVIES.key(), 0) != 0);
+    set_checked(w, SPEED_TOGGLES, !UI.ini.str(t::SPEED_MODE.key(), t::SPEED_MODE.def, 16).eq_ignore_ascii_case(b"Hold"));
     for n in &NUMBERS {
-        set_text(w, n.0, &UI.ini.str(&n.1, "", 32));
+        set_text(w, n.0, &UI.ini.str(n.1.key(), n.1.def, 32));
     }
-    set_checked(w, TENTACLE, UI.ini.int(&K_TENTACLE, 0) != 0);
-    set_text(w, TENTACLE_CHANCE, &UI.ini.str(&K_TENTACLE_CHANCE, "10", 16));
+    set_checked(w, TENTACLE, UI.ini.int(t::TENTACLE_GRAB.key(), 0) != 0);
+    set_text(w, TENTACLE_CHANCE, &UI.ini.str(t::TENTACLE_CHANCE.key(), t::TENTACLE_CHANCE.def, 16));
     *UI.options.borrow_mut() = options(w);
 }
 
 fn options(w: HWND) -> Vec<Value> {
     let mut v = vec![
-        value(&K_SKIP, if checked(w, SKIP_MOVIES) { b"1" } else { b"0" }),
-        value(&K_SPEED_MODE, if checked(w, SPEED_TOGGLES) { b"Toggle" } else { b"Hold" }),
+        value(t::SKIP_MOVIES.key(), if checked(w, SKIP_MOVIES) { b"1" } else { b"0" }),
+        value(t::SPEED_MODE.key(), if checked(w, SPEED_TOGGLES) { b"Toggle" } else { b"Hold" }),
     ];
-    v.extend(NUMBERS.iter().map(|n| value(&n.1, &text(w, n.0, 32))));
-    v.push(value(&K_TENTACLE, if checked(w, TENTACLE) { b"1" } else { b"0" }));
-    v.push(value(&K_TENTACLE_CHANCE, &text(w, TENTACLE_CHANCE, 16)));
+    v.extend(NUMBERS.iter().map(|n| value(n.1.key(), &text(w, n.0, 32))));
+    v.push(value(t::TENTACLE_GRAB.key(), if checked(w, TENTACLE) { b"1" } else { b"0" }));
+    v.push(value(t::TENTACLE_CHANCE.key(), &text(w, TENTACLE_CHANCE, 16)));
     v
 }
 
 /// config.c writes the options before the first bad one; here nothing is written until all are good.
 fn apply_options(w: HWND) {
     for n in &NUMBERS {
-        let t = text(w, n.0, 32);
-        if !t.is_empty() && !(atof(&t) > 0.0) {
-            status(&format!("\"{}\" must be a positive number, or empty for the game's own value.", n.2.trim_end_matches(':')));
+        if !n.1.valid(&text(w, n.0, 32)) {
+            status(&format!("\"{}\" must be a positive number, or empty for the game's own value.", n.1.label.trim_end_matches(':')));
             return;
         }
     }
-    let c = text(w, TENTACLE_CHANCE, 16);
-    if c.is_empty() || !(0..=100).contains(&atoi(&c)) {
+    if !t::TENTACLE_CHANCE.valid(&text(w, TENTACLE_CHANCE, 16)) {
         status("\"Grab chance\" must be a number from 0 to 100.");
         return;
     }
@@ -390,13 +381,13 @@ fn create(w: HWND) {
     button(w, CLEAR, "C&lear", 540, 45, 120);
     button(w, RESET, "&Reset all", 540, 80, 120);
     label(w, "Game options:", 540, 125, 200);
-    check_box(w, SKIP_MOVIES, "Skip intro movies", 540, 143, 200);
-    check_box(w, SPEED_TOGGLES, "Speed key toggles (off = hold)", 540, 163, 200);
+    check_box(w, SKIP_MOVIES, t::SKIP_MOVIES.label, 540, 143, 200);
+    check_box(w, SPEED_TOGGLES, t::SPEED_MODE.label, 540, 163, 200);
     for (i, n) in NUMBERS.iter().enumerate() {
         let y = 190 + i as i32 * 42;
-        label(w, n.2, 540, y, 200);
+        label(w, n.1.label, 540, y, 200);
         edit(w, n.0, 540, y + 16, 60);
-        label(w, n.3, 606, y + 19, 140);
+        label(w, n.2, 606, y + 19, 140);
     }
     button(w, APPLY, "Save &options", 540, 320, 120);
     label(w, "Console command for a key:", 540, 372, 200);
@@ -408,8 +399,8 @@ fn create(w: HWND) {
     label(w, "always on in this version.", 770, 141, 230);
     button(w, FIXES, "Optional fi&xes...", 770, 162, 120);
     label(w, "Experimental (next game start):", 770, 250, 230);
-    check_box(w, TENTACLE, "Tentacle Beast grabs and throws", 770, 268, 230);
-    label(w, "Grab chance (%):", 770, 296, 100);
+    check_box(w, TENTACLE, t::TENTACLE_GRAB.label, 770, 268, 230);
+    label(w, t::TENTACLE_CHANCE.label, 770, 296, 100);
     control(w, b"EDIT", "", TENTACLE_CHANCE, WS_TABSTOP as i32 | ES_AUTOHSCROLL | ES_NUMBER, WS_EX_CLIENTEDGE, [870, 293, 40, 22]);
     label(w, "Off = as the original game (the", 770, 322, 230);
     label(w, "developers switched it off).", 770, 338, 230);

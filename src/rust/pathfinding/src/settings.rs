@@ -6,12 +6,16 @@
 pub mod ini;
 #[path = "settings/keys.rs"]
 pub mod keys;
+#[path = "settings/table.rs"]
+pub mod table;
 #[path = "settings/win.rs"]
 pub mod win;
 #[path = "settings/pages.rs"]
 pub mod pages;
 #[path = "settings/display.rs"]
 pub mod display;
+#[path = "settings/game_page.rs"]
+pub mod game_page;
 #[path = "settings/main_window.rs"]
 pub mod main_window;
 

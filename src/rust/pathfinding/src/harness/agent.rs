@@ -435,6 +435,17 @@ unsafe extern "C" fn savenow_body(_: *mut c_void) {
     hlog!("agent: savenow: %s", if r != 0 { cs!("quicksave.sav written") } else { cs!("write failed") });
 }
 
+static mut SETTINGS_PAGE: c_int = 0;
+unsafe extern "C" fn settings_page_body(_: *mut c_void) {
+    use crate::settings::game_page;
+    if SETTINGS_PAGE == 2 {
+        let t = crate::settings::ini::z(game_page::fit().as_bytes());
+        hlog!("agent: settingspage %s", t.as_ptr() as *const c_char);
+    } else {
+        game_page::show(SETTINGS_PAGE != 0);
+    }
+}
+
 unsafe extern "C" fn shop_body(_: *mut c_void) {
     let name = SHOP_NAME.as_ptr() as *const c_char;
     let npc = harness_find_character(name);
@@ -1072,6 +1083,11 @@ pub unsafe fn run_line(line: *mut u8) {
     } else if is(cs!("configkey")) {
         harness_agent_config();
         out!("configkey: ok");
+    } else if is(cs!("settingspage")) && argc >= 2 {
+        // the settings page drawn by the game (round 19, a proof): 1 opens it, 0 closes it, fit checks the table's texts at this game size
+        SETTINGS_PAGE = if ieq(a(1), cs!("fit")) { 2 } else { (atoi(a(1)) != 0) as c_int };
+        let ok = run_sync(settings_page_body, core::ptr::null_mut());
+        out!("settingspage %s: %s", a(1), rq(ok));
     } else if is(cs!("shop")) && argc >= 2 {
         join_words(SHOP_NAME.as_mut_ptr(), 64, &argv[..argc], 1);
         let ok = run_sync(shop_body, core::ptr::null_mut());
