@@ -1233,12 +1233,40 @@ pub unsafe fn run_line(line: *mut u8) {
         join_words(USE_NAME.as_mut_ptr(), 96, &argv[..argc], 1);
         let ok = run_sync(useitem_body, core::ptr::null_mut());
         out!("useitem %s: %s", USE_NAME.as_ptr(), rq(ok));
+    } else if is(cs!("battle")) {
+        let mut line = [0u8; 256];
+        join_words(line.as_mut_ptr(), 256, &argv[..argc], 1);
+        if !run_sync(battle_body, line.as_mut_ptr() as *mut c_void) {
+            out!("battle: no window");
+        }
     } else if is(cs!("quit")) {
         super::trace::flush();
         harness_set_state(3);
         out!("quit: requested");
     } else {
         out!("unknown command: %s", c);
+    }
+}
+/// battle ...: battle.rs (round 19). Its lines go into agent\battle.txt too (from the first command of a run on): one answer holds 16 KB
+/// at most, which a long battle's lists fill.
+unsafe extern "C" fn battle_body(line: *mut c_void) {
+    static mut STARTED: bool = false;
+    let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
+    let mut path = [0u8; MAX_PATH];
+    path_of(&mut path, cs!("battle.txt"));
+    let f = fopen(path.as_ptr() as *const c_char, if STARTED { cs!("a") } else { cs!("w") });
+    STARTED = true;
+    let frame = gi(G_EXP_FRAME);
+    super::battle::run(&line, &mut |text| {
+        let text = alloc::format!("{text}\0");
+        out!("%s", text.as_ptr());
+        if !f.is_null() {
+            let text = alloc::format!("{frame} {}\n\0", &text[..text.len() - 1]);
+            fputs(text.as_ptr() as *const c_char, f);
+        }
+    });
+    if !f.is_null() {
+        fclose(f);
     }
 }
 unsafe extern "C" fn teleport_body_c(a: *mut c_void) {
@@ -1617,6 +1645,7 @@ unsafe fn scan_word_int(line: *const u8, word: &mut [u8; 32], value: &mut c_int)
 /// The game thread, at every frame boundary.
 pub unsafe fn frame(_frame: c_int) {
     GAME_TID.store(GetCurrentThreadId(), Ordering::SeqCst);
+    super::battle::frame();
     if FRAME_READY.load(Ordering::SeqCst) == 0 {
         return;
     }

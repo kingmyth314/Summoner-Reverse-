@@ -1,0 +1,44 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (Jekhar, Rosalind, Joseph, Flece; levels 21 and 22)
+# Round 19, the battle trial (src/rust/notes/r19-battle.md), RAN 2026-12-25. Kind: harness (the `battle` commands, docs/tools.md).
+# 40 against 40 in Rand-Grassland01, the widest encounter level (39 m of free ground in a square): knights, archers and mages on the heroes' side
+# against soldiers, archers and bone mages. The leader is sent in and the companions follow. battle perf: the wall time of each frame.
+# 9000 frames = 150 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=960
+#ini Debug StateTraceLast=1
+#ini ConsoleKeys Numpad1=immortal
+atframe 120
+exitto Rand-Grassland01 Rand-Grassland01
+atframe 400
+battle empty
+battle room
+posgoto 49 -1.5 -40 0
+postkey Numpad1
+atframe 420
+battle spawn 20 Medevan~Knight1 0 0 -8 15 1.5 0 -100
+battle spawn 10 Medevan~Archer 0 0 -5 15 1.5 0 -100
+battle spawn 10 Generic~Mage 0 0 -3 15 1.5 0 -100
+battle spawn 20 Orenian~Soldier1 3 0 -26 15 1.5 0 100
+battle spawn 10 Orenian~Archer 3 0 -29 15 1.5 0 100
+battle spawn 10 Bone~Mage 3 0 -31 15 1.5 0 100
+battle hunt 1
+battle awake 1
+battle order Orenian Soldier1#1
+atframe 450
+battle perf on
+atframe 1200
+battle perf off
+battle status
+capture battle-grassland
+battle order Orenian Soldier1#5
+battle perf on
+atframe 4000
+battle perf off
+battle status
+party
+atframe 9000
+battle status
+battle story
+party
+atframe 9001

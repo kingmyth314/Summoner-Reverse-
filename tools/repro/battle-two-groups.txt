@@ -1,0 +1,36 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Joseph alone, level 1 after the level command, which starts a new game)
+# Round 19, the battle trial (src/rust/notes/r19-battle.md), RAN 2026-12-25. Kind: harness (the `battle` commands, docs/tools.md).
+# Two groups on teams 2 and 3 in rand-hills01, the hero watching. First 2 against 2 about 15 m from the hero and out of the picture, then 3 against 3
+# 40 m away: 10 m apart (they find each other, slowly: the far ones sleep), then 26 m apart with no sleep (nothing happens: farther than they
+# see), then with `hunt` (they walk to each other). 5700 frames = 95 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=960
+atframe 10
+level rand-hills01 rand-hills01
+atframe 120
+battle empty
+battle room
+battle spawn 2 Orenian~Soldier1 2 14 4 5
+battle spawn 2 Bone~Knight1 3 14 -6 5 1.5 14 4
+battle status
+atframe 900
+battle status
+battle clear
+battle spawn 3 Orenian~Soldier1 2 -22 40 5 1.5 -12 40
+battle spawn 3 Bone~Knight2 3 -12 40 5 1.5 -22 40
+atframe 1000
+battle status
+atframe 2100
+battle status
+battle clear
+battle spawn 3 Orenian~Soldier1 2 -30 40 5 1.5 0 40
+battle spawn 3 Bone~Knight2 3 -4 40 5 1.5 -30 40
+battle awake 1
+atframe 3300
+battle status
+battle hunt 1
+atframe 5700
+battle status
+battle list
+atframe 5701

@@ -9,7 +9,8 @@
 //! - `fields`: the C++'s data, read through a table of compiler-made field descriptors (offsetof, size, kind);
 //! - `sys`: Win32, the C runtime and the glue's shims (formatting goes through the same CRT calls as the C++);
 //! - `trace`: the state trace (F / D / T / N / R / E lines);
-//! - `agent`: the protocol, the commands, frame mode.
+//! - `agent`: the protocol, the commands, frame mode;
+//! - `battle`: the `battle` commands of the battle simulator's trial (round 19; not in the C++ harness).
 //!
 //! Left in C++ (with the reason in the notes): rand / srand / repro_rand_get / repro_rand_set and the rand log's
 //! capture (thread_local state; every module's check mode calls them), the member-function calls and header inlines
@@ -26,6 +27,10 @@ pub mod fields;
 pub mod trace;
 #[cfg(not(test))]
 pub mod agent;
+// Round 19 (2026-12-25, notes/r19-battle.md): the agent's battle commands.
+#[cfg(not(test))]
+pub mod battle;
+pub mod battle_plan;
 
 #[cfg(not(test))]
 use core::ffi::{c_char, c_int};
