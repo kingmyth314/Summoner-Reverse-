@@ -58,6 +58,7 @@ pub const SPI_GETWORKAREA: u32 = 0x30;
 pub const WS_OVERLAPPEDWINDOW: u32 = 0x00CF_0000;
 pub const WS_POPUP: u32 = 0x8000_0000;
 pub const WS_VISIBLE: u32 = 0x1000_0000;
+pub const WS_MINIMIZE: u32 = 0x2000_0000;
 pub const GWL_STYLE: i32 = -16;
 pub const GWL_EXSTYLE: i32 = -20;
 pub const SW_SHOWNORMAL: i32 = 1;
@@ -67,7 +68,9 @@ pub const HWND_TOP: HWND = core::ptr::null_mut();
 pub const HWND_BOTTOM: HWND = 1 as HWND;
 pub const SWP_NOSIZE: u32 = 0x0001;
 pub const SWP_NOMOVE: u32 = 0x0002;
+pub const SWP_NOZORDER: u32 = 0x0004;
 pub const SWP_NOACTIVATE: u32 = 0x0010;
+pub const SWP_NOOWNERZORDER: u32 = 0x0200;
 pub const SWP_FRAMECHANGED: u32 = 0x0020;
 pub const SWP_SHOWWINDOW: u32 = 0x0040;
 
@@ -110,6 +113,7 @@ extern "system" {
     pub fn SetRect(r: *mut RECT, l: i32, t: i32, rr: i32, b: i32) -> BOOL;
     pub fn ShowWindow(w: HWND, cmd: i32) -> BOOL;
     pub fn SetWindowLongA(w: HWND, i: i32, v: i32) -> i32;
+    pub fn GetWindowLongA(w: HWND, i: i32) -> i32;
     pub fn SetWindowPos(w: HWND, after: HWND, x: i32, y: i32, cx: i32, cy: i32, flags: u32) -> BOOL;
     pub fn SetActiveWindow(w: HWND) -> HWND;
     pub fn SetForegroundWindow(w: HWND) -> BOOL;

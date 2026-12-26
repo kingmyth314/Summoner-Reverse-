@@ -262,6 +262,80 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
     log(&b);
 }
 
+// ---- the window while the game runs (settings/live.rs, round 19) ----
+/// After a change made while there was no picture (minimised): OpenGL's viewport, at the next frame that has one.
+static mut VIEW_DUE: bool = false;
+
+extern "C" {
+    fn rs_gl_backend_set_viewport();
+}
+
+/// Borderless, and the window's size as set (also kept while borderless).
+pub fn live_window() -> (bool, i32, i32) {
+    unsafe { (BORDERLESS, WINDOW_W, WINDOW_H) }
+}
+
+/// Is the window ours to change: the host runs, the window is up, and not exclusive full screen.
+pub fn live_window_ok() -> bool {
+    unsafe { host::host_on() && !WND.is_null() && !EXCLUSIVE }
+}
+
+pub fn live_vulkan() -> bool {
+    unsafe { dh_vk_active() != 0 }
+}
+
+/// The client area, 0 x 0 while minimised.
+pub unsafe fn live_client() -> (i32, i32) {
+    let mut rc: RECT = core::mem::zeroed();
+    GetClientRect(WND, &mut rc);
+    (rc.right - rc.left, rc.bottom - rc.top)
+}
+
+/// The style and the place, as window_setup sets them at the start, but without touching the focus or what is in front.
+pub unsafe fn live_set_window(borderless: bool, w: i32, h: i32) -> bool {
+    BORDERLESS = borderless;
+    WINDOW_W = w;
+    WINDOW_H = h;
+    let r = window_rect();
+    let iconic = IsIconic(WND) != 0;
+    let style = if borderless { WS_POPUP } else { WS_OVERLAPPEDWINDOW } | WS_VISIBLE | if iconic { WS_MINIMIZE } else { 0 };
+    if GetWindowLongA(WND, GWL_STYLE) as u32 != style {
+        SetWindowLongA(WND, GWL_STYLE, style as i32);
+    }
+    let ok = if iconic {
+        // Where it comes back to. The placement counts from the work area's corner.
+        let mut wa: RECT = core::mem::zeroed();
+        SystemParametersInfoA(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut c_void, 0);
+        let mut p: WINDOWPLACEMENT = core::mem::zeroed();
+        p.length = core::mem::size_of::<WINDOWPLACEMENT>() as u32;
+        p.showCmd = SW_SHOWMINNOACTIVE as _;
+        p.rcNormalPosition = RECT { left: r.left - wa.left, top: r.top - wa.top, right: r.right - wa.left, bottom: r.bottom - wa.top };
+        SetWindowPlacement(WND, &p)
+    } else {
+        SetWindowPos(WND, null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
+    };
+    let (cw, ch) = live_client();
+    let mut b: Buf<2048> = Buf::new();
+    b.s(b"modern display: live: ").s(if borderless { b"borderless" as &[u8] } else { b"window" }).s(b" ").d((r.right - r.left) as i64).s(b"x")
+        .d((r.bottom - r.top) as i64).s(b" at ").d(r.left as i64).s(b",").d(r.top as i64).s(b", picture ").d(cw as i64).s(b"x").d(ch as i64)
+        .s(if iconic { b" (minimised)" as &[u8] } else { b"" }).s(if ok != 0 { b"" as &[u8] } else { b": failed" });
+    log(&b);
+    if dh_vk_active() == 0 {
+        VIEW_DUE = true;
+        live_view();
+    }
+    ok != 0
+}
+
+/// OpenGL's viewport is set with the clip rectangle, which a movie sets only once: set again for the new size, between two frames.
+unsafe fn live_view() {
+    let (cw, ch) = live_client();
+    if VIEW_DUE && cw > 0 && ch > 0 && !wglGetCurrentContext().is_null() {
+        VIEW_DUE = false;
+        rs_gl_backend_set_viewport();
+    }
+}
+
 // Exclusive mode, losing and getting back the focus (round 17, 2026-12-25). The activation message only notes the change; the work is done
 // once, a moment later, from a timer: ShowWindow inside the message sent the next one, and the window flipped or stayed minimised.
 const SETTLE_TIMER: usize = 0x5346;
@@ -732,7 +806,11 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
         }
         dh_pix_trace_gl(m.cw, m.ch);
     }
-    SwapBuffers(dc)
+    let r = SwapBuffers(dc);
+    if VIEW_DUE {
+        live_view();
+    }
+    r
 }
 
 #[no_mangle]
