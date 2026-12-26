@@ -6,7 +6,7 @@
 //! (`editor_backup::output_path`).
 
 use crate::editor_backup::Place;
-use alloc::{format, string::String, vec::Vec};
+use alloc::{format, string::String};
 
 /// Names of mods can have 40 letters, the windows less room.
 pub fn short(name: &str, n: usize) -> String {
@@ -216,6 +216,7 @@ pub use game::*;
 #[allow(static_mut_refs, clashing_extern_declarations)] // (the declarations are checked by tools/extern-check.mjs)
 mod game {
     use super::*;
+    use alloc::vec::Vec;
     use crate::editor_backup::{self as eb, game::game_root};
     use crate::editor_shared as es;
     use crate::editor_undo as eu;
