@@ -229,6 +229,10 @@ pub mod features;
 // Round 17 (2026-12-25, notes/r17-setwin.md): the settings window (`-settings`, F10), summonerfix-config/config.c in Rust.
 pub mod settings;
 
+// Round 19 (2026-12-25, notes/r19-skirmish.md): the battle mode, hero version, and the friendly fire rule of the story and the battles.
+pub mod skirmish;
+pub mod friendly_fire;
+
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 #[cfg(not(test))]
 pub mod rewire;

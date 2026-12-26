@@ -1067,6 +1067,7 @@ pub unsafe extern "C" fn rs_main_loop_state_game_frame() {
         *d.level_session_time += *d.reported_frametime;
         *d.level_time += *d.reported_frametime;
     }
+    if crate::skirmish::running() { crate::skirmish::battle::frame(*d.reported_frametime); } // round 19: the battle mode
     if (*d.game_flags & GF_SINGLE_PLAYER) != 0 || *d.mp_netgame_state >= 5 {
         rs_main_loop_cb_party_check_all_dead();
     }

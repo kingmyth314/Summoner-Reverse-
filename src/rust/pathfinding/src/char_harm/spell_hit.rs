@@ -556,6 +556,7 @@ unsafe fn has_any(c: Ch, ids: [i32; 4]) -> bool {
 pub unsafe extern "C" fn rs_char_harm_get_hit_by_spell(c: Ch, spell: i32, source: i32, pos: *mut vector3, orient: *mut matrix,
                                                        source_type: i32, item: *mut ItemType, power: f32, preloaded: i32) {
     hit(C_GET_HIT);
+    if crate::friendly_fire::spares_spell(c.cast(), spell, (*sp(spell)).flags & SPELL_OFFENSIVE != 0, source) { return; } // round 19: friendly fire
     if ((*c).flags & CF_DEAD != 0 || (*c).hp <= 0.0) && spell != 5 && spell != 3 && spell != 0x69 {
         return;
     }

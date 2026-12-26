@@ -45,6 +45,7 @@ pub unsafe extern "C" fn exp_frame_end() {
 #[export_name = "_Z16exp_level_loadedb"]
 pub unsafe extern "C" fn exp_level_loaded(ok: bool) {
     exp_log!(cs!("level loaded: %d"), ok as core::ffi::c_int);
+    if !ok { crate::skirmish::load_failed(); } // round 19: the battle mode
     ft_module_level_loaded(ok as core::ffi::c_int);
     if ft_experimental() != 0 {
         autosave::level_loaded(ok);

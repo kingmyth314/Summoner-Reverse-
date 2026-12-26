@@ -465,7 +465,8 @@ pub unsafe extern "C" fn rs_char_records_is_main_hero(c: *mut Character) -> i32 
 #[no_mangle]
 pub unsafe extern "C" fn rs_char_records_add_xp(c: *mut Character, xp: i32, quiet: bool, from_net: bool) {
     count(C_ADD_XP);
-    let xp = char_records_cheat_xp(xp);
+    if crate::skirmish::no_xp() { return; } // round 19: the battle mode
+    let xp = if crate::skirmish::running() { xp } else { char_records_cheat_xp(xp) };
     let max_level = char_records_xp_max_level();
     if (*c).level as i32 >= max_level {
         return;
@@ -665,6 +666,7 @@ unsafe fn scatter(c: *mut Character) -> vector3 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_char_records_monster_drop_loot(c: *mut Character) {
     count(C_DROP_LOOT);
+    if crate::skirmish::running() { return; } // round 19: the battle mode
     let mut drops = Drops { items: [null_mut(); 64], n: 0 };
     let mut unlocked = game_flags & GF_MULTIPLAYER != 0;
     let mut lock = 0.0f32;

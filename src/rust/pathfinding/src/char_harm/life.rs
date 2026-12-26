@@ -133,6 +133,7 @@ pub unsafe extern "C" fn rs_char_harm_add_hp(c: Ch, mut delta: f32, source: i32,
         };
         if can_apply {
             let max_hp = rs_char_harm_get_max_stat(c, 0);
+            crate::skirmish::hit(c.cast(), delta, source); // round 19: the battle mode
             (*c).hp += delta;
             if (max_hp as f32) < (*c).hp {
                 (*c).hp_overflow = maths::overflow(max_hp, (*c).hp, delta);
@@ -236,6 +237,7 @@ pub unsafe extern "C" fn rs_char_harm_summon_return_lent_max_hp(_c: Ch) {
 /// The experience of on_death: the living, visible party members within 20 m share it. The C++'s killers[4] would
 /// overflow with a fifth member (a party has four and the summon, which is left out); a fifth is not counted here.
 unsafe fn death_xp(c: Ch) {
+    if crate::skirmish::no_xp() { return; } // round 19: the battle mode
     let head = addr_of_mut!(party_list);
     let mut killers: [Ch; 4] = [null_mut(); 4];
     let mut n = 0usize;

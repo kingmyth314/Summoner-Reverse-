@@ -1791,10 +1791,13 @@ mod game {
             }
             i += 1;
         }
-        if (*out).is_null() && count_ < 10 {
-            *out = bt(list, count_);
-            (*bt(list, count_)).character = t;
-            count_ += 1;
+        if (*out).is_null() {
+            // round 19, always on: with ten candidates and the target not among them the original leaves *out NULL and reads through it (a mage in
+            // a fight of more than ten foes; r19-skirmish.md). The target takes the last one's place.
+            let at = count_.min(9);
+            *out = bt(list, at);
+            (*bt(list, at)).character = t;
+            count_ = at + 1;
         }
         i = 0;
         while i < count_ {

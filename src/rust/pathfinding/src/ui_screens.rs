@@ -580,6 +580,7 @@ pub unsafe extern "C" fn rs_ui_screens_playmenu_mouse_in_panel(x: i32, y: i32) -
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_screens_game_abandon_to_menu() {
     count(C_GAME_ABANDON_TO_MENU);
+    if crate::skirmish::running() && crate::skirmish::battle::give_up() { return; } // round 19: the battle mode: the result first
     if (ui_screens_cb_cur_character_flags() & 0x80) != 0 {
         let c = ui_screens_cb_living_from_handle(ui_screens_cb_local_player_handle());
         ui_screens_cb_character_xp_death_penalty(c);
