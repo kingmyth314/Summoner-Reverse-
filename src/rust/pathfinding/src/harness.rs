@@ -31,6 +31,9 @@ pub mod agent;
 #[cfg(not(test))]
 pub mod battle;
 pub mod battle_plan;
+// Round 20 (2026-12-26, notes/r20-editor.md): the agent's commands for the script editor's undo.
+#[cfg(not(test))]
+pub mod editor;
 
 #[cfg(not(test))]
 use core::ffi::{c_char, c_int};

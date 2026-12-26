@@ -623,7 +623,7 @@ pub unsafe extern "C" fn rs_input_os_input_drain_events() {
         // in agent mode (round 13, 2026-12-21) and, since round 17 (owner, 2026-12-21: for players too), with [Editor] Enabled=1 or the
         // old [Debug] ScriptEditorKey. Without the flag nothing changes.
         if script_editor_takes_input() {
-            key = input_os_c_ui_process(key, true);
+            key = crate::editor_undo::on_windows(key, || input_os_c_ui_process(key, true));
         }
         if (game_flags & (GF_SINGLE_PLAYER | GF_CONVERSATION)) != 0 || input_os_c_mp_local_type_ge5() {
             key = input_os_c_interface_frame(key);

@@ -233,7 +233,7 @@ const AD_NEEDS_NAV: usize = 0x9;
 const AD_HAS_PARAMS: usize = 0xa;
 const CS_PATH_ID: usize = 0x8;
 const LV_FILENAME: usize = 0x0;
-const LV_SCRIPT_NAME: usize = 0x20;
+pub(crate) const LV_SCRIPT_NAME: usize = 0x20;
 // frame objects
 const FILE_SIZE: usize = 0x118;
 const TEXTFILE_SIZE: usize = 0x58;
@@ -982,7 +982,7 @@ pub unsafe extern "C" fn rs_editor_files_script_character_uses_navpoint(c: *mut 
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_cmd_remove_nav() {
     count(F_CMD_REMOVE_NAV);
-    sh::script_remove_redundant_npc_navpoints();
+    crate::editor_undo::on_command(|| sh::script_remove_redundant_npc_navpoints());
 }
 
 /// 0x4e0080
@@ -1056,6 +1056,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_close() {
     ui_window_dtor(g!(script_editor_creature_window));
     ui_window_dtor(g!(script_editor_level_item_window));
     ui_window_dtor(g!(script_editor_door_lock_window));
+    crate::editor_undo::close_ui();
     ui_pop_group();
     script_editor_ui_created = false;
     wr::<c_int>(g!(script_editor_sel), PK_KIND, SE_PICK_NONE);
@@ -1293,6 +1294,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_cutscene_button_cb(event:
             sh::script_editor_show_selection_panel();
             true
         }
+        0xf if crate::editor_undo::holds_cutscene_unload() => true,
         0xf => {
             cutscene_script_unload();
             sh::script_editor_sync_cutscene_button();
@@ -2107,10 +2109,17 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     if let Err(f) = save.commit() {
         return done(backup::failed(Some(save), f));
     }
+    if ambients && crate::editor_undo::on() {
+        crate::editor_undo::table_saved(false, read_table(table_name.as_ptr(), path_tables_levels));
+    }
+    if items && crate::editor_undo::on() {
+        crate::editor_undo::table_saved(true, read_table(cs(c"level_items.tbl"), path_tables));
+    }
     if level {
         script_ambients_dirty = false;
         script_level_items_dirty = false;
     }
+    crate::editor_undo::saved(level);
     done(0)
 }
 
@@ -2545,7 +2554,7 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
 }
 
 /// The whole of a table, as TextFile reads it; None when it cannot be opened.
-unsafe fn read_table(name: *const c_char, path_id: c_int) -> Option<Vec<u8>> {
+pub(crate) unsafe fn read_table(name: *const c_char, path_id: c_int) -> Option<Vec<u8>> {
     let mut store = MaybeUninit::<TextFileStore>::uninit();
     let tf = store.as_mut_ptr() as *mut c_void;
     TextFile_ctor(tf);
@@ -2588,6 +2597,19 @@ unsafe fn replace_table(name: *const c_char, temp: *const c_char, path_id: c_int
     File_dtor(out);
     File_dtor(old);
     err
+}
+/// Loose or packed.
+pub(crate) unsafe fn file_exists(name: *const c_char, path_id: c_int) -> bool {
+    let mut s = MaybeUninit::<FileStore>::uninit();
+    let f = s.as_mut_ptr() as *mut c_void;
+    File_ctor(f);
+    let found = File_find(f, name, path_id);
+    File_dtor(f);
+    found
+}
+/// A whole text for replace_table.
+fn whole_lines(t: &[u8]) -> Vec<Vec<u8>> {
+    t.strip_suffix(b"\n").unwrap_or(t).split(|&c| c == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l).to_vec()).collect()
 }
 /// The result of a table that Save cannot use (any value but 0: script_save shows "Error occurred while writing").
 const TABLE_UNUSABLE: c_int = -1;
@@ -2661,6 +2683,10 @@ pub unsafe extern "C" fn rs_editor_files_script_write_level_table(table: *const 
     count(F_SCRIPT_WRITE_LEVEL_TABLE);
     // EDITOR_FIX: C221 a table without the section is left alone
     let Some(old) = read_table(table, path_tables_levels) else { return TABLE_UNUSABLE };
+    let (old, as_loaded) = crate::editor_undo::table_text(false, old);
+    if as_loaded {
+        return replace_table(table, temp, path_tables_levels, &whole_lines(&old));
+    }
     let mut sounds_now = Vec::new();
     for i in 0..level_ambient_count {
         let la = ambient_at(i);
@@ -2707,6 +2733,10 @@ pub unsafe extern "C" fn rs_editor_files_level_items_write_table(temp: *const c_
     let table = cs(c"level_items.tbl");
     // EDITOR_FIX: C221 a table without the section and without its end is left alone
     let Some(old) = read_table(table, path_tables) else { return TABLE_UNUSABLE };
+    let (old, as_loaded) = crate::editor_undo::table_text(true, old);
+    if as_loaded {
+        return replace_table(table, temp, path_tables, &whole_lines(&old));
+    }
     let script = c_bytes(level_script_name_p());
     // EDITOR_FIX: G222 only the items of the open script come from memory
     let mine: Vec<*mut c_void> = (0..level_item_count).map(|i| (g!(level_items) as *mut u8).add(LI_SIZE * i as usize) as *mut c_void)
@@ -2901,8 +2931,13 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_script_name_cb(event: c_i
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_files_script_editor_load_selected_script() -> bool {
     count(F_LOAD_SELECTED_SCRIPT);
+    if crate::editor_undo::holds_load(ui_checkbox_is_checked(g!(script_editor_load_level_radio))) {
+        return false;
+    }
     if ui_checkbox_is_checked(g!(script_editor_load_level_radio)) {
+        let ambients = crate::editor_undo::ambients_unsaved();
         level_script_reload();
+        script_ambients_dirty |= ambients;
         wr::<c_int>(g!(script_editor_hover), PK_KIND, SE_PICK_NONE);
         wr::<c_int>(g!(script_editor_sel), PK_KIND, SE_PICK_NONE);
         sh::script_editor_sync_cutscene_button();

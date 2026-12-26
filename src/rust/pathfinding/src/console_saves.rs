@@ -1102,6 +1102,7 @@ unsafe fn cut_short(sg: *const savegame_head, f: *mut FileStore) -> bool {
 /// The original's savegame::write, into the file itself.
 unsafe fn savegame_write_file(sg: *mut savegame_head, filename: *const c_char, description: *const c_char) -> c_int {
     if crate::skirmish::running() { return 0; } // round 19: the battle mode (savegame_location_allowed refuses first)
+    if crate::editor_levels::visiting() { return 0; } // round 20: a level opened from the script editor (the same)
     if console_saves_cb_sg_write_header(sg, description) == 0 {
         return 0;
     }

@@ -1045,6 +1045,7 @@ pub unsafe extern "C" fn rs_editor_windows_create_ui() {
     ok_cancel(w, g!(script_editor_level_item_ok_button), (0xff, 0x7d, 0x37, 0x10, 4), c"OK", KEY_ENTER, Some(sh::script_editor_level_item_ok), false);
     ok_cancel(w, g!(script_editor_level_item_cancel_button), (0x13b, 0x7d, 0x37, 0x10, 5), c"Cancel", KEY_ESC, Some(sh::script_editor_level_item_cancel_cb), true);
 
+    crate::editor_undo::create_ui();
     wr::<u8>(g!(script_editor_ui_created), 0, 1);
     sh::script_editor_clear_selection();
 }
@@ -1990,7 +1991,7 @@ pub unsafe extern "C" fn rs_editor_windows_level_item_count_cb(event: i32, value
 }
 
 /// SE_DELETE_LEVEL_ITEM_OBJECT: the first item object with that level_items index, deinit (vtable slot 0).
-unsafe fn delete_level_item_object(index: i32) {
+pub(crate) unsafe fn delete_level_item_object(index: i32) {
     let head = g!(obj_active_list);
     let mut o = rd::<P>(head, OBJ_NEXT);
     while o != head {
@@ -2004,7 +2005,7 @@ unsafe fn delete_level_item_object(index: i32) {
 }
 
 /// The item spawned at the record's navpoint.
-unsafe fn spawn_level_item(li: P, index: i32) {
+pub(crate) unsafe fn spawn_level_item(li: P, index: i32) {
     let mut pos = [0f32; 3];
     let mut orient = [0f32; 9];
     navpoint_get_position(at(rd::<P>(li, LI_NAVPOINT), NP_NAME) as *const c_char, pos.as_mut_ptr() as P,
@@ -2014,7 +2015,7 @@ unsafe fn spawn_level_item(li: P, index: i32) {
 }
 
 /// The record numbers of the navpoints and of the item objects after level_items lost record `index`.
-unsafe fn level_item_removed(index: i32) {
+pub(crate) unsafe fn level_item_removed(index: i32) {
     use crate::editor_logic::index_after_removal;
     for i in 0..gi(g!(navpoint_count)) {
         let np = at(g!(navpoints), i as usize * NP_SIZE);

@@ -1291,6 +1291,12 @@ pub unsafe fn run_line(line: *mut u8) {
         if !run_sync(battle_body, line.as_mut_ptr() as *mut c_void) {
             out!("battle: no window");
         }
+    } else if is(cs!("editor")) {
+        let mut line = [0u8; 1024];
+        join_words(line.as_mut_ptr(), 1024, &argv[..argc], 1);
+        if !run_sync(editor_body, line.as_mut_ptr() as *mut c_void) {
+            out!("editor: no window");
+        }
     } else if is(cs!("skirmish")) {
         let mut line = [0u8; 256];
         join_words(line.as_mut_ptr(), 256, &argv[..argc], 1);
@@ -1332,6 +1338,14 @@ unsafe extern "C" fn battle_body(line: *mut c_void) {
     if !f.is_null() {
         fclose(f);
     }
+}
+/// editor ...: the script editor's undo (editor.rs, round 20).
+unsafe extern "C" fn editor_body(line: *mut c_void) {
+    let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
+    super::editor::run(&line, &mut |text| {
+        let text = alloc::format!("{text}\0");
+        out!("%s", text.as_ptr());
+    });
 }
 /// skirmish ...: the battle mode's commands (crate::skirmish, round 19).
 unsafe extern "C" fn skirmish_body(line: *mut c_void) {

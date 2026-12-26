@@ -1223,6 +1223,7 @@ mod game {
                 return;
             }
             if crate::skirmish::running() { return crate::skirmish::party_dead(); } // round 19: the battle mode: a result, no Game Over
+            if crate::editor_levels::editing() { return; } // round 20: a level opened from the script editor: no Game Over over the editor
             game_flags |= GF_PARTY_DEAD;
             if rs_gameplay_cb_game_is_paused() {
                 rs_gameplay_cb_game_unpause();

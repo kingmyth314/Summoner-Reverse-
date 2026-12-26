@@ -389,6 +389,7 @@ pub unsafe extern "C" fn rs_ls_common_level_script_reparse() {
         lc_entry_count = 0;
     }
     crate::editor_keep::keep().level_start(); // EDITOR_FIX: G227 the script's records are read anew
+    crate::editor_undo::level_read();
     rs_ls_common_cb_level_script_parse_table();
     rs_ls_common_cb_level_items_parse_table();
     rs_ls_common_cb_level_parse_table();
@@ -749,6 +750,7 @@ pub unsafe extern "C" fn rs_ls_common_level_script_frame() {
     }
     if crate::skirmish::running() { return; } // round 19: the battle mode: no script, trigger or exit of the story
     rs_ls_common_level_script_entries_frame();
+    if crate::editor_levels::editing() { return; } // round 20: a level opened from the script editor: no trigger or exit of the story
     if game_flags & GF_CUTSCENE == 0 && strlen(rs_ls_common_cb_cutscene_script_table()) == 0 {
         rs_ls_common_level_check_triggers();
         if let Some(f) = level_script_frame_fn {
@@ -871,6 +873,7 @@ pub unsafe extern "C" fn rs_ls_common_cmd_No_cutscenes() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_common_script_play_cutscene(name: *const c_char, done: Hook) {
     cnt(C_SCRIPT_PLAY_CUTSCENE);
+    if crate::editor_levels::story_rests() { return; } // round 20: a level opened from the script editor
     let sentinel = lsg!(party_list);
     let mut p = party_first();
     while p != sentinel {

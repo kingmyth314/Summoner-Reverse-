@@ -192,7 +192,7 @@ pub unsafe extern "C" fn rs_ls_common_script_parse_navpoints(tf: P) {
     wr::<i32>(np, NP_LEVEL_ITEM, -1);
 }
 
-unsafe fn equip_and_free(c: P, slot: c_int, it: P) {
+pub(crate) unsafe fn equip_and_free(c: P, slot: c_int, it: P) {
     let mut old1: P = null_mut();
     let mut old2: P = null_mut();
     rs_ls_common_cb_character_equip_item(&mut old1, &mut old2, c, slot, it);
