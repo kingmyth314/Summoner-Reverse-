@@ -94,3 +94,7 @@ writing; the runs above did. `tools/repro` has no scenario that writes from the 
 - Vulkan; the languages other than English ("(Quick)" is not translated, as "(Auto)").
 
 For testers: while another window is in front the game stands still, takes no keys and `capture` times out, the base's exe too. Look at `foreground=` in `info` before believing a step that did nothing.
+
+## Added by the lead at the merge (2026-12-26)
+The Save screen now says when a save failed ("The game could not be saved. Your earlier saved games are unchanged."), for a new save and for one over an old save (`saveload.rs`, `save_or_say`). **Observed** in the game with the bytes from 100,000 on locked by another program: both cases show the message, the old
+file keeps its content, the next save over it works. The original says nothing.

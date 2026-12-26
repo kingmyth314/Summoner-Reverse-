@@ -1021,7 +1021,18 @@ pub unsafe extern "C" fn rs_saveload_try_save() -> i32 {
         rs_saveload_confirm_overwrite();
         return 1;
     }
-    saveload_cb_save_to_slot()
+    save_or_say()
+}
+
+/// Writes the save; a failed one is said (round 20, 2026-12-26: the original leaves the screen open without a word). 0: saved.
+unsafe fn save_or_say() -> i32 {
+    let failed = saveload_cb_save_to_slot();
+    if failed != 0 {
+        let mut buttons = [xstr(213)];
+        saveload_cb_ui_message_box_show(xstr(645), c"The game could not be saved. Your earlier saved games are unchanged.".as_ptr(), -1, -1, 1,
+                                        buttons.as_mut_ptr(), None, 0);
+    }
+    failed
 }
 
 /// 0x426480 saveload_load_selected: the level starts; savegame_load_pending reads the file once it is loaded.
@@ -1057,7 +1068,7 @@ pub unsafe extern "C" fn rs_saveload_confirm_overwrite() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_saveload_confirm_overwrite_cb(button: i32) {
     count(C_CONFIRM_OVERWRITE_CB);
-    if button == 0 && saveload_cb_save_to_slot() == 0 {
+    if button == 0 && save_or_say() == 0 {
         saveload_cb_hud_show_message(xstr(714));
         rs_saveload_close();
     }
