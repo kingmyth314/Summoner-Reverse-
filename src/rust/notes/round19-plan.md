@@ -34,3 +34,14 @@ The core is merged (`r19-skirmish.md`). Lane **setup**: the menu entry "Battle" 
 - 7 differ that were equal in round 18. Three are one stray picture cell (known). `walk-masad`, `camera-rider`, `writer-3d-slew-walls-v2` were equal in two replays; `writer-motion-steer-siege`, which differed in more than before, was back to round 18's difference in both. A held key lost with the focus fits (Inferred).
 - `features-widescreen-keys` (and `writer-shot-jpeg` in the replay) differs in two window calls at the start and in the menu button under the mouse. Round 18's exe, played the same evening, differs in the same way: the desktop, not round 19. In the replays its quicksave was refused, because two test folders hold 32 saves.
 - Still to do after the setup screen is merged: the same again, the editor's 14 scenarios, the saves both ways.
+
+## Final comparison (r19b, everything merged, 2026-12-26; all Observed)
+- OpenGL: 421 of 421 ran, 104 differ (round 18: 108). Vulkan: 30 of 30 ran, 6 differ (round 18: 5).
+- Six differ that were equal in round 18; each was played three times more.
+  `input_os-sysinfo`, `writer-tour-liangshan` and `writer-wave-iona-vulkan` were equal in all three; a held or lost key with the focus fits the first two (Inferred), the cause of the third is Unknown.
+  `writer-hud-keys` had its quicksave refused in a folder with 33 saves (the game's limit is 32); in a folder with room it saved.
+  `gametarget-lab-interact` had one stray picture cell (known). `features-widescreen-keys`: the same as in the first comparison.
+- In the replays `gametarget-lab-interact` and `writer-hud-keys` had one OpenGL call more in frame 1. Round 18's exe, played right before, wrote the same OpenGL trace, line for line, in both: not round 19. The pointer over the menu fits (Inferred).
+- Editor: 14 of 14 scenarios; state traces and start-up lists identical to the golden set. 208 written files compared, 5 differ, each only in the length of the run's own log. The screen trace differs only after each script's last command, and in the known frame 3769 of `editor-actions-1`.
+- Saves: town, dungeon and late game, each written by the Rust game, the C++ build and the original, then loaded and saved again by the others: 33 saves; for the same source file the Rust game and the C++ build always write the same bytes.
+- `cargo test`: 380 passed, 1 ignored. `check.mjs --no-sweep`: 0 errors. The byte-match sweep was not run (no C++ changed).
