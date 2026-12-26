@@ -1043,6 +1043,11 @@ pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head,
     savegame_write_file(sg, filename, description)
 }
 
+/// The size of every save this game writes (its layout is fixed when the game starts).
+pub unsafe fn savegame_size() -> c_int {
+    (*addr_of!(savegame_state)).used
+}
+
 /// savegame::write without its count (round 20: the quicksave writes under another name first, features/quicksave.rs).
 pub unsafe fn savegame_write_file(sg: *mut savegame_head, filename: *const c_char, description: *const c_char) -> c_int {
     if crate::skirmish::running() { return 0; } // round 19: the battle mode (savegame_location_allowed refuses first)

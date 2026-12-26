@@ -220,7 +220,7 @@ pub static FRIENDLY_FIRE: Setting = ini(key!("Game", "FriendlyFire"), Kind::Word
 
 /// Read at each quicksave and quick load (features/quicksave.rs, round 20). 1 is the original's one file.
 pub static QUICKSAVE_SLOTS: Setting = ini(key!("Game", "QuicksaveSlots"), Kind::Int { lo: 1, hi: 10, step: 1, zero: false }, "3", Game, Now,
-    "Quicksave files in turn (1-10; 1 = as the original game):", "Quicksave files", "How many are kept. The oldest is replaced; quick load takes the newest.");
+    "Quicksave files in turn (1-10; 1 = as the original game):", "Quicksave files", "Used in turn, the oldest is replaced. Quick load takes the newest. 1 is the original game.");
 
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 

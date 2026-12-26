@@ -58,18 +58,21 @@ pub fn to_write(times: &Times, count: i32, slots: usize) -> Option<usize> {
     }
 }
 
-/// The slots in the order quick load tries them, the newest first. Slots left from a higher setting count too, but not for 1, the original.
-pub fn to_load(times: &Times, slots: usize) -> Vec<usize> {
+/// The slots in the order quick load tries them, the newest first; those of `cut` (files that a failed write cut short) behind the others.
+/// Slots left from a higher setting count too, but not for 1, the original.
+pub fn to_load(times: &Times, cut: &[bool; MAX], slots: usize) -> Vec<usize> {
     if slots == 1 {
         return vec![1];
     }
     let mut left = *times;
-    core::iter::from_fn(|| {
+    let mut all: Vec<usize> = core::iter::from_fn(|| {
         let s = end(&left, true)?;
         left[s - 1] = None;
         Some(s)
     })
-    .collect()
+    .collect();
+    all.sort_by_key(|&s| cut[s - 1]);
+    all
 }
 
 use alloc::{vec, vec::Vec};
@@ -117,17 +120,18 @@ mod game {
         (p.count_bytes() + more < 256).then(|| p.into())
     }
 
-    /// When a file was last written, in units of 100 ns: two quicksaves in one second have different times.
-    unsafe fn time_of(slot: usize) -> Option<i64> {
+    /// When a file was last written, in units of 100 ns (two quicksaves in one second have different times), and its size.
+    unsafe fn file(slot: usize) -> Option<(i64, i64)> {
         let mut d: WIN32_FILE_ATTRIBUTE_DATA = core::mem::zeroed();
         let p = path(&file_name(slot), 0)?;
         let ok = GetFileAttributesExA(p.as_ptr().cast(), GetFileExInfoStandard, (&raw mut d).cast()) != 0;
-        ok.then(|| (d.ftLastWriteTime.dwHighDateTime as i64) << 32 | d.ftLastWriteTime.dwLowDateTime as i64)
+        let long = |high, low| (high as i64) << 32 | low as i64;
+        ok.then(|| (long(d.ftLastWriteTime.dwHighDateTime, d.ftLastWriteTime.dwLowDateTime), long(d.nFileSizeHigh, d.nFileSizeLow)))
     }
 
     unsafe extern "C" fn found(ctx: *mut c_void, name: *const c_char, time: i64) {
         if let Some(s) = slot_of(CStr::from_ptr(name).to_bytes()) {
-            (*ctx.cast::<Times>())[s - 1] = Some(time_of(s).unwrap_or(time * 10_000_000 + 116_444_736_000_000_000));
+            (*ctx.cast::<Times>())[s - 1] = Some(file(s).map_or(time * 10_000_000 + 116_444_736_000_000_000, |f| f.0));
         }
     }
 
@@ -136,6 +140,13 @@ mod game {
         let mut t: Times = [None; MAX];
         let n = ft_find_saves(found, (&raw mut t).cast());
         (t, n)
+    }
+
+    /// What quick load tries. The game reads a header from a file without one as well (it is the last header it had), so the size decides.
+    pub unsafe fn load_order(slots: usize) -> Vec<usize> {
+        let whole = crate::console_saves::savegame_size() as i64;
+        let cut = core::array::from_fn(|i| file(i + 1).is_some_and(|f| f.1 < whole));
+        to_load(&scan().0, &cut, slots)
     }
 
     /// Writes a quicksave under another name first and gives it its own when it is complete: the original empties the old file, then writes, so a full
@@ -198,6 +209,18 @@ mod tests {
             assert_eq!(slot_of(n.as_bytes()), None, "{n}");
         }
         assert_eq!([-1, 0, 1, 3, 10, 11].map(slots), [1, 1, 1, 3, 10, 10]);
+    }
+
+    fn to_load(times: &Times, slots: usize) -> Vec<usize> {
+        super::to_load(times, &[false; MAX], slots)
+    }
+
+    #[test]
+    fn files_cut_short_come_last() {
+        let cut = |n: &[usize]| core::array::from_fn(|i| n.contains(&(i + 1)));
+        let times = t(&[5, 7, 6]);
+        assert_eq!((super::to_load(&times, &cut(&[2]), 3), super::to_load(&times, &cut(&[1, 2, 3]), 3)), (vec![3, 1, 2], vec![2, 3, 1]));
+        assert_eq!(super::to_load(&times, &cut(&[1]), 1), vec![1]);
     }
 
     #[test]

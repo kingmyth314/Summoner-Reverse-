@@ -1656,7 +1656,7 @@ pub unsafe extern "C" fn rs_hud_quickload() {
     // round 20: the newest of several (features/quicksave.rs)
     let slots = quicksave::setting();
     if slots > 1 {
-        for s in quicksave::to_load(&quicksave::scan().0, slots) {
+        for s in quicksave::load_order(slots) {
             let name = quicksave::file_name(s);
             if hud_cb_savegame_read_info(name.as_ptr(), level_file.as_mut_ptr(), level_name.as_mut_ptr(), &mut a, &mut b, description.as_mut_ptr()) {
                 hud_cb_savegame_set_pending_load(name.as_ptr(), 0);
