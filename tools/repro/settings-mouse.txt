@@ -1,0 +1,110 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 19 (2026-12-25): the settings pages in play, by mouse: tabs, a list, a slider, a number field, a box, the wheel, a key row that takes a
+# mouse button (and says what else the button does), Defaults, Cancel (nothing kept: the second visit shows the old values), Save.
+# A posted key makes no typed letter in the frame mode, so the letters are posted as WM_CHAR (postmsg 102). Clicks are for a window of 1280x720. repro-run.mjs puts the ini back at the end.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=720
+#ini Display GameWidth=Auto
+atframe 120
+configkey
+atframe 160
+capture sm-1
+atframe 200
+click 150 43
+atframe 240
+click 606 80
+atframe 280
+drag 434 250 500 250
+atframe 320
+capture sm-2
+atframe 360
+click 583 250
+atframe 400
+postmsg 102 39 0
+atframe 440
+postmsg 102 30 0
+atframe 480
+capture sm-3
+atframe 520
+postkey Enter
+atframe 560
+click 329 203
+atframe 600
+capture sm-4
+atframe 640
+postmsg 20a ff880000 0
+atframe 680
+postmsg 20a ff880000 0
+atframe 720
+capture sm-5
+atframe 760
+postmsg 20a 780000 0
+atframe 800
+capture sm-6
+atframe 840
+click 342 43
+atframe 880
+click 466 234
+atframe 920
+capture sm-7
+atframe 960
+postmsg 204 2 0
+atframe 1000
+capture sm-8
+atframe 1040
+click 466 234
+atframe 1080
+postmsg 207 10 0
+atframe 1120
+capture sm-9
+atframe 1160
+click 243 43
+atframe 1200
+drag 434 65 520 65
+atframe 1240
+capture sm-10
+atframe 1280
+click 320 340
+atframe 1320
+capture sm-11
+atframe 1360
+click 578 340
+atframe 1400
+info
+atframe 1440
+capture sm-12
+atframe 1480
+configkey
+atframe 1520
+capture sm-13
+atframe 1560
+click 150 43
+atframe 1600
+capture sm-14
+atframe 1640
+click 57 43
+atframe 1680
+click 580 187
+atframe 1720
+capture sm-15
+atframe 1760
+click 61 340
+atframe 1800
+info
+atframe 1840
+postkey Esc
+atframe 1880
+capture sm-16
+atframe 1920
+click 318 210
+atframe 1960
+info
+atframe 2000
+capture sm-17
+atframe 2040
+click 578 340
+atframe 2080
+info
+atframe 2180
+info

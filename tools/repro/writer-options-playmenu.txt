@@ -26,6 +26,8 @@
 # writer-ui-options), the knobs at their computed centres (slider x + value * width), y 5 game pixels inside;
 # Accept (1001, 43) and Cancel (1073, 44) (Cancel ran) 15 pixels inside; the play menu's Options (637, 418) ran.
 # 4140 frames = 69 s.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
 #ini Debug ScreenTraceLast=4200

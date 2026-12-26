@@ -27,6 +27,8 @@
 # classes (ui_gadget, ui_slider, ui_checkbox ...); in reach-r6 those were reached only by writer-states-loadgame
 # (the debug Load state 8). Inferred from a source scan (game/new_options.cpp has no ui_gadget use).
 # 2,000 frames = 33 s.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
 #ini Debug ScreenTraceLast=2000

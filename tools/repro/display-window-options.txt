@@ -7,6 +7,8 @@
 # 2026-12-22 found the original scenario never opens the options screen there). For the lead block only: Mode=Window with
 # Brightness=Ramp sets the monitor ramp (gamma 1.75 at most), restored when the gamma is back at 1.0 and at exit. Cancel saves nothing
 # (summoner.cfg is not written); visits 2 and 3 of the original are left out. 3,400 frames.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Display Mode=Window
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1

@@ -551,7 +551,7 @@ pub extern "C" fn rs_host_keys_agent_speed(on: c_int) {
 /// agent mode's configkey (2026-12-25): what ConfigKey does, without a key press.
 #[no_mangle]
 pub extern "C" fn rs_host_keys_agent_config() {
-    crate::settings::game_page::request();
+    crate::settings::game_page::request_by_agent();
 }
 #[no_mangle]
 pub extern "C" fn rs_host_keys_speed_active() -> f32 {

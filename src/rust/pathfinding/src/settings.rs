@@ -27,6 +27,7 @@ pub mod game_page {
         false
     }
     pub fn request() {}
+    pub fn request_by_agent() {}
     pub fn log(_: &str) {}
     pub unsafe fn message(_: u32, _: usize, _: isize) -> bool {
         false

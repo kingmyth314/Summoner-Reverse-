@@ -195,6 +195,11 @@ pub fn request() {
     }
 }
 
+/// Agent mode's `configkey`: the same without the clock, so that a scenario plays the same at any speed.
+pub fn request_by_agent() {
+    REQUEST.store(!is_open(), Relaxed);
+}
+
 /// The settings key opens the pages in the main menu and in play; not in a cutscene, a conversation, the script editor or under a message box.
 unsafe fn may_open_by_key() -> bool {
     let play = gameseq_get_state() == STATE_PLAY;
