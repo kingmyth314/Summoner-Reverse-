@@ -1200,7 +1200,7 @@ pub unsafe extern "C" fn rs_hud_handle_keys(key: i32) -> i32 {
     }
 
     // EDITOR_FIX: (Ctrl+S) with the script editor open its keys, and what one types into its boxes, are not the game's too
-    if is_editor_key(key) && crate::input_os::script_editor_takes_input() {
+    if (is_editor_key(key) || crate::editor_undo::is_key(key)) && crate::input_os::script_editor_takes_input() {
         return 0;
     }
     match key {

@@ -202,11 +202,11 @@ fn read_at(path_z: &[u8], offset: i32, size: Option<u32>) -> Result<Bytes, u32> 
 /// Size and FNV-1a of a file: whether it is still what the editor wrote.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Stamp {
-    size: u64,
-    hash: u64,
+    pub size: u64,
+    pub hash: u64,
 }
 impl Stamp {
-    fn of(data: &[u8]) -> Stamp {
+    pub fn of(data: &[u8]) -> Stamp {
         let mut h = 0xcbf2_9ce4_8422_2325u64;
         for b in data {
             h = (h ^ *b as u64).wrapping_mul(0x100_0000_01b3);
@@ -328,6 +328,12 @@ pub struct Save {
     held: Vec<Bytes>,
 }
 
+/// Round 20: where a Save puts a file, relative to the game folder: the ONE place that decides it. `dir` is the folder the game knows the file by
+/// (`data\scripts`, `data\tables\levels`, `data\tables`). The original's Save puts all of them in the game folder itself.
+pub fn output_path(_dir: &[u8], name: &[u8]) -> Bytes {
+    name.to_vec()
+}
+
 fn working(name: &[u8]) -> Bytes {
     cat(&[WORKING, b"\\", name])
 }
@@ -380,14 +386,15 @@ impl Save {
             return fail(What::BadName, name, 0);
         }
         let first = cat(&[dir, b"\\", name]);
+        let out = output_path(dir, name);
         self.keep(&first)?;
-        self.keep(name)?;
+        self.keep(&out)?;
         if !table {
             self.keep(&cat(&[&first, b".bak"]))?;
-            self.keep(&cat(&[name, b".bak"]))?;
+            self.keep(&cat(&[&out, b".bak"]))?;
         }
         // what the game reads now
-        let mut now = [&first[..], name].into_iter().find(|r| self.root.exists(r)).map(|r| r.to_vec());
+        let mut now = [&first[..], &out].into_iter().find(|r| self.root.exists(r)).map(|r| r.to_vec());
         if now.is_none() {
             if let Some(p) = pack {
                 let to = cat(&[&self.folder, b"\\", &self.level, b"\\packed\\", name]);
@@ -456,16 +463,17 @@ impl Save {
                 return fail(What::Incomplete, &t.name, ERROR_DISK_FULL);
             }
             let first = cat(&[t.dir, b"\\", &t.name]);
-            let (has_first, has_root) = (self.root.exists(&first), self.root.exists(&t.name));
+            let out = output_path(t.dir, &t.name);
+            let (has_first, has_root) = (self.root.exists(&first), self.root.exists(&out));
             if has_first {
                 changes.push((first.clone(), None));
             }
             if !t.table && (has_first || has_root) {
-                let old = if has_first { first } else { t.name.clone() };
+                let old = if has_first { first } else { out.clone() };
                 let stamp = self.copy_of(&old).and_then(|c| self.root.stamp_of(&c));
                 changes.push((cat(&[&old, b".bak"]), stamp));
             }
-            changes.push((t.name.clone(), Some(Stamp::of(&data))));
+            changes.push((out, Some(Stamp::of(&data))));
         }
         // The list first: after a stop between here and the last rename it names files that do not match, which undo leaves alone.
         let mut list = read_list(&self.root).or_else(|e| fail(What::Replace, LIST, e))?;
@@ -492,19 +500,20 @@ impl Save {
         for i in 0..self.targets.len() {
             let (name, table) = (self.targets[i].name.clone(), self.targets[i].table);
             let first = cat(&[self.targets[i].dir, b"\\", &name]);
+            let out = output_path(self.targets[i].dir, &name);
             if table {
                 self.hold(&first, &name)?;
             } else {
                 // the original's backup: the old script beside its place
-                let old = [&first[..], &name[..]].into_iter().find(|r| self.root.exists(r)).map(|r| r.to_vec());
+                let old = [&first[..], &out[..]].into_iter().find(|r| self.root.exists(r)).map(|r| r.to_vec());
                 if let Some(old) = old {
                     let bak = cat(&[&old, b".bak"]);
                     self.hold(&bak, &name)?;
                     self.do_move(&old, &bak, &name)?;
                 }
             }
-            self.hold(&name, &name)?;
-            self.do_move(&working(&name), &name, &name)?;
+            self.hold(&out, &name)?;
+            self.do_move(&working(&name), &out, &name)?;
         }
         // Done. The files held back all have their copy in the dated folder.
         self.about();
@@ -744,7 +753,7 @@ pub mod game {
     unsafe fn File_size(f: *mut c_void, name: *const c_char, path_id: c_int) -> c_int { crate::vfile::rs_vfile_File_size(f.cast(), name.cast(), path_id) }
 
     /// The game folder, as the virtual files have it.
-    unsafe fn game_root() -> Root {
+    pub unsafe fn game_root() -> Root {
         let mut p = [0 as c_char; 512];
         file_make_path(0, core::ptr::null(), p.as_mut_ptr());
         Root::new(CStr::from_ptr(p.as_ptr()).to_bytes())

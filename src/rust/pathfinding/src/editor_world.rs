@@ -717,7 +717,7 @@ pub unsafe extern "C" fn rs_editor_world_frame() {
     count(EW_FRAME);
     let mut size: V3;
     let mut p: V3;
-    if game_flags & 0x80 == 0 {
+    if game_flags & 0x80 == 0 && !crate::editor_undo::holds_close() {
         es::script_editor_close();
         return;
     }
@@ -726,9 +726,11 @@ pub unsafe extern "C" fn rs_editor_world_frame() {
     }
     // fixed build: widescreen (the ray from the raw cursor).
     gr_screen_to_world_ray(addr_of_mut!(script_editor_mouse_ray), exp_mouse_raw_x as f32, exp_mouse_raw_y as f32);
-    es::script_editor_pick_hover();
-    es::script_editor_update_buttons();
-    es::script_editor_handle_input();
+    crate::editor_undo::on_world(|| {
+        es::script_editor_pick_hover();
+        es::script_editor_update_buttons();
+        es::script_editor_handle_input();
+    });
 
     if script_editor_mode == SE_MODE_CLICK_OBJECT {
         let mut i = 0;
@@ -787,6 +789,7 @@ pub unsafe extern "C" fn rs_editor_world_frame() {
     }
 
     es::script_editor_draw_navpoints();
+    crate::editor_undo::frame();
     ui_draw(core::ptr::null());
     gr_set_color(0, 0xa0, 0x78, 0xff);
     let sb = addr_of_mut!(string_buffer) as *mut c_char;

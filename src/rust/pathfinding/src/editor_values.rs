@@ -42,6 +42,14 @@ impl Values {
             }
         }
     }
+    /// The note itself, for the editor's undo (editor_undo.rs).
+    pub fn said(&self, handle: i32) -> Option<(Option<i32>, Option<i16>)> {
+        self.0.iter().find(|s| s.handle == handle).map(|s| (s.ty, s.level))
+    }
+    pub fn put(&mut self, handle: i32, said: Option<(Option<i32>, Option<i16>)>) {
+        self.0.retain(|s| s.handle != handle);
+        self.0.extend(said.map(|(ty, level)| Said { handle, ty, level }));
+    }
     /// Type and level to write for a character that has `now`. A party member (7) stays one.
     pub fn for_writing(&self, handle: i32, now: (i32, i16)) -> (i32, i16) {
         match self.0.iter().find(|s| s.handle == handle) {

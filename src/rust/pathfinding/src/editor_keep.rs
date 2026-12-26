@@ -86,6 +86,13 @@ impl Keep {
             self.gone.push(name.to_vec());
         }
     }
+    /// foreign, silent, gone: for the editor's undo (editor_undo.rs).
+    pub fn ambient_lists(&self) -> [Vec<Vec<u8>>; 3] {
+        [self.foreign.clone(), self.silent.clone(), self.gone.clone()]
+    }
+    pub fn set_ambient_lists(&mut self, [foreign, silent, gone]: [Vec<Vec<u8>>; 3]) {
+        (self.foreign, self.silent, self.gone) = (foreign, silent, gone);
+    }
     pub fn gone_ambients(&self) -> &[Vec<u8>] {
         &self.gone
     }

@@ -469,12 +469,12 @@ pub unsafe fn frame() {
 }
 
 // ---- measuring ----
-fn now() -> i64 {
+pub(super) fn now() -> i64 {
     let mut t = 0;
     unsafe { QueryPerformanceCounter(&mut t) };
     t
 }
-fn ms(ticks: i64) -> f64 {
+pub(super) fn ms(ticks: i64) -> f64 {
     let mut f = 0;
     unsafe { QueryPerformanceFrequency(&mut f) };
     ticks as f64 * 1000.0 / f.max(1) as f64

@@ -265,6 +265,8 @@ pub static EDITOR_ENABLED: Setting = ini(key!("Editor", "Enabled"), Kind::Switch
 /// The window asks for a key while the editor is on.
 pub static EDITOR_KEY: Setting = ini(key!("Editor", "Key"), Kind::KeyName, "ScrollLock", Extras, Now,
     "Key that opens and closes it (key name; applies at once):", "Script editor key", "Opens and closes the script editor in play.");
+pub static EDITOR_EXTRAS: Setting = ini(key!("Editor", "Extras"), Kind::Switch, "1", Extras, Restart,
+    "Undo, redo and the list of levels in the script editor", "Editor's undo and levels", "Off: the editor as it was. It also asks before unsaved changes go.");
 
 // ---- [Cheats] ------------------------------------------------------------------------------------------------------------------------------
 
@@ -347,7 +349,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 67] = [
+static SINGLES: [&Setting; 68] = [
     // Game
     &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &MULTIPLAYER,
@@ -363,7 +365,7 @@ static SINGLES: [&Setting; 67] = [
     // Controller
     &PAD_ENABLED,
     // Extras
-    &FIXES_ENABLED, &BOSS_HEIGHT, &CLICK_RADIUS, &DAMAGE_DICE, &SHADOW_SIZES, &TENTACLE_GRAB, &TENTACLE_CHANCE, &EDITOR_ENABLED, &EDITOR_KEY,
+    &FIXES_ENABLED, &BOSS_HEIGHT, &CLICK_RADIUS, &DAMAGE_DICE, &SHADOW_SIZES, &TENTACLE_GRAB, &TENTACLE_CHANCE, &EDITOR_ENABLED, &EDITOR_KEY, &EDITOR_EXTRAS,
 ];
 static CHEATS: [&Setting; 5] = [&XP_MULTIPLIER, &GOLD_KEY, &GOLD_AMOUNT, &SKILL_KEY, &SKILL_AMOUNT];
 
@@ -426,7 +428,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 96);
+        assert_eq!(seen.len(), 97);
     }
 
     #[test]

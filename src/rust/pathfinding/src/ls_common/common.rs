@@ -389,6 +389,7 @@ pub unsafe extern "C" fn rs_ls_common_level_script_reparse() {
         lc_entry_count = 0;
     }
     crate::editor_keep::keep().level_start(); // EDITOR_FIX: G227 the script's records are read anew
+    crate::editor_undo::level_read();
     rs_ls_common_cb_level_script_parse_table();
     rs_ls_common_cb_level_items_parse_table();
     rs_ls_common_cb_level_parse_table();

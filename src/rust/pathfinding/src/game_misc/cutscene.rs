@@ -82,6 +82,7 @@ pub unsafe extern "C" fn rs_game_misc_cutscene_script_unload() {
     (*addr_of_mut!(cutscene_script_name))[0] = 0;
     cutscene_time = 0.0;
     game_misc_cb_camera_target_cur_character();
+    crate::editor_undo::cutscene_changed();
 }
 
 /// Advances the cutscene clock and each live, not suspended cutscene script object whose character exists (the

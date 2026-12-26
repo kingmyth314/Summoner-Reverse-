@@ -273,6 +273,10 @@ static EDITOR_OPENED_BY: AtomicI32 = AtomicI32::new(0);
 pub fn editor_has_input() -> bool {
     EDITOR_KEY_SCAN.load(Relaxed) != 0 || EDITOR_SCAN.load(Relaxed) != 0 || EDITOR_OPENED_BY.load(Relaxed) != 0
 }
+/// [Editor] Extras: undo, the list of levels and the questions before unsaved changes go (editor_undo.rs).
+pub fn editor_extras() -> bool {
+    unsafe { host_keys_c_ini_int(cs!("Editor"), cs!("Extras"), 1) != 0 }
+}
 /// fast mode active (the badge, modern/gamma.cpp).
 static SPEED_ON: AtomicI32 = AtomicI32::new(0);
 /// [Game] SpeedBadge: 1 = draw "FAST xN" while fast mode is on (default).

@@ -148,6 +148,9 @@ pub mod editor_tables;
 // Round 17 (2026-12-25): a Save a player can use (backups, packed files, undo); not in the original.
 pub mod editor_backup;
 pub mod editor_values;
+// Round 20 (2026-12-26, notes/r20-editor.md): the editor's undo and redo, its questions before unsaved changes go; not in the original.
+pub mod editor_history;
+pub mod editor_undo;
 pub mod editor_windows;
 pub mod editor_world;
 // Round 15 (2026-12-23, notes/mp_shared.md): what the multiplayer units do in a single-player game; and, only with --retire mp_stub /
