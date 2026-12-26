@@ -293,7 +293,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             hero_level: 12,
             companions: vec![Flece, Jekhar],
             friends: vec![g(4, "Medevan Knight1", 6), g(2, "Medevan Archer", 5)],
-            enemies: vec![g(26, "Orenian Soldier1", 6), g(5, "Orenian Archer", 4)],
+            enemies: vec![g(28, "Orenian Soldier1", 6), g(6, "Orenian Archer", 5)],
             ..Setup::default()
         }),
         ("night-of-bones", Setup {
@@ -301,7 +301,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             level: PLACES[1].level.into(),
             hero_level: 18,
             companions: vec![Rosalind, Jekhar],
-            friends: vec![g(8, "Medevan Knight3", 9)],
+            friends: vec![g(9, "Medevan Knight3", 9)],
             enemies: vec![g(15, "Bone Knight1", 6), g(22, "Bone Servant", 6), g(2, "Bone Mage", 6), g(1, "Bone King", 7)],
             ..Setup::default()
         }),
@@ -326,7 +326,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             hero_level: 24,
             companions: vec![Jekhar, Flece, Rosalind],
             friends: vec![g(26, "Medevan Knight3", 12), g(14, "Medevan Archer", 11)],
-            enemies: vec![g(25, "Orenian Soldier2", 13), g(10, "Orenian Archer", 13), g(5, "Red Minotaur", 13)],
+            enemies: vec![g(25, "Orenian Soldier2", 14), g(10, "Orenian Archer", 13), g(5, "Red Minotaur", 13)],
             ..Setup::default()
         }),
     ]

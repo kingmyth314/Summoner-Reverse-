@@ -34,6 +34,11 @@ pub struct Entry {
 /// The folder with its closing backslash.
 pub struct Folder(Vec<u8>);
 
+/// Windows' error number in the player's words (the script editor's).
+fn why(e: u32) -> String {
+    String::from_utf8_lossy(&crate::editor_backup::reason(e)).into_owned()
+}
+
 impl Folder {
     /// Beside the game's exe.
     pub fn of_game() -> Folder {
@@ -58,7 +63,7 @@ impl Folder {
     }
 
     fn read(&self, name: &str) -> Result<Setup, String> {
-        let fail = |e: u32| format!("Could not read {name}.txt (Windows error {e}).");
+        let fail = |e: u32| format!("Could not read {name}.txt: {}.", why(e));
         let mut b = alloc::vec![0u8; MAX_FILE + 1];
         let mut n = 0;
         unsafe {
@@ -101,7 +106,7 @@ impl Folder {
         let (new, path) = (self.path(name, ".tmp"), self.path(name, ".txt"));
         let mut n = 0;
         unsafe {
-            let fail = |e: u32| Err(format!("Could not write {name}.txt (Windows error {e})."));
+            let fail = |e: u32| Err(format!("Could not write {name}.txt: {}.", why(e)));
             if CreateDirectoryA(z(&self.0).as_ptr(), null()) == 0 && GetLastError() != ERROR_ALREADY_EXISTS {
                 return fail(GetLastError());
             }
@@ -129,7 +134,7 @@ impl Folder {
             return Err(BAD_NAME.into());
         }
         if unsafe { DeleteFileA(self.path(name, ".txt").as_ptr()) } == 0 {
-            return Err(format!("Could not delete {name}.txt (Windows error {}).", unsafe { GetLastError() }));
+            return Err(format!("Could not delete {name}.txt: {}.", why(unsafe { GetLastError() })));
         }
         Ok(())
     }
