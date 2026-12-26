@@ -15,19 +15,35 @@
 //! `path <tab> wrote|removed <tab> size <tab> hash <tab> origin`, the origin being a copy in one of the dated folders, or `-`.
 //! Undo moves a file only if its size and hash are still what the editor wrote; it deletes nothing.
 //!
+//! Round 20 (2026-12-26, notes/r20-editor.md): a Save can go into a mod instead (`Place`). Then the new files lie in the mod's folder, what they
+//! replace is copied to `<date>_<time>\<level>\mod\`, and neither the game's files nor the list for `undo` are touched.
+//!
 //! The first half knows nothing of the game (the settings window can call it without one, `cargo test` runs it); `game` has the hooks.
 
+use crate::mods::{disk, names, Info, Shelf};
 use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, GENERIC_READ, GENERIC_WRITE, HANDLE, INVALID_HANDLE_VALUE, SYSTEMTIME};
 use windows_sys::Win32::Storage::FileSystem::{
     CopyFileA, CreateDirectoryA, CreateFileA, DeleteFileA, FlushFileBuffers, GetFileAttributesA, GetFileSize, MoveFileExA, ReadFile,
-    RemoveDirectoryA, SetFilePointer, WriteFile, CREATE_ALWAYS, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL, FILE_BEGIN, FILE_SHARE_READ,
-    FILE_SHARE_WRITE, INVALID_FILE_ATTRIBUTES, MOVEFILE_WRITE_THROUGH, OPEN_EXISTING,
+    RemoveDirectoryA, SetFilePointer, WriteFile, CREATE_ALWAYS, CREATE_NEW, DELETE, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL, FILE_ATTRIBUTE_READONLY, FILE_BEGIN,
+    FILE_FLAG_DELETE_ON_CLOSE, FILE_SHARE_READ, FILE_SHARE_WRITE, INVALID_FILE_ATTRIBUTES, MOVEFILE_WRITE_THROUGH, OPEN_EXISTING,
 };
 use windows_sys::Win32::System::SystemInformation::GetLocalTime;
 
 type Bytes = Vec<u8>;
+
+/// Where a Save goes.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Place {
+    /// The game's own folder, as in the original.
+    Game,
+    /// The mod in this folder of `mods\`.
+    Mod(String),
+    /// A mod that this Save makes.
+    New(String),
+}
 
 const BACKUPS: &[u8] = b"data\\editor-backups";
 const WORKING: &[u8] = b"data\\editor-backups\\working";
@@ -41,6 +57,7 @@ const ERROR_SHARING_VIOLATION: u32 = 32;
 const ERROR_LOCK_VIOLATION: u32 = 33;
 const ERROR_HANDLE_DISK_FULL: u32 = 39;
 const ERROR_DISK_FULL: u32 = 112;
+const ERROR_FILE_EXISTS: u32 = 80;
 const ERROR_ALREADY_EXISTS: u32 = 183;
 
 /// What a Save could not do.
@@ -56,6 +73,8 @@ pub enum What {
     NoTable,
     /// the name typed is no file name
     BadName,
+    /// the mod cannot take the file: `file` is the reason, a sentence
+    Mod,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -96,8 +115,14 @@ impl Root {
     fn z(&self, rel: &[u8]) -> Bytes {
         cat(&[&self.0, rel, b"\0"])
     }
+    fn shelf(&self) -> Shelf {
+        Shelf::at(&self.0)
+    }
     fn attributes(&self, rel: &[u8]) -> u32 {
         unsafe { GetFileAttributesA(self.z(rel).as_ptr()) }
+    }
+    fn write_protected(&self, rel: &[u8]) -> bool {
+        self.exists(rel) && self.attributes(rel) & FILE_ATTRIBUTE_READONLY != 0
     }
     fn exists(&self, rel: &[u8]) -> bool {
         let a = self.attributes(rel);
@@ -168,6 +193,18 @@ impl Root {
             if n as usize != data.len() {
                 return Err(ERROR_DISK_FULL);
             }
+        }
+        Ok(())
+    }
+    /// Whether the folder of the file `rel` takes a new file: a folder can let its files go and take none, and then the old file could not come back.
+    fn takes_a_file(&self, rel: &[u8]) -> Result<(), u32> {
+        unsafe {
+            let h = CreateFileA(self.z(&cat(&[rel, b".new"])).as_ptr(), DELETE, 0, core::ptr::null(), CREATE_NEW, FILE_FLAG_DELETE_ON_CLOSE, core::ptr::null_mut());
+            if h == INVALID_HANDLE_VALUE {
+                let e = GetLastError();
+                return if e == ERROR_FILE_EXISTS { Ok(()) } else { Err(e) };
+            }
+            CloseHandle(h);
         }
         Ok(())
     }
@@ -305,8 +342,18 @@ pub struct Pack {
     pub size: u32,
 }
 
+/// What the game reads now under a file's name.
+#[derive(Default)]
+pub struct Found {
+    /// its path (with its NUL), when it is a loose file
+    pub loose_z: Option<Bytes>,
+    pub pack: Option<Pack>,
+}
+
 struct Target {
     name: Bytes,
+    /// where the new file goes, relative to the game folder
+    out: Bytes,
     /// `data\scripts`, `data\tables` ...: where the game looks first
     dir: &'static [u8],
     table: bool,
@@ -316,6 +363,10 @@ struct Target {
 
 pub struct Save {
     root: Root,
+    /// never `New`
+    place: Place,
+    /// this Save made the mod's folder, and also `mods` itself
+    made_mod: Option<bool>,
     level: Bytes,
     folder: Bytes,
     /// (the file's path, its copy)
@@ -329,9 +380,39 @@ pub struct Save {
 }
 
 /// Round 20: where a Save puts a file, relative to the game folder: the ONE place that decides it. `dir` is the folder the game knows the file by
-/// (`data\scripts`, `data\tables\levels`, `data\tables`). The original's Save puts all of them in the game folder itself.
-pub fn output_path(_dir: &[u8], name: &[u8]) -> Bytes {
-    name.to_vec()
+/// (`data\scripts`, `data\tables\levels`, `data\tables`). The original's Save puts all of them in the game folder itself. In a mod it is the file
+/// of that name the mod has already, else a new one in its folder; Err: why the mod cannot take it.
+pub fn output_path(root: &Root, place: &Place, _dir: &[u8], name: &[u8]) -> Result<Bytes, String> {
+    let folder = match place {
+        Place::Game => return Ok(name.to_vec()),
+        Place::Mod(f) | Place::New(f) => f,
+    };
+    let path = root.shelf().place(folder, &String::from_utf8_lossy(name))?;
+    path.strip_prefix(&root.0[..]).map(|p| p.to_vec()).ok_or_else(|| "The mod is not in the game's folder.".into())
+}
+/// Is the file that a Save would replace write-protected?
+pub fn write_protected(root: &Root, place: &Place, dir: &[u8], name: &[u8]) -> bool {
+    match place {
+        Place::Game => root.write_protected(name) || root.write_protected(&cat(&[dir, b"\\", name])),
+        Place::Mod(_) => output_path(root, place, dir, name).is_ok_and(|p| root.write_protected(&p)),
+        Place::New(_) => false,
+    }
+}
+/// Has this place a file of its own of this name? For the game's folder only a loose one counts.
+pub fn has_file(root: &Root, place: &Place, dir: &[u8], name: &[u8]) -> bool {
+    match place {
+        Place::Game => root.exists(name) || root.exists(&cat(&[dir, b"\\", name])),
+        Place::Mod(f) => {
+            let small = name.to_ascii_lowercase();
+            disk::read_mod(&root.0, f).files.iter().any(|x| x.0 == small)
+        }
+        Place::New(_) => false,
+    }
+}
+fn no_mod<T>(folder: &str, why: &str) -> Result<T, Fail> {
+    let why: String = if why.chars().count() > 120 { why.chars().take(118).chain("..".chars()).collect() } else { why.into() };
+    let stop = if why.ends_with(['.', '!', '?']) { "" } else { "." };
+    fail(What::Mod, format!("the mod \"{folder}\" cannot take it. {why}{stop}").as_bytes(), 0)
 }
 
 fn working(name: &[u8]) -> Bytes {
@@ -348,7 +429,7 @@ fn ends_with_end(data: &[u8]) -> bool {
 }
 
 impl Save {
-    pub fn begin(root: Root, level: &[u8], stamp: &[u8]) -> Result<Save, Fail> {
+    pub fn begin(root: Root, level: &[u8], stamp: &[u8], place: Place) -> Result<Save, Fail> {
         root.make_dirs_for(&working(b"x"));
         // A game that stopped in the middle of a Save leaves files here: they are kept, under a name of their own. (An empty folder goes.)
         if !root.remove_dir(WORKING) {
@@ -364,14 +445,40 @@ impl Save {
             Err(e) => return fail(What::Backup, BACKUPS, e),
         };
         let level = if good_name(level) { level.to_vec() } else { b"level".to_vec() };
-        Ok(Save { root, level, folder, copies: Vec::new(), made: Vec::new(), targets: Vec::new(), moves: Vec::new(), held: Vec::new() })
+        let mut s = Save { root, place, made_mod: None, level, folder, copies: Vec::new(), made: Vec::new(), targets: Vec::new(), moves: Vec::new(), held: Vec::new() };
+        if let Place::New(name) = s.place.clone() {
+            // last, so that nothing after it fails without `abort`
+            let first = !s.root.shelf().is_there();
+            let r = s.root.shelf().create(&name, &Info { name: name.clone(), text: "Made with the game's script editor.".into(), ..Info::default() });
+            if let Err(why) = r {
+                if first {
+                    s.root.remove_dir(b"mods");
+                }
+                s.abort();
+                return no_mod(&name, &why);
+            }
+            s.made_mod = Some(first);
+            s.place = Place::Mod(name);
+        }
+        Ok(s)
+    }
+    pub fn place(&self) -> &Place {
+        &self.place
+    }
+    /// After `commit`: the text of a file as it was written.
+    pub fn written(&self, name: &[u8]) -> Option<Bytes> {
+        self.targets.iter().find(|t| same_path(&t.name, name)).and_then(|t| self.root.read(&t.out).ok())
     }
 
     fn keep(&mut self, rel: &[u8]) -> Result<(), Fail> {
         if !self.root.exists(rel) {
             return Ok(());
         }
-        let to = cat(&[&self.folder, b"\\", &self.level, b"\\", rel]);
+        // of a mod's file only the name: its path can be so long that a longer one is none for Windows
+        let to = match self.place {
+            Place::Game => cat(&[&self.folder, b"\\", &self.level, b"\\", rel]),
+            _ => cat(&[&self.folder, b"\\", &self.level, b"\\mod\\", names::base(rel)]),
+        };
         self.made.push(to.clone());
         if let Err(e) = self.root.copy(rel, &to) {
             return fail(What::Backup, rel, e);
@@ -381,41 +488,76 @@ impl Save {
     }
 
     /// A file the Save will write. Its copies are made here; for a table also the working copy the writer reads.
-    pub fn add(&mut self, name: &[u8], dir: &'static [u8], table: bool, pack: Option<Pack>) -> Result<(), Fail> {
+    pub fn add(&mut self, name: &[u8], dir: &'static [u8], table: bool, found: Found) -> Result<(), Fail> {
         if !good_name(name) {
             return fail(What::BadName, name, 0);
         }
         let first = cat(&[dir, b"\\", name]);
-        let out = output_path(dir, name);
-        self.keep(&first)?;
-        self.keep(&out)?;
-        if !table {
-            self.keep(&cat(&[&first, b".bak"]))?;
-            self.keep(&cat(&[&out, b".bak"]))?;
-        }
-        // what the game reads now
-        let mut now = [&first[..], &out].into_iter().find(|r| self.root.exists(r)).map(|r| r.to_vec());
-        if now.is_none() {
-            if let Some(p) = pack {
-                let to = cat(&[&self.folder, b"\\", &self.level, b"\\packed\\", name]);
-                self.made.push(to.clone());
-                if let Err(e) = read_at(&p.archive_z, p.offset, Some(p.size)).and_then(|d| self.root.write(&to, &d)) {
-                    return fail(What::Backup, name, e);
+        let out = match output_path(&self.root, &self.place, dir, name) {
+            Ok(o) => o,
+            Err(why) => return no_mod(self.folder_of_mod(), &why),
+        };
+        let packed = cat(&[&self.folder, b"\\", &self.level, b"\\packed\\", name]);
+        let bad = |e| Fail { what: What::Backup, file: name.to_vec(), error: e, restored: true };
+        let unpack = |p: &Pack| read_at(&p.archive_z, p.offset, Some(p.size)).map_err(bad);
+        // what a table is written from
+        let mut now = None;
+        if let Place::Mod(folder) = self.place.clone() {
+            self.keep(&out)?;
+            if self.root.exists(&out) {
+                now = Some(self.root.read(&out).map_err(bad)?);
+            } else {
+                // the mod's own file in one of its archives: the new one lies beside the archive and wins
+                let m = disk::read_mod(&self.root.0, &folder);
+                let small = name.to_ascii_lowercase();
+                if let Some((_, p)) = m.files.iter().rev().find(|f| f.0 == small) {
+                    let Some(d) = m.read(p, 64 << 20) else { return Err(bad(ERROR_HANDLE_DISK_FULL)) };
+                    self.made.push(packed.clone());
+                    self.root.write(&packed, &d).map_err(bad)?;
+                    now = Some(d);
+                } else if table {
+                    now = match found {
+                        Found { loose_z: Some(p), .. } => Some(read_at(&p, 0, None).map_err(bad)?),
+                        Found { pack: Some(p), .. } => Some(unpack(&p)?),
+                        _ => None,
+                    };
                 }
-                now = Some(to);
+            }
+        } else {
+            self.keep(&first)?;
+            self.keep(&out)?;
+            if !table {
+                self.keep(&cat(&[&first, b".bak"]))?;
+                self.keep(&cat(&[&out, b".bak"]))?;
+            }
+            // what the game reads now
+            if let Some(r) = [&first[..], &out].into_iter().find(|r| self.root.exists(r)) {
+                if table {
+                    now = Some(self.root.read(r).map_err(bad)?);
+                }
+            } else if let Some(p) = found.pack {
+                self.made.push(packed.clone());
+                let d = unpack(&p)?;
+                self.root.write(&packed, &d).map_err(bad)?;
+                now = Some(d);
             }
         }
         let mut has_end = true;
         if table {
-            let Some(from) = now else { return fail(What::NoTable, name, 0) };
-            let data = self.root.read(&from).or_else(|e| fail(What::Backup, name, e))?;
+            let Some(data) = now else { return fail(What::NoTable, name, 0) };
             has_end = ends_with_end(&data);
             if let Err(e) = self.root.write(&working(name), &data).and_then(|_| self.root.write(&working(TEMP_TABLE), b"")) {
                 return fail(What::Backup, name, e);
             }
         }
-        self.targets.push(Target { name: name.to_vec(), dir, table, has_end });
+        self.targets.push(Target { name: name.to_vec(), out, dir, table, has_end });
         Ok(())
+    }
+    fn folder_of_mod(&self) -> &str {
+        match &self.place {
+            Place::Game => "",
+            Place::Mod(f) | Place::New(f) => f,
+        }
     }
 
     /// Another empty temporary file for the second table (the first writer renamed the first one).
@@ -463,7 +605,15 @@ impl Save {
                 return fail(What::Incomplete, &t.name, ERROR_DISK_FULL);
             }
             let first = cat(&[t.dir, b"\\", &t.name]);
-            let out = output_path(t.dir, &t.name);
+            let out = t.out.clone();
+            for old in [&first, &out] {
+                if (self.place == Place::Game || *old == out) && self.root.exists(old) {
+                    self.root.takes_a_file(old).or_else(|e| fail(What::Replace, &t.name, e))?;
+                }
+            }
+            if self.place != Place::Game {
+                continue;
+            }
             let (has_first, has_root) = (self.root.exists(&first), self.root.exists(&out));
             if has_first {
                 changes.push((first.clone(), None));
@@ -475,33 +625,16 @@ impl Save {
             }
             changes.push((out, Some(Stamp::of(&data))));
         }
-        // The list first: after a stop between here and the last rename it names files that do not match, which undo leaves alone.
-        let mut list = read_list(&self.root).or_else(|e| fail(What::Replace, LIST, e))?;
-        for (path, wrote) in changes {
-            let before = self.copy_of(&path);
-            match list.iter_mut().find(|e| same_path(&e.path, &path)) {
-                Some(e) => {
-                    // a file put there by someone else since the last Save is an original of its own
-                    if before.is_some() && before.as_ref().and_then(|c| self.root.stamp_of(c)) != e.wrote {
-                        e.origin = before;
-                    }
-                    e.wrote = wrote;
-                }
-                None => list.push(Entry { path, wrote, origin: before }),
-            }
+        if self.place == Place::Game {
+            self.commit_list(changes)?;
         }
-        list.retain(|e| e.wrote.is_some() || e.origin.is_some());
-        let new_list = working(b"list.new");
-        if let Err(e) = self.root.write(&new_list, &list_text(&list)) {
-            return fail(What::Replace, LIST, e);
-        }
-        self.hold(LIST, LIST)?;
-        self.do_move(&new_list, LIST, LIST)?;
         for i in 0..self.targets.len() {
             let (name, table) = (self.targets[i].name.clone(), self.targets[i].table);
             let first = cat(&[self.targets[i].dir, b"\\", &name]);
-            let out = output_path(self.targets[i].dir, &name);
-            if table {
+            let out = self.targets[i].out.clone();
+            if self.place != Place::Game {
+                // a mod's folder gets no .bak: the copy is in the dated folder
+            } else if table {
                 self.hold(&first, &name)?;
             } else {
                 // the original's backup: the old script beside its place
@@ -522,7 +655,33 @@ impl Save {
         }
         self.clean_working();
         self.moves.clear();
+        self.made_mod = None;
         Ok(())
+    }
+
+    /// The list for `undo`, before the files: after a stop between here and the last rename it names files that do not match, which undo leaves alone.
+    fn commit_list(&mut self, changes: Vec<(Bytes, Option<Stamp>)>) -> Result<(), Fail> {
+        let mut list = read_list(&self.root).or_else(|e| fail(What::Replace, LIST, e))?;
+        for (path, wrote) in changes {
+            let before = self.copy_of(&path);
+            match list.iter_mut().find(|e| same_path(&e.path, &path)) {
+                Some(e) => {
+                    // a file put there by someone else since the last Save is an original of its own
+                    if before.is_some() && before.as_ref().and_then(|c| self.root.stamp_of(c)) != e.wrote {
+                        e.origin = before;
+                    }
+                    e.wrote = wrote;
+                }
+                None => list.push(Entry { path, wrote, origin: before }),
+            }
+        }
+        list.retain(|e| e.wrote.is_some() || e.origin.is_some());
+        let new_list = working(b"list.new");
+        if let Err(e) = self.root.write(&new_list, &list_text(&list)) {
+            return fail(What::Replace, LIST, e);
+        }
+        self.hold(LIST, LIST)?;
+        self.do_move(&new_list, LIST, LIST)
     }
 
     fn copy_of(&self, rel: &[u8]) -> Option<Bytes> {
@@ -531,6 +690,13 @@ impl Save {
 
     /// A note for whoever opens the dated folder.
     fn about(&self) {
+        if let Place::Mod(folder) = &self.place {
+            let t = format!("Files of the mod \"{folder}\" as they were before this Save of Summoner's script editor.\r\nTo put them back by hand, copy what is inside \
+                             \"mod\" into the mod's folder, over the files of the same names (not the folder \"packed\": those files are still in\r\nthe mod's .vpp \
+                             archive; to use them again, take the editor's file of that name out of the mod's folder).\r\nNo such folders here: the files were new.\r\n");
+            let _ = self.root.write(&cat(&[&self.folder, b"\\about.txt"]), t.as_bytes());
+            return;
+        }
         let t = cat(&[b"The files as they were before this Save of Summoner's script editor.\r\nTo put them back by hand, copy what is inside the folder \"", &self.level,
             b"\" over the game folder (not the folder \"packed\": those files are still in the game's .vpp archives;\r\nto use them again, take the editor's file of that name out of the game folder).\r\n"]);
         let _ = self.root.write(&cat(&[&self.folder, b"\\about.txt"]), &t);
@@ -563,6 +729,15 @@ impl Save {
             }
         }
         self.root.remove_dir(&self.folder);
+        // a mod made for nothing: its mod.txt, then the empty folders
+        if let (Some(first), Place::Mod(f)) = (self.made_mod, &self.place) {
+            let dir = cat(&[b"mods\\", f.as_bytes()]);
+            self.root.delete(&cat(&[&dir, b"\\mod.txt"]));
+            self.root.remove_dir(&dir);
+            if first {
+                self.root.remove_dir(b"mods");
+            }
+        }
         true
     }
 }
@@ -666,6 +841,7 @@ pub fn message(f: &Fail) -> Bytes {
         What::Incomplete => cat(&[b"Not saved: the new \"", &f.file, b"\" could not be written completely (", &r, b")."]),
         What::NoTable => cat(&[b"Not saved: the game has no file \"", &f.file, b"\"."]),
         What::BadName => cat(&[b"Not saved: \"", &f.file, b"\" is not a file name."]),
+        What::Mod => cat(&[b"Not saved: ", &f.file]),
     };
     if f.restored {
         cat(&[&head, b" The old files are unchanged."])
@@ -738,6 +914,8 @@ pub mod game {
     pub const TEMP_NAME: &CStr = c"0.int";
 
     static mut LAST_FAIL: Option<Fail> = None;
+    /// The search path of the working folder while a table is written.
+    static mut REDIRECTED: c_int = -1;
 
     extern "C" {
         static mut Packfiles: [Packfile; crate::files::MAX_PACKFILES];
@@ -759,8 +937,40 @@ pub mod game {
         Root::new(CStr::from_ptr(p.as_ptr()).to_bytes())
     }
 
-    pub unsafe fn begin(level: *const c_char) -> Result<Save, Fail> {
-        Save::begin(game_root(), CStr::from_ptr(level).to_bytes(), &time_stamp())
+    pub unsafe fn begin(level: *const c_char, place: Place) -> Result<Save, Fail> {
+        Save::begin(game_root(), CStr::from_ptr(level).to_bytes(), &time_stamp(), place)
+    }
+
+    /// What a Save of this file starts from. `f` found it (or not) as the game does. For the game's folder a running mod does not count: the
+    /// file in the game's own archives does.
+    pub unsafe fn found(f: *mut c_void, found: bool, name: &CStr, place: &Place) -> Found {
+        if !crate::mods::game::on() {
+            return Found { loose_z: None, pack: pack_of(f, found) };
+        }
+        if *place == Place::Game {
+            return Found { loose_z: None, pack: game_pack(name.to_bytes()) };
+        }
+        let pack = pack_of(f, found);
+        let loose_z = (found && pack.is_none()).then(|| CStr::from_ptr(addr_of_mut!((*(f as *mut crate::vfile::File)).full_path) as *const c_char).to_bytes_with_nul().to_vec());
+        Found { loose_z, pack }
+    }
+    /// The file in the game's own archives; the first archive that has it wins, as in the game.
+    unsafe fn game_pack(name: &[u8]) -> Option<Pack> {
+        for i in 0..Num_packfiles as usize {
+            let pf = (addr_of_mut!(Packfiles) as *mut Packfile).add(i);
+            for j in 0..(*pf).num_files as usize {
+                let e: *mut PackfileEntry = (*pf).entries.add(j);
+                if !(*e).name.is_null() && CStr::from_ptr((*e).name as *const c_char).to_bytes().eq_ignore_ascii_case(name) {
+                    let archive = CStr::from_ptr((*pf).name.as_ptr() as *const c_char).to_bytes();
+                    return Some(Pack { archive_z: cat(&[&game_root().0, archive, b"\0"]), offset: (*e).sector << 11, size: (*e).size });
+                }
+            }
+        }
+        None
+    }
+    /// A table while `Redirect` stands: the working copy, which a running mod's file of the same name would hide from the game's own reader.
+    pub unsafe fn working_text(name: &CStr, path_id: c_int) -> Option<Option<Bytes>> {
+        (path_id == REDIRECTED && crate::mods::game::on()).then(|| game_root().read(&working(name.to_bytes())).ok())
     }
 
     /// `f`: a File that was looked for (`found`: File::find's answer); packed if its attributes are those of a packfile entry.
@@ -792,6 +1002,7 @@ pub mod game {
             let r = Redirect { id, tables: path_tables, levels: path_tables_levels };
             path_tables = id;
             path_tables_levels = id;
+            REDIRECTED = id;
             Some(r)
         }
     }
@@ -800,6 +1011,7 @@ pub mod game {
             unsafe {
                 path_tables = self.tables;
                 path_tables_levels = self.levels;
+                REDIRECTED = -1;
                 file_remove_path(self.id);
             }
         }
@@ -819,12 +1031,21 @@ pub mod game {
 
     /// The names of the packed level and cutscene scripts, for the Load window (file_find_files sees loose files only).
     pub unsafe fn packed_scripts(mut each: impl FnMut(*mut c_char)) {
+        // round 20: the scripts of the running mods, which the game's lists of files do not have
+        let is_script = |n: &[u8]| n.to_ascii_lowercase().ends_with(b"script.tbl");
+        let mut of_mods: Vec<Bytes> = crate::mods::game::running().iter().flat_map(|m| &m.files).filter(|f| is_script(&f.0)).map(|f| cat(&[&f.0, b"\0"])).collect();
+        of_mods.sort();
+        of_mods.dedup();
+        for n in &mut of_mods {
+            each(n.as_mut_ptr() as *mut c_char);
+        }
         for i in 0..Num_packfiles as usize {
             let pf = (addr_of_mut!(Packfiles) as *mut Packfile).add(i);
             for j in 0..(*pf).num_files as usize {
                 let e: *mut PackfileEntry = (*pf).entries.add(j);
                 let name = (*e).name as *mut c_char;
-                if !name.is_null() && CStr::from_ptr(name).to_bytes().to_ascii_lowercase().ends_with(b"script.tbl") {
+                if !name.is_null() && is_script(CStr::from_ptr(name).to_bytes())
+                    && !of_mods.iter().any(|m| m.eq_ignore_ascii_case(CStr::from_ptr(name).to_bytes_with_nul())) {
                     each(name);
                 }
             }
@@ -864,7 +1085,7 @@ mod tests {
                     if p.is_dir() {
                         walk(&p, base, v);
                     } else {
-                        v.push((p.strip_prefix(base).unwrap().to_str().unwrap().into(), fs::read_to_string(&p).unwrap()));
+                        v.push((p.strip_prefix(base).unwrap().to_str().unwrap().into(), String::from_utf8_lossy(&fs::read(&p).unwrap()).into_owned()));
                     }
                 }
             }
@@ -880,11 +1101,14 @@ mod tests {
         }
         /// A Save of m_script.tbl and level_items.tbl, as script_save_files does it.
         fn save(&self, stamp: &str, script: &str, items: Option<&str>) -> Result<(), Fail> {
-            let mut s = Save::begin(self.root(), b"m", stamp.as_bytes()).unwrap();
+            self.save_to(Place::Game, stamp, script, items)
+        }
+        fn save_to(&self, place: Place, stamp: &str, script: &str, items: Option<&str>) -> Result<(), Fail> {
+            let mut s = Save::begin(self.root(), b"m", stamp.as_bytes(), place)?;
             let r = (|| {
-                s.add(b"m_script.tbl", b"data\\scripts", false, self.pack("packed script\r\n#End\r\n"))?;
+                s.add(b"m_script.tbl", b"data\\scripts", false, Found { loose_z: None, pack: self.pack("packed script\r\n#End\r\n") })?;
                 if items.is_some() {
-                    s.add(b"level_items.tbl", b"data\\tables", true, self.pack("packed items\r\n#End\r\n"))?;
+                    s.add(b"level_items.tbl", b"data\\tables", true, Found { loose_z: None, pack: self.pack("packed items\r\n#End\r\n") })?;
                 }
                 self.put("7.int", script);
                 s.take_script(b"7.int")?;
@@ -1025,6 +1249,107 @@ mod tests {
     }
 
     /// By hand: undo in a real game folder. EDITOR_UNDO_DIR=<folder> cargo test undo_in_folder -- --ignored --nocapture
+    const S1: &str = "one\r\n#End\r\n";
+    const I1: &str = "items1\r\n#End\r\n";
+    impl Dir {
+        /// Every file outside data\editor-backups and the test's archive.
+        fn seen(&self) -> Vec<(String, String)> {
+            self.all().into_iter().filter(|(f, _)| !f.starts_with("data\\editor-backups\\") && f != "x.vpp").collect()
+        }
+        /// An archive of one file, as mods/archive.rs wants it.
+        fn vpp(&self, rel: &str, name: &str, text: &str) {
+            let p = self.0.join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, crate::mods::archive::tests::make(&[(name, text.as_bytes())])).unwrap();
+        }
+    }
+
+    #[test]
+    fn into_a_mod() {
+        let d = Dir::new("mod");
+        d.put("data/scripts/m_script.tbl", "the game's\r\n#End\r\n");
+        d.put("mods/A/mod.txt", "name = A\r\n");
+        d.put("mods/A/sub/M_Script.tbl", "old\r\n#End\r\n");
+        let game = d.get("data/scripts/m_script.tbl");
+        let a = Place::Mod("A".into());
+        assert!(has_file(&d.root(), &a, b"data\\scripts", b"m_script.tbl") && !has_file(&d.root(), &a, b"data\\tables", b"level_items.tbl"));
+        d.save_to(a.clone(), "s1", S1, Some(I1)).unwrap();
+        // the file it has is replaced where it lies, a new one goes into its folder; no .bak, no list, the game's files alone
+        assert_eq!(d.seen().iter().map(|f| f.0.as_str()).collect::<Vec<_>>(),
+                   ["data\\scripts\\m_script.tbl", "mods\\A\\level_items.tbl", "mods\\A\\mod.txt", "mods\\A\\sub\\M_Script.tbl"]);
+        assert_eq!((d.get("mods/A/sub/M_Script.tbl").as_deref(), d.get("mods/A/level_items.tbl").as_deref()), (Some(S1), Some(I1)));
+        assert_eq!(d.get("data/scripts/m_script.tbl"), game);
+        assert_eq!(d.get("data/editor-backups/s1/m/mod/M_Script.tbl").unwrap(), "old\r\n#End\r\n");
+        assert!(d.get("data/editor-backups/s1/about.txt").unwrap().contains("the mod \"A\""));
+        assert!(!d.0.join("data/editor-backups/working").exists() && !d.0.join("data/editor-backups/editor-files.txt").exists());
+        // undo knows nothing of it, also beside a Save into the game's folder
+        assert_eq!(count(&d.root()), 0);
+        d.save("s2", "two\r\n#End\r\n", None).unwrap();
+        assert_eq!(count(&d.root()), 3); // the new one, the old one gone from data\scripts, its .bak
+        assert_eq!(undo(&d.root(), b"s3").unwrap().failed, 0);
+        assert_eq!(d.get("data/scripts/m_script.tbl"), game);
+        assert_eq!(d.get("mods/A/sub/M_Script.tbl").as_deref(), Some(S1));
+    }
+
+    #[test]
+    fn beside_the_mods_archive() {
+        let d = Dir::new("modvpp");
+        d.vpp("mods/A/a.vpp", "m_script.tbl", "packed in the mod\r\n#End\r\n");
+        d.save_to(Place::Mod("a".into()), "s1", S1, None).unwrap();
+        assert_eq!(d.get("mods/A/m_script.tbl").as_deref(), Some(S1));
+        assert_eq!(d.get("data/editor-backups/s1/m/packed/m_script.tbl").unwrap(), "packed in the mod\r\n#End\r\n");
+        // the loose one counts
+        let m = disk::read_mod(&d.root().0, "A");
+        assert!(matches!(m.files.iter().rev().find(|f| f.0 == b"m_script.tbl").unwrap().1, disk::Place::Loose(_)));
+    }
+
+    #[test]
+    fn a_new_mod_only_with_its_files() {
+        let d = Dir::new("newmod");
+        let f = d.save_to(Place::New("My Mod".into()), "s1", "cut of", None).unwrap_err();
+        assert_eq!((f.what, f.restored), (What::Incomplete, true));
+        for bad in ["a/b", "..", "nul", "", &"x".repeat(41)] {
+            assert_eq!(d.save_to(Place::New(bad.into()), "s1", S1, None).unwrap_err().what, What::Mod, "{bad}");
+        }
+        assert_eq!(d.seen(), []);
+        assert!(!d.0.join("mods").exists());
+        d.save_to(Place::New("My Mod".into()), "s1", S1, None).unwrap();
+        assert_eq!(d.get("mods/My Mod/m_script.tbl").as_deref(), Some(S1));
+        assert!(d.get("mods/My Mod/mod.txt").unwrap().starts_with("name = My Mod\r\n"));
+        // a second one of the same name is refused and harms nothing
+        let before = d.seen();
+        assert_eq!(d.save_to(Place::New("my mod".into()), "s2", "two\r\n#End\r\n", None).unwrap_err().what, What::Mod);
+        assert_eq!(d.seen(), before);
+    }
+
+    #[test]
+    fn a_mod_that_cannot_take_it() {
+        let d = Dir::new("modfail");
+        d.put("mods/Broken/m_script.tbl", S1);
+        d.put("mods/Broken/b.vpp", "no archive");
+        d.put("mods/A/m_script.tbl", "old\r\n#End\r\n");
+        d.put("mods/A/level_items.tbl", "old items\r\n#End\r\n");
+        d.pack("packed items\r\n#End\r\n");
+        let before = d.all();
+        let f = d.save_to(Place::Mod("Broken".into()), "s1", S1, None).unwrap_err();
+        assert!(f.what == What::Mod && String::from_utf8(message(&f)).unwrap().starts_with("Not saved: the mod \"Broken\" cannot take it. b.vpp"), "{f:?}");
+        assert_eq!(d.save_to(Place::Mod("Not there".into()), "s1", S1, None).unwrap_err().what, What::Mod);
+        // the second file is held: the first one comes back
+        use std::os::windows::fs::OpenOptionsExt;
+        let lock = fs::OpenOptions::new().read(true).share_mode(1).open(d.0.join("mods/A/level_items.tbl")).unwrap();
+        let f = d.save_to(Place::Mod("A".into()), "s1", S1, Some(I1)).unwrap_err();
+        assert_eq!((f.what, f.restored), (What::Replace, true));
+        drop(lock);
+        assert_eq!(d.all(), before);
+        // write-protected
+        let p = d.0.join("mods/A/m_script.tbl");
+        let set = |on| { let mut a = fs::metadata(&p).unwrap().permissions(); a.set_readonly(on); fs::set_permissions(&p, a).unwrap() };
+        set(true);
+        assert!(write_protected(&d.root(), &Place::Mod("A".into()), b"data\\scripts", b"m_script.tbl"));
+        set(false);
+        assert!(!write_protected(&d.root(), &Place::Mod("A".into()), b"data\\scripts", b"m_script.tbl"));
+    }
+
     #[test]
     #[ignore]
     fn undo_in_folder() {
@@ -1038,13 +1363,13 @@ mod tests {
     #[test]
     fn names() {
         let d = Dir::new("names");
-        let mut s = Save::begin(d.root(), b"m", b"s1").unwrap();
+        let mut s = Save::begin(d.root(), b"m", b"s1", Place::Game).unwrap();
         for n in [&b"*** INVALID FILENAME ***"[..], b"..\\x_cscript.tbl", b""] {
-            assert_eq!(s.add(n, b"data\\scripts", false, None).unwrap_err().what, What::BadName);
+            assert_eq!(s.add(n, b"data\\scripts", false, Found::default()).unwrap_err().what, What::BadName);
         }
-        assert_eq!(s.add(b"none.tbl", b"data\\tables", true, None).unwrap_err().what, What::NoTable);
+        assert_eq!(s.add(b"none.tbl", b"data\\tables", true, Found::default()).unwrap_err().what, What::NoTable);
         // a new cutscene script: nothing to copy
-        s.add(b"new_cscript.tbl", b"data\\scripts", false, None).unwrap();
+        s.add(b"new_cscript.tbl", b"data\\scripts", false, Found::default()).unwrap();
         assert!(s.abort());
         assert_eq!(d.all(), []);
     }

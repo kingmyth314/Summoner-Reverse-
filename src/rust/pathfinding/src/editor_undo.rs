@@ -509,6 +509,7 @@ pub unsafe fn on_command(run: impl FnOnce()) {
 /// The level's script is read (a level entered, a game loaded, the editor's Load).
 pub unsafe fn level_read() {
     crate::editor_levels::level_read();
+    crate::editor_place::level_read();
     let s = st();
     if s.history.any_unsaved() && !s.confirmed && s.lost.is_none() {
         s.lost = Some(core::mem::take(&mut s.level));
@@ -528,6 +529,7 @@ pub unsafe fn any_unsaved() -> bool {
 }
 /// A cutscene script was loaded or taken away.
 pub unsafe fn cutscene_changed() {
+    crate::editor_place::cutscene_read();
     let s = st();
     s.history.cutscene_gone();
     s.navs[1].clear();
@@ -1104,6 +1106,7 @@ pub unsafe fn create_ui() {
         small_button(b, w, x, 1, 0x2a, id, t, key, cb);
     }
     crate::editor_levels::create_ui();
+    crate::editor_place::create_ui();
     ui_static_ctor(g!(TEXT));
     ui_static_create(g!(TEXT), w, 0x8a, 3, 0xba, 0x0e, 2, false);
     wr(g!(TEXT), UI_FONT_STATIC, font_small);
@@ -1114,6 +1117,7 @@ pub unsafe fn close_ui() {
     if CREATED {
         CREATED = false;
         crate::editor_levels::close_ui();
+        crate::editor_place::close_ui();
         crate::ui_window::rs_ui_window_dtor(g!(WINDOW).cast());
     }
 }
@@ -1122,6 +1126,7 @@ pub unsafe fn frame() {
     if !on() || !CREATED {
         return;
     }
+    crate::editor_place::frame();
     let s = st();
     let short = |x: Option<&eh::Step>, n: usize| x.map(|x| if x.label.chars().count() > n { x.label.chars().take(n - 2).chain("..".chars()).collect() } else { x.label.clone() });
     // what Undo takes back; with nothing left to undo, what Redo does
@@ -1145,9 +1150,10 @@ pub unsafe fn frame() {
 type Cb = unsafe extern "C" fn(i32, i32) -> bool;
 /// The dialog's window lies over the others and takes the keys.
 pub(crate) unsafe fn dialog(title: &str, t: &str, buttons: i32, yes: Option<Cb>) {
+    let width = crate::editor_levels::dialog_width(t);
     let (title, t) = (c(title), c(t));
     let yes = yes.map_or(core::ptr::null(), |f| f as *const c_void);
-    es::editor_dialog_show(400, title.as_ptr() as *mut c_char, t.as_ptr() as *mut c_char, buttons, yes, core::ptr::null(), core::ptr::null(), 0xb);
+    es::editor_dialog_show(width, title.as_ptr() as *mut c_char, t.as_ptr() as *mut c_char, buttons, yes, core::ptr::null(), core::ptr::null(), 0xb);
 }
 /// `what` would throw changes away: true, and the question stands on the screen. Its Yes calls `again`, which asks no more.
 unsafe fn held(unsaved: bool, what: &str, again: Cb) -> bool {
@@ -1177,13 +1183,16 @@ pub unsafe fn holds_load(level: bool) -> bool {
         })
     }
     let h = &st().history;
+    if let (Some(q), false) = (crate::editor_place::unseen(level), h.any_unsaved()) {
+        return held(true, &q, yes);
+    }
     if level {
         held(h.any_unsaved(), "The changes that are not saved will be lost. Load the script?", yes)
     } else {
         held(h.unsaved(eh::CUTSCENE), "The changes to the cutscene script that are not saved will be lost. Load the other one?", yes)
     }
 }
-/// The second mouse button on "Cutscene Script" takes the cutscene script away.
+/// A double-click with the right button on "Cutscene Script" takes the cutscene script away.
 pub unsafe fn holds_cutscene_unload() -> bool {
     unsafe extern "C" fn yes(event: i32, _: i32) -> bool {
         confirmed(event, || { es::script_editor_cutscene_button_cb(0xf, 0xd); })

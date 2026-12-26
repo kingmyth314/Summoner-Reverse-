@@ -1201,6 +1201,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_show_script_dialog() {
     }
     ui_element_set_visible(g!(script_editor_save_ok_button), true);
     ui_gadget_set_focus(g!(script_editor_save_ok_button));
+    crate::editor_place::window_opens();
 }
 
 /// 0x4e70e0
@@ -1965,11 +1966,7 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_save_name_cb(event: c_int
     match event {
         0x14 => {
             if ui_key == KEY_ENTER && strlen(name.as_ptr()) != 0 {
-                let result = sh::script_save_files();
-                sh::script_save(result);
-                if result == 0 {
-                    ui_element_set_disabled(g!(script_editor_save_window), true);
-                }
+                save_pressed();
             }
             true
         }
@@ -2028,14 +2025,24 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
         let a = if found { File_get_attributes(f, core::ptr::null(), PATH_ANY) } else { 0 };
         (found, a != 3 && a & 2 != 0)
     };
-    let (ambients, items) = (level && script_ambients_dirty, level && script_level_items_dirty);
+    // Round 20: into the game's folder or into a mod (editor_place.rs)
+    let place = crate::editor_place::place();
+    let (ambients, items) = (level && (script_ambients_dirty || crate::editor_place::takes_table(false)),
+                             level && (script_level_items_dirty || crate::editor_place::takes_table(true)));
+    // With mods running, or in a mod, the file that would be replaced is not always the one the game finds.
+    let elsewhere = crate::mods::game::on() || place != crate::editor_backup::Place::Game;
+    let is_protected = |found: bool, dir: &[u8], name: *const c_char| if elsewhere {
+        crate::editor_backup::write_protected(&backup::game_root(), &place, dir, core::ffi::CStr::from_ptr(name).to_bytes())
+    } else {
+        found
+    };
     let (script_found, read_only) = find(script_file, filename.as_ptr(), path_scripts);
-    if read_only {
+    if is_protected(read_only, b"data\\scripts", filename.as_ptr()) {
         return done(1);
     }
     let table_found = if ambients {
         let (found, read_only) = find(table_file, table_name.as_ptr(), path_tables_levels);
-        if read_only {
+        if is_protected(read_only, b"data\\tables\\levels", table_name.as_ptr()) {
             return done(2);
         }
         found
@@ -2044,7 +2051,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     };
     let items_found = if items {
         let (found, read_only) = find(items_file, cs(c"level_items.tbl"), path_tables);
-        if read_only {
+        if is_protected(read_only, b"data\\tables", cs(c"level_items.tbl")) {
             return done(3);
         }
         found
@@ -2052,17 +2059,17 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
         false
     };
 
-    let mut save = match backup::begin(level_filename_p()) {
+    let mut save = match backup::begin(level_filename_p(), place.clone()) {
         Ok(s) => s,
         Err(f) => return done(backup::failed(None, f)),
     };
     let bytes = |s: *const c_char| core::ffi::CStr::from_ptr(s);
-    let mut added = save.add(bytes(filename.as_ptr()).to_bytes(), b"data\\scripts", false, backup::pack_of(script_file, script_found));
+    let mut added = save.add(bytes(filename.as_ptr()).to_bytes(), b"data\\scripts", false, backup::found(script_file, script_found, bytes(filename.as_ptr()), &place));
     if added.is_ok() && ambients {
-        added = save.add(bytes(table_name.as_ptr()).to_bytes(), b"data\\tables\\levels", true, backup::pack_of(table_file, table_found));
+        added = save.add(bytes(table_name.as_ptr()).to_bytes(), b"data\\tables\\levels", true, backup::found(table_file, table_found, bytes(table_name.as_ptr()), &place));
     }
     if added.is_ok() && items {
-        added = save.add(b"level_items.tbl", b"data\\tables", true, backup::pack_of(items_file, items_found));
+        added = save.add(b"level_items.tbl", b"data\\tables", true, backup::found(items_file, items_found, c"level_items.tbl", &place));
     }
     if let Err(f) = added {
         return done(backup::failed(Some(save), f));
@@ -2109,11 +2116,13 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     if let Err(f) = save.commit() {
         return done(backup::failed(Some(save), f));
     }
+    crate::editor_place::saved(save.place(), level, [ambients, items]);
+    // what stands in the table now: the game's own reader does not see it in a mod that does not run, or below one that does
     if ambients && crate::editor_undo::on() {
-        crate::editor_undo::table_saved(false, read_table(table_name.as_ptr(), path_tables_levels));
+        crate::editor_undo::table_saved(false, if elsewhere { save.written(bytes(table_name.as_ptr()).to_bytes()) } else { read_table(table_name.as_ptr(), path_tables_levels) });
     }
     if items && crate::editor_undo::on() {
-        crate::editor_undo::table_saved(true, read_table(cs(c"level_items.tbl"), path_tables));
+        crate::editor_undo::table_saved(true, if elsewhere { save.written(b"level_items.tbl") } else { read_table(cs(c"level_items.tbl"), path_tables) });
     }
     if level {
         script_ambients_dirty = false;
@@ -2555,6 +2564,9 @@ pub unsafe extern "C" fn rs_editor_files_script_write_objects(f: *mut c_void, c:
 
 /// The whole of a table, as TextFile reads it; None when it cannot be opened.
 pub(crate) unsafe fn read_table(name: *const c_char, path_id: c_int) -> Option<Vec<u8>> {
+    if let Some(t) = backup::working_text(core::ffi::CStr::from_ptr(name), path_id) {
+        return t;
+    }
     let mut store = MaybeUninit::<TextFileStore>::uninit();
     let tf = store.as_mut_ptr() as *mut c_void;
     TextFile_ctor(tf);
@@ -2807,7 +2819,7 @@ pub unsafe extern "C" fn rs_editor_files_script_save(result: c_int) {
     match result {
         backup::RESULT_BACKUP => {
             let mut text = backup::last_message();
-            sh::editor_dialog_show(400, cs(c"Error!") as *mut c_char, text.as_mut_ptr() as *mut c_char, EDITOR_DIALOG_OK, core::ptr::null(),
+            sh::editor_dialog_show(if text.len() > 166 { 560 } else { 400 }, cs(c"Error!") as *mut c_char, text.as_mut_ptr() as *mut c_char, EDITOR_DIALOG_OK, core::ptr::null(),
                                    core::ptr::null(), core::ptr::null(), 0xb);
             return;
         }
@@ -2859,14 +2871,22 @@ pub unsafe extern "C" fn rs_editor_files_script_editor_save_kind_radio_cb(event:
 pub unsafe extern "C" fn rs_editor_files_script_editor_save_ok_cb(event: c_int, value: c_int) -> bool {
     count(F_SAVE_OK_CB);
     if value == id_of(g!(script_editor_save_ok_button)) && event == UI_EVENT_PRESSED {
-        let result = sh::script_save_files();
-        sh::script_save(result);
-        if result == 0 {
-            ui_element_set_disabled(g!(script_editor_save_window), true);
-        }
+        save_pressed();
         return true;
     }
     false
+}
+/// Round 20: the three calls that the original has in both of the Save window's callbacks, with the question before a strange script is replaced.
+pub(crate) unsafe fn save_pressed() {
+    if crate::editor_place::holds_save() {
+        return;
+    }
+    let result = sh::script_save_files();
+    sh::script_save(result);
+    if result == 0 {
+        ui_element_set_disabled(g!(script_editor_save_window), true);
+        crate::editor_place::tell_last();
+    }
 }
 
 /// 0x4eaf40

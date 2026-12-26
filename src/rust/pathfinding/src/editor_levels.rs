@@ -23,6 +23,11 @@ pub fn obstacle(level: &str, script: &str, has_model: bool, has_script: bool) ->
         None
     }
 }
+/// The letters that a dialog of the editor shows for certain: ten lines, 390 points wide, or 550 for a longer text (`dialog_width`).
+pub const DIALOG_MAX: usize = 235;
+pub fn dialog_width(text: &str) -> i32 {
+    if text.len() > 165 { 560 } else { 400 }
+}
 /// The line of the list.
 pub fn row(title: &str, level: &str, script: &str, open_now: bool, obstacle: Option<&str>) -> String {
     let name = if script.is_empty() { level } else { script };

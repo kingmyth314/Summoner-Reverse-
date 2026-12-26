@@ -125,8 +125,8 @@ unsafe fn choose(l: P, n: u32) -> bool {
     true
 }
 
-pub const KINDS: [&str; 19] = ["navpoint", "creature", "delnav", "delcreature", "rename", "move", "turn", "action", "delaction", "actionup", "param", "text",
-    "actionnav", "ambient", "door", "click", "creaturelevel", "item", "ambientnav"];
+pub const KINDS: [&str; 20] = ["navpoint", "creature", "delnav", "delcreature", "rename", "move", "turn", "action", "delaction", "actionup", "param", "text",
+    "actionnav", "ambient", "door", "click", "creaturelevel", "item", "ambientnav", "ground"];
 
 fn pick<T>(v: &[T], n: u32) -> Option<&T> {
     v.get(n as usize % v.len().max(1))
@@ -194,6 +194,11 @@ unsafe fn act(kind: &str, a: u32, b: u32) -> bool {
                 wr(g!(level_ambients).wrapping_add(i as usize * ew::LA_SIZEOF), ew::LA_POS, new);
             }
             wr(np, ew::NP_POS, new);
+        }
+        // the height above the ground alone, which a file does not have: only the memory shows it
+        "ground" => {
+            let Some(&np) = pick(&level_navs, a) else { return false };
+            wr(np, ew::NP_GROUND, rd::<f32>(np, ew::NP_GROUND) + (b % 7) as f32 * 0.25 + 0.25);
         }
         "turn" => {
             let Some(&np) = pick(&level_navs, a) else { return false };
@@ -481,6 +486,7 @@ unsafe fn kinds(seed: u32, only: Option<&str>, out: &mut dyn FnMut(String)) {
     for k in KINDS.iter().filter(|k| only.is_none_or(|o| o == **k)) {
         let mut tries = 0;
         let at = eu::steps().0;
+        let was = view(&eu::doc());
         while eu::steps().0 == at && tries < 60 {
             action(k, r.next(), r.next());
             tries += 1;
@@ -490,13 +496,19 @@ unsafe fn kinds(seed: u32, only: Option<&str>, out: &mut dyn FnMut(String)) {
             continue;
         }
         let label = eu::label(false);
+        let is = view(&eu::doc());
         let done = save(false);
         eu::request(false);
         let undone = save(false);
+        let mut memory = differs(&was, &view(&eu::doc())).map(|t| format!("undo: {t}"));
         eu::request(true);
         let redone = save(false);
+        memory = memory.or(differs(&is, &view(&eu::doc())).map(|t| format!("redo: {t}")));
         eu::request(false);
-        let ok = undone == first && redone == done && done != first;
+        if let Some(t) = &memory {
+            out(format!("editor kinds: {k}: WRONG in memory, {t}"));
+        }
+        let ok = memory.is_none() && undone == first && redone == done && (done != first || *k == "ground");
         if ok { good += 1 } else { bad += 1 }
         out(format!("editor kinds: {k} [{label}]: {}", if ok { "ok".into() } else { format!("WRONG: first {first} // done {done} // undone {undone} // redone {redone}") }));
     }
@@ -541,6 +553,7 @@ pub unsafe fn run(line: &str, out: &mut dyn FnMut(String)) {
             let f = save(w.get(1) == Some(&"cutscene"));
             out(format!("editor save: {f}; {}", eu::report()))
         }
+        "place" => out(crate::editor_place::command(&w[1..])),
         "steps" => out(format!("editor steps: {}", eu::labels().join(" / "))),
         "files" => out(format!("editor files: {}", files())),
         "kinds" => kinds(num(1, 1), w.get(2).copied(), out),

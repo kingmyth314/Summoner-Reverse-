@@ -147,6 +147,7 @@ pub mod editor_keep;
 pub mod editor_tables;
 // Round 17 (2026-12-25): a Save a player can use (backups, packed files, undo); not in the original.
 pub mod editor_backup;
+pub mod editor_place;
 pub mod editor_values;
 // Round 20 (2026-12-26, notes/r20-editor.md): the editor's undo and redo, its questions before unsaved changes go; not in the original.
 pub mod editor_history;

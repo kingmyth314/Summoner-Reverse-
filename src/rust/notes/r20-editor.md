@@ -1,4 +1,4 @@
-# Round 20, lane editor: undo and redo, and the list of levels (2026-12-26)
+# Round 20, lane editor: undo and redo, the list of levels, saving into a mod (2026-12-26)
 
 ## Step 0: what one action changes, and how undo stores it
 
@@ -48,12 +48,13 @@ game and writes a difference into it, `harness/editor.rs` has the agent's `edito
 - **Pointers**: a removed navpoint or creature is made anew and every reference (actions, start navpoints, items, ambient sounds) is set again by the
   editor's own `script_replace_navpoint_references` or by the ids. A creature comes back through `living_entity_create`, as the script's reader does it.
 - **What undo does not turn back**: the running level (where a creature has walked to, who is dead). It only sets what a Save writes.
-- **What the history does when the level goes**: the editor's Load asks first; so do closing the editor and "Cutscene Script" with the second button
-  when a cutscene script has unsaved changes (closing the editor takes that script away). Closing the editor keeps the level's changes and all its
+- **What the history does when the level goes**: the editor's Load asks first; so do closing the editor and a double-click with the right button on "Cutscene
+  Script" when a cutscene script has unsaved changes (closing the editor takes that script away). Closing the editor keeps the level's changes and all its
   steps. When the game itself leaves the level (an exit, a load, a new game) nothing can hold it; the next time the editor opens it says that
   the changes were not saved.
 
-Found on the way and handled in the Rust: a freed navpoint slot kept its name, which blocked that number for a new navpoint; a Ghost Rider that is made
+Found on the way and handled in the Rust: a navpoint slot behind the end of the table can still hold an old name, which blocks that number for a new
+navpoint (see "Three faults of the original?"); a Ghost Rider that is made
 again brings a second set of servants (they are taken out again).
 
 ## The list of levels
@@ -74,6 +75,52 @@ start again. So:
 - while the editor is open in such a level its story rests: no trigger, no level script frame, no exit, no start cutscene, no Game Over. When the
   editor is closed the level plays on as usual (still without saving);
 - a level reached from there by an exit is still such a visit.
+
+## Saving into a mod
+
+**What the player sees** (Observed): the Save window is a little taller and has the line "Save into:" with the place and a button "Change"; a small
+line below says what is special about it. The button opens the list of places: the game's folder, each mod (with "(on)", "(off)" or why it cannot be used), a new mod whose name is typed.
+
+- **Without a choice**: the game's folder, as before. If a running mod has one of the files that this Save writes (looked at in the order script, sounds,
+  items), that mod is the place, and the line says "Suggested: masad_script.tbl comes from this mod.". A choice holds until the game ends.
+- **All files of one Save go to one place.** `editor_backup::output_path(root, place, dir, name)` is the one function that knows where: `Shelf::place` for a mod
+  (a loose file it has already, in a subfolder too, else a new one in the mod's folder). A new mod is made only when everything else is ready.
+- **What a table is made from**: `masad.tbl` and `level_items.tbl` are changed in place, not written anew. For a mod that is the mod's own loose
+  file, else the one in its archive, else what the game reads now; for the game's folder the game's own file, **not** the one of a running mod (else a mod's
+  changes to other levels would slip into the game's folder).
+- **In data\ nothing is left** but the copies in `data\editor-backups\<time>\<level>\mod\`: every file of the mod that was replaced. A mod gets no `.bak` and is not
+  in the list of "undo all changes" (`editor-files.txt`): that function works on the game's folder only, as before, and says nothing about mods. `about.txt`
+  beside the copies names the mod.
+- **After the Save** the game reads the running mods again (`mods::reread`), so Load and the next entry of the level show the files. The Load list also shows
+  the scripts of running mods.
+- **Messages**: another file wins (a later mod, or any running mod when the game's folder was chosen): said in the window before and in a
+  message after. The mod is off or new: "Turn it on?"; Yes writes `[Mods] Enabled` and `Active` and works from the next start (the running set never
+  changes). The place has a script of this name that is not the open one: asked before it is replaced. Load after a Save that
+  the running game does not read: asked, since the older script comes back.
+- **Refused, nothing written, the changes stay unsaved**: a mod that is left out as broken, a write-protected file, a folder without the right to write, a path over 250
+  letters, a name that is no folder's name.
+
+`[Editor] Extras=0`: no line, no list, always the game's folder.
+**Files**: `editor_place.rs` (the choice; pure functions with cargo tests, and the two windows), `editor_backup.rs` (`Place`, `Save`). No file of the mods lane was changed.
+
+## Three faults of the original?
+
+Settled in the C++ (which is byte-exact in all functions named here) on 2026-12-26; none was run in Sum.exe.
+
+1. **Liangshan_m1 stops the game: in Sum.exe too, and its own editor can bring it about.** `ls_liangshan_init` (0x4f4930) looks for "Serpent Rider#1" and "Phoenix Rider#1" with
+   `script_object_find_character` (0x4cde70; NULL when there is none) and hands the answer on without a look: `serpent_set_solo` (0x497a40), `phoenix_set_solo` (0x499dd0),
+   `rider_unlink_mount` (0x4a33b0), `rider->get_mount()` (0x462d20) reads through NULL. Observed in the code. It runs on every entry of the level (`level_script_init`, 0x4cc7e0).
+   Sum.exe's editor cannot open the multiplayer script in this level (its Load list has the level's own script only), but a player who deletes one of
+   the two riders there, saves and enters again gets there as well (Inferred).
+2. **A new navpoint skips a number: in Sum.exe too, reachable in its own editor, harmless.** `script_editor_add_navpoint` (0x4e5b10) counts the new record before `navpoint_find`
+   (0x4dc570) looks for a free "$npcNNN", so the search sees the old name in the record itself. Deleting a navpoint (`script_editor_on_delete`, 0x4e6ad0)
+   shifts the later ones down and copies the record behind the end into the last place, so a plain delete does **not** leave the name there; it stands there
+   when a level with more navpoints was open before, since `navpoints_reset` (0x4d58e0) sets only the count to 0. Observed in the code.
+   (Correction: this note said first that a freed slot keeps its name.) The Rust clears the name of the slot.
+3. **The editor's Load leaves changed ambient sounds in memory: in Sum.exe too, reachable in its own editor.** `level_script_reparse` (0x4cb3a0) sets
+   `script_ambients_dirty` to 0, but the level's table and the ambients' reset are skipped while `level_script_restarting` stands (`level_parse_table`, 0x4cb7b0),
+   which the editor's Load sets (`level_script_reload`, 0x4cb350). So the changed sounds go on playing, and the next Save does not write
+   them unless a sound is changed again. Observed in the code.
 
 ## Evidence (all Observed 2026-12-26, Rust exe, own test folder)
 
@@ -104,5 +151,5 @@ carries over from any earlier level, visited or played (Observed).
 
 ## For whoever goes on
 
-- The place where a Save puts a file is one function: `editor_backup::output_path(dir, name)`.
+- The place where a Save puts a file is one function: `editor_backup::output_path(root, place, dir, name)`; the choice is `editor_place::place()`.
 - `editor_levels::visiting()` is the question "is this a game that must not be saved".
