@@ -14,8 +14,12 @@
 #![cfg(not(test))] // it calls C names (cargo test links no C++: src/rust/notes/devices.md)
 #![allow(non_upper_case_globals, non_snake_case, static_mut_refs, clippy::missing_safety_doc)]
 
-use core::ffi::{c_char, c_int, c_void};
-use core::ptr::{addr_of, addr_of_mut, null_mut};
+use alloc::ffi::CString;
+use core::ffi::{c_char, c_int, c_void, CStr};
+use core::ptr::{addr_of, addr_of_mut, null, null_mut};
+use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION};
+use windows_sys::Win32::Storage::FileSystem::{DeleteFileA, MoveFileExA, MOVEFILE_REPLACE_EXISTING};
+use windows_sys::Win32::System::Threading::Sleep;
 
 // The functions, in the order of the glue's names (engine/rust/console_saves_rust.h, CS_*).
 pub const F_PROCESS_COMMAND: usize = 0;
@@ -1040,16 +1044,52 @@ pub unsafe extern "C" fn rs_console_saves_cmd_sysinfo() {
 pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head, filename: *const c_char, _unk: c_int,
                                                          description: *const c_char) -> c_int {
     count(F_SAVEGAME_WRITE);
-    savegame_write_file(sg, filename, description)
+    // Round 20 (src/rust/notes/r20-saves.md), always on, for every save (quicksave, Save screen, autosave, console, agent mode): it is written as
+    // <name>.tmp and gets its name when it is complete. The original empties the old file, then writes: a full disk or a file in use left no save at
+    // all. The other name is no *.sav: the game never lists one that a crash left, and the next save of that name writes over it.
+    let Some(to) = savegame_path(CStr::from_ptr(filename), 4) else {
+        return savegame_write_file(sg, filename, description);
+    };
+    let new = CString::new([to.as_bytes(), b".tmp"].concat()).unwrap_or_default();
+    let ok = savegame_write_file(sg, new.as_ptr(), description) != 0 && rename(&new, &to);
+    if !ok {
+        DeleteFileA(new.as_ptr().cast());
+    }
+    ok as c_int
 }
 
-/// The size of every save this game writes (its layout is fixed when the game starts).
-pub unsafe fn savegame_size() -> c_int {
-    (*addr_of!(savegame_state)).used
+/// A file of the save folder with its path, None when that and `more` characters are too long for the game's buffers.
+pub unsafe fn savegame_path(name: &CStr, more: usize) -> Option<CString> {
+    let mut out = [0u8; 1024];
+    if crate::vfile::rs_vfile_file_make_path(path_savegame, name.as_ptr().cast(), out.as_mut_ptr()).is_null() {
+        return None;
+    }
+    let p = CStr::from_bytes_until_nul(&out).ok()?;
+    (p.count_bytes() + more < 256).then(|| p.into())
 }
 
-/// savegame::write without its count (round 20: the quicksave writes under another name first, features/quicksave.rs).
-pub unsafe fn savegame_write_file(sg: *mut savegame_head, filename: *const c_char, description: *const c_char) -> c_int {
+/// A virus scanner or a backup program may hold the old file for a moment: up to a quarter of a second.
+unsafe fn rename(from: &CStr, to: &CStr) -> bool {
+    for _ in 0..6 {
+        if MoveFileExA(from.as_ptr().cast(), to.as_ptr().cast(), MOVEFILE_REPLACE_EXISTING) != 0 {
+            return true;
+        }
+        if !matches!(GetLastError(), ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION) {
+            break;
+        }
+        Sleep(50);
+    }
+    false
+}
+
+/// Is an opened save shorter than this game's saves (their layout is fixed when the game starts)? Round 20: the original reads the header only, lists
+/// such a file as a whole save, and loading it ends the running game on the main menu. The size is the open file's: nothing more is read.
+unsafe fn cut_short(sg: *const savegame_head, f: *mut FileStore) -> bool {
+    crate::vfile::rs_vfile_File_size(f.cast(), null(), 0) < (*sg).used
+}
+
+/// The original's savegame::write, into the file itself.
+unsafe fn savegame_write_file(sg: *mut savegame_head, filename: *const c_char, description: *const c_char) -> c_int {
     if crate::skirmish::running() { return 0; } // round 19: the battle mode (savegame_location_allowed refuses first)
     if console_saves_cb_sg_write_header(sg, description) == 0 {
         return 0;
@@ -1077,8 +1117,8 @@ pub unsafe fn savegame_write_file(sg: *mut savegame_head, filename: *const c_cha
     r
 }
 
-/// savegame::read (0x4d25b0): the header, the thumbnail and the rest in three reads; a header result <= 0 is returned as
-/// it is; the first failing check prints its marker.
+/// savegame::read (0x4d25b0): the header, the thumbnail and the rest in three reads; a header result <= 0 ends it;
+/// the first failing check prints its marker.
 #[no_mangle]
 pub unsafe extern "C" fn rs_console_saves_savegame_read(sg: *mut savegame_head, filename: *const c_char, _unk: c_int) -> c_int {
     count(F_SAVEGAME_READ);
@@ -1093,12 +1133,15 @@ pub unsafe extern "C" fn rs_console_saves_savegame_read(sg: *mut savegame_head, 
         if console_saves_cb_File_open(f, filename, 1, path_savegame) != 0 {
             break 'body 0;
         }
+        if cut_short(sg, f) {
+            break 'body 0;
+        }
         console_saves_cb_File_read(f, (*sg).buffer as *mut c_void, (*sg).header.size, 0, 0);
         let result = console_saves_cb_sg_read_header(sg, level_name.as_mut_ptr(), script_name.as_mut_ptr(), &mut unk_a8,
                                                      addr_of_mut!(level_time), description.as_mut_ptr(),
                                                      addr_of_mut!(savegame_file_version));
         if result <= 0 {
-            break 'body result;
+            break 'body 0; // round 20: the original's -1 (no save's header) counts as a loaded save in state_game_enter, without a party
         }
         // the thumbnail, then the rest (round 20: a save with other items is fitted to the game's)
         crate::mods::game::read_save(sg.cast(), &|to, n| {
@@ -1139,11 +1182,14 @@ pub unsafe extern "C" fn rs_console_saves_savegame_read_info(sg: *mut savegame_h
         if console_saves_cb_File_open(f, filename, 1, path_savegame) != 0 {
             break 'body 0;
         }
+        let whole = !cut_short(sg, f);
         console_saves_cb_File_read(f, (*sg).buffer as *mut c_void, (*sg).header.size, 0, 0);
-        if console_saves_cb_File_close(f) != 0 {
+        if console_saves_cb_File_close(f) != 0 || !whole {
             break 'body 0;
         }
-        console_saves_cb_sg_read_header(sg, level_name, script_name, unk_a8, level_time_out, description, null_mut())
+        // Round 20: read_header's -1 (no save's header) was "yes" to the callers, which then used names nobody had written: Sum.exe lists such a file
+        // with the row of the save before it.
+        (console_saves_cb_sg_read_header(sg, level_name, script_name, unk_a8, level_time_out, description, null_mut()) > 0) as c_int
     };
     file_objects_File_dtor(f);
     r

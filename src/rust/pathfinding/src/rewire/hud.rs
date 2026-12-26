@@ -509,10 +509,11 @@ pub unsafe extern "C" fn hud_cb_quicksave_count_files() -> i32 {
     count
 }
 
-/// `return SAVEGAME_HM->write(name, n, desc) != 0;`, and since round 20 the old quicksave stays until the new one is complete.
+/// `return SAVEGAME_HM->write(name, n, desc) != 0;`
 #[no_mangle]
-pub unsafe extern "C" fn hud_cb_savegame_write(name: *const c_char, _n: i32, desc: *const c_char) -> bool {
-    crate::features::quicksave::write(name, desc)
+pub unsafe extern "C" fn hud_cb_savegame_write(name: *const c_char, n: i32, desc: *const c_char) -> bool {
+    extern "C" { static mut savegame_state: u8; fn rs_console_saves_savegame_write(sg: *mut u8, filename: *const c_char, unk: i32, description: *const c_char) -> i32; }
+    rs_console_saves_savegame_write(&raw mut savegame_state, name, n, desc) != 0
 }
 
 /// `bool hud_cb_camera_high_view_suppressed() { return game_camera.high_view_suppressed != 0; }`
