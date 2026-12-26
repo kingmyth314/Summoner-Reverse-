@@ -2424,6 +2424,16 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_load_bitmaps() {
     item_info_popup_scrollbar_bm_w = scaled_trunc(item_info_popup_scrollbar_bm_w, scale);
     item_info_popup_scrollbar_bm_h = scaled_trunc(item_info_popup_scrollbar_bm_h, scale);
     item_info_popup_visible = false;
+    POPUP_DY = 0; // load_buttons has put them back
+}
+
+/// How far the item window stands from the original's place, to make room for the comparison under it (item_compare.rs; 0 with the setting off).
+static mut POPUP_DY: i32 = 0;
+unsafe fn popup_move(dy: i32) {
+    for i in 0..POPUP_NUM_BUTTONS as i32 {
+        (*pbtn(i)).y += dy - POPUP_DY;
+    }
+    POPUP_DY = dy;
 }
 
 #[no_mangle]
@@ -2452,6 +2462,10 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_setup() {
         }
     }
     item_info_popup_scroll_pos = 0;
+    popup_move(0);
+    let b = pbtn(0); // the window's picture
+    let win = crate::item_compare::Rect { x: (*b).x, y: (*b).y, w: (*b).w, h: (*b).h };
+    popup_move(crate::item_compare::open(item_info_popup_item.cast(), status_character.cast(), win));
     rs_inventory_item_info_popup_update_scrollbar();
     item_info_popup_visible = true;
 }
@@ -2474,12 +2488,12 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_update_scrollbar() {
     let th = t1(addr_of!(item_info_popup_scrollbar_track_h) as *const i32, r);
     if item_info_popup_line_count <= 0 {
         item_info_popup_scrollbar_x = t2(track, r, 0);
-        item_info_popup_scrollbar_y = t2(track, r, 1);
+        item_info_popup_scrollbar_y = t2(track, r, 1) + POPUP_DY;
         item_info_popup_scrollbar_w = item_info_popup_scrollbar_bm_w;
         item_info_popup_scrollbar_h = th;
     } else {
         item_info_popup_scrollbar_x = t2(track, r, 0);
-        item_info_popup_scrollbar_y = thumb(item_info_popup_scroll_pos, item_info_popup_line_count, th).wrapping_add(t2(track, r, 1));
+        item_info_popup_scrollbar_y = thumb(item_info_popup_scroll_pos, item_info_popup_line_count, th).wrapping_add(t2(track, r, 1) + POPUP_DY);
         item_info_popup_scrollbar_w = item_info_popup_scrollbar_bm_w;
         item_info_popup_scrollbar_h = thumb(page, item_info_popup_line_count, th);
     }
@@ -2607,6 +2621,8 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_close() {
     if item_info_popup_source & POPUP_SOURCE_ITEM != 0 {
         inventory_cb_item_page_out_all(ITEM_PAGE_SLOT_POPUP);
     }
+    popup_move(0);
+    crate::item_compare::close();
     item_info_popup_visible = false;
 }
 
@@ -2683,7 +2699,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_drag_scrollbar() {
     let r = ri();
     let track = addr_of!(item_info_popup_scrollbar_track) as *const [i32; 2];
     let offset = item_info_popup_drag_start_thumb
-        .wrapping_add(game_mouse_y.wrapping_sub(t2(track, r, 1)).wrapping_sub(item_info_popup_drag_start_y));
+        .wrapping_add(game_mouse_y.wrapping_sub(t2(track, r, 1) + POPUP_DY).wrapping_sub(item_info_popup_drag_start_y));
     let mut pos = drag_pos(offset, t1(addr_of!(item_info_popup_scrollbar_track_h) as *const i32, r), item_info_popup_line_count);
     pos = core::cmp::max(pos, 0);
     let mut last = item_info_popup_line_count.wrapping_sub(t1(addr_of!(item_info_popup_page_size) as *const i32, r));
@@ -2715,6 +2731,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_render() {
     rs_inventory_item_info_popup_draw_title();
     rs_inventory_item_info_popup_draw_text();
     rs_inventory_item_info_popup_draw_scrollbar();
+    crate::item_compare::draw();
     rs_inventory_item_info_popup_draw_model();
 }
 
@@ -2725,7 +2742,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_draw_title() {
     inventory_cb_item_get_display_name(name.as_mut_ptr(), (*item_info_popup_item).type_);
     inventory_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut c_void);
     let tp = addr_of!(item_info_popup_title_pos) as *const [i32; 2];
-    inventory_cb_gr_string(t2(tp, ri(), 0), t2(tp, ri(), 1), name.as_ptr(), -1, gr_string_mode);
+    inventory_cb_gr_string(t2(tp, ri(), 0), t2(tp, ri(), 1) + POPUP_DY, name.as_ptr(), -1, gr_string_mode);
 }
 
 #[no_mangle]
@@ -2737,7 +2754,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_draw_text() {
     let y = item_info_popup_scroll_pos.wrapping_mul(fh).wrapping_neg();
     inventory_cb_gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
     let tp = addr_of!(item_info_popup_text_pos) as *const [i32; 2];
-    inventory_cb_gr_set_clip(t2(tp, ri(), 0), t2(tp, ri(), 1), t1(addr_of!(item_info_popup_text_width) as *const i32, ri()), h);
+    inventory_cb_gr_set_clip(t2(tp, ri(), 0), t2(tp, ri(), 1) + POPUP_DY, t1(addr_of!(item_info_popup_text_width) as *const i32, ri()), h);
     inventory_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut c_void);
     inventory_cb_gr_string(0, y, item_info_popup_text, -1, gr_string_mode);
     inventory_cb_gr_set_clip(cx, cy, cw, ch);
@@ -2778,7 +2795,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_view_begin() {
     item_info_popup_saved_view_y = *gr_off_y();
     let mo = addr_of!(item_info_popup_model_offset) as *const [i32; 2];
     *gr_off_x() = item_info_popup_saved_view_x.wrapping_add(t2(mo, ri(), 0));
-    *gr_off_y() = item_info_popup_saved_view_y.wrapping_add(t2(mo, ri(), 1));
+    *gr_off_y() = item_info_popup_saved_view_y.wrapping_add(t2(mo, ri(), 1) + POPUP_DY);
 }
 
 #[no_mangle]

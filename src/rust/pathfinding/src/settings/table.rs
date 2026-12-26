@@ -218,6 +218,10 @@ pub static CONTAINER_RANGE: Setting = ini(key!("Game", "ContainerRange"), Kind::
 pub static FRIENDLY_FIRE: Setting = ini(key!("Game", "FriendlyFire"), Kind::Words(&[("Original", "Original"), ("Off", "Off"), ("On", "On")]), "Original", Game, Now,
     "Friendly fire:", "Friendly fire", "Original: some area spells hurt your own side too. Off: your side's spells never do. On: even more of them do, enemies' spells too.");
 
+/// The item window reads it each time it opens (round 20).
+pub static ITEM_COMPARISON: Setting = ini(key!("Game", "ItemComparison"), Kind::Switch, "1", Game, Now,
+    "Compare an item with the one worn", "Item comparison", "The item window also shows what the chosen hero wears there, and the difference.");
+
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 
 /// Not in the window.
@@ -347,10 +351,10 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 67] = [
+static SINGLES: [&Setting; 68] = [
     // Game
     &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
-    &CONTAINER_RANGE, &MULTIPLAYER,
+    &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
@@ -426,7 +430,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 96);
+        assert_eq!(seen.len(), 97);
     }
 
     #[test]
