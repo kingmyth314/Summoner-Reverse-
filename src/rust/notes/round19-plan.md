@@ -28,3 +28,9 @@ Lead's choices until the owner says otherwise: friends are not hurt by the hero'
 
 ## Step 1, second half: the setup screen (2026-12-25)
 The core is merged (`r19-skirmish.md`). Lane **setup**: the menu entry "Battle" in the place of Multiplayer, the setup screen from the parts of the settings pages, the game's menu during a battle, and the balance of the four built-in battles (2 to 5 minutes, winnable, not always).
+
+## First full comparison (r19a, commit a2aa0af8, 2026-12-25; all Observed)
+- OpenGL: 421 of 421 ran, 106 differ (round 18: 108). Vulkan: 30 of 30, the same 5 as in round 18.
+- 7 differ that were equal in round 18. Three are one stray picture cell (known). `walk-masad`, `camera-rider`, `writer-3d-slew-walls-v2` were equal in two replays; `writer-motion-steer-siege`, which differed in more than before, was back to round 18's difference in both. A held key lost with the focus fits (Inferred).
+- `features-widescreen-keys` (and `writer-shot-jpeg` in the replay) differs in two window calls at the start and in the menu button under the mouse. Round 18's exe, played the same evening, differs in the same way: the desktop, not round 19. In the replays its quicksave was refused, because two test folders hold 32 saves.
+- Still to do after the setup screen is merged: the same again, the editor's 14 scenarios, the saves both ways.
