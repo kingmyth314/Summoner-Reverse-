@@ -730,6 +730,7 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - `battle spawn N KIND TEAM DX DZ [LEVEL] [SPACING] [LOOKDX LOOKDZ]` places N fighters of a kind beside the leader (`~` for a space in a name); `battle mask TEAM HEX`, `party TEAM [HEX]`, `hunt 1|0`, `awake 1|0`, `order NAME`, `status`, `list [TEAM|all]`,
   `kinds [FIRST]`, `room`, `story`, `empty` (the level's own creatures), `clear` (the fighters), `perf on|off` (wall time of each frame). Every line also goes to `agent\battle.txt`. `hunt`, `awake` and `perf` need `[Debug] FixedFrameTime`.
   Scenarios: `tools/repro/battle-*.txt`; what they showed: `src/rust/notes/r19-battle.md`. When you time a battle, take a capture and look whether the battle is in the picture.
+- `applysetting [KEY VALUE ...]` changes display settings in the running game (`-` is an empty value: the default), all or nothing, without writing the ini; `applysetting fail N` lets the next N swapchains fail (Vulkan).
 - `settingspage 1|0|fit` opens and closes the trial page of the settings, or measures whether every text of the table fits.
 - `level` starts a new game in memory (the story in it is gone); `exitto` keeps the party.
 

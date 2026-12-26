@@ -54,3 +54,7 @@ One setting, `[Game] FriendlyFire`, in the table and on the page Game, default O
 - **Off**: nothing the party or its allies cast hurts their own side, walls of fire included.
 - **On**: area spells hit everyone in their range, whoever casts them, enemies' spells their own side too. Type 4 stays unhurt, so that no story character can die of it; healing and helping spells are not touched; whoever is hit does not change sides.
 A battle has the same three choices in its setup, default Off. One function decides for both. Lane: skirmish (the rule), pages (the entry).
+
+## Open from the lane live (2026-12-25)
+- Under Vulkan the number of Windows USER objects rises as swapchains are remade: 30 to 97 over about 280 in the worst run, 29 to 34 over 300 on the exe before (**Observed**, cause **Unknown**). Windows allows 10,000 per program, so a player does not reach it; look again when the pages are joined.
+- For the lead's block on the desktop: exclusive full screen with the pages, several monitors (OpenGL borderless is one column wider than the screen when switched live).

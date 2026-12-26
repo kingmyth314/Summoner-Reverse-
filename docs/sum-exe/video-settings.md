@@ -108,6 +108,12 @@ renders).
 | `RegReadDword` | `ev_511654e29688143f5c66a35bbd33458167ccd6a09086d35c56c20931ec9cb713` |
 | `0x549d10` call graph (Glide) | `ev_980f22ba14e83c8c13295032c9d75584a650d65dc42a8d397525c332d6c22dcc` |
 
+## In the 64-bit Rust game: what changes without a restart (2026-12-25)
+
+**Observed** on OpenGL and Vulkan, in the menu, in play and during a movie: window size, window or borderless, field of view, frame rate cap, VSync, and under Vulkan render scale and sharpness can change while the game runs
+(`src/rust/pathfinding/src/settings/live.rs`). The renderer, exclusive full screen, the game's resolution, the interface size and anti-aliasing need a restart. A change that the graphics driver refuses puts the old settings back.
+Not tested: other graphics cards, several monitors, other display scaling.
+
 ## `summoner.cfg` (game options file)
 
 `summoner.cfg` in the game folder is a 64-byte binary copy of the options block at `0x60acc8`, whose defaults are set by
