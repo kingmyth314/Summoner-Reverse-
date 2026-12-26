@@ -277,8 +277,8 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             level: PLACES[1].level.into(),
             hero_level: 14,
             companions: vec![Rosalind, Jekhar],
-            friends: vec![g(4, "Medevan Knight3", 8)],
-            enemies: vec![g(12, "Bone Knight1", 11), g(8, "Bone Servant", 11), g(5, "Bone Mage", 11)],
+            friends: vec![g(12, "Medevan Knight3", 8)],
+            enemies: vec![g(18, "Bone Knight1", 8), g(10, "Bone Servant", 8), g(5, "Bone Mage", 8)],
             ..Setup::default()
         }),
         ("the-great-field", Setup {
@@ -293,7 +293,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             name: "Alone in the desert".into(),
             level: PLACES[2].level.into(),
             hero_level: 22,
-            enemies: vec![g(8, "Orenian Soldier2", 11), g(3, "Orenian Archer", 12)],
+            enemies: vec![g(10, "Orenian Soldier2", 9), g(3, "Orenian Archer", 9)],
             ..Setup::default()
         }),
     ]
