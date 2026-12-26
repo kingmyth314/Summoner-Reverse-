@@ -243,6 +243,17 @@ const _: () = assert!(archive::SECTOR == crate::files::SECTOR as usize && core::
 
 /// Of the save that is being read, when its items are not the game's.
 static mut SAVE_MAP: Option<super::saves::Map> = None;
+/// The names' hashes of what the loaded save has and the game does not, until the player was told.
+static mut LOST: Vec<u32> = Vec::new();
+
+unsafe fn lost(more: impl IntoIterator<Item = u32>) {
+    let l = &mut *(&raw mut LOST);
+    for h in more {
+        if !l.contains(&h) {
+            l.push(h);
+        }
+    }
+}
 
 /// The rest of a save whose header is read and was accepted: `read(to, n)` reads its next n bytes. The original reads the thumbnail and then all the
 /// rest into place; so does this, unless the save's item list has another length.
@@ -275,11 +286,12 @@ pub unsafe fn read_save(sg: *mut crate::ls_core::Savegame, read: &dyn Fn(*mut u8
     let list: Vec<(u32, bool)> = (0..r::rs_ls_core_cb_num_item_types()).map(|i| (hash(i), r::rs_ls_core_cb_item_type_flags(i) & NOT_IDENTIFIED_AT_FIRST != 0)).collect();
     let now = super::saves::Now { items: &list, find: &|h| rs_item_type_find_by_hash(crate::ls_core::remap_item_hash(h)) };
     SAVE_MAP = None;
+    LOST = Vec::new();
     if let Some((map, new)) = super::saves::items(&saved, &now) {
         if new.len() == items.size as usize {
             core::ptr::copy_nonoverlapping(new.as_ptr(), items.data, new.len());
         }
-        super::saves::inventory(core::slice::from_raw_parts_mut(inventory.data, inventory.size as usize), &now);
+        lost(super::saves::inventory(core::slice::from_raw_parts_mut(inventory.data, inventory.size as usize), &now));
         SAVE_MAP = Some(map);
     }
 }
@@ -287,16 +299,113 @@ pub unsafe fn read_save(sg: *mut crate::ls_core::Savegame, read: &dyn Fn(*mut u8
 /// A character's record before it is read.
 pub unsafe fn save_record(record: *mut u8, size: i32) {
     if let Some(m) = &*(&raw const SAVE_MAP) {
-        m.worn(core::slice::from_raw_parts_mut(record, size as usize));
+        lost(m.worn(core::slice::from_raw_parts_mut(record, size as usize)));
     }
 }
 
 /// An item's index in the save as the game's; negative: the game has no such item.
 pub unsafe fn saved_item(index: i32) -> i32 {
     match &*(&raw const SAVE_MAP) {
-        Some(m) => m.get(index),
+        Some(m) => {
+            let now = m.get(index);
+            if now < 0 {
+                lost(m.hash(index));
+            }
+            now
+        }
         None => index,
     }
+}
+
+/// The save has a character that the level does not.
+pub unsafe fn lost_character(name_hash: u32) {
+    lost([name_hash]);
+}
+
+/// Every frame without an open page. After the load of a save that lost something the first quiet moment of play tells the player, once.
+#[inline(always)]
+pub unsafe fn tell_lost() {
+    if !(*(&raw const LOST)).is_empty() {
+        tell();
+    }
+}
+
+#[cold]
+unsafe fn tell() {
+    extern "C" {
+        static game_flags: i32;
+        static interface_cur_screen: i32;
+        #[link_name = "rs_game_misc_gameseq_get_state"] fn gameseq_get_state() -> i32;
+    }
+    const SCREEN_MAIN_MENU: i32 = 14;
+    /// A cutscene, the editor, a conversation, no input, the party is dead.
+    const NOT_NOW: i32 = 0x20 | 0x80 | 0x100 | 0x10000 | 0x40000;
+    if interface_cur_screen == SCREEN_MAIN_MENU {
+        LOST = Vec::new(); // the load did not work, or the game was left
+        return;
+    }
+    /// So long the game has to run first: the HUD shows the party after its own first frames.
+    const FRAMES: i32 = 20;
+    static mut RAN: i32 = 0;
+    if gameseq_get_state() != 4 || interface_cur_screen != 0 || game_flags & NOT_NOW != 0 || crate::ui_core::rs_ui_core_ui_message_box_is_active() {
+        RAN = 0;
+        return;
+    }
+    RAN += 1;
+    if RAN < FRAMES {
+        return;
+    }
+    RAN = 0;
+    let all = core::mem::take(&mut *(&raw mut LOST));
+    let known = names_of(&all);
+    let text = super::saves::lost_text(&known, all.len() - known.len());
+    crate::settings::game_page::log(&text);
+    crate::settings::game_page::tell(text);
+}
+
+/// A save has only the hashes of names. The names are looked for in the mods, on or off, and in the game's own item table and level script.
+unsafe fn names_of(hashes: &[u32]) -> Vec<String> {
+    extern "C" {
+        static level_info: u8;
+    }
+    /// The script's name in level_info (retired_data.rs).
+    const SCRIPT_NAME: usize = 32;
+    const TABLE_MAX: usize = 4 << 20;
+    let mut found: Vec<Option<String>> = alloc::vec![None; hashes.len()];
+    let mut look = |table: &[u8]| {
+        for n in super::saves::names(table) {
+            let h = crate::ls_core::rs_ls_core_name_hash_nocase([n, b"\0"].concat().as_ptr()) as u32;
+            if let Some(f) = hashes.iter().position(|&x| x == h).map(|i| &mut found[i]).filter(|f| f.is_none()) {
+                // the game shows no more of "Trader#dock1" than "Trader"
+                let n = n.split(|&c| c == b'#').next().unwrap_or(n);
+                *f = Some(n.iter().map(|&c| if (0x20..0x7f).contains(&c) { c as char } else { '?' }).collect());
+            }
+        }
+        found.iter().any(|f| f.is_none())
+    };
+    let script = [CStr::from_ptr((&raw const level_info).add(SCRIPT_NAME).cast()).to_bytes(), b"_script.tbl\0"].concat();
+    let mut go_on = true;
+    for name in [&b"items.tbl\0"[..], &script] {
+        if let Some(t) = packed(name, TABLE_MAX).filter(|_| go_on) {
+            go_on = look(&t);
+        }
+    }
+    if go_on {
+        Shelf::at(&root()).each(&mut |m| m.files.iter().filter(|f| f.0.ends_with(b".tbl")).all(|f| m.read(&f.1, TABLE_MAX).is_none_or(|t| look(&t))));
+    }
+    found.into_iter().flatten().collect()
+}
+
+/// A file from the game's own archives, whatever a mod has under its name.
+unsafe fn packed(name: &[u8], max: usize) -> Option<Vec<u8>> {
+    let e = crate::files::rs_files_packfile_find(name.as_ptr());
+    if e.is_null() || (*e).size as usize > max || crate::files::rs_files_packfile_fopen(e) == 0 {
+        return None;
+    }
+    let mut b = alloc::vec![0u8; (*e).size as usize];
+    let n = crate::files::rs_files_packfile_fread(b.as_mut_ptr().cast(), 1, b.len() as i32, e, 0);
+    crate::files::rs_files_packfile_fclose(e);
+    (n as usize == b.len()).then_some(b)
 }
 
 /// The save's buffer has a fixed size, and more items, events or conversations need more of it: the original wrote past its end.

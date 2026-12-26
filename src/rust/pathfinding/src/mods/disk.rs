@@ -176,6 +176,20 @@ pub fn delete_file(path: &[u8]) {
     }
 }
 
+impl Mod {
+    /// The bytes of one of its files, None when it is larger than `max` or cannot be read.
+    pub fn read(&self, place: &Place, max: usize) -> Option<Vec<u8>> {
+        match place {
+            Place::Loose(p) => small_file(&p[..p.len() - 1], max),
+            Place::Packed { archive: a, sector, size } => {
+                let mut b = vec![0u8; Some(*size as usize).filter(|&n| n <= max)?];
+                let f = Open::read(self.archives.get(*a)?).ok()?;
+                f.fill(*sector as u64 * archive::SECTOR as u64, &mut b).then_some(b)
+            }
+        }
+    }
+}
+
 fn mix(mark: &mut u64, b: &[u8]) {
     for &c in b {
         *mark = (*mark ^ c as u64).wrapping_mul(0x100_0000_01b3);
@@ -372,6 +386,15 @@ impl Shelf {
     pub fn move_by(&self, folder: &str, by: i32) -> Result<bool, String> {
         let mut l = self.active();
         Ok(order::move_by(&mut l, folder, by) && self.store(&l).map(|_| true)?)
+    }
+
+    /// Every mod, on or off, one after the other: `f` ends it with false.
+    pub fn each(&self, f: &mut dyn FnMut(Mod) -> bool) {
+        for i in dir(&[&self.root[..], b"mods\\*"].concat()).unwrap_or_default().iter().filter(|i| i.folder).take(FOLDERS_MAX) {
+            if !f(read_mod(&self.root, &i.shown)) {
+                return;
+            }
+        }
     }
 
     /// The active mods in their order, then the others by name.

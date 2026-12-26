@@ -931,6 +931,7 @@ unsafe fn read_character(s: *mut Savegame, off: *mut i32) -> i32 {
         if rd_i32((*s).living.data.offset(*off as isize)) == 7 {
             return 0;
         }
+        crate::mods::game::lost_character(hash);
         *off += rs_ls_core_cb_character_save_state_size();
         return 1;
     }

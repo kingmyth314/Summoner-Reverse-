@@ -198,11 +198,29 @@ pub unsafe fn open() {
     }
     let page = Some(st.page).filter(|&p| st.model.as_ref().is_some_and(|m| p < m.pages()));
     st.turn_to(page.unwrap_or(0));
+    pause(st);
+    host::show(Who::Settings);
+}
+
+unsafe fn pause(st: &mut State) {
     if gameseq_get_state() == STATE_PLAY && game_flags & 1 != 0 && !game_is_paused() {
         game_pause(0, 0);
         st.paused = true;
     }
-    host::show(Who::Settings);
+}
+
+/// A message over the game, which stands still until the player says OK (mods/game.rs).
+pub unsafe fn tell(text: String) {
+    if !host::is_open() {
+        pause(st());
+        st().say(text);
+        host::show(Who::Settings);
+    }
+}
+
+/// Only a question, over the main menu.
+unsafe fn over_menu() -> bool {
+    !covers() && interface_cur_screen == SCREEN_MAIN_MENU
 }
 
 unsafe fn close() {
@@ -267,7 +285,7 @@ pub unsafe fn frame() -> bool {
         return is_open();
     }
     let st = st();
-    let s = pic::screen(!covers());
+    let s = pic::screen(over_menu());
     let l = pic::layout_for(&s, st);
     let (events, mouse, mut pressed) = host::input();
     for e in events {
@@ -298,7 +316,7 @@ pub unsafe fn frame() -> bool {
 }
 
 pub unsafe fn draw(mouse: (i32, i32)) {
-    pic::draw(st(), !covers(), mouse);
+    pic::draw(st(), over_menu(), mouse);
 }
 
 const KEEP: &[&str] = &["Keep them", "Old settings"];
