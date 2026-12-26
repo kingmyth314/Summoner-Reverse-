@@ -1239,6 +1239,12 @@ pub unsafe fn run_line(line: *mut u8) {
         if !run_sync(battle_body, line.as_mut_ptr() as *mut c_void) {
             out!("battle: no window");
         }
+    } else if is(cs!("skirmish")) {
+        let mut line = [0u8; 256];
+        join_words(line.as_mut_ptr(), 256, &argv[..argc], 1);
+        if !run_sync(skirmish_body, line.as_mut_ptr() as *mut c_void) {
+            out!("skirmish: no window");
+        }
     } else if is(cs!("quit")) {
         super::trace::flush();
         harness_set_state(3);
@@ -1268,6 +1274,14 @@ unsafe extern "C" fn battle_body(line: *mut c_void) {
     if !f.is_null() {
         fclose(f);
     }
+}
+/// skirmish ...: the battle mode's commands (crate::skirmish, round 19).
+unsafe extern "C" fn skirmish_body(line: *mut c_void) {
+    let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
+    crate::skirmish::command(&line, &mut |text| {
+        let text = alloc::format!("{text}\0");
+        out!("%s", text.as_ptr());
+    });
 }
 unsafe extern "C" fn teleport_body_c(a: *mut c_void) {
     teleport_body(a)

@@ -843,6 +843,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
         crate::settings::game_page::frame(key); // the settings page takes all input (round 19; opened by an agent command only)
         return 0;
     }
+    if crate::skirmish::takes_input(key) { return 0; } // round 19: the battle mode
     let mut key = key;
     if ui_core_cb_gametimer_elapsed(addr_of_mut!(hud_message_timer)) {
         ui_core_cb_gametimer_invalidate(addr_of_mut!(hud_message_timer));
@@ -932,6 +933,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
     if crate::settings::game_page::is_open() {
         crate::settings::game_page::draw();
     }
+    crate::skirmish::draw(); // round 19: the battle mode
     rs_ui_core_ui_message_box_draw();
     if !ui_input_locked && !fullscreen {
         ui_core_cb_hud_drag_icon_draw();

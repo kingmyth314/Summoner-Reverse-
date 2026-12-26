@@ -1314,6 +1314,7 @@ mod game {
                 if cs.is_null() {
                     continue;
                 }
+                if crate::friendly_fire::spares(c.cast(), cs.cast()) { continue; } // round 19: friendly fire
                 let ms = rs_fx_cb_timer_elapsed_ms(timer(a));
                 let mut duration: i32 = 0;
                 if spell(a) == 0x23 && ms < 3000 {
@@ -1845,6 +1846,15 @@ mod game {
                     }
                 }
                 t = live_next(t);
+            }
+            // round 19: friendly fire
+            let living = core::iter::successors(Some(live_next(lh)), |&t| Some(live_next(t))).take_while(|&t| t != lh);
+            let near = living.map(|t| (t as *const u8, rs_fx_cb_distance(pos, pv3(t, CH_POS)), handle(t))).filter(|t| t.1 < 10.0);
+            if let Some(reached) = crate::friendly_fire::area(c.cast(), near) {
+                for (i, &h) in reached.iter().enumerate() {
+                    wr(fx, FX_HIT_HANDLES + 4 * i, h);
+                }
+                set_hit_count(fx, reached.len() as u32);
             }
         }
         handle(fx)

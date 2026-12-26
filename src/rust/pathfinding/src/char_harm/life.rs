@@ -133,6 +133,7 @@ pub unsafe extern "C" fn rs_char_harm_add_hp(c: Ch, mut delta: f32, source: i32,
         };
         if can_apply {
             let max_hp = rs_char_harm_get_max_stat(c, 0);
+            crate::skirmish::hit(c.cast(), delta, source); // round 19: the battle mode
             (*c).hp += delta;
             if (max_hp as f32) < (*c).hp {
                 (*c).hp_overflow = maths::overflow(max_hp, (*c).hp, delta);

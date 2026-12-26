@@ -1572,7 +1572,7 @@ pub unsafe extern "C" fn rs_combat_melee_damage(this: *mut living_combat, _unuse
                 let head = addr_of!(living_list) as *mut Character;
                 let mut c = fld!(head, CH_LIVE_NEXT, *mut Character);
                 while c != head {
-                    if !c.is_null() && c != owner && ctype(c) != 7 {
+                    if !c.is_null() && c != owner && ctype(c) != 7 && !crate::friendly_fire::spares(c.cast(), owner.cast()) { // round 19: friendly fire
                         let cp = *pos_of(c);
                         let op = *pos_of(owner);
                         let dx = cp.x - op.x;

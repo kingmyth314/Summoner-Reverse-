@@ -1042,6 +1042,7 @@ mod game {
         level_spawn_party();
     }
     unsafe fn level_spawn_party() {
+        if crate::skirmish::running() { return crate::skirmish::battle::spawn_party(); } // round 19: the battle mode
         let mut plr_name = [0 as c_char; 64];
         let prev = rs_gameplay_cb_gameseq_get_prev_state();
         if game_flags & GF_SINGLE_PLAYER != 0 {
@@ -1122,6 +1123,7 @@ mod game {
         if next == 5 || next == 6 {
             return;
         }
+        crate::skirmish::battle::level_left(); // round 19: the battle mode
         rs_gameplay_cb_containers_free_all();
         rs_gameplay_cb_items_level_unload();
         if state_game_load_failed == 0 {
@@ -1219,6 +1221,7 @@ mod game {
                 party_select_member(alive);
                 return;
             }
+            if crate::skirmish::running() { return crate::skirmish::party_dead(); } // round 19: the battle mode: a result, no Game Over
             game_flags |= GF_PARTY_DEAD;
             if rs_gameplay_cb_game_is_paused() {
                 rs_gameplay_cb_game_unpause();

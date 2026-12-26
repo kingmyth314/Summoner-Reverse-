@@ -2886,7 +2886,7 @@ pub unsafe extern "C" fn rs_ls_core_savegame_location_allowed() -> i32 {
     savegame_location_allowed()
 }
 unsafe fn savegame_location_allowed() -> i32 {
-    if level_script_event_active {
+    if level_script_event_active || crate::skirmish::running() { // round 19: the battle mode: no save, quick save or autosave
         return 1;
     }
     if !cur_summon.is_null()

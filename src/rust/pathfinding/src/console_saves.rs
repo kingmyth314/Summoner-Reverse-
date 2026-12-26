@@ -1040,6 +1040,7 @@ pub unsafe extern "C" fn rs_console_saves_cmd_sysinfo() {
 pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head, filename: *const c_char, _unk: c_int,
                                                          description: *const c_char) -> c_int {
     count(F_SAVEGAME_WRITE);
+    if crate::skirmish::running() { return 0; } // round 19: the battle mode (savegame_location_allowed refuses first)
     if console_saves_cb_sg_write_header(sg, description) == 0 {
         return 0;
     }

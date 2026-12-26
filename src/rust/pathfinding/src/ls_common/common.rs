@@ -747,6 +747,7 @@ pub unsafe extern "C" fn rs_ls_common_level_script_frame() {
         }
         rs_ls_common_cb_timer_invalidate(lsg!(level_music_stop_timer));
     }
+    if crate::skirmish::running() { return; } // round 19: the battle mode: no script, trigger or exit of the story
     rs_ls_common_level_script_entries_frame();
     if game_flags & GF_CUTSCENE == 0 && strlen(rs_ls_common_cb_cutscene_script_table()) == 0 {
         rs_ls_common_level_check_triggers();
