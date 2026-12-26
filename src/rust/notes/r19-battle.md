@@ -57,6 +57,9 @@ Other agents used the machine at the same time.
 
 - The worst frame of the first 8 s is left out: it holds the test's own picture (`capture`; 50-77 ms on OpenGL, also with 0 fighters).
 - 100 fighters stay under 16.7 ms on average by a factor of two; at the first clash about one frame in a hundred takes 21 ms. At 160 the slow frames show.
+- **Correction by the lead, 2026-12-25:** the Vulkan columns are not reliable. In the capture of the Vulkan run with 100 fighters the camera looks away from the battle (no fighter in the picture); in the OpenGL one the battle is in view.
+  Measured again with `battle-grassland-80.txt`, 84 characters, captures at three points of each run, two of the three looked at: the battle in view on both. OpenGL: first 750 frames mean 3.1 / 99 % 5.9 / worst 14.2 ms, next 2,800 frames 3.7 / 5.3 / 55.9 (a capture falls into it).
+  Vulkan: 2.8 / 5.4 / 11.8 and 3.3 / 5.1 / 10.2. For 100 and 160 fighters only the OpenGL figures count until they are measured again.
 - The two renderers differ little at 100 and more, so the time is the game's own (**Inferred**). Path searches are not the slow frames: 26 in 890 frames
   while the 99 % value was 13 ms. What is slow there was not profiled (**Unknown**).
 - **Observed** (`battle-grassland-80.txt`): 40 against 40 with the four heroes in the middle: mean 3.4-4.6 ms, 99 % under 10 ms; all 40 enemies were dead before 2.5 minutes, 38 of 40 friends stood.
