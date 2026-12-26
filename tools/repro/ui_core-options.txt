@@ -8,6 +8,8 @@
 # screen 0); Esc and Esc again (the play menu opened and closed). The options screen shows the configuration of
 # the game folder (summoner.cfg); if the two test folders' configurations differ, its draws differ between folders.
 # 900 frames = 15 s.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
 #ini Debug ScreenTraceLast=900

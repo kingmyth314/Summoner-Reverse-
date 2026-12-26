@@ -1,0 +1,41 @@
+# testsaves/playthrough/pt-03-lenele-arrival.sav (Lenele)
+# Round 19 (2026-12-25): the settings key does nothing in a conversation (screen 13 stays) and opens the pages after it (steps of
+# conversation-apothecary.txt).
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=720
+#ini Display GameWidth=Auto
+atframe 300
+npcgoto Apothecary
+atframe 420
+talkto Apothecary
+atframe 600
+dlg
+atframe 640
+info
+atframe 680
+configkey
+atframe 720
+info
+atframe 760
+capture sr-1
+atframe 800
+click 150 107
+atframe 980
+info
+atframe 1020
+postkey Esc
+atframe 1120
+info
+atframe 1160
+configkey
+atframe 1200
+info
+atframe 1240
+capture sr-2
+atframe 1280
+postkey Esc
+atframe 1320
+info
+atframe 1420
+info

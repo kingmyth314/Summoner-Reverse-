@@ -1771,7 +1771,9 @@ pub unsafe extern "C" fn rs_input_os_os_wndproc(hwnd: *mut c_void, msg: u32, wpa
             0
         }
         0x112 => {
-            if wparam == 0xF140 {
+            // SC_KEYMENU without a letter: F10 (the settings key) or Alt alone went up. Windows would wait in its menu loop for the next key and the
+            // game would stand still (round 19). Alt+Space has a letter and still opens the window's menu.
+            if wparam == 0xF140 || (wparam & 0xFFF0 == 0xF100 && lparam == 0) {
                 0
             } else {
                 input_os_w_DefWindowProcA(hwnd, 0x112, wparam, lparam)

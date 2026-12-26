@@ -182,7 +182,8 @@ pub fn get_map() -> Option<Map> {
         if CENTER_MENUS < 0 {
             CENTER_MENUS = host::ini_int(cs!("Display"), cs!("CenterMenus"), 1);
         }
-        pure::compute_map(cw, ch, max_w, max_h, dh_state(), || dh_full_panel() != 0, CENTER_MENUS)
+        pure::compute_map(cw, ch, max_w, max_h, dh_state(), || dh_full_panel() != 0,
+                          if crate::settings::game_page::covers() { 0 } else { CENTER_MENUS }) // the settings pages use the whole picture
     }
 }
 

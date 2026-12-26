@@ -1,0 +1,127 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 19 (2026-12-25): the settings pages in play, by keyboard: every page with Tab, End and Home, a typed number that is refused, a key row,
+# Delete, a console command put on a key, Esc in each of them, F2, the old Options screen by the agent command, and the picture after it.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=720
+#ini Display GameWidth=Auto
+atframe 120
+info
+atframe 160
+postkey F2
+atframe 200
+info
+atframe 240
+capture sk-1
+atframe 280
+postkey Tab
+atframe 320
+postkey End
+atframe 360
+capture sk-2
+atframe 400
+postkey Home
+atframe 440
+postkey Tab
+atframe 480
+postkey Right
+atframe 520
+capture sk-3
+atframe 560
+postkey Tab
+atframe 600
+postkey End
+atframe 640
+capture sk-4
+atframe 680
+postkey Tab
+atframe 720
+postkey PageDown
+atframe 760
+capture sk-5
+atframe 800
+postkey Tab
+atframe 840
+postkey End
+atframe 880
+capture sk-6
+atframe 920
+postkey Tab
+atframe 960
+postkey Down
+atframe 1000
+postkey Down
+atframe 1040
+postkey Enter
+atframe 1080
+postmsg 102 39 0
+atframe 1120
+postmsg 102 39 0
+atframe 1160
+postmsg 102 39 0
+atframe 1200
+postmsg 102 39 0
+atframe 1240
+postkey Enter
+atframe 1280
+capture sk-7
+atframe 1320
+postkey Esc
+atframe 1360
+postkey Tab
+atframe 1400
+postkey Tab
+atframe 1440
+postkey Tab
+atframe 1480
+postkey Home
+atframe 1520
+postkey Enter
+atframe 1560
+postkey F6
+atframe 1600
+capture sk-8
+atframe 1640
+postkey Delete
+atframe 1680
+capture sk-9
+atframe 1720
+postkey End
+atframe 1760
+postkey Enter
+atframe 1800
+postmsg 102 73 0
+atframe 1840
+postmsg 102 6c 0
+atframe 1880
+postmsg 102 65 0
+atframe 1920
+postmsg 102 77 0
+atframe 1960
+postkey Enter
+atframe 2000
+postkey Numpad5
+atframe 2040
+capture sk-10
+atframe 2080
+postkey Enter
+atframe 2120
+postkey Esc
+atframe 2160
+postkey Esc
+atframe 2200
+info
+atframe 2300
+capture sk-11
+atframe 2340
+settingspage old
+atframe 2380
+info
+atframe 2420
+capture sk-12
+atframe 2460
+postkey Esc
+atframe 2500
+info
+atframe 2600
+info

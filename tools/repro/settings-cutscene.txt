@@ -1,0 +1,38 @@
+# testsaves/playthrough/pt-09-palace-jekhar-joined.sav (the Lenele palace)
+# Round 19 (2026-12-25): the settings key and the agent command do nothing while a cutscene plays, and work after it (writer-cutscene-play.txt).
+#ini ConsoleKeys Numpad1=play_cutscene King-Audience-B
+#ini ConsoleKeys Numpad2=stop_cutscene
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=720
+#ini Display GameWidth=Auto
+atframe 300
+postkey Numpad1
+atframe 420
+info
+atframe 460
+configkey
+atframe 500
+info
+atframe 540
+capture sc-1
+atframe 580
+settingspage 1
+atframe 620
+info
+atframe 660
+postkey Numpad2
+atframe 840
+info
+atframe 880
+configkey
+atframe 920
+info
+atframe 960
+capture sc-2
+atframe 1000
+postkey Esc
+atframe 1040
+info
+atframe 1140
+info

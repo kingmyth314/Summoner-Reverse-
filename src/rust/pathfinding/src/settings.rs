@@ -16,8 +16,46 @@ pub mod win;
 pub mod pages;
 #[path = "settings/display.rs"]
 pub mod display;
+#[cfg(not(test))]
 #[path = "settings/game_page.rs"]
 pub mod game_page;
+/// The unit tests have no game: the pages are never open.
+#[cfg(test)]
+pub mod game_page {
+    pub fn covers() -> bool {
+        false
+    }
+    pub fn is_open() -> bool {
+        false
+    }
+    pub fn request() {}
+    pub fn request_by_agent() {}
+    pub fn log(_: &str) {}
+    pub unsafe fn message(_: u32, _: usize, _: isize) -> bool {
+        false
+    }
+    pub unsafe fn frame() -> bool {
+        false
+    }
+    pub unsafe fn draw() {}
+    pub unsafe fn instead_of_options() -> bool {
+        false
+    }
+    pub unsafe fn old_options() {}
+    pub unsafe fn show(_: &[u8]) {}
+    pub unsafe fn fit() -> alloc::string::String {
+        alloc::string::String::new()
+    }
+}
+#[path = "settings/game_page_model.rs"]
+pub mod game_page_model;
+#[path = "settings/game_page_layout.rs"]
+pub mod game_page_layout;
+#[cfg(not(test))]
+#[path = "settings/game_page_draw.rs"]
+pub mod game_page_draw;
+#[path = "settings/pending.rs"]
+pub mod pending;
 #[path = "settings/main_window.rs"]
 pub mod main_window;
 
@@ -34,7 +72,9 @@ use win::*;
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, RECT};
 use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoA, MonitorFromWindow, COLOR_BTNFACE, MONITORINFO, MONITOR_DEFAULTTONEAREST};
 use windows_sys::Win32::System::LibraryLoader::{GetModuleFileNameA, GetModuleHandleA, GetProcAddress};
-use windows_sys::Win32::System::Threading::{CreateProcessA, PROCESS_INFORMATION, STARTUPINFOA};
+use windows_sys::Win32::System::Threading::{
+    CreateProcessA, GetCurrentProcessId, OpenMutexW, OpenProcess, WaitForSingleObject, PROCESS_INFORMATION, PROCESS_SYNCHRONIZE, STARTUPINFOA,
+};
 use windows_sys::Win32::UI::Controls::{InitCommonControlsEx, ICC_LISTVIEW_CLASSES, INITCOMMONCONTROLSEX};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -120,10 +160,62 @@ pub fn open_window() -> HWND {
     }
 }
 
-/// Starts this exe with -settings (the game's F10). Err: the Windows error number.
-pub fn start() -> Result<(), u32> {
+/// The game again, with the same command line: the new one waits until this one has ended (`-after`). Err: the Windows error number.
+pub fn restart() -> Result<(), u32> {
+    unsafe {
+        let line = CStr::from_ptr(windows_sys::Win32::System::Environment::GetCommandLineA() as *const c_char).to_bytes();
+        start_exe(&again(line, GetCurrentProcessId()))
+    }
+}
+
+/// The words after the program's name, without an older `-after N`, and a new one.
+fn again(line: &[u8], id: u32) -> Vec<u8> {
+    let mut quoted = false;
+    let end = line.iter().position(|&c| {
+        quoted ^= c == b'"';
+        c <= b' ' && !quoted
+    });
+    let words: Vec<&[u8]> = line[end.unwrap_or(line.len())..].split(|c| c.is_ascii_whitespace()).filter(|w| !w.is_empty()).collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < words.len() {
+        if words[i].eq_ignore_ascii_case(b"-after") {
+            i += 2;
+            continue;
+        }
+        out.extend_from_slice(words[i]);
+        out.push(b' ');
+        i += 1;
+    }
+    out.extend_from_slice(format!("-after {id}").as_bytes());
+    out
+}
+
+/// `-after N`: waits until the game that started this one has ended (at most half a minute), for the game runs only once.
+pub unsafe fn wait_for_the_old_one(line: *const u8) {
+    let Some(id) = option(CStr::from_ptr(line as *const c_char).to_bytes(), b"-after") else { return };
+    let p = OpenProcess(PROCESS_SYNCHRONIZE, 0, ini::atoi(id) as u32);
+    if !p.is_null() {
+        WaitForSingleObject(p, 30_000);
+        CloseHandle(p);
+    }
+}
+
+/// Is another copy of the game running that will not let this one start (input_os.rs os_init)?
+unsafe fn game_runs(ini: &ini::Ini) -> bool {
+    static MULTI: ini::Key = ini::Key { section: c"Debug", name: c"MultiInstance" };
+    let name: Vec<u16> = "Volition\0".encode_utf16().collect();
+    let m = OpenMutexW(PROCESS_SYNCHRONIZE, 0, name.as_ptr());
+    if !m.is_null() {
+        CloseHandle(m);
+    }
+    !m.is_null() && ini.int(&MULTI, 0) == 0
+}
+
+/// This exe as a new process.
+fn start_exe(words: &[u8]) -> Result<(), u32> {
     let exe = exe_path();
-    let mut line = [&b"\""[..], &exe[..exe.len() - 1], b"\" -settings\0"].concat();
+    let mut line = [&b"\""[..], &exe[..exe.len() - 1], b"\" ", words, b"\0"].concat();
     unsafe {
         let mut si: STARTUPINFOA = core::mem::zeroed();
         si.cb = size_of::<STARTUPINFOA>() as u32;
@@ -282,6 +374,8 @@ mod tests {
     fn command_line() {
         let w = |s: &CStr| unsafe { wanted(s.as_ptr() as *const u8) };
         assert!(w(c"-settings") && w(c" -window -Settings ") && !w(c"") && !w(c"-settingsx") && !w(c"-dsinit settings"));
+        let again = |s: &str| String::from_utf8(again(s.as_bytes(), 7)).unwrap();
+        assert_eq!([again("\"C:\\my games\\s.exe\" -1024  -eax"), again("s.exe -after 5 -eax"), again("s.exe")], ["-1024 -eax -after 7", "-eax -after 7", "-after 7"]);
         assert_eq!((option(b"-settings -dpi 144", b"-dpi"), option(b"-dpi", b"-dpi"), option(b"-settings", b"-dpi")), (Some(&b"144"[..]), Some(&b""[..]), None));
     }
 }

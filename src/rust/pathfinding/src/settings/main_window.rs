@@ -37,6 +37,7 @@ const CONTROLLER: i32 = 120;
 const FEATURES: i32 = 125;
 const DISPLAY: i32 = 135;
 const CHEATS: i32 = 148;
+const FRIENDLY_FIRE: i32 = 155;
 
 /// The game's own hotkeys: key names in [Game], not remappings. Rows after the actions.
 static HOTKEYS: [&Setting; 2] = [&t::SPEED_KEY, &t::CONFIG_KEY];
@@ -326,6 +327,7 @@ fn load_options(w: HWND) {
     }
     set_checked(w, TENTACLE, UI.ini.int(t::TENTACLE_GRAB.key(), 0) != 0);
     set_text(w, TENTACLE_CHANCE, &UI.ini.str(t::TENTACLE_CHANCE.key(), t::TENTACLE_CHANCE.def, 16));
+    select(w, FRIENDLY_FIRE, t::FRIENDLY_FIRE.row_of(&UI.ini.str(t::FRIENDLY_FIRE.key(), t::FRIENDLY_FIRE.def, 32)).unwrap_or(0));
     *UI.options.borrow_mut() = options(w);
 }
 
@@ -337,6 +339,8 @@ fn options(w: HWND) -> Vec<Value> {
     v.extend(NUMBERS.iter().map(|n| value(n.1.key(), &text(w, n.0, 32))));
     v.push(value(t::TENTACLE_GRAB.key(), if checked(w, TENTACLE) { b"1" } else { b"0" }));
     v.push(value(t::TENTACLE_CHANCE.key(), &text(w, TENTACLE_CHANCE, 16)));
+    let rows = t::FRIENDLY_FIRE.rows();
+    v.push(value(t::FRIENDLY_FIRE.key(), rows[selected(w, FRIENDLY_FIRE).min(rows.len() - 1)].0.as_bytes()));
     v
 }
 
@@ -355,7 +359,7 @@ fn apply_options(w: HWND) {
     let now = options(w);
     let r = save_changed(&UI.ini, &UI.options.borrow(), &now);
     if written(r.map(|_| ())) {
-        status("Options saved. The speed key mode applies at once; the others the next time the game starts.");
+        status("Options saved. The speed key mode and friendly fire apply at once; the others the next time the game starts.");
         *UI.options.borrow_mut() = now;
     }
 }
@@ -398,6 +402,9 @@ fn create(w: HWND) {
     label(w, "Fixes for bugs of the original game:", 770, 125, 230);
     label(w, "always on in this version.", 770, 141, 230);
     button(w, FIXES, "Optional fi&xes...", 770, 162, 120);
+    label(w, t::FRIENDLY_FIRE.label, 770, 206, 90);
+    let rows: Vec<&str> = t::FRIENDLY_FIRE.rows().iter().map(|r| r.1).collect();
+    list(w, FRIENDLY_FIRE, 860, 203, 130, &rows);
     label(w, "Experimental (next game start):", 770, 250, 230);
     check_box(w, TENTACLE, t::TENTACLE_GRAB.label, 770, 268, 230);
     label(w, t::TENTACLE_CHANCE.label, 770, 296, 100);
