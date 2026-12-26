@@ -36,3 +36,12 @@ A and B both need new screens and controls: the shared parts (a list, a slider, 
 - `ai_consider_blind_or_silence` (`0x4bee40`) sets `*out` to its pick before it knows whether blindness or silence fits. When neither fits it returns -1 and `*out` keeps the pick, and `ai_choose_offensive_spell` hands `*out` to the tests after it
   (power leech, death). **Observed** in the code (round 18, fights); whether a spell then really goes to the wrong character is **Unknown**. Into `game-bugs.md` only once seen in the game.
 - G242 and K251 were left as they are on purpose, G240 has no effect: `r18-fights.md`.
+
+## Round 19 A, stage 2: decided by the lead, 2026-12-25 (the owner can change any of it)
+Groundwork: `r19-settings.md` (95 settings in one table, when each applies, the design, a proof page).
+1. **Live:** frame cap, field of view, VSync, render scale and sharpness, window size, window or borderless. **Restart** ("Restart now" button): renderer, anti-aliasing, game resolution and interface size, exclusive full screen, the rest.
+2. F10, F2 and both Options buttons open the pages; the Windows window stays for `-settings`.
+3. The old boxes for anti-aliasing, VSync and multiplayer do nothing in this game and are not on the pages; `summoner.cfg` keeps their bytes.
+4. Play pauses while the pages are open, as the old Options screen does (`options_init` calls `game_pause`).
+5. The pages get the look of the game's own screens (frame, buttons), not a plain black box. The old Options screen's code stays, reachable by the agent, for the golden scenarios.
+Lanes: **pages** (`settings/game_page*.rs`, `ui_core.rs`, the ways in) and **live** (applying display settings while running, the function "apply these, and put them back" that the pages call).
