@@ -222,6 +222,8 @@ function casesOf(file, index) {
     for (let i = 0; i < 13; i++) { const at = off[lib.SECTIONS[i]], old = b.readInt32LE(0x1b0 + 4 * i); x.writeInt32LE(Math.max(0, Math.min(old, len - at))); for (let q = 0; q < 4; q++) faults.push([0x1b0 + 4 * i + q, x[q]]); }
     probe(len, faults);
   }
+  // One section of a negative size, the next one longer by as much: the sum still fits.
+  for (let i = 0; i < 12; i++) { const at = 0x1b0 + 4 * i, one = b.readInt32LE(at), by = one + 1 + n(500); probe(b.length, bytesAt(at, one - by, b.readInt32LE(at + 4) + by)); }
   const spot = [() => n(0x200), () => 0x1b0 + n(52), () => INVT + n(64), () => INVT + 8 + n(4), () => ITEM + n(16), () => LENT + n(0x60), () => LENT + 0x30 + n(4), () => LENT + 0x34 + n(lentSize - 0x34), () => n(b.length)];
   for (let k = 0; k < 150 * some; k++) { const where = pick(spot); probe(b.length, Array.from({ length: pick([1, 1, 2, 4, 20]) }, () => [where(), pick([0, 1, 7, 0x7f, 0x80, 0xff, n(256)])])); }
   return { name, cases };
@@ -284,7 +286,7 @@ await Promise.all(parts.map(async (part, tag) => {
     if (b === "crashed") return;
     const more = { ...k, ...k.more };
     if (more.known) {
-      const said = text(/^no\t([0-9a-f]*)/.exec(a)?.[1]), right = more.skip || (more.rust !== undefined ? said === more.rust && b.startsWith("ok") : said.startsWith(more.rustStarts) || a === b);
+      const said = text(/^no\t([0-9a-f]*)/.exec(a)?.[1]), right = more.skip || (more.rust !== undefined ? said === more.rust && b.startsWith("ok") : said.startsWith(more.rustStarts) || (a === b && a.startsWith("no")));
       if (a !== b) known[more.known] = (known[more.known] ?? 0) + 1;
       if (!right) faults.push({ why: `known difference "${more.known}" came out otherwise`, save: k.save, opened, line: k.line, a, b });
     } else if (a !== b) faults.push({ why: "different answers", save: k.save, opened, line: k.line, a, b });
