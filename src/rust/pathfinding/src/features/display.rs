@@ -22,7 +22,6 @@ static mut LIVE_VSYNC: Option<bool> = None;
 static mut STARTED: bool = false;
 static mut GAME_MIN: f32 = 0.0; // the game's own min frame time and vertical fov, from before the first change
 static mut GAME_FOV: f32 = 0.0;
-static mut OFF_INTERVAL: c_int = 0; // the driver's swap interval before ours
 static mut VSYNC: c_int = 0;
 static mut VSYNC_LOOKED_UP: bool = false;
 static mut SWAP_INTERVAL: Option<SwapInterval> = None;
@@ -60,9 +59,6 @@ unsafe fn vsync_look_up() {
     GET_SWAP_INTERVAL = if q.is_null() { None } else { Some(core::mem::transmute::<*mut c_void, GetSwapInterval>(q)) };
     if SWAP_INTERVAL.is_none() {
         exp_log!(cs!("display: VSync: the driver has no wglSwapIntervalEXT"));
-    }
-    if let Some(g) = GET_SWAP_INTERVAL {
-        OFF_INTERVAL = g();
     }
 }
 
@@ -175,9 +171,11 @@ pub unsafe fn live_vsync(on: bool) -> bool {
     if !wglGetCurrentContext().is_null() {
         vsync_look_up();
         let Some(swap) = SWAP_INTERVAL else { return !on };
-        let want = if on { 1 } else { OFF_INTERVAL };
+        // Off is 0, not what the driver said before we set anything: that is 1 here (Intel Arc), but until the interval is set the driver does not
+        // wait (240 frames a second on a 144 Hz monitor), and once 1 is set it does.
+        let want = on as c_int;
         let ok = swap(want) != 0 && GET_SWAP_INTERVAL.is_none_or(|g| g() == want);
-        exp_log!(cs!("display: VSync: live: wglSwapIntervalEXT(%d): %d (the driver's own interval: %d)"), want, ok as c_int, OFF_INTERVAL);
+        exp_log!(cs!("display: VSync: live: wglSwapIntervalEXT(%d): %d"), want, ok as c_int);
         if !ok {
             return false;
         }
