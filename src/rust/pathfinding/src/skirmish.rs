@@ -95,8 +95,8 @@ mod hooks {
             "change" if in_result => battle::change_setup(),
             "menu" if in_result => battle::to_menu(),
             "again" | "change" | "menu" => out(format!("skirmish {cmd}: no result on the screen")),
-            "play" | "cast" | "castby" | "strike" | "refill" | "near" => super::trial::command(cmd, arg, out),
-            _ => out("skirmish start SETUP | save NAME | list | status | party | end | again | change | menu | play 1/0 | cast SPELL [HANDLE/self] | castby HANDLE SPELL [HANDLE/self] | strike CASTER SPELL TARGET | refill | near [METRES]".into()),
+            "play" | "cast" | "castby" | "strike" | "refill" | "slay" | "near" => super::trial::command(cmd, arg, out),
+            _ => out("skirmish start SETUP | save NAME | list | status | party | end | again | change | menu | play 1/0 | cast SPELL [HANDLE/self] | castby HANDLE SPELL [HANDLE/self] | strike CASTER SPELL TARGET | refill | slay HANDLE | near [METRES]".into()),
         }
     }
 }

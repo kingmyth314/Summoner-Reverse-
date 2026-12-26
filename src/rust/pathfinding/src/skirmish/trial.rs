@@ -119,6 +119,10 @@ pub unsafe fn command(cmd: &str, arg: &str, out: &mut dyn FnMut(String)) {
             crate::object_life::spell::rs_object_life_spell_cast_execute(by.cast(), spell, at, addr_of_mut!(p).cast(), (*t).layer, 0, 0, 0);
             out(format!("skirmish strike {spell}: done"));
         }
+        "slay" => match arg.trim().parse().ok().map(|h| crate::objects::rs_living_from_handle(h) as Ch).filter(|c| !c.is_null()) {
+            Some(c) => _ = crate::char_harm::life::rs_char_harm_add_hp(c.cast(), -1e6, -1, 0, false),
+            None => out("skirmish slay HANDLE".into()),
+        },
         // refill: everybody has all hit points and no status
         "refill" => {
             for c in super::battle::living().into_iter().filter(|&c| super::battle::alive(c)) {
