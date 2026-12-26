@@ -229,13 +229,13 @@ mod features {
     const NUM0: i32 = 460;
 
     static CHECKS: [(i32, &Setting); 5] = [(126, &t::AUTOSAVE), (127, &t::AUTOSAVE_LEVEL), (128, &t::VSYNC), (129, &t::HIRES_INTERFACE), (130, &t::LEVEL_REVERB)];
-    static NUMBERS: [&Setting; 3] = [&t::AUTOSAVE_MINUTES, &t::AUTOSAVE_SLOTS, &t::FRAME_CAP];
+    static NUMBERS: [&Setting; 4] = [&t::AUTOSAVE_MINUTES, &t::AUTOSAVE_SLOTS, &t::FRAME_CAP, &t::QUICKSAVE_SLOTS];
 
     // ---- The script editor: [Editor] Enabled (0 or 1) and Key (a key name). The game's side: host_keys.rs. ----
     const EDITOR_ENABLED_ID: i32 = 500;
     const EDITOR_KEY_ID: i32 = 501;
     const EDITOR_UNDO_ID: i32 = 502;
-    const EDITOR_Y: i32 = 266;
+    const EDITOR_Y: i32 = 294;
 
     fn editor_create(w: HWND) {
         check_box(w, EDITOR_ENABLED_ID, t::EDITOR_ENABLED.label, 10, EDITOR_Y, W - 20);
@@ -367,11 +367,11 @@ mod features {
         values,
         valid,
         extra: editor_extra,
-        saved: "Features saved. They apply the next time the game starts, the script editor at once.",
+        saved: "Features saved. They apply the next time the game starts, the quicksaves and the script editor at once.",
     };
 
     fn create(w: HWND) {
-        label(w, "Read when the game starts. Every feature is off by default.", 10, 10, W - 20);
+        label(w, "Read when the game starts. Every feature but the quicksaves is off by default.", 10, 10, W - 20);
         for (i, c) in CHECKS.iter().enumerate() {
             check_box(w, c.0, c.1.label, 10, 36 + i as i32 * 24, W - 20);
         }

@@ -107,7 +107,10 @@ pub unsafe extern "C" fn rs_tb_ft_file_open(slot: c_int, full_path: *const c_cha
         rel = full_path.add(dl + 1);
     }
     w.name.clear();
-    fmt::word_ft(&mut w.name, MAX_PATH, rel as *const u8, MAX_PATH - 1);
+    // a quicksave gets its own name when it is complete (features/quicksave.rs); the trace names it as the original does
+    let n = strlen(rel);
+    let n = if n > 8 && _strnicmp(rel.add(n - 8), cs!(".sav.tmp"), 8) == 0 { n - 4 } else { MAX_PATH - 1 };
+    fmt::word_ft(&mut w.name, MAX_PATH, rel as *const u8, n);
 }
 
 #[no_mangle]

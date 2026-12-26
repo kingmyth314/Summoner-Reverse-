@@ -25,7 +25,8 @@ static DEAD: [&Setting; 3] = [&t::OLD_ANTIALIAS, &t::OLD_VSYNC, &t::MULTIPLAYER]
 static GATED: [&Setting; 2] = [&t::DAMAGE_DICE, &t::SHADOW_SIZES];
 
 /// A heading before a setting.
-static HEADS: [(&Setting, &str); 14] = [
+static HEADS: [(&Setting, &str); 15] = [
+    (&t::QUICKSAVE_SLOTS, "Quicksave"),
     (&t::AUTOSAVE, "Autosave"),
     (&t::COMBAT_CHAINING, "Play"),
     (&t::RENDERER, "Screen"),
