@@ -173,6 +173,9 @@ pub fn get_map() -> Option<Map> {
         if EXCLUSIVE && MODE_WANTED && cw == (*addr_of!(DM)).dmPelsWidth as i32 + 1 {
             cw -= 1; // exclusive_place's extra column
         }
+        if live_extra(cw) {
+            cw -= 1;
+        }
         if cw <= 0 || ch <= 0 {
             return None;
         }
@@ -202,7 +205,7 @@ fn rect_of(r: &RECT) -> Rect {
 
 unsafe fn window_rect() -> Rect {
     if BORDERLESS {
-        return Rect { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN), bottom: GetSystemMetrics(SM_CYSCREEN) };
+        return Rect { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN) + LIVE_EXTRA as i32, bottom: GetSystemMetrics(SM_CYSCREEN) };
     }
     let mut wa: RECT = core::mem::zeroed();
     SystemParametersInfoA(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut c_void, 0);
@@ -265,6 +268,14 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
 // ---- the window while the game runs (settings/live.rs, round 19) ----
 /// After a change made while there was no picture (minimised): OpenGL's viewport, at the next frame that has one.
 static mut VIEW_DUE: bool = false;
+/// Borderless since a live change under OpenGL: the window is one column wider than the screen, and get_map leaves the column out of the picture.
+/// The driver (Intel Arc) takes over a window that covers exactly the screen at its next SwapBuffers, and a running game lost the keyboard to the
+/// program behind it (13 of 16 changes, 2026-12-25). A start in borderless does not lose it, and stays as it was.
+static mut LIVE_EXTRA: bool = false;
+
+unsafe fn live_extra(cw: i32) -> bool {
+    LIVE_EXTRA && cw == GetSystemMetrics(SM_CXSCREEN) + 1
+}
 
 extern "C" {
     fn rs_gl_backend_set_viewport();
@@ -293,6 +304,9 @@ pub unsafe fn live_client() -> (i32, i32) {
 
 /// The style and the place, as window_setup sets them at the start, but without touching the focus or what is in front.
 pub unsafe fn live_set_window(borderless: bool, w: i32, h: i32) -> bool {
+    if borderless != BORDERLESS {
+        LIVE_EXTRA = borderless && dh_vk_active() == 0;
+    }
     BORDERLESS = borderless;
     WINDOW_W = w;
     WINDOW_H = h;
@@ -783,14 +797,14 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
         let used_w = pure::round_int(lay_w as f64 * m.scale);
         let used_h = pure::round_int(lay_h as f64 * m.scale);
         let used_y = m.off_y + pure::round_int((max_h - lay_h) as f64 * m.scale);
-        if m.off_x > 0 || used_y > 0 || m.menu_shift || m.off_x + used_w < m.cw {
+        if m.off_x > 0 || used_y > 0 || m.menu_shift || m.off_x + used_w < m.cw + LIVE_EXTRA as i32 {
             let mut old = [0f32; 4];
             let scissor = glIsEnabled(GL_SCISSOR_TEST);
             glGetFloatv(GL_COLOR_CLEAR_VALUE, old.as_mut_ptr());
             glClearColor(0.0, 0.0, 0.0, 1.0);
             glEnable(GL_SCISSOR_TEST);
             clear_rect(0, 0, m.off_x, m.ch);
-            clear_rect(m.off_x + used_w, 0, m.cw - m.off_x - used_w, m.ch);
+            clear_rect(m.off_x + used_w, 0, m.cw + LIVE_EXTRA as i32 - m.off_x - used_w, m.ch);
             clear_rect(0, 0, m.cw, used_y);
             clear_rect(0, used_y + used_h, m.cw, m.ch - used_y - used_h);
             if scissor == 0 {
