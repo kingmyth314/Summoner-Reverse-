@@ -222,6 +222,14 @@ pub static FRIENDLY_FIRE: Setting = ini(key!("Game", "FriendlyFire"), Kind::Word
 pub static QUICKSAVE_SLOTS: Setting = ini(key!("Game", "QuicksaveSlots"), Kind::Int { lo: 1, hi: 10, step: 1, zero: false }, "3", Game, Now,
     "Quicksave files in turn (1-10; 1 = as the original game):", "Quicksave files", "Used in turn, the oldest is replaced. Quick load takes the newest. 1 is the original game.");
 
+/// The item window reads it each time it opens (round 20).
+pub static ITEM_COMPARISON: Setting = ini(key!("Game", "ItemComparison"), Kind::Switch, "1", Game, Now,
+    "Compare an item with the one worn", "Item comparison", "The item window also shows what the chosen hero wears there, and the difference.");
+
+/// Held, it shows names; read once a second (round 20).
+pub static LOOT_KEY: Setting = ini(key!("Game", "LootKey"), Kind::KeyName, "V", Controls, Now,
+    "Show names of things to take (hold)", "Show loot key", "Hold it to see the names of bags, gold, chests and crates nearby.");
+
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 
 /// Not in the window.
@@ -357,10 +365,10 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 69] = [
+static SINGLES: [&Setting; 71] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
-    &CONTAINER_RANGE, &MULTIPLAYER,
+    &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
@@ -369,7 +377,7 @@ static SINGLES: [&Setting; 69] = [
     // Sound
     &SFX_VOLUME, &MUSIC_VOLUME, &EAX, &LEVEL_REVERB, &SOUND_CARD,
     // Controls
-    &SPEED_KEY, &SPEED_MODE, &SPEED_FACTOR, &CONFIG_KEY, &CAMERA_SPEED, &INVERT_CAMERA,
+    &SPEED_KEY, &SPEED_MODE, &SPEED_FACTOR, &CONFIG_KEY, &LOOT_KEY, &CAMERA_SPEED, &INVERT_CAMERA,
     // Controller
     &PAD_ENABLED,
     // Extras
@@ -437,7 +445,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 98);
+        assert_eq!(seen.len(), 100);
     }
 
     #[test]

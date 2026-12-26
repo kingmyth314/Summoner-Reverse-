@@ -68,6 +68,11 @@ unsafe fn draw_dy() -> c_int {
     if exp_ws_clip_shifted != 0 { 0 } else { st().dy() }
 }
 
+/// The shift of the interface's drawing now, for our own drawing with calls that have no `ui_gr_` form (round 20: scaled texts).
+pub unsafe fn draw_shift() -> (c_int, c_int) {
+    (draw_dx(), draw_dy())
+}
+
 #[export_name = "_Z17exp_ws_full_panelv"]
 pub unsafe extern "C" fn exp_ws_full_panel() -> bool {
     st().any() && st().full_panel()
