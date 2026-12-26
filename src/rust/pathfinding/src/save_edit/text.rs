@@ -153,3 +153,58 @@ pub fn float_text(f: f32) -> Text {
     }
     out.into_bytes()
 }
+
+/// Numbers by name hash. Its own small table, because the ones of `alloc` have panics inside (never reached, but
+/// tools/saveedit-compare.mjs shows that the engine has none at all).
+#[derive(Clone, Debug, Default)]
+pub struct ByHash {
+    /// A power of two of them, at most half in use.
+    slots: Vec<Option<(u32, i64)>>,
+    used: usize,
+}
+
+impl ByHash {
+    fn places(&self, key: u32) -> impl Iterator<Item = usize> {
+        let mask = self.slots.len().wrapping_sub(1);
+        let first = (key.wrapping_mul(0x9e37_79b1) >> 7) as usize;
+        (0..self.slots.len()).map(move |i| first.wrapping_add(i) & mask)
+    }
+    pub fn get(&self, key: u32) -> Option<i64> {
+        for at in self.places(key) {
+            match self.slots.get(at) {
+                Some(Some((k, v))) if *k == key => return Some(*v),
+                Some(Some(_)) => {}
+                _ => return None,
+            }
+        }
+        None
+    }
+    pub fn has(&self, key: u32) -> bool {
+        self.get(key).is_some()
+    }
+    /// True when the key is new.
+    pub fn set(&mut self, key: u32, value: i64) -> bool {
+        if self.used >= self.slots.len() / 2 {
+            let mut more = Vec::new();
+            more.resize(self.slots.len().saturating_mul(2).max(64), None);
+            for (k, v) in core::mem::replace(&mut self.slots, more).into_iter().flatten() {
+                self.place(k, v);
+            }
+        }
+        let new = self.place(key, value);
+        self.used = self.used.saturating_add(new as usize);
+        new
+    }
+    fn place(&mut self, key: u32, value: i64) -> bool {
+        for at in self.places(key) {
+            if let Some(slot) = self.slots.get_mut(at) {
+                let new = slot.is_none();
+                if new || slot.is_some_and(|(k, _)| k == key) {
+                    *slot = Some((key, value));
+                    return new;
+                }
+            }
+        }
+        false
+    }
+}

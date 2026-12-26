@@ -4,8 +4,7 @@
 //! level and the quests, `<level>.tbl` the automap layers (they lie between the flags and the variables, so without them no flag
 //! can be placed). The item and flag names are the same in all three languages of the game (checked 2026-12-26); only which
 //! `#<language>` section is read depends on the language.
-use super::text::{all_digits, cat, digits, name_hash, same_name, trim, Text};
-use alloc::collections::{BTreeMap, BTreeSet};
+use super::text::{all_digits, cat, digits, name_hash, same_name, trim, ByHash, Text};
 use alloc::vec::Vec;
 
 pub const LEVEL_COUNT: usize = 51;
@@ -67,7 +66,7 @@ pub struct Quest {
 pub struct Tables {
     /// None: items.tbl was not there, so items have no names and cannot be changed.
     items: Option<Vec<ItemDef>>,
-    item_at: BTreeMap<u32, usize>,
+    item_at: ByHash,
     /// False: no events.tbl, so there are no story flags.
     pub have_events: bool,
     /// Always LEVEL_COUNT of them.
@@ -92,7 +91,7 @@ impl Tables {
     pub fn empty() -> Tables {
         Tables {
             items: None,
-            item_at: BTreeMap::new(),
+            item_at: ByHash::default(),
             have_events: false,
             levels: (0..LEVEL_COUNT).map(|_| LevelDef::default()).collect(),
             quests: Vec::new(),
@@ -135,7 +134,7 @@ impl Tables {
     /// The items as the game holds them in memory (item_types: name and charge_effect's max_charges, 0 without one).
     pub fn set_items<'a>(&mut self, items: impl Iterator<Item = (&'a [u8], i32)>) {
         self.items = Some(Vec::new());
-        self.item_at.clear();
+        self.item_at = ByHash::default();
         for (name, charges) in items {
             if let Some(d) = self.item_named(name) {
                 d.charges = charges;
@@ -157,7 +156,7 @@ impl Tables {
         self.items.as_deref().unwrap_or(&[])
     }
     pub fn item(&self, hash: u32) -> Option<&ItemDef> {
-        self.items().get(*self.item_at.get(&hash)?)
+        self.items().get(usize::try_from(self.item_at.get(hash)?).ok()?)
     }
     pub fn level(&self, i: usize) -> Option<&LevelDef> {
         self.levels.get(i)
@@ -167,13 +166,18 @@ impl Tables {
     fn item_named(&mut self, name: &[u8]) -> Option<&mut ItemDef> {
         let items = self.items.as_mut()?;
         let hash = name_hash(name);
-        let at = *self.item_at.entry(hash).or_insert(items.len());
         let new = ItemDef { hash, name: name.to_vec(), charges: 0 };
-        match items.get_mut(at) {
-            Some(d) => *d = new,
-            None => items.push(new),
-        }
-        items.get_mut(at)
+        let at = match self.item_at.get(hash) {
+            Some(at) => usize::try_from(at).ok()?,
+            None => {
+                self.item_at.set(hash, items.len() as i64);
+                items.push(new.clone());
+                items.len().checked_sub(1)?
+            }
+        };
+        let d = items.get_mut(at)?;
+        *d = new;
+        Some(d)
     }
 
     /// items.tbl. False without a section for the language.
@@ -181,7 +185,7 @@ impl Tables {
         let all = tokens(text);
         let Some(mut t) = section(&all, language) else { return false };
         self.items = Some(Vec::new());
-        self.item_at.clear();
+        self.item_at = ByHash::default();
         let mut current: Option<u32> = None;
         while let [word, rest @ ..] = t {
             t = rest;
@@ -200,7 +204,7 @@ impl Tables {
                 let end = rest.iter().position(|w| w.quoted || w.is(b"Effect:")).unwrap_or(rest.len());
                 if let Some([effect, spell, n, ..]) = rest.get(end..) {
                     if effect.is(b"Effect:") && spell.quoted && !n.quoted && all_digits(n.text) {
-                        let at = current.and_then(|h| self.item_at.get(&h).copied());
+                        let at = current.and_then(|h| self.item_at.get(h)).and_then(|at| usize::try_from(at).ok());
                         if let (Some(at), Some(items), Some(n)) = (at, self.items.as_mut(), digits(n.text)) {
                             if let Some(d) = items.get_mut(at) {
                                 d.charges = i32::try_from(n).unwrap_or(i32::MAX);
@@ -223,7 +227,7 @@ impl Tables {
         }
         self.quests.clear();
         // A name counts once over all levels; a float is dropped when an int has its name, but not remembered itself.
-        let (mut known_flags, mut known_ints) = (BTreeSet::new(), BTreeSet::new());
+        let (mut known_flags, mut known_ints) = (ByHash::default(), ByHash::default());
         let mut level: Option<usize> = None;
         let mut stopped = false;
         while let [word, rest @ ..] = t {
@@ -248,15 +252,15 @@ impl Tables {
             let (Some(name), Some(l)) = (string, level.and_then(|i| self.levels.get_mut(i))) else { continue };
             let hash = name_hash(name);
             if word.is(b"+Flag:") {
-                if known_flags.insert(hash) {
+                if known_flags.set(hash, 1) {
                     l.flags.push(FlagDef { hash, name: name.to_vec() });
                 }
             } else if word.is(b"+Int:") {
-                if known_ints.insert(hash) {
+                if known_ints.set(hash, 1) {
                     l.ints = l.ints.saturating_add(1);
                 }
             } else if word.is(b"+Float:") {
-                if !known_ints.contains(&hash) {
+                if !known_ints.has(hash) {
                     l.floats = l.floats.saturating_add(1);
                 }
             } else {

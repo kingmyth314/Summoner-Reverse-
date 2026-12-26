@@ -162,9 +162,15 @@ pub fn apply(save: &Save, t: &Tables, ops: &[Op]) -> Outcome<Edited> {
     if ops.iter().all(|o| o.kind == OpKind::Member) {
         return refuse(&[b"no edits given"]);
     }
-    for kind in [OpKind::Desc, OpKind::Gold] {
-        if ops.iter().filter(|o| o.kind == kind).count() > 1 {
-            return refuse(&[b"--", kind.name().as_bytes(), b" given twice"]);
+    let (mut desc, mut gold) = (false, false);
+    for o in ops {
+        let before = match o.kind {
+            OpKind::Desc => &mut desc,
+            OpKind::Gold => &mut gold,
+            _ => continue,
+        };
+        if core::mem::replace(before, true) {
+            return refuse(&[b"--", o.kind.name().as_bytes(), b" given twice"]);
         }
     }
     let types = save.item_types().map_err(Refused::same)?;

@@ -3,8 +3,7 @@
 use super::edit::{apply, check_description, check_whole, no_skill_points, stat_bytes, Edited, Op, OpKind};
 use super::layout::{member_label, Block, Header, Member, Save, Stat, MAX_MEMBERS, SKILL_COUNT};
 use super::tables::{ItemDef, Tables, LEVEL_COUNT, LEVEL_NAMES};
-use super::text::{cat, digits, float_text, hex8, num, trim, usable_name, Refused, Text};
-use alloc::collections::{BTreeMap, BTreeSet};
+use super::text::{cat, digits, float_text, hex8, num, trim, usable_name, ByHash, Refused, Text};
 use alloc::rc::Rc;
 use alloc::vec::Vec;
 
@@ -126,8 +125,12 @@ impl State {
     fn held(&self, hash: u32) -> i64 {
         self.items.iter().find(|r| r.hash == hash).map_or(0, |r| r.count)
     }
-    fn counts(&self) -> BTreeMap<u32, i64> {
-        self.items.iter().map(|r| (r.hash, r.count)).collect()
+    fn counts(&self) -> ByHash {
+        let mut out = ByHash::default();
+        for r in &self.items {
+            out.set(r.hash, r.count);
+        }
+        out
     }
 }
 
@@ -137,7 +140,7 @@ pub struct Document {
     header: Header,
     party: Vec<Member>,
     types: Vec<u32>,
-    known_types: BTreeSet<u32>,
+    known_types: ByHash,
     /// Entries of the inventory at 0 charges whose item has some.
     empty_items: usize,
     repair: bool,
@@ -158,12 +161,15 @@ impl Document {
         party.truncate(MAX_MEMBERS);
 
         let mut items: Vec<Row> = Vec::new();
-        let mut at = BTreeMap::new();
+        let mut at = ByHash::default();
         for e in &inventory.entries {
-            let i = *at.entry(e.hash).or_insert(items.len());
-            match items.get_mut(i) {
+            let row = at.get(e.hash).and_then(|i| items.get_mut(usize::try_from(i).ok()?));
+            match row {
                 Some(r) => r.count = r.count.saturating_add(e.count),
-                None => items.push(Row { hash: e.hash, count: e.count }),
+                None => {
+                    at.set(e.hash, items.len() as i64);
+                    items.push(Row { hash: e.hash, count: e.count });
+                }
             }
         }
         let empty = |hash: u32| tables.item(hash).is_some_and(|d| d.charges > 0);
@@ -189,11 +195,15 @@ impl Document {
             items,
             flags,
         };
+        let mut known_types = ByHash::default();
+        for t in &types {
+            known_types.set(*t, 1);
+        }
         Ok(Document {
             save,
             header,
             party,
-            known_types: types.iter().copied().collect(),
+            known_types,
             types,
             empty_items,
             repair: false,
@@ -267,10 +277,10 @@ impl Document {
             Group::Skills(member) => (0..SKILL_COUNT).map(|id| Field::Skill { member, id }).collect(),
             Group::Inventory => {
                 let (was, is) = (self.before.counts(), self.now.counts());
-                let gone = self.before.items.iter().filter(|r| !is.contains_key(&r.hash));
+                let gone = self.before.items.iter().filter(|r| !is.has(r.hash));
                 let rows = self.now.items.iter().chain(gone);
                 return rows.map(|r| {
-                    self.item_info(r.hash, is.get(&r.hash).copied().unwrap_or(0), was.get(&r.hash).copied().unwrap_or(0))
+                    self.item_info(r.hash, is.get(r.hash).unwrap_or(0), was.get(r.hash).unwrap_or(0))
                 }).collect();
             }
             Group::Flags(level) => {
@@ -387,10 +397,10 @@ impl Document {
     /// The item types that can be added: those the save knows, each once, in the save's order.
     pub fn addable_items(&self) -> Vec<ItemChoice> {
         let held = self.now.counts();
-        let mut seen = BTreeSet::new();
+        let mut seen = ByHash::default();
         let choice = |hash: &u32| {
-            let d = self.item_name(*hash).ok().filter(|_| seen.insert(*hash))?;
-            let held = held.get(hash).copied().unwrap_or(0);
+            let d = self.item_name(*hash).ok().filter(|_| seen.set(*hash, 1))?;
+            let held = held.get(*hash).unwrap_or(0);
             Some(ItemChoice { hash: *hash, name: d.name.clone(), held, only_one: d.charges > 1 })
         };
         self.types.iter().filter_map(choice).collect()
@@ -398,7 +408,7 @@ impl Document {
 
     /// The item when an edit can name it, else why not.
     fn item_name(&self, hash: u32) -> Result<&ItemDef, &'static str> {
-        if !self.known_types.contains(&hash) {
+        if !self.known_types.has(hash) {
             return Err(NOT_A_TYPE);
         }
         self.tables.item(hash).filter(|d| usable_name(&d.name)).ok_or(NO_NAME)
@@ -531,10 +541,10 @@ impl Document {
         }
         // The save's own items in their order, then the new ones.
         let (was, is) = (a.counts(), b.counts());
-        let new = b.items.iter().filter(|r| !was.contains_key(&r.hash));
+        let new = b.items.iter().filter(|r| !was.has(r.hash));
         for r in a.items.iter().chain(new) {
-            let count = is.get(&r.hash).copied().unwrap_or(0);
-            if was.get(&r.hash).copied().unwrap_or(0) != count {
+            let count = is.get(r.hash).unwrap_or(0);
+            if was.get(r.hash).unwrap_or(0) != count {
                 if let Ok(d) = self.item_name(r.hash) {
                     push(OpKind::SetItemCount, cat(&[&d.name, b"=", &num(count)]));
                 }
