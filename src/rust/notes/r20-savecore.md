@@ -1,7 +1,7 @@
 # Round 20, savecore: the save editor's engine in Rust (2026-12-26)
 
 `src/rust/pathfinding/src/save_edit/` is `src/saveeditor/saveedit.c` and `saveeditor_model.c` in Rust, for a screen inside the game.
-Nothing in the game calls it yet. The C editor is unchanged and stays the reference. The save format: `docs/sum-exe/savegame.md`.
+The screen that uses it: [r20-saveedit.md](r20-saveedit.md). The C editor is unchanged and stays the reference. The save format: `docs/sum-exe/savegame.md`.
 
 | File | Contents |
 |---|---|
