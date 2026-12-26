@@ -1,11 +1,12 @@
 // The save editor's Rust engine (src/rust/pathfinding/src/save_edit) against the C engine (src/saveeditor), without the game.
-//   node tools/saveedit-compare.mjs [--tables FILE.vpp] [--out DIR] [--seed N] [--saves N] [--only TEXT] [--quick] [--no-build]
+//   node tools/saveedit-compare.mjs [--tables FILE.vpp] [--out DIR] [--seed N] [--saves N] [--only TEXT] [--quick] [--no-build] [--limit SECONDS]
 //     --tables  the game's tables.vpp (default Summoner/tables.vpp of this checkout); --out  where the case files go (default build/saveedit-compare)
 //     --saves   only the first N saves; --only  only saves whose path contains TEXT; --quick  a tenth of the random cases; --no-build  the programs of the last run
 // Needs CLANG_DIR (llvm-mingw's bin) and cargo. Two small programs (tools/saveedit-compare/) run the same case file, made here with a third
 // reader of saves, tools/lib/savedata.mjs; their answers must be the same line for line: the bytes changed, the log, or the reason of the refusal.
 //   1. the tables and every value read from every save of testsaves/;
 //   2. every field at its lowest, a middle and its highest value, and just outside; every item type, every story flag; the option texts;
+//      the same on saves made up from each one: every quest in the journal, odd inventories;
 //   3. long random sequences of edits, the engine's and the document's; some are written as files, which are compared whole;
 //   4. damaged saves: cut at many lengths, random bytes wrong. The Rust runs with overflow checks and a time limit. A crash of the C is
 //      counted, not compared;
@@ -168,9 +169,28 @@ function casesOf(file, index) {
   for (let k = 0; k < 60 * some; k++) { const file = k < 2 ? to() : null; E(ops(k % 3 === 2), { file }, file ?? "-"); }
   for (let k = 0; k < 60 * some; k++) { const file = k < 2 ? to() : null; D(sets(), { file }, file ?? "-"); }
 
-  // 4. damaged
+  // Saves made up from this one, for what no test save has: every quest in the journal; inventories with the same item twice, with
+  // items without a name, charges 0, and counts from the lowest to the highest number.
   const off = lib.sectionOffsets(b), places = Object.values(off).filter(Number.isFinite), LENT = off.le, INVT = off.inv, ITEM = off.items;
   const lentSize = b.readInt32LE(0x1b0 + 5 * 4);
+  const bytesAt = (at, ...words) => words.flatMap((w, i) => { const x = Buffer.alloc(4); x.writeInt32LE(w | 0); return [...x].map((v, q) => [at + 4 * i + q, v]); });
+  const made = (faults) => { add(`B\t${b.length}\t${faults.map(([a, v]) => `${a}:${v}`).join(",")}`); add("P"); };
+  made(Array.from({ length: b.readInt32LE(0x1b0 + 4 * 8) }, (_, i) => [off.quest_flag + i, 255]));
+  for (const f of flags) if (n(4) === 0 || tables.quests.some((q) => q.invalidate && lib.nameHash(q.invalidate) === lib.nameHash(f.name))) { E([["flag", `${f.li}:${f.name}=1`]]); D([`flag:${f.li}:${f.i}:1`]); }
+  D(flags.map((f) => `flag:${f.li}:${f.i}:1`));
+  for (let k = 0; k < 6; k++) {
+    const size = k === 5 ? lib.INVT_MAX_ENTRIES : 1 + n(40), few = Array.from({ length: 1 + n(size) }, () => pick(types)), kept = [];
+    const entries = Array.from({ length: size }, () => { const h = n(20) === 0 ? n(4294967296) : pick(few); kept.push(h); return [h, pick([1, 1, 2, 5, 0, -1, n(1000), 2147483647, -2147483648]), pick([0, 0, -1, 1, n(50)])]; });
+    made([...bytesAt(INVT + 4, pick(I32)), ...bytesAt(INVT + 8, size, ...entries.flat(), 12 * size + 16)]);
+    E([["fix-charges", ""]]); E([["fix-charges", ""], ["gold", 1]]);
+    for (const h of [...new Set(kept)].slice(0, 40)) {
+      const nm = itemName(h);
+      D([`item:${h8(h)}:3`]); D([`item:${h8(h)}:0`]); D([`add:${h8(h)}:7`]);
+      if (nm) for (const [o, v] of [["add-item", ""], ["add-item", "=2147483647"], ["remove-item", ""], ["remove-item", "=1"], ["remove-item", "=6"], ["set-item-count", "=0"], ["set-item-count", "=1"], ["set-item-count", "=9"]]) E([[o, nm + v]]);
+    }
+  }
+
+  // 4. damaged
   const probe = (len, faults) => {
     // What the file says, to know whether the Rust is stricter on purpose: a negative section size; living records past their section.
     const x = Buffer.from(b.subarray(0, len));
@@ -208,7 +228,7 @@ function casesOf(file, index) {
 }
 
 // ---- running -----------------------------------------------------------------------------------------------------------------
-const LIMIT = 240000;
+const LIMIT = 1000 * Number(arg("--limit", 240));
 const run = (exe, caseFile, answers) => new Promise((done) => {
   const fd = openSync(answers, "w");
   let err = "", timedOut = false;

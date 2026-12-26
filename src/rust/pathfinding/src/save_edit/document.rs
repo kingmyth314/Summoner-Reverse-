@@ -467,11 +467,15 @@ impl Document {
         Ok(())
     }
 
-    fn set_item(&mut self, hash: u32, count: i64) -> Result<(), Refused> {
-        if let Err(why) = self.item_name(hash) {
+    fn check_item(&self, hash: u32) -> Result<(), Refused> {
+        self.item_name(hash).map(|_| ()).map_err(|why| {
             let engine = cat(&[b"item ", &hex8(hash), b" has no usable name in the tables, so its count cannot be changed"]);
-            return Err(Refused::new(engine, cat(&[why.as_bytes()])));
-        }
+            Refused::new(engine, cat(&[why.as_bytes()]))
+        })
+    }
+
+    fn set_item(&mut self, hash: u32, count: i64) -> Result<(), Refused> {
+        self.check_item(hash)?;
         if count == 0 {
             self.now.items.retain(|r| r.hash != hash);
         } else if let Some(r) = self.now.items.iter_mut().find(|r| r.hash == hash) {
@@ -487,6 +491,7 @@ impl Document {
         if !(1..=i32::MAX as i64).contains(&count) {
             return Err(Refused::same(cat(&[b"The number to add is a whole number from 1 to 2147483647."])));
         }
+        self.check_item(hash)?;
         let total = self.now.held(hash).saturating_add(count);
         if !(0..=i32::MAX as i64).contains(&total) {
             return Err(Refused::same(cat(&[b"Cannot add that many (a count is at most 2147483647)."])));
