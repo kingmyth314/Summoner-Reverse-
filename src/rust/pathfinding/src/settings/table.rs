@@ -280,6 +280,10 @@ pub static EDITOR_ENABLED: Setting = ini(key!("Editor", "Enabled"), Kind::Switch
 pub static EDITOR_KEY: Setting = ini(key!("Editor", "Key"), Kind::KeyName, "ScrollLock", Extras, Now,
     "Key that opens and closes it (key name; applies at once):", "Script editor key", "Opens and closes the script editor in play.");
 
+/// Read when the Load screen reads its list. Not in the window.
+pub static SAVE_EDITOR: Setting = ini(key!("Game", "SaveEditor"), Kind::Switch, "0", Extras, Now,
+    "", "Save editor", "The Load screen gets \"Edit a copy\". It writes a new save and never changes the old one.");
+
 // ---- [Mods] --------------------------------------------------------------------------------------------------------------------------------
 
 /// Not in the window: which mods, and their order, is [Mods] Active (mods/disk.rs).
@@ -367,7 +371,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 71] = [
+static SINGLES: [&Setting; 72] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
@@ -385,6 +389,7 @@ static SINGLES: [&Setting; 71] = [
     // Extras
     &FIXES_ENABLED, &BOSS_HEIGHT, &CLICK_RADIUS, &DAMAGE_DICE, &SHADOW_SIZES, &TENTACLE_GRAB, &TENTACLE_CHANCE, &EDITOR_ENABLED, &EDITOR_KEY,
     &MODS_ENABLED,
+    &SAVE_EDITOR,
 ];
 static CHEATS: [&Setting; 5] = [&XP_MULTIPLIER, &GOLD_KEY, &GOLD_AMOUNT, &SKILL_KEY, &SKILL_AMOUNT];
 
@@ -447,7 +452,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 100);
+        assert_eq!(seen.len(), 101);
     }
 
     #[test]

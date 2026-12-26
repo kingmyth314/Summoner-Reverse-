@@ -35,4 +35,4 @@ pub use tables::{find_level, FlagDef, ItemDef, LevelDef, Quest, Tables, LEVEL_CO
 pub use text::{name_hash, Refused, Text};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

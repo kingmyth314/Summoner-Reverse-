@@ -78,6 +78,11 @@ pub unsafe fn layout_for(s: &Screen, st: &State) -> Layout {
     l
 }
 
+/// The bytes of a text for the game's fonts, which are Latin-1.
+fn glyphs(s: &str) -> Vec<u8> {
+    s.chars().map(|c| u8::try_from(c).unwrap_or(b'?')).collect()
+}
+
 struct Pen {
     scale: f32,
     fh: i32,
@@ -86,7 +91,7 @@ struct Pen {
 impl Pen {
     unsafe fn width(&self, s: &str) -> i32 {
         let (mut w, mut h) = (0, 0);
-        gr_get_string_size(&mut w, &mut h, z(s.as_bytes()).as_ptr() as _, -1, -1);
+        gr_get_string_size(&mut w, &mut h, z(&glyphs(s)).as_ptr() as _, -1, -1);
         (w as f32 * self.scale + 0.9) as i32
     }
     unsafe fn color(&self, c: Color) {
@@ -94,7 +99,7 @@ impl Pen {
     }
     unsafe fn big(&self, x: i32, y: i32, s: &str, c: Color, by: f32) {
         self.color(c);
-        gr_string_scaled(x as f32, y as f32, z(s.as_bytes()).as_ptr() as _, self.scale * by, gr_string_mode);
+        gr_string_scaled(x as f32, y as f32, z(&glyphs(s)).as_ptr() as _, self.scale * by, gr_string_mode);
     }
     unsafe fn text(&self, x: i32, y: i32, s: &str, c: Color) {
         self.big(x, y, s, c, 1.0);

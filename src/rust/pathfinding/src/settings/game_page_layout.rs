@@ -146,7 +146,8 @@ mod tests {
     #[test]
     fn everything_inside_the_panel_and_apart() {
         for (w, h, fh) in [(640, 480, 14), (800, 600, 17), (1024, 768, 22), (1366, 768, 22), (2732, 1536, 44), (3440, 1536, 44)] {
-          for (shares, buttons) in [(&SETTINGS_TABS[..], 3), (&SETTINGS_TABS[..6], 3), (&crate::skirmish::edit::TAB_SHARES[..], crate::skirmish::edit::BUTTONS.len())] {
+          for (shares, buttons) in [(&SETTINGS_TABS[..], 3), (&SETTINGS_TABS[..6], 3), (&crate::skirmish::edit::TAB_SHARES[..], crate::skirmish::edit::BUTTONS.len()),
+                                  (&crate::save_screen::edit::TAB_SHARES[..], crate::save_screen::edit::BUTTONS.len())] {
             let l = Layout::new(w, h, fh, shares, buttons);
             let inside = |r: Rect| r.x >= l.panel.x && r.y >= l.panel.y && r.x + r.w <= l.panel.x + l.panel.w && r.y + r.h <= l.panel.y + l.panel.h;
             assert!(l.panel.x >= 0 && l.panel.y >= 0 && l.panel.x + l.panel.w <= w && l.panel.y + l.panel.h <= h);

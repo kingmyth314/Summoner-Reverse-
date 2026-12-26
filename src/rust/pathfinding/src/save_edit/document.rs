@@ -571,6 +571,31 @@ impl Document {
         out
     }
 
+    /// The fields whose value is another than the opened save's, in the order of `ops`.
+    pub fn changed_fields(&self) -> Vec<Field> {
+        let (a, b) = (&self.before, &self.now);
+        let mut out = Vec::new();
+        if a.description != b.description {
+            out.push(Field::Description);
+        }
+        if a.gold != b.gold {
+            out.push(Field::Gold);
+        }
+        for member in 0..self.party.len() {
+            out.extend(Stat::ALL.into_iter().filter(|s| a.stat(member, *s) != b.stat(member, *s)).map(|stat| Field::Stat { member, stat }));
+            out.extend((0..SKILL_COUNT).filter(|id| a.skill(member, *id) != b.skill(member, *id)).map(|id| Field::Skill { member, id }));
+        }
+        let (was, is) = (a.counts(), b.counts());
+        let new = b.items.iter().filter(|r| !was.has(r.hash));
+        let other = |r: &&Row| was.get(r.hash).unwrap_or(0) != is.get(r.hash).unwrap_or(0);
+        out.extend(a.items.iter().chain(new).filter(other).map(|r| Field::Item(r.hash)));
+        for level in 0..b.flags.len() {
+            let n = b.flags.get(level).map_or(0, Vec::len);
+            out.extend((0..n).filter(|i| a.flag(level, *i) != b.flag(level, *i)).map(|index| Field::Flag { level, index }));
+        }
+        out
+    }
+
     /// How many changes a new save would have.
     pub fn changes(&self) -> usize {
         self.ops().iter().filter(|o| o.kind != OpKind::Member).count()
