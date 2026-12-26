@@ -98,6 +98,7 @@ pub fn story_rests() -> bool { false }
 #[cfg(not(test))]
 pub use game::*;
 #[cfg(not(test))]
+#[allow(static_mut_refs, clashing_extern_declarations)] // (the declarations are checked by tools/extern-check.mjs)
 mod game {
     use super::*;
     use crate::editor_shared as es;
@@ -325,7 +326,7 @@ mod game {
         let l = g!(LIST);
         ui_listbox_ctor(l);
         es::ui_listbox_create(l.cast(), w.cast(), 0xa, 0xa, 0x1a8, 0x118, 0, 0, 1, 0x42, false);
-        wr::<usize>(l, UI_CALLBACK, list_cb as usize);
+        wr::<usize>(l, UI_CALLBACK, list_cb as unsafe extern "C" fn(i32, i32) -> bool as usize);
         for (b, x, id, t, key, cb) in [(g!(OPEN), 0x14e, 2, c"Open", KEY_ENTER, open_cb as unsafe extern "C" fn(i32, i32) -> bool), (g!(CANCEL), 0x18b, 3, c"Cancel", KEY_ESC, cancel_cb)] {
             ui_button_ctor(b);
             eu::small_button(b, w, x, 0x128, 0x37, id, t, key, cb);

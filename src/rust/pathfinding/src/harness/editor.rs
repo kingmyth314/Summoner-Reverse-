@@ -82,7 +82,7 @@ extern "C" {
     static mut level_ambients: u8;
     static mut game_flags: i32;
     #[link_name = "rs_ui_widgets_ib_set_text"] fn ib_set_text(b: P, s: *const c_char) -> i32;
-    #[link_name = "rs_ui_widgets_cb_set_checked"] fn cb_set_checked(b: P, on: bool);
+    #[link_name = "rs_ui_widgets_cb_set_checked"] fn cb_set_checked(b: *mut c_void, on: bool);
     #[link_name = "rs_ls_common_lc_entry_add"] fn lc_entry_add(l: P);
     #[link_name = "rs_ls_common_lc_entry_exists"] fn lc_entry_exists(l: P) -> bool;
     #[link_name = "rs_ls_common_level_ambient_find_at"] fn ambient_find_at(p: *const f32) -> i32;
@@ -266,7 +266,7 @@ unsafe fn act(kind: &str, a: u32, b: u32) -> bool {
             if b % 5 == 0 {
                 es::ui_listbox_clear_selection(g!(script_editor_door_close_sound_listbox).cast());
             }
-            cb_set_checked(g!(script_editor_door_locked_checkbox), b % 2 == 0);
+            cb_set_checked(g!(script_editor_door_locked_checkbox).cast(), b % 2 == 0);
             set_text(g!(script_editor_door_skill_inputbox), &format!("{}", b % 100));
             es::script_editor_door_ok(PRESSED, id(g!(script_editor_door_ok_button)));
         }
@@ -285,7 +285,7 @@ unsafe fn act(kind: &str, a: u32, b: u32) -> bool {
                 es::script_editor_door_lock_remove_cb(PRESSED, id(g!(script_editor_door_lock_remove_button)));
             } else {
                 set_text(g!(script_editor_door_lock_item_inputbox), &format!("Text {b}"));
-                cb_set_checked(g!(script_editor_door_lock_give_checkbox), b % 3 == 0);
+                cb_set_checked(g!(script_editor_door_lock_give_checkbox).cast(), b % 3 == 0);
                 set_text(g!(script_editor_door_lock_value_inputbox), &format!("{}", b % 500));
                 es::script_editor_door_lock_ok_cb(PRESSED, id(g!(script_editor_door_lock_ok_button)));
             }
@@ -297,7 +297,7 @@ unsafe fn act(kind: &str, a: u32, b: u32) -> bool {
             let radios = [g!(script_editor_creature_friendly_radio), g!(script_editor_creature_neutral_radio), g!(script_editor_creature_hostile_radio), g!(script_editor_creature_evil_radio)];
             if b % 3 == 0 {
                 for (k, r) in radios.into_iter().enumerate() {
-                    cb_set_checked(r, k == (b / 3 % 4) as usize);
+                    cb_set_checked(r.cast(), k == (b / 3 % 4) as usize);
                 }
             }
             set_text(g!(script_editor_creature_level_inputbox), &format!("{}", b % 30));
@@ -467,8 +467,8 @@ unsafe fn files() -> String {
 }
 unsafe fn save(cutscene: bool) -> String {
     es::script_editor_save_button_cb(PRESSED, id(g!(script_editor_save_button)));
-    cb_set_checked(g!(script_editor_save_level_radio), !cutscene);
-    cb_set_checked(g!(script_editor_save_cutscene_radio), cutscene);
+    cb_set_checked(g!(script_editor_save_level_radio).cast(), !cutscene);
+    cb_set_checked(g!(script_editor_save_cutscene_radio).cast(), cutscene);
     es::script_editor_show_script_dialog();
     es::script_editor_save_ok_cb(PRESSED, id(g!(script_editor_save_ok_button)));
     files()

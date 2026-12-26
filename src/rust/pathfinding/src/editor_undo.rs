@@ -6,7 +6,7 @@
 //! (`read_doc`), and the difference is a step of the history (editor_history.rs). `apply` puts a difference back: only what the step changed is
 //! written, so that everything the running level did meanwhile stays.
 #![cfg(not(test))]
-#![allow(static_mut_refs, clippy::missing_safety_doc)]
+#![allow(static_mut_refs, clashing_extern_declarations, clippy::missing_safety_doc)]
 
 use crate::editor_history::{self as eh, align, diff, Action, Ambient, Change, CharChange, Chara, Click, Delta, Doc, Door, Entry, History, Id, Item, Nav, Place, Script};
 use crate::editor_keep::keep;
@@ -70,15 +70,15 @@ extern "C" {
     #[link_name = "rs_living_from_handle"] fn living_from_handle(h: i32) -> P;
     #[link_name = "rs_obj_from_handle"] fn obj_from_handle(h: i32) -> P;
     #[link_name = "rs_ls_common_level_ambient_remove"] fn level_ambient_remove(i: i32);
-    #[link_name = "rs_ls_common_level_ambient_add"] fn level_ambient_add(snd: i32, pos: *const f32, delay: i32);
+    #[link_name = "rs_ls_common_level_ambient_add"] fn level_ambient_add(snd: i32, pos: *mut c_void, delay: i32);
     #[link_name = "_Z14snd_get_handlePKcfffib"]
     fn snd_get_handle(name: *const c_char, min_range: f32, volume: f32, rolloff: f32, group: i32, from_start: bool) -> i32;
     #[link_name = "_Z29sound_emitter_update_positioniPK7vector3S1_f"]
     fn sound_emitter_update_position(e: i32, pos: *const f32, vel: *const f32, f: f32);
-    #[link_name = "rs_ls_core_two_stage_get"] fn two_stage_get(this: P, open: *mut bool, locked: *mut bool, obj: P);
-    #[link_name = "rs_ls_core_two_stage_set"] fn two_stage_set(this: P, open: bool, locked: bool, obj: P);
+    #[link_name = "rs_ls_core_two_stage_get"] fn two_stage_get(this: *mut c_void, open: *mut bool, locked: *mut bool, obj: *mut c_void);
+    #[link_name = "rs_ls_core_two_stage_set"] fn two_stage_set(this: *mut c_void, open: bool, locked: bool, obj: *mut c_void);
     #[link_name = "rs_ls_core_level_item_add"] fn savegame_item_add(this: P, name: *const c_char) -> i32;
-    #[link_name = "rs_ls_core_level_item_remove"] fn savegame_item_remove(this: P, name: *const c_char) -> i32;
+    #[link_name = "rs_ls_core_level_item_remove"] fn savegame_item_remove(this: *mut c_void, name: *const c_char) -> i32;
     #[link_name = "rs_ls_core_level_item_has"] fn savegame_item_has(this: P, name: *const c_char) -> i32;
     #[link_name = "rs_ctor_ui_window"] fn ui_window_ctor(w: P);
     #[link_name = "rs_ctor_ui_static"] fn ui_static_ctor(s: P);
@@ -88,7 +88,7 @@ extern "C" {
     #[link_name = "rs_ui_gadget_button_set_text"] fn ui_button_set_text(this: P, text: *const c_char);
     #[link_name = "rs_ui_gadget_static_create"] fn ui_static_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
     #[link_name = "rs_ui_gadget_static_set_text"] fn ui_static_set_text(this: P, text: *const c_char);
-    #[link_name = "rs_ui_gadget_set_hotkey"] fn ui_gadget_set_hotkey(this: P, key: i32, slot: i32);
+    #[link_name = "rs_ui_gadget_set_hotkey"] fn ui_gadget_set_hotkey(this: *mut c_void, key: i32, slot: i32);
 }
 
 macro_rules! g {
@@ -952,8 +952,8 @@ unsafe fn change_door(a: &Door, b: &Door) {
     if a.locked != b.locked {
         wr(d, DI_STATE, if b.locked { rd::<u32>(d, DI_STATE) | 8 } else { rd::<u32>(d, DI_STATE) & !8 });
         let (mut open, mut locked) = (false, false);
-        two_stage_get(g!(savegame_state), &mut open, &mut locked, b.object as P);
-        two_stage_set(g!(savegame_state), open, b.locked, b.object as P);
+        two_stage_get(g!(savegame_state).cast(), &mut open, &mut locked, b.object as *mut c_void);
+        two_stage_set(g!(savegame_state).cast(), open, b.locked, b.object as *mut c_void);
     }
     if a.lock != b.lock {
         wr(d, DI_LOCK, b.lock);
@@ -990,7 +990,7 @@ unsafe fn put_ambients(to: &[Ambient]) {
     for b in to.iter().filter(|b| !now.contains(b) && !b.sound.is_empty()) {
         let snd = snd_get_handle(CString::new(&b.sound[..]).unwrap_or_default().as_ptr(), b.numbers[0], b.numbers[1], b.numbers[2], 0, false);
         if snd >= 0 {
-            level_ambient_add(snd, b.pos.as_ptr(), b.delay_ms);
+            level_ambient_add(snd, b.pos.as_ptr() as *mut c_void, b.delay_ms);
         }
     }
     // in their old order: of two at one place the first counts
@@ -1008,7 +1008,7 @@ unsafe fn put_item(x: &Change<Item>) {
         (Some(a), None) => {
             crate::editor_windows::delete_level_item_object(i as i32);
             if a.has {
-                savegame_item_remove(g!(savegame_state), CString::new(&a.name[..]).unwrap_or_default().as_ptr());
+                savegame_item_remove(g!(savegame_state).cast(), CString::new(&a.name[..]).unwrap_or_default().as_ptr());
             }
             core::ptr::copy(item_at(i + 1), item_at(i), ew::LIT_SIZEOF * (n - i - 1));
             level_item_count -= 1;
@@ -1084,7 +1084,7 @@ fn pressed(event: i32, value: i32, id: i32, f: impl FnOnce()) -> bool {
 pub(crate) unsafe fn small_button(b: P, w: P, x: i32, y: i32, width: i32, id: i32, t: &CStr, key: i32, cb: unsafe extern "C" fn(i32, i32) -> bool) {
     ui_button_create(b, w, x, y, width, 0x10, id, 0, false);
     ui_button_set_text(b, t.as_ptr());
-    ui_gadget_set_hotkey(b, key, 0);
+    ui_gadget_set_hotkey(b.cast(), key, 0);
     wr(b, UI_CALLBACK, cb as usize);
     wr(b, UI_FONT_BUTTON, font_small);
 }
