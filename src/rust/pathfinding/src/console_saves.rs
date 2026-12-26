@@ -17,8 +17,8 @@
 use alloc::ffi::CString;
 use core::ffi::{c_char, c_int, c_void, CStr};
 use core::ptr::{addr_of, addr_of_mut, null, null_mut};
-use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION};
-use windows_sys::Win32::Storage::FileSystem::{DeleteFileA, MoveFileExA, MOVEFILE_REPLACE_EXISTING};
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, GENERIC_WRITE, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Storage::FileSystem::{CreateFileA, DeleteFileA, FlushFileBuffers, MoveFileExA, MOVEFILE_REPLACE_EXISTING, OPEN_EXISTING};
 use windows_sys::Win32::System::Threading::Sleep;
 
 // The functions, in the order of the glue's names (engine/rust/console_saves_rust.h, CS_*).
@@ -1051,7 +1051,7 @@ pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head,
         return savegame_write_file(sg, filename, description);
     };
     let new = CString::new([to.as_bytes(), b".tmp"].concat()).unwrap_or_default();
-    let ok = savegame_write_file(sg, new.as_ptr(), description) != 0 && rename(&new, &to);
+    let ok = savegame_write_file(sg, new.as_ptr(), description) != 0 && flush(&new) && rename(&new, &to);
     if !ok {
         DeleteFileA(new.as_ptr().cast());
     }
@@ -1066,6 +1066,17 @@ pub unsafe fn savegame_path(name: &CStr, more: usize) -> Option<CString> {
     }
     let p = CStr::from_bytes_until_nul(&out).ok()?;
     (p.count_bytes() + more < 256).then(|| p.into())
+}
+
+/// The new file's bytes reach the disk before it takes the old one's place: a power cut right after the rename would else leave neither.
+unsafe fn flush(path: &CStr) -> bool {
+    let h = CreateFileA(path.as_ptr().cast(), GENERIC_WRITE, 0, null(), OPEN_EXISTING, 0, null_mut());
+    if h == INVALID_HANDLE_VALUE {
+        return true; // a scanner has the complete file open: keep the save
+    }
+    let ok = FlushFileBuffers(h) != 0;
+    CloseHandle(h);
+    ok
 }
 
 /// A virus scanner or a backup program may hold the old file for a moment: up to a quarter of a second.

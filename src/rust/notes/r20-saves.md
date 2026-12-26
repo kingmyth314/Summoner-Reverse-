@@ -88,7 +88,7 @@ writing; the runs above did. `tools/repro` has no scenario that writes from the 
    100,000 bytes with Ctrl+L. Fixed in the Rust game.
 
 ## Not checked
-- A disk that is really full, a crash or a power cut during the write. The failed writes above were made with a lock and with a file held open. The new file is not flushed to the disk before it is renamed, so a power cut right after a save may still lose it.
+- A disk that is really full, a crash or a power cut during the write. The failed writes above were made with a lock and with a file held open. The new file is flushed to the disk before it is renamed (added by the lead at the merge, 2026-12-26); a power cut itself was not tried.
 - Damage behind the header in a file of full size is found only while loading, as in the original (main menu).
 - Another program that holds `quicksave.sav` open and allows writing but not renaming: the quicksave now fails with the game's message and the old file stays, where the original wrote over it (Observed with a test program).
 - Vulkan; the languages other than English ("(Quick)" is not translated, as "(Auto)").
