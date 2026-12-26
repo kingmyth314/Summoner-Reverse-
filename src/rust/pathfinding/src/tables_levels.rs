@@ -1307,6 +1307,7 @@ mod game {
             wr::<P>(ls, LS_FLOAT_HASHES, pool.wrapping_offset(events_int_pool_offset as isize));
             events_int_pool_offset = events_int_pool_offset.wrapping_add(nfl.wrapping_mul(4));
             over(events_int_pool_offset > EVENTS_INT_POOL_BYTES);
+            crate::mods::game::events_room(events_int_pool_offset, EVENTS_INT_POOL_BYTES); // round 20
             tables_levels_cb_tf_set_position(tf, &mut pos);
             while !tables_levels_cb_tf_peek(tf, cs(b"$Level:\0")) && !tables_levels_cb_tf_peek(tf, cs(b"#End\0")) {
                 if tables_levels_cb_tf_accept(tf, cs(b"+Flag:\0")) {

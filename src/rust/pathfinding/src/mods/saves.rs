@@ -280,6 +280,7 @@ mod tests {
         let many = lost_text(&n(300), 20);
         assert!(many.len() <= TEXT_MAX && many.contains("The Sword 15") && many.contains(" more. "), "{many}");
         assert!(lost_text(&["x".repeat(500)], 0).starts_with("Missing now: 1 thing. "));
+        assert!(hidden_text(1).starts_with("1 saved game is not in this list. It was ") && hidden_text(3).starts_with("3 saved games are not in this list. They were "));
     }
 
     #[test]

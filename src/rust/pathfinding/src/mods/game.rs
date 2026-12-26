@@ -439,7 +439,18 @@ unsafe fn packed(name: &[u8], max: usize) -> Option<Vec<u8>> {
 /// The save's buffer has a fixed size, and more items, events or conversations need more of it: the original wrote past its end.
 pub unsafe fn save_room(used: i32, size: i32) {
     if used > size {
-        crate::mem_time::rs_mem_time_DebugError(c"mods".as_ptr(), 0,
-            c"The game's tables have more items, events and conversations than a save can hold.\nA mod may be the cause: start the game with -nomods.".as_ptr());
+        no_room(c"The game's tables have more items, events and conversations than a save can hold.\nA mod may be the cause: start the game with -nomods.");
     }
+}
+
+/// The names of all events of events.tbl go into 4,096 places; with more the original wrote past them and crashed.
+pub unsafe fn events_room(used: i32, size: i32) {
+    if used > size {
+        no_room(c"events.tbl has more flags and numbers than the game can hold (4096).\nA mod may be the cause: start the game with -nomods.");
+    }
+}
+
+#[cold]
+unsafe fn no_room(text: &core::ffi::CStr) {
+    crate::mem_time::rs_mem_time_DebugError(c"mods".as_ptr(), 0, text.as_ptr());
 }
