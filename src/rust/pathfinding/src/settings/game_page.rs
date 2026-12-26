@@ -141,10 +141,12 @@ pub struct State {
     pub ask: Option<Ask>,
     /// The pages paused the game.
     paused: bool,
+    /// What the ini held when the pages were first opened: what the running game started with.
+    started: Vec<(&'static Setting, Vec<u8>)>,
 }
 
 static mut STATE: State = State {
-    ini: Ini::new(), model: None, page: 0, selected: [0; PAGES.len()], first: [0; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false,
+    ini: Ini::new(), model: None, page: 0, selected: [0; PAGES.len()], first: [0; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false, started: Vec::new(),
 };
 
 unsafe fn st() -> &'static mut State {
@@ -242,6 +244,9 @@ pub unsafe fn open() {
     let modes: Vec<_> = (0..).map_while(win::display_mode).collect();
     let ini = &st.ini;
     st.model = Some(Model::new(&|s| unsafe { read(ini, s) }, &modes, win::desktop_size(), &ini.section(c"KeyBindings"), &ini.section(c"ConsoleKeys")));
+    if st.started.is_empty() {
+        st.started = t::all().filter(|s| s.is_ini()).map(|s| (s, read(&st.ini, s))).collect();
+    }
     (st.mode, st.drag, st.said, st.ask) = (Mode::Pages, false, None, None);
     for p in 0..PAGES.len() {
         (st.selected[p], st.first[p]) = (0, 0);
@@ -743,13 +748,14 @@ impl State {
     // ---- Saving ----
 
     unsafe fn save(&mut self) {
-        let State { ini, model: Some(m), .. } = self else { return };
+        let State { ini, model: Some(m), started, .. } = self else { return };
         if !m.changed() {
             sound(SOUND_YES);
             return close();
         }
         let can = |s: &Setting, v: &[u8]| unsafe { live::can_apply(&dotted(s)) && !v.eq_ignore_ascii_case(b"Exclusive") };
-        let mut p = plan(m.ini_changes(), &can);
+        let runs = |c: &Change| started.iter().any(|s| core::ptr::eq(s.0, c.set) && s.1.eq_ignore_ascii_case(&c.new));
+        let mut p = plan(m.ini_changes(), &can, &runs);
         // The file first: when it cannot be written nothing else happens.
         let quiet: Vec<Change> = p.quiet.iter().map(|q| Change { set: q.0.set, old: q.0.old.clone(), new: q.0.new.clone() }).collect();
         let written = write_pending(ini, &p.pending)
@@ -795,7 +801,7 @@ impl State {
     unsafe fn ask_restart(&mut self, note: &str) {
         let note = if note.is_empty() { String::new() } else { format!("{}{}. ", note[..1].to_uppercase(), note[1..].trim_end_matches('.')) };
         let (text, buttons): (_, &[&str]) = if gameseq_get_state() == STATE_PLAY {
-            ("Some of the saved settings need a restart of the game. Everything since your last saved game would be lost.", &["Restart now", "Back to the game"])
+            ("Some of the saved settings need a restart of the game. Everything since your last saved game would be lost.", &["Restart now", "Go back"])
         } else {
             ("Some of the saved settings need a restart of the game.", &["Restart now", "Later"])
         };

@@ -742,15 +742,15 @@ pub struct Plan {
     pub restart: bool,
 }
 
-/// `can_apply`: live.rs's answer for a setting and its new value.
-pub fn plan(changes: Vec<Change>, can_apply: &dyn Fn(&Setting, &[u8]) -> bool) -> Plan {
+/// `can_apply`: live.rs's answer for a setting and its new value. `runs`: the game started with this value, so that no restart is needed for it.
+pub fn plan(changes: Vec<Change>, can_apply: &dyn Fn(&Setting, &[u8]) -> bool, runs: &dyn Fn(&Change) -> bool) -> Plan {
     let mut p = Plan { quiet: Vec::new(), live: Vec::new(), pending: Vec::new(), restart: false };
     // the window's mode and size go together: when one needs the restart, the others wait for it too
     let window = |s: &Setting| eq(s, &t::MODE) || group(s) == 1;
     let window_waits = changes.iter().any(|c| window(c.set) && !can_apply(c.set, &c.new));
     for c in changes {
         let live = can_apply(c.set, &c.new) && !(window(c.set) && window_waits);
-        p.restart |= !live && c.set.when == When::Restart;
+        p.restart |= !live && c.set.when == When::Restart && !runs(&c);
         match (risky(c.set), live) {
             (false, l) => p.quiet.push((c, l)),
             (true, true) => p.live.push(c),

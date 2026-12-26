@@ -147,16 +147,17 @@ fn what_save_does() {
     let mut m = plain();
     m.set(&t::FRAME_CAP, b"60");
     m.set(&t::SPEED_BADGE, b"0");
-    let p = plan(m.ini_changes(), &live);
+    let p = plan(m.ini_changes(), &live, &|_| false);
     assert_eq!((p.quiet.iter().map(|q| q.1).collect::<Vec<_>>(), p.live.len(), p.pending.len(), p.restart), (vec![true, false], 0, 0, false));
     m.set(&t::AUTOSAVE, b"1");
     m.set(&t::RENDERER, b"Vulkan");
     m.set(&t::VSYNC, b"1");
     m.set(&t::WINDOW_WIDTH, b"1280");
-    let p = plan(m.ini_changes(), &live);
+    let p = plan(m.ini_changes(), &live, &|_| false);
     assert_eq!((names(&p.live), names(&p.pending), p.restart, p.quiet.len()), ("WindowWidth WindowHeight VSync".into(), "Renderer".into(), true, 3));
+    assert!(!plan(m.ini_changes(), &live, &|_| true).restart); // back at what the game started with
     m.set(&t::MODE, b"Exclusive");
-    let p = plan(m.ini_changes(), &live);
+    let p = plan(m.ini_changes(), &live, &|_| false);
     assert_eq!((names(&p.live), names(&p.pending)), ("VSync".into(), "Renderer Mode WindowWidth WindowHeight".into()));
     // no: back to what it was, and nothing is left to save
     let c = m.ini_changes();
