@@ -436,6 +436,9 @@ impl State {
                 text = format!("{text}\nThis game runs without mods. {w}");
             }
         }
+        if matches!(r, Row::Set(s) if core::ptr::eq(s, &t::MODS_ENABLED)) && PAGES[self.page].0 == Page::Mods && m.mods.as_ref().is_some_and(|l| l.is_empty()) {
+            text = format!("{text}\n{}", m.help(Row::NoMods));
+        }
         (text, if keys.is_empty() { self.when(r).into() } else { keys.into() }, bad)
     }
 

@@ -104,6 +104,10 @@ impl ModList {
         matches!(r, Row::Mod(i) if self.list[i].fault.is_some())
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
     /// Beside the box: version and author.
     pub fn text(&self, r: Row) -> String {
         match r {
