@@ -45,3 +45,12 @@ Groundwork: `r19-settings.md` (95 settings in one table, when each applies, the 
 4. Play pauses while the pages are open, as the old Options screen does (`options_init` calls `game_pause`).
 5. The pages get the look of the game's own screens (frame, buttons), not a plain black box. The old Options screen's code stays, reachable by the agent, for the golden scenarios.
 Lanes: **pages** (`settings/game_page*.rs`, `ui_core.rs`, the ways in) and **live** (applying display settings while running, the function "apply these, and put them back" that the pages call).
+
+## Friendly fire, for the story game and the battles (the owner, 2026-12-25)
+"Can we add friendly fire as an option for not just the multiplayer but also the regular game?" What the game does today (**Observed** in the code; walls of fire also in the game): spells that pick their targets in a range ask `is_enemy` and pass over the own side; walls of fire burn
+everyone who stands in them, the caster and the party too (all but type 4, the friendly townspeople).
+One setting, `[Gameplay] FriendlyFire`, in the table and on the page Game, default Original:
+- **Original**: as above. The story game plays exactly as before.
+- **Off**: nothing the party or its allies cast hurts their own side, walls of fire included.
+- **On**: area spells hit everyone in their range, whoever casts them, enemies' spells their own side too. Type 4 stays unhurt, so that no story character can die of it; healing and helping spells are not touched; whoever is hit does not change sides.
+A battle has the same three choices in its setup, default Off. One function decides for both. Lane: skirmish (the rule), pages (the entry).
