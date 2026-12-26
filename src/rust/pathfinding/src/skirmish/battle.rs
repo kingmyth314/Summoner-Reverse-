@@ -273,7 +273,12 @@ pub unsafe fn give_up() -> bool {
     match battle() {
         Some(b) if matches!(b.phase, Phase::Ready | Phase::Fighting) => {
             b.outcome = Outcome::GivenUp;
-            show_result(b);
+            if game_flags & GF_CUTSCENE != 0 {
+                // A dragon's scene hides the world and the interface; `frame` shows the result when it is over.
+                (b.phase, b.clock) = (Phase::Ending, 0.0);
+            } else {
+                show_result(b);
+            }
             true
         }
         _ => false,

@@ -286,14 +286,14 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             hero_level: 20,
             companions: vec![Jekhar, Flece, Rosalind],
             friends: vec![g(14, "Medevan Knight3", 8), g(6, "Medevan Archer", 8), g(4, "Generic Mage", 8)],
-            enemies: vec![g(18, "Orenian Soldier2", 8), g(8, "Orenian Archer", 8), g(5, "Bone Mage", 8), g(2, "Red Minotaur", 10)],
+            enemies: vec![g(22, "Orenian Soldier2", 9), g(10, "Orenian Archer", 9), g(6, "Bone Mage", 9), g(2, "Red Minotaur", 10)],
             ..Setup::default()
         }),
         ("alone-in-the-desert", Setup {
             name: "Alone in the desert".into(),
             level: PLACES[2].level.into(),
             hero_level: 22,
-            enemies: vec![g(9, "Orenian Soldier2", 9), g(2, "Orenian Archer", 9)],
+            enemies: vec![g(8, "Orenian Soldier2", 9), g(2, "Orenian Archer", 9)],
             ..Setup::default()
         }),
     ]
