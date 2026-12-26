@@ -60,7 +60,7 @@ Rules for the Rust game (each cost a failed round once):
 - A change must not change how the game plays: replay the scenarios it touches and judge them with `tools/golden-diff.mjs` against the golden traces
   (outside the repository; docs/tools.md).
 - A static that is read as an array with SSE needs `#[repr(C, align(16))]`. Plant a fault in the source, not in the exe: inlined bodies never run a patched copy.
-- Not in it, by the owner's decision: multiplayer (the menu says so), Direct3D and Glide (`Renderer=Direct3D` starts OpenGL).
+- Not in it, by the owner's decision: network multiplayer (its menu entry is the battle mode, `skirmish/`, since round 19; `[Debug] OldMultiplayer=1` keeps the old message for the recorded scenarios), Direct3D and Glide (`Renderer=Direct3D` starts OpenGL).
 - Until 2026-12-24 each module ran beside its C++ (`--rust`, `--rust-check`, `--retire`, the `RUST_*` defines, `[Debug] RustHost`): the tag
   `rust-beside-cpp-2026-12-24` has that state, [the removed tools](docs/future/rust-port-tools.md) and [the log](docs/future/rust-port.md) describe it.
 

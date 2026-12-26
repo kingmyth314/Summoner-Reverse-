@@ -2635,3 +2635,16 @@ Four agents in one stage: the world, the fights, the look, and the declarations.
   line of logging is added). **Inferred:** a pointer to a gadget of the window that is just closing.
 - Saves: 33 written and read across the Rust, the C++ and the original exe; the Rust and C++ files are byte-identical.
 - 328 unit tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
+
+## Round 19, settings in the game and battles (2026-12-25)
+
+Five agents in two stages. Plan: `src/rust/notes/round19-plan.md`; notes `r19-settings.md`, `r19-battle.md`, `r19-live.md`, `r19-pages.md`, `r19-skirmish.md`, `r19-setup.md` beside it.
+
+- **All settings are pages in the game** (`F10`, `F2`, Options), from one table (`settings/table.rs`). Window mode and size, view, render scale, sharpness, VSync and the frame cap change while the game runs; a display change goes back after 15 s unless it is confirmed.
+  The original Options screen stays behind `[Debug] OldOptions=1`, the Windows window behind `-settings`.
+- **Battles against the computer** (`skirmish/`) in the place of Multiplayer: up to 40 fighters a side with the game's own AI, a setup screen, six ready-made battles, own battles as text files. No experience, no loot, no saving.
+- **Friendly fire** as a setting for the story too: `[Game] FriendlyFire=Original|Off|On` ([what each does](../rust-game-fixes.md#a-choice-friendly-fire)).
+- **Fixed on the way:** a windowed game stood still after `F10` or `Alt` alone; two reads through NULL in the game's own code (an enemy caster with more than ten foes, an archer whose target is gone). A story game loaded after a battle plays as one loaded from the menu.
+- **Why weapon fights were slow in the first battles:** the game loads weapon models only with a level, so archers placed later had no bow and never shot. The battle mode loads them now.
+- **Balance (Observed, eight fast runs each with two test players):** won 8, 7, 7, 7, 5 and 4 of 8; most runs last one and a half to four minutes, two battles stay under two minutes in the median. At 1920x1080 on OpenGL the median is 120 fps (the cap), the lowest reading 83.
+- **Not tested:** a person playing, a real mouse and keyboard, sound by ear, exclusive full screen with the pages, several monitors, boss fights with friendly fire on.

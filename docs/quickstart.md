@@ -74,11 +74,14 @@ game options, controller, cheats and the script editor. What you save there goes
 The template with every key
 explained is `src/summonerfix/summonerfix.ini`; copying it is optional.
 
+**Battle** (since 2026-12-25), in the main menu where Multiplayer was: your heroes and computer friends against an army, outside the story. Choose one of six ready-made battles, or put your own together: place, hero, level, companions, up to five groups
+on each side (40 fighters a side) and whether friendly fire is on. It gives no experience or loot and never touches your saved games. *Save as* keeps your battle as `skirmish\NAME.txt` beside the exe; such a file can be given to others.
+
 **Script editor**, for modders: tick it in the settings (page Extras), then press `ScrollLock` in play. Save keeps dated copies, and the settings window (`-settings`) can undo
 all of its files: [Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
-it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Multiplayer is not part of this game (owner, 2026-12-24): the menu entry shows a message. `Renderer=Direct3D` and `Glide` start OpenGL.
+it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Network multiplayer is not part of this game (owner, 2026-12-24); since 2026-12-25 the main menu has **Battle** in its place (below). `Renderer=Direct3D` and `Glide` start OpenGL.
 
 ## Step 3b: the 64-bit C++ build
 

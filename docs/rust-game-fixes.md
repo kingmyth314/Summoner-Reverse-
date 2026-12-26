@@ -168,6 +168,8 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 
 ### Not numbered as bugs
 
+- An archer whose target is gone while the arrow flies could crash the game (`living_combat::resolve_hit`, 0x467df0, asks the opponent before checking that there is one). Fixed 2026-12-25; seen once in a battle of the new battle mode, not repeated on purpose, not
+  reproduced in `Sum.exe`. The C++ builds still have it.
 - An enemy caster with more than ten foes in reach could crash the game while choosing a spell (`ai_choose_offensive_spell`). Fixed 2026-12-25; found in a battle of the new battle mode, not reproduced in `Sum.exe`.
 - In a window, letting go of `F10` or `Alt` alone no longer stops the game until you press Esc (Windows waited in its menu loop). **Observed** 2026-12-25 with key messages, not real key presses; the C++ build does it too, and the original has the same
   line in its code (not run).

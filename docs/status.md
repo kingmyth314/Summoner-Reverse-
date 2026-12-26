@@ -35,14 +35,14 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 | Side quests | all 56 of `events.tbl` looked at, every one with dialogue played in the original exe (2026-11-09): 51 close with their reward (the escort too, followed from behind; The King of Talas only at the late Saanavarh visit, bug G313, fixed by `[Fixes] TriggeredShow`; The Lord Chamberlain's Men through the lanterns on 2026-11-10), 2 never close, 3 cannot appear; findings: quest items must be identified, Torva's 125,000 gold; corrected the same evening: the test command had reached hidden characters (G312 withdrawn, six quests replayed) | [Side quests](sum-exe/side-quests.md); `tools/testsaves/sidequests.mjs` |
 | Test saves | `testsaves/` in the repository: 19 saves before the boss-list fights (2026-11-03; 22 since 2026-11-08 with Korel, Zane and Azha, and 12 repaired: enemies beside the party, companions below their level; 15 and 18 moved on 2026-11-10 so that a short walk starts each fight, 15 at the riders' bridge, with `testsaves.mjs place`) and 43 saves of the main story in order, Masad to the last fight (2026-11-04; 44 with pt-42b, 2026-11-08, the one save that reaches both endings; the potions the tools added had 0 charges and could not be used until 2026-11-08), made in agent mode from a new game; every one loads in the original exe | `testsaves/README.md`; [Tools](tools.md#toolstestsavestestsavesmjs-the-test-saves) |
 | Texture pack | made from your own install with Real-ESRGAN, never distributed | [Texture upscaling](future/texture-upscale.md) |
-| Multiplayer | documented (66 packet types); not in any 64-bit build; the Rust game's menu says so (owner, 2026-12-24: not ported) | [Multiplayer](sum-exe/multiplayer.md) |
+| Multiplayer | documented (66 packet types); not in any 64-bit build (owner, 2026-12-24: not ported); since 2026-12-25 the Rust game has battles against the computer in its place ([round 19](future/rust-port.md#round-19-settings-in-the-game-and-battles-2026-12-25)) | [Multiplayer](sum-exe/multiplayer.md) |
 
 ## Next
 
 *Updated 2026-12-24, after round 16:* the 64-bit game is Rust ([round 16](future/rust-port.md#round-16-the-switch-2026-12-24)). What is next:
 1. A check with a real controller.
 2. ~~SummonerFix is incorporated into the game's own code (owner, 2026-12-20).~~ Done 2026-12-25 for the 64-bit game: its fixes are always on and its
-   settings window is part of the exe ([Quick start](quickstart.md)). SummonerFix stays for the original `Sum.exe`.
+   settings window is part of the exe ([Quick start](quickstart.md)); since round 19 the settings are pages in the game itself. SummonerFix stays for the original `Sum.exe`.
 3. ~~The script editor becomes a setting for players (owner, 2026-12-21).~~ Done 2026-12-25 in every version ([Script editor](sum-exe/script-editor.md#the-editor-as-a-setting)).
 
 The list below is the one of 2026-11-10.
