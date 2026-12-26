@@ -77,7 +77,30 @@ start again. So:
 
 ## Evidence (all Observed 2026-12-26, Rust exe, own test folder)
 
-EVIDENCE
+| Check | Result |
+|---|---|
+| the 14 editor scenarios against the golden set, `Extras` on, and again with `Extras=0` | the same files and state traces, 28 of 28 runs |
+| `Extras=0` against the base exe (editor-masad, editor-door-2) | the same files opened in the same order, the same pictures |
+| `tools/editor-undo.mjs`, each kind of action alone (Save, do, undo, redo, each saved) | Masad 18 good (it has no text action to change), Lenele's slums 19 good, none wrong |
+| the same tool, random sequences of 200 actions, undos and redos (seeds 11 and 12 on those two levels; earlier builds: seeds 1 to 3, also Khosani) | no state different; the same files as the actions left standing alone; everything undone = Save alone |
+| real Ctrl+Z / Ctrl+Y in nine of the scenarios (all undone; all undone and redone; then Save) | undone = Save alone where the two runs wrote the same set of files; redone = the golden files, except `editor-cutscene` (1 position) and `editor-objects` (3): those scenarios poke positions into memory, which is no action and cannot be undone or redone |
+| `tools/editor-levels.mjs`: all 134 levels that can be opened: one action with undo and redo, a random sequence, everything undone, Save | the same bytes as a Save before the first action, 134 of 134 |
+| `tools/repro/editor-undo-buttons.txt`, `editor-levels-visit.txt` (mouse and keys) | buttons, Undo past a Save, the questions; no file written in a visit by Ctrl+S, the console or the timed autosave; Ctrl+S works again after a load |
+| a save loaded and saved again at once, after a plain level and after two visits with an edit | the two files are the same bytes |
+
+**Planted faults** (taken out again): undone steps dropped when the editor closes (cargo test and the button scenario), saving allowed in a visit (five files
+appear), the heading of a navpoint not set back (kinds and the level check), the Ghost Rider's servants left standing (jadetemple_v2). A fault in the
+field `ground` was not noticed: no action of the test sequences changes that field alone, so nothing here shows that it is set back.
+
+**The editor's picture** differs with `Extras` on by the strip only (looked at with GameWidth 640, 1024, 1600 and 2560). The strip has the scale of the editor's own bar: small at
+2560, as that is. The list and the questions were looked at with 1024 only.
+
+**Against the packed files**: a Save without any action still changes something in 40-odd scripts (positions the game puts on the ground at load, navpoint layers, some
+records). That is round 17's subject and the same without this round's work (Inferred: a Save before the first action does it too).
+
+**Not checked**: the questions before a cutscene script is thrown away (the code path is the Load question's), the message after the game itself left a level with
+unsaved changes, a player's own long session, the Vulkan renderer. State traces after a visit cannot be compared: the random numbers' count
+carries over from any earlier level, visited or played (Observed).
 
 ## For whoever goes on
 
