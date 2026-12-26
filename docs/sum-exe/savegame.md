@@ -492,7 +492,7 @@ opens the main menu. By then the buffer already holds the file's data.
 Because the sizes are checked against the running game's tables, a save only loads into a game whose
 `items.tbl`, `events.tbl`, automap table and conversation tables give the same section sizes. A modded table that
 adds an item type or a flag makes all old saves fail the header check (*inferred*).
-*2026-12-26:* **Observed** for changed items: `Sum.exe`'s rule sends such a save back to the main menu. The [64-bit Rust game](../mods.md) matches the items by name instead, leaves out those it
+*2026-12-26:* **Observed** for changed items in the round 19 Rust game, which still had this rule (`Sum.exe` not run): such a save ends in the main menu. The [64-bit Rust game](../mods.md) matches the items by name instead, leaves out those it
 does not know, and says which; saves with other flags are still refused.
 
 ## Changes (2026-10-15)
