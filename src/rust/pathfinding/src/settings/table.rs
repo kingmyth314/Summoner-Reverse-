@@ -280,7 +280,7 @@ pub static EDITOR_ENABLED: Setting = ini(key!("Editor", "Enabled"), Kind::Switch
 pub static EDITOR_KEY: Setting = ini(key!("Editor", "Key"), Kind::KeyName, "ScrollLock", Extras, Now,
     "Key that opens and closes it (key name; applies at once):", "Script editor key", "Opens and closes the script editor in play.");
 pub static EDITOR_EXTRAS: Setting = ini(key!("Editor", "Extras"), Kind::Switch, "1", Extras, Restart,
-    "Undo, redo and the list of levels in the script editor", "Editor's undo and levels", "Off: the editor as it was. It also asks before unsaved changes go.");
+    "Undo, redo, the list of levels and saving into a mod in the script editor", "Editor's undo, levels, mods", "Off: the editor as it was. It also asks before unsaved changes go.");
 
 /// Read when the Load screen reads its list. Not in the window.
 pub static SAVE_EDITOR: Setting = ini(key!("Game", "SaveEditor"), Kind::Switch, "0", Extras, Now,

@@ -1,0 +1,81 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+# Round 20 (2026-12-26), the script editor's questions before a cutscene script's changes are lost (src/rust/notes/r20-editor.md), with the mouse: a
+# cutscene script is loaded and gets an action; then each way that takes it away: Load of another (No), a double-click with the right button on "Cutscene Script" (No),
+# closing the editor (No, then Yes). Then a level change with unsaved changes in the level script: the message when the editor opens again.
+atframe 300
+poke 5fbfd8 81
+wait 1500
+click 186 440
+wait 500
+click 236 422
+wait 500
+click 465 213
+wait 600
+click 338 146
+wait 450
+click 546 242
+wait 1500
+click 565 440
+wait 500
+click 639 328
+wait 600
+click 477 404
+wait 500
+click 513 295
+wait 450
+click 498 379
+wait 500
+editor status
+capture q1-changed
+wait 200
+click 236 422
+wait 500
+click 465 213
+wait 600
+click 338 146
+wait 450
+click 546 242
+wait 800
+capture q2-load
+wait 200
+click 671 430
+wait 500
+click 625 242
+wait 500
+editor status
+click right 565 440
+click right 565 440
+wait 800
+capture q3-unload
+wait 200
+click 671 430
+wait 500
+editor status
+poke 5fbfd8 01
+wait 800
+capture q4-close
+wait 200
+click 671 430
+wait 500
+editor status
+poke 5fbfd8 01
+wait 800
+click 606 430
+wait 800
+capture q5-closed
+wait 200
+poke 5fbfd8 81
+wait 800
+editor status
+editor do navpoint 5 3
+wait 300
+poke 5fbfd8 01
+wait 500
+level masad masad
+wait 5000
+poke 5fbfd8 81
+wait 1000
+capture q6-level-left
+wait 200
+editor status
+atframe 2600
