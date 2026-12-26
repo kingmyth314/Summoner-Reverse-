@@ -49,7 +49,7 @@ Lanes: **pages** (`settings/game_page*.rs`, `ui_core.rs`, the ways in) and **liv
 ## Friendly fire, for the story game and the battles (the owner, 2026-12-25)
 "Can we add friendly fire as an option for not just the multiplayer but also the regular game?" What the game does today (**Observed** in the code; walls of fire also in the game): spells that pick their targets in a range ask `is_enemy` and pass over the own side; walls of fire burn
 everyone who stands in them, the caster and the party too (all but type 4, the friendly townspeople).
-One setting, `[Gameplay] FriendlyFire`, in the table and on the page Game, default Original:
+One setting, `[Game] FriendlyFire`, in the table and on the page Game, default Original:
 - **Original**: as above. The story game plays exactly as before.
 - **Off**: nothing the party or its allies cast hurts their own side, walls of fire included.
 - **On**: area spells hit everyone in their range, whoever casts them, enemies' spells their own side too. Type 4 stays unhurt, so that no story character can die of it; healing and helping spells are not touched; whoever is hit does not change sides.
