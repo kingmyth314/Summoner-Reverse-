@@ -213,6 +213,10 @@ pub static INTERACT_RANGE: Setting = ini(key!("Game", "InteractRange"), Kind::Po
 pub static CONTAINER_RANGE: Setting = ini(key!("Game", "ContainerRange"), Kind::Positive { lo: 5.0, hi: 30.0, step: 1.0 }, "", Game, Restart,
     "Container open range:", "Container range", "From how far you can open containers. The standard game is 5.");
 
+/// The rule is read by the game's spells and walls of fire (the owner, 2026-12-25; round 19, skirmish).
+pub static FRIENDLY_FIRE: Setting = ini(key!("Game", "FriendlyFire"), Kind::Words(&[("Original", "Original"), ("Off", "Off"), ("On", "On")]), "Original", Game, Now,
+    "Friendly fire:", "Friendly fire", "Original: only walls of fire hurt your own side. Off: your spells never do. On: area spells hurt everyone in range, enemies too.");
+
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 
 /// Not in the window.
@@ -342,9 +346,9 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 66] = [
+static SINGLES: [&Setting; 67] = [
     // Game
-    &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
+    &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
@@ -421,7 +425,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 95);
+        assert_eq!(seen.len(), 96);
     }
 
     #[test]

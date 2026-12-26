@@ -280,7 +280,6 @@ static SPEED_BADGE: AtomicI32 = AtomicI32::new(1);
 /// agent mode's speedkey: 1 = fast mode off, 2 = on.
 static AGENT_SPEED_REQ: AtomicI32 = AtomicI32::new(0);
 /// agent mode's configkey: the ConfigKey was pressed.
-static AGENT_CONFIG_REQ: AtomicBool = AtomicBool::new(false);
 
 #[inline]
 fn speed_factor() -> f32 {
@@ -384,43 +383,6 @@ unsafe fn load_editor_key() {
     EDITOR_KEY_SCAN.store(scan, Relaxed);
 }
 
-unsafe fn open_config_app() {
-    // The settings window (settings.rs): this exe with -settings, a process of its own. In exclusive full screen the game minimises when the
-    // window takes the focus (host_display).
-    // AllowSetForegroundWindow(ASFW_ANY), looked up as the C++ does.
-    type AllowFn = unsafe extern "system" fn(u32) -> i32;
-    let p = sys_get_proc(GetModuleHandleA(cs!("user32.dll")), cs!("AllowSetForegroundWindow"));
-    if !p.is_null() {
-        let allow: AllowFn = core::mem::transmute(p);
-        allow(0xffff_ffff);
-    }
-    let cfg = crate::settings::open_window();
-    if !cfg.is_null() {
-        ShowWindow(cfg, SW_RESTORE);
-        let front = SetForegroundWindow(cfg);
-        if host_keys_c_trace_on() != 0 {
-            ktrace!("ShowWindow config SW_RESTORE");
-            ktrace!("SetForegroundWindow config -> %d", (front != 0) as c_int);
-        }
-        klog!("config hotkey: brought the settings window forward");
-        return;
-    }
-    match crate::settings::start() {
-        Ok(()) => klog!("config hotkey: started this exe with -settings"),
-        Err(e) => klog!("config hotkey: cannot start the settings window (error %lu)", e),
-    }
-}
-
-/// GetProcAddress of the real kernel32 (open_config_app's lookup is never a difftest stand-in).
-unsafe fn sys_get_proc(m: HANDLE, name: *const c_char) -> *mut c_void {
-    #[link(name = "kernel32")]
-    extern "system" {
-        #[link_name = "GetProcAddress"]
-        fn real_get_proc_address(m: HANDLE, name: *const c_char) -> *mut c_void;
-    }
-    real_get_proc_address(m, name)
-}
-
 /// Polled, so the hotkeys work whatever the game does with keys. Fast mode lowers frametime_divisor: FrameDone reports
 /// the frame time divided by it, and everything in the game advances by the reported frame time.
 unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
@@ -433,11 +395,11 @@ unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
         let focused = !game.is_null() && GetForegroundWindow() == game;
         let (cvk, svk) = (CONFIG_VK.load(Relaxed), SPEED_VK.load(Relaxed));
         let config_down = cvk != 0 && (GetAsyncKeyState(cvk as i32) as u16 & 0x8000) != 0;
-        if config_down && !config_was && focused || AGENT_CONFIG_REQ.swap(false, Relaxed) {
-            open_config_app();
+        if config_down && !config_was && focused {
+            crate::settings::game_page::request(); // the game's thread opens the settings pages at its next frame
         }
         config_was = config_down;
-        let speed_down = focused && svk != 0 && (GetAsyncKeyState(svk as i32) as u16 & 0x8000) != 0;
+        let speed_down = focused && !crate::settings::game_page::is_open() && svk != 0 && (GetAsyncKeyState(svk as i32) as u16 & 0x8000) != 0;
         if SPEED_TOGGLE.load(Relaxed) != 0 {
             if speed_down && !speed_was {
                 on = !on;
@@ -494,6 +456,9 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
     const WM_XBUTTONDOWN: u32 = 0x20b;
     const WM_XBUTTONUP: u32 = 0x20c;
     unsafe {
+        if crate::settings::game_page::message(msg, wp, lp) {
+            return; // the settings pages take the keys; none of the hotkeys below works there
+        }
         let scan = (((lp >> 16) & 0xff) as c_int) | if lp & 0x0100_0000 != 0 { 0x80 } else { 0 };
         if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && lp & 0x4000_0000 == 0 {
             let flags = g().game_flags;
@@ -586,7 +551,7 @@ pub extern "C" fn rs_host_keys_agent_speed(on: c_int) {
 /// agent mode's configkey (2026-12-25): what ConfigKey does, without a key press.
 #[no_mangle]
 pub extern "C" fn rs_host_keys_agent_config() {
-    AGENT_CONFIG_REQ.store(true, Relaxed);
+    crate::settings::game_page::request();
 }
 #[no_mangle]
 pub extern "C" fn rs_host_keys_speed_active() -> f32 {

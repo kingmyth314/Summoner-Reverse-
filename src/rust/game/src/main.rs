@@ -51,6 +51,9 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
         if pathfinding::settings::wanted(line) {
             return pathfinding::settings::run(line, show);
         }
+        // A question about display settings that waits since the last start (settings/pending.rs), before anything reads them.
+        pathfinding::settings::wait_for_the_old_one(line);
+        pathfinding::settings::game_page::at_start();
         WinMain(GetModuleHandleA(core::ptr::null()) as *mut c_void, core::ptr::null_mut(), line, show)
     }
 }
