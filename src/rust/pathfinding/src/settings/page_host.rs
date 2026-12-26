@@ -5,6 +5,7 @@
 //! another, and typed characters. While nothing is open the game asks `is_open` a few times a frame and nothing else.
 use super::game_page;
 use super::page_parts::{key, Ev};
+use crate::save_screen::screen as save_editor;
 use crate::skirmish::{pause_menu, setup_screen};
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU64, AtomicU8, Ordering::Relaxed};
@@ -35,6 +36,8 @@ pub enum Who {
     Setup,
     /// skirmish/pause_menu.rs
     Pause,
+    /// save_screen/screen.rs
+    SaveEdit,
 }
 
 /// Read by the hotkey thread too.
@@ -56,7 +59,7 @@ pub fn shows(who: Who) -> bool {
 /// The open screen fills the picture (a question over the main menu and the battle's menu do not).
 #[inline(always)]
 pub fn covers() -> bool {
-    is_open() && (shows(Who::Settings) && game_page::covers() || shows(Who::Setup))
+    is_open() && (shows(Who::Settings) && game_page::covers() || shows(Who::Setup) || shows(Who::SaveEdit))
 }
 
 pub unsafe fn just_switched() -> bool {
@@ -135,6 +138,8 @@ pub unsafe fn frame() -> bool {
         game_page::frame()
     } else if shows(Who::Setup) {
         setup_screen::frame()
+    } else if shows(Who::SaveEdit) {
+        save_editor::frame()
     } else {
         pause_menu::frame()
     }
@@ -146,6 +151,8 @@ pub unsafe fn draw() {
         game_page::draw(mouse);
     } else if shows(Who::Setup) {
         setup_screen::draw(mouse);
+    } else if shows(Who::SaveEdit) {
+        save_editor::draw(mouse);
     } else {
         pause_menu::draw(mouse);
     }

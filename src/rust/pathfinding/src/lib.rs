@@ -235,6 +235,8 @@ pub mod friendly_fire;
 
 // Round 20 (2026-12-26, notes/r20-savecore.md): the save editor's engine (src/saveeditor in Rust), for a screen of the game.
 pub mod save_edit;
+// ... and that screen (notes/r20-saveedit.md).
+pub mod save_screen;
 // Round 20 (2026-12-26, notes/r20-mods.md): mods in folders of their own.
 pub mod mods;
 

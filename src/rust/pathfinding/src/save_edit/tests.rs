@@ -6,7 +6,7 @@ const ITEMS_TBL: &[u8] = b"#german\n$Name: \"Falsch\"\n#End\n#english\n$Name: \"
 const EVENTS_TBL: &[u8] = b"#english\n$Level: \"Masad\"\n+Flag: \"met_bob\"\n+Flag: \"done\"\n+Int: \"count\"\n#End\n$Quest: \"Find Bob\"\n+Main 1\n+Invalidate: \"done\"\n#End\n";
 const LEVEL: usize = 0;
 
-fn tables() -> Rc<Tables> {
+pub(crate) fn tables() -> Rc<Tables> {
     let level = [LEVEL_NAMES[LEVEL].as_bytes(), b".tbl"].concat();
     let events = String::from_utf8(EVENTS_TBL.to_vec()).unwrap().replace("Masad", LEVEL_NAMES[LEVEL]).into_bytes();
     Rc::new(Tables::load(
@@ -23,7 +23,7 @@ fn tables() -> Rc<Tables> {
 const LIVING_AT: usize = 0x200 + 204 + 513 + 4 + 600 + 8 + 12;
 
 /// Level data, inventory, item types, one party member, one quest byte.
-fn save() -> Vec<u8> {
+pub(crate) fn save() -> Vec<u8> {
     let w = |n: i32| n.to_le_bytes();
     let mut d = vec![0u8; 0x200];
     d[..4].copy_from_slice(b"SAVg");

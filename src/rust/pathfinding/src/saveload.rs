@@ -573,6 +573,7 @@ pub unsafe extern "C" fn rs_saveload_refresh(save_mode: bool) {
         saveload_hover_row = -1;
         rs_saveload_update_mode_buttons();
         rs_saveload_scan_saves();
+        crate::save_screen::load_button::refreshed(); // round 20: [Game] SaveEditor
         rs_saveload_update_scrollbar();
         if !saveload_save_mode && saveload_num_saves > 0 {
             rs_saveload_load_thumbnail(0);
@@ -762,6 +763,9 @@ pub unsafe extern "C" fn rs_saveload_frame(key: i32) -> i32 {
     rs_saveload_update_delete_button();
     if saveload_cb_ui_message_box_is_active() {
         return key;
+    }
+    if crate::save_screen::load_button::frame(key) {
+        return 0; // round 20: "Edit a copy"
     }
     match saveload_mouse_mode {
         0 => key = rs_saveload_handle_input(key),
@@ -1207,6 +1211,7 @@ pub unsafe extern "C" fn rs_saveload_draw() {
     rs_saveload_draw_list();
     rs_saveload_draw_scrollbar();
     rs_saveload_draw_info();
+    crate::save_screen::load_button::draw(); // round 20
 }
 
 /// 0x426a20 saveload_draw_list: the visible rows (level name, level time right-aligned); "<New Savegame>" for the
