@@ -21,3 +21,7 @@ The 28 multiplayer levels offline; smarter fighters (healers, archers, focus, re
 
 ## Beside it
 The settings in the game (owner, 2026-12-25): `rounds-19-on.md`, round 19 A. The other ideas have rounds of their own there.
+
+## After the trial (2026-12-25, `r19-battle.md`): step 1 is on
+Battles work with the game's own AI; 84 characters in view cost 3 to 4 ms a frame. Lane **skirmish** builds the mode without its setup screen: start, sides, isolation, end, result, setups in files. The setup screen follows when the settings pages are merged, with their list, slider and tabs.
+Lead's choices until the owner says otherwise: friends are not hurt by the hero's area spells, with a switch "friendly fire" in the setup; no experience and no loot in a battle.

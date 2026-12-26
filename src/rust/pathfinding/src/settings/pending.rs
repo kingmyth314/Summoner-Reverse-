@@ -74,6 +74,18 @@ pub fn record(ini: &Ini, changes: &[Change]) -> Result<(), u32> {
     if p.old.is_empty() { ini.remove_section(SECTION) } else { ini.set_section(SECTION, &p.text()) }
 }
 
+/// These settings are settled now: no question about them after the next start.
+pub fn forget(ini: &Ini, changes: &[Change]) -> Result<(), u32> {
+    let mut p = Pending::read(ini);
+    let n = p.old.len();
+    p.old.retain(|o| !changes.iter().any(|c| o.0.eq_ignore_ascii_case(dotted(c.set).as_bytes())));
+    match p.old.len() {
+        m if m == n => Ok(()),
+        0 => ini.remove_section(SECTION),
+        _ => ini.set_section(SECTION, &p.text()),
+    }
+}
+
 /// Is there a question? (The game calls this once at every start, before it reads any setting.)
 pub fn waiting(ini: &Ini) -> bool {
     !Pending::read(ini).old.is_empty()

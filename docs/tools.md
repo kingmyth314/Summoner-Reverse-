@@ -724,6 +724,16 @@ private to one run at a time: a slot of a shared lock does not protect it.
 result, size of a static. The compiler only compares declarations with each other. Exit 1 on a real mismatch or a name defined nowhere. Without the `windows-sys` sources on the disk the Win32 names are not judged.
 Scenarios `tools/repro/r18-*.txt`: one per bug fixed in the round; the one of G7 needs the prepared file named in its header.
 
+### Round 19: battles and the settings page (added 2026-12-25)
+
+Agent commands of the 64-bit Rust game, agent mode only:
+- `battle spawn N KIND TEAM DX DZ [LEVEL] [SPACING] [LOOKDX LOOKDZ]` places N fighters of a kind beside the leader (`~` for a space in a name); `battle mask TEAM HEX`, `party TEAM [HEX]`, `hunt 1|0`, `awake 1|0`, `order NAME`, `status`, `list [TEAM|all]`,
+  `kinds [FIRST]`, `room`, `story`, `empty` (the level's own creatures), `clear` (the fighters), `perf on|off` (wall time of each frame). Every line also goes to `agent\battle.txt`. `hunt`, `awake` and `perf` need `[Debug] FixedFrameTime`.
+  Scenarios: `tools/repro/battle-*.txt`; what they showed: `src/rust/notes/r19-battle.md`. When you time a battle, take a capture and look whether the battle is in the picture.
+- `applysetting [KEY VALUE ...]` changes display settings in the running game (`-` is an empty value: the default), all or nothing, without writing the ini; `applysetting fail N` lets the next N swapchains fail (Vulkan).
+- `settingspage 1|0|fit` opens and closes the trial page of the settings, or measures whether every text of the table fits.
+- `level` starts a new game in memory (the story in it is gone); `exitto` keeps the party.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

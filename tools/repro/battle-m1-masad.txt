@@ -1,0 +1,30 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (Jekhar, Rosalind, Joseph, Flece; levels 21 and 22)
+# Round 19, the battle trial (src/rust/notes/r19-battle.md), RAN 2026-12-25. Kind: harness.
+# A multiplayer script of a level (masad_m1) in a single player game: its creatures are there and fight, the party goes to one and kills it.
+# 1600 frames = 27 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=960
+atframe 120
+exitto masad masad_m1
+atframe 400
+info
+battle story
+battle status
+battle list all
+npcgoto Mulik
+atframe 460
+battle order Mulik
+atframe 1000
+battle list all
+party
+capture battle-m1
+npcgoto Laekho
+atframe 1040
+battle order Laekho
+atframe 1599
+battle story
+items 15
+battle status
+info
+atframe 1600

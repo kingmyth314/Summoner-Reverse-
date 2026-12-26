@@ -8,6 +8,8 @@ pub mod ini;
 pub mod keys;
 #[path = "settings/table.rs"]
 pub mod table;
+#[path = "settings/live.rs"]
+pub mod live;
 #[path = "settings/win.rs"]
 pub mod win;
 #[path = "settings/pages.rs"]
@@ -54,8 +56,6 @@ pub mod game_page_layout;
 pub mod game_page_draw;
 #[path = "settings/pending.rs"]
 pub mod pending;
-#[path = "settings/live.rs"]
-pub mod live;
 #[path = "settings/main_window.rs"]
 pub mod main_window;
 

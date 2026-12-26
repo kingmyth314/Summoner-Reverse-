@@ -59,7 +59,8 @@ pub enum Page {
     Extras,
 }
 
-/// When the running game follows a change made in the file (the evidence per setting: src/rust/notes/r19-settings.md).
+/// When the running game follows a change: it watches the file, or the settings pages hand it over (live.rs: the frame cap, the view, VSync, the render scale
+/// and sharpness, the window; Mode=Exclusive still needs the restart). The evidence per setting: src/rust/notes/r19-settings.md, r19-live.md.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum When {
     Now,
@@ -152,7 +153,7 @@ use When::*;
 pub static RENDERER: Setting = ini(key!("Display", "Renderer"), Kind::Words(&[("OpenGL", "OpenGL (recommended)"), ("Vulkan", "Vulkan")]), "OpenGL", Display, Restart,
     "Renderer:", "Renderer", "What draws the game. OpenGL is recommended.");
 pub static MODE: Setting = ini(key!("Display", "Mode"),
-    Kind::Words(&[("Fullscreen", "Fullscreen (borderless, your screen's resolution)"), ("Window", "In a window"), ("Exclusive", "Fullscreen, exclusive")]), "Fullscreen", Display, Restart,
+    Kind::Words(&[("Fullscreen", "Fullscreen (borderless, your screen's resolution)"), ("Window", "In a window"), ("Exclusive", "Fullscreen, exclusive")]), "Fullscreen", Display, Now,
     "Show the game:", "Window mode", "Borderless full screen, a window, or full screen with its own display mode.");
 /// "Auto" or a number; the list sets it together with GameHeight.
 pub static GAME_WIDTH: Setting = ini(key!("Display", "GameWidth"), Kind::Size, "Auto", Display, Restart,
@@ -161,8 +162,8 @@ pub static GAME_HEIGHT: Setting = ini(key!("Display", "GameHeight"), Kind::Size,
 pub static INTERFACE_SCALE: Setting = ini(key!("Display", "InterfaceScale"),
     Kind::Numbers(&[("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]), "100", Display, Restart,
     "Interface size:", "Interface size", "How much of the screen's height the interface covers. Works with the automatic layout.");
-pub static WINDOW_WIDTH: Setting = ini(key!("Display", "WindowWidth"), Kind::Size, "1600", Display, Restart, "Window size:", "Window size", "The size of the game's window.");
-pub static WINDOW_HEIGHT: Setting = ini(key!("Display", "WindowHeight"), Kind::Size, "1200", Display, Restart, "Window size:", "", "");
+pub static WINDOW_WIDTH: Setting = ini(key!("Display", "WindowWidth"), Kind::Size, "1600", Display, Now, "Window size:", "Window size", "The size of the game's window.");
+pub static WINDOW_HEIGHT: Setting = ini(key!("Display", "WindowHeight"), Kind::Size, "1200", Display, Now, "Window size:", "", "");
 pub static EXCLUSIVE_WIDTH: Setting = ini(key!("Display", "ExclusiveWidth"), Kind::Size, "0", Display, Restart,
     "Exclusive mode:", "Exclusive display mode", "The display mode of exclusive full screen.");
 pub static EXCLUSIVE_HEIGHT: Setting = ini(key!("Display", "ExclusiveHeight"), Kind::Size, "0", Display, Restart, "Exclusive mode:", "", "");
@@ -173,16 +174,16 @@ pub static CENTER_HUD: Setting = ini(key!("Display", "CenterHud"), Kind::Switch,
     "Centre the HUD and in-game screens on wide screens", "Centre the HUD", "On a wide screen, the bar at the bottom and the in-game screens sit in the middle.");
 pub static SIDE_PANELS: Setting = ini(key!("Display", "SidePanelsOverWorld"), Kind::Switch, "1", Display, Restart,
     "Keep the world full width behind the map, spells and skills panels", "World behind panels", "The world stays full width behind the map, spells and skills panels.");
-pub static FIELD_OF_VIEW: Setting = ini(key!("Display", "FieldOfView"), Kind::Real { lo: 40.0, hi: 110.0, step: 1.0, empty: true }, "", Display, Restart,
+pub static FIELD_OF_VIEW: Setting = ini(key!("Display", "FieldOfView"), Kind::Real { lo: 40.0, hi: 110.0, step: 1.0, empty: true }, "", Display, Now,
     "Field of view:", "Field of view", "In degrees, for a 4:3 picture. Empty is the game's own, 73.74.");
 pub static ANTIALIASING: Setting = ini(key!("Display", "Antialiasing"), Kind::Numbers(&[("0", "Off"), ("2", "2x MSAA"), ("4", "4x MSAA"), ("8", "8x MSAA")]), "0", Display, Restart,
     "Anti-aliasing:", "Anti-aliasing", "Smooths the edges of the 3D world.");
 pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
-                    ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]), "1", Display, Restart,
+                    ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]), "1", Display, Now,
     "Render scale:", "Render scale", "Vulkan only. Below 1 is faster and scaled up with FSR 1; above 1 is smoother.");
 pub static FSR_SHARPNESS: Setting = ini(key!("Display", "FsrSharpness"),
-    Kind::Numbers(&[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]), "0.2", Display, Restart,
+    Kind::Numbers(&[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]), "0.2", Display, Now,
     "FSR sharpening:", "FSR sharpening", "Vulkan only, with a render scale below 1.");
 /// Not in the window.
 pub static BRIGHTNESS_METHOD: Setting = ini(key!("Display", "Brightness"),
@@ -247,8 +248,8 @@ pub static AUTOSAVE_MINUTES: Setting = ini(key!("Experimental", "AutosaveMinutes
     "Minutes of play between autosaves (0 = level changes only):", "Minutes between autosaves", "Minutes of play. 0 is only when you enter a level.");
 pub static AUTOSAVE_SLOTS: Setting = ini(key!("Experimental", "AutosaveSlots"), Kind::Int { lo: 1, hi: 10, step: 1, zero: false }, "3", Game, Restart,
     "Rotating autosave files (1-10):", "Autosave files", "How many are kept. The oldest is replaced.");
-pub static VSYNC: Setting = ini(key!("Experimental", "VSync"), Kind::Switch, "0", Display, Restart, "VSync", "VSync", "No tearing; the frame rate follows the monitor.");
-pub static FRAME_CAP: Setting = ini(key!("Experimental", "FrameRateCap"), Kind::Int { lo: 30, hi: 240, step: 10, zero: true }, "0", Display, Restart,
+pub static VSYNC: Setting = ini(key!("Experimental", "VSync"), Kind::Switch, "0", Display, Now, "VSync", "VSync", "No tearing; the frame rate follows the monitor.");
+pub static FRAME_CAP: Setting = ini(key!("Experimental", "FrameRateCap"), Kind::Int { lo: 30, hi: 240, step: 10, zero: true }, "0", Display, Now,
     "Frame-rate cap (30-240; 0 = the game's 120):", "Frame-rate cap", "0 is the game's own, 120.");
 pub static HIRES_INTERFACE: Setting = ini(key!("Experimental", "HiResInterface"), Kind::Switch, "0", Display, Restart,
     "Upscaled interface images at their original size (OpenGL)", "Upscaled interface images", "For a texture pack, OpenGL only.");

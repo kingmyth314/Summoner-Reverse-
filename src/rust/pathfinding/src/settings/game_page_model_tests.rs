@@ -159,6 +159,9 @@ fn what_save_does() {
     m.set(&t::MODE, b"Exclusive");
     let p = plan(m.ini_changes(), &live, &|_| false);
     assert_eq!((names(&p.live), names(&p.pending)), ("VSync".into(), "Renderer Mode WindowWidth WindowHeight".into()));
+    // exclusive waits for the restart already; now a window again, which the game still has: nothing to ask, apply or restart for the mode
+    let p = plan(m.ini_changes(), &live, &|c| c.set.key().name == t::MODE.key().name);
+    assert_eq!((names(&p.live), names(&p.pending)), ("WindowWidth WindowHeight VSync".into(), "Renderer".into()));
     // no: back to what it was, and nothing is left to save
     let c = m.ini_changes();
     m.put_back(&c);

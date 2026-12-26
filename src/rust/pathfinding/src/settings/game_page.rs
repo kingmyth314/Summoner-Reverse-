@@ -101,7 +101,7 @@ enum Mode {
 
 enum Question {
     /// Used already, written after Yes. True: the game must restart for other settings.
-    KeepLive(Vec<Change>, bool),
+    KeepLive(Vec<Change>, Vec<Change>, bool),
     /// After a restart: [Pending].
     KeepStarted,
     Restart,
@@ -141,12 +141,12 @@ pub struct State {
     pub ask: Option<Ask>,
     /// The pages paused the game.
     paused: bool,
-    /// What the ini held when the pages were first opened: what the running game started with.
-    started: Vec<(&'static Setting, Vec<u8>)>,
+    /// What the running game uses: the ini when the pages were first opened, and what live.rs applied since.
+    running: Vec<(&'static Setting, Vec<u8>)>,
 }
 
 static mut STATE: State = State {
-    ini: Ini::new(), model: None, page: 0, selected: [0; PAGES.len()], first: [0; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false, started: Vec::new(),
+    ini: Ini::new(), model: None, page: 0, selected: [0; PAGES.len()], first: [0; PAGES.len()], mode: Mode::Pages, drag: false, said: None, ask: None, paused: false, running: Vec::new(),
 };
 
 unsafe fn st() -> &'static mut State {
@@ -249,8 +249,8 @@ pub unsafe fn open() {
     let modes: Vec<_> = (0..).map_while(win::display_mode).collect();
     let ini = &st.ini;
     st.model = Some(Model::new(&|s| unsafe { read(ini, s) }, &modes, win::desktop_size(), &ini.section(c"KeyBindings"), &ini.section(c"ConsoleKeys")));
-    if st.started.is_empty() {
-        st.started = t::all().filter(|s| s.is_ini()).map(|s| (s, read(&st.ini, s))).collect();
+    if st.running.is_empty() {
+        st.running = t::all().filter(|s| s.is_ini()).map(|s| (s, read(&st.ini, s))).collect();
     }
     (st.mode, st.drag, st.said, st.ask) = (Mode::Pages, false, None, None);
     for p in 0..PAGES.len() {
@@ -499,7 +499,19 @@ impl State {
     fn when(&self, r: Row) -> &'static str {
         match r {
             Row::Set(s) if tried_at_once(s) => "Applies at once. Cancel puts it back.",
-            Row::Set(s) if s.when == When::Now || (s.is_ini() && unsafe { live::can_apply(&dotted(s)) }) => "Applies when you save.",
+            Row::Set(s) if s.is_ini() && unsafe { live::can_apply(&dotted(s)) } => {
+                let shown = self.model.as_ref().map_or(String::new(), |m| super::game_page_model::lossy(m.get(s)));
+                if [&t::RENDER_SCALE, &t::FSR_SHARPNESS].iter().any(|o| core::ptr::eq(*o, s)) && !crate::host_display::display::live_vulkan() {
+                    "Does nothing now: only Vulkan uses it, and OpenGL is running."
+                } else if !unsafe { live::can_apply_value(&dotted(s), &shown) } {
+                    "Needs a restart of the game."
+                } else if super::game_page_model::risky(s) {
+                    "Applies when you save. Then you are asked to keep it."
+                } else {
+                    "Applies when you save."
+                }
+            }
+            Row::Set(s) if s.when == When::Now && !super::game_page_model::risky(s) => "Applies when you save.",
             Row::Set(_) => "Needs a restart of the game.",
             _ => "Applies when you save.",
         }
@@ -753,17 +765,18 @@ impl State {
     // ---- Saving ----
 
     unsafe fn save(&mut self) {
-        let State { ini, model: Some(m), started, .. } = self else { return };
+        let State { ini, model: Some(m), running, .. } = self else { return };
         if !m.changed() {
             sound(SOUND_YES);
             return close();
         }
-        let can = |s: &Setting, v: &[u8]| unsafe { live::can_apply(&dotted(s)) && !v.eq_ignore_ascii_case(b"Exclusive") };
-        let runs = |c: &Change| started.iter().any(|s| core::ptr::eq(s.0, c.set) && s.1.eq_ignore_ascii_case(&c.new));
+        let can = |s: &Setting, v: &[u8]| unsafe { live::can_apply_value(&dotted(s), &super::game_page_model::lossy(v)) };
+        let runs = |c: &Change| running.iter().any(|s| core::ptr::eq(s.0, c.set) && s.1.eq_ignore_ascii_case(&c.new));
         let mut p = plan(m.ini_changes(), &can, &runs);
         // The file first: when it cannot be written nothing else happens.
         let quiet: Vec<Change> = p.quiet.iter().map(|q| Change { set: q.0.set, old: q.0.old.clone(), new: q.0.new.clone() }).collect();
         let written = write_pending(ini, &p.pending)
+            .and_then(|_| pending::forget(ini, &quiet))
             .and_then(|_| save_changed(ini, &[], &values(&quiet, false)).map(|_| ()))
             .and_then(|_| m.bindings_changed().map_or(Ok(()), |t| ini.set_section(c"KeyBindings", &t)))
             .and_then(|_| m.console_changed().map_or(Ok(()), |t| ini.set_section(c"ConsoleKeys", &t)));
@@ -775,25 +788,35 @@ impl State {
         save_cfg(&m.cfg_changes());
         let mut note = String::new();
         let now: Vec<Change> = p.quiet.into_iter().filter(|q| q.1).map(|q| q.0).collect();
-        if let Err(e) = apply(&now, false) {
-            (note, p.restart) = (e, true);
-        }
-        if let Err(e) = apply(&p.live, false) {
-            // then the way of the restart
-            (note, p.restart) = (e, true);
-            if let Err(e) = write_pending(ini, &p.live) {
+        m.accept();
+        // What the running game refuses is not saved: the next start would only be refused too.
+        if let Err(e) = apply(running, &now, false) {
+            log(&format!("not applied: {e}"));
+            if let Err(e) = save_changed(ini, &[], &values(&now, true)) {
                 log(&format!("cannot write summonerfix.ini (error {e})"));
             }
-            p.live.clear();
+            m.put_back(&now);
+            note = e;
         }
-        m.accept();
+        let before = ran(running, &p.live);
+        if let Err(e) = apply(running, &p.live, false) {
+            log(&format!("not applied: {e}"));
+            m.put_back(&p.live);
+            p.live.clear();
+            note = e;
+        }
+        if !note.is_empty() {
+            note = format!("{}. The new display settings were not saved", sentence(&note));
+        }
         log(&format!("saved; {} asked about now, {} after the restart{}", p.live.len(), p.pending.len(), if p.restart { ", restart needed" } else { "" }));
         sound(SOUND_YES);
         if !p.live.is_empty() {
-            let text = "The new display settings are in use. Do you want to keep them?";
-            self.ask = Some(Ask { what: Question::KeepLive(p.live, p.restart), text: text.into(), buttons: KEEP, focus: 1, until: GetTickCount64() + ASK_MS });
+            let text = format!("{}The new display settings are in use. Do you want to keep them?", if note.is_empty() { note } else { note + ". " });
+            self.ask = Some(Ask { what: Question::KeepLive(p.live, before, p.restart), text: text.into(), buttons: KEEP, focus: 1, until: GetTickCount64() + ASK_MS });
         } else if p.restart {
             self.ask_restart(&note);
+        } else if !note.is_empty() {
+            self.say(note + ".");
         } else {
             close();
         }
@@ -804,7 +827,7 @@ impl State {
     }
 
     unsafe fn ask_restart(&mut self, note: &str) {
-        let note = if note.is_empty() { String::new() } else { format!("{}{}. ", note[..1].to_uppercase(), note[1..].trim_end_matches('.')) };
+        let note = if note.is_empty() { String::new() } else { format!("{}. ", sentence(note)) };
         let (text, buttons): (_, &[&str]) = if gameseq_get_state() == STATE_PLAY {
             ("Some of the saved settings need a restart of the game. Everything since your last saved game would be lost.", &["Restart now", "Go back"])
         } else {
@@ -847,15 +870,16 @@ impl State {
         sound(if yes { SOUND_YES } else { SOUND_NO });
         match a.what {
             Question::Say => {}
-            Question::KeepLive(c, restart) => {
+            Question::KeepLive(c, before, restart) => {
                 if yes {
-                    if let Err(e) = save_changed(&self.ini, &[], &values(&c, false)) {
+                    if let Err(e) = pending::forget(&self.ini, &c).and_then(|_| save_changed(&self.ini, &[], &values(&c, false)).map(|_| ())) {
                         log(&format!("cannot write summonerfix.ini (error {e})"));
                         return self.say(format!("Windows did not let the game write summonerfix.ini (error {e}). The settings last until you leave the game."));
                     }
                     log("the new display settings are kept");
                 } else {
-                    if let Err(e) = apply(&c, true) {
+                    // what ran before, which is not what the file has when that one waits for a restart
+                    if let Err(e) = apply(&mut self.running, &before, true) {
                         log(&format!("the old display settings: {e}"));
                     }
                     if let Some(m) = &mut self.model {
@@ -909,14 +933,31 @@ unsafe fn write_pending(ini: &Ini, c: &[Change]) -> Result<(), u32> {
     save_changed(ini, &[], &values(c, false)).map(|_| ())
 }
 
+/// The same changes, with what the game runs with as the old values.
+fn ran(running: &[(&'static Setting, Vec<u8>)], c: &[Change]) -> Vec<Change> {
+    let old = |c: &Change| running.iter().find(|r| core::ptr::eq(r.0, c.set)).map_or(c.old.clone(), |r| r.1.clone());
+    c.iter().map(|c| Change { set: c.set, old: old(c), new: c.new.clone() }).collect()
+}
+
+fn sentence(s: &str) -> String {
+    let s = s.trim_end_matches('.');
+    format!("{}{}", s[..1].to_uppercase(), &s[1..])
+}
+
 /// The running game takes the new values (`old`: the old ones again).
-unsafe fn apply(c: &[Change], old: bool) -> Result<(), String> {
+unsafe fn apply(running: &mut [(&'static Setting, Vec<u8>)], c: &[Change], old: bool) -> Result<(), String> {
     if c.is_empty() {
         return Ok(());
     }
     let list: Vec<(String, String)> = c.iter().map(|c| (dotted(c.set), super::game_page_model::lossy(if old { &c.old } else { &c.new }))).collect();
     let list: Vec<(&str, &str)> = list.iter().map(|c| (&c.0[..], &c.1[..])).collect();
-    live::apply(&list)
+    live::apply(&list)?;
+    for r in running {
+        if let Some(c) = c.iter().find(|c| core::ptr::eq(c.set, r.0)) {
+            r.1 = if old { c.old.clone() } else { c.new.clone() };
+        }
+    }
+    Ok(())
 }
 
 /// summoner.cfg, the way of the game's Options screen (options.rs apply_and_save).

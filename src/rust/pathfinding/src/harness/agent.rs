@@ -449,6 +449,33 @@ unsafe extern "C" fn settings_page_body(_: *mut c_void) {
     }
 }
 
+static mut APPLY_TEXT: [u8; 512] = [0; 512];
+static mut APPLY_ARGS: [*mut c_char; 12] = [core::ptr::null_mut(); 12];
+static mut APPLY_ARGC: usize = 0;
+/// applysetting: settings/live.rs's apply, for tests. "applysetting" alone shows what is in use, "applysetting fail N" makes the next N new
+/// Vulkan swapchains fail; "-" is an empty value.
+unsafe extern "C" fn apply_setting_body(_: *mut c_void) {
+    use crate::settings::{ini, live};
+    let words: alloc::vec::Vec<&str> =
+        (1..APPLY_ARGC).map(|i| core::ffi::CStr::from_ptr(APPLY_ARGS[i]).to_str().unwrap_or("?")).map(|w| if w == "-" { "" } else { w }).collect();
+    let r = if words.len() == 2 && words[0] == "fail" {
+        live::fail_next(ini::atoi(words[1].as_bytes()));
+        Ok(())
+    } else {
+        let pairs: alloc::vec::Vec<(&str, &str)> = words.chunks_exact(2).map(|p| (p[0], p[1])).collect();
+        match pairs.iter().find(|p| !live::can_apply(p.0)) {
+            Some(p) => Err(alloc::format!("{} is not live", p.0)),
+            None => live::apply(&pairs),
+        }
+    };
+    let t = match r {
+        Ok(()) => alloc::format!("ok | {}", live::describe()),
+        Err(e) => alloc::format!("FAILED: {} | {}", e, live::describe()),
+    };
+    let z = ini::z(t.as_bytes());
+    lstrcpyn(APPLY_TEXT.as_mut_ptr() as *mut c_char, z.as_ptr() as *const c_char, 512);
+}
+
 unsafe extern "C" fn shop_body(_: *mut c_void) {
     let name = SHOP_NAME.as_ptr() as *const c_char;
     let npc = harness_find_character(name);
@@ -1092,6 +1119,12 @@ pub unsafe fn run_line(line: *mut u8) {
         join_words(&raw mut SETTINGS_PAGE as *mut _, 16, &argv[..argc], 1);
         let ok = run_sync(settings_page_body, core::ptr::null_mut());
         out!("settingspage %s: %s", a(1), rq(ok));
+    } else if is(cs!("applysetting")) {
+        APPLY_ARGS = argv;
+        APPLY_ARGC = argc;
+        APPLY_TEXT[0] = 0;
+        run_sync(apply_setting_body, core::ptr::null_mut());
+        out!("applysetting %s: %s", if argc > 1 { a(1) } else { cs!("(none)") }, APPLY_TEXT.as_ptr());
     } else if is(cs!("shop")) && argc >= 2 {
         join_words(SHOP_NAME.as_mut_ptr(), 64, &argv[..argc], 1);
         let ok = run_sync(shop_body, core::ptr::null_mut());
@@ -1237,12 +1270,40 @@ pub unsafe fn run_line(line: *mut u8) {
         join_words(USE_NAME.as_mut_ptr(), 96, &argv[..argc], 1);
         let ok = run_sync(useitem_body, core::ptr::null_mut());
         out!("useitem %s: %s", USE_NAME.as_ptr(), rq(ok));
+    } else if is(cs!("battle")) {
+        let mut line = [0u8; 256];
+        join_words(line.as_mut_ptr(), 256, &argv[..argc], 1);
+        if !run_sync(battle_body, line.as_mut_ptr() as *mut c_void) {
+            out!("battle: no window");
+        }
     } else if is(cs!("quit")) {
         super::trace::flush();
         harness_set_state(3);
         out!("quit: requested");
     } else {
         out!("unknown command: %s", c);
+    }
+}
+/// battle ...: battle.rs (round 19). Its lines go into agent\battle.txt too (from the first command of a run on): one answer holds 16 KB
+/// at most, which a long battle's lists fill.
+unsafe extern "C" fn battle_body(line: *mut c_void) {
+    static mut STARTED: bool = false;
+    let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
+    let mut path = [0u8; MAX_PATH];
+    path_of(&mut path, cs!("battle.txt"));
+    let f = fopen(path.as_ptr() as *const c_char, if STARTED { cs!("a") } else { cs!("w") });
+    STARTED = true;
+    let frame = gi(G_EXP_FRAME);
+    super::battle::run(&line, &mut |text| {
+        let text = alloc::format!("{text}\0");
+        out!("%s", text.as_ptr());
+        if !f.is_null() {
+            let text = alloc::format!("{frame} {}\n\0", &text[..text.len() - 1]);
+            fputs(text.as_ptr() as *const c_char, f);
+        }
+    });
+    if !f.is_null() {
+        fclose(f);
     }
 }
 unsafe extern "C" fn teleport_body_c(a: *mut c_void) {
@@ -1621,6 +1682,7 @@ unsafe fn scan_word_int(line: *const u8, word: &mut [u8; 32], value: &mut c_int)
 /// The game thread, at every frame boundary.
 pub unsafe fn frame(_frame: c_int) {
     GAME_TID.store(GetCurrentThreadId(), Ordering::SeqCst);
+    super::battle::frame();
     if FRAME_READY.load(Ordering::SeqCst) == 0 {
         return;
     }
