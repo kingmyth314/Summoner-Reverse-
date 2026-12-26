@@ -21,7 +21,7 @@ const FOV: i32 = 149;
 const BADGE: i32 = 150;
 const EXCLUSIVE: i32 = 151;
 
-const SHAPES: [(i32, i32, &str); 6] = [
+pub const SHAPES: [(i32, i32, &str); 6] = [
     (4, 3, "4:3, the original layout"),
     (16, 10, "16:10: 1920 x 1200, 2560 x 1600, 1280 x 800"),
     (16, 9, "16:9: 1920 x 1080, 2560 x 1440, 3840 x 2160"),
@@ -69,7 +69,7 @@ pub const PAGE: Page = Page {
 };
 
 /// The 768-high game size for a screen of sw x sh, never narrower than 1024 (screensize.h DisplaySizeForAspect).
-fn size_for_shape(sw: i32, sh: i32) -> (i32, i32) {
+pub fn size_for_shape(sw: i32, sh: i32) -> (i32, i32) {
     if sw <= 0 || sh <= 0 {
         return (1024, 768);
     }
@@ -77,7 +77,7 @@ fn size_for_shape(sw: i32, sh: i32) -> (i32, i32) {
 }
 
 /// The window sizes: the display's modes, each once, no larger than the desktop, largest first; the common sizes when it reports none.
-fn window_sizes(modes: impl Iterator<Item = (i32, i32)>, desktop: (i32, i32)) -> Vec<(i32, i32)> {
+pub fn window_sizes(modes: impl Iterator<Item = (i32, i32)>, desktop: (i32, i32)) -> Vec<(i32, i32)> {
     let pick = |it: &mut dyn Iterator<Item = (i32, i32)>| {
         let mut v: Vec<(i32, i32)> = Vec::new();
         for (w, h) in it {
@@ -93,7 +93,7 @@ fn window_sizes(modes: impl Iterator<Item = (i32, i32)>, desktop: (i32, i32)) ->
     if v.is_empty() { pick(&mut COMMON_SIZES.iter().copied()) } else { v }
 }
 
-fn exclusive_modes(modes: impl Iterator<Item = (i32, i32, i32)>) -> Vec<(i32, i32, i32)> {
+pub fn exclusive_modes(modes: impl Iterator<Item = (i32, i32, i32)>) -> Vec<(i32, i32, i32)> {
     let mut v: Vec<(i32, i32, i32)> = Vec::new();
     for m in modes {
         if m.0 >= 640 && m.1 >= 480 && m.2 > 1 && !v.contains(&m) && v.len() < 126 {
@@ -105,7 +105,7 @@ fn exclusive_modes(modes: impl Iterator<Item = (i32, i32, i32)>) -> Vec<(i32, i3
     v
 }
 
-fn exclusive_text(m: (i32, i32, i32)) -> String {
+pub fn exclusive_text(m: (i32, i32, i32)) -> String {
     match m {
         (0, 0, 0) => "The desktop's (no mode change)".to_string(),
         (0, _, hz) => format!("The desktop's size at {hz} Hz"),
@@ -176,7 +176,7 @@ fn refill<T>(w: HWND, id: i32, rows: &[T], sel: usize, text: impl Fn(usize, &T) 
 }
 
 /// The row of `v`, added at the end when the list does not have it.
-fn row_of<T: PartialEq>(rows: &mut Vec<T>, v: T) -> usize {
+pub fn row_of<T: PartialEq>(rows: &mut Vec<T>, v: T) -> usize {
     match rows.iter().position(|r| *r == v) {
         Some(i) => i,
         None => {

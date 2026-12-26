@@ -202,14 +202,27 @@ unsafe fn vk_post_make_pipeline(spv: &[u32], with_depth: bool) -> vk::Pipeline {
     pipeline
 }
 
+/// [Display] FsrSharpness as used: 0 to 2.
+pub fn fsr_sharpness(v: f64) -> f32 {
+    let v = v as f32;
+    if v < 0.0 { 0.0 } else if v > 2.0 { 2.0 } else { v }
+}
+
+/// settings/live.rs: read at each frame's scale pass, so a change is there at the next frame.
+pub unsafe fn live_sharpness(new: Option<f32>) -> f32 {
+    if let Some(v) = new {
+        vk_fsr_sharpness = v;
+    }
+    vk_fsr_sharpness
+}
+
 pub unsafe fn rs_vk_post_init() -> bool {
     vk_copy.slot = -1;
     vk_badge.slot = -1;
     vk_scene.slot = -1;
     vk_mid.slot = -1;
     let s = ini_str32(c"Display", c"FsrSharpness", c"0.2");
-    vk_fsr_sharpness = atof(s.as_ptr()) as f32;
-    vk_fsr_sharpness = if vk_fsr_sharpness < 0.0 { 0.0 } else if vk_fsr_sharpness > 2.0 { 2.0 } else { vk_fsr_sharpness };
+    vk_fsr_sharpness = fsr_sharpness(atof(s.as_ptr()));
     vk_post_pipeline = vk_post_make_pipeline(&vk_spv_post_frag, true);
     vk_post_pipeline_window = vk_post_make_pipeline(&vk_spv_post_frag, false);
     vk_easu_pipeline = vk_post_make_pipeline(&vk_spv_fsr_easu_frag, false);

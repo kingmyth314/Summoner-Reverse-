@@ -1831,6 +1831,29 @@ mod game {
         gr_text_pos_y = cy;
     }
 
+    /// One line of text in the default font, `scale` times as large (the settings pages; not in the original).
+    #[no_mangle]
+    pub unsafe extern "C" fn rs_gr2d_string_scaled(x: f32, y: f32, s: *const c_char, scale: f32, mode: u32) {
+        if scale == 1.0 {
+            return rs_gr2d_string(x as i32, y as i32, s, -1, mode);
+        }
+        let (mut s, mut at) = (s, x);
+        let f = select_font(-1);
+        let h = (*f).height;
+        while *s != 0 {
+            let c = *s;
+            s = s.add(1);
+            let (i, _, spacing) = get_char(f, c, *s);
+            if i >= 0 {
+                let i = i as usize;
+                let w = (*(*f).chars.add(i)).width;
+                let (left, right) = ((at + 0.5) as i32, (at + w as f32 * scale + 0.5) as i32);
+                draw_bitmap((*f).bm_handle, left, y as i32, right - left, (h as f32 * scale + 0.5) as i32, *(*f).char_x_coords.add(i), *(*f).char_y_coords.add(i), w, h, mode);
+            }
+            at += spacing as f32 * scale;
+        }
+    }
+
     #[no_mangle]
     pub unsafe extern "C" fn rs_gr2d_font_fit_string(
         split_at: *mut i32, s: *mut c_char, max_w: i32, font: i32,

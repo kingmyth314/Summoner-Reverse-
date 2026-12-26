@@ -2,6 +2,8 @@
 # Round 15 (rewire, 2026-12-23): the first visit of writer-options-playmenu.txt (Esc, Options, every knob and box through the player's
 # clicks, Cancel) without its gamma knob (frames 910 to 1100 there), so it may run at any time: nothing moves the gamma or the screen mode.
 # Cancel saves nothing (summoner.cfg stays). For the options module's rewired calls (src/rust/notes/round15-rewire.md). 3,400 frames.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
 #ini Debug ScreenTraceLast=3400

@@ -173,13 +173,17 @@ pub fn get_map() -> Option<Map> {
         if EXCLUSIVE && MODE_WANTED && cw == (*addr_of!(DM)).dmPelsWidth as i32 + 1 {
             cw -= 1; // exclusive_place's extra column
         }
+        if live_extra(cw) {
+            cw -= 1;
+        }
         if cw <= 0 || ch <= 0 {
             return None;
         }
         if CENTER_MENUS < 0 {
             CENTER_MENUS = host::ini_int(cs!("Display"), cs!("CenterMenus"), 1);
         }
-        pure::compute_map(cw, ch, max_w, max_h, dh_state(), || dh_full_panel() != 0, CENTER_MENUS)
+        pure::compute_map(cw, ch, max_w, max_h, dh_state(), || dh_full_panel() != 0,
+                          if crate::settings::game_page::covers() { 0 } else { CENTER_MENUS }) // the settings pages use the whole picture
     }
 }
 
@@ -202,7 +206,7 @@ fn rect_of(r: &RECT) -> Rect {
 
 unsafe fn window_rect() -> Rect {
     if BORDERLESS {
-        return Rect { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN), bottom: GetSystemMetrics(SM_CYSCREEN) };
+        return Rect { left: 0, top: 0, right: GetSystemMetrics(SM_CXSCREEN) + LIVE_EXTRA as i32, bottom: GetSystemMetrics(SM_CYSCREEN) };
     }
     let mut wa: RECT = core::mem::zeroed();
     SystemParametersInfoA(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut c_void, 0);
@@ -260,6 +264,91 @@ pub unsafe extern "C" fn rs_host_display_window_setup(hwnd: HWND) {
         .d((r.right - r.left) as i64).s(b"x").d((r.bottom - r.top) as i64).s(b" at ").d(r.left as i64).s(b",").d(r.top as i64).s(b", game ")
         .d(dh_game_w() as i64).s(b"x").d(dh_game_h() as i64);
     log(&b);
+}
+
+// ---- the window while the game runs (settings/live.rs, round 19) ----
+/// After a change made while there was no picture (minimised): OpenGL's viewport, at the next frame that has one.
+static mut VIEW_DUE: bool = false;
+/// Borderless since a live change under OpenGL: the window is one column wider than the screen, and get_map leaves the column out of the picture.
+/// The driver (Intel Arc) takes over a window that covers exactly the screen at its next SwapBuffers, and a running game lost the keyboard to the
+/// program behind it (13 of 16 changes, 2026-12-25). A start in borderless does not lose it, and stays as it was.
+static mut LIVE_EXTRA: bool = false;
+
+unsafe fn live_extra(cw: i32) -> bool {
+    LIVE_EXTRA && cw == GetSystemMetrics(SM_CXSCREEN) + 1
+}
+
+extern "C" {
+    fn rs_gl_backend_set_viewport();
+}
+
+/// Borderless, and the window's size as set (also kept while borderless).
+pub fn live_window() -> (bool, i32, i32) {
+    unsafe { (BORDERLESS, WINDOW_W, WINDOW_H) }
+}
+
+/// Is the window ours to change: the host runs, the window is up, and not exclusive full screen.
+pub fn live_window_ok() -> bool {
+    unsafe { host::host_on() && !WND.is_null() && !EXCLUSIVE }
+}
+
+pub fn live_vulkan() -> bool {
+    unsafe { dh_vk_active() != 0 }
+}
+
+/// The client area, 0 x 0 while minimised.
+pub unsafe fn live_client() -> (i32, i32) {
+    let mut rc: RECT = core::mem::zeroed();
+    GetClientRect(WND, &mut rc);
+    (rc.right - rc.left, rc.bottom - rc.top)
+}
+
+/// The style and the place, as window_setup sets them at the start, but without touching the focus or what is in front.
+pub unsafe fn live_set_window(borderless: bool, w: i32, h: i32) -> bool {
+    if borderless != BORDERLESS {
+        LIVE_EXTRA = borderless && dh_vk_active() == 0;
+    }
+    BORDERLESS = borderless;
+    WINDOW_W = w;
+    WINDOW_H = h;
+    let r = window_rect();
+    let iconic = IsIconic(WND) != 0;
+    let style = if borderless { WS_POPUP } else { WS_OVERLAPPEDWINDOW } | WS_VISIBLE | if iconic { WS_MINIMIZE } else { 0 };
+    if GetWindowLongA(WND, GWL_STYLE) as u32 != style {
+        SetWindowLongA(WND, GWL_STYLE, style as i32);
+    }
+    let ok = if iconic {
+        // Where it comes back to. The placement counts from the work area's corner.
+        let mut wa: RECT = core::mem::zeroed();
+        SystemParametersInfoA(SPI_GETWORKAREA, 0, &mut wa as *mut RECT as *mut c_void, 0);
+        let mut p: WINDOWPLACEMENT = core::mem::zeroed();
+        p.length = core::mem::size_of::<WINDOWPLACEMENT>() as u32;
+        p.showCmd = SW_SHOWMINNOACTIVE as _;
+        p.rcNormalPosition = RECT { left: r.left - wa.left, top: r.top - wa.top, right: r.right - wa.left, bottom: r.bottom - wa.top };
+        SetWindowPlacement(WND, &p)
+    } else {
+        SetWindowPos(WND, null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED)
+    };
+    let (cw, ch) = live_client();
+    let mut b: Buf<2048> = Buf::new();
+    b.s(b"modern display: live: ").s(if borderless { b"borderless" as &[u8] } else { b"window" }).s(b" ").d((r.right - r.left) as i64).s(b"x")
+        .d((r.bottom - r.top) as i64).s(b" at ").d(r.left as i64).s(b",").d(r.top as i64).s(b", picture ").d(cw as i64).s(b"x").d(ch as i64)
+        .s(if iconic { b" (minimised)" as &[u8] } else { b"" }).s(if ok != 0 { b"" as &[u8] } else { b": failed" });
+    log(&b);
+    if dh_vk_active() == 0 {
+        VIEW_DUE = true;
+        live_view();
+    }
+    ok != 0
+}
+
+/// OpenGL's viewport is set with the clip rectangle, which a movie sets only once: set again for the new size, between two frames.
+unsafe fn live_view() {
+    let (cw, ch) = live_client();
+    if VIEW_DUE && cw > 0 && ch > 0 && !wglGetCurrentContext().is_null() {
+        VIEW_DUE = false;
+        rs_gl_backend_set_viewport();
+    }
 }
 
 // Exclusive mode, losing and getting back the focus (round 17, 2026-12-25). The activation message only notes the change; the work is done
@@ -709,14 +798,14 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
         let used_w = pure::round_int(lay_w as f64 * m.scale);
         let used_h = pure::round_int(lay_h as f64 * m.scale);
         let used_y = m.off_y + pure::round_int((max_h - lay_h) as f64 * m.scale);
-        if m.off_x > 0 || used_y > 0 || m.menu_shift || m.off_x + used_w < m.cw {
+        if m.off_x > 0 || used_y > 0 || m.menu_shift || m.off_x + used_w < m.cw + LIVE_EXTRA as i32 {
             let mut old = [0f32; 4];
             let scissor = glIsEnabled(GL_SCISSOR_TEST);
             glGetFloatv(GL_COLOR_CLEAR_VALUE, old.as_mut_ptr());
             glClearColor(0.0, 0.0, 0.0, 1.0);
             glEnable(GL_SCISSOR_TEST);
             clear_rect(0, 0, m.off_x, m.ch);
-            clear_rect(m.off_x + used_w, 0, m.cw - m.off_x - used_w, m.ch);
+            clear_rect(m.off_x + used_w, 0, m.cw + LIVE_EXTRA as i32 - m.off_x - used_w, m.ch);
             clear_rect(0, 0, m.cw, used_y);
             clear_rect(0, used_y + used_h, m.cw, m.ch - used_y - used_h);
             if scissor == 0 {
@@ -732,7 +821,11 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
         }
         dh_pix_trace_gl(m.cw, m.ch);
     }
-    SwapBuffers(dc)
+    let r = SwapBuffers(dc);
+    if VIEW_DUE {
+        live_view();
+    }
+    r
 }
 
 #[no_mangle]

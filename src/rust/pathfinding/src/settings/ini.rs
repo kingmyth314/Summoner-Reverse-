@@ -4,6 +4,7 @@
 use alloc::vec::Vec;
 use core::cell::UnsafeCell;
 use core::ffi::CStr;
+use core::ptr::null;
 use windows_sys::Win32::Foundation::GetLastError;
 use windows_sys::Win32::Storage::FileSystem::{GetFileAttributesA, INVALID_FILE_ATTRIBUTES};
 use windows_sys::Win32::System::WindowsProgramming::{
@@ -94,6 +95,16 @@ impl Ini {
     pub fn set(&self, k: &Key, value: &[u8]) -> Result<(), u32> {
         let v = z(value);
         done(unsafe { WritePrivateProfileStringA(k.section.as_ptr() as _, k.name.as_ptr() as _, v.as_ptr(), self.ptr()) })
+    }
+
+    /// Takes a line away.
+    pub fn remove(&self, k: &Key) -> Result<(), u32> {
+        done(unsafe { WritePrivateProfileStringA(k.section.as_ptr() as _, k.name.as_ptr() as _, null(), self.ptr()) })
+    }
+
+    /// Takes a section away with its header.
+    pub fn remove_section(&self, name: &CStr) -> Result<(), u32> {
+        done(unsafe { WritePrivateProfileStringA(name.as_ptr() as _, null(), null(), self.ptr()) })
     }
 
     /// Replaces a section (`text`: its lines, each ended by a NUL; the closing NUL is added here).

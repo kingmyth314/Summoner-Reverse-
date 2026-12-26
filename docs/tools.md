@@ -711,7 +711,7 @@ above. The same refusal applies to it (its name must say "editor"), it is passed
 | `node tools/editor-unchanged.mjs --game DIR --exe NAME --out DIR SAVE:LEVEL:SCRIPT ...` | the no-edit check: load, Save, load in a new process, Save again; lists every value that changed. `--compare A B` compares two files |
 | `node tools/editor-values.mjs OUTDIR --game DIR` | after `editor-values.txt`: do the saved scripts say what the packed ones say (positions, levels, types, teams, held items)? |
 | `node tools/check.mjs --quick --list-keys` | every key of `summonerfix.ini` with who reads it; a key that neither the game nor SummonerFix reads is an error in the normal run |
-| agent command `configkey` | opens the settings window as `F10` does, without the key press |
+| agent command `configkey` | opens the settings pages in the game as `F10` does, without the key press (until round 19 the settings window) |
 
 New scenarios in `tools/repro/`: one for each bug of the editor (`editor-c220-*`, `editor-g220` to `editor-g227-dead`, `editor-k220*`), `editor-save-load` (Save, then
 Load in one session), `editor-clean` (packed files only), `editor-level`, `editor-values`, `editor-window-*` (the creature window's OK),
@@ -730,7 +730,10 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - `battle spawn N KIND TEAM DX DZ [LEVEL] [SPACING] [LOOKDX LOOKDZ]` places N fighters of a kind beside the leader (`~` for a space in a name); `battle mask TEAM HEX`, `party TEAM [HEX]`, `hunt 1|0`, `awake 1|0`, `order NAME`, `status`, `list [TEAM|all]`,
   `kinds [FIRST]`, `room`, `story`, `empty` (the level's own creatures), `clear` (the fighters), `perf on|off` (wall time of each frame). Every line also goes to `agent\battle.txt`. `hunt`, `awake` and `perf` need `[Debug] FixedFrameTime`.
   Scenarios: `tools/repro/battle-*.txt`; what they showed: `src/rust/notes/r19-battle.md`. When you time a battle, take a capture and look whether the battle is in the picture.
-- `settingspage 1|0|fit` opens and closes the trial page of the settings, or measures whether every text of the table fits.
+- `applysetting [KEY VALUE ...]` changes display settings in the running game (`-` is an empty value: the default), all or nothing, without writing the ini; `applysetting fail N` lets the next N swapchains fail (Vulkan).
+- `settingspage 1|0|PAGE|old|fit` opens and closes the settings pages or opens one of them; `old` opens the original Options screen (screen 12); `fit` measures whether every text of the table fits.
+  `[Debug] OldOptions=1` lets `F2` and the Options buttons open the original screen; scenarios that test it have `#ini Debug OldOptions=1`. Scenarios of the pages: `tools/repro/settings-*.txt`. In frame mode a posted key types no letter: use `postmsg 102 CODE 0`.
+- Internal: `[Pending]` in `summonerfix.ini` holds the old values of settings that wait for a restart; `-after PID` makes a new start wait for the old game to end.
 - `level` starts a new game in memory (the story in it is gone); `exitto` keeps the party.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)

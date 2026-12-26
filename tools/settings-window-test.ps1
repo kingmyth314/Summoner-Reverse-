@@ -350,6 +350,10 @@ try {
   Expect 'the first change' (Read-Ini $rIni) "[Display]`r`nMode=Window`r`n"
   $w = $rApp.Open(135); $rApp.SetRow($w, 138, 1); [void]$rApp.Finish($w, 145)
   Expect 'a size with its height' (Read-Ini $rIni) "[Display]`r`nMode=Window`r`nGameWidth=1024`r`nGameHeight=768`r`n"
+  # friendly fire: a list that only the Rust window has (round 19)
+  Expect 'friendly fire shown' ((0..2 | ForEach-Object { $rApp.RowText($rApp.Main, 155, $_) }) -join ' | ') 'Original | Off | On'
+  $rApp.SetRow($rApp.Main, 155, 1); $rApp.Click($rApp.Main, 110)
+  Expect 'friendly fire saved' ((Read-Ini $rIni) -replace '(?s)^.*(?=\[Game\])', '') "[Game]`r`nFriendlyFire=Off`r`n"
   # the script editor
   $w = $rApp.Open(125); Expect 'editor key shown' $rApp.GetText($w, 501) 'ScrollLock'; $rApp.Click($w, 500); $rApp.SetText($w, 501, ''); Expect 'editor without a key refused' $rApp.Finish($w, 132) 'False'
   $rApp.SetText($w, 501, 'MouseLeft'); Expect 'editor on a mouse button refused' $rApp.Finish($w, 132) 'False'

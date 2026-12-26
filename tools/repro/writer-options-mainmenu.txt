@@ -12,6 +12,8 @@
 # the menu). Settings left as found: see writer-options-playmenu (the values of both folders' summoner.cfg, Observed
 # 2026-12-17); compare summoner.cfg's bytes before and after the run. Positions as writer-options-playmenu; the main
 # menu's Options (935, 513) ran in writer-ui-options. 1830 frames = 31 s.
+# 2026-12-25 (round 19): Options opens the settings pages now; OldOptions keeps the game's own screen, which this scenario is about.
+#ini Debug OldOptions=1
 #ini Debug ScreenTrace=1
 #ini Debug ScreenTraceDraws=1
 #ini Debug ScreenTraceLast=1890

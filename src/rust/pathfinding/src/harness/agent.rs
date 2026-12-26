@@ -435,15 +435,45 @@ unsafe extern "C" fn savenow_body(_: *mut c_void) {
     hlog!("agent: savenow: %s", if r != 0 { cs!("quicksave.sav written") } else { cs!("write failed") });
 }
 
-static mut SETTINGS_PAGE: c_int = 0;
+static mut SETTINGS_PAGE: [u8; 16] = [0; 16];
 unsafe extern "C" fn settings_page_body(_: *mut c_void) {
     use crate::settings::game_page;
-    if SETTINGS_PAGE == 2 {
+    let what = core::ffi::CStr::from_ptr(&raw const SETTINGS_PAGE as *const c_char).to_bytes();
+    if what.eq_ignore_ascii_case(b"old") {
+        game_page::old_options();
+    } else if what.eq_ignore_ascii_case(b"fit") {
         let t = crate::settings::ini::z(game_page::fit().as_bytes());
         hlog!("agent: settingspage %s", t.as_ptr() as *const c_char);
     } else {
-        game_page::show(SETTINGS_PAGE != 0);
+        game_page::show(what);
     }
+}
+
+static mut APPLY_TEXT: [u8; 512] = [0; 512];
+static mut APPLY_ARGS: [*mut c_char; 12] = [core::ptr::null_mut(); 12];
+static mut APPLY_ARGC: usize = 0;
+/// applysetting: settings/live.rs's apply, for tests. "applysetting" alone shows what is in use, "applysetting fail N" makes the next N new
+/// Vulkan swapchains fail; "-" is an empty value.
+unsafe extern "C" fn apply_setting_body(_: *mut c_void) {
+    use crate::settings::{ini, live};
+    let words: alloc::vec::Vec<&str> =
+        (1..APPLY_ARGC).map(|i| core::ffi::CStr::from_ptr(APPLY_ARGS[i]).to_str().unwrap_or("?")).map(|w| if w == "-" { "" } else { w }).collect();
+    let r = if words.len() == 2 && words[0] == "fail" {
+        live::fail_next(ini::atoi(words[1].as_bytes()));
+        Ok(())
+    } else {
+        let pairs: alloc::vec::Vec<(&str, &str)> = words.chunks_exact(2).map(|p| (p[0], p[1])).collect();
+        match pairs.iter().find(|p| !live::can_apply(p.0)) {
+            Some(p) => Err(alloc::format!("{} is not live", p.0)),
+            None => live::apply(&pairs),
+        }
+    };
+    let t = match r {
+        Ok(()) => alloc::format!("ok | {}", live::describe()),
+        Err(e) => alloc::format!("FAILED: {} | {}", e, live::describe()),
+    };
+    let z = ini::z(t.as_bytes());
+    lstrcpyn(APPLY_TEXT.as_mut_ptr() as *mut c_char, z.as_ptr() as *const c_char, 512);
 }
 
 unsafe extern "C" fn shop_body(_: *mut c_void) {
@@ -1084,10 +1114,17 @@ pub unsafe fn run_line(line: *mut u8) {
         harness_agent_config();
         out!("configkey: ok");
     } else if is(cs!("settingspage")) && argc >= 2 {
-        // the settings page drawn by the game (round 19, a proof): 1 opens it, 0 closes it, fit checks the table's texts at this game size
-        SETTINGS_PAGE = if ieq(a(1), cs!("fit")) { 2 } else { (atoi(a(1)) != 0) as c_int };
+        // the settings pages (round 19): 1 or a page's name opens them, 0 closes them, old opens the game's own Options screen, fit checks
+        // that the texts fit at this game size
+        join_words(&raw mut SETTINGS_PAGE as *mut _, 16, &argv[..argc], 1);
         let ok = run_sync(settings_page_body, core::ptr::null_mut());
         out!("settingspage %s: %s", a(1), rq(ok));
+    } else if is(cs!("applysetting")) {
+        APPLY_ARGS = argv;
+        APPLY_ARGC = argc;
+        APPLY_TEXT[0] = 0;
+        run_sync(apply_setting_body, core::ptr::null_mut());
+        out!("applysetting %s: %s", if argc > 1 { a(1) } else { cs!("(none)") }, APPLY_TEXT.as_ptr());
     } else if is(cs!("shop")) && argc >= 2 {
         join_words(SHOP_NAME.as_mut_ptr(), 64, &argv[..argc], 1);
         let ok = run_sync(shop_body, core::ptr::null_mut());
