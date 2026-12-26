@@ -2889,6 +2889,7 @@ unsafe fn savegame_location_allowed() -> i32 {
     if level_script_event_active || crate::skirmish::running() { // round 19: the battle mode: no save, quick save or autosave
         return 1;
     }
+    if crate::editor_levels::visiting() { return 2; } // round 20: a level opened from the script editor: "Cannot save in this area."
     if !cur_summon.is_null()
         && (rs_ls_core_cb_char_ai_is_mode(cur_summon, AI_STATE_SUMMONING) || rs_ls_core_cb_char_obj_flags(cur_summon) & 1 == 0)
     {

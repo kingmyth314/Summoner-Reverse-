@@ -508,6 +508,7 @@ pub unsafe fn on_command(run: impl FnOnce()) {
 
 /// The level's script is read (a level entered, a game loaded, the editor's Load).
 pub unsafe fn level_read() {
+    crate::editor_levels::level_read();
     let s = st();
     if s.history.any_unsaved() && !s.confirmed && s.lost.is_none() {
         s.lost = Some(core::mem::take(&mut s.level));
@@ -517,6 +518,13 @@ pub unsafe fn level_read() {
     s.epoch += 1;
     s.tables = [NO_TABLE, NO_TABLE];
     s.undone = false;
+}
+/// The editor's own jump to another level: the question about the changes was answered.
+pub unsafe fn forget() {
+    st().history.clear();
+}
+pub unsafe fn any_unsaved() -> bool {
+    st().history.any_unsaved()
 }
 /// A cutscene script was loaded or taken away.
 pub unsafe fn cutscene_changed() {
@@ -745,12 +753,28 @@ unsafe fn delete_char(id: Id) {
     crate::char_records::game::rs_char_records_deinit(ch.cast());
     st().chars.retain(|x| x.0 != id);
 }
+unsafe fn living() -> Vec<P> {
+    let head = g!(living_list);
+    let (mut v, mut q) = (Vec::new(), rd::<P>(head, ew::CH_LIVE_NEXT));
+    while q != head {
+        v.push(q);
+        q = rd(q, ew::CH_LIVE_NEXT);
+    }
+    v
+}
 /// A deleted character comes back: as the script's reader makes one (`script_parse_objects`), where it stood.
 unsafe fn create_char(x: &CharChange, to: &Chara) {
     let p = &x.place;
+    let there = living();
     let ch = crate::characters::rs_living_entity_create(to.ty, to.info, p.pos.as_ptr().cast(), p.orient.as_ptr().cast(), true, p.layer, to.level as i32, 0, false);
     if ch.is_null() {
         return;
+    }
+    // a Ghost Rider brings servants when it is made: the ones from the first time still stand there, or are steps of their own
+    for q in living() {
+        if q != ch && !there.contains(&q) {
+            crate::char_records::game::rs_char_records_deinit(q.cast());
+        }
     }
     st().chars.push((x.id, rd(ch, CH_HANDLE)));
     wr(ch, ew::CH_START_NAV, nav_of(to.nav));
@@ -1039,6 +1063,7 @@ struct Store<const N: usize>([u8; N]);
 static mut WINDOW: Store<0x568> = Store([0; 0x568]);
 static mut UNDO: Store<0x498> = Store([0; 0x498]);
 static mut REDO: Store<0x498> = Store([0; 0x498]);
+static mut LEVELS: Store<0x498> = Store([0; 0x498]);
 static mut TEXT: Store<0x420> = Store([0; 0x420]);
 static mut SHOWN: String = String::new();
 static mut CREATED: bool = false;
@@ -1056,6 +1081,13 @@ fn pressed(event: i32, value: i32, id: i32, f: impl FnOnce()) -> bool {
     f();
     true
 }
+pub(crate) unsafe fn small_button(b: P, w: P, x: i32, y: i32, width: i32, id: i32, t: &CStr, key: i32, cb: unsafe extern "C" fn(i32, i32) -> bool) {
+    ui_button_create(b, w, x, y, width, 0x10, id, 0, false);
+    ui_button_set_text(b, t.as_ptr());
+    ui_gadget_set_hotkey(b, key, 0);
+    wr(b, UI_CALLBACK, cb as usize);
+    wr(b, UI_FONT_BUTTON, font_small);
+}
 /// After the editor's own windows (editor_windows.rs).
 pub unsafe fn create_ui() {
     if !on() || CREATED {
@@ -1066,14 +1098,12 @@ pub unsafe fn create_ui() {
     ui_window_ctor(w);
     // above "Level time", and left of the windows for a new thing and an action's type (0x14a), whose buttons it would cover
     ui_window_init(w, 0, 0x182, 0x146, 0x12, -99998, 1);
-    for (b, x, id, t, key, cb) in [(g!(UNDO), 0, 0, c"Undo", KEY_UNDO, undo_cb as unsafe extern "C" fn(i32, i32) -> bool), (g!(REDO), 0x2d, 1, c"Redo", KEY_REDO, redo_cb)] {
+    for (b, x, id, t, key, cb) in [(g!(UNDO), 0, 0, c"Undo", KEY_UNDO, undo_cb as unsafe extern "C" fn(i32, i32) -> bool), (g!(REDO), 0x2d, 1, c"Redo", KEY_REDO, redo_cb),
+                                   (g!(LEVELS), 0x5a, 2, c"Levels", 0, crate::editor_levels::levels_cb)] {
         ui_button_ctor(b);
-        ui_button_create(b, w, x, 1, 0x2a, 0x10, id, 0, false);
-        ui_button_set_text(b, t.as_ptr());
-        ui_gadget_set_hotkey(b, key, 0);
-        wr(b, UI_CALLBACK, cb as usize);
-        wr(b, UI_FONT_BUTTON, font_small);
+        small_button(b, w, x, 1, 0x2a, id, t, key, cb);
     }
+    crate::editor_levels::create_ui();
     ui_static_ctor(g!(TEXT));
     ui_static_create(g!(TEXT), w, 0x8a, 3, 0xba, 0x0e, 2, false);
     wr(g!(TEXT), UI_FONT_STATIC, font_small);
@@ -1083,6 +1113,7 @@ pub unsafe fn create_ui() {
 pub unsafe fn close_ui() {
     if CREATED {
         CREATED = false;
+        crate::editor_levels::close_ui();
         crate::ui_window::rs_ui_window_dtor(g!(WINDOW).cast());
     }
 }

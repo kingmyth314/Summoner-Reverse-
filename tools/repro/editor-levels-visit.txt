@@ -1,0 +1,76 @@
+#save testsaves/playthrough/pt-01-masad-after-barbarian.sav
+# Round 20 (2026-12-26), the script editor's list of levels (src/rust/notes/r20-editor.md) with the mouse: Levels, a row, Open, No; an edit, then the
+# same with Yes (the changes are lost); in the visited level the editor is closed and every way to save is tried (Ctrl+S, the console's savegame,
+# one minute with the timed autosave on): no file may appear in savetest\. At the end a save is loaded and Ctrl+S writes quicksave.sav.
+#ini Experimental Autosave=1
+#ini Experimental AutosaveOnLevelChange=1
+#ini Experimental AutosaveMinutes=1
+#ini ConsoleKeys Numpad3=savegame visited
+#ini ConsoleKeys Numpad4=loadgame repro
+atframe 60
+poke 5fbfd8 81
+wait 1000
+click 264 370
+wait 500
+capture v1-list
+click 500 120
+wait 300
+click 582 322
+wait 500
+capture v2-question
+click 671 464
+wait 500
+capture v3-no
+editor status
+editor do navpoint 5 3
+wait 300
+editor status
+click 264 370
+wait 500
+key T
+wait 100
+key A
+wait 100
+key N
+wait 300
+capture v4-row
+wait 100
+key Enter
+wait 500
+capture v5-question
+click 606 480
+wait 6000
+info
+editor status
+capture v6-visit
+wait 200
+poke 5fbfd8 01
+wait 1000
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 1000
+capture v7-quicksave
+wait 200
+key Enter
+wait 500
+postkey Numpad3
+wait 1000
+capture v8-savegame
+info
+atframe 6000
+info
+capture v9-late
+postkey Numpad4
+wait 6000
+info
+keydown LCtrl
+wait 100
+key S
+wait 100
+keyup LCtrl
+wait 2000
+capture v10-after
+atframe 7500

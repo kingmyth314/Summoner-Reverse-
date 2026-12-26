@@ -454,10 +454,13 @@ impl History {
     }
     /// The cutscene script was loaded or taken away: the steps up to the last one that touched it go.
     pub fn cutscene_gone(&mut self) {
-        let first = self.steps.iter().rposition(|s| s.touches[CUTSCENE]).map_or(0, |i| i + 1);
-        self.steps.truncate(self.at.max(first));
+        // (closing the editor comes here too: the steps of the level stay, undone ones as well)
+        let touch = |s: &Step| s.touches[CUTSCENE];
+        let first = self.steps[..self.at].iter().rposition(touch).map_or(0, |i| i + 1);
+        let last = self.steps[self.at..].iter().position(touch).map_or(self.steps.len(), |i| self.at + i);
+        self.steps.truncate(last);
         self.steps.drain(..first);
-        self.at = self.at.saturating_sub(first);
+        self.at -= first;
         self.now[CUTSCENE] = 0;
         self.saved[CUTSCENE] = 0;
         self.sealed = true;
@@ -719,6 +722,14 @@ mod tests {
         assert!(h.unsaved(CUTSCENE));
         h.cutscene_gone();
         assert!(h.len() == (1, 1) && !h.unsaved(CUTSCENE) && h.unsaved(LEVEL));
+        h.moved(false);
+        h.cutscene_gone();
+        assert_eq!(h.len(), (0, 1), "an undone step of the level stays");
+        h.moved(true);
+        h.push(diff(&doc(1, 0), &doc(1, 1)), false, &names);
+        h.moved(false);
+        h.cutscene_gone();
+        assert_eq!(h.len(), (1, 1), "an undone step of the cutscene goes");
     }
 
     #[test]

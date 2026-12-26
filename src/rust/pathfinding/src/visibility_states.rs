@@ -1093,6 +1093,8 @@ mod game {
     /// 0x431a40
     unsafe fn game_change_level(filename: *const c_char, arg: *mut c_void) {
         count(C_GAME_CHANGE_LEVEL);
+        #[cfg(not(test))]
+        crate::editor_levels::game_starts(rs_visibility_states_cb_pending_load_length() != 0);
         let g = rs_visibility_states_cb_globals();
         let script = arg as *const c_char;
         let level = rs_visibility_states_cb_level_script_find(filename);

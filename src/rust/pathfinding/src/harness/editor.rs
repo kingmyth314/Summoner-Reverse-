@@ -11,6 +11,8 @@
 //!   editor all undo | redo   every step
 //!   editor save [cutscene]   the Save window and its OK
 //!   editor steps             the texts of the steps that are done
+//!   editor levels [FROM N]    the list of the levels
+//!   editor open SCRIPT [yes]  opens one (yes: the question is answered)
 //!   editor size              what a snapshot and the steps take, and how long
 #![allow(clippy::missing_safety_doc)]
 
@@ -351,7 +353,12 @@ unsafe fn view(d: &Doc) -> Vec<String> {
     v
 }
 fn differs(a: &[String], b: &[String]) -> Option<String> {
-    if let Some(i) = (0..a.len().max(b.len())).find(|&i| a.get(i) != b.get(i)) {
+    // an undo marks ambients and items as unsaved also after an action that changed them and left the editor's own mark alone (a deleted navpoint)
+    let same = |a: Option<&String>, b: Option<&String>| a == b || matches!((a, b), (Some(a), Some(b)) if a.starts_with("lists ") && {
+        let (x, y) = (a.rsplit_once(" dirty ").unwrap(), b.rsplit_once(" dirty ").unwrap());
+        x.0 == y.0 && x.1.split(' ').zip(y.1.split(' ')).all(|(a, b)| a == "false" || b == "true")
+    });
+    if let Some(i) = (0..a.len().max(b.len())).find(|&i| !same(a.get(i), b.get(i))) {
         let s = |x: Option<&String>| x.map_or("(none)".into(), |x| x.chars().take(700).collect::<String>());
         return Some(format!("line {i}: was {} | is {}", s(a.get(i)), s(b.get(i))));
     }
@@ -537,6 +544,20 @@ pub unsafe fn run(line: &str, out: &mut dyn FnMut(String)) {
         "steps" => out(format!("editor steps: {}", eu::labels().join(" / "))),
         "files" => out(format!("editor files: {}", files())),
         "kinds" => kinds(num(1, 1), w.get(2).copied(), out),
+        "levels" => {
+            let v = crate::editor_levels::entries();
+            let from = num(1, 0) as usize;
+            for e in v.iter().skip(from).take(num(2, 200) as usize) {
+                out(format!("editor level: {} | {} | {}", e.level, e.script, e.row));
+            }
+        }
+        "open" => match crate::editor_levels::entries().iter().find(|e| w.get(1).is_some_and(|s| s.eq_ignore_ascii_case(&e.script))) {
+            Some(e) => {
+                crate::editor_levels::open(e, w.get(2) != Some(&"yes"));
+                out(format!("editor open: {}", e.row));
+            }
+            None => out("editor open: no such level".into()),
+        },
         "size" => {
             let t = super::battle::now();
             let d = eu::doc();

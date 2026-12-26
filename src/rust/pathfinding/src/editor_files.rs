@@ -233,7 +233,7 @@ const AD_NEEDS_NAV: usize = 0x9;
 const AD_HAS_PARAMS: usize = 0xa;
 const CS_PATH_ID: usize = 0x8;
 const LV_FILENAME: usize = 0x0;
-const LV_SCRIPT_NAME: usize = 0x20;
+pub(crate) const LV_SCRIPT_NAME: usize = 0x20;
 // frame objects
 const FILE_SIZE: usize = 0x118;
 const TEXTFILE_SIZE: usize = 0x58;
@@ -2597,6 +2597,15 @@ unsafe fn replace_table(name: *const c_char, temp: *const c_char, path_id: c_int
     File_dtor(out);
     File_dtor(old);
     err
+}
+/// Loose or packed.
+pub(crate) unsafe fn file_exists(name: *const c_char, path_id: c_int) -> bool {
+    let mut s = MaybeUninit::<FileStore>::uninit();
+    let f = s.as_mut_ptr() as *mut c_void;
+    File_ctor(f);
+    let found = File_find(f, name, path_id);
+    File_dtor(f);
+    found
 }
 /// A whole text for replace_table.
 fn whole_lines(t: &[u8]) -> Vec<Vec<u8>> {

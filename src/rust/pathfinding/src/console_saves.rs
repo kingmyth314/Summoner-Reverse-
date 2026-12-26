@@ -1041,6 +1041,7 @@ pub unsafe extern "C" fn rs_console_saves_savegame_write(sg: *mut savegame_head,
                                                          description: *const c_char) -> c_int {
     count(F_SAVEGAME_WRITE);
     if crate::skirmish::running() { return 0; } // round 19: the battle mode (savegame_location_allowed refuses first)
+    if crate::editor_levels::visiting() { return 0; } // round 20: a level opened from the script editor (the same)
     if console_saves_cb_sg_write_header(sg, description) == 0 {
         return 0;
     }

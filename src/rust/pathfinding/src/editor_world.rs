@@ -715,6 +715,9 @@ pub unsafe extern "C" fn rs_editor_world_no_window_open() -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_editor_world_frame() {
     count(EW_FRAME);
+    if crate::editor_levels::jump() {
+        return;
+    }
     let mut size: V3;
     let mut p: V3;
     if game_flags & 0x80 == 0 && !crate::editor_undo::holds_close() {
