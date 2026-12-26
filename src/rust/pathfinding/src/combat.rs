@@ -2317,7 +2317,9 @@ pub unsafe extern "C" fn rs_combat_resolve_hit(this: *mut living_combat) -> bool
     count(F_RESOLVE_HIT);
     let t = this;
     let boss = ctype((*t).owner) == 9;
-    if rsc_ai_is_combat_sub10((*t).owner) {
+    // The original reads the opponent here before it asks below whether there is one: an archer whose foe is gone while the arrow flies
+    // stopped the game (round 19, Observed 2026-12-25 in a battle).
+    if rsc_ai_is_combat_sub10((*t).owner) && !(*t).opponent.is_null() {
         rsc_ai_retaliate_on_hit((*(*t).opponent).owner, handle((*t).owner));
     }
     if (*t).hits == 0 {

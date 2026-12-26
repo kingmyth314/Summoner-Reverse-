@@ -59,3 +59,4 @@ move 859 296
 atframe 840
 info
 atframe 900
+#ini Debug OldMultiplayer=1

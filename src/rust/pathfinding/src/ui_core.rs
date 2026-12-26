@@ -839,8 +839,8 @@ pub unsafe extern "C" fn rs_ui_core_interface_load_all() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     count(C_INTERFACE_FRAME);
-    if crate::settings::game_page::frame() {
-        return 0; // the settings pages take all input (round 19)
+    if crate::settings::page_host::frame() {
+        return 0; // the settings pages, the battle setup and the battle's menu take all input (round 19)
     }
     if crate::skirmish::takes_input(key) { return 0; } // round 19: the battle mode
     let mut key = key;
@@ -924,8 +924,8 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
             ui_core_cb_hud_draw();
         }
     }
-    if crate::settings::game_page::covers() {
-        crate::settings::game_page::draw(); // the settings pages fill the screen
+    if crate::settings::page_host::covers() {
+        crate::settings::page_host::draw(); // the settings pages or the battle setup fill the screen
         return;
     }
     let ws_undo = ui_core_cb_ws_side_panel_begin(false); // fixed build: widescreen (side panels stay left)
@@ -933,8 +933,8 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
         ui_core_cb_screen_draw(interface_cur_screen);
     }
     ui_core_cb_ws_side_panel_end(ws_undo);
-    if crate::settings::game_page::is_open() {
-        crate::settings::game_page::draw(); // a question over the main menu
+    if crate::settings::page_host::is_open() {
+        crate::settings::page_host::draw(); // a question over the main menu, or the battle's menu
     }
     crate::skirmish::draw(); // round 19: the battle mode
     rs_ui_core_ui_message_box_draw();
@@ -1188,6 +1188,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_set_screen(id: i32, arg: *mut c_vo
     if id == 12 && crate::settings::game_page::instead_of_options() {
         return; // the settings pages open over the screen that is there (round 19)
     }
+    if crate::skirmish::instead_of_screen(id) { return; } // round 19: the battle mode
     let prev = interface_cur_screen;
     if in_screens(interface_cur_screen, 0) {
         ui_core_cb_screen_leave(interface_cur_screen);
@@ -1259,7 +1260,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_set_screen(id: i32, arg: *mut c_vo
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_screen_is_fullscreen() -> bool {
     count(C_INTERFACE_SCREEN_IS_FULLSCREEN);
-    crate::settings::game_page::covers() || screen_is_fullscreen(interface_cur_screen)
+    crate::settings::page_host::covers() || screen_is_fullscreen(interface_cur_screen)
 }
 
 /// 0x412af0 interface_mouse_over_panel: the open screen's panel test (the screens without one call a folded
@@ -1267,7 +1268,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_screen_is_fullscreen() -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_mouse_over_panel() -> bool {
     count(C_INTERFACE_MOUSE_OVER_PANEL);
-    if crate::settings::game_page::covers() {
+    if crate::settings::page_host::is_open() {
         return true;
     }
     let mut over = false;

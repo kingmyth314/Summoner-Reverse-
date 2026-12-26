@@ -11,6 +11,7 @@ use crate::char_records::layout::{ai_state, vector3};
 extern "C" {
     static mut cur_character: *mut u8;
     static mut spells: u8;
+    fn rs_ai_add_travel(s: *mut ai_state, p: *mut vector3, layer: i32, priority: i32, walk: bool) -> i32;
     fn rs_ai_add_attack(s: *mut ai_state, t: Ch, priority: i32) -> i32;
     fn rs_ai_add_cast_spell(s: *mut ai_state, spell: i32, priority: i32) -> i32;
     fn rs_ai_add_cast_at_target(s: *mut ai_state, spell: i32, t: Ch, priority: i32) -> i32;
@@ -20,7 +21,8 @@ extern "C" {
 const ORDER: i32 = 999999;
 /// Seconds between two orders: a person's pace.
 const PACE: f32 = 1.5;
-static mut PLAYS: bool = false;
+/// 0: nobody plays. 1: casts the strongest spell it can and never walks. 2: weapons only: the weakest foe near it, and a walk out of the fight when it is low.
+static mut PLAYS: i32 = 0;
 static mut CLOCK: f32 = 0.0;
 
 unsafe fn away(a: Ch, b: Ch) -> f32 {
@@ -52,7 +54,7 @@ unsafe fn cast(me: Ch, spell: i32, at: Option<Ch>) -> bool {
 
 /// Once a frame of a fight: heal when low, a spell when it can, else the nearest foe.
 pub unsafe fn frame(dt: f32) {
-    if !PLAYS {
+    if PLAYS == 0 {
         return;
     }
     CLOCK -= dt;
@@ -65,6 +67,27 @@ pub unsafe fn frame(dt: f32) {
     let Some(&(d, t)) = foes.first() else { return };
     let low = (*me).hp < 0.4 * crate::char_harm::stats::rs_char_harm_get_max_stat(me.cast(), 0) as f32;
     if low && rs_skill_spell_spell_is_usable(0, me, false) && cast(me, 0, Some(me)) {
+        return;
+    }
+    if PLAYS == 2 {
+        if low && d < 6.0 && foes.len() > 1 {
+            // away from those that are near, 10 m
+            let (mut x, mut z) = (0.0, 0.0);
+            for f in foes.iter().filter(|f| f.0 < 8.0) {
+                x += (*me).pos.x - (*f.1).pos.x;
+                z += (*me).pos.z - (*f.1).pos.z;
+            }
+            let long = crate::engine_misc::sqrtf_errno(x * x + z * z).max(0.1);
+            let mut p = vector3 { x: (*me).pos.x + 10.0 * x / long, y: (*me).pos.y, z: (*me).pos.z + 10.0 * z / long };
+            if rs_ai_add_travel(addr_of_mut!((*me).ai), &mut p, (*me).layer, ORDER, false) != -1 {
+                CLOCK = 2.5;
+                return;
+            }
+        }
+        if !foes.iter().any(|f| f.0 < d + 4.0 && (*f.1).handle == (*me).ai.target) {
+            let weak = foes.iter().filter(|f| f.0 < d + 4.0).min_by(|a, b| (*a.1).hp.total_cmp(&(*b.1).hp)).map_or(t, |f| f.1);
+            rs_ai_add_attack(addr_of_mut!((*me).ai), weak, ORDER);
+        }
         return;
     }
     // meteor storm, inferno, blizzard, fireball, lightning, icicle, fire arrow
@@ -80,8 +103,8 @@ pub unsafe fn frame(dt: f32) {
 
 pub unsafe fn command(cmd: &str, arg: &str, out: &mut dyn FnMut(String)) {
     if cmd == "play" {
-        PLAYS = arg.trim() == "1";
-        return out(format!("skirmish play {}", PLAYS as i32));
+        PLAYS = arg.trim().parse().unwrap_or(0);
+        return out(format!("skirmish play {PLAYS}"));
     }
     let me = cur_character as Ch;
     if me.is_null() {
@@ -139,7 +162,7 @@ pub unsafe fn command(cmd: &str, arg: &str, out: &mut dyn FnMut(String)) {
                 let d = away(me, c);
                 if d <= reach {
                     let burning: Vec<String> = (0..18).filter(|&s| crate::char_harm::status::rs_char_harm_has_status(c.cast(), s)).map(|s| format!("{s}")).collect();
-                    out(format!("near {} type {} team {} hp {:.0} d {d:.1} target {} status [{}] {}", (*c).handle, (*c).type_, (*c).team, (*c).hp, (*c).ai.target,
+                    out(format!("near {} type {} team {} hp {:.0} d {d:.1} target {} mode {}/{} at {:.1} {:.1} {:.1} status [{}] {}", (*c).handle, (*c).type_, (*c).team, (*c).hp, (*c).ai.target, (*c).ai.mode, (*c).ai.submode, (*c).pos.x, (*c).pos.y, (*c).pos.z,
                                 burning.join(" "), super::battle::name_of(c)));
                 }
             }

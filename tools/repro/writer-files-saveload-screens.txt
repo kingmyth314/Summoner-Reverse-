@@ -108,3 +108,4 @@ party
 capturefull sls-2300
 atframe 2600
 info
+#ini Debug OldMultiplayer=1

@@ -1,13 +1,15 @@
-//! The settings pages' picture. Everything is measured from the height of the text (game_page_layout.rs), and the text is drawn at the game's height over 768:
+//! The picture of the settings pages and of the battle setup: a `Sheet` with its lines, and the question over it. Everything is measured from the height of the text (game_page_layout.rs), and the text is drawn at the game's height over 768:
 //! the pages keep their size at every [Display] InterfaceScale. The marble is the game's own message box picture, which is always loaded; frames, ticks and sliders are
 //! drawn. Coordinates are the game's pixels without the interface's shift for wide screens (rs_gr2d_*, not ui_gr_*).
-use super::game_page::{Ask, State};
-use super::game_page_layout::{Layout, Rect};
+use super::game_page::{State, BUTTONS};
+use super::game_page_layout::{field, Layout, Rect, SETTINGS_TABS};
 use super::game_page_model::{position, range, short, typed, wrap, Row, PAGES};
 use super::ini::{atoi, z};
+use super::page_parts::{Dialog, List};
 use super::table::{Kind, Setting};
 use alloc::format;
 use alloc::string::String;
+use alloc::vec::Vec;
 use core::ffi::c_char;
 
 extern "C" {
@@ -58,8 +60,11 @@ pub unsafe fn screen(over: bool) -> Screen {
     Screen { w, h, scale: (h as f32 / 768.0).max(1.0) }
 }
 
+pub unsafe fn layout_of(s: &Screen, tabs: &[i32], buttons: usize) -> Layout {
+    Layout::new(s.w, s.h, (gr_get_font_height(-1) as f32 * s.scale + 0.5) as i32, tabs, buttons)
+}
 pub unsafe fn layout(s: &Screen) -> Layout {
-    Layout::new(s.w, s.h, (gr_get_font_height(-1) as f32 * s.scale + 0.5) as i32)
+    layout_of(s, &SETTINGS_TABS, BUTTONS.len())
 }
 
 struct Pen {
@@ -152,34 +157,82 @@ impl Pen {
     }
 }
 
-/// The value of a setting's row.
-unsafe fn value(p: &Pen, l: &Layout, i: usize, s: &'static Setting, v: &[u8], shown: &str, lit: bool) {
+/// The right part of a line.
+pub enum Control {
+    /// On or off.
+    Check(bool),
+    /// Where its value is, 0 to 1; whether a click on the number starts a field.
+    Slider(f64, bool),
+    /// One of a list, between two arrows.
+    Choice,
+    /// A value that Enter or a click asks for.
+    Field,
+    Button,
+    /// Only to read.
+    Text,
+}
+
+pub struct Line {
+    pub name: String,
+    /// None: a heading.
+    pub control: Option<Control>,
+    pub shown: String,
+    /// The dot of a change that is not saved.
+    pub changed: bool,
+    pub warn: bool,
+    /// What stands in the field while it waits for a key or is typed in.
+    pub entry: Option<String>,
+    /// There is no value: the name has the whole line.
+    pub wide: bool,
+}
+
+/// The help: up to three lines and whether they warn, and the grey line under them with the same.
+pub struct Help {
+    pub text: (String, bool),
+    pub under: (String, bool),
+}
+
+/// A screen of rows. `line` is asked for the rows that are seen.
+pub struct Sheet<'a> {
+    pub title: String,
+    pub tabs: &'a [&'a str],
+    pub tab: usize,
+    pub rows: usize,
+    pub line: &'a dyn Fn(usize) -> Line,
+    pub list: List,
+    pub help: Help,
+    pub buttons: &'a [&'a str],
+    /// A question is over it.
+    pub asking: bool,
+}
+
+/// The value of line `i` on the screen.
+unsafe fn value(p: &Pen, l: &Layout, i: usize, control: &Control, shown: &str, color: Color, lit: bool) {
     let c = l.control(i);
-    let color = if lit { ui_color_highlight } else { ui_color_text };
-    match s.kind {
-        Kind::Switch => {
+    match *control {
+        Control::Check(on) => {
             let b = Rect { w: c.h, ..c }.grown(-p.line());
-            p.check(b, atoi(v) != 0, lit);
+            p.check(b, on, lit);
             p.text(b.x + l.fh * 3 / 2, c.y, shown, color);
         }
-        _ if range(s).is_some() => {
+        Control::Slider(place, typed) => {
             let b = l.bar(i);
             let b = Rect { y: b.y + b.h / 4, h: b.h / 2, ..b };
             p.fill(b, BLACK);
-            let full = (b.w as f64 * position(s, v)) as i32;
+            let full = (b.w as f64 * place) as i32;
             p.fill(Rect { w: full, ..b }, if lit { GREEN } else { DARK_GREEN });
             p.frame(b, BRONZE);
             let k = (l.fh / 4).max(3);
             p.fill(Rect { x: b.x + full - k / 2 - 1, y: c.y - 1, w: k + 2, h: c.h + 2 }, BLACK);
             p.fill(Rect { x: b.x + full - k / 2, y: c.y, w: k, h: c.h }, if lit { LIGHT_BRONZE } else { BRONZE });
             let t = Rect { x: b.x + b.w + l.fh / 2, w: c.x + c.w - b.x - b.w - l.fh / 2, ..c };
-            if typed(s) {
+            if typed {
                 p.fill(Rect { y: t.y + t.h, h: 1, ..t }, BRONZE);
             }
             p.centred(t, shown, color);
         }
-        Kind::KeyName | Kind::Input => key(p, c, shown, color, lit),
-        _ => {
+        Control::Field => key(p, c, shown, color, lit),
+        Control::Choice => {
             let inner = c.w - 3 * l.fh;
             let t = if p.width(shown) > inner { short(shown) } else { shown };
             let arrow = if lit { GREEN } else { BRONZE };
@@ -187,132 +240,191 @@ unsafe fn value(p: &Pen, l: &Layout, i: usize, s: &'static Setting, v: &[u8], sh
             p.text(c.x + c.w - p.width(">"), c.y, ">", arrow);
             p.centred(Rect { x: c.x + l.fh * 3 / 2, w: inner, ..c }, t, color);
         }
+        Control::Button => {
+            let b = Rect { x: c.x + c.w - l.fh * 8, w: l.fh * 8, ..c }.grown(-p.line());
+            p.button(b, shown, lit);
+        }
+        Control::Text => {
+            let t = p.cut(shown, c.w);
+            p.text(c.x + c.w - p.width(&t), c.y, &t, color);
+        }
     }
 }
 
 unsafe fn key(p: &Pen, c: Rect, s: &str, color: Color, lit: bool) {
-    let r = Rect { y: c.y, h: c.h, ..c };
-    p.fill(r, [0, 0, 0, 170]);
-    p.fill(Rect { y: r.y + r.h, h: p.line(), ..r }, if lit { LIGHT_BRONZE } else { BRONZE });
-    p.centred(r, s, color);
+    p.fill(c, [0, 0, 0, 170]);
+    p.fill(Rect { y: c.y + c.h, h: p.line(), ..c }, if lit { LIGHT_BRONZE } else { BRONZE });
+    p.centred(c, s, color);
 }
 
-unsafe fn pages(p: &Pen, l: &Layout, st: &State, mouse: (i32, i32)) {
-    let Some(m) = &st.model else { return };
+/// A field with its cursor; the end of a long text is where the typing goes on.
+unsafe fn typing(p: &Pen, c: Rect, text: &str) {
+    let e = c.grown(p.line());
+    p.fill(e, BLACK);
+    p.frame(e, LIGHT_BRONZE);
+    let mut t: String = text.into();
+    while p.width(&t) > c.w - p.fh / 2 {
+        t.remove(0);
+    }
+    p.text(c.x + p.fh / 4, c.y + (c.h - p.fh) / 2, &t, ui_color_highlight);
+}
+
+unsafe fn sheet(p: &Pen, l: &Layout, s: &Sheet, mouse: (i32, i32)) {
     let line = p.line();
     p.fill(l.panel.grown(3 * line), BLACK);
     p.marble(l.panel);
     p.frame(l.panel.grown(-3 * line), BRONZE);
     // the title and its line, as on the game's Options screen
-    let title = format!("Settings: {}", PAGES[st.page].2);
+    let title = p.cut(&s.title, l.title.w * 5 / 7);
     p.big(l.title.x, l.title.y, &title, GREEN, 1.35);
     let x = l.title.x + (p.width(&title) as f32 * 1.35) as i32 + l.fh / 2;
     p.fill(Rect { x, y: l.title.y + l.fh * 2 / 3, w: l.title.x + l.title.w - x, h: 2 * line }, BRONZE);
     for (i, t) in l.tabs.iter().enumerate() {
-        let on = i == st.page;
+        let on = i == s.tab;
         p.fill(*t, if on { [10, 58, 20, 255] } else { [0, 8, 1, 200] });
         p.frame(*t, if on { LIGHT_BRONZE } else { BRONZE });
-        p.centred(*t, PAGES[i].1, if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
+        p.centred(*t, s.tabs[i], if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
     }
-    let rows = m.rows(st.page);
-    let (sel, first) = (st.selected[st.page], st.first[st.page]);
-    for (i, r) in rows.iter().enumerate().skip(first).take(l.rows) {
+    let List { at: sel, first } = s.list;
+    for i in (first..s.rows).take(l.rows) {
         let (n, lit) = (i - first, i == sel);
         let (a, c) = (l.row(n), l.control(n));
-        if let Row::Head(t) = r {
-            p.text(a.x, c.y, t, GREEN);
-            let x = a.x + p.width(t) + l.fh / 2;
+        let v = (s.line)(i);
+        let Some(control) = &v.control else {
+            p.text(a.x, c.y, &v.name, GREEN);
+            let x = a.x + p.width(&v.name) + l.fh / 2;
             p.fill(Rect { x, y: a.y + a.h / 2, w: a.x + a.w - x - l.fh / 4, h: line }, BRONZE);
             continue;
-        }
+        };
         if lit {
             p.fill(a, BAND);
         }
         let color = if lit { ui_color_highlight } else { ui_color_text };
-        let name = p.cut(&m.name(*r), c.x - a.x - l.fh);
+        let name = p.cut(&v.name, if v.wide { a.w } else { c.x - a.x } - l.fh);
         p.text(a.x + l.fh / 2, c.y, &name, color);
-        if m.row_changed(*r) {
+        if v.changed {
             p.fill(Rect { x: a.x + l.fh / 8, y: c.y + l.fh * 3 / 8, w: l.fh / 4, h: l.fh / 4 }, GREEN);
         }
-        let shown = m.text(*r);
-        if let Some(t) = st.entry(i) {
-            // waiting for a key, or a field being typed in
-            let e = c.grown(line);
-            p.fill(e, BLACK);
-            p.frame(e, LIGHT_BRONZE);
-            let mut t = t;
-            while p.width(&t) > c.w - l.fh / 2 {
-                t.remove(0); // the end of a long command is where the typing goes on
-            }
-            p.text(c.x + l.fh / 4, c.y, &t, ui_color_highlight);
-            continue;
-        }
-        let color = if m.conflict(*r).is_some() { WARN } else { color };
-        match r {
-            Row::Set(s) if matches!(s.kind, Kind::KeyName | Kind::Input) => key(p, c, &shown, color, lit),
-            Row::Set(s) => value(p, l, n, s, m.get(s), &shown, lit),
-            Row::Action(_) | Row::Console(_) => key(p, c, &shown, color, lit),
-            _ => {
-                let b = Rect { x: c.x + c.w - l.fh * 8, w: l.fh * 8, ..c }.grown(-line);
-                p.button(b, &shown, lit);
-            }
+        match &v.entry {
+            Some(t) => typing(p, c, t),
+            None => value(p, l, n, control, &v.shown, if v.warn { WARN } else { color }, lit),
         }
     }
-    if rows.len() > l.rows {
+    if s.rows > l.rows {
         p.fill(l.scroll, [0, 0, 0, 170]);
-        let part = |n: usize| (l.scroll.h as usize * n / rows.len()) as i32;
+        let part = |n: usize| (l.scroll.h as usize * n / s.rows) as i32;
         p.fill(Rect { y: l.scroll.y + part(first), h: part(l.rows), ..l.scroll }, BRONZE);
     }
     p.fill(Rect { y: l.help.y - l.fh / 4, h: line, ..l.help }, BRONZE);
-    let (help, when, bad) = st.help();
     let width = |s: &str| unsafe { p.width(s) };
-    for (i, t) in wrap(&help, l.help.w, &width).iter().take(3).enumerate() {
-        p.text(l.help.x, l.help.y + i as i32 * l.fh, t, if bad { WARN } else { ui_color_text });
+    let tone = |bad: bool, c: Color| if bad { WARN } else { c };
+    for (i, t) in wrap(&s.help.text.0, l.help.w, &width).iter().take(3).enumerate() {
+        p.text(l.help.x, l.help.y + i as i32 * l.fh, t, tone(s.help.text.1, ui_color_text));
     }
-    p.text(l.help.x, l.help.y + 3 * l.fh, &p.cut(&when, l.help.w), GREY);
-    for (i, t) in ["Save", "Defaults", "Cancel"].iter().enumerate() {
-        p.button(l.buttons[i], t, sel == rows.len() + i || (st.ask.is_none() && l.buttons[i].has(mouse.0, mouse.1)));
+    p.text(l.help.x, l.help.y + 3 * l.fh, &p.cut(&s.help.under.0, l.help.w), tone(s.help.under.1, GREY));
+    for (i, t) in s.buttons.iter().enumerate() {
+        p.button(l.buttons[i], t, sel == s.rows + i || (!s.asking && l.buttons[i].has(mouse.0, mouse.1)));
     }
 }
 
 /// The lines of a question at this size (its frame depends on them).
-pub unsafe fn ask_lines(s: &Screen, l: &Layout, a: &Ask) -> alloc::vec::Vec<String> {
-    let p = Pen { scale: s.scale, fh: l.fh };
-    wrap(&a.text(), l.ask(1, 1).0.w - 2 * l.fh, &|t: &str| unsafe { p.width(t) })
+unsafe fn ask_lines(p: &Pen, l: &Layout, d: &Dialog) -> Vec<String> {
+    wrap(&d.text(), l.ask(1, 1).0.w - 2 * l.fh, &|t: &str| unsafe { p.width(t) })
+}
+/// The button of a question under the mouse.
+pub unsafe fn ask_click(s: &Screen, l: &Layout, d: &Dialog, mouse: (i32, i32)) -> Option<usize> {
+    d.click(l, ask_lines(&Pen { scale: s.scale, fh: l.fh }, l, d).len(), mouse)
 }
 
-unsafe fn question(p: &Pen, s: &Screen, l: &Layout, a: &Ask, mouse: (i32, i32)) {
-    let lines = ask_lines(s, l, a);
-    let (r, buttons) = l.ask(lines.len(), a.buttons.len());
+unsafe fn question(p: &Pen, l: &Layout, d: &Dialog, mouse: (i32, i32)) {
+    let lines = ask_lines(p, l, d);
+    let (r, buttons) = l.ask(d.rows(lines.len()), d.buttons.len());
     p.fill(r.grown(3 * p.line()), BLACK);
     p.marble(r);
     p.frame(r.grown(-3 * p.line()), LIGHT_BRONZE);
     for (i, t) in lines.iter().enumerate() {
         p.centred(Rect { x: r.x + l.fh, y: r.y + l.fh * (i as i32 + 1) + l.fh / 2, w: r.w - 2 * l.fh, h: l.fh }, t, ui_color_text);
     }
-    for (i, t) in a.buttons.iter().enumerate() {
-        p.button(buttons[i], t, i == a.focus || buttons[i].has(mouse.0, mouse.1));
+    if let Some((f, _)) = &d.field {
+        typing(p, field(r, buttons[0], l.fh), &f.shown());
+    }
+    for (i, t) in d.buttons.iter().enumerate() {
+        p.button(buttons[i], t, i == d.focus || buttons[i].has(mouse.0, mouse.1));
     }
 }
 
-/// `over`: only a question, over the main menu.
-pub unsafe fn draw(st: &State, over: bool, mouse: (i32, i32)) {
-    let s = screen(over);
-    let l = layout(&s);
+/// A sheet over a black picture, and a question over it; without a sheet only the question.
+pub unsafe fn draw_sheet(s: &Screen, l: &Layout, sheet_: Option<&Sheet>, d: Option<&Dialog>, mouse: (i32, i32)) {
     let p = Pen { scale: s.scale, fh: l.fh };
     let (mut cx, mut cy, mut cw, mut ch) = (0, 0, 0, 0);
     gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
     let shifted = exp_ws_clip_shifted; // set_clip clears it
     gr_set_clip(0, 0, gr_screen_width(), gr_screen_height());
-    if !over {
+    if let Some(v) = sheet_ {
         p.fill(Rect { x: 0, y: 0, w: s.w, h: s.h }, BLACK);
-        pages(&p, &l, st, mouse);
+        sheet(&p, l, v, mouse);
     }
-    if let Some(a) = &st.ask {
-        question(&p, &s, &l, a, mouse);
+    if let Some(d) = d {
+        question(&p, l, d, mouse);
     }
     gr_set_clip(cx, cy, cw, ch);
     exp_ws_clip_shifted = shifted;
+}
+
+/// How a setting's value is shown.
+fn control_of(s: &'static Setting, v: &[u8]) -> Control {
+    match s.kind {
+        Kind::Switch => Control::Check(atoi(v) != 0),
+        _ if range(s).is_some() => Control::Slider(position(s, v), typed(s)),
+        Kind::KeyName | Kind::Input => Control::Field,
+        _ => Control::Choice,
+    }
+}
+
+/// The settings pages. `over`: only a question, over the main menu.
+pub unsafe fn draw(st: &State, over: bool, mouse: (i32, i32)) {
+    let s = screen(over);
+    let l = layout(&s);
+    let d = st.ask.as_ref().map(|a| &a.dialog);
+    let Some(m) = st.model.as_ref().filter(|_| !over) else { return draw_sheet(&s, &l, None, d, mouse) };
+    let rows = m.rows(st.page);
+    let line = |i: usize| {
+        let r = rows[i];
+        let control = match r {
+            Row::Head(_) => None,
+            Row::Set(s) => Some(control_of(s, m.get(s))),
+            Row::Action(_) | Row::Console(_) => Some(Control::Field),
+            _ => Some(Control::Button),
+        };
+        Line { name: m.name(r), control, shown: m.text(r), changed: m.row_changed(r), warn: m.conflict(r).is_some(), entry: st.entry(i), wide: false }
+    };
+    let (help, when, bad) = st.help();
+    let sheet = Sheet {
+        title: format!("Settings: {}", PAGES[st.page].2),
+        tabs: &PAGES.each_ref().map(|p| p.1),
+        tab: st.page,
+        rows: rows.len(),
+        line: &line,
+        list: st.lists[st.page],
+        help: Help { text: (help, bad), under: (when, false) },
+        buttons: &BUTTONS,
+        asking: st.ask.is_some(),
+    };
+    draw_sheet(&s, &l, Some(&sheet), d, mouse);
+}
+
+/// Does every text of a screen fit? The names beside a value, the values of lists, the helps in three lines. What does not is named.
+pub unsafe fn fit_texts(s: &Screen, l: &Layout, tabs: &[&str], names: &[String], values: &[String], helps: &[String]) -> String {
+    let p = Pen { scale: s.scale, fh: l.fh };
+    let width = |s: &str| unsafe { p.width(s) };
+    let c = l.control(0);
+    let too_wide = |all: &[String], w: i32| all.iter().filter(|t| width(t) > w).cloned().collect::<Vec<_>>();
+    let tabs: Vec<_> = tabs.iter().enumerate().filter(|(i, t)| width(t) > l.tabs[*i].w).map(|t| String::from(*t.1)).collect();
+    let names = too_wide(names, c.x - l.row(0).x - l.fh);
+    let values = too_wide(values, c.w - 3 * l.fh);
+    let long: Vec<_> = helps.iter().filter(|t| wrap(t, l.help.w, &width).len() > 3).cloned().collect();
+    format!("screen {}x{} text {} rows {}: too wide: {} tabs, {} names, {} values, {} helps {tabs:?} {names:?} {values:?} {long:?}", s.w, s.h, l.fh, l.rows, tabs.len(), names.len(),
+            values.len(), long.len())
 }
 
 /// Does every text fit its place at this game size? One line that says so, for the agent command.

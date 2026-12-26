@@ -399,7 +399,7 @@ unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
             crate::settings::game_page::request(); // the game's thread opens the settings pages at its next frame
         }
         config_was = config_down;
-        let speed_down = focused && !crate::settings::game_page::is_open() && svk != 0 && (GetAsyncKeyState(svk as i32) as u16 & 0x8000) != 0;
+        let speed_down = focused && !crate::settings::page_host::is_open() && svk != 0 && (GetAsyncKeyState(svk as i32) as u16 & 0x8000) != 0;
         if SPEED_TOGGLE.load(Relaxed) != 0 {
             if speed_down && !speed_was {
                 on = !on;
@@ -456,7 +456,7 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
     const WM_XBUTTONDOWN: u32 = 0x20b;
     const WM_XBUTTONUP: u32 = 0x20c;
     unsafe {
-        if crate::settings::game_page::message(msg, wp, lp) {
+        if crate::settings::page_host::message(msg, wp, lp) {
             return; // the settings pages take the keys; none of the hotkeys below works there
         }
         let scan = (((lp >> 16) & 0xff) as c_int) | if lp & 0x0100_0000 != 0 { 0x80 } else { 0 };

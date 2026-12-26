@@ -1645,6 +1645,7 @@ pub unsafe extern "C" fn rs_hud_interact_nearest() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_hud_quickload() {
     count(C_QUICKLOAD);
+    if crate::skirmish::battle::no_quick_load() { return; } // round 19: the battle mode
     let mut b: f32 = 0.0;
     let mut a: i32 = 0;
     let mut filename = [0 as c_char; 32];

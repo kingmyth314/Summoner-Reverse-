@@ -49,3 +49,4 @@ atframe 3800
 capturefull t2c-3800
 atframe 4000
 info
+#ini Debug OldMultiplayer=1

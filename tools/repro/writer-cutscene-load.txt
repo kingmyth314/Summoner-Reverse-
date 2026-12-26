@@ -23,3 +23,4 @@ atframe 3600
 info
 atframe 4200
 info
+#ini Debug OldMultiplayer=1

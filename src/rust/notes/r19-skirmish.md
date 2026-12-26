@@ -97,7 +97,7 @@ Whole battles with the final built-in setups, real time, the test player leading
 - Esc opens the game's menu, which pauses. Map, Solo, inventory, status, skills, spells, journal and options open in a battle; map and journal are empty.
 
 ## Known weak points
-- The archers' and soldiers' fights are slow, spells decide most battles within a minute.
+- Archers never shot, because fighters had no weapon models. Found and fixed: [r19-setup.md](r19-setup.md). The balance table above is from before that.
 - The map screen is black: battlefields have no map.
 - In a battle the game's menu still shows New, Save and Load. Save is refused.
 

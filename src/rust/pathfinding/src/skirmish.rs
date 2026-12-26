@@ -1,8 +1,8 @@
 //! The battle mode, hero version (round 19, 2026-12-25, src/rust/notes/r19-skirmish.md): the player leads a hero and up to three companions, with
 //! or without an army of friends, against an army, each fighter with the game's own AI. Not in the original.
 //!
-//! For the menu: `files::Folder::of_game()` lists, loads, saves and removes setups; `start` begins a battle from the main menu;
-//! `take_setup_request` gives the setup whose battle ended with "Change setup". For the game: the functions below, each called from one line of
+//! The main menu's Battle button opens the setup screen (`setup_screen`, `edit`), which begins a battle with `start` and comes back after "Change
+//! setup" (`take_setup_request`). For the game: the functions below, each called from one line of
 //! the game's code, and each doing nothing while no battle runs.
 #![allow(static_mut_refs)]
 
@@ -18,6 +18,17 @@ pub mod battle;
 mod trial;
 #[path = "skirmish/result.rs"]
 pub mod result;
+
+#[path = "skirmish/edit.rs"]
+pub mod edit;
+#[cfg(not(test))]
+#[path = "skirmish/setup_screen.rs"]
+pub mod setup_screen;
+#[cfg(not(test))]
+#[path = "skirmish/pause_menu.rs"]
+pub mod pause_menu;
+#[path = "skirmish/menu_word.rs"]
+pub mod menu_word;
 
 #[cfg(not(test))]
 pub use battle::{load_failed, party_dead, running, start, take_setup_request};
@@ -38,6 +49,11 @@ mod hooks {
         }
         super::result::frame(key);
         true
+    }
+    /// interface_set_screen, before the screen changes: true when the battle does something else.
+    #[inline(always)]
+    pub unsafe fn instead_of_screen(id: i32) -> bool {
+        running() && battle::instead_of_screen(id)
     }
     /// interface_draw, over the game's screens.
     #[inline(always)]
@@ -69,7 +85,7 @@ mod hooks {
         running() && !matches!(battle(), Some(b) if b.phase == Phase::Loading)
     }
 
-    /// `skirmish ...`, the agent's commands for the tests: start SETUP | save NAME | status | party | list | end | again | menu | change.
+    /// `skirmish ...`, the agent's commands for the tests: setup (the setup screen) | fit | start SETUP | save NAME | status | party | list | end | again | menu | change.
     pub unsafe fn command(line: &str, out: &mut dyn FnMut(String)) {
         let (cmd, arg) = line.trim().split_once(' ').unwrap_or((line.trim(), ""));
         let folder = super::files::Folder::of_game();
@@ -88,6 +104,8 @@ mod hooks {
                     out(format!("skirmish setup {} \"{}\"{}{}", e.file, e.name, if e.built_in { ", built in" } else { "" }, e.fault.map_or(String::new(), |f| format!(": {f}"))));
                 }
             }
+            "setup" => super::setup_screen::open(),
+            "fit" => out(super::setup_screen::fit()),
             "status" => battle::status(out),
             "party" => battle::describe_party(out),
             "end" => out(format!("skirmish end: {}", if battle::give_up() { "given up" } else { "no battle to give up" })),
@@ -96,7 +114,7 @@ mod hooks {
             "menu" if in_result => battle::to_menu(),
             "again" | "change" | "menu" => out(format!("skirmish {cmd}: no result on the screen")),
             "play" | "cast" | "castby" | "strike" | "refill" | "slay" | "near" => super::trial::command(cmd, arg, out),
-            _ => out("skirmish start SETUP | save NAME | list | status | party | end | again | change | menu | play 1/0 | cast SPELL [HANDLE/self] | castby HANDLE SPELL [HANDLE/self] | strike CASTER SPELL TARGET | refill | slay HANDLE | near [METRES]".into()),
+            _ => out("skirmish setup | fit | start SETUP | save NAME | list | status | party | end | again | change | menu | play 1/0 | cast SPELL [HANDLE/self] | castby HANDLE SPELL [HANDLE/self] | strike CASTER SPELL TARGET | refill | slay HANDLE | near [METRES]".into()),
         }
     }
 }

@@ -264,6 +264,10 @@ pub unsafe fn change_setup() {
     REQUEST = battle().map(|b| b.setup.clone());
     to_menu();
 }
+#[inline(always)]
+pub unsafe fn has_setup_request() -> bool {
+    (*addr_of!(REQUEST)).is_some()
+}
 pub unsafe fn take_setup_request() -> Option<Setup> {
     (*addr_of_mut!(REQUEST)).take()
 }
@@ -283,6 +287,39 @@ pub unsafe fn give_up() -> bool {
         }
         _ => false,
     }
+}
+
+/// A screen of the game that has no sense in a battle: true when something stands in its place.
+pub unsafe fn instead_of_screen(id: i32) -> bool {
+    const MAP: i32 = 3;
+    const SAVE_OR_LOAD: i32 = 8;
+    const GAME_MENU: i32 = 9;
+    let Some(b) = battle() else { return false };
+    match id {
+        GAME_MENU if matches!(b.phase, Phase::Ready | Phase::Fighting | Phase::Ending) => {
+            let (t, s) = (tally(b), b.seconds as i32);
+            let ours = (t.party.0 + t.friends.0, t.party.1 + t.friends.1);
+            super::pause_menu::open(format!("The battle stands still at {}:{:02}. Your side has lost {} of {}, the enemy {} of {}.", s / 60, s % 60, ours.1, ours.0, t.enemies.1, t.enemies.0));
+            true
+        }
+        GAME_MENU => true,
+        MAP => {
+            message("There is no map of a battlefield.");
+            true
+        }
+        SAVE_OR_LOAD => {
+            message("There is no saving and loading in a battle.");
+            true
+        }
+        _ => false,
+    }
+}
+/// The quick load key: a battle is not lost by a slip of the finger.
+pub unsafe fn no_quick_load() -> bool {
+    if RUNNING {
+        message("There is no saving and loading in a battle.");
+    }
+    RUNNING
 }
 
 /// Nobody of the party is alive (party_check_all_dead, before the Game Over screen).
@@ -498,6 +535,18 @@ unsafe fn place_sides(b: &mut Battle) {
     message("Get ready...");
 }
 
+/// What a fighter holds and wears gets its model. The level's load does this for the creatures it has itself (rs_items_level_load); a fighter comes
+/// after that, and without a model an archer never lets an arrow go (combat_fire_weapon_missile looks for the arrow's place in it).
+unsafe fn arm(b: &mut Battle, c: Ch) {
+    const FOR_THE_LEVEL: i32 = 17;
+    for e in (*c).equipment.iter().filter(|e| !e.is_null()) {
+        let t = (**e).type_;
+        if crate::shops::rs_shops_item_page_in(crate::items::index_of_type(t.cast()), FOR_THE_LEVEL, 0) == 0 {
+            b.notes.push(format!("no model for {}", text((*t).name)));
+        }
+    }
+}
+
 /// One side's groups behind each other, the first in front, looking to (`fx`, `fz`), their first row `FRONT` from the middle.
 unsafe fn place_side(b: &mut Battle, groups: &[Group], team: i32, mid: (f32, f32), (fx, fz): (f32, f32), y: f32) {
     let mut depth = FRONT;
@@ -529,6 +578,9 @@ unsafe fn place_side(b: &mut Battle, groups: &[Group], team: i32, mid: (f32, f32
                 continue;
             }
             crate::char_motion::rs_char_motion_set_ai_active(c.cast(), 1);
+            if here == 0 {
+                arm(b, c); // the others of the group hold the same
+            }
             b.fighters.push(Fighter { c, handle: (*c).handle, team });
             here += 1;
             last = back;

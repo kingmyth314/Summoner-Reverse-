@@ -83,3 +83,4 @@ party
 capture tut-h
 atframe 13520
 info
+#ini Debug OldMultiplayer=1

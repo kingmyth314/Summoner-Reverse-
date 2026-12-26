@@ -74,3 +74,4 @@ info
 capture hc-h
 atframe 2000
 info
+#ini Debug OldMultiplayer=1

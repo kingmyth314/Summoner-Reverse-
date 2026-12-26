@@ -116,7 +116,7 @@ pub fn hero_by_name(s: &str) -> Option<Hero> {
 pub fn kind_by_name(s: &str) -> Option<&'static str> {
     KINDS.into_iter().find(|k| same(k, s))
 }
-fn number(groups: &[Group]) -> usize {
+pub fn number(groups: &[Group]) -> usize {
     // a file can say anything: no overflow on the way to "too many"
     groups.iter().fold(0usize, |n, g| n.saturating_add(g.count))
 }
@@ -181,6 +181,22 @@ impl Setup {
     /// Everybody on the field: the party and both sides' groups.
     pub fn total(&self) -> usize {
         1 + self.companions.len() + number(&self.friends).saturating_add(number(&self.enemies))
+    }
+
+    /// The battle in a sentence for the list.
+    pub fn describe(&self) -> String {
+        let men = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+        let mut with: Vec<String> = self.companions.iter().map(|c| c.name().into()).collect();
+        if !self.friends.is_empty() {
+            with.push(men(number(&self.friends), "friend", "friends"));
+        }
+        let with = match with.split_last() {
+            None => "alone".into(),
+            Some((last, [])) => format!("with {last}"),
+            Some((last, more)) => format!("with {} and {last}", more.join(", ")),
+        };
+        let place = self.place().map_or("?", |p| p.shown);
+        format!("{place}: {}, level {}, {with} against {}.", self.hero.name(), self.hero_level, men(number(&self.enemies), "enemy", "enemies"))
     }
 
     /// The setup as its file's text.
@@ -264,36 +280,53 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
     let g = |count, kind: &str, level| Group { kind: kind.into(), count, level };
     use Hero::*;
     vec![
+        ("first-fight", Setup {
+            name: "First fight".into(),
+            hero_level: 13,
+            companions: vec![Jekhar, Rosalind],
+            friends: vec![g(2, "Medevan Knight1", 6)],
+            enemies: vec![g(36, "Orenian Scout", 7)],
+            ..Setup::default()
+        }),
         ("border-raid", Setup {
             name: "Border raid".into(),
-            hero_level: 8,
-            companions: vec![Flece],
-            friends: vec![g(5, "Medevan Knight1", 5), g(3, "Medevan Archer", 5)],
-            enemies: vec![g(10, "Orenian Soldier1", 6), g(5, "Orenian Archer", 6)],
+            hero_level: 12,
+            companions: vec![Flece, Jekhar],
+            friends: vec![g(4, "Medevan Knight1", 6), g(2, "Medevan Archer", 5)],
+            enemies: vec![g(27, "Orenian Soldier1", 6), g(5, "Orenian Archer", 5)],
             ..Setup::default()
         }),
         ("night-of-bones", Setup {
             name: "Night of bones".into(),
             level: PLACES[1].level.into(),
-            hero_level: 14,
+            hero_level: 18,
             companions: vec![Rosalind, Jekhar],
-            friends: vec![g(12, "Medevan Knight3", 8)],
-            enemies: vec![g(16, "Bone Knight1", 8), g(9, "Bone Servant", 8), g(4, "Bone Mage", 8)],
+            friends: vec![g(9, "Medevan Knight3", 9)],
+            enemies: vec![g(15, "Bone Knight1", 6), g(22, "Bone Servant", 6), g(2, "Bone Mage", 6), g(1, "Bone King", 7)],
             ..Setup::default()
         }),
         ("the-great-field", Setup {
             name: "The great field".into(),
-            hero_level: 20,
+            hero_level: 22,
             companions: vec![Jekhar, Flece, Rosalind],
-            friends: vec![g(14, "Medevan Knight3", 8), g(6, "Medevan Archer", 8), g(4, "Generic Mage", 8)],
-            enemies: vec![g(22, "Orenian Soldier2", 9), g(10, "Orenian Archer", 9), g(6, "Bone Mage", 9), g(2, "Red Minotaur", 10)],
+            friends: vec![g(14, "Medevan Knight3", 10), g(7, "Medevan Archer", 10)],
+            enemies: vec![g(28, "Orenian Soldier2", 9), g(8, "Orenian Archer", 9), g(2, "Bone Mage", 7), g(2, "Red Minotaur", 10)],
             ..Setup::default()
         }),
-        ("alone-in-the-desert", Setup {
-            name: "Alone in the desert".into(),
+        ("lost-in-the-desert", Setup {
+            name: "Lost in the desert".into(),
             level: PLACES[2].level.into(),
-            hero_level: 22,
-            enemies: vec![g(8, "Orenian Soldier2", 9), g(2, "Orenian Archer", 9)],
+            hero_level: 26,
+            companions: vec![Rosalind, Flece],
+            enemies: vec![g(20, "Orenian Soldier2", 9), g(3, "Orenian Archer", 6)],
+            ..Setup::default()
+        }),
+        ("host-against-host", Setup {
+            name: "Host against host".into(),
+            hero_level: 24,
+            companions: vec![Jekhar, Flece, Rosalind],
+            friends: vec![g(26, "Medevan Knight3", 12), g(14, "Medevan Archer", 11)],
+            enemies: vec![g(24, "Orenian Soldier2", 14), g(10, "Orenian Archer", 14), g(6, "Red Minotaur", 13)],
             ..Setup::default()
         }),
     ]
