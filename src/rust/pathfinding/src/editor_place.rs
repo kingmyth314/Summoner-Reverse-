@@ -39,12 +39,12 @@ pub fn standing(folder: &str, running: &[&str], enabled: bool, active: &[String]
     }
 }
 
-/// The Save window's line.
+/// The Save window's line; 27 letters have room beside the button.
 pub fn line(place: &Place) -> String {
     match place {
         Place::Game => "the game's folder".into(),
-        Place::Mod(m) => format!("the mod {}", short(m, 30)),
-        Place::New(m) => format!("a new mod, {}", short(m, 26)),
+        Place::Mod(m) => format!("the mod {}", short(m, 19)),
+        Place::New(m) => format!("a new mod, {}", short(m, 16)),
     }
 }
 /// The small line below it. `file`: the open file that made the suggestion; `hidden_by`: the running mod whose file the game would go on using.
@@ -245,7 +245,7 @@ mod game {
         #[link_name = "rs_ui_gadget_static_create"] fn ui_static_create(this: P, window: P, x: i32, y: i32, w: i32, h: i32, id: i32, owned: bool);
         #[link_name = "rs_ui_gadget_static_set_text"] fn ui_static_set_text(this: P, text: *const c_char);
         #[link_name = "rs_ui_widgets_ib_create"] fn ui_inputbox_create(this: *mut c_void, w: *mut c_void, x: i32, y: i32, wd: i32, h: i32, id: i32, flags: i32, owned: bool);
-        #[link_name = "rs_ui_widgets_ib_set_valid_chars"] fn ib_set_valid_chars(b: *mut c_void, chars: *const u8) -> i32;
+        #[link_name = "rs_ui_widgets_ib_set_valid_chars"] fn ib_set_valid_chars(b: *mut c_void, chars: *const c_char) -> i32;
         #[link_name = "rs_ui_widgets_ib_get_text"] fn ib_get_text(b: *mut c_void) -> *const c_char;
         #[link_name = "rs_ui_widgets_ib_set_text"] fn ib_set_text(b: *mut c_void, s: *const c_char) -> i32;
         #[link_name = "rs_ui_widgets_cb_is_checked"] fn cb_is_checked(b: *mut c_void) -> bool;

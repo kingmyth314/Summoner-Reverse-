@@ -771,8 +771,14 @@ pub unsafe extern "C" fn rs_editor_files_editor_dialog_show(width: c_int, title:
 
     let h = if !title.is_null() { title_h + text_h + 65 } else { text_h + 55 };
     let half_w = width / 2;
-    let x = gr_screen_width() / 2 - half_w;
-    let y = gr_screen_height() / 2 - h / 2;
+    // Every window of the editor is moved by the widescreen layout; the original's middle of the whole screen would be moved twice (round 20).
+    let (sw, sh) = if crate::editor_undo::on() {
+        (crate::features::widescreen::ui_gr_screen_width(), crate::features::widescreen::ui_gr_screen_height())
+    } else {
+        (gr_screen_width(), gr_screen_height())
+    };
+    let x = sw / 2 - half_w;
+    let y = sh / 2 - h / 2;
 
     let window = op_new(UIW_SIZE);
     ui_window_ctor(window);

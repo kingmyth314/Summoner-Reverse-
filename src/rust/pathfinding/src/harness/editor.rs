@@ -357,9 +357,14 @@ unsafe fn view(d: &Doc) -> Vec<String> {
     v.push(format!("lists {:?} dirty {} {}", d.lists, d.ambients_dirty, d.items_dirty));
     v
 }
+/// The same without what is marked as unsaved: the Saves between change that.
+fn differs_but_marks(a: &[String], b: &[String]) -> Option<String> {
+    let cut = |v: &[String]| v.iter().map(|l| if l.starts_with("lists ") { l.split(" dirty ").next().unwrap_or("").into() } else { l.clone() }).collect::<Vec<String>>();
+    differs(&cut(a), &cut(b))
+}
 fn differs(a: &[String], b: &[String]) -> Option<String> {
     // an undo marks ambients and items as unsaved also after an action that changed them and left the editor's own mark alone (a deleted navpoint)
-    let same = |a: Option<&String>, b: Option<&String>| a == b || matches!((a, b), (Some(a), Some(b)) if a.starts_with("lists ") && {
+    let same = |a: Option<&String>, b: Option<&String>| a == b || matches!((a, b), (Some(a), Some(b)) if a.starts_with("lists ") && a.contains(" dirty ") && {
         let (x, y) = (a.rsplit_once(" dirty ").unwrap(), b.rsplit_once(" dirty ").unwrap());
         x.0 == y.0 && x.1.split(' ').zip(y.1.split(' ')).all(|(a, b)| a == "false" || b == "true")
     });
@@ -500,10 +505,10 @@ unsafe fn kinds(seed: u32, only: Option<&str>, out: &mut dyn FnMut(String)) {
         let done = save(false);
         eu::request(false);
         let undone = save(false);
-        let mut memory = differs(&was, &view(&eu::doc())).map(|t| format!("undo: {t}"));
+        let mut memory = differs_but_marks(&was, &view(&eu::doc())).map(|t| format!("undo: {t}"));
         eu::request(true);
         let redone = save(false);
-        memory = memory.or(differs(&is, &view(&eu::doc())).map(|t| format!("redo: {t}")));
+        memory = memory.or(differs_but_marks(&is, &view(&eu::doc())).map(|t| format!("redo: {t}")));
         eu::request(false);
         if let Some(t) = &memory {
             out(format!("editor kinds: {k}: WRONG in memory, {t}"));

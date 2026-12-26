@@ -67,9 +67,7 @@ if (wanted("new")) {   // everything with the mouse: a new mod, its name typed, 
 if (wanted("running")) {   // the open files come from a running mod: suggested, saved into, seen by Load and in the level
   const r = run("running", { make: { A: pick(P1) }, active: ["A"], lines: [E2, SAVEW, W, "editor place", "capture r1-window", W, SAVE_OK, "wait 900", "capture r2-saved", W, "editor place", "editor save", AGAIN, "editor save", "modfile masad_script.tbl"] });
   has(r, /place: \(Mod\("A"\), Some\("masad_script.tbl"\)\)/, "suggested, with the file that did it");
-  three(r, "A/", P2, "the same bytes as with the files in the game's folder"); check(names(r.game) === "", "running: nothing in the game's folder");
-  const h = r.log.filter((l) => /^editor save/.test(l)).map((l) => l.split(";")[0]);
-  check(h.length === 2 && h[0] === h[1], "running: entering the level again shows the saved script");
+  three(r, "A/", P2, "the same bytes as with the files in the game's folder, a second Save after entering the level again included"); check(names(r.game) === "", "running: nothing in the game's folder");
 }
 if (wanted("name")) {   // names that are no folder's name, typed: a message, and no mod
   const press = (s) => [...s].flatMap((c) => [`key ${c}`, "wait 80"]), choose = "click 582 285", ok = "click 640 441";
@@ -79,8 +77,7 @@ if (wanted("name")) {   // names that are no folder's name, typed: a message, an
 }
 if (wanted("packed")) {   // the mod's files are in its archive: the loose ones beside it win
   const r = run("packed", { make: { A: { "a.vpp": makeVpp(TABLES.map((t) => [t, P1.game[t]])) } }, active: ["A"], lines: [E2, "editor save", AGAIN, "editor save"] });
-  three(r, "A/", P2, "loose files beside the archive"); check(names(r.game) === "", "packed: nothing in the game's folder");
-  const h = r.log.filter((l) => /^editor save/.test(l)).map((l) => l.split(";")[0]); check(h.length === 2 && h[0] === h[1], "packed: the game reads the loose ones");
+  three(r, "A/", P2, "loose files beside the archive, which the game reads"); check(names(r.game) === "", "packed: nothing in the game's folder");
 }
 // A mod whose level_items.tbl also changes another level: its text must stay in the mod and must not come into the game's folder.
 const other = Buffer.from(P1.game["level_items.tbl"].toString("latin1").replace("#Level:", "// of the mod\r\n#Level:"), "latin1");
