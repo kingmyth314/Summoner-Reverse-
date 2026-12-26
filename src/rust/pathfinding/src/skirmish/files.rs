@@ -189,7 +189,7 @@ mod tests {
         std::fs::write(dir.join("long.txt"), std::vec![b'#'; MAX_FILE + 1]).unwrap();
         let l = f.list();
         assert_eq!(l.iter().skip(built_in().len()).map(|e| e.file.as_str()).collect::<Vec<_>>(), ["long", "mine", "wrong"]);
-        assert!(!l[0].built_in && l[0].name == "Mine");
+        assert!(!l[1].built_in && l[1].file == "border-raid" && l[1].name == "Mine");
         assert_eq!(l.last().unwrap().fault.as_deref(), Some("wrong.txt: The enemy has 41 fighters; at most 40."));
         assert!(f.load("long").unwrap_err().contains("too long"));
         // nothing outside the folder, nothing unsound written

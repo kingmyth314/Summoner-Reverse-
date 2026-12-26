@@ -29,7 +29,7 @@ pub static PICTURES: [Pictures; 2] = [
         button: [391, 276],
         load: [347, 228],
         pieces: [
-            piece(false, [29, 29, 161, 1], [29, 5, 161, 23]),
+            piece(false, [32, 27, 138, 1], [29, 5, 161, 23]),
             piece(true, [146, 6, 16, 18], [70, 9, 14, 9]),
             piece(true, [146, 13, 16, 14], [70, 18, 14, 7]),
             piece(false, [127, 5, 14, 21], [85, 5, 14, 21]),
@@ -44,7 +44,7 @@ pub static PICTURES: [Pictures; 2] = [
         button: [645, 444],
         load: [573, 367],
         pieces: [
-            piece(false, [5, 42, 263, 3], [5, 5, 263, 38]),
+            piece(false, [8, 42, 217, 3], [5, 5, 263, 38]),
             piece(true, [197, 9, 26, 28], [66, 13, 22, 14]),
             piece(true, [197, 18, 26, 24], [66, 27, 22, 12]),
             piece(false, [162, 6, 26, 36], [90, 6, 26, 36]),

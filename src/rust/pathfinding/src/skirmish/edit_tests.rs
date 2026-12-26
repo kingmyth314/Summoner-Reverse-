@@ -126,6 +126,7 @@ fn a_battle_put_together_by_keys() {
 fn a_battle_put_together_by_clicks() {
     let t = Temp::new("clicks");
     let mut e = t.editor();
+    e.take(Setup { companions: vec![Hero::Flece], ..built_in()[1].1.clone() });
     let l = Layout::new(1366, 768, 24, &TAB_SHARES, 4);
     let mid = |r: crate::settings::game_page_layout::Rect| (r.x + r.w / 2, r.y + r.h / 2);
     let tab = mid(l.tabs[1]);
@@ -317,7 +318,8 @@ fn a_fought_battle_comes_back() {
 fn limits_are_shown_while_editing() {
     let t = Temp::new("limits");
     let mut e = t.editor();
-    assert_eq!(e.totals().0, format!("Party 2, friends {} of 40, enemies {} of 40, together {} of 100.", number(&e.setup.friends), number(&e.setup.enemies), e.setup.total()));
+    e.take(built_in()[1].1.clone());
+    assert_eq!(e.totals().0, format!("Party 3, friends {} of 40, enemies {} of 40, together {} of 100.", number(&e.setup.friends), number(&e.setup.enemies), e.setup.total()));
     e.turn_to(3);
     to(&mut e, |r| *r == Row::Group(0, What::Count));
     write(&mut e, "40");
