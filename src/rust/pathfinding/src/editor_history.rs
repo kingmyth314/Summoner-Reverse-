@@ -95,6 +95,18 @@ pub struct Ambient {
     pub numbers: [f32; 3],
     pub delay_ms: i32,
 }
+/// What has to go from `now` and what has to come from `to` (their numbers). Two equal ones are two: shipped tables list some sounds twice (IonaExt02.tbl).
+pub fn exchange<T: PartialEq>(now: &[T], to: &[T]) -> (Vec<usize>, Vec<usize>) {
+    let mut left: Vec<usize> = (0..now.len()).collect();
+    let mut come = Vec::new();
+    for (i, t) in to.iter().enumerate() {
+        match left.iter().position(|&j| now[j] == *t) {
+            Some(k) => { left.remove(k); }
+            None => come.push(i),
+        }
+    }
+    (left, come)
+}
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Item {
     pub name: Vec<u8>,
@@ -552,6 +564,14 @@ impl History {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_equal_ones_are_two() {
+        // one of two equal sounds was changed (b to x): undo brings it back although the other is still there
+        assert_eq!(exchange(&["a", "b", "x"], &["a", "b", "b"]), (vec![2], vec![2]));
+        assert_eq!(exchange(&["b", "b"], &["b"]), (vec![1], vec![]));
+        assert_eq!(exchange(&["a", "b"], &["b", "a"]), (vec![], vec![]));
+    }
 
     fn nav(id: Id, name: &str) -> Nav {
         Nav { id, name: name.into(), ..Default::default() }

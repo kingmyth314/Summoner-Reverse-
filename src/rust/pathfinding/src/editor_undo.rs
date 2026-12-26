@@ -986,10 +986,11 @@ unsafe fn put_ambients(to: &[Ambient]) {
         }
         return;
     }
-    for i in (0..now.len()).rev().filter(|&i| !to.contains(&now[i])) {
+    let (go, come) = eh::exchange(&now, to);
+    for i in go.into_iter().rev() {
         level_ambient_remove(i as i32);
     }
-    for b in to.iter().filter(|b| !now.contains(b) && !b.sound.is_empty()) {
+    for b in come.into_iter().map(|i| &to[i]).filter(|b| !b.sound.is_empty()) {
         let snd = snd_get_handle(CString::new(&b.sound[..]).unwrap_or_default().as_ptr(), b.numbers[0], b.numbers[1], b.numbers[2], 0, false);
         if snd >= 0 {
             level_ambient_add(snd, b.pos.as_ptr() as *mut c_void, b.delay_ms);

@@ -129,7 +129,7 @@ Settled in the C++ (which is byte-exact in all functions named here) on 2026-12-
 |---|---|
 | the 14 editor scenarios against the golden set, `Extras` on, and again with `Extras=0` | the same files and state traces, 28 of 28 runs |
 | `Extras=0` against the base exe (editor-masad, editor-door-2) | the same files opened in the same order, the same pictures |
-| `tools/editor-undo.mjs`, each kind of action alone (Save, do, undo, redo, each saved) | Masad 19 good (it has no text action to change), none wrong; Lenele's slums 19 good (before the kind `ground` was added) |
+| `tools/editor-undo.mjs`, each kind of action alone (Save, do, undo, redo, each saved) | Masad 19 good (it has no text action to change), Lenele's slums 20 good, none wrong |
 | the same tool, random sequences of 200 actions, undos and redos (seeds 11 and 12 on those two levels; earlier builds: seeds 1 to 3, also Khosani) | no state different; the same files as the actions left standing alone; everything undone = Save alone |
 | real Ctrl+Z / Ctrl+Y in nine of the scenarios (all undone; all undone and redone; then Save) | undone = Save alone where the two runs wrote the same set of files; redone = the golden files, except `editor-cutscene` (1 position) and `editor-objects` (3): those scenarios poke positions into memory, which is no action and cannot be undone or redone |
 | `tools/editor-levels.mjs`: all 134 levels that can be opened: one action with undo and redo, a random sequence, everything undone, Save | the same bytes as a Save before the first action, 134 of 134 |
@@ -143,6 +143,9 @@ appear), the heading of a navpoint not set back (kinds and the level check), the
 Second step: a navpoint's height above the ground (`ground`) not set back (caught by the new kind `ground`, which looks at the memory since no file has
 the value), the question before a script is replaced left out, the question before the cutscene script goes left out, the mods not read again after the Save, a
 mod's table made from the game's: all caught.
+
+**A fault that the second step's runs found** (the new kind of action changed the random sequences): some shipped tables list an ambient sound twice (`$ambient014` in
+`IonaExt02.tbl`). When one of the two equal sounds was changed, undo saw the other one and did not bring the first back. Undo now counts them (`editor_history::exchange`, cargo test).
 
 **The editor's picture** differs with `Extras` on by the strip only (looked at with GameWidth 640, 1024, 1600 and 2560). The strip has the scale of the editor's own bar: small at
 2560, as that is. The list, the places and the questions were looked at with 640, 1024 and 2560. **Found there and changed**: every dialog of the editor, the old "Error!" box too,
