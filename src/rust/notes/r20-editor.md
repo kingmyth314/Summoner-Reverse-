@@ -98,7 +98,8 @@ line below says what is special about it. The button opens the list of places: t
   changes). The place has a script of this name that is not the open one: asked before it is replaced. Load after a Save that
   the running game does not read: asked, since the older script comes back.
 - **Refused, nothing written, the changes stay unsaved**: a mod that is left out as broken, a write-protected file, a folder without the right to write, a path over 250
-  letters, a name that is no folder's name.
+  letters, a name that is no folder's name. A folder that lets files go but takes no new one is noticed before anything moves (`takes_a_file`): before, the old script was moved
+  out and could not be put back (Observed in the test for a mod; the same code path writes the game's folder, where the check now is too).
 
 `[Editor] Extras=0`: no line, no list, always the game's folder.
 **Files**: `editor_place.rs` (the choice; pure functions with cargo tests, and the two windows), `editor_backup.rs` (`Place`, `Save`). No file of the mods lane was changed.
@@ -128,25 +129,31 @@ Settled in the C++ (which is byte-exact in all functions named here) on 2026-12-
 |---|---|
 | the 14 editor scenarios against the golden set, `Extras` on, and again with `Extras=0` | the same files and state traces, 28 of 28 runs |
 | `Extras=0` against the base exe (editor-masad, editor-door-2) | the same files opened in the same order, the same pictures |
-| `tools/editor-undo.mjs`, each kind of action alone (Save, do, undo, redo, each saved) | Masad 18 good (it has no text action to change), Lenele's slums 19 good, none wrong |
+| `tools/editor-undo.mjs`, each kind of action alone (Save, do, undo, redo, each saved) | Masad 19 good (it has no text action to change), none wrong; Lenele's slums 19 good (before the kind `ground` was added) |
 | the same tool, random sequences of 200 actions, undos and redos (seeds 11 and 12 on those two levels; earlier builds: seeds 1 to 3, also Khosani) | no state different; the same files as the actions left standing alone; everything undone = Save alone |
 | real Ctrl+Z / Ctrl+Y in nine of the scenarios (all undone; all undone and redone; then Save) | undone = Save alone where the two runs wrote the same set of files; redone = the golden files, except `editor-cutscene` (1 position) and `editor-objects` (3): those scenarios poke positions into memory, which is no action and cannot be undone or redone |
 | `tools/editor-levels.mjs`: all 134 levels that can be opened: one action with undo and redo, a random sequence, everything undone, Save | the same bytes as a Save before the first action, 134 of 134 |
 | `tools/repro/editor-undo-buttons.txt`, `editor-levels-visit.txt` (mouse and keys) | buttons, Undo past a Save, the questions; no file written in a visit by Ctrl+S, the console or the timed autosave; Ctrl+S works again after a load |
+| `tools/editor-mods.mjs`: a new mod with mouse and keys (name typed, turned on), the running mod's files, files in the mod's archive only, the game's folder while a mod runs, two mods, a mod that is off (No and Yes), names that do not work, a broken mod, a write-protected file, a folder without the right to write | all right: the mod's files have the bytes of the same Save into the game's folder, nothing lies in the game's folder, a refused Save leaves the mod as it was and the changes unsaved |
+| `tools/repro/editor-questions.txt`: the questions before a cutscene script goes (Load of another, double-click with the right button, closing the editor), the message after the game left a level with unsaved changes | each comes; No keeps script and changes, Yes on closing takes them away |
 | a save loaded and saved again at once, after a plain level and after two visits with an edit | the two files are the same bytes |
 
 **Planted faults** (taken out again): undone steps dropped when the editor closes (cargo test and the button scenario), saving allowed in a visit (five files
-appear), the heading of a navpoint not set back (kinds and the level check), the Ghost Rider's servants left standing (jadetemple_v2). A fault in the
-field `ground` was not noticed: no action of the test sequences changes that field alone, so nothing here shows that it is set back.
+appear), the heading of a navpoint not set back (kinds and the level check), the Ghost Rider's servants left standing (jadetemple_v2).
+Second step: a navpoint's height above the ground (`ground`) not set back (caught by the new kind `ground`, which looks at the memory since no file has
+the value), the question before a script is replaced left out, the question before the cutscene script goes left out, the mods not read again after the Save, a
+mod's table made from the game's: all caught.
 
 **The editor's picture** differs with `Extras` on by the strip only (looked at with GameWidth 640, 1024, 1600 and 2560). The strip has the scale of the editor's own bar: small at
-2560, as that is. The list and the questions were looked at with 1024 only.
+2560, as that is. The list, the places and the questions were looked at with 640, 1024 and 2560. **Found there and changed**: every dialog of the editor, the old "Error!" box too,
+stood in the lower right corner of a wide screen, because `editor_dialog_show` takes the middle of the whole screen and the widescreen layout moves the window again. With `Extras` on it
+stands in the middle; the C++ and `Extras=0` are unchanged (Inferred for the C++: same lines, not run).
 
 **Against the packed files**: a Save without any action still changes something in 40-odd scripts (positions the game puts on the ground at load, navpoint layers, some
 records). That is round 17's subject and the same without this round's work (Inferred: a Save before the first action does it too).
 
-**Not checked**: the questions before a cutscene script is thrown away (the code path is the Load question's), the message after the game itself left a level with
-unsaved changes, a player's own long session, the Vulkan renderer. State traces after a visit cannot be compared: the random numbers' count
+**Not checked**: a player's own long session, the Vulkan renderer, a start with the mod that "Turn it on?" has turned on (seen: the two keys in the settings), a cutscene script saved into a
+mod in the game, a path of more than 250 letters in the game (the refusal is the shelf's, tested there). State traces after a visit cannot be compared: the random numbers' count
 carries over from any earlier level, visited or played (Observed).
 
 ## For whoever goes on
