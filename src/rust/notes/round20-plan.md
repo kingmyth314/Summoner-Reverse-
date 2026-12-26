@@ -1,6 +1,6 @@
 # Round 20: comfort and modding (plan, 2026-12-26)
 
-Ideas 2, 7, 8 and 9 of `ideas-2026-12-25.md`. The owner asked for all ideas on 2026-12-25 and for this plan on 2026-12-26; the round has not started. Rust game only; the C++ and `Sum.exe` stay as they are.
+Ideas 2, 7, 8 and 9 of `ideas-2026-12-25.md`. The owner asked for all ideas on 2026-12-25 and for this plan on 2026-12-26, and started the round the same day. Rust game only; the C++ and `Sum.exe` stay as they are.
 Not in this round: anything for the controller (last of all), the bigger interface (21), how fighters behave (22).
 
 ## What the code says today (Observed in the code, 2026-12-26; nothing run for this)
@@ -44,5 +44,5 @@ Not in this round: anything for the controller (last of all), the bigger interfa
 ## Order if something slips
 savecore and its screen can move to a later round without holding up anything else. mods comes before the editor's second half.
 
-## For the owner to decide
-Should the comparison and several quicksaves be on from the start? Suggested: yes, with three quicksaves, because neither changes how hard the game is; both can be switched off. Mods and the script editor stay off until the player turns them on.
+## Decided by the owner (2026-12-26)
+The comparison and three quicksaves are on from the start; both can be switched off. Mods and the script editor stay off until the player turns them on.
