@@ -644,7 +644,7 @@ picks its own "selected" character, not a cheats matter.
 | `[Game] SpeedKey`, `SpeedFactor`, `SpeedMode` | `F11`, 3, `Toggle` | Run the game faster (1-8x): `Toggle` = press to switch on/off, `Hold` = while held; `none` disables the key |
 | `[Game] SpeedBadge` | 1 | 0 = no "FAST x3" badge while fast mode is on (2026-11-10; also the 64-bit build; config app: **Display / resolution...**) |
 | `[Display] FieldOfView` | (empty) | In-game field of view in degrees, the horizontal angle of the 4:3 view (40-110; the game's is 73.74); wide screens see more at the sides. Also the rebuilt builds (2026-11-10; config app: **Display / resolution...**) |
-| `[Game] ConfigKey` | `F10` | Opens `SummonerFixConfig.exe` while playing; `none` disables it. The 64-bit Rust game opens its own settings window instead (since 2026-12-25) |
+| `[Game] ConfigKey` | `F10` | Opens `SummonerFixConfig.exe` while playing; `none` disables it. The 64-bit Rust game opens its settings pages in the game instead (2026-12-25) |
 | `[KeyBindings]` | (empty) | `PhysicalKey=GameKey` lines, e.g. `E=I`; key names or hex scan codes |
 | `[Registry]` | | Values the game saved (`Version\*`, and later options) |
 

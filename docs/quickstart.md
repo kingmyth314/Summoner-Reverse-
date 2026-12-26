@@ -68,12 +68,13 @@ node tools/rust-game.mjs
 Output: `build\rust\Summoner-x64.exe`. **Install:** copy that one file into a Summoner folder, beside `Sum.exe`. It needs no other DLL, no
 SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder).
 
-**Settings** (since 2026-12-25): press `F10` while playing, or start `Summoner-x64.exe -settings`. A normal window opens with the key bindings, display,
+**Settings** (updated 2026-12-25): press `F10` or `F2`, or choose Options. All settings are on six pages inside the game; most display settings change at once, the others offer a restart, and a display change you do not confirm within 15 seconds goes back.
+If the game does not start or shows no picture, start `Summoner-x64.exe -settings`: a normal window opens with the key bindings, display,
 game options, controller, cheats and the script editor. What you save there goes into `summonerfix.ini` beside the exe, and only what you changed.
-In exclusive full screen the game minimises when the window opens; after closing it, bring the game back from the taskbar. The template with every key
+The template with every key
 explained is `src/summonerfix/summonerfix.ini`; copying it is optional.
 
-**Script editor**, for modders: tick it in the settings window, then press `ScrollLock` in play. Save keeps dated copies, and the settings window can undo
+**Script editor**, for modders: tick it in the settings (page Extras), then press `ScrollLock` in play. Save keeps dated copies, and the settings window (`-settings`) can undo
 all of its files: [Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what

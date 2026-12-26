@@ -168,6 +168,8 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 
 ### Not numbered as bugs
 
+- In a window, letting go of `F10` or `Alt` alone no longer stops the game until you press Esc (Windows waited in its menu loop). **Observed** 2026-12-25 with key messages, not real key presses; the C++ build does it too, and the original has the same
+  line in its code (not run).
 - With the script editor open, the keys it uses (letters, 1 to 6, Enter, Esc, Tab, Space, also with Ctrl) and F1 to F4 no longer reach the game. Before, some opened a game screen
   unseen behind the editor, and Ctrl+S with an editor window open wrote the game's quicksave, or crashed after an editor Load (**Observed** 2026-12-25).
 - Exclusive full screen (2026-12-25; the C++ builds have this fix too): the game stays minimised when you leave it, and comes back in its own size. Before, with
