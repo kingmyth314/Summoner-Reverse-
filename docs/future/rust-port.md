@@ -2650,3 +2650,23 @@ Five agents in two stages. Plan: `src/rust/notes/round19-plan.md`; notes `r19-se
 - **Not tested:** a person playing, a real mouse and keyboard, sound by ear, exclusive full screen with the pages, several monitors, boss fights with friendly fire on.
 - **Checks (Observed, 2026-12-26):** 421 scenarios on OpenGL and 30 on Vulkan against the golden traces: 104 and 6 differ (round 18: 108 and 5). The new ones were played again: three equal in every replay, the others a known stray picture cell, a full save folder, or the same with round 18's exe.
   The editor's 14 scenarios give the golden state traces and files (the run's own log aside). Saves go both ways between the Rust game, the C++ build and the original. 380 crate tests pass.
+
+## Round 20, comfort and modding (2026-12-26)
+
+Five agents, each in its own part; the lead merged and checked. Plan: `src/rust/notes/round20-plan.md`; notes `r20-saves.md`, `r20-items.md`, `r20-mods.md`, `r20-savecore.md`, `r20-saveedit.md`, `r20-editor.md` beside it.
+
+- **On from the start, each with a switch** ([list](../rust-game-fixes.md#new-since-round-20-on-from-the-start-with-a-switch)): three quicksaves in turn, the comparison in an item's window, and a key that shows the names of loot nearby.
+- **Safer saves, always on:** every save is written beside the old one and exchanged only when it is complete; a cut-off save is not listed; a save that fails says so and leaves the old one.
+- **Off until turned on:** [mods](../mods.md) (folders, never a changed game file), the [save editor in the Load screen](../save-editor.md#in-the-64-bit-game), and in the
+  [script editor](../sum-exe/script-editor.md#in-the-64-bit-game) undo and redo, a list of levels and saving into a mod.
+- **Found on the way:** four faults of the original in saved games (G317 to G320), faults of the C save editor ([Save editor](../save-editor.md)), and three of the original's script editor, read in the C++ and not run in `Sum.exe`, so not in the bug list
+  (`r20-editor.md`).
+
+**Checks (Observed, 2026-12-26), on the finished exe with the new features switched off** (the script editor's strip was left on):
+- 421 scenarios on OpenGL and 30 on Vulkan against the golden traces: 102 and 6 differ (round 19: 104 and 6). New against round 19: a stray picture cell (one on each renderer), the editor's new strip (`keys-editor-console`; equal with `Extras=0`), and one run that left its course.
+- **Runs that leave their course:** a few of the 421 do so in every full run since round 18, not the same ones, and are equal when played again. The host trace shows why in most: the game window was activated two frames before, while a key was held. A property of the
+  test computer, not of the game. `writer-3d-slew-walls` did it once without that sign and was equal in four replays (cause **Unknown**). `features-autosave-levels` changes from run to run at frame 421, in rounds 18 and 19 too.
+- Script editor: 14 scenarios, the same game state, and all 58 tables and copies it wrote are the same bytes; the pictures differ by the strip.
+- Saves: 33 written and read across the Rust, the C++ and the original exe; the Rust and C++ files are byte-identical.
+- 457 crate tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
+- **Not tested:** a person playing, a full disk or a power cut while saving, languages other than English, a party of five in the save editor, the save editor and the script editor's new parts on Vulkan, a cutscene script saved into a mod.

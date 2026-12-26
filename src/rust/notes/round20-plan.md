@@ -46,3 +46,6 @@ savecore and its screen can move to a later round without holding up anything el
 
 ## Decided by the owner (2026-12-26)
 The comparison and three quicksaves are on from the start; both can be switched off. Mods and the script editor stay off until the player turns them on.
+
+## Result (2026-12-26)
+All five lanes and stage 2 done. Checks and what was not tested: docs/future/rust-port.md, Round 20.
