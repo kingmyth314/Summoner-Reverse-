@@ -6,7 +6,7 @@ All ideas of `ideas-2026-12-25.md` are therefore on the list, one round after th
 | Round | What | Ideas |
 |---|---|---|
 | 19 | A. Settings in the game. B. The battle simulator, hero version: the trial, then skirmish (`round19-plan.md`) | 13 |
-| 20 | Comfort and modding: quicksaves in turn, the loot key, item comparison, mod folders, undo and a level list in the editor, the save editor built in | 2, 7, 8, 9 |
+| 20 | Comfort and modding: quicksaves in turn, the loot key, item comparison, mod folders, undo and a level list in the editor, the save editor built in (round20-plan.md) | 2, 7, 8, 9 |
 | 21 | Graphics: anisotropic filtering, interface above 100 %, larger text; then light per pixel and real shadows (Vulkan) | 1, 5, 6 |
 | 22 | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
 | 23 | Sound: our own mixer with echo and headphone sound | 4 |
