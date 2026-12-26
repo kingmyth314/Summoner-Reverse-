@@ -233,8 +233,9 @@ pub mod settings;
 pub mod skirmish;
 pub mod friendly_fire;
 
-// Round 20 (2026-12-26, notes/r20-items.md): an item beside what the party member wears.
+// Round 20 (2026-12-26, notes/r20-items.md): an item beside what the party member wears; the names of loot nearby.
 pub mod item_compare;
+pub mod loot_names;
 
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 #[cfg(not(test))]
