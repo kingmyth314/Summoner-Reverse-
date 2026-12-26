@@ -8,7 +8,7 @@
 //   replay   the same sequence, then Save, against a new process that does only the actions left standing, then Save: the files must be the same
 //   all      the same sequence, then every step undone, then Save, against Save alone in a new process: the files must be the same
 // SAVE, LEVEL and SCRIPT as in tools/editor-unchanged.mjs. DIR and NAME must say "editor".
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -22,6 +22,7 @@ let bad = 0;
 /** One process: the editor opened on the level, the commands, the end. Returns the agent's lines and the folder with the files. */
 function run(spec, name, commands) {
   const [save, level, script = level] = spec.split(":"), dir = join(out, `${script ?? save.split("/").pop()}-${name}`); mkdirSync(dir, { recursive: true });
+  for (const f of readdirSync(dir)) if (/\.(tbl|bak)$/i.test(f) || f === "agent.log") unlinkSync(join(dir, f));   // an earlier run's
   const sav = ["testsaves", "testsaves/playthrough", "testsaves/spots"].map((d) => `${d}/${save}.sav`).find((f) => existsSync(join(repo, f)));
   if (!sav) { console.error(`no save ${save}`); process.exit(2); }
   const lines = [`#save ${sav}`, "atframe 60", ...(level ? [`level ${level} ${script}`, "wait 4000"] : ["atframe 300"]), "poke 5fbfd8 81", "waitframes 30", ...commands.flatMap((c) => [c, "waitframes 10"]), "capture editor-undo-end", "waitframes 10"];

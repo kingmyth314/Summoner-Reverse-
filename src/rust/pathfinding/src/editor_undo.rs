@@ -1064,7 +1064,8 @@ pub unsafe fn create_ui() {
     CREATED = true;
     let w = g!(WINDOW);
     ui_window_ctor(w);
-    ui_window_init(w, 0x82, 0x192, 0x1fe, 0x12, -99998, 1);
+    // above "Level time", and left of the windows for a new thing and an action's type (0x14a), whose buttons it would cover
+    ui_window_init(w, 0, 0x182, 0x146, 0x12, -99998, 1);
     for (b, x, id, t, key, cb) in [(g!(UNDO), 0, 0, c"Undo", KEY_UNDO, undo_cb as unsafe extern "C" fn(i32, i32) -> bool), (g!(REDO), 0x2d, 1, c"Redo", KEY_REDO, redo_cb)] {
         ui_button_ctor(b);
         ui_button_create(b, w, x, 1, 0x2a, 0x10, id, 0, false);
@@ -1074,7 +1075,7 @@ pub unsafe fn create_ui() {
         wr(b, UI_FONT_BUTTON, font_small);
     }
     ui_static_ctor(g!(TEXT));
-    ui_static_create(g!(TEXT), w, 0x5e, 3, 0x150, 0x0e, 2, false);
+    ui_static_create(g!(TEXT), w, 0x8a, 3, 0xba, 0x0e, 2, false);
     wr(g!(TEXT), UI_FONT_STATIC, font_small);
     SHOWN = String::from("?");
 }
@@ -1092,10 +1093,9 @@ pub unsafe fn frame() {
     }
     let s = st();
     let short = |x: Option<&eh::Step>, n: usize| x.map(|x| if x.label.chars().count() > n { x.label.chars().take(n - 2).chain("..".chars()).collect() } else { x.label.clone() });
-    let (u, r) = (s.history.undo_step(), s.history.redo_step());
-    let t = match (short(u, if r.is_some() { 32 } else { 64 }), short(r, if u.is_some() { 32 } else { 64 })) {
-        (Some(u), Some(r)) => format!("Undo: {u}   Redo: {r}"),
-        (Some(u), None) => format!("Undo: {u}"),
+    // what Undo takes back; with nothing left to undo, what Redo does
+    let t = match (short(s.history.undo_step(), 26), short(s.history.redo_step(), 26)) {
+        (Some(u), _) => format!("Undo: {u}"),
         (None, Some(r)) => format!("Redo: {r}"),
         _ => String::new(),
     };

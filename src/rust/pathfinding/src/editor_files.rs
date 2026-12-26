@@ -2109,10 +2109,10 @@ pub unsafe extern "C" fn rs_editor_files_script_save_files() -> c_int {
     if let Err(f) = save.commit() {
         return done(backup::failed(Some(save), f));
     }
-    if ambients {
+    if ambients && crate::editor_undo::on() {
         crate::editor_undo::table_saved(false, read_table(table_name.as_ptr(), path_tables_levels));
     }
-    if items {
+    if items && crate::editor_undo::on() {
         crate::editor_undo::table_saved(true, read_table(cs(c"level_items.tbl"), path_tables));
     }
     if level {
