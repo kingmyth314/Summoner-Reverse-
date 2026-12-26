@@ -314,6 +314,11 @@ mod game {
         maths::item_type_index(t as usize, types_base() as usize) as i32
     }
 
+    /// The place of an item type in the table (for the battle mode, round 19).
+    pub unsafe fn index_of_type(t: *const u8) -> i32 {
+        type_index(t)
+    }
+
     // ---- The functions, in address order --------------------------------------------------------------------------
 
     /// 0x449f30

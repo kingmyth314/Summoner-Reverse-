@@ -535,6 +535,18 @@ unsafe fn place_sides(b: &mut Battle) {
     message("Get ready...");
 }
 
+/// What a fighter holds and wears gets its model. The level's load does this for the creatures it has itself (rs_items_level_load); a fighter comes
+/// after that, and without a model an archer never lets an arrow go (combat_fire_weapon_missile looks for the arrow's place in it).
+unsafe fn arm(b: &mut Battle, c: Ch) {
+    const FOR_THE_LEVEL: i32 = 17;
+    for e in (*c).equipment.iter().filter(|e| !e.is_null()) {
+        let t = (**e).type_;
+        if crate::shops::rs_shops_item_page_in(crate::items::index_of_type(t.cast()), FOR_THE_LEVEL, 0) == 0 {
+            b.notes.push(format!("no model for {}", text((*t).name)));
+        }
+    }
+}
+
 /// One side's groups behind each other, the first in front, looking to (`fx`, `fz`), their first row `FRONT` from the middle.
 unsafe fn place_side(b: &mut Battle, groups: &[Group], team: i32, mid: (f32, f32), (fx, fz): (f32, f32), y: f32) {
     let mut depth = FRONT;
@@ -566,6 +578,9 @@ unsafe fn place_side(b: &mut Battle, groups: &[Group], team: i32, mid: (f32, f32
                 continue;
             }
             crate::char_motion::rs_char_motion_set_ai_active(c.cast(), 1);
+            if here == 0 {
+                arm(b, c); // the others of the group hold the same
+            }
             b.fighters.push(Fighter { c, handle: (*c).handle, team });
             here += 1;
             last = back;

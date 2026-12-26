@@ -29,7 +29,7 @@ pub static PICTURES: [Pictures; 2] = [
         button: [391, 276],
         load: [347, 228],
         pieces: [
-            piece(false, [29, 27, 161, 1], [29, 5, 161, 23]),
+            piece(false, [29, 29, 161, 1], [29, 5, 161, 23]),
             piece(true, [146, 6, 16, 18], [70, 9, 14, 9]),
             piece(true, [146, 13, 16, 14], [70, 18, 14, 7]),
             piece(false, [127, 5, 14, 21], [85, 5, 14, 21]),

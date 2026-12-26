@@ -162,7 +162,7 @@ pub unsafe fn command(cmd: &str, arg: &str, out: &mut dyn FnMut(String)) {
                 let d = away(me, c);
                 if d <= reach {
                     let burning: Vec<String> = (0..18).filter(|&s| crate::char_harm::status::rs_char_harm_has_status(c.cast(), s)).map(|s| format!("{s}")).collect();
-                    out(format!("near {} type {} team {} hp {:.0} d {d:.1} target {} status [{}] {}", (*c).handle, (*c).type_, (*c).team, (*c).hp, (*c).ai.target,
+                    out(format!("near {} type {} team {} hp {:.0} d {d:.1} target {} mode {}/{} at {:.1} {:.1} {:.1} status [{}] {}", (*c).handle, (*c).type_, (*c).team, (*c).hp, (*c).ai.target, (*c).ai.mode, (*c).ai.submode, (*c).pos.x, (*c).pos.y, (*c).pos.z,
                                 burning.join(" "), super::battle::name_of(c)));
                 }
             }
