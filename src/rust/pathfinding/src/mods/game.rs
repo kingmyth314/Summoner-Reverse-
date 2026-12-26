@@ -238,3 +238,71 @@ unsafe fn report() {
 }
 
 const _: () = assert!(archive::SECTOR == crate::files::SECTOR as usize && core::mem::size_of::<*mut c_void>() == 8);
+
+// ---- Saves (saves.rs) -----------------------------------------------------------------------------------------------------------------------
+
+/// Of the save that is being read, when its items are not the game's.
+static mut SAVE_MAP: Option<super::saves::Map> = None;
+
+/// The rest of a save whose header is read and was accepted: `read(to, n)` reads its next n bytes. The original reads the thumbnail and then all the
+/// rest into place; so does this, unless the save's item list has another length.
+pub unsafe fn read_save(sg: *mut crate::ls_core::Savegame, read: &dyn Fn(*mut u8, i32)) {
+    let (buffer, items, inventory) = ((*sg).buffer, (*sg).items, (*sg).inventory);
+    let from = |start: i32, to: i32| read(buffer.offset(start as isize), to - start);
+    let start = (*sg).header.size;
+    from(start, start + (*sg).thumbnail.size);
+    let start = start + (*sg).thumbnail.size;
+    let size = super::saves::items_size(core::slice::from_raw_parts((*sg).header.data, (*sg).header.size as usize));
+    let mut saved = Vec::new();
+    if size == items.size {
+        from(start, (*sg).used);
+        saved.extend_from_slice(core::slice::from_raw_parts(items.data, size as usize));
+    } else {
+        // the header's check let only the size of an item list through (at most 2 KB)
+        let at = items.data.offset_from(buffer) as i32;
+        from(start, at);
+        saved.resize(size as usize, 0);
+        read(saved.as_mut_ptr(), size);
+        from(at + items.size, (*sg).used);
+    }
+
+    use crate::rewire::ls_core as r;
+    extern "C" {
+        fn rs_item_type_find_by_hash(hash: u32) -> i32;
+    }
+    let hash = |i| crate::ls_core::rs_ls_core_name_hash_nocase(r::rs_ls_core_cb_item_type_name(i)) as u32;
+    const NOT_IDENTIFIED_AT_FIRST: i32 = 8;
+    let list: Vec<(u32, bool)> = (0..r::rs_ls_core_cb_num_item_types()).map(|i| (hash(i), r::rs_ls_core_cb_item_type_flags(i) & NOT_IDENTIFIED_AT_FIRST != 0)).collect();
+    let now = super::saves::Now { items: &list, find: &|h| rs_item_type_find_by_hash(crate::ls_core::remap_item_hash(h)) };
+    SAVE_MAP = None;
+    if let Some((map, new)) = super::saves::items(&saved, &now) {
+        if new.len() == items.size as usize {
+            core::ptr::copy_nonoverlapping(new.as_ptr(), items.data, new.len());
+        }
+        super::saves::inventory(core::slice::from_raw_parts_mut(inventory.data, inventory.size as usize), &now);
+        SAVE_MAP = Some(map);
+    }
+}
+
+/// A character's record before it is read.
+pub unsafe fn save_record(record: *mut u8, size: i32) {
+    if let Some(m) = &*(&raw const SAVE_MAP) {
+        m.worn(core::slice::from_raw_parts_mut(record, size as usize));
+    }
+}
+
+/// An item's index in the save as the game's; negative: the game has no such item.
+pub unsafe fn saved_item(index: i32) -> i32 {
+    match &*(&raw const SAVE_MAP) {
+        Some(m) => m.get(index),
+        None => index,
+    }
+}
+
+/// The save's buffer has a fixed size, and more items, events or conversations need more of it: the original wrote past its end.
+pub unsafe fn save_room(used: i32, size: i32) {
+    if used > size {
+        crate::mem_time::rs_mem_time_DebugError(c"mods".as_ptr(), 0,
+            c"The game's tables have more items, events and conversations than a save can hold.\nA mod may be the cause: start the game with -nomods.".as_ptr());
+    }
+}

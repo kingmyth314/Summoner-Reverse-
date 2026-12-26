@@ -70,6 +70,19 @@ function main(args) {
     about("t-table", "Dear gold", "items.tbl with every value times ten, in an archive.");
     put("t-table/tables/t.vpp", makeVpp([["Items.tbl", text("tables.vpp", "items.tbl", (t) => t.replace(/^(\$Value:\s*)(\d+)/gm, (_, a, n) => a + n * 10))]]));
 
+    // items.tbl is full (521 of 521): a new item takes the place of one that single player never uses. Every language has its own list.
+    const items = (edit) => text("tables.vpp", "items.tbl", (t) => t.split(/^(?=#\w+\r?\n#Items)/m).map((s) => {
+      const list = s.split(/^(?=\$Name:)/m);
+      return list.length > 1 ? edit(list) : s;
+    }).join(""));
+    const named = (l, n) => l.find((x) => x.startsWith("$Name:") && x.split("\n")[0].includes(`"${n}"`));
+    about("t-item", "One new item", "A sword in the place of the Tome of Masad, which only multiplayer has.");
+    put("t-item/items.tbl", items((l) => l.map((x) => (x === named(l, "Tome of Masad") ? named(l, "Short Sword").replace("Short Sword", "Mod Sword") : x)).join("")));
+    put("t-item/item_names.tbl", text("tables.vpp", "item_names.tbl", (t) => t.replace(/^3,\s*".*"/gm, '3,\t"Mod Sword"')));
+    about("t-fewer", "One item fewer", "The Book of Masad taken out: every later item has another place in the list.");
+    put("t-fewer/items.tbl", items((l) => l.filter((x) => x !== named(l, "Book of Masad")).join("")));
+    put("t-fewer/item_names.tbl", text("tables.vpp", "item_names.tbl", (t) => t.replace(/^1,.*\r?\n/gm, "").replace(/^(\d+)(,\s*")/gm, (a, n, b) => (n > 1 ? n - 1 : n) + b)));
+
     about("t-script", "Other place", "The marketplace's level script: Joseph arrives 1.5 to the side.");
     put("t-script/lenele1aa_script.tbl", text("tables.vpp", "lenele1aa_script.tbl", (t) => t.replace("< -271.45, 0.02, 66.79 >", "< -272.95, 0.02, 66.79 >")));
 
@@ -95,7 +108,7 @@ function main(args) {
     for (let i = 0; (i = s3d.indexOf("lenele-cobblestone01.tga", i, "latin1")) >= 0; i += 24, n++) s3d.write("lenele-cobblestone03.tga", i, "latin1");
     if (!n) throw new Error("lenele1aa.S3D: texture name not found");
     put("t-level/levels/lenele1aa.S3D", s3d);
-    console.log(`good mods: 10 (t-texture ${streets.length} pictures, t-level ${n} names)`);
+    console.log(`good mods: 12 (t-texture ${streets.length} pictures, t-level ${n} names)`);
   }
 
   function broken() {

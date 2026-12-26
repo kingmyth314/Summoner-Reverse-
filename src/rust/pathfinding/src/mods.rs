@@ -15,6 +15,7 @@ pub mod game;
 pub mod info;
 pub mod names;
 pub mod order;
+pub mod saves;
 #[cfg(test)]
 mod tests;
 

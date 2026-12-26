@@ -687,7 +687,7 @@ unsafe fn slot_is_mp(name: *const u8) -> bool {
     let len = strlen(name) as i32;
     len >= 3 && stricmp(name.offset((len - 3) as isize), cs!("_m1")) == 0
 }
-unsafe fn remap_item_hash(mut hash: u32) -> u32 {
+pub unsafe fn remap_item_hash(mut hash: u32) -> u32 {
     let brown = name_hash(cs!("Brown Dragon Scale"));
     let gray = name_hash(cs!("Gray Dragon Scale"));
     let ring = name_hash(cs!("Ring of Preservation"));
@@ -784,10 +784,11 @@ pub unsafe extern "C" fn rs_ls_core_report_read_sizes(s: *mut Savegame, off: *mu
     report_read_sizes(s, off)
 }
 unsafe fn report_read_sizes(s: *mut Savegame, off: *mut i32) -> i32 {
-    for (_, text, v) in sizes(s) {
+    for (i, (_, text, v)) in sizes(s).into_iter().enumerate() {
         let saved = rd_i32((*s).header.data.offset(*off as isize));
         *off += 4;
-        if saved != v {
+        // round 20: a save with other items is read all the same (mods/saves.rs)
+        if saved != v && !(i == 3 && crate::mods::saves::is_items_size(saved)) {
             rs_ls_core_cb_printf_ii(text, saved, v);
             return 0;
         }
@@ -926,8 +927,14 @@ unsafe fn read_character(s: *mut Savegame, off: *mut i32) -> i32 {
     *off += 4;
     let c = find_living_by_hash(hash);
     if c.is_null() {
-        return 0;
+        // round 20: a character the level does not have (a mod's, now off) is passed over; the party's members (type 7) must be there
+        if rd_i32((*s).living.data.offset(*off as isize)) == 7 {
+            return 0;
+        }
+        *off += rs_ls_core_cb_character_save_state_size();
+        return 1;
     }
+    crate::mods::game::save_record((*s).living.data.offset(*off as isize), rs_ls_core_cb_character_save_state_size());
     if rs_ls_core_cb_char_type(c) == 7 {
         p = rs_ls_core_cb_player_alloc_slot();
         if p.is_null() {
@@ -1012,7 +1019,13 @@ unsafe fn read_groups(s: *mut Savegame, off: *mut i32) -> i32 {
         *off += 4;
         let c = find_living_by_hash(hash);
         if c.is_null() {
-            return 0;
+            // round 20: the group of a leader who is not there (read_character) is passed over
+            let members = rd_i32(d.offset(*off as isize));
+            if !(0..=MAX_LIVING).contains(&members) {
+                return 0;
+            }
+            *off += 4 + members * 4 + 4;
+            continue;
         }
         let g = rs_ls_core_cb_group_create(c);
         let members = rd_i32(d.offset(*off as isize));
@@ -1022,10 +1035,9 @@ unsafe fn read_groups(s: *mut Savegame, off: *mut i32) -> i32 {
             let hash = rd_u32(d.offset(*off as isize));
             *off += 4;
             let c = find_living_by_hash(hash);
-            if c.is_null() {
-                return 0;
+            if !c.is_null() {
+                rs_ls_core_cb_group_add_member(g, c);
             }
-            rs_ls_core_cb_group_add_member(g, c);
             j += 1;
         }
         rs_ls_core_cb_group_set_flags(g, rd_u32(d.offset(*off as isize)));
@@ -2562,6 +2574,10 @@ pub unsafe extern "C" fn rs_ls_core_read_item_objects(s: *mut Savegame) -> i32 {
             off += 4;
             let num = rd_i32(d.offset(off as isize));
             off += 4;
+            let t = crate::mods::game::saved_item(t);
+            if t < 0 {
+                continue;
+            }
             let item = rs_ls_core_cb_item_create(t);
             if item.is_null() {
                 return 0;

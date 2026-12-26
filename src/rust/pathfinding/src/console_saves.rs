@@ -1090,11 +1090,10 @@ pub unsafe extern "C" fn rs_console_saves_savegame_read(sg: *mut savegame_head, 
         if result <= 0 {
             break 'body result;
         }
-        let mut start = (*sg).header.size;
-        let n = (*sg).thumbnail.size;
-        console_saves_cb_File_read(f, (*sg).buffer.offset(start as isize) as *mut c_void, n, 0, 0);
-        start += (*sg).thumbnail.size;
-        console_saves_cb_File_read(f, (*sg).buffer.offset(start as isize) as *mut c_void, (*sg).used - start, 0, 0);
+        // the thumbnail, then the rest (round 20: a save with other items is fitted to the game's)
+        crate::mods::game::read_save(sg.cast(), &|to, n| {
+            console_saves_cb_File_read(f, to as *mut c_void, n, 0, 0);
+        });
         if console_saves_cb_File_close(f) != 0 {
             break 'body 0;
         }
@@ -1178,6 +1177,7 @@ pub unsafe extern "C" fn rs_console_saves_savegame_build_layout() {
     for m in 16..30 {
         console_saves_cb_sg_member(sg, m); // layout_header .. layout_hot_buttons
     }
+    crate::mods::game::save_room((*sg).used, (*sg).buffer_size);
     console_saves_cb_chain_config_reset_defaults();
     if file_objects_TextFile_Open(tf, c"level_items.tbl".as_ptr(), path_tables) == 0 {
         console_saves_cb_TextFile_Expect(tf, c"#Level Items".as_ptr());
