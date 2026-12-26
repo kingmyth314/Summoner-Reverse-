@@ -111,6 +111,9 @@ read is loaded; if an earlier one was refused, the last result counts, so nothin
 
 - the second stage: a mod's picture under Vulkan; the page (above); the message with items carried, worn and in a container, and with a character; quick load and Load screen
   with refused saves. Six planted faults in the page, the texts and the save's parts were each caught by a unit test and taken out.
+- mods off, second stage against the merge before it: state, file, picture and OpenGL traces identical in `undead-rider`, `shop-walkup`, `settings-keys`,
+  `settings-mouse` and `writer-files-save-reload`. `settings-mouse` turns a box over in `summoner.cfg` and saves it, so every second run differs from the first, with any
+  exe: compare runs that start from the same `summoner.cfg`.
 
 Not run: a new level under a new name; a mod with tens of thousands of files; the editor with a running mod; a save with other topics or map labels.
 
