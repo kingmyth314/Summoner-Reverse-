@@ -732,7 +732,6 @@ Agent commands of the 64-bit Rust game, agent mode only:
   Scenarios: `tools/repro/battle-*.txt`; what they showed: `src/rust/notes/r19-battle.md`. When you time a battle, take a capture and look whether the battle is in the picture.
 - `settingspage 1|0|fit` opens and closes the trial page of the settings, or measures whether every text of the table fits.
 - `level` starts a new game in memory (the story in it is gone); `exitto` keeps the party.
-- `tools/lock`-style wrappers that set `SUMMONER_GAME` win over yours: set it again inside the wrapped command when you use a test folder of your own.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
