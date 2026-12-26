@@ -57,6 +57,8 @@ pub enum Page {
     Controls,
     Controller,
     Extras,
+    /// The mods (mods_page.rs): no setting has it as its page.
+    Mods,
 }
 
 /// When the running game follows a change: it watches the file, or the settings pages hand it over (live.rs: the frame cap, the view, VSync, the render scale

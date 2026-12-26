@@ -2,6 +2,7 @@
 //! conflicts, and what Save has to do with every change (src/rust/notes/r19-pages.md). game_page.rs is the screen, game_page_draw.rs its picture.
 use super::display::{exclusive_modes, exclusive_text, row_of, size_for_shape, window_sizes, SHAPES};
 use super::ini::{atof, atoi, Value};
+use super::mods_page::ModList;
 use super::keys::{self, action_of, bindings_text, console_text, extra_keys, key_code, key_name, target, ConsoleKey, ACTIONS, COMMAND_ROOM, MAX_CONSOLE_KEYS};
 use super::table::{self as t, Kind, Page, Setting, When};
 use crate::host_keys::keynames::{bindings_reset, bindings_set, ieq, Bindings, KEY_MOUSE_BASE};
@@ -10,13 +11,15 @@ use alloc::vec::Vec;
 use alloc::{format, vec};
 use core::ptr::eq;
 
-pub static PAGES: [(Page, &str, &str); 6] = [
+pub static PAGES: [(Page, &str, &str); 7] = [
     (Page::Game, "Game", "Game"),
     (Page::Display, "Display", "Display and graphics"),
     (Page::Sound, "Sound", "Sound"),
     (Page::Controls, "Controls", "Controls"),
     (Page::Controller, "Controller", "Controller"),
     (Page::Extras, "Extras", "Extras"),
+    // only while the player uses mods (Model::pages)
+    (Page::Mods, "Mods", "Mods"),
 ];
 
 /// The boxes of the old Options screen that do nothing in this game: summoner.cfg keeps their bytes.
@@ -54,6 +57,12 @@ pub enum Row {
     /// A console command and its key.
     Console(usize),
     NewConsole,
+    /// A mod (mods_page.rs).
+    Mod(usize),
+    /// There is no mod.
+    NoMods,
+    /// A file that more than one active mod has.
+    Shared(usize),
 }
 
 impl Row {
@@ -241,14 +250,23 @@ pub fn lossy(b: &[u8]) -> String {
     String::from_utf8_lossy(b).into_owned()
 }
 
-/// Lines of at most `w`, cut at blanks (`width` measures a text).
+/// Lines of at most `w`, cut at blanks, and inside a word that is wider (`width` measures a text).
 pub fn wrap(s: &str, w: i32, width: &dyn Fn(&str) -> i32) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for word in s.split(' ').filter(|w| !w.is_empty()) {
         let joined = out.last().map(|l| format!("{l} {word}"));
         match joined {
             Some(j) if width(&j) <= w => *out.last_mut().unwrap() = j,
-            _ => out.push(word.into()),
+            _ => {
+                let mut word = word;
+                while width(word) > w {
+                    let fits = word.char_indices().map(|c| c.0).skip(1).take_while(|&n| width(&word[..n]) <= w).last();
+                    let Some(n) = fits else { break };
+                    out.push(word[..n].into());
+                    word = &word[n..];
+                }
+                out.push(word.into());
+            }
         }
     }
     out
@@ -289,6 +307,8 @@ pub struct Model {
     games: Vec<(i32, i32)>,
     exclusives: Vec<(i32, i32, i32)>,
     desktop: (i32, i32),
+    /// Read when the page is seen first.
+    pub mods: Option<ModList>,
 }
 
 impl Model {
@@ -301,7 +321,7 @@ impl Model {
         let console = keys::parse_console(console);
         let mut m = Model {
             now: shown.clone(), list, shown, bindings, shown_bindings: bindings_text(&bindings), shown_console: console_text(&console), console, fixes_enabled: true,
-            windows: window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop), games: vec![(0, 0)], exclusives: exclusive_modes(modes.iter().copied()), desktop,
+            windows: window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop), games: vec![(0, 0)], exclusives: exclusive_modes(modes.iter().copied()), desktop, mods: None,
         };
         m.games.extend(SHAPES.iter().map(|s| size_for_shape(s.0, s.1)));
         m.fixes_enabled = m.on(&t::FIXES_ENABLED);
@@ -334,6 +354,12 @@ impl Model {
         atoi(self.get(s)) != 0
     }
 
+    /// How many of PAGES there are: the last one, Mods, only when mods are on, were on, or the page was seen.
+    pub fn pages(&self) -> usize {
+        let mods = self.on(&t::MODS_ENABLED) || atoi(self.was(&t::MODS_ENABLED)) != 0 || self.mods.is_some();
+        PAGES.len() - !mods as usize
+    }
+
     // ---- the rows of a page ----
 
     pub fn rows(&self, page: usize) -> Vec<Row> {
@@ -341,6 +367,10 @@ impl Model {
         for s in self.list.iter().filter(|s| s.page == PAGES[page].0 && !s.name.is_empty()) {
             v.extend(HEADS.iter().filter(|h| eq(h.0, *s)).map(|h| Row::Head(h.1)));
             v.push(Row::Set(s));
+        }
+        if PAGES[page].0 == Page::Mods {
+            v.push(Row::Set(&t::MODS_ENABLED));
+            v.extend(self.mods.iter().flat_map(ModList::rows));
         }
         if PAGES[page].0 == Page::Controls {
             v.push(Row::Head("Keys"));
@@ -361,6 +391,7 @@ impl Model {
             Row::ResetKeys => "All keys".into(),
             Row::Console(i) => lossy(&self.console[i].command),
             Row::NewConsole => "New command".into(),
+            Row::Mod(_) | Row::NoMods | Row::Shared(_) => self.mods.as_ref().map_or(String::new(), |m| m.name(r)),
         }
     }
 
@@ -380,6 +411,7 @@ impl Model {
             Row::ResetKeys => "Reset".into(),
             Row::Console(i) => lossy(&self.console[i].key),
             Row::NewConsole => "Add".into(),
+            Row::Mod(_) | Row::NoMods | Row::Shared(_) => self.mods.as_ref().map_or(String::new(), |m| m.text(r)),
         }
     }
 
@@ -410,6 +442,7 @@ impl Model {
             Row::ResetKeys => "Takes all added keys away and sets the fast mode and settings keys to F11 and F10.".into(),
             Row::Console(_) => "Enter: another key. Delete: takes the command away.".into(),
             Row::NewConsole => "Type a command, then press its key. For example add_gold 1000. It runs when the key is pressed in play.".into(),
+            Row::Mod(_) | Row::NoMods | Row::Shared(_) => self.mods.as_ref().map_or(String::new(), |m| m.help(r, self.on(&t::MODS_ENABLED))),
         }
     }
 
@@ -476,6 +509,7 @@ impl Model {
     pub fn row_changed(&self, r: Row) -> bool {
         match r {
             Row::Set(s) => members(s).into_iter().any(|m| self.get(m) != self.was(m)),
+            Row::Mod(i) => self.mods.as_ref().is_some_and(|m| m.row_changed(i)),
             _ => false,
         }
     }
@@ -505,6 +539,7 @@ impl Model {
             Row::Action(_) | Row::Console(_) => Start::Key,
             Row::NewConsole => Start::Text,
             Row::ResetKeys => Start::ResetKeys,
+            Row::Mod(_) | Row::NoMods | Row::Shared(_) => Start::Done, // game_page.rs asks the list
         }
     }
 
@@ -708,7 +743,7 @@ impl Model {
     }
 
     pub fn changed(&self) -> bool {
-        self.now != self.shown || self.bindings_changed().is_some() || self.console_changed().is_some()
+        self.now != self.shown || self.bindings_changed().is_some() || self.console_changed().is_some() || self.mods.as_ref().is_some_and(ModList::changed)
     }
 
     /// The page's values are the saved ones from now on.
@@ -720,6 +755,9 @@ impl Model {
         self.shown = self.now.clone();
         self.shown_bindings = bindings_text(&self.bindings);
         self.shown_console = console_text(&self.console);
+        if let Some(m) = &mut self.mods {
+            m.accept();
+        }
     }
 
     /// These settings go back to what they were (the answer was no).

@@ -21,11 +21,29 @@ fn every_setting_has_a_row_except_the_dead_boxes() {
     for s in t::all() {
         let n = on_pages.iter().filter(|o| eq(**o, s)).count();
         let expected = !(DEAD.iter().any(|d| eq(*d, s)) || eq(s, &t::FIXES_ENABLED));
-        assert_eq!(n, expected as usize, "{}", s.name);
+        let twice = eq(s, &t::MODS_ENABLED); // Extras and Mods
+        assert_eq!(n, expected as usize + twice as usize, "{}", s.name);
     }
     for h in &HEADS {
         assert!(pages().any(|p| m.rows(p).windows(2).any(|w| matches!(w, [Row::Head(t), Row::Set(s)] if *t == h.1 && eq(*s, h.0)))), "{}", h.1);
     }
+}
+
+/// With mods off the pages are the six they were.
+#[test]
+fn the_page_mods() {
+    let mut m = plain();
+    assert_eq!(m.pages(), 6);
+    m.set(&t::MODS_ENABLED, b"1");
+    assert_eq!(m.pages(), 7);
+    m.set(&t::MODS_ENABLED, b"0");
+    assert_eq!(m.pages(), 6);
+    let mut m = model(&[(&t::MODS_ENABLED, "1")], b"\0\0", b"\0\0");
+    m.set(&t::MODS_ENABLED, b"0"); // the way back stays open
+    assert_eq!((m.pages(), m.changed()), (7, true));
+    m.set(&t::MODS_ENABLED, b"1");
+    m.mods = Some(ModList::new(Vec::new(), None));
+    assert!(!m.changed() && matches!(m.rows(6)[..], [Row::Set(_), Row::Head(_), Row::NoMods]));
 }
 
 #[test]
@@ -184,6 +202,6 @@ fn scrolling() {
 fn wrapping() {
     let w = |s: &str| s.len() as i32;
     assert_eq!(wrap("one two  three four", 9, &w), ["one two", "three", "four"]);
-    assert_eq!(wrap("averylongword a", 5, &w), ["averylongword", "a"]);
+    assert_eq!(wrap("averylongword a", 5, &w), ["avery", "longw", "ord a"]);
     assert!(wrap("", 5, &w).is_empty());
 }

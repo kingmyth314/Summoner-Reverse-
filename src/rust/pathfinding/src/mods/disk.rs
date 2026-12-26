@@ -316,6 +316,11 @@ pub struct Conflict {
     pub mods: Vec<String>,
 }
 
+/// Writes the folders that are on into the ini.
+pub fn store(ini: &Ini, list: &[String]) -> Result<(), u32> {
+    ini.set(&ACTIVE, order::text(list).as_bytes())
+}
+
 /// The mods of one game folder and the player's choice of them. Every call reads the disk, so what it says is what is there now; a running game
 /// follows at its next start (`super::game::restart_needed`).
 pub struct Shelf {
@@ -351,7 +356,7 @@ impl Shelf {
     }
 
     fn store(&self, list: &[String]) -> Result<(), String> {
-        self.ini.set(&ACTIVE, order::text(list).as_bytes()).map_err(why)
+        store(&self.ini, list).map_err(why)
     }
 
     /// Puts a mod on (at the end of the order) or off.
@@ -371,8 +376,13 @@ impl Shelf {
 
     /// The active mods in their order, then the others by name.
     pub fn list(&self) -> Vec<Entry> {
+        self.list_with_files().into_iter().map(|e| e.0).collect()
+    }
+
+    /// The same, each with the names of its files.
+    pub fn list_with_files(&self) -> Vec<(Entry, Vec<Vec<u8>>)> {
         let active = self.active();
-        let mut v: Vec<Entry> = active.iter().map(|f| self.entry(f, true)).collect();
+        let mut v: Vec<_> = active.iter().map(|f| self.entry(f, true)).collect();
         for i in dir(&[&self.root[..], b"mods\\*"].concat()).unwrap_or_default().iter().filter(|i| i.folder).take(FOLDERS_MAX) {
             if order::position(&active, &i.shown).is_none() {
                 v.push(self.entry(&i.shown, false));
@@ -381,9 +391,10 @@ impl Shelf {
         v
     }
 
-    fn entry(&self, folder: &str, on: bool) -> Entry {
+    fn entry(&self, folder: &str, on: bool) -> (Entry, Vec<Vec<u8>>) {
         let m = read_mod(&self.root, folder);
-        Entry { folder: m.folder, info: m.info, on, fault: m.fault, notes: m.notes, files: m.files.len() }
+        let e = Entry { folder: m.folder, info: m.info, on, fault: m.fault, notes: m.notes, files: m.files.len() };
+        (e, m.files.into_iter().map(|f| f.0).collect())
     }
 
     /// The files that two or more of the active, sound mods bring.
