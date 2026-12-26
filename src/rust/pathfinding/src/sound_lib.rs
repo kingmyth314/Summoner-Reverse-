@@ -675,7 +675,7 @@ mod game {
                 return -1;
             }
             strcpy(path.as_mut_ptr(), rs_vfile_File_get_full_path(f));
-            rs_vfile_File_get_packfile_path(f, path.as_mut_ptr(), &mut offset, 0x80);
+            rs_vfile_File_get_packfile_path(f, path.as_mut_ptr(), &mut offset, if crate::mods::game::on() { 0x100 } else { 0x80 });
             if snd_backend == 1 {
                 (*s).handle = sound_lib_w_ds_load_buffer(name, path.as_ptr(), offset, group_of(s), streamed);
             }

@@ -168,6 +168,13 @@ pub unsafe extern "C" fn rs_file_objects_TextFile_Open(t: *mut TextFile, name: *
     let f = store.as_mut_ptr();
     rs_file_objects_File_ctor(f);
 
+    // The C++ overruns filename for a longer name (round 20: a mod's table can name any file): such a file is not there.
+    if strlen(name) >= (*t).filename.len() {
+        (*t).filename[0] = 0;
+        (*t).buffer = null_mut();
+        rs_file_objects_File_dtor(f);
+        return -4;
+    }
     strcpy((*t).filename.as_mut_ptr(), name);
     (*t).buffer = null_mut();
     if !file_blast_buffer.is_null() {

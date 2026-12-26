@@ -816,7 +816,10 @@ mod game {
             }
             files_w_fseek((*entry).cd_file, (*entry).sector.wrapping_mul(SECTOR), 0);
         } else {
-            cat2(path.as_mut_ptr(), 128, files_cb_install_path(), (*pf).name.as_ptr());
+            match crate::mods::game::archive_path((*pf).flags, (*pf).unk24) {
+                Some(p) => strcpy(path.as_mut_ptr(), p),
+                None => cat2(path.as_mut_ptr(), 128, files_cb_install_path(), (*pf).name.as_ptr()),
+            }
             (*entry).hdd_file = files_w_fopen(path.as_ptr(), b"rb\0".as_ptr());
             if (*entry).hdd_file.is_null() {
                 return 0;
