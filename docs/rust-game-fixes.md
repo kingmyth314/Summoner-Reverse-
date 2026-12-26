@@ -168,6 +168,7 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 
 ### Not numbered as bugs
 
+- An enemy caster with more than ten foes in reach could crash the game while choosing a spell (`ai_choose_offensive_spell`). Fixed 2026-12-25; found in a battle of the new battle mode, not reproduced in `Sum.exe`.
 - In a window, letting go of `F10` or `Alt` alone no longer stops the game until you press Esc (Windows waited in its menu loop). **Observed** 2026-12-25 with key messages, not real key presses; the C++ build does it too, and the original has the same
   line in its code (not run).
 - With the script editor open, the keys it uses (letters, 1 to 6, Enter, Esc, Tab, Space, also with Ctrl) and F1 to F4 no longer reach the game. Before, some opened a game screen
@@ -177,6 +178,18 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 
 - Movies play under OpenGL; in the original they need Glide or Direct3D (`MoviesOpenGL`).
 - The game starts at 1024x768 when nothing chose a size (`ResolutionDefault`), and takes sizes the original does not know (`CustomResolution`).
+
+## A choice: friendly fire
+
+`[Game] FriendlyFire`, on the settings page Game, since 2026-12-25. It takes effect while you play.
+
+| Choice | What it does |
+|---|---|
+| `Original` (default) | as in the original: meteor storms, walls of fire, dark walls, blizzards and the fire a fireball leaves can hurt your own side; curse and inferno pass over it |
+| `Off` | what your side casts does not hurt your own side |
+| `On` | curse, Urath curse and inferno hurt everyone near, except the caster, townspeople and neutrals (at most the nearest six); enemies' spells hurt their own side too |
+
+**Observed** in the story for meteor storm, wall of fire and inferno. No boss or scripted fight has been played with `Off` or `On`; from reading the scripts none can get stuck (**Inferred**).
 
 ## Off unless you turn them on
 

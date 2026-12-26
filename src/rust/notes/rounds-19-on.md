@@ -53,6 +53,7 @@ One setting, `[Game] FriendlyFire`, in the table and on the page Game, default O
 - **Original**: as above. The story game plays exactly as before.
 - **Off**: nothing the party or its allies cast hurts their own side, walls of fire included.
 - **On**: area spells hit everyone in their range, whoever casts them, enemies' spells their own side too. Type 4 stays unhurt, so that no story character can die of it; healing and helping spells are not touched; whoever is hit does not change sides.
+**Correction, 2026-12-25:** walls of fire are not the only ones today: meteor storms, blizzard, dark wall and the fire a fireball leaves hurt the own side too, and in the code a scream and two weapon skills. The full table: `r19-skirmish.md`, "Friendly fire".
 A battle has the same three choices in its setup, default Off. One function decides for both. Lane: skirmish (the rule), pages (the entry).
 
 ## Open from the lane live (2026-12-25)

@@ -216,7 +216,7 @@ pub static CONTAINER_RANGE: Setting = ini(key!("Game", "ContainerRange"), Kind::
 
 /// The rule is read by the game's spells and walls of fire (the owner, 2026-12-25; round 19, skirmish).
 pub static FRIENDLY_FIRE: Setting = ini(key!("Game", "FriendlyFire"), Kind::Words(&[("Original", "Original"), ("Off", "Off"), ("On", "On")]), "Original", Game, Now,
-    "Friendly fire:", "Friendly fire", "Original: only walls of fire hurt your own side. Off: your spells never do. On: area spells hurt everyone in range, enemies too.");
+    "Friendly fire:", "Friendly fire", "Original: some area spells hurt your own side too. Off: your side's spells never do. On: even more of them do, enemies' spells too.");
 
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 
