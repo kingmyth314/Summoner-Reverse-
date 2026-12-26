@@ -25,7 +25,7 @@ static DEAD: [&Setting; 3] = [&t::OLD_ANTIALIAS, &t::OLD_VSYNC, &t::MULTIPLAYER]
 static GATED: [&Setting; 2] = [&t::DAMAGE_DICE, &t::SHADOW_SIZES];
 
 /// A heading before a setting.
-static HEADS: [(&Setting, &str); 14] = [
+static HEADS: [(&Setting, &str); 15] = [
     (&t::AUTOSAVE, "Autosave"),
     (&t::COMBAT_CHAINING, "Play"),
     (&t::RENDERER, "Screen"),
@@ -38,6 +38,7 @@ static HEADS: [(&Setting, &str); 14] = [
     (&t::BOSS_HEIGHT, "Optional fixes"),
     (&t::TENTACLE_GRAB, "Experimental"),
     (&t::EDITOR_ENABLED, "Script editor"),
+    (&t::MODS_ENABLED, "Mods"),
     (&t::XP_MULTIPLIER, "Cheats"),
     (&t::PAD_INPUTS[0], "Buttons and sticks"),
 ];

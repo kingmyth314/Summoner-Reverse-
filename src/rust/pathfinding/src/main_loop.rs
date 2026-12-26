@@ -922,6 +922,7 @@ unsafe fn game_init() {
     rs_main_loop_cb_character_load_hero(3, 1);
     rs_main_loop_cb_set_current_mempool_hero(-1);
     rs_main_loop_cb_chain_config_reset_defaults();
+    crate::mods::game::started();
 }
 
 /// 0x43e1f0 game_cleanup.

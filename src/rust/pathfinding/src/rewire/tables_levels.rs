@@ -72,6 +72,10 @@ pub unsafe extern "C" fn tables_levels_cb_num_lobjs() -> i32 {
 pub unsafe extern "C" fn tables_levels_cb_file_make_path(a0: i32, a1: *mut u8, a2: *mut u8) {
     extern "C" { fn rs_vfile_file_make_path(a0: i32, a1: *mut u8, a2: *mut u8) -> *mut u8; }
     rs_vfile_file_make_path(a0, a1, a2);
+    // a mod's .eax (the one file asked for here; at most 250 bytes, the buffer has 0x180). "" for a packed one: File::open reads it next
+    if let Some(p) = crate::mods::game::loose(a1) {
+        core::ptr::copy_nonoverlapping(p, a2, core::ffi::CStr::from_ptr(p.cast()).count_bytes() + 1);
+    }
 }
 
 /// `void tables_levels_cb_localize_remap_charset(char *text, int to_font) { localize_remap_charset(text, to_font); }`: the result is dropped.

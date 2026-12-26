@@ -142,6 +142,7 @@ const _: () = assert!(core::mem::size_of::<PackfileEntry>() == 0x30);
 pub struct Packfile {
     pub name: [u8; 0x20],
     pub flags: i32,
+    pub unk24: i32,
 }
 
 #[repr(C)]
@@ -523,6 +524,7 @@ pub unsafe extern "C" fn rs_vfile_file_init(path: *const u8, use_packfiles: i32)
     file_inited = 1;
     if use_packfiles != 0 {
         vfile_packfile_init();
+        crate::mods::game::start();
     }
     vfile_atexit_shutdown();
 }
@@ -536,6 +538,10 @@ pub unsafe extern "C" fn rs_vfile_file_add_path(dir: *const u8, exts: *const u8)
     let mut dir_buf = [0u8; 256];
     let mut exts_buf = [0u8; 256];
     let mut free_id = -1;
+    // The C++ overruns its two buffers (round 20: a mod's table can name any folder): no path, as when the table is full.
+    if strlen(dir) >= 256 || strlen(exts) >= 255 {
+        return -1;
+    }
     strcpy(dir_buf.as_mut_ptr(), dir);
     strcpy(exts_buf.as_mut_ptr(), exts);
     vfile_strlwr(dir_buf.as_mut_ptr());
@@ -1115,10 +1121,20 @@ pub unsafe extern "C" fn rs_vfile_File_find_at(f: *mut File, path: *const u8, en
     find_at(f, path, entry, up)
 }
 unsafe fn find_in_path(f: *mut File, name: *const u8, path_id: i32, entry: *mut *mut PackfileEntry, up: bool) -> bool {
-    let fp = (*f).full_path.as_mut_ptr();
-    file_make_path(path_id, name, fp);
     (*f).path_id = path_id;
-    find_at(f, fp, entry, up)
+    make_full_path(f, name, path_id) && find_at(f, (*f).full_path.as_ptr(), entry, up)
+}
+/// file_make_path into full_path, which the C++ writes past the end for a long name (from a table; a mod's can hold any): then it is "", a path no
+/// file has, and false. (An id without a folder leaves full_path as it is, as in the C++.)
+unsafe fn make_full_path(f: *mut File, name: *const u8, path_id: i32) -> bool {
+    let fp = (*f).full_path.as_mut_ptr();
+    let dir = if path_id > 0 && file_path_id_valid(path_id) && path_id != PATH_ANY { strlen((*tab(path_id)).dir) + 1 } else { 0 };
+    if strlen(ip()) + dir + strlen(name) >= (*f).full_path.len() {
+        *fp = 0;
+        return false;
+    }
+    file_make_path(path_id, name, fp);
+    true
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfile_File_find_in_path(
@@ -1147,8 +1163,13 @@ pub unsafe extern "C" fn rs_vfile_File_get_packfile_path(f: *mut File, out: *mut
     if e.is_null() {
         return false;
     }
-    strcpy(buf.as_mut_ptr(), ip());
-    strcat(buf.as_mut_ptr(), (*(*e).packfile).name.as_ptr());
+    match crate::mods::game::archive_path((*(*e).packfile).flags, (*(*e).packfile).unk24) {
+        Some(p) => strcpy(buf.as_mut_ptr(), p),
+        None => {
+            strcpy(buf.as_mut_ptr(), ip());
+            strcat(buf.as_mut_ptr(), (*(*e).packfile).name.as_ptr());
+        }
+    }
     if strlen(buf.as_ptr()) as u32 > (max.wrapping_sub(1)) as u32 {
         return false;
     }
@@ -1204,11 +1225,30 @@ pub unsafe extern "C" fn rs_vfile_File_get_full_path(f: *mut File) -> *mut u8 {
 }
 
 unsafe fn file_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
-    let found = disk_find(f, name, path_id);
+    let found = mod_find(f, name) || disk_find(f, name, path_id);
+    traced(f, name, found)
+}
+#[inline]
+unsafe fn traced(f: *mut File, name: *const u8, found: bool) -> bool {
     if OPEN_TRACE && !name.is_null() {
         open_trace(b"find ", name, if found { (*f).full_path.as_ptr() } else { c"-".as_ptr().cast() }, if found { (*f).packentry } else { null_mut() });
     }
     found
+}
+/// A mod's file of this name (mods/game.rs), whatever the path asked for: every place that reads a file of the game comes through here. An absolute
+/// path, and a file that is written, deleted or renamed, is looked for on the disk alone (disk_find).
+unsafe fn mod_find(f: *mut File, name: *const u8) -> bool {
+    if !crate::mods::game::on() || name.is_null() || *name == 0 || is_absolute_path(name) {
+        return false;
+    }
+    let Some((path, entry)) = crate::mods::game::find(name) else { return false };
+    strcpy((*f).full_path.as_mut_ptr(), path);
+    (*f).packentry = entry.cast();
+    // as for a file found in the game's archives
+    (*f).path_id = 0;
+    (*f).found = 1;
+    (*f).unk10c = 0;
+    true
 }
 unsafe fn disk_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
     // ext is 16 bytes in the C++ (an extension of 15 or more characters overflows it): larger here, counted. Zeroed:
@@ -1221,6 +1261,11 @@ unsafe fn disk_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
     (*f).unk10c = 0;
     let fp = (*f).full_path.as_mut_ptr();
     let pe = addr_of_mut!((*f).packentry);
+    if strlen(name) >= (*f).full_path.len() {
+        *fp = 0;
+        *pe = null_mut();
+        return false;
+    }
     if is_absolute_path(name) {
         strcpy(fp, name);
         (*f).path_id = -1;
@@ -1274,7 +1319,7 @@ unsafe fn disk_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
             (*f).path_id = 0;
         }
     }
-    file_make_path((*f).path_id, name, fp);
+    make_full_path(f, name, (*f).path_id);
     (*f).unk10c = 0;
     false
 }
@@ -1408,14 +1453,20 @@ unsafe fn last_ext_copy(ext: *const u8) {
     if strlen(ext) >= 8 {
         count(EV_LAST_EXT_LONG);
     }
-    // The C++'s strcpy into the 8-byte array, past its end for a longer extension: the same bytes are written.
-    strcpy(addr_of_mut!(file_last_ext) as *mut u8, ext);
+    // The C++'s strcpy into the 8-byte array runs past its end for a longer extension; here it is cut (round 20: a mod's table can name any file).
+    strncpy(addr_of_mut!(file_last_ext) as *mut u8, ext, 7);
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfile_File_open(f: *mut File, name: *const u8, mode: i32, path_id: i32) -> i32 {
     count(F_OPEN);
     let ext = file_get_ext(name);
-    if path_id != PATH_ANY && file_find(f, name, path_id) {
+    let writing = mode as u32 & FILE_WRITE != 0;
+    if !writing && mod_find(f, name) {
+        traced(f, name, true);
+        return open_found(f, mode as u32);
+    }
+    let find = |path_id| if writing { traced(f, name, disk_find(f, name, path_id)) } else { file_find(f, name, path_id) };
+    if path_id != PATH_ANY && find(path_id) {
         last_ext_copy(ext);
         return open_found(f, mode as u32);
     }
@@ -1423,11 +1474,11 @@ pub unsafe extern "C" fn rs_vfile_File_open(f: *mut File, name: *const u8, mode:
         && file_path_id_valid(file_last_path_id)
         && _stricmp(ext, addr_of!(file_last_ext) as *const u8) == 0
         && file_last_path_id != path_root
-        && file_find(f, name, file_last_path_id)
+        && find(file_last_path_id)
     {
         return open_found(f, mode as u32);
     }
-    file_find(f, name, PATH_ANY);
+    find(PATH_ANY);
     let r = open_found(f, mode as u32);
     if r == 0 {
         file_last_path_id = (*f).path_id;
@@ -1569,10 +1620,10 @@ pub unsafe extern "C" fn rs_vfile_File_is_open(f: *mut File) -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfile_File_Delete(f: *mut File, name: *const u8, path_id: i32) -> i32 {
     count(F_DELETE);
-    if !name.is_null() && !file_find(f, name, path_id) {
+    if !name.is_null() && !disk_find(f, name, path_id) {
         return FILE_ERR_NOT_FOUND;
     }
-    if !(*f).packentry.is_null() {
+    if !(*f).packentry.is_null() || crate::mods::game::is_in_mods((*f).full_path.as_ptr()) {
         return FILE_ERR_IN_PACK;
     }
     let r = vfile_w_unlink((*f).full_path.as_ptr());
@@ -1587,10 +1638,10 @@ pub unsafe extern "C" fn rs_vfile_File_Delete(f: *mut File, name: *const u8, pat
 /// script editor only; as rs_vfile_file_delete_small_files, public in a --retire vfile build only, and not counted.
 #[no_mangle]
 pub unsafe extern "C" fn rs_vfile_File_get_attributes(f: *mut File, name: *const u8, path_id: i32) -> i32 {
-    if !name.is_null() && !file_find(f, name, path_id) {
+    if !name.is_null() && !disk_find(f, name, path_id) {
         return FILE_ERR_NOT_FOUND;
     }
-    if !(*f).packentry.is_null() {
+    if !(*f).packentry.is_null() || crate::mods::game::is_in_mods((*f).full_path.as_ptr()) {
         return 3;
     }
     let a = vfile_w_get_attributes((*f).full_path.as_ptr());
@@ -1612,10 +1663,10 @@ pub unsafe extern "C" fn rs_vfile_File_make_backup(f: *mut File, new_name: *cons
     let mut dir = [0u8; 0x110];
     // path is 256 bytes in the C++ (sprintf "%s\\%s" overflows it for a long name): larger here, counted.
     let mut path = [0u8; 0x110 + 0x400];
-    if !name.is_null() && !file_find(f, name, path_id) {
+    if !name.is_null() && !disk_find(f, name, path_id) {
         return FILE_ERR_NOT_FOUND;
     }
-    if !(*f).packentry.is_null() {
+    if !(*f).packentry.is_null() || crate::mods::game::is_in_mods((*f).full_path.as_ptr()) {
         return FILE_ERR_IN_PACK;
     }
     strcpy(dir.as_mut_ptr(), (*f).full_path.as_ptr());

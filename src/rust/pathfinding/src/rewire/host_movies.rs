@@ -15,6 +15,10 @@ pub unsafe extern "C" fn mv_gr_bitmap_ui(a0: i32, a1: i32, a2: i32) {
 pub unsafe extern "C" fn mv_make_movie_path(a0: *mut u8, a1: *mut u8) {
     extern "C" { static mut path_movies: u8; fn rs_vfile_file_make_path(a0: i32, a1: *mut u8, a2: *mut u8) -> *mut u8; }
     rs_vfile_file_make_path(((&raw mut path_movies)).cast::<i32>().read(), a0, a1);
+    // a mod's movie (at most 250 bytes; the buffer has 260)
+    if let Some(p) = crate::mods::game::loose(a0) {
+        core::ptr::copy_nonoverlapping(p, a1, core::ffi::CStr::from_ptr(p.cast()).count_bytes() + 1);
+    }
 }
 
 // ---- Round 15 stage 2 (s2_system, 2026-12-23), written by hand: the rest of the file. The comment above each body is the C++ line.
