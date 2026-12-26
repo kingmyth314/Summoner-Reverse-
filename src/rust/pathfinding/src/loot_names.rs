@@ -240,9 +240,25 @@ mod game {
         let i = crate::gametarget::rs_world_pick_lobj(e.as_mut_ptr().cast(), d.as_mut_ptr().cast(), hit.as_mut_ptr().cast(), &mut face);
         (i >= 0).then(|| (lobj_from_index(i), len(sub(hit, from))))
     }
-    /// No wall and no closed door between the hero's eyes and `p`.
+    /// No wall and no closed door between the hero's eyes and `p`. The game's own line of sight comes first, but it only knows what is drawn in
+    /// this frame: a closed door the camera does not look at did not count. So the same ray goes through every object of the level too.
     unsafe fn hero_sees(mut p: [f32; 3]) -> bool {
-        crate::char_motion::rs_char_motion_has_line_of_sight_to_point(cur_character.cast(), p.as_mut_ptr().cast())
+        use crate::game_misc::ffi::{lobj_hit, lobj_ray, vector3};
+        if !crate::char_motion::rs_char_motion_has_line_of_sight_to_point(cur_character.cast(), p.as_mut_ptr().cast()) {
+            return false;
+        }
+        let mut e: [f32; 3] = rd(cur_character, O_POS);
+        e[1] += crate::char_motion::rs_char_motion_size_height(cur_character.cast());
+        let d = sub(p, e);
+        let mut ray: lobj_ray = core::mem::zeroed();
+        ray.start = vector3 { x: e[0], y: e[1], z: e[2] };
+        ray.dir = vector3 { x: d[0], y: d[1], z: d[2] };
+        ray._unk18 = 0.3; // the radius
+        ray.flags = 1; // stop at the first hit
+        ray.exclude_flags = 0x440 | 0x80; // as the game's, and the hidden ones
+        let mut hit: lobj_hit = core::mem::zeroed();
+        crate::game_misc::lobj::rs_game_misc_lobj_raycast_all(&mut ray, &mut hit);
+        hit.num_hits == 0
     }
 
     struct Found {
