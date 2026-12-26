@@ -6,7 +6,7 @@ use super::game_page_layout::{field, Layout, Rect, SETTINGS_TABS};
 use super::game_page_model::{position, range, short, typed, wrap, Row, PAGES};
 use super::ini::{atoi, z};
 use super::page_parts::{Dialog, List};
-use super::table::{Kind, Setting};
+use super::table::{Kind, Page, Setting};
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -64,7 +64,18 @@ pub unsafe fn layout_of(s: &Screen, tabs: &[i32], buttons: usize) -> Layout {
     Layout::new(s.w, s.h, (gr_get_font_height(-1) as f32 * s.scale + 0.5) as i32, tabs, buttons)
 }
 pub unsafe fn layout(s: &Screen) -> Layout {
-    layout_of(s, &SETTINGS_TABS, BUTTONS.len())
+    layout_of(s, &SETTINGS_TABS[..PAGES.len() - 1], BUTTONS.len())
+}
+/// The layout of the page that is shown.
+pub unsafe fn layout_for(s: &Screen, st: &State) -> Layout {
+    let Some(m) = &st.model else { return layout(s) };
+    let l = layout_of(s, &SETTINGS_TABS[..m.pages()], BUTTONS.len());
+    if PAGES[st.page].0 != Page::Mods {
+        return l;
+    }
+    let mut l = l.with_help(5);
+    l.side = st.mod_row().map(|_| ["Move up", "Move down", "Read all"]);
+    l
 }
 
 struct Pen {
@@ -213,7 +224,7 @@ unsafe fn value(p: &Pen, l: &Layout, i: usize, control: &Control, shown: &str, c
         Control::Check(on) => {
             let b = Rect { w: c.h, ..c }.grown(-p.line());
             p.check(b, on, lit);
-            p.text(b.x + l.fh * 3 / 2, c.y, shown, color);
+            p.text(b.x + l.fh * 3 / 2, c.y, &p.cut(shown, c.w - l.fh * 3 / 2), color);
         }
         Control::Slider(place, typed) => {
             let b = l.bar(i);
@@ -318,10 +329,21 @@ unsafe fn sheet(p: &Pen, l: &Layout, s: &Sheet, mouse: (i32, i32)) {
     p.fill(Rect { y: l.help.y - l.fh / 4, h: line, ..l.help }, BRONZE);
     let width = |s: &str| unsafe { p.width(s) };
     let tone = |bad: bool, c: Color| if bad { WARN } else { c };
-    for (i, t) in wrap(&s.help.text.0, l.help.w, &width).iter().take(3).enumerate() {
-        p.text(l.help.x, l.help.y + i as i32 * l.fh, t, tone(s.help.text.1, ui_color_text));
+    // a warning is the first paragraph
+    let text = s.help.text.0.split('\n').enumerate().flat_map(|(n, t)| wrap(t, l.help_width(), &width).into_iter().map(move |t| (t, n)));
+    let fits = l.help_lines();
+    let mut text: Vec<_> = text.take(fits + 1).collect();
+    if text.len() > fits {
+        text.truncate(fits);
+        text[fits - 1].0 += "...";
     }
-    p.text(l.help.x, l.help.y + 3 * l.fh, &p.cut(&s.help.under.0, l.help.w), tone(s.help.under.1, GREY));
+    for (i, (t, n)) in text.iter().enumerate() {
+        p.text(l.help.x, l.help.y + i as i32 * l.fh, t, tone(s.help.text.1 && *n == 0, ui_color_text));
+    }
+    p.text(l.help.x, l.help.y + fits as i32 * l.fh, &p.cut(&s.help.under.0, l.help_width()), tone(s.help.under.1, GREY));
+    for (r, t) in l.side_buttons().into_iter().zip(l.side.iter().flatten()) {
+        p.button(r, t, !s.asking && r.has(mouse.0, mouse.1));
+    }
     for (i, t) in s.buttons.iter().enumerate() {
         p.button(l.buttons[i], t, sel == s.rows + i || (!s.asking && l.buttons[i].has(mouse.0, mouse.1)));
     }
@@ -329,7 +351,8 @@ unsafe fn sheet(p: &Pen, l: &Layout, s: &Sheet, mouse: (i32, i32)) {
 
 /// The lines of a question at this size (its frame depends on them).
 unsafe fn ask_lines(p: &Pen, l: &Layout, d: &Dialog) -> Vec<String> {
-    wrap(&d.text(), l.ask(1, 1).0.w - 2 * l.fh, &|t: &str| unsafe { p.width(t) })
+    d.text().split('\n').flat_map(|t| wrap(t, l.ask(1, 1).0.w - 2 * l.fh, &|t: &str| unsafe { p.width(t) }))
+        .take((l.panel.h / l.fh - 7).max(1) as usize).collect()
 }
 /// The button of a question under the mouse.
 pub unsafe fn ask_click(s: &Screen, l: &Layout, d: &Dialog, mouse: (i32, i32)) -> Option<usize> {
@@ -384,7 +407,7 @@ fn control_of(s: &'static Setting, v: &[u8]) -> Control {
 /// The settings pages. `over`: only a question, over the main menu.
 pub unsafe fn draw(st: &State, over: bool, mouse: (i32, i32)) {
     let s = screen(over);
-    let l = layout(&s);
+    let l = layout_for(&s, st);
     let d = st.ask.as_ref().map(|a| &a.dialog);
     let Some(m) = st.model.as_ref().filter(|_| !over) else { return draw_sheet(&s, &l, None, d, mouse) };
     let rows = m.rows(st.page);
@@ -394,14 +417,16 @@ pub unsafe fn draw(st: &State, over: bool, mouse: (i32, i32)) {
             Row::Head(_) => None,
             Row::Set(s) => Some(control_of(s, m.get(s))),
             Row::Action(_) | Row::Console(_) => Some(Control::Field),
+            Row::Mod(i) => m.mods.as_ref().map(|m| Control::Check(m.is_on(i))),
+            Row::NoMods | Row::Shared(_) => Some(Control::Text),
             _ => Some(Control::Button),
         };
-        Line { name: m.name(r), control, shown: m.text(r), changed: m.row_changed(r), warn: m.conflict(r).is_some(), entry: st.entry(i), wide: false }
+        Line { name: m.name(r), control, shown: m.text(r), changed: m.row_changed(r), warn: m.conflict(r).is_some() || m.mods.as_ref().is_some_and(|m| m.left_out(r)), entry: st.entry(i), wide: false }
     };
     let (help, when, bad) = st.help();
     let sheet = Sheet {
         title: format!("Settings: {}", PAGES[st.page].2),
-        tabs: &PAGES.each_ref().map(|p| p.1),
+        tabs: &PAGES.each_ref().map(|p| p.1)[..m.pages()],
         tab: st.page,
         rows: rows.len(),
         line: &line,
@@ -430,17 +455,17 @@ pub unsafe fn fit_texts(s: &Screen, l: &Layout, tabs: &[&str], names: &[String],
 /// Does every text fit its place at this game size? One line that says so, for the agent command.
 pub unsafe fn fit(m: &super::game_page_model::Model) -> String {
     let s = screen(false);
-    let l = layout(&s);
+    let l = layout_of(&s, &SETTINGS_TABS[..m.pages()], BUTTONS.len());
     let p = Pen { scale: s.scale, fh: l.fh };
     let width = |s: &str| unsafe { p.width(s) };
     let (mut names, mut values, mut helps, mut n) = (0, 0, 0, 0);
     let mut bad = String::new();
     let name_w = l.control(0).x - l.row(0).x - l.fh;
-    for page in 0..PAGES.len() {
+    for page in 0..m.pages() {
         if width(PAGES[page].1) > l.tabs[page].w {
             bad = format!("{bad} [tab {}]", PAGES[page].1);
         }
-        for r in m.rows(page).into_iter().filter(|r| r.can_select()) {
+        for r in m.rows(page).into_iter().filter(|r| r.can_select() && !matches!(r, Row::Mod(_) | Row::NoMods | Row::Shared(_))) {
             n += 1;
             if width(&m.name(r)) > name_w {
                 names += 1;

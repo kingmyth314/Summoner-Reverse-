@@ -176,6 +176,20 @@ pub fn delete_file(path: &[u8]) {
     }
 }
 
+impl Mod {
+    /// The bytes of one of its files, None when it is larger than `max` or cannot be read.
+    pub fn read(&self, place: &Place, max: usize) -> Option<Vec<u8>> {
+        match place {
+            Place::Loose(p) => small_file(&p[..p.len() - 1], max),
+            Place::Packed { archive: a, sector, size } => {
+                let mut b = vec![0u8; Some(*size as usize).filter(|&n| n <= max)?];
+                let f = Open::read(self.archives.get(*a)?).ok()?;
+                f.fill(*sector as u64 * archive::SECTOR as u64, &mut b).then_some(b)
+            }
+        }
+    }
+}
+
 fn mix(mark: &mut u64, b: &[u8]) {
     for &c in b {
         *mark = (*mark ^ c as u64).wrapping_mul(0x100_0000_01b3);
@@ -316,6 +330,11 @@ pub struct Conflict {
     pub mods: Vec<String>,
 }
 
+/// Writes the folders that are on into the ini.
+pub fn store(ini: &Ini, list: &[String]) -> Result<(), u32> {
+    ini.set(&ACTIVE, order::text(list).as_bytes())
+}
+
 /// The mods of one game folder and the player's choice of them. Every call reads the disk, so what it says is what is there now; a running game
 /// follows at its next start (`super::game::restart_needed`).
 pub struct Shelf {
@@ -336,6 +355,11 @@ impl Shelf {
         Shelf::at(&crate::settings::folder())
     }
 
+    /// Is there a mods folder?
+    pub fn is_there(&self) -> bool {
+        dir(&[&self.root[..], b"mods"].concat()).is_ok_and(|d| d.first().is_some_and(|i| i.folder))
+    }
+
     /// [Mods] Enabled, the one switch for all of them.
     pub fn enabled(&self) -> bool {
         self.ini.int(&ENABLED, 0) != 0
@@ -351,7 +375,7 @@ impl Shelf {
     }
 
     fn store(&self, list: &[String]) -> Result<(), String> {
-        self.ini.set(&ACTIVE, order::text(list).as_bytes()).map_err(why)
+        store(&self.ini, list).map_err(why)
     }
 
     /// Puts a mod on (at the end of the order) or off.
@@ -369,10 +393,24 @@ impl Shelf {
         Ok(order::move_by(&mut l, folder, by) && self.store(&l).map(|_| true)?)
     }
 
+    /// Every mod, on or off, one after the other: `f` ends it with false.
+    pub fn each(&self, f: &mut dyn FnMut(Mod) -> bool) {
+        for i in dir(&[&self.root[..], b"mods\\*"].concat()).unwrap_or_default().iter().filter(|i| i.folder).take(FOLDERS_MAX) {
+            if !f(read_mod(&self.root, &i.shown)) {
+                return;
+            }
+        }
+    }
+
     /// The active mods in their order, then the others by name.
     pub fn list(&self) -> Vec<Entry> {
+        self.list_with_files().into_iter().map(|e| e.0).collect()
+    }
+
+    /// The same, each with the names of its files.
+    pub fn list_with_files(&self) -> Vec<(Entry, Vec<Vec<u8>>)> {
         let active = self.active();
-        let mut v: Vec<Entry> = active.iter().map(|f| self.entry(f, true)).collect();
+        let mut v: Vec<_> = active.iter().map(|f| self.entry(f, true)).collect();
         for i in dir(&[&self.root[..], b"mods\\*"].concat()).unwrap_or_default().iter().filter(|i| i.folder).take(FOLDERS_MAX) {
             if order::position(&active, &i.shown).is_none() {
                 v.push(self.entry(&i.shown, false));
@@ -381,9 +419,10 @@ impl Shelf {
         v
     }
 
-    fn entry(&self, folder: &str, on: bool) -> Entry {
+    fn entry(&self, folder: &str, on: bool) -> (Entry, Vec<Vec<u8>>) {
         let m = read_mod(&self.root, folder);
-        Entry { folder: m.folder, info: m.info, on, fault: m.fault, notes: m.notes, files: m.files.len() }
+        let e = Entry { folder: m.folder, info: m.info, on, fault: m.fault, notes: m.notes, files: m.files.len() };
+        (e, m.files.into_iter().map(|f| f.0).collect())
     }
 
     /// The files that two or more of the active, sound mods bring.

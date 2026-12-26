@@ -60,6 +60,7 @@ pub mod page_parts;
 pub mod game_page_model;
 #[path = "settings/game_page_layout.rs"]
 pub mod game_page_layout;
+pub mod mods_page;
 #[cfg(not(test))]
 #[path = "settings/game_page_draw.rs"]
 pub mod game_page_draw;

@@ -27,8 +27,8 @@ pub enum Hit {
     Row(usize),
 }
 
-/// The shares of the six pages' tabs: each is as wide as its word asks for.
-pub const SETTINGS_TABS: [i32; 6] = [16, 19, 16, 21, 25, 17];
+/// The shares of the pages' tabs: each is as wide as its word asks for. The last one is only there while the player uses mods.
+pub const SETTINGS_TABS: [i32; 7] = [16, 19, 16, 21, 25, 17, 14];
 
 /// The pages in an area of `w` x `h` with text `fh` high.
 pub struct Layout {
@@ -43,6 +43,8 @@ pub struct Layout {
     pub help: Rect,
     pub buttons: Vec<Rect>,
     pub fh: i32,
+    /// Buttons at the right of the help.
+    pub side: Option<[&'static str; 3]>,
 }
 
 impl Layout {
@@ -63,7 +65,30 @@ impl Layout {
         let first = Rect { y: tabs[0].y + tabs[0].h + fh / 2, w: i.w - fh, h: fh * 11 / 8, ..i };
         let rows = ((help.y - fh / 2 - first.y) / first.h).max(1);
         let scroll = Rect { x: i.x + i.w - fh / 2, y: first.y, w: fh / 2, h: rows * first.h };
-        Layout { panel, title, tabs, rows: rows as usize, first, scroll, help, buttons, fh }
+        Layout { panel, title, tabs, rows: rows as usize, first, scroll, help, buttons, fh, side: None }
+    }
+
+    /// `lines` more lines of help, for as many rows as they take.
+    pub fn with_help(mut self, lines: i32) -> Layout {
+        let rows = (self.rows as i32 - (lines * self.fh + self.first.h - 1) / self.first.h).max(3);
+        self.rows = rows as usize;
+        self.scroll.h = rows * self.first.h;
+        let to = self.first.y + self.scroll.h + self.fh / 2;
+        self.help = Rect { y: to, h: self.help.y + self.help.h - to, ..self.help };
+        self
+    }
+    /// How many lines the help has over the grey one.
+    pub fn help_lines(&self) -> usize {
+        (self.help.h / self.fh - 1).max(1) as usize
+    }
+    /// The width of the help's text.
+    pub fn help_width(&self) -> i32 {
+        self.help.w - if self.side.is_some() { self.fh * 9 } else { 0 }
+    }
+    /// The buttons at the right of the help, one over the other.
+    pub fn side_buttons(&self) -> [Rect; 3] {
+        let (w, h) = (self.fh * 8, self.fh * 3 / 2);
+        [0, 1, 2].map(|i| Rect { x: self.help.x + self.help.w - w, y: self.help.y + self.fh / 4 + i * (h + self.fh / 2), w, h })
     }
 
     pub fn row(&self, i: usize) -> Rect {
@@ -107,9 +132,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_page_with_more_help() {
+        for (w, h, fh) in [(640, 480, 14), (1024, 768, 22), (1920, 1080, 31), (3840, 2160, 62)] {
+            let (a, b) = (Layout::new(w, h, fh, &SETTINGS_TABS, 3), Layout::new(w, h, fh, &SETTINGS_TABS, 3).with_help(5));
+            assert_eq!((a.help_lines(), a.help.y + a.help.h), (3, b.help.y + b.help.h));
+            assert!(b.help_lines() >= 8 && b.rows >= 8 && b.rows < a.rows, "{w}x{h}: {} lines, {} rows", b.help_lines(), b.rows);
+            assert!(b.row(b.rows - 1).y + b.row(0).h <= b.help.y && b.scroll.y + b.scroll.h <= b.help.y);
+            let [u, m, d] = b.side_buttons();
+            assert!(u.y > b.help.y && u.y + u.h < m.y && m.y + m.h < d.y && d.y + d.h < b.help.y + b.help.h && d.x + d.w == b.help.x + b.help.w);
+        }
+    }
+
+    #[test]
     fn everything_inside_the_panel_and_apart() {
         for (w, h, fh) in [(640, 480, 14), (800, 600, 17), (1024, 768, 22), (1366, 768, 22), (2732, 1536, 44), (3440, 1536, 44)] {
-          for (shares, buttons) in [(&SETTINGS_TABS[..], 3), (&crate::skirmish::edit::TAB_SHARES[..], crate::skirmish::edit::BUTTONS.len())] {
+          for (shares, buttons) in [(&SETTINGS_TABS[..], 3), (&SETTINGS_TABS[..6], 3), (&crate::skirmish::edit::TAB_SHARES[..], crate::skirmish::edit::BUTTONS.len())] {
             let l = Layout::new(w, h, fh, shares, buttons);
             let inside = |r: Rect| r.x >= l.panel.x && r.y >= l.panel.y && r.x + r.w <= l.panel.x + l.panel.w && r.y + r.h <= l.panel.y + l.panel.h;
             assert!(l.panel.x >= 0 && l.panel.y >= 0 && l.panel.x + l.panel.w <= w && l.panel.y + l.panel.h <= h);

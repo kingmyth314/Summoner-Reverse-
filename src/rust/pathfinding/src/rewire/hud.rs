@@ -471,7 +471,9 @@ pub unsafe extern "C" fn hud_cb_savegame_read_info(name: *const c_char, level_fi
         fn rs_console_saves_savegame_read_info(sg: *mut u8, filename: *const c_char, level_name: *mut c_char, script_name: *mut c_char,
                                                unk_a8: *mut i32, level_time: *mut f32, description: *mut c_char, version: *mut i32) -> i32;
     }
-    rs_console_saves_savegame_read_info(&raw mut savegame_state, name, level_file, level_name, a, b, desc, core::ptr::null_mut()) != 0
+    let r = rs_console_saves_savegame_read_info(&raw mut savegame_state, name, level_file, level_name, a, b, desc, core::ptr::null_mut());
+    crate::mods::game::quick_loaded(r);
+    r != 0
 }
 
 /// hud_cb_quicksave_count_files: `file_find_files(&files, path_savegame, "*.sav", 0, 0); count = 0; for (e = files.next; e != &files; e = e->next) count++;

@@ -89,8 +89,8 @@ pub struct Shared {
     pub mods: Vec<usize>,
 }
 
-pub fn shared(mods: &[Vec<Vec<u8>>]) -> Vec<Shared> {
-    let mut all: Vec<(&[u8], usize)> = mods.iter().enumerate().flat_map(|(i, m)| m.iter().map(move |n| (&n[..], i))).collect();
+pub fn shared<M: AsRef<[Vec<u8>]>>(mods: &[M]) -> Vec<Shared> {
+    let mut all: Vec<(&[u8], usize)> = mods.iter().enumerate().flat_map(|(i, m)| m.as_ref().iter().map(move |n| (&n[..], i))).collect();
     all.sort();
     all.dedup();
     all.chunk_by(|a, b| a.0 == b.0).filter(|c| c.len() > 1).map(|c| Shared { name: c[0].0.to_vec(), mods: c.iter().map(|x| x.1).collect() }).collect()
@@ -135,7 +135,7 @@ mod tests {
         let names = |l: &[(Vec<u8>, &str)]| l.iter().map(|f| f.0.clone()).collect::<Vec<_>>();
         assert_eq!(shared(&[names(&a), names(&b), names(&b)]),
             [Shared { name: b"only-b.tbl".to_vec(), mods: vec![1, 2] }, Shared { name: b"x.tbl".to_vec(), mods: vec![0, 1, 2] }]);
-        assert!(shared(&[names(&a)]).is_empty() && shared(&[]).is_empty());
+        assert!(shared(&[names(&a)]).is_empty() && shared::<Vec<_>>(&[]).is_empty());
     }
 
     /// Against a slow, plain answer.

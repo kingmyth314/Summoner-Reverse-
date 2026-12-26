@@ -129,6 +129,9 @@ pub unsafe fn frame() -> bool {
         if !is_open() {
             setup_screen::closed_frame();
         }
+        if !is_open() {
+            crate::mods::game::tell_player();
+        }
         return is_open();
     }
     if shows(Who::Settings) {

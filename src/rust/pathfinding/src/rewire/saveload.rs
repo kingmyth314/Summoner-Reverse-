@@ -100,7 +100,9 @@ pub unsafe extern "C" fn saveload_cb_read_info(filename: *const c_char, level_na
         fn rs_console_saves_savegame_read_info(sg: *mut u8, filename: *const c_char, level_name: *mut c_char, script_name: *mut c_char,
                                                unk_a8: *mut i32, level_time: *mut f32, description: *mut c_char, version: *mut i32) -> i32;
     }
-    rs_console_saves_savegame_read_info(&raw mut savegame_state, filename, level_name, script_name, unk_a8, level_time, description, version)
+    let r = rs_console_saves_savegame_read_info(&raw mut savegame_state, filename, level_name, script_name, unk_a8, level_time, description, version);
+    crate::mods::game::listed(r);
+    r
 }
 
 /// `exp_repro_epoch();`, which is `rs_tb_rp_epoch(1);` (modern/rust_traces_b.cpp)

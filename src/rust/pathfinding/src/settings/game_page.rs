@@ -12,8 +12,10 @@ use super::ini::{atof, atoi, save_changed, Ini};
 use super::keys::COMMAND_ROOM;
 use super::page_host::{self as host, just_switched, sound, Who};
 use super::page_parts::{key, Dialog, Ev, Field, List, SOUND_CLICK, SOUND_NO, SOUND_YES};
+use super::mods_page::ModList;
 use super::table::{self as t, cfg_put, cfg_text, Kind, Page, Setting, When, CFG_SIZE};
 use super::{live, pending, win};
+use crate::mods::{disk, game as mods, Shelf};
 use alloc::string::String;
 use alloc::vec::Vec;
 use alloc::{format, vec};
@@ -194,11 +196,31 @@ pub unsafe fn open() {
         st.lists[p] = List::default();
         st.skip_heads(p, 1);
     }
+    let page = Some(st.page).filter(|&p| st.model.as_ref().is_some_and(|m| p < m.pages()));
+    st.turn_to(page.unwrap_or(0));
+    pause(st);
+    host::show(Who::Settings);
+}
+
+unsafe fn pause(st: &mut State) {
     if gameseq_get_state() == STATE_PLAY && game_flags & 1 != 0 && !game_is_paused() {
         game_pause(0, 0);
         st.paused = true;
     }
-    host::show(Who::Settings);
+}
+
+/// A message over the game, which stands still until the player says OK (mods/game.rs).
+pub unsafe fn tell(text: String) {
+    if !host::is_open() {
+        pause(st());
+        st().say(text);
+        host::show(Who::Settings);
+    }
+}
+
+/// Only a question, over the main menu or another screen that the wide picture has in its middle.
+unsafe fn over_menu() -> bool {
+    !covers() && interface_cur_screen != 0
 }
 
 unsafe fn close() {
@@ -258,13 +280,14 @@ pub unsafe fn closed_frame() {
 
 /// A frame with the pages (or a question) open. False: they closed because the game went somewhere else.
 pub unsafe fn frame() -> bool {
-    if game_flags & GF_NEVER != 0 || !(gameseq_get_state() == STATE_PLAY || interface_cur_screen == SCREEN_MAIN_MENU) {
+    let told = matches!(&st().ask, Some(Ask { what: Question::Say, .. })) && st().model.is_none(); // `tell`: over any screen
+    if game_flags & GF_NEVER != 0 || !(told || gameseq_get_state() == STATE_PLAY || interface_cur_screen == SCREEN_MAIN_MENU) {
         cancel(); // the game went somewhere else
         return is_open();
     }
     let st = st();
-    let s = pic::screen(!covers());
-    let l = pic::layout(&s);
+    let s = pic::screen(over_menu());
+    let l = pic::layout_for(&s, st);
     let (events, mouse, mut pressed) = host::input();
     for e in events {
         if !is_open() {
@@ -294,7 +317,7 @@ pub unsafe fn frame() -> bool {
 }
 
 pub unsafe fn draw(mouse: (i32, i32)) {
-    pic::draw(st(), !covers(), mouse);
+    pic::draw(st(), over_menu(), mouse);
 }
 
 const KEEP: &[&str] = &["Keep them", "Old settings"];
@@ -309,6 +332,42 @@ impl State {
     /// The selected row, None when it is a button.
     fn row(&self) -> Option<Row> {
         self.rows().get(self.lists[self.page].at).copied()
+    }
+
+    /// The mod of the selected row.
+    pub fn mod_row(&self) -> Option<usize> {
+        self.row().and_then(|r| if let Row::Mod(i) = r { Some(i) } else { None })
+    }
+    fn mods_on(&self) -> bool {
+        self.model.as_ref().is_some_and(|m| atoi(m.get(&t::MODS_ENABLED)) != 0)
+    }
+
+    unsafe fn toggle_mod(&mut self, i: usize) {
+        let on = self.mods_on();
+        let Some(m) = self.model.as_mut().and_then(|m| m.mods.as_mut()) else { return };
+        let r = m.toggle(i, on);
+        sound(if r.is_ok() { SOUND_CLICK } else { SOUND_NO });
+        let bad = r.is_err();
+        self.said = Some((r.unwrap_or_else(|e| e), bad)).filter(|s| !s.0.is_empty());
+    }
+
+    /// The whole text of the selected mod.
+    unsafe fn read_all(&mut self) {
+        let Some(m) = &self.model else { return };
+        let text: String = self.row().map_or(String::new(), |r| m.help(r)).chars().take(1000).collect();
+        sound(SOUND_CLICK);
+        self.say(text);
+    }
+
+    /// The selected mod one place up or down; the selection goes with it.
+    unsafe fn move_mod(&mut self, i: usize, by: i32) {
+        let to = self.model.as_mut().and_then(|m| m.mods.as_mut()).and_then(|m| m.shift(i, by));
+        sound(if to.is_some() { SOUND_CLICK } else { SOUND_NO });
+        if let Some(to) = to {
+            self.said = None;
+            let list = &mut self.lists[self.page];
+            list.at = list.at + to - i;
+        }
     }
 
     fn can_select(&self, page: usize) -> Vec<bool> {
@@ -339,6 +398,9 @@ impl State {
 
     fn turn_to(&mut self, page: usize) {
         (self.page, self.said) = (page, None);
+        if let Some(m) = self.model.as_mut().filter(|m| PAGES[page].0 == Page::Mods && m.mods.is_none()) {
+            m.mods = Some(ModList::new(Shelf::of_game().list_with_files(), mods::why_none()));
+        }
     }
 
     /// What the field of row `i` shows while it waits for a key or is typed in.
@@ -367,7 +429,16 @@ impl State {
             Mode::Pages => "",
         };
         let said = self.said.clone().or_else(|| m.conflict(r).map(|c| (c, true)));
-        let (text, bad) = said.unwrap_or_else(|| (m.help(r), false));
+        let left_out = m.mods.as_ref().is_some_and(|l| l.left_out(r));
+        let (mut text, bad) = said.unwrap_or_else(|| (m.help(r), left_out));
+        if let (Row::Set(s), Page::Mods, Some(w)) = (r, PAGES[self.page].0, mods::why_none()) {
+            if core::ptr::eq(s, &t::MODS_ENABLED) {
+                text = format!("{text}\nThis game runs without mods. {w}");
+            }
+        }
+        if matches!(r, Row::Set(s) if core::ptr::eq(s, &t::MODS_ENABLED)) && PAGES[self.page].0 == Page::Mods && m.mods.as_ref().is_some_and(|l| l.is_empty()) {
+            text = format!("{text}\n{}", m.help(Row::NoMods));
+        }
         (text, if keys.is_empty() { self.when(r).into() } else { keys.into() }, bad)
     }
 
@@ -388,7 +459,18 @@ impl State {
             }
             Row::Set(s) if s.when == When::Now && !super::game_page_model::risky(s) => "Applies when you save.",
             Row::Set(_) => "Needs a restart of the game.",
+            Row::Mod(_) if self.model.as_ref().is_some_and(|m| m.row_changed(r)) => "Needs a restart of the game.",
+            Row::Mod(_) => "Enter: on, off. Left: up. Right: down. I: read.",
+            Row::NoMods | Row::Shared(_) => "",
             _ => "Applies when you save.",
+        }
+    }
+
+    /// "Use mods" was turned on on the page Extras: a new page is there.
+    fn say_where_mods(&mut self) {
+        let here = matches!(self.row(), Some(Row::Set(s)) if core::ptr::eq(s, &t::MODS_ENABLED)) && PAGES[self.page].0 != Page::Mods;
+        if here && self.mods_on() {
+            self.said = Some(("Your mods and their order are on the page Mods, beside this one.".into(), false));
         }
     }
 
@@ -401,14 +483,18 @@ impl State {
                 try_now(s, m.get(s));
             }
         }
+        self.say_where_mods();
     }
 
     unsafe fn start(&mut self, r: Row) {
+        if let Row::Mod(i) = r {
+            return self.toggle_mod(i);
+        }
         let Some(m) = &mut self.model else { return };
         self.said = None;
         sound(SOUND_CLICK);
         match m.start(r) {
-            Start::Done => {}
+            Start::Done => self.say_where_mods(),
             Start::Key => self.mode = Mode::Key(None),
             Start::Text => {
                 let text = if let Row::Set(s) = r { m.get(s).to_vec() } else { Vec::new() };
@@ -429,6 +515,9 @@ impl State {
             (Mode::Text(f), e) => self.text_event(f, e),
             (Mode::Pages, Ev::Key(k, held)) => self.key(k, held, l),
             (Mode::Pages, Ev::Char(c)) => {
+                if self.mod_row().is_some() && c.eq_ignore_ascii_case(&b'i') {
+                    return self.read_all();
+                }
                 // a digit begins a new number
                 if let Some(Row::Set(s)) = self.row().filter(|_| c.is_ascii_digit()) {
                     if typed(s) {
@@ -493,10 +582,14 @@ impl State {
             key::PAGE_DOWN => self.jump(l.rows as i32 - 1),
             key::HOME => self.jump(-(n as i32)),
             key::END => self.jump(n as i32),
-            key::TAB => self.turn_to((self.page + if host::shift() { PAGES.len() - 1 } else { 1 }) % PAGES.len()),
+            key::TAB => {
+                let n = self.model.as_ref().map_or(1, Model::pages);
+                self.turn_to((self.page + if host::shift() { n - 1 } else { 1 }) % n);
+            }
             key::LEFT | key::RIGHT => {
                 let by = if k == key::RIGHT { 1 } else { -1 };
                 match self.row() {
+                    Some(Row::Mod(i)) => self.move_mod(i, by),
                     Some(r) => self.change(r, by),
                     None => {
                         self.lists[self.page].side(n, BUTTONS.len(), by);
@@ -509,7 +602,11 @@ impl State {
                 None => self.press(at - n),
             },
             key::DELETE if !held => {
-                if let (Some(r), Some(m)) = (self.row(), &mut self.model) {
+                if let Some(i) = self.mod_row() {
+                    if self.model.as_ref().and_then(|m| m.mods.as_ref()).is_some_and(|m| m.is_on(i)) {
+                        self.toggle_mod(i);
+                    }
+                } else if let (Some(r), Some(m)) = (self.row(), &mut self.model) {
                     let said = m.clear(r);
                     if let Row::Set(s) = r {
                         if tried_at_once(s) {
@@ -536,7 +633,9 @@ impl State {
                         try_now(s, m.get(s));
                     }
                 }
-                self.said = Some(("This page shows the standard values now. Save writes them.".into(), false));
+                let mods = PAGES[self.page].0 == Page::Mods;
+                let said = if mods { "Mods are off now. Your list stays as it is. Save writes that." } else { "This page shows the standard values now. Save writes them." };
+                self.said = Some((said.into(), false));
             }
             _ => cancel(),
         }
@@ -570,6 +669,14 @@ impl State {
             }
             if let Some(Hit::Button(b)) = hit {
                 return self.press(b);
+            }
+            if let (Some(i), Some(b)) = (self.mod_row(), l.side_buttons().iter().position(|r| r.has(x, y))) {
+                match b {
+                    0 => self.move_mod(i, -1),
+                    1 => self.move_mod(i, 1),
+                    _ => self.read_all(),
+                }
+                return self.scroll(l, 0);
             }
             let row = match hit {
                 Some(Hit::Row(i)) => Some((i, self.rows()[first + i])).filter(|r| r.1.can_select()),
@@ -629,7 +736,10 @@ impl State {
             return close();
         }
         let can = |s: &Setting, v: &[u8]| unsafe { live::can_apply_value(&dotted(s), &super::game_page_model::lossy(v)) };
-        let runs = |c: &Change| running.iter().any(|s| core::ptr::eq(s.0, c.set) && s.1.eq_ignore_ascii_case(&c.new));
+        // whether the mods need a restart is asked below: they are more than this one switch
+        let is_mods = |s: &Setting| core::ptr::eq(s, &t::MODS_ENABLED);
+        let mods_changed = is_mods_changed(m);
+        let runs = |c: &Change| is_mods(c.set) || running.iter().any(|s| core::ptr::eq(s.0, c.set) && s.1.eq_ignore_ascii_case(&c.new));
         let mut p = plan(m.ini_changes(), &can, &runs);
         // The file first: when it cannot be written nothing else happens.
         let quiet: Vec<Change> = p.quiet.iter().map(|q| Change { set: q.0.set, old: q.0.old.clone(), new: q.0.new.clone() }).collect();
@@ -637,13 +747,15 @@ impl State {
             .and_then(|_| pending::forget(ini, &quiet))
             .and_then(|_| save_changed(ini, &[], &values(&quiet, false)).map(|_| ()))
             .and_then(|_| m.bindings_changed().map_or(Ok(()), |t| ini.set_section(c"KeyBindings", &t)))
-            .and_then(|_| m.console_changed().map_or(Ok(()), |t| ini.set_section(c"ConsoleKeys", &t)));
+            .and_then(|_| m.console_changed().map_or(Ok(()), |t| ini.set_section(c"ConsoleKeys", &t)))
+            .and_then(|_| m.mods.as_ref().filter(|m| m.changed()).map_or(Ok(()), |m| disk::store(ini, &m.active())));
         if let Err(e) = written {
             log(&format!("cannot write summonerfix.ini (error {e})"));
             sound(SOUND_NO);
             return self.say(format!("Windows did not let the game write summonerfix.ini (error {e}). Nothing was saved."));
         }
         save_cfg(&m.cfg_changes());
+        p.restart |= mods_changed && mods::restart_needed(&Shelf::of_game());
         let mut note = String::new();
         let now: Vec<Change> = p.quiet.into_iter().filter(|q| q.1).map(|q| q.0).collect();
         m.accept();
@@ -777,6 +889,10 @@ impl State {
     }
 }
 
+fn is_mods_changed(m: &Model) -> bool {
+    m.get(&t::MODS_ENABLED) != m.was(&t::MODS_ENABLED) || m.mods.as_ref().is_some_and(ModList::changed)
+}
+
 fn command_row(r: Row) -> bool {
     matches!(r, Row::Console(_) | Row::NewConsole)
 }
@@ -848,8 +964,10 @@ pub unsafe fn show(what: &[u8]) {
         return;
     }
     open();
-    if let Some(p) = page {
-        st().turn_to(p);
+    if let (Some(p), Some(m)) = (page, &st().model) {
+        if p < m.pages() {
+            st().turn_to(p);
+        }
     }
 }
 
