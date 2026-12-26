@@ -3,8 +3,7 @@
 //! The files are quicksave.sav, quicksave2.sav ... quicksave10.sav. A quicksave takes the first missing one, else the oldest; quick load takes the
 //! newest. With 1 there is only quicksave.sav, as in the original, and neither the Load screen nor the Save screen shows anything of this.
 //!
-//! Two fixes of the original are here too and always on: a quicksave that replaces a file does not need room for one more save, and the old
-//! quicksave stays whole until the new one is complete (`write`).
+//! A fix of the original is here too and always on: a quicksave that replaces a file does not need room for one more save.
 //!
 //! The choices are plain functions, tested without the game; `game` has the rest.
 
@@ -58,21 +57,18 @@ pub fn to_write(times: &Times, count: i32, slots: usize) -> Option<usize> {
     }
 }
 
-/// The slots in the order quick load tries them, the newest first; those of `cut` (files that a failed write cut short) behind the others.
-/// Slots left from a higher setting count too, but not for 1, the original.
-pub fn to_load(times: &Times, cut: &[bool; MAX], slots: usize) -> Vec<usize> {
+/// The slots in the order quick load tries them, the newest first. Slots left from a higher setting count too, but not for 1, the original.
+pub fn to_load(times: &Times, slots: usize) -> Vec<usize> {
     if slots == 1 {
         return vec![1];
     }
     let mut left = *times;
-    let mut all: Vec<usize> = core::iter::from_fn(|| {
+    core::iter::from_fn(|| {
         let s = end(&left, true)?;
         left[s - 1] = None;
         Some(s)
     })
-    .collect();
-    all.sort_by_key(|&s| cut[s - 1]);
-    all
+    .collect()
 }
 
 use alloc::{vec, vec::Vec};
@@ -85,16 +81,8 @@ mod game {
     use super::*;
     use crate::features::{config, sys::*};
     use alloc::{ffi::CString, format};
-    use core::ffi::{c_char, c_int, c_void, CStr};
-    use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION};
-    use windows_sys::Win32::Storage::FileSystem::{DeleteFileA, GetFileAttributesExA, GetFileExInfoStandard, MoveFileExA, MOVEFILE_REPLACE_EXISTING,
-        WIN32_FILE_ATTRIBUTE_DATA};
-    use windows_sys::Win32::System::Threading::Sleep;
-
-    extern "C" {
-        static path_savegame: c_int;
-        static mut savegame_state: u8;
-    }
+    use core::ffi::{c_char, c_void, CStr};
+    use windows_sys::Win32::Storage::FileSystem::{GetFileAttributesExA, GetFileExInfoStandard, WIN32_FILE_ATTRIBUTE_DATA};
 
     /// The setting, read at each use: a change takes effect at once.
     pub unsafe fn setting() -> usize {
@@ -110,28 +98,17 @@ mod game {
         CString::new(if slot == 1 { "Quick save".into() } else { format!("Quick save {slot}") }).unwrap_or_default()
     }
 
-    /// A file of the save folder with its path, None when that is too long for the game's buffers.
-    unsafe fn path(name: &CStr, more: usize) -> Option<CString> {
-        let mut out = [0u8; 1024];
-        if crate::vfile::rs_vfile_file_make_path(path_savegame, name.as_ptr().cast(), out.as_mut_ptr()).is_null() {
-            return None;
-        }
-        let p = CStr::from_bytes_until_nul(&out).ok()?;
-        (p.count_bytes() + more < 256).then(|| p.into())
-    }
-
-    /// When a file was last written, in units of 100 ns (two quicksaves in one second have different times), and its size.
-    unsafe fn file(slot: usize) -> Option<(i64, i64)> {
+    /// When a file was last written, in units of 100 ns (two quicksaves in one second have different times).
+    unsafe fn time_of(slot: usize) -> Option<i64> {
         let mut d: WIN32_FILE_ATTRIBUTE_DATA = core::mem::zeroed();
-        let p = path(&file_name(slot), 0)?;
+        let p = crate::console_saves::savegame_path(&file_name(slot), 0)?;
         let ok = GetFileAttributesExA(p.as_ptr().cast(), GetFileExInfoStandard, (&raw mut d).cast()) != 0;
-        let long = |high, low| (high as i64) << 32 | low as i64;
-        ok.then(|| (long(d.ftLastWriteTime.dwHighDateTime, d.ftLastWriteTime.dwLowDateTime), long(d.nFileSizeHigh, d.nFileSizeLow)))
+        ok.then(|| (d.ftLastWriteTime.dwHighDateTime as i64) << 32 | d.ftLastWriteTime.dwLowDateTime as i64)
     }
 
     unsafe extern "C" fn found(ctx: *mut c_void, name: *const c_char, time: i64) {
         if let Some(s) = slot_of(CStr::from_ptr(name).to_bytes()) {
-            (*ctx.cast::<Times>())[s - 1] = Some(file(s).map_or(time * 10_000_000 + 116_444_736_000_000_000, |f| f.0));
+            (*ctx.cast::<Times>())[s - 1] = Some(time_of(s).unwrap_or(time * 10_000_000 + 116_444_736_000_000_000));
         }
     }
 
@@ -142,41 +119,9 @@ mod game {
         (t, n)
     }
 
-    /// What quick load tries. The game reads a header from a file without one as well (it is the last header it had), so the size decides.
+    /// What quick load tries; it passes over a file that is not a whole save (console_saves.rs).
     pub unsafe fn load_order(slots: usize) -> Vec<usize> {
-        let whole = crate::console_saves::savegame_size() as i64;
-        let cut = core::array::from_fn(|i| file(i + 1).is_some_and(|f| f.1 < whole));
-        to_load(&scan().0, &cut, slots)
-    }
-
-    /// Writes a quicksave under another name first and gives it its own when it is complete: the original empties the old file, then writes, so a full
-    /// disk or a file in use left no quicksave at all. The other name is no *.sav: the game never lists it, and the next quicksave writes over it.
-    pub unsafe fn write(name: *const c_char, desc: *const c_char) -> bool {
-        use crate::console_saves::{rs_console_saves_savegame_write, savegame_write_file};
-        let sg = &raw mut savegame_state;
-        let Some(to) = path(CStr::from_ptr(name), 4) else {
-            return rs_console_saves_savegame_write(sg.cast(), name, 0, desc) != 0;
-        };
-        let new = CString::new([to.as_bytes(), b".tmp"].concat()).unwrap_or_default();
-        let ok = savegame_write_file(sg.cast(), new.as_ptr(), desc) != 0 && rename(&new, &to);
-        if !ok {
-            DeleteFileA(new.as_ptr().cast());
-        }
-        ok
-    }
-
-    /// A virus scanner or a backup program may hold the old file for a moment: up to a quarter of a second.
-    unsafe fn rename(from: &CStr, to: &CStr) -> bool {
-        for _ in 0..6 {
-            if MoveFileExA(from.as_ptr().cast(), to.as_ptr().cast(), MOVEFILE_REPLACE_EXISTING) != 0 {
-                return true;
-            }
-            if !matches!(GetLastError(), ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION) {
-                break;
-            }
-            Sleep(50);
-        }
-        false
+        to_load(&scan().0, slots)
     }
 
     /// Does the list of saves mark the quicksaves? Asked when the list is read (saveload.rs).
@@ -209,18 +154,6 @@ mod tests {
             assert_eq!(slot_of(n.as_bytes()), None, "{n}");
         }
         assert_eq!([-1, 0, 1, 3, 10, 11].map(slots), [1, 1, 1, 3, 10, 10]);
-    }
-
-    fn to_load(times: &Times, slots: usize) -> Vec<usize> {
-        super::to_load(times, &[false; MAX], slots)
-    }
-
-    #[test]
-    fn files_cut_short_come_last() {
-        let cut = |n: &[usize]| core::array::from_fn(|i| n.contains(&(i + 1)));
-        let times = t(&[5, 7, 6]);
-        assert_eq!((super::to_load(&times, &cut(&[2]), 3), super::to_load(&times, &cut(&[1, 2, 3]), 3)), (vec![3, 1, 2], vec![2, 3, 1]));
-        assert_eq!(super::to_load(&times, &cut(&[1]), 1), vec![1]);
     }
 
     #[test]
