@@ -31,7 +31,7 @@ third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), 
 | `src/summonerfix/`, `src/summonerfix-config/` | SummonerFix and its config app (C, llvm-mingw) |
 | `testsaves/` | purpose-made test saves (README): fights from the boss list, `playthrough/`, the main story in order, and `spots/`, a party placed beside something a test must reach |
 | `symbols/sum.symbols` | every Sum.exe name: the source of truth for names (`node tools/symbols.mjs`) |
-| `docs/sum-exe/` | one page per game system; `game-bugs.md` = the 360 bugs with ids (C/G/K/V + number) |
+| `docs/sum-exe/` | one page per game system; `game-bugs.md` = the 364 bugs with ids (C/G/K/V + number) |
 | `docs/future/modern-port.md` | the clang / 64-bit port (rungs L1-L4), with a summary at the top |
 | `docs/future/vulkan-renderer.md` | L4's first module, the Vulkan renderer (in `main` since 2026-10-27): design, milestones M0-M5 |
 
@@ -168,6 +168,12 @@ Gotchas, each found the hard way:
   build stops at a different point, so the traces differ late in the run without a real difference (2026-12-22). Space the commands out.
   Correction, 2026-12-24: there was a real difference too. The Rust harness stopped running commands once its 16 KB answer was full (round 15, fault F2,
   fixed in `harness/agent.rs`); the C++ only dropped the line.
+
+- `lock.mjs game` of the agent rounds sets `SUMMONER_GAME` to the folder the lock names: pass `--game FOLDER`, or set the variable after the lock (2026-12-26, a run went to a shared folder).
+- The Rust game's features of round 20 are on by default: `[Game] QuicksaveSlots=1`, `ItemComparison=0` and `LootKey=none` give the game as before, for comparisons with older traces. Mods (`[Mods] Enabled`, `-nomods`), the save editor
+  (`[Game] SaveEditor`) and the script editor are off by default.
+- While another window is in front the game stands still: look at `foreground=` in the agent's `info` before believing a step that did nothing. Only one `calli` per frame takes effect (2026-12-26).
+- After a change to `src/saveeditor/` or `src/rust/pathfinding/src/save_edit/` run `tools/saveedit-compare.mjs`: the two engines must write the same bytes.
 
 ## Evidence and history
 

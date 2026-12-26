@@ -10,13 +10,13 @@ nav_order: 6.95
 1. TOC
 {:toc}
 
-**Summary:** This page lists the defects in `Sum.exe` v1.40 that we have found so far: 360 in all *(357 until 2026-12-25; G314 to G316 are the script editor's)*. [Bug fix priorities](bug-priorities.md) ranks the unfixed ones.
+**Summary:** This page lists the defects in `Sum.exe` v1.40 that we have found so far: 364 in all *(357 until 2026-12-25; G314 to G316 are the script editor's, G317 to G320, added 2026-12-26, concern saved games)*. [Bug fix priorities](bug-priorities.md) ranks the unfixed ones.
 Three of them hurt every player on a modern PC: double game speed, intros that skip after about 25 days
 of Windows uptime, and a crash on Start New Game when no audio device is connected. SummonerFix fixes all
 three. Most of the rest are small UI slips. Others are latent: they need modded data or an unusual
 setup before they show. Every entry below was checked again in the disassembly
 (`node tools/asm.mjs fn <name>`) on 2026-10-15 *(entries added later were checked when they were added; the list was last
-changed 2026-12-25)*. The ids are C, G and K, and V for the invisible ones.
+changed 2026-12-26)*. The ids are C, G and K, and V for the invisible ones.
 
 {: .note }
 **Draft.** Severity says what the player gets when the bug triggers. **Observed** means we read the
@@ -1021,6 +1021,10 @@ areas; whether a retail fight reaches that was not checked. D7503.
 | G314 | The script editor's Save writes the running game's level and creature type instead of the script's: entering a level scales creatures to the party leader's level, and the script action "turn hostile" and a death change the type. In Liangshan 15 levels of 16 to 19 became 20; Masad's barbarian gets a `+Monster` line | `script_write_objects` `0x4e9ce0`, `level_script_init` `0x4cc7e0` | **Observed** code; **Observed** in the settled 64-bit C++ build (the `+Monster` line) and in the Rust build that still had the bug (the levels), 2026-12-25; `Sum.exe` not run | In the [64-bit Rust game](../rust-game-fixes.md#the-script-editor) only |
 | G315 | The script editor's Save loses a party member's part of a cutscene script when the member has no start navpoint, which is so after loading a savegame (`barbarian-intro`: Joseph's record) | `script_write_objects` `0x4e9ce0` | **Observed** code; **Observed** in the settled 64-bit C++ build, 2026-12-25; `Sum.exe` not run | In the [64-bit Rust game](../rust-game-fixes.md#the-script-editor) only |
 | G316 | A file saved under a name that also exists in a `.vpp` archive stays open until the game ends, cut at a multiple of 4,096 bytes (often 0), because `File__close` closes the archive's entry instead. Only the script editor saves such names; a Load, or the level, then stops in a parse error box | `File__open_found` `0x514460`, `File__close` `0x514740` | **Observed** code; **Observed** in the Rust build that still had the bug, 2026-12-25; `Sum.exe` not run | In the [64-bit Rust game](../rust-game-fixes.md#the-script-editor) only |
+| G317 | A quicksave is refused with "No more savegame slots." when the save folder holds 32 saves, even if it would only replace its own `quicksave.sav` | `quicksave` `0x40e7c0` | **Observed** code and in game (`Sum.exe`, 2026-12-26) | In the [64-bit Rust game](../rust-game-fixes.md#fixed-in-this-game-only-round-20) only |
+| G318 | A save that fails halfway destroys the old one: the file is emptied first, then written. The Save screen shows no message either, it just stays open | `savegame::write` `0x4d1c40` | **Observed** code and in game (`Sum.exe`, 2026-12-26: another program had locked part of the file); *inferred*: the same with a full disk | In the [64-bit Rust game](../rust-game-fixes.md#fixed-in-this-game-only-round-20) only |
+| G319 | A save with a damaged header is listed with the level, hours and description of the save before it in the list; loading it can crash | `savegame::read_header` `0x4d29f0`, `saveload_scan_saves` (test at `0x42593e`) | **Observed** code and in game (`Sum.exe`, 2026-12-26, twice) | In the [64-bit Rust game](../rust-game-fixes.md#fixed-in-this-game-only-round-20) only |
+| G320 | A save that was cut short is listed like a whole one; loading it ends the running game in the main menu | `savegame::read_info` `0x4d2800`, `savegame::read` `0x4d25b0` | **Observed** code and in game (`Sum.exe`, 2026-12-26) | In the [64-bit Rust game](../rust-game-fixes.md#fixed-in-this-game-only-round-20) only |
 
 **G1. Frame limiter.** `FrameTimer` stores `last = now` (`0x501577`) before it sleeps (`0x5015bc`). The
 next frame counts the same sleep again. See
@@ -1935,6 +1939,21 @@ source `FIXED_BUILD` in `script_internal.cpp`): a hide for a script object whose
 it instead. Only the v4 and v5 king entries have a trigger and a hide (all 143 retail `*_script.tbl` files
 searched; Luminar's trigger entry has only a show). Checked 2026-11-09 with the flag set before entering Saanavarh: the original exe with SummonerFix and
 the 64-bit build both paid Hero's Platemail and 20,000 XP; without the fix, nothing.
+
+**G317. Counted before the name is known.** `quicksave` lists the `*.sav` files and compares their number with 32 (`cmp esi, 0x20`) before
+it makes the file name. **Observed** in `Sum.exe` (2026-12-26): with 32 files, `quicksave.sav` one of them, `Ctrl+S` changes nothing; with 31 it is replaced.
+
+**G318. Emptied, then written.** `savegame::write` opens the file for writing, which empties it, and sees an error only when it closes it. **Observed** in
+`Sum.exe` (2026-12-26), with the bytes from 100,000 on locked by another program: `quicksave.sav` went from 270,755 bytes to 0, with "Error during quick save.";
+the Save screen left `summoner0.sav` at 0 bytes without a word.
+
+**G319. The save before it.** With a wrong tag or version `read_header` returns -1 and writes no names; the callers only test for 0, and their
+local buffers still hold the names of the save read before. While loading, the -1 counts as success too, so the level starts without a party.
+**Observed** in `Sum.exe` (2026-12-26): a file of full size with its first 512 bytes overwritten was listed as "World Map 00:37" after a World Map
+save; loading it was an access violation at `0x4fb643` in `ls_worldmap1_init`. `Ctrl+L` with such a `quicksave.sav` ends the game in the main menu. An empty file is not listed.
+
+**G320. Only the header is read.** The list never looks at the size, and the load finds the short file only after the level has been changed.
+**Observed** in `Sum.exe` (2026-12-26) with files of 100,000 and of 512 bytes.
 
 ## Cosmetic
 
@@ -4761,4 +4780,8 @@ Function and instruction addresses (no REA evidence ids; listings from `tools/as
 | G314 levels and types | `script_write_objects` `0x4e9ce0`; `level_script_init` `0x4cc7e0`; `src/rust/notes/r17-edsave.md` |
 | G315 party in a cutscene | `script_write_objects` `0x4e9ce0`; `src/rust/notes/r17-edbug1.md`, section 2 |
 | G316 file left open | `File__open_found` `0x514460`; `File__close` `0x514740`; `src/rust/notes/r17-edbug1.md`, section 2 |
+| G317 full folder | `quicksave` `0x40e849` (the test), `0x40e891` (the name) |
+| G318 failed save | `savegame::write` `0x4d1d64`..`0x4d1d76` (open, mode 2), `0x4d1da2` (write), `0x4d1dab` (close) |
+| G319 damaged header | `savegame::read_header` `0x4d2a12`, `0x4d2a2b`, `0x4d2a31`; `saveload_scan_saves` `0x42593e`; `quickload` `0x40e78a`; `savegame::read` `0x4d25b0` |
+| G320 cut-off save | `savegame::read_info` `0x4d2879`; `savegame::read` `0x4d25b0`; `src/rust/notes/r20-saves.md` |
 | K310 GL point-light colour | `levelrender_draw_list_opengl` `0x491c0a`..`0x491c2e`, `0x491e06`..`0x491e14`, `0x491f90`..`0x491fe2`, `0x492669`..`0x4926c4`; `levelrender_sum_point_lights` `0x48fcc7`..`0x48fd0e`; `levelrender_draw_list_glide` `0x48ee57`..`0x48ee92`; `levelrender_draw_list_d3d` `0x4907cd`..`0x490805`; `vfx_node_create_light` `0x51fbe0`..`0x51fc5b`; `attached_light_create` `0x5201b2`..`0x5201e0`; `vfx_node_relocate` `0x536c74`..`0x536ca0`; retail `effects.vpp` `.rfx` files |

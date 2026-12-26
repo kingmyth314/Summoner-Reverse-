@@ -739,6 +739,16 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - Internal: `[Pending]` in `summonerfix.ini` holds the old values of settings that wait for a restart; `-after PID` makes a new start wait for the old game to end.
 - `level` starts a new game in memory (the story in it is gone); `exitto` keeps the party.
 
+### Round 20: saves, mods, the save editor (added 2026-12-26)
+
+- `node tools/saveedit-compare.mjs [--tables FILE.vpp] [--seed N] [--saves N] [--only TEXT] [--quick] [--no-build] [--limit SECONDS]` compares the save editor's engine in Rust (`src/rust/pathfinding/src/save_edit/`) with the C one
+  (`src/saveeditor/`): every test save, every field, damaged files, random edits; about a million cases in a minute or so. Exit 1 on a difference. It needs `CLANG_DIR` and cargo; in a worktree name the main checkout's `Summoner/tables.vpp`. Run it after a change to either engine.
+- `node tools/mods-test.mjs` makes test mods from a test folder's own files (never commit those); `pack OUT.vpp FILE...` writes an archive for a mod.
+- `[Debug] OpenTrace=FILE` lists every file the game looks for and opens, in order (`FileTrace` has only written files and parsed tables).
+- Agent commands: `modfile NAME|reread` (which mod a file comes from; look at the mods again), `saveedit rows|fit` (the save editor's open page as text; texts too wide for their place).
+- Scenario `tools/repro/quicksave-slots.txt`: three quicksaves in turn. To play an older scenario as before round 20: `#ini Game QuicksaveSlots=1`, `#ini Game ItemComparison=0`, `#ini Game LootKey=none`.
+- `settings-mouse` flips a value in `summoner.cfg` at each run: compare runs that start from the same file.
+
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)
 
 Added 2026-12-12 ([Repeatable runs](future/repeatable-runs.md)). With the `[Debug]` keys below, two runs of the same

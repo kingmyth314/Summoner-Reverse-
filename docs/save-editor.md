@@ -34,6 +34,17 @@ Build: `tools/build-saveeditor.ps1` (LLVM-MinGW, as SummonerFix) into `build/sav
 `src/saveeditor/` (the library `saveedit.c` / `.h`, the window's model and the app; the library's API and
 design are in `src/saveeditor/NOTES.md`).
 
+## In the 64-bit game
+
+*Added 2026-12-26.* `Summoner-x64.exe` has the save editor built in. Turn on "Save editor" on the settings page Extras (`[Game] SaveEditor=1`); the Load screen then has a button
+"Edit a copy (E)". It changes the same things as the program below, shows every change before it writes, and **always writes a new save**. It needs no other file.
+**Observed** (2026-12-26): edits to all 67 test saves gave the same bytes as `saveedit.exe`, and all 67 new saves were loaded in the Rust game and in `Sum.exe` with the changed values.
+Saves made with a mod that changes the items can only be edited while that mod is on.
+
+{: .warning }
+**Faults of the program below, found 2026-12-26; the one in the game does not have them.** An absurdly large number for HP or maximum HP (above about 3.4 followed by 38 digits) writes a broken value.
+Some damaged saves are opened as if they were good. `--add-item` for a "Tail of the Rokhul" that the party already holds writes a second entry, which the game loses on loading.
+
 ## Use
 
 ![The save editor's Party page](assets/screens/save-editor.png)

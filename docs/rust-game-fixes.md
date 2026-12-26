@@ -143,6 +143,18 @@ Since 2026-12-25; `Sum.exe`, SummonerFix and the C++ builds keep these. Each was
 | K8 | The credits show every line when a long one wraps (seen only with a made-up credits file; the game's own were complete) |
 | K271 | A lamp glow on an effect is hidden by every object in front of it (no effect of the game has such a glow; the fix has never been seen running) |
 
+### Fixed in this game only (round 20)
+
+Since 2026-12-26, for every kind of save: quicksave, Save screen, autosave. Each was seen in `Sum.exe` and then in this game with the fix.
+
+| Bug | In this game |
+|---|---|
+| G317 | With 32 saves in the folder a quicksave still replaces its own file |
+| G318 | A save that fails leaves the old file as it was: the new one is written beside it, reaches the disk, and only then takes its place. The Save screen says when a save failed |
+| G319, G320 | A save with a damaged header, or one cut short, is not listed and not loaded; quick load takes the next good quicksave |
+
+Not tried: a disk that is really full, and a power cut while saving. Damage further inside a save of full size is still found only while loading, which ends in the main menu.
+
 ### The script editor
 
 These are fixed in this game only (2026-12-25, each run in the game unless noted): `Sum.exe` and the C++ builds keep them. How Save works here:
@@ -192,6 +204,18 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 | `On` | curse, Urath curse and inferno hurt everyone near, except the caster, townspeople and neutrals (at most the nearest six); enemies' spells hurt their own side too |
 
 **Observed** in the story for meteor storm, wall of fire and inferno. No boss or scripted fight has been played with `Off` or `On`; from reading the scripts none can get stuck (**Inferred**).
+
+## New since round 20: on from the start, with a switch
+
+These are not bug fixes, and they do not make the game easier or harder (owner, 2026-12-26). In the settings, or in `summonerfix.ini` under `[Game]`:
+
+| Setting | What it does | As the original |
+|---|---|---|
+| `QuicksaveSlots=3` | Quicksaves use three files in turn (1 to 10); quick load takes the newest. The Load screen marks them "(Quick)", the Save screen leaves them out | `1` |
+| `ItemComparison=1` | An item's window also shows what the chosen party member wears there, and the difference | `0` |
+| `LootKey=V` | While the key is held, bags, gold, chests and other containers nearby show their names, if they are in view | `none` |
+
+Off until you turn them on: [mods](mods.md), the [save editor in the game](save-editor.md#in-the-64-bit-game) and the [script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 ## Off unless you turn them on
 

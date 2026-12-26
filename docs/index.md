@@ -22,7 +22,7 @@ produced with [REA](https://github.com/morluto/rea) and Ghidra 12.1.4.
 - [Sum.exe overview](sum-exe/index.md) - identity, layout and imports of the game executable.
 - [Main loop and frame timer](sum-exe/main-loop.md) - how the game advances time each frame.
 - [Timing bugs](sum-exe/timing-bugs.md) - the ">4 GHz" bug and the cutscene uptime bug.
-- [Bugs in the original game](sum-exe/game-bugs.md) - 360 defects found in the code *(357 until 2026-12-25)*, and which ones SummonerFix fixes.
+- [Bugs in the original game](sum-exe/game-bugs.md) - 364 defects found in the code *(357 until 2026-12-25, 360 until 2026-12-26)*, and which ones SummonerFix fixes.
 - [Bug fix priorities](sum-exe/bug-priorities.md) - the unfixed bugs ranked by gameplay impact and how easily we can reproduce them.
 - [Tentacle Beast grab and throw](future/tentacle-grab.md) - the grab the developers switched off, how it was made to work, and how it plays in the experimental build (seen in game 2026-10-25).
 - [Timeslip's patch](patches/timeslip.md) - what the community patch actually changes.
@@ -33,6 +33,7 @@ far they overlap was not recounted on 2026-12-21, **Unknown**. The review page's
 - [Fixed and experimental builds](builds.md) - the plan (built since 2026-10-21) for a bug-fixed build of the decompiled game and an experimental one with new features.
 - [Fixed build changes](fixed-build.md) - every change the fixed build makes, with its bug number.
 - [Bug fixes in the 64-bit game](rust-game-fixes.md) - what the Rust game fixes, in a player's words: always on, no switches.
+- [Mods](mods.md) - using and making mods for the 64-bit game (since 2026-12-26).
 - [Experimental build](experimental-build.md) - new features in the source (controller, autosave, frame-rate cap, the Tentacle Beast grab, upscaled interface and fonts), each off by default, plus every SummonerFix feature of the original game (widescreen interface, any resolution, game options).
 - [Texture upscaling](future/texture-upscale.md) - a loose-file pack of AI-upscaled textures, VBM animations and fonts made from your own install, how the game finds them, the checks, and the version for the original game.
 - [Modern C++ port](future/modern-port.md) - how far the decompiled source is from modern C++ (257 of 259 units parse with clang), and the ladder from a clang build to 64-bit and an idiomatic rewrite; the first two rungs (the clang build, warning-clean) are done, and the third (64-bit) plays the same game as the original within float rounding; built from the experimental configuration it is the player build, which needs no SummonerFix.
