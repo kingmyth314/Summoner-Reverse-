@@ -25,7 +25,7 @@ The screen that uses it: [r20-saveedit.md](r20-saveedit.md). The C editor is unc
    writes the first free `summoner<N>.sav`, the names the game uses itself. Nothing here can write to a file that exists: files are made
    with `CREATE_NEW`. The Load screen lists only the newest 32 saves (Observed in the code).
 
-Text is Latin-1 bytes, as in the saves. How the game's fonts draw a description's bytes above 0x7f is Unknown.
+Text is Latin-1 bytes, as in the saves. The screen hands the bytes to the game's font as they are.
 
 ## The tables: what the game already has in memory
 
@@ -43,7 +43,7 @@ All Observed in the code or tables on 2026-12-26, not run in the game.
 
 So a screen needs one file, `events.tbl`, and only for the story flags; no second copy of the other tables. `Tables::load` with a source
 of table texts does it all from files, as the C editor does; the comparison uses that way. `set_items`, `set_layers` and `skill_names`
-have not been run with the game's memory.
+run with the game's memory since stage 2 (r20-saveedit.md).
 
 Limits of the game that the warnings use (Observed in the code): the highest level in the story is 50; the inventory has 521 entries;
 an item of more than one charge does not stack and gets the count 1 on loading; the saved maximum HP is the base value, so HP above it
@@ -63,9 +63,9 @@ The bytes and the refusals are the C's, except:
 5. `Document::set` refuses at once with the reason the C model gives only when saving.
 6. When writing fails, the new file is deleted by its handle, and the free slot is found by creating it, so no other program can come between.
 
-Kept as the C has it, but worth knowing (Observed in the code, not tried in the game): the C treats an item with one charge as stacking.
-"Tail of the Rokhul" has one charge and does not stack, so `add-item` of one the party already holds writes a second entry, which
-the game folds into the first on loading: the extra one is lost. `Document` changes the count of the entry instead.
+Kept as the C has it: an item with one charge is treated as stacking. "Tail of the Rokhul" has one charge and does not stack in play. Tried in the Rust game and in
+`Sum.exe` (Observed, 2026-12-26): one entry with the count 3 stays 3 after loading, so the screen's way (the count of the entry) is right. The C tool's `--add-item` on one the
+party already holds writes a second entry; 1 + 2 became 1 on loading in both games: the added ones are lost.
 
 ## Evidence
 
