@@ -130,7 +130,7 @@ pub unsafe fn frame() -> bool {
             setup_screen::closed_frame();
         }
         if !is_open() {
-            crate::mods::game::tell_lost();
+            crate::mods::game::tell_player();
         }
         return is_open();
     }

@@ -355,6 +355,11 @@ impl Shelf {
         Shelf::at(&crate::settings::folder())
     }
 
+    /// Is there a mods folder?
+    pub fn is_there(&self) -> bool {
+        dir(&[&self.root[..], b"mods"].concat()).is_ok_and(|d| d.first().is_some_and(|i| i.folder))
+    }
+
     /// [Mods] Enabled, the one switch for all of them.
     pub fn enabled(&self) -> bool {
         self.ini.int(&ENABLED, 0) != 0

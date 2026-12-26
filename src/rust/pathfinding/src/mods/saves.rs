@@ -175,6 +175,14 @@ pub fn lost_text(names: &[String], unknown: usize) -> String {
     (0..=names.len()).rev().map(text).find(|t| t.len() <= TEXT_MAX).unwrap_or_default()
 }
 
+/// Saves that the list of the Load screen leaves out without a word.
+pub fn hidden_text(n: usize) -> String {
+    let (is, was, it) = if n == 1 { ("game is", "It was", "It is") } else { ("games are", "They were", "They are") };
+    format!("{n} saved {is} not in this list. {was} made with other mods than those that are on now, or cannot be read. {it} not deleted.")
+}
+
+pub const QUICK_TEXT: &str = "The quicksave cannot be loaded. It was made with other mods than those that are on now, or cannot be read. It is not deleted.";
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -322,12 +322,40 @@ pub unsafe fn lost_character(name_hash: u32) {
     lost([name_hash]);
 }
 
-/// Every frame without an open page. After the load of a save that lost something the first quiet moment of play tells the player, once.
+/// Saves the Load screen left out, and whether the quicksave was refused, until the player was told. Both are as in the original, which says nothing.
+static mut HIDDEN: usize = 0;
+static mut HIDDEN_TOLD: bool = false;
+static mut QUICK_REFUSED: bool = false;
+
+/// The list of saves read a header; 1 is a good one, -1 a level the game does not have, 0 other sizes.
+pub unsafe fn listed(result: i32) {
+    HIDDEN += (result <= 0) as usize;
+}
+pub unsafe fn quick_loaded(result: i32) {
+    QUICK_REFUSED = result <= 0;
+}
+
+/// Every frame without an open page: what the player should know of a save. Lost things in the first quiet moment of play, once.
 #[inline(always)]
-pub unsafe fn tell_lost() {
+pub unsafe fn tell_player() {
     if !(*(&raw const LOST)).is_empty() {
         tell();
     }
+    if HIDDEN != 0 || QUICK_REFUSED {
+        tell_refused();
+    }
+}
+
+#[cold]
+unsafe fn tell_refused() {
+    let hidden = core::mem::take(&mut *(&raw mut HIDDEN));
+    let quick = core::mem::take(&mut *(&raw mut QUICK_REFUSED));
+    // without a mods folder it is what it always was
+    if !Shelf::at(&root()).is_there() || !quick && HIDDEN_TOLD {
+        return;
+    }
+    HIDDEN_TOLD |= !quick;
+    crate::settings::game_page::tell(if quick { super::saves::QUICK_TEXT.into() } else { super::saves::hidden_text(hidden) });
 }
 
 #[cold]

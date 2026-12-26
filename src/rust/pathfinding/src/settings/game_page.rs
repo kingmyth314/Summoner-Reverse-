@@ -218,9 +218,9 @@ pub unsafe fn tell(text: String) {
     }
 }
 
-/// Only a question, over the main menu.
+/// Only a question, over the main menu or another screen that the wide picture has in its middle.
 unsafe fn over_menu() -> bool {
-    !covers() && interface_cur_screen == SCREEN_MAIN_MENU
+    !covers() && interface_cur_screen != 0
 }
 
 unsafe fn close() {
@@ -280,7 +280,8 @@ pub unsafe fn closed_frame() {
 
 /// A frame with the pages (or a question) open. False: they closed because the game went somewhere else.
 pub unsafe fn frame() -> bool {
-    if game_flags & GF_NEVER != 0 || !(gameseq_get_state() == STATE_PLAY || interface_cur_screen == SCREEN_MAIN_MENU) {
+    let told = matches!(&st().ask, Some(Ask { what: Question::Say, .. })) && st().model.is_none(); // `tell`: over any screen
+    if game_flags & GF_NEVER != 0 || !(told || gameseq_get_state() == STATE_PLAY || interface_cur_screen == SCREEN_MAIN_MENU) {
         cancel(); // the game went somewhere else
         return is_open();
     }

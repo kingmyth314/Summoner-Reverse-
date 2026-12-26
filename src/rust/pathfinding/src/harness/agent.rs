@@ -435,6 +435,16 @@ unsafe extern "C" fn savenow_body(_: *mut c_void) {
     hlog!("agent: savenow: %s", if r != 0 { cs!("quicksave.sav written") } else { cs!("write failed") });
 }
 
+static mut MOD_FILE: [u8; 64] = [0; 64];
+unsafe extern "C" fn mod_file_body(_: *mut c_void) {
+    let file = core::ffi::CStr::from_ptr(&raw const MOD_FILE as *const c_char);
+    if file == c"reread" {
+        crate::mods::game::reread();
+    }
+    let owner = crate::settings::ini::z(crate::mods::game::owner_of(file).unwrap_or("the game").as_bytes());
+    hlog!("agent: modfile %s: from %s", file.as_ptr(), owner.as_ptr() as *const c_char);
+}
+
 static mut SETTINGS_PAGE: [u8; 16] = [0; 16];
 unsafe extern "C" fn settings_page_body(_: *mut c_void) {
     use crate::settings::game_page;
@@ -1113,6 +1123,11 @@ pub unsafe fn run_line(line: *mut u8) {
     } else if is(cs!("configkey")) {
         harness_agent_config();
         out!("configkey: ok");
+    } else if is(cs!("modfile")) && argc >= 2 {
+        // the mod whose file of this name the game uses (in the log); `modfile reread` first reads the running mods again, as after a Save into one
+        join_words(&raw mut MOD_FILE as *mut _, 64, &argv[..argc], 1);
+        let ok = run_sync(mod_file_body, core::ptr::null_mut());
+        out!("modfile %s: %s", a(1), rq(ok));
     } else if is(cs!("settingspage")) && argc >= 2 {
         // the settings pages (round 19): 1 or a page's name opens them, 0 closes them, old opens the game's own Options screen, fit checks
         // that the texts fit at this game size
