@@ -269,7 +269,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             hero_level: 8,
             companions: vec![Flece],
             friends: vec![g(5, "Medevan Knight1", 5), g(3, "Medevan Archer", 5)],
-            enemies: vec![g(8, "Orenian Soldier1", 5), g(4, "Orenian Archer", 4)],
+            enemies: vec![g(10, "Orenian Soldier1", 6), g(5, "Orenian Archer", 6)],
             ..Setup::default()
         }),
         ("night-of-bones", Setup {
@@ -278,7 +278,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             hero_level: 14,
             companions: vec![Rosalind, Jekhar],
             friends: vec![g(4, "Medevan Knight3", 8)],
-            enemies: vec![g(8, "Bone Knight1", 7), g(4, "Bone Servant", 7), g(3, "Bone Mage", 7)],
+            enemies: vec![g(12, "Bone Knight1", 11), g(8, "Bone Servant", 11), g(5, "Bone Mage", 11)],
             ..Setup::default()
         }),
         ("the-great-field", Setup {
@@ -293,7 +293,7 @@ pub fn built_in() -> Vec<(&'static str, Setup)> {
             name: "Alone in the desert".into(),
             level: PLACES[2].level.into(),
             hero_level: 22,
-            enemies: vec![g(6, "Orenian Soldier1", 5), g(3, "Orenian Archer", 4)],
+            enemies: vec![g(8, "Orenian Soldier2", 11), g(3, "Orenian Archer", 12)],
             ..Setup::default()
         }),
     ]
@@ -316,27 +316,26 @@ const OUTFITS: [[Outfit; 4]; 4] = [
     [
         outfit(1, 0, &["Silk Gloves", "Leather Boots", "Short Sword", "Leather Jerkin", "Blue Pants"]),
         outfit(9, 70, &["Necklace of Defense", "Leather Gauntlets", "Studded Boots", "Sword of Spirits", "Round Shield", "Chainmail Tunic", "Studded Pants"]),
-        outfit(12, 60, &["Medallion of Power", "Steel Gauntlets", "Battle Boots", "Logaros Longsword", "Kite Shield", "Hero's Chainmail", "Chainmail Leggings"]),
+        outfit(12, 60, &["Medallion of Power", "Steel Gauntlets", "Battle Boots", "Logaros Longsword", "Kite Shield", "Haramaki", "Chainmail Leggings"]),
         outfit(21, 90, &["Summoner's Torque", "Summoner Gauntlets", "Summoner Sabaton", "Sword of Summoners", "Summoner Chainmail", "Summoner Leggings"]),
     ],
     [
-        outfit(1, 20, &["Leather Gloves", "Leather Boots", "Medevan Battleaxe", "Leather Armor"]),
+        outfit(1, 0, &["Leather Gloves", "High Leather Boots", "Medevan War Axe", "Leather Armor"]),
         outfit(9, 40, &["Barbarian's Torque", "Berserker Ring", "Iron Gauntlets", "Heavy Boots", "Heavy War Axe", "Boiled Leather"]),
         outfit(12, 90, &["Berserker's Torque", "Onslaught Ring", "Plate Gauntlets", "Sabatons", "Foecleaver", "Breastplate"]),
         outfit(21, 80, &["Battle Torque", "Onslaught Ring", "Ring of Puissance", "Hero's Gauntlets", "Hero's Sabaton", "Ghork Smashor", "Hero's Platemail"]),
     ],
     [
-        outfit(1, 0, &["Leather Gloves", "Leather Boots", "Sharp Dagger", "Leather Armor"]),
+        outfit(1, 0, &["Leather Gloves", "High Leather Boots", "Sharp Dagger", "Leather Jerkin", "Studded Pants"]),
         outfit(9, 20, &["Thief's Torque", "Ring of Thieves", "Thief's Gauntlets", "High Leather Boots", "Fiery Falchion", "Leather Jerkin", "Studded Pants"]),
         outfit(12, 30, &["Necklace of Stealth", "Ring of Shadows", "Shadow Gauntlets", "Boots of Stealth", "Gutting Dirk", "Shadow Haramaki", "Prowler Leggings"]),
-        outfit(21, 80, &["Necklace of Anshu", "Ring of Invisibility", "Gloves of Pilfering", "Boots of Stealth", "Decapitator", "Mellifuous Wrappings",
-                         "Hero's Leggings"]),
+        outfit(21, 80, &["Necklace of Anshu", "Ring of Shadows", "Gloves of Pilfering", "Boots of Stealth", "Decapitator", "Shadow Platemail"]),
     ],
     [
-        outfit(1, 0, &["Leather Gloves", "Leather Boots", "Quarterstaff", "Silk Breeches"]),
-        outfit(9, 0, &["Blessed Necklace", "Ring of Blessings", "Cloth Gloves", "Leather Boots", "Hardwood Staff", "Blessed Surcoat", "Silk Breeches"]),
+        outfit(1, 0, &["Cloth Gloves", "High Leather Boots", "Quarterstaff", "Quilted Robe"]),
+        outfit(9, 0, &["Blessed Necklace", "Ring of Blessings", "Cloth Gloves", "High Leather Boots", "Hardwood Staff", "Quilted Holy Robe", "Silk Breeches"]),
         outfit(12, 0, &["Collar of Health", "Ring of Recovery", "Magus Gauntlets", "Magus Boots", "Nagitana", "Arcticus Mantellum", "Magus Leggings"]),
-        outfit(21, 0, &["Medallion of Vigor", "Ring of the Gods", "Midnight Gauntlets", "Magus Boots", "Thunder Nagitana", "Draco Robe", "Magus Leggings"]),
+        outfit(21, 0, &["Medallion of Vigor", "Ring of the Gods", "The Dragon's want", "Magus Boots", "Thunder Nagitana", "Draco Robe", "Magus Leggings"]),
     ],
 ];
 pub fn outfit_of(hero: Hero, level: i32) -> &'static Outfit {

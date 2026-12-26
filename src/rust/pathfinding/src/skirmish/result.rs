@@ -51,7 +51,7 @@ impl Layout {
     pub fn new(w: i32, h: i32, fh: i32, rows: i32) -> Layout {
         let fh = fh.max(1);
         let row = fh * 5 / 4;
-        let (pw, ph) = ((fh * 26).min(w - fh), (row * (rows + 3) + fh * 9 / 2).min(h - fh));
+        let (pw, ph) = ((fh * 32).min(w - fh), (row * (rows + 3) + fh * 9 / 2).min(h - fh));
         let panel = Rect { x: (w - pw) / 2, y: (h - ph) / 2, w: pw, h: ph };
         let inner = Rect { x: panel.x + fh, y: panel.y + fh, w: pw - 2 * fh, h: ph - 2 * fh };
         let (bw, bh) = ((inner.w - fh) / 3, fh * 3 / 2);

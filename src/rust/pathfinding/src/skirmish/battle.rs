@@ -122,6 +122,9 @@ fn zs(s: &str) -> Vec<u8> {
 unsafe fn text(p: *const i8) -> String {
     if p.is_null() { "?".into() } else { CStr::from_ptr(p as *const c_char).to_string_lossy().into_owned() }
 }
+pub unsafe fn name_of(c: Ch) -> String {
+    text((*c).name.as_ptr())
+}
 unsafe fn message(s: &str) {
     crate::ui_core::rs_ui_core_hud_show_message(zs(s).as_ptr() as *const c_char);
 }
@@ -132,11 +135,11 @@ unsafe fn pool_at(i: usize) -> Ch {
     (addr_of_mut!(living_entity_pool) as *mut Character).add(i)
 }
 /// Hidden ones count as alive: a summon's scene hides the field for a while.
-unsafe fn alive(c: Ch) -> bool {
+pub unsafe fn alive(c: Ch) -> bool {
     (*c).flags & CF_DEAD == 0 && (*c).hp > 0.0
 }
 /// The game's living list, as a vector (what is done with it can change the list).
-unsafe fn living() -> Vec<Ch> {
+pub unsafe fn living() -> Vec<Ch> {
     extern "C" {
         static mut living_list: Character;
     }
@@ -312,6 +315,8 @@ pub unsafe fn spawn_party() {
         if h == Hero::Joseph {
             rings(b, c, level);
         }
+        // no "+Level!" over the heads
+        crate::char_records::game::rs_char_records_set_floating_text(c.cast(), c"".as_ptr().cast(), 0.0, 0, 0, 0);
     }
     // the potions of a new game, more of them for a longer way
     let tonics = |name: &str, n: i32| crate::party_inventory::rs_party_inventory_add_by_name(zs(name).as_ptr() as _, n, -1, 1);
@@ -336,12 +341,11 @@ unsafe fn wear(b: &mut Battle, c: Ch, name: &str, slot: i32) {
     if !crate::items::rs_character_meets_item_requirements(c.cast(), t.cast()) {
         b.notes.push(format!("{} should not wear {name}", text((*c).name.as_ptr())));
     }
-    // slots 1 and 2 are the rings, 5 the weapon; the others follow from the item (rs_character_equip_item)
-    let slot = match slot {
-        -1 if name.starts_with("Ring of") || name.ends_with("Ring") => if (*c).equipment[1].is_null() { 1 } else { 2 },
-        -1 => 5,
-        s => s,
-    };
+    // The place among the nine for each kind of item (item_types' slot: neck, finger, hands, feet, weapon, shield, torso, legs, heavy, two-handed).
+    const PLACE: [i32; 10] = [0, 1, 3, 4, 5, 6, 7, 8, 7, 5];
+    let kind = (t as *const u8).add(0x2c).cast::<i32>().read();
+    let Some(&place) = usize::try_from(kind).ok().and_then(|k| PLACE.get(k)) else { return b.notes.push(format!("{name} cannot be worn")) };
+    let slot = if slot > 0 { slot } else if place == 1 && !(*c).equipment[1].is_null() { 2 } else { place };
     let (mut old1, mut old2) = (null_mut(), null_mut());
     crate::party_inventory::rs_character_equip_item(&mut old1, &mut old2, c.cast(), slot, item.cast());
     for old in [old1, old2] {
@@ -548,6 +552,7 @@ pub unsafe fn frame(dt: f32) {
         Phase::Fighting => {
             b.seconds += dt;
             hunt(b, dt);
+            super::trial::frame(dt);
             // by the living list too: a summon whose master dies turns against his friends
             if !b.fighters.iter().any(|f| f.team == THEIRS && f.alive()) && !living().into_iter().any(|c| (*c).team == THEIRS && alive(c)) {
                 finish(b, Outcome::Victory);

@@ -114,7 +114,7 @@ rs_counters!(rs_object_life_counters, ObjectLifeCounters, C_COUNT);
 
 #[cfg(not(test))]
 #[path = "object_life/spell.rs"]
-mod spell;
+pub mod spell;
 #[cfg(not(test))]
 pub use spell::*;
 #[cfg(not(test))]
