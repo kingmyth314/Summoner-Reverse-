@@ -1204,6 +1204,13 @@ pub unsafe extern "C" fn rs_vfile_File_get_full_path(f: *mut File) -> *mut u8 {
 }
 
 unsafe fn file_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
+    let found = disk_find(f, name, path_id);
+    if OPEN_TRACE && !name.is_null() {
+        open_trace(b"find ", name, if found { (*f).full_path.as_ptr() } else { c"-".as_ptr().cast() }, if found { (*f).packentry } else { null_mut() });
+    }
+    found
+}
+unsafe fn disk_find(f: *mut File, name: *const u8, path_id: i32) -> bool {
     // ext is 16 bytes in the C++ (an extension of 15 or more characters overflows it): larger here, counted. Zeroed:
     // the settle site (an explicit path id that fails reads it unwritten in the C++ original).
     let mut ext = [0u8; 0x120];
@@ -1277,6 +1284,47 @@ pub unsafe extern "C" fn rs_vfile_File_find(f: *mut File, name: *const u8, path_
     file_find(f, name, path_id)
 }
 
+/// [Debug] OpenTrace=<file beside the exe> (round 20, r20-mods.md): one line per file looked for and per file opened, in order: what FileTrace
+/// (written files and parsed tables) does not show.
+#[cold]
+unsafe fn open_trace(what: &[u8], name: *const u8, found: *const u8, entry: *mut PackfileEntry) {
+    static mut OUT: *mut c_void = null_mut();
+    static mut STATE: i32 = 0;
+    if STATE == 0 {
+        STATE = -1;
+        let mut file = [0u8; 64];
+        crate::host_api::ini_str(c"Debug".as_ptr(), c"OpenTrace".as_ptr(), c"".as_ptr(), file.as_mut_ptr().cast(), 64);
+        if file[0] != 0 {
+            let mut path = [0u8; 400];
+            strcpy(path.as_mut_ptr(), ip());
+            strcat(path.as_mut_ptr(), file.as_ptr());
+            OUT = vfile_w_fopen(path.as_ptr(), b"wb\0".as_ptr());
+            STATE = if OUT.is_null() { -1 } else { 1 };
+        }
+        OPEN_TRACE = STATE > 0;
+    }
+    if STATE < 0 {
+        return;
+    }
+    let mut line = [0u8; 1200];
+    let mut p = put_str(line.as_mut_ptr(), what);
+    let short = |s: *const u8| core::slice::from_raw_parts(s, strlen(s).min(400));
+    p = put_str(p, short(name));
+    p = put_str(p, b" -> ");
+    // the path without the game's folder
+    let root = strlen(ip());
+    let inside = strlen(found) >= root && (0..root).all(|i| *found.add(i) == *ip().add(i));
+    p = put_str(p, short(if inside { found.add(root) } else { found }));
+    if !entry.is_null() {
+        p = put_str(p, b" in ");
+        p = put_str(p, short((*(*entry).packfile).name.as_ptr()));
+    }
+    p = put_str(p, b"\n");
+    vfile_w_fwrite(line.as_ptr().cast(), 1, p.offset_from(line.as_ptr()) as usize, OUT);
+}
+/// True until the first call has read the setting, then only with the trace on.
+static mut OPEN_TRACE: bool = true;
+
 unsafe fn open_found(f: *mut File, mode: u32) -> i32 {
     if mode & FILE_WRITE != 0 {
         let s = find_free_slot();
@@ -1345,6 +1393,9 @@ unsafe fn open_found(f: *mut File, mode: u32) -> i32 {
     (*fs).buf_pos = 0;
     (*f).slot = s;
     (*fs).buf_start = -1;
+    if OPEN_TRACE {
+        open_trace(b"open ", (*f).full_path.as_ptr(), (*f).full_path.as_ptr(), (*f).packentry);
+    }
     vfile_w_progress_update(1);
     0
 }
