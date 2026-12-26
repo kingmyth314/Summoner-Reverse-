@@ -1,0 +1,18 @@
+# The Rust half of tools/saveedit-compare.mjs: the game's save editor engine (src/rust/pathfinding/src/save_edit) in a program of its
+# own, so that nothing of the test is in the game's exe. The engine's files are compiled from their place, not copied.
+[package]
+name = "saveedit-compare"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_IO"] }
+
+# As fast as the game's build, but a number that runs over its type stops the program: the comparison must see it.
+[profile.release]
+opt-level = 2
+overflow-checks = true
+debug-assertions = true
+panic = "abort"
+codegen-units = 1
