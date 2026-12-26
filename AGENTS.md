@@ -171,7 +171,8 @@ Gotchas, each found the hard way:
 
 - `lock.mjs game` of the agent rounds sets `SUMMONER_GAME` to the folder the lock names: pass `--game FOLDER`, or set the variable after the lock (2026-12-26, a run went to a shared folder).
 - The Rust game's features of round 20 are on by default: `[Game] QuicksaveSlots=1`, `ItemComparison=0` and `LootKey=none` give the game as before, for comparisons with older traces. Mods (`[Mods] Enabled`, `-nomods`), the save editor
-  (`[Game] SaveEditor`) and the script editor are off by default.
+  (`[Game] SaveEditor`) and the script editor are off by default; `[Editor] Extras=0` takes the editor's undo, level list and saving into mods away.
+- Any new way to save the game must ask `savegame_location_allowed` (a level opened from the script editor must never be saved), and everything the script editor writes goes through `editor_backup::output_path` (2026-12-26).
 - While another window is in front the game stands still: look at `foreground=` in the agent's `info` before believing a step that did nothing. Only one `calli` per frame takes effect (2026-12-26).
 - After a change to `src/saveeditor/` or `src/rust/pathfinding/src/save_edit/` run `tools/saveedit-compare.mjs`: the two engines must write the same bytes.
 

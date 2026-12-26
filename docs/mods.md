@@ -23,7 +23,12 @@ a file of the game.** Switch it off, or take its folder away, and the original i
 - **Saves:** a save made with a mod loads without it. What the game does not know then is missing (items, a character), and it tells you what; it is gone for good only when you save over that save.
   A save made with other story flags, or in a level the game does not have, is refused.
 
-## Making a mod
+## Making a mod with the script editor
+
+The game's own [script editor](sum-exe/script-editor.md#in-the-64-bit-game) can save a level's script, creatures, items and ambient sounds straight into a mod: in its Save window choose "Change", then a new
+mod or one you have. It makes the folder, and offers to turn the mod on from the next start. Only this needs no other tool; for everything else see below.
+
+## Making a mod by hand
 
 1. In the game's folder make a folder `mods`, and in it one for your mod, for example `mods\Red Streets`.
 2. Get the files you want to change out of the game's archives: `node tools/vpp.mjs extract tables.vpp "items.tbl" --out somewhere`.

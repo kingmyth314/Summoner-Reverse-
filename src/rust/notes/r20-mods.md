@@ -19,7 +19,7 @@ summoner, chars, items, effects, music, sounds, cutscene, levelm, levele, levelt
 | movies (`.bik`) | `file_make_path(path_movies)`, then opened directly | **yes** | loose only (own hook) |
 | a level's reverb (`.eax`) | a loose file directly, then `File::open` in the archives | **yes** | yes (own hook; loose and packed, seen in the log of `LevelReverb`) |
 | the interface at double size (`features/hires.rs`) | the packed copy on purpose | **yes** | no, on purpose |
-| lists of files (developer level list, the script editor's lists) | `FindFirstFile` in the loose folders; packed scripts from the archive tables | **yes** | no: the lists do not show a mod's files, opening one by name works |
+| lists of files (developer level list, the script editor's lists) | `FindFirstFile` in the loose folders; packed scripts from the archive tables | **yes** | the script editor's Load shows running mods' scripts since the editor lane's last step (2026-12-26); the other lists do not, opening one by name works |
 | saves, `summoner.cfg`, `.plr` | `File::open` with their own paths | no | never: their endings are not on the list of mod files |
 
 `file_blast_into_buffer` and `packfile_read_whole_file` have no caller. Decision: hook in below the search paths, by bare name, for reads only. That needs none of
@@ -66,7 +66,7 @@ mod). `mods::game`: `running()`, `why_none()`, `restart_needed(&shelf)`, `owner_
 The page uses `restart_needed`. `create` and `place` have unit tests and no caller yet. The agent command `modfile NAME` logs whose file is used (`owner_of`), and
 `modfile reread` runs `reread`: a file written into a running mod is found after it, and not before.
 
-The script editor does not know mods yet: when a running mod has the script that is open, Save writes into the game's `data\` as before, and the mod's file still
+*Corrected 2026-12-26: the script editor saves into mods now, through `place` and `reread` (`r20-editor.md`).* Before that: when a running mod has the script that is open, Save writes into the game's `data\` as before, and the mod's file still
 wins, so the change is not seen (**Inferred** from the code, not run). It cannot change a mod's file. Its next version should save through `place` and `reread`.
 
 ## Saves
@@ -115,7 +115,7 @@ read is loaded; if an earlier one was refused, the last result counts, so nothin
   `settings-mouse` and `writer-files-save-reload`. `settings-mouse` turns a box over in `summoner.cfg` and saves it, so every second run differs from the first, with any
   exe: compare runs that start from the same `summoner.cfg`.
 
-Not run: a new level under a new name; a mod with tens of thousands of files; the editor with a running mod; a save with other topics or map labels.
+Not run: a new level under a new name; a mod with tens of thousands of files; (the editor with a running mod: run since, `r20-editor.md`); a save with other topics or map labels.
 
 Limits: a file that is a valid file but wrong inside goes to the game's own readers, which trust it. At the start the guard catches that; later (a level's file) the game
 can stop with its error box or crash. Seen: `items.tbl` with "Sword of Spirits" renamed, while other tables still name it, crashed the loading of a level.

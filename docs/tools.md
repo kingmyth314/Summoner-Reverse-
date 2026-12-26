@@ -747,6 +747,10 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - `[Debug] OpenTrace=FILE` lists every file the game looks for and opens, in order (`FileTrace` has only written files and parsed tables).
 - Agent commands: `modfile NAME|reread` (which mod a file comes from; look at the mods again), `saveedit rows|fit` (the save editor's open page as text; texts too wide for their place).
 - Scenario `tools/repro/quicksave-slots.txt`: three quicksaves in turn. To play an older scenario as before round 20: `#ini Game QuicksaveSlots=1`, `#ini Game ItemComparison=0`, `#ini Game LootKey=none`.
+- `node tools/editor-undo.mjs`: the script editor's undo in a running game: each kind of action alone, and random sequences of actions, undos and redos; the saved files must equal those of the actions left standing.
+- `node tools/editor-levels.mjs`: opens each of the 134 levels from the editor, edits, undoes everything and saves; the bytes must equal a Save before the first action.
+- `node tools/editor-mods.mjs --game DIR --exe NAME --out DIR [--cases LIST]`: Save into a mod with mouse and keys, compared byte for byte with a plain Save; refusals too. DIR and NAME must say "editor"; about 15 s a case.
+- Agent commands `editor ...` (listed at the head of `src/rust/pathfinding/src/harness/editor.rs`), among them `editor kinds`, `editor do KIND A B` and `editor place [game|auto|mod NAME|new NAME]`. Scenarios: `editor-undo-buttons`, `editor-levels-visit`, `editor-questions`.
 - `settings-mouse` flips a value in `summoner.cfg` at each run: compare runs that start from the same file.
 
 ## `tools/repro-run.mjs` and `tools/trace-diff.mjs` (repeatable runs)

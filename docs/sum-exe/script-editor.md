@@ -107,6 +107,7 @@ Since 2026-12-25 (**Observed** in all three: the Rust game, the 64-bit C++ build
 |---|---|---|
 | `[Editor] Enabled` | 0 | 1 = the key below opens and closes the editor in play, and its windows get the mouse and the keys |
 | `[Editor] Key` | `ScrollLock` | used by neither the game nor the editor |
+| `[Editor] Extras` | 1 | the Rust game only, since 2026-12-26: undo, the list of levels, saving into a mod and the questions below. 0 = the editor without them |
 | `[Debug] ScriptEditorKey` | none | the older setting; works whatever `Enabled` says, and now gives the input too |
 
 The 64-bit game has both in its settings window (`F10`).
@@ -128,6 +129,22 @@ The 64-bit game has both in its settings window (`F10`).
   script's own number, the one Save writes.
 
 Not tested: a full disk, a power cut in the middle of the exchange, a game folder that needs administrator rights.
+
+**Since round 20** (**Observed** 2026-12-26 unless noted; `[Editor] Extras=0` turns all of it off):
+
+- **Undo and redo.** Ctrl+Z, Ctrl+Y or the buttons above "Level time", with a text that says what will be undone. Up to 200 steps, and they stay after a Save. Undo sets
+  back what a Save writes; it does not wake the dead or walk a creature back in the running level.
+- **Levels.** The button lists the 136 pairs of level and script. 134 open; `endgame` has no script, and the multiplayer script `Liangshan_m1` would stop the game. Opening one **ends the
+  running game**, so it asks first. Until you load a save or start a new game nothing can be saved ("Cannot save in this area."), and while the editor is open there, the level's
+  triggers, exits, cutscenes and Game Over rest.
+- **Save into.** The Save window has a line for the place, and "Change" lists the game's folder, each [mod](../mods.md) and a new mod. It is the game's folder unless a running mod
+  has one of the files; then that mod is suggested, and the window says so. All files of a Save go to the same place. A mod that is off is saved all the same; the editor
+  offers to turn it on, from the next start. What it replaced in a mod is copied to `data\editor-backups\<date>_<time>\<level>\mod\`; "Undo the script editor's changes..." leaves mods alone.
+- **Questions.** Load, another level, and anything that would throw away a changed cutscene script ask first. If the game itself leaves the level, the editor says the next time it
+  opens that changes were lost.
+- Its windows stand in the middle of a wide screen; before, they were in the lower right corner.
+
+Not tested: a cutscene script saved into a mod, the Vulkan renderer, a person's long session.
 
 ### What a modder can do
 
