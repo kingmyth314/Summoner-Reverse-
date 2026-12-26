@@ -14,6 +14,8 @@ pub mod win;
 pub mod pages;
 #[path = "settings/display.rs"]
 pub mod display;
+#[path = "settings/game_page.rs"]
+pub mod game_page;
 #[path = "settings/main_window.rs"]
 pub mod main_window;
 

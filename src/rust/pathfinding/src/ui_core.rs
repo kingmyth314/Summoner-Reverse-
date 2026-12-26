@@ -839,6 +839,10 @@ pub unsafe extern "C" fn rs_ui_core_interface_load_all() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     count(C_INTERFACE_FRAME);
+    if crate::settings::game_page::is_open() {
+        crate::settings::game_page::frame(key); // the settings page takes all input (round 19; opened by an agent command only)
+        return 0;
+    }
     let mut key = key;
     if ui_core_cb_gametimer_elapsed(addr_of_mut!(hud_message_timer)) {
         ui_core_cb_gametimer_invalidate(addr_of_mut!(hud_message_timer));
@@ -925,6 +929,9 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
         ui_core_cb_screen_draw(interface_cur_screen);
     }
     ui_core_cb_ws_side_panel_end(ws_undo);
+    if crate::settings::game_page::is_open() {
+        crate::settings::game_page::draw();
+    }
     rs_ui_core_ui_message_box_draw();
     if !ui_input_locked && !fullscreen {
         ui_core_cb_hud_drag_icon_draw();

@@ -63,8 +63,6 @@ pub enum Page {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum When {
     Now,
-    /// Parts of it at once, the rest when the next level loads.
-    Level,
     Restart,
 }
 
@@ -158,7 +156,7 @@ pub static MODE: Setting = ini(key!("Display", "Mode"),
     "Show the game:", "Window mode", "Borderless full screen, a window, or full screen with its own display mode.");
 /// "Auto" or a number; the list sets it together with GameHeight.
 pub static GAME_WIDTH: Setting = ini(key!("Display", "GameWidth"), Kind::Size, "Auto", Display, Restart,
-    "Game resolution:", "Interface layout", "The size the interface is laid out in. Auto follows your screen's shape. The world is always drawn at full resolution.");
+    "Game resolution:", "Interface layout", "The size the interface is laid out in. Auto follows your screen. The world is always sharp.");
 pub static GAME_HEIGHT: Setting = ini(key!("Display", "GameHeight"), Kind::Size, "768", Display, Restart, "Game resolution:", "", "");
 pub static INTERFACE_SCALE: Setting = ini(key!("Display", "InterfaceScale"),
     Kind::Numbers(&[("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]), "100", Display, Restart,
@@ -329,7 +327,7 @@ pub static DIALOGUE_CAMERA: Setting = cfg(0x10, Raw::Int, Kind::Numbers(&[("0", 
 pub static HERO_DETAIL: Setting = cfg(0x14, Raw::Int, LOW_HIGH_AUTO, "2", Display, Now, "Main characters", "The models' detail.");
 pub static MODEL_DETAIL: Setting = cfg(0x18, Raw::Int, LOW_HIGH_AUTO, "2", Display, Now, "Minor characters", "The models' detail.");
 /// The game treats every value but 0 as high; its screen writes 0 or 2.
-pub static TEXTURE_DETAIL: Setting = cfg(0x1c, Raw::Int, Kind::Numbers(&[("0", "Low"), ("2", "High")]), "2", Display, Level, "Texture detail", "");
+pub static TEXTURE_DETAIL: Setting = cfg(0x1c, Raw::Int, Kind::Numbers(&[("0", "Low"), ("2", "High")]), "2", Display, Now, "Texture detail", "");
 pub static VERTEX_LIGHTING: Setting = cfg(0x20, Raw::Byte, Kind::Switch, "0", Display, Now, "Vertex lighting", "Without the levels' light maps.");
 pub static DYNAMIC_LIGHTING: Setting = cfg(0x21, Raw::Byte, Kind::Switch, "1", Display, Now, "Dynamic lighting", "");
 pub static CHARACTER_LIGHTING: Setting = cfg(0x24, Raw::Int, LOW_MED_HIGH, "2", Display, Now, "Character lighting", "");
