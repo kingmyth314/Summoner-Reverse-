@@ -39,6 +39,7 @@ extern "C" {
     static mut cur_character: *mut u8;
     static mut fx_count: c_int;
     static mut level_mempool: Mempool;
+    static mut savegame_state: crate::data::levels_hand::game_level_scripts::savegame;
     fn rs_ai_add_travel(s: *mut ai_state, p: *mut vector3, layer: i32, priority: i32, walk: bool) -> i32;
     fn rs_characterinfo_charinfo_find_by_name(name: *const c_char) -> c_int;
 }
@@ -171,6 +172,19 @@ unsafe fn spawn(a: &[&str], out: &mut dyn FnMut(String)) {
         let pos = vector3 { x: centre.x + fz * side - fx * back, y: centre.y, z: centre.z - fx * side - fz * back };
         let c = crate::characters::rs_living_entity_create(ty, ci, addr_of!(pos).cast(), addr_of!(orient).cast(), true, (*me).layer, level,
                                                            0, false) as Ch;
+        // The game looks for the ground 10 m up and down from the place it is given; the hero's height can be farther from it than that
+        // (Rand-Grassland01: 10 m between its start and its widest ground).
+        for dy in [-18.0, 18.0, -36.0, 36.0] {
+            if (*c).ground_face != -1 {
+                break;
+            }
+            (*c).pos.y = pos.y + dy;
+            crate::char_motion::rs_char_motion_find_ground(c.cast());
+            (*c).last_pos = (*c).pos;
+            if (*c).ground_face == -1 {
+                (*c).pos.y = pos.y;
+            }
+        }
         if (*c).ground_face == -1 {
             off_ground += 1;
         }
@@ -299,8 +313,8 @@ unsafe fn empty(out: &mut dyn FnMut(String)) {
     out(format!("battle empty: {} removed", gone.len()));
 }
 
-/// battle room: how much ground a creature of size 1 can reach from the hero's place on the hero's layer, in steps of a metre, and the place
-/// with the most free ground around it.
+/// battle room: how much ground a creature of size 1 can reach from the hero's place on the hero's layer, in steps of a metre, the place
+/// with the most free ground around it, and a map in cells of 5 m (0-9: tenths of the cell that are free, H the hero's, x to the right).
 unsafe fn room(out: &mut dyn FnMut(String)) {
     let me = hero();
     if me.is_null() {
@@ -329,9 +343,69 @@ unsafe fn room(out: &mut dyn FnMut(String)) {
             }
         }
     }
+    const CELL: usize = 5;
+    for row in 0..W / CELL {
+        let line: String = (0..W / CELL).map(|col| {
+            let n = (0..CELL * CELL).filter(|k| free[(row * CELL + k / CELL) * W + col * CELL + k % CELL]).count();
+            match n {
+                _ if row == R as usize / CELL && col == R as usize / CELL => 'H',
+                0 => '.',
+                _ => char::from(b'0' + (n * 10 / (CELL * CELL)).min(9) as u8),
+            }
+        }).collect();
+        if line.contains(|c| c != '.') {
+            out(format!("room {:5} {}", row as i32 * CELL as i32 - R, line));
+        }
+    }
     let (r, x, z) = widest(&free, W);
     out(format!("battle room: layer {}, {n} m2 reachable{}, widest free square {} m at {} {} from the hero", (*me).layer,
                 if edge { " (more beyond 250 m)" } else { "" }, r, x as i32 - R, z as i32 - R));
+}
+
+/// battle order NAME: the player's click on that character: `party_order_attack` (0x43a3a0), which refuses one that is no enemy.
+unsafe fn order(a: &[&str], out: &mut dyn FnMut(String)) {
+    let name = a.join(" ").replace('~', " ");
+    let Some(c) = living().into_iter().find(|&c| text((*c).name.as_ptr()) == name) else {
+        return out(format!("battle order: nobody is called \"{name}\""));
+    };
+    crate::gametarget::rs_party_order_attack(c.cast());
+    let me = &*hero();
+    out(format!("battle order: {} {}, the hero is after it: {}", name,
+                if crate::char_records::game::rs_char_records_is_enemy(hero(), c) { "is an enemy" } else { "is no enemy" }, me.ai.target == (*c).handle));
+}
+
+/// battle story: what a story save would keep of the present state: how many bytes of the story buffer (`savegame_state`) changed since the
+/// last `battle story`, part by part, gold, item stacks, and each party member.
+unsafe fn story(out: &mut dyn FnMut(String)) {
+    extern "C" {
+        static mut party_gold: i32;
+        static mut party_inventory_count: i32;
+    }
+    static mut LAST: Vec<Vec<u8>> = Vec::new();
+    let s = &*addr_of!(savegame_state);
+    let copy = |p: *mut core::ffi::c_void, n: i32| if p.is_null() || n <= 0 { Vec::new() } else { core::slice::from_raw_parts(p as *const u8, n as usize).to_vec() };
+    let mut levels = Vec::new();
+    for l in &s.levels {
+        levels.extend(copy(l.data, l.size));
+    }
+    let mut talks = Vec::new();
+    for t in s.conversations.iter().flatten() {
+        talks.extend(copy(t.data, t.size));
+    }
+    let parts = [("levels (variables, map)", levels), ("conversations", talks), ("quests", copy(s.quest_flags.data, s.quest_flags.size)),
+                 ("level items", copy(s.level_item_hashes.data, s.level_item_hashes.size)), ("doors", copy(s.two_stage.data, s.two_stage.size)),
+                 ("hot buttons", copy(s.hot_buttons.data, s.hot_buttons.size))];
+    let mut line = String::from("battle story: bytes changed:");
+    for (i, (name, now)) in parts.iter().enumerate() {
+        let changed = LAST.get(i).map_or(0, |old| if old.len() != now.len() { now.len() } else { old.iter().zip(now).filter(|(a, b)| a != b).count() });
+        line += &format!(" {name} {changed} of {},", now.len());
+    }
+    LAST = parts.into_iter().map(|p| p.1).collect();
+    out(format!("{line} gold {}, item stacks {}", addr_of!(party_gold).read(), addr_of!(party_inventory_count).read()));
+    for c in living().into_iter().filter(|&c| (*c).type_ == TYPE_PARTY) {
+        let c = &*c;
+        out(format!("battle story: {} level {} xp {} hp {:.0}/{:.0} ap {} flags {:x}", text(c.name.as_ptr()), c.level, c.xp, c.hp, c.base_max_hp, c.ap, c.flags));
+    }
 }
 
 /// battle clear: takes every fighter out of the level, corpses too, and ends hunt, awake and the masks.
@@ -454,6 +528,8 @@ pub unsafe fn run(line: &str, out: &mut dyn FnMut(String)) {
         "clear" => clear(out),
         "empty" => empty(out),
         "room" => room(out),
+        "order" => order(a, out),
+        "story" => story(out),
         "hunt" => {
             battle().hunt = on;
             out(format!("battle hunt: {}", on as i32))
@@ -463,6 +539,6 @@ pub unsafe fn run(line: &str, out: &mut dyn FnMut(String)) {
             out(format!("battle awake: {}", on as i32))
         }
         "perf" => perf(a, out),
-        _ => out("battle spawn | mask | party | status | list | kinds | clear | empty | room | hunt | awake | perf".into()),
+        _ => out("battle spawn | mask | party | status | list | kinds | clear | empty | room | order | story | hunt | awake | perf".into()),
     }
 }

@@ -1,0 +1,40 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (Jekhar, Rosalind, Joseph, Flece; levels 21 and 22)
+# Round 19, the battle trial (src/rust/notes/r19-battle.md), RAN 2026-12-25. Kind: harness (the `battle` commands, docs/tools.md).
+# The heroes and six knights on team 0 against ten soldiers on team 3 in rand-hills01 (exitto keeps the party; `level` would start a new game).
+# Orders: a knight (refused: no enemy), then a soldier (the companions follow). A row of fire walls over the knights: they burn too. Then the
+# other way to make a side: the party fights team 2 only, team 3 leaves it alone. battle story: what a save would keep. 4300 frames = 72 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1280
+#ini Display WindowHeight=960
+atframe 120
+exitto rand-hills01 rand-hills01
+atframe 400
+battle empty
+battle story
+battle spawn 6 Medevan~Knight1 0 5 5 20
+battle spawn 10 Orenian~Soldier1 3 0 20 10
+battle order Medevan Knight1#1
+battle hunt 1
+battle awake 1
+atframe 420
+firewall 4 4
+atframe 600
+battle status
+battle order Orenian Soldier1#1
+atframe 2400
+battle status
+battle story
+party
+items 25
+atframe 2410
+battle clear
+battle party 0 4
+battle mask 3 4
+battle spawn 6 Orenian~Soldier1 3 0 5 20
+battle spawn 6 Medevan~Knight1 2 0 18 20
+battle hunt 1
+atframe 4300
+battle status
+battle list
+battle party 0
+atframe 4301
