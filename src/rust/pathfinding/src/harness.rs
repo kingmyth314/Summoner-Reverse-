@@ -31,6 +31,7 @@ pub mod agent;
 #[cfg(not(test))]
 pub mod battle;
 pub mod battle_plan;
+pub mod summon_plan;
 // Round 20 (2026-12-26, notes/r20-editor.md): the agent's commands for the script editor's undo.
 #[cfg(not(test))]
 pub mod editor;

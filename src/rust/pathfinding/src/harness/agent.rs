@@ -497,6 +497,11 @@ unsafe extern "C" fn shop_body(_: *mut c_void) {
     harness_shop_open(npc);
 }
 
+extern "C" {
+    /// 0x7592c0 summon_mempool: the active summon's data, or a running cutscene's script animations.
+    static summon_mempool: crate::path_assets::Mempool;
+}
+
 unsafe extern "C" fn summon_body(_: *mut c_void) {
     let c = cur_character();
     if c.is_null() {
@@ -1177,6 +1182,8 @@ pub unsafe fn run_line(line: *mut u8) {
         let fl = ga(G_PLAYER_FREE_LIST);
         if rp(fl, PFL_NEXT) == fl {
             out!("summon %d: refused, no free Player record (5: the party and one summon)", SUMMON_SPELL);
+        } else if super::summon_plan::summon_pool_busy(gu(G_GAME_FLAGS), v(K_GF_CUTSCENE) as u32, summon_mempool.offset) {
+            out!("summon %d: refused, a cutscene's animations are in the summon memory", SUMMON_SPELL);
         } else {
             out!("summon %d: %s", SUMMON_SPELL, rq(run_sync(summon_body, core::ptr::null_mut())));
         }

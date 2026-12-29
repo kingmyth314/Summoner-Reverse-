@@ -1075,7 +1075,10 @@ intro movies (2026-10-25). The main menu sets state 1 before it plays them, and 
 - `summon SPELL` raises a summon for the current character, 2 units beside it, as the summon spells do
   (`summon_create(cur_character, pos, layer, SPELL, -1)`, game thread; `cur_summon` is in the log). SPELL is the
   decimal index in `spells.tbl` order (38 golem ... 45 mist elemental ... 53 forest dragon). The summon then waits
-  for its appearance effect before it emerges, as after a cast. Used to reproduce C317 (2026-10-20). Since 2026-11-03 it refuses when no Player record is free (five: four heroes and a summon), where the game itself would stop with "No more player slots";
+  for its appearance effect before it emerges, as after a cast. Used to reproduce C317 (2026-10-20). Since 2026-11-03 it refuses when no Player record is free (five: four heroes and a summon), where the game itself would stop with "No more player slots".
+  Since 2026-12-29 the Rust game also refuses during a cutscene whose script animations are in the summon memory: the new creature overwrote them and
+  the game crashed (**Observed**, `combat-golems.txt` in a 1366x768 window; the C++ builds still do). A cast cannot reach this
+  ([notes](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/r21-summon-crash.md)). Clicks in a scenario are pixels, so another window size can move a cutscene onto a later command;
 - `npchp FRACTION NAME` damages a level script character (a boss, by its script object name, e.g. `Giant Salamanka`)
   down to FRACTION of its base max HP, through `character_add_hp` as `npckill` does, so a boss passes its HP stages one
   at a time and its stage checks and transition cutscenes run as after real damage (game thread; HP before and after in
