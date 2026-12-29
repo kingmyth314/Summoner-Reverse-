@@ -9,7 +9,9 @@ use core::ffi::c_int;
 
 const LAYOUT_W: c_int = 1024;
 const LAYOUT_H: c_int = 768;
-/// The tallest boxes of play (the pickup, assess and conversation boxes, about 340 lines) need this many lines with the 104 of the HUD below them.
+/// The first layout line of the HUD.
+const HUD: c_int = 664;
+/// The tallest boxes of play (pickup and assess, 378 lines) and the HUD's 104 lines need 490 lines with a little room: 512 are left at this size.
 const MOST: c_int = 150;
 
 /// The largest interface for a game of w x h, in percent: the layout is 1024 wide. 100 where there is no room, or where the layout is not the 768-line one.
@@ -45,8 +47,10 @@ pub enum Place {
     Bottom,
     /// What the layout has at its top: the conversation, messages, the camera's mode.
     Top,
-    /// Boxes: the middle of the layout in the middle of the screen.
+    /// The middle of the layout in the middle of the screen: message boxes.
     Middle,
+    /// A box of the layout from line y, h high: as Middle, but higher where it would cover the HUD.
+    Box { y: c_int, h: c_int },
     /// Positions in the 3D picture (the world map's labels): not moved at all.
     World,
     /// A box from line y, h high, that must end above the HUD's top (a layout line).
@@ -62,6 +66,7 @@ pub fn shift(p: Place, w: c_int, h: c_int) -> (c_int, c_int) {
         Place::Bottom => (x, h - LAYOUT_H),
         Place::Top => (x, 0),
         Place::Middle => (x, (h - LAYOUT_H) / 2),
+        Place::Box { y, h: box_h } => (x, ((h - LAYOUT_H) / 2).min(HUD + h - LAYOUT_H - 4 - (y + box_h)).max(4 - y)),
         Place::World => (0, 0),
         Place::Above { y, h: box_h, hud } => {
             let end = hud + h - LAYOUT_H - 4; // the HUD's top on the screen, a little room
@@ -76,7 +81,9 @@ pub fn place_of_screen(s: c_int) -> Option<Place> {
     match s {
         0 => Some(Place::Bottom),
         13 => Some(Place::Top),
-        4 | 9 | 20 => Some(Place::Middle),
+        4 => Some(Place::Box { y: 194, h: 378 }),
+        9 => Some(Place::Box { y: 218, h: 332 }),
+        20 => Some(Place::Box { y: 195, h: 378 }),
         _ => None,
     }
 }
@@ -309,7 +316,6 @@ mod tests {
 
     #[test]
     fn every_part_is_on_the_screen() {
-        const HUD: c_int = 664;
         for (w, most) in SHAPES {
             for percent in 101..=most {
                 let (pw, ph) = play_size(w, 768, percent);
@@ -319,8 +325,13 @@ mod tests {
                     let x = shift(p, pw, ph).0;
                     assert!(x >= 0 && x + 1024 <= pw, "{p:?} {pw}");
                 }
-                // the boxes of play: conversation, pickup, assess, play menu; a message box in the middle
-                for (p, y, h) in [(Place::Top, 6, 330), (Place::Middle, 194, 340), (Place::Middle, 195, 340), (Place::Middle, 218, 290), (Place::Middle, 252, 264)] {
+                // the conversation and a message box, and the boxes that say how high they are
+                let mut boxes = vec![(Place::Top, 6, 338), (Place::Middle, 252, 264)];
+                boxes.extend([4, 9, 20].map(|s| match place_of_screen(s) {
+                    Some(p @ Place::Box { y, h }) => (p, y, h),
+                    p => panic!("{s}: {p:?}"),
+                }));
+                for (p, y, h) in boxes {
                     let y = y + shift(p, pw, ph).1;
                     assert!(y >= 0 && y + h <= hud, "{pw}x{ph}: {y}..{} above {hud}", y + h);
                 }
@@ -333,6 +344,7 @@ mod tests {
                 }
             }
         }
+        assert_eq!(shift(Place::Box { y: 218, h: 332 }, 1228, 700).1, -34); // there is room: the middle
         assert_eq!(shift(Place::World, 1138, 640), (0, 0));
         assert_eq!(shift(Place::Above { y: 96, h: 100, hud: HUD }, 1024, 576), (0, 0)); // fits where it is
     }
