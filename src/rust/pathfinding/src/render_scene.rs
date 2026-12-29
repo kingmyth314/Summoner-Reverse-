@@ -1384,6 +1384,7 @@ mod game {
 
         rs_render_scene_levelrender_draw_list(levelrender_attach_count, attach, false);
         rs_render_scene_levelrender_draw_list(levelrender_opaque_count, opaque, false);
+        crate::ambient_shade::render(); // [Display] AmbientShade (round 21); nothing without it
         render_scene_cb_shadows_render();
         rs_render_scene_levelrender_draw_list(levelrender_sort_count, sorted, true);
         tint_off();

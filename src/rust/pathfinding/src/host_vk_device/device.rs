@@ -587,8 +587,8 @@ unsafe fn vk_create_msaa_image() -> bool {
 /// The depth buffer at the target's size; false when the driver has no room for it.
 unsafe fn vk_create_depth_image() -> bool {
     let mut usage = vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT;
-    if crate::real_shadows::wants_depth() {
-        usage |= vk::ImageUsageFlags::SAMPLED; // [Display] Shadows=Real reads it
+    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() {
+        usage |= vk::ImageUsageFlags::SAMPLED; // [Display] Shadows=Real and AmbientShade read it
     }
     let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, usage);
     if vkf!(vkCreateImage)(vkc.device, &ii, null(), &raw mut vkc.depth_image) != vk::Result::SUCCESS {
@@ -628,6 +628,7 @@ unsafe fn vk_destroy_msaa_image() {
 }
 
 unsafe fn vk_destroy_swapchain_images() {
+    crate::ambient_shade::depth_gone();
     for i in 0..vkc.image_count as usize {
         if vkc.views[i] != vk::ImageView::null() {
             vkf!(vkDestroyImageView)(vkc.device, vkc.views[i], null());
@@ -915,7 +916,7 @@ unsafe fn vk_choose_depth_format() -> vk::Format {
     // which every GPU supports.
     let candidates = [vk::Format::X8_D24_UNORM_PACK32, vk::Format::D32_SFLOAT];
     let mut need = vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT;
-    if crate::real_shadows::wants_depth() {
+    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() {
         need |= vk::FormatFeatureFlags::SAMPLED_IMAGE; // every GPU has it for the second
     }
     for c in candidates {
@@ -938,6 +939,7 @@ unsafe fn vk_shutdown() {
             }
         }
         crate::real_shadows::close();
+        crate::ambient_shade::close();
         vk_post_close();
         vk_tcache_close_all();
         vk_draw_close();
