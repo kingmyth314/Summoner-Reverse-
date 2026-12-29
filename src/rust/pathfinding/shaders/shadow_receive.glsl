@@ -28,8 +28,12 @@ vec3 normal_of(vec3 p, float z)
 
 vec2 disc(int i, int n, float turn) { float a = float(i) * GOLDEN + turn; return sqrt((float(i) + 0.5) / float(n)) * vec2(cos(a), sin(a)); }
 
+// The pixel's normal costs the most, and most pixels of a box are not in its shadow: it is worked out when first needed.
+vec3 normal_known;
+bool normal_there = false;
+
 // How much caster c darkens the point p, 0 to 1.
-float shadow_of(uint i, vec3 p, vec3 n, float slack, float turn)
+float shadow_of(uint i, vec3 p, float z, float slack, float turn)
 {
     Caster c = casters[i];
     vec4 q = vec4(p, 1.0);
@@ -37,7 +41,7 @@ float shadow_of(uint i, vec3 p, vec3 n, float slack, float turn)
     float s = dot(c.row[2], q) - c.ax.w;
     if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0))) || s < 0.0)
         return 0.0;
-    float dark = c.centre.w * (1.0 - smoothstep(c.fade.x, c.fade.y, c.to_light.w - p.y)) * smoothstep(0.02, 0.3, dot(n, c.to_light.xyz));
+    float dark = c.centre.w * (1.0 - smoothstep(c.fade.x, c.fade.y, c.to_light.w - p.y));
     if (dark <= 0.0)
         return 0.0;
     vec2 texel = 1.0 / vec2(textureSize(sampler2D(atlas, nearest), 0));
@@ -51,6 +55,13 @@ float shadow_of(uint i, vec3 p, vec3 n, float slack, float turn)
         if (m > 0.0 && m < limit) { sum += s - m * c.ay.w; count += 1.0; }
     }
     if (count == 0.0)
+        return 0.0;
+    if (!normal_there) {
+        normal_known = normal_of(p, z);
+        normal_there = true;
+    }
+    dark *= smoothstep(0.02, 0.3, dot(normal_known, c.to_light.xyz));
+    if (dark <= 0.0)
         return 0.0;
     float radius = clamp(0.012 + 0.07 * sum / count, 0.015, 0.16) / c.az.w;
     float covered = 0.0;
@@ -71,17 +82,16 @@ void main()
     if (z <= 0.0)
         discard;
     vec3 p = world_of(gl_FragCoord.xy, z);
-    vec3 n = normal_of(p, z);
     float view_z = eye.w / z;
     float slack = 0.01 + 4.0 * view_z * view_z / (eye.w * 8388608.0);   // and a few steps of a 24-bit depth
     float turn = 0.7 * float(SAMPLE) + 6.2831853 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-    float s = shadow_of(v_caster, p, n, slack, turn);
+    float s = shadow_of(v_caster, p, z, slack, turn);
     if (s <= 0.0)
         discard;
     // Where several shadows meet only the darkest counts, drawn by its own box.
     for (uint m = casters[v_caster].others.x; m != 0u; m &= m - 1u) {
         uint j = uint(findLSB(m));
-        float t = shadow_of(j, p, n, slack, turn);
+        float t = shadow_of(j, p, z, slack, turn);
         if (t > s || (t == s && j < v_caster))
             discard;
     }
