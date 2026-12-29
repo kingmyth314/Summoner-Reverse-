@@ -1741,7 +1741,7 @@ unsafe fn worldmap_marker_screen_angle(v: *const Vertex) -> f32 {
 unsafe fn edge_span(t: *const [[i32; 2]; 3], c: f32, sign: f32) -> f64 {
     let e = (t as *const i32).offset(resolution_index as isize * 2);
     if sign >= 0.0 {
-        wi(*e.add(1)) - w(c)
+        wi(*e.add(1) + crate::features::play_space::border_more()[core::ptr::eq(t, addr_of!(worldmap_screen_edge_y).cast()) as usize]) - w(c)
     } else {
         w(c) - wi(*e)
     }

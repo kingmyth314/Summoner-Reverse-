@@ -1084,6 +1084,7 @@ pub unsafe extern "C" fn rs_main_loop_state_game_frame() {
     let pos = d.camera_view_pos;
     let orient = d.camera_view_orient;
     rs_main_loop_cb_snd_change_listener(pos, addr_of_mut!(listener_velocity) as *mut f32, orient);
+    crate::features::play_space::update();
     rs_main_loop_cb_gr_reset_clip();
     if (*d.game_flags & GF_NO_CLEAR) == 0 {
         rs_main_loop_cb_gr_clear();
@@ -1204,6 +1205,7 @@ unsafe fn game_render_frame() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_main_loop_level_load() -> bool {
     count(C_LEVEL_LOAD);
+    crate::features::play_space::leave(); // the loading screen's frames
     let d = d();
     let mut slot = core::mem::MaybeUninit::<FileStore>::uninit();
     let f = slot.as_mut_ptr();

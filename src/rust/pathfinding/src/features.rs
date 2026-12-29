@@ -17,6 +17,8 @@ pub mod quicksave;
 #[cfg(not(test))]
 #[macro_use]
 pub mod sys;
+/// Round 21 (2026-12-29): an interface larger than 100 % in play.
+pub mod play_space;
 #[cfg(not(test))]
 pub mod config;
 #[cfg(not(test))]

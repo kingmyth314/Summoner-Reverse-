@@ -54,6 +54,9 @@ unsafe fn state_handlers() -> *mut GameStateHandlers {
 pub unsafe extern "C" fn rs_game_misc_game_tick() -> i32 {
     count(C_GAME_TICK);
     game_misc_cb_repro_tick();
+    if gameseq_state_pending != 0 {
+        crate::features::play_space::leave();
+    }
     while gameseq_state_pending != 0 {
         if let Some(leave) = (*state_handlers()).leave {
             leave();
@@ -70,6 +73,7 @@ pub unsafe extern "C" fn rs_game_misc_game_tick() -> i32 {
     } else {
         game_misc_cb_frame_done();
     }
+    crate::features::play_space::update();
     game_misc_cb_mouse_update();
     game_misc_cb_mouse_get_pos();
     game_misc_cb_frame_begin();

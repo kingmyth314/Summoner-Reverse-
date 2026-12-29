@@ -301,6 +301,7 @@ pub use game::*;
 mod game {
 use super::*;
 use crate::features::quicksave;
+use crate::features::play_space::{placed, Place};
 use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut, null_mut};
 
@@ -795,7 +796,7 @@ pub unsafe extern "C" fn rs_hud_frame(key: i32) -> i32 {
     rs_hud_update_anim_time();
     rs_hud_update_combat_buttons();
 
-    if hud_cb_tutorial_frame(key) {
+    if placed(tutorial_place(), || hud_cb_tutorial_frame(key)) {
         return key;
     }
     rs_hud_confirm_level_exit();
@@ -2055,7 +2056,7 @@ pub unsafe extern "C" fn rs_hud_confirm_quit(key: i32) -> i32 {
     count(C_CONFIRM_QUIT);
     let mut buttons: [*mut c_char; 2] = [xstr(654), xstr(655)];
     if hud_cb_ui_choice_popup_is_active() {
-        match hud_cb_ui_choice_popup_frame(key) {
+        match placed(Place::Middle, || hud_cb_ui_choice_popup_frame(key)) {
             0 => hud_cb_mp_respawn_and_notify(hud_cb_mp_player_id(hud_cb_mp_local_player())),
             1 => {
                 hud_cb_ui_message_box_show(xstr(681), xstr(682), -1, -1, 2, buttons.as_mut_ptr(),
@@ -2094,6 +2095,17 @@ pub unsafe extern "C" fn rs_hud_death_popup() {
 
 // ---- Drawing (trace-only in the check build) ---------------------------------------------------------------------------
 
+/// Where the tutorial's box goes in play's space (play_space.rs).
+unsafe fn tutorial_place() -> Place {
+    if !crate::features::play_space::on() {
+        return Place::Bottom;
+    }
+    let (mut x, mut y, mut w, mut h) = (0, 0, 0, 0);
+    let (mut offsets, mut lengths) = ([0i32; 20], [0i32; 20]);
+    crate::side_screens::rs_side_screens_tutorial_layout(&mut x, &mut y, &mut w, &mut h, offsets.as_mut_ptr(), lengths.as_mut_ptr());
+    Place::Above { y, h, hud: (*button(HUD_BTN_PORTRAIT_BKG)).y }
+}
+
 /// 0x40f6e0 hud_draw.
 #[no_mangle]
 pub unsafe extern "C" fn rs_hud_draw() {
@@ -2129,8 +2141,10 @@ pub unsafe extern "C" fn rs_hud_draw() {
         hud_cb_ui_bitmap_scaled((*b).bitmap, px, (*b).y, gr_bitmap_wrap_mode);
     }
 
-    rs_hud_draw_camera_mode();
-    rs_hud_draw_camera_forced_icon();
+    placed(Place::Top, || {
+        rs_hud_draw_camera_mode();
+        rs_hud_draw_camera_forced_icon();
+    });
     rs_hud_draw_health_bars();
     if game_flags & 2 != 0 {
         let local = hud_cb_mp_local_player();
@@ -2140,9 +2154,11 @@ pub unsafe extern "C" fn rs_hud_draw() {
     } else if cur_level_index != 4 {
         rs_hud_draw_hot_buttons();
     }
-    rs_hud_draw_game_over();
-    rs_hud_mp_draw_loading_status();
-    hud_cb_tutorial_draw();
+    placed(Place::Middle, || {
+        rs_hud_draw_game_over();
+        rs_hud_mp_draw_loading_status();
+    });
+    placed(tutorial_place(), || hud_cb_tutorial_draw());
     hud_cb_gr_set_clip(cx, cy, cw, ch);
 }
 
