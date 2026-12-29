@@ -153,8 +153,10 @@ Corners, the foot of walls and stairs, and the ground beside things are a little
 
 - **Off = 7c7e484d**: state, `GrTrace`, `GlTrace` and pictures every 30 frames identical, file for file: OpenGL and Vulkan `writer-cutscenes-palace`, Vulkan
   `conversation-merden`. On under OpenGL: 0 pixels differ.
-- **On**: state traces equal in every pair. Shadows Original, Off, Real x PixelLight 0, 1 x Antialiasing 0, 4 x RenderScale 0.5, 1, 2 (36 setups): each with 0
+- **On**: state traces equal in every pair but one, where the turning key was let go at another frame; repeated 3 times off and 3 times on, one *off* run
+  was the odd one and the other five were identical, so it is the harness's key hold (counted in frames as the harness sees them), not the setting. Shadows Original, Off, Real x PixelLight 0, 1 x Antialiasing 0, 4 x RenderScale 0.5, 1, 2 (36 setups): each with 0
   validation messages. Also 0 at a level change with a crowd (Real), in a cutscene (4 samples), with four window sizes, minimised and restored.
+- Inventory and status screens: 0 pixels differ.
 - **Turning camera**, five frames one after another, palace, forest, a dark street: the shade stays on its surfaces. The picture's second difference in
   time does not rise (palace 20.24 off, 19.80 on; forest 22.73, 22.39; palace with 4 samples and Real 20.04, 19.62), so it adds no flicker.
 - Cargo tests: 4; planted and caught: a half size one pixel too large, equal blur weights, the reach at twice its size, a camera with no depth scale.
