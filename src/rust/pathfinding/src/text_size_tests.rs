@@ -52,6 +52,29 @@ fn glyphs_apart() {
 }
 
 #[test]
+fn one_line_fits_its_room() {
+    assert_eq!(fit(200, 406, 1.5), 1.5);
+    assert_eq!(fit(0, 406, 1.5), 1.5);
+    for w in 1..700 {
+        let f = fit(w, 406, 1.5);
+        assert!((1.0..=1.5).contains(&f), "{w}");
+        assert!(w > 406 || w as f32 * f <= 406.01, "{w}: {f}"); // wider than the room at 100 %: as the original
+    }
+}
+
+#[test]
+fn speech_stays_low() {
+    for (h, font) in [(480, 15), (600, 19), (768, 24), (1440, 24)] {
+        for f in [1.0, 1.25, 1.5] {
+            let s = speech_factor(h, font, f);
+            assert!(s >= 1.0 && s <= f);
+            assert!(s == 1.0 || 6.0 * font as f32 * s <= ((h - 120) / 3 - 30) as f32 + 0.01, "{h} {f}");
+        }
+    }
+    assert_eq!(speech_factor(1440, 24, 1.5), 1.5);
+}
+
+#[test]
 fn wraps_at_spaces() {
     let w = |s: &[u8]| s.len() as i32 * 10;
     let run = |t: &str, max| { let mut b = t.as_bytes().to_vec(); wrap(&mut b, max, w); String::from_utf8(b).unwrap() };
@@ -61,6 +84,18 @@ fn wraps_at_spaces() {
     assert_eq!(run("unbreakable word", 50), "unbreakable\nword");
     assert_eq!(run("a line\nand one more", 70), "a line\nand one\nmore");
     assert_eq!(run("", 70), "");
+    let long = "a word and another one, longer than the others here: incomprehensibilities stand in no line with more";
+    for max in (50..600).step_by(10) {
+        let r = run(long, max);
+        assert_eq!(r.replace('\n', " "), long);
+        assert!(r.lines().all(|l| !l.contains(' ') || l.len() as i32 * 10 <= max), "{max}: {r}");
+    }
+}
+
+#[test]
+fn a_panel_at_the_right_stays_on_the_screen() {
+    let [x, _, w, _] = panel([150, 6, 828, 332], 171, 1366, 1.5); // its middle is right of the screen's: the original's distance from both sides
+    assert_eq!((x + 171, w), (150, 1066));
 }
 
 #[test]
