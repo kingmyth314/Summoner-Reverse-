@@ -130,3 +130,52 @@ Antialiasing 4 and with RenderScale 0.5, and marked the feet of walls, stairs, p
 grain of 16 taps shows. **Yes, it can be done, but once per pixel, not per sample:** see the times. Recommended: read sample 0, at half size, a blur that keeps to
 the depth, then one multiply in the place where the shadows are drawn (before *sort*, so nothing transparent is darkened). The lightmaps already hold some of this
 darkening, so keep it weak.
+
+# Stage 2: `[Display] AmbientShade` = 0 | 1, "Soft shading in corners" (2026-12-29)
+
+Corners, the foot of walls and stairs, and the ground beside things are a little darker. Vulkan only, off by default, needs a restart.
+
+## How it works (Observed, source)
+
+- `ambient_shade.rs` (setting), `ambient_shade/math.rs` (numbers, tested), `ambient_shade/vk.rs` (the passes), `shaders/ambient_*`. The hook is one line in
+  `render_scene.rs`, after *attach* and *opaque* and before the shadows: so under all three kinds of shadow, before everything transparent, the effects, the
+  fades and the interface. The interface's models and the movies do not come through there.
+- Five draws: every second pixel's depth (sample 0 under Antialiasing) into a half-size picture; 8 samples round each point, in up to 0.8 units (at most 64
+  half-size pixels), turned in 16 ways; the blur across, then down; the multiply at full size. The blur's weights (1/2, 1, 1, 1, 1/2) remove a pattern of
+  4 pixels exactly, so no grain is left; it follows the slope of the depth, so it does not cross an edge and does not stop on a floor seen flat.
+- A surface farther than 0.88 units from the point does not shade it: no halo round a character before a far wall. Nothing on the sky (depth 0).
+- It fades from 25 to 45 units and with the fog, as the shadows do. The most a place loses is half of its light.
+- The depth picture is the one `Shadows=Real` reads (made readable when either is on); nothing is copied for the two together. No sample-rate shading.
+- The half-size pictures go with the depth picture (`depth_gone`, a new size, render scale or antialiasing). When something cannot be made: one line in the
+  log and no shading.
+
+## Evidence (Observed, 2026-12-29, Intel Arc 140V)
+
+- **Off = 7c7e484d**: state, `GrTrace`, `GlTrace` and pictures every 30 frames identical, file for file: OpenGL and Vulkan `writer-cutscenes-palace`, Vulkan
+  `conversation-merden`. On under OpenGL: 0 pixels differ.
+- **On**: state traces equal in every pair. Shadows Original, Off, Real x PixelLight 0, 1 x Antialiasing 0, 4 x RenderScale 0.5, 1, 2 (36 setups): each with 0
+  validation messages. Also 0 at a level change with a crowd (Real), in a cutscene (4 samples), with four window sizes, minimised and restored.
+- **Turning camera**, five frames one after another, palace, forest, a dark street: the shade stays on its surfaces. The picture's second difference in
+  time does not rise (palace 20.24 off, 19.80 on; forest 22.73, 22.39; palace with 4 samples and Real 20.04, 19.62), so it adds no flicker.
+- Cargo tests: 4; planted and caught: a half size one pixel too large, equal blur weights, the reach at twice its size, a camera with no depth scale.
+
+## Cost (Observed, GPU timestamps, a temporary build, means of 300 frames; other lanes' games ran)
+
+| Setup | all | depth | shade | blur | picture |
+|---|---|---|---|---|---|
+| palace, 1366x768 | 0.36 ms | 0.03 | 0.15 | 0.10 | 0.07 |
+| palace, 2300x1290 | 0.97 ms | 0.07 | 0.41 | 0.29 | 0.20 |
+| forest, 2300x1290 | 0.96 ms | 0.09 | 0.38 | 0.25 | 0.24 |
+| palace, 2300x1290, Antialiasing 4 | 1.22 ms | 0.28 | 0.42 | 0.27 | 0.25 |
+| forest, 2300x1290, Antialiasing 4 | 1.27 to 1.30 ms | 0.29 | 0.41 | 0.27 | 0.32 |
+| forest, 1366x768, RenderScale 2, Antialiasing 4 | 1.7 to 1.8 ms | 0.4 | 0.56 | 0.36 | 0.44 |
+
+**The aim of 1 ms at 2300x1290 is met without Antialiasing and missed with 4 samples (1.2 to 1.3 ms):** the difference is the reading of the depth picture with samples.
+
+## Is it better? (what the pictures show)
+
+- Interiors: yes. In the palace the balustrades, stairs and pedestals stand on the floor instead of floating over it; it is a mild, clean change.
+- Forest, bridges, characters close up: right but small; most people would not notice it without the two pictures side by side. No dirt on faces or clothes.
+- Dark places (a cave, a street by night): next to nothing, and the worst case is here: the glowing plants of Azha's cave, painted on the rock, get darker
+  too, because the pass cannot tell light in a texture from paint. A folded hillside gets a faint line along its fold.
+- So: worth keeping as a choice, off by default; no reason to turn it on for everybody.
