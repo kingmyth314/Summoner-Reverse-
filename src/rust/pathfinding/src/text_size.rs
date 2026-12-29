@@ -264,9 +264,9 @@ mod game {
         PERCENT = super::percent(crate::features::config::ini_int(c"Display".as_ptr(), c"TextSize".as_ptr(), 100));
     }
     /// gr2d.rs, a font's atlas is packed: moves its glyphs apart (`apart`) and clears the green columns some end with (0x00f0, invisible until they are filtered).
-    /// Not at 100, and not with the texture pack's atlases, which are drawings of the original's packing.
+    /// At every size (since 2026-12-29 at 100 too: a scaled layout filters the glyphs as well). Not with the texture pack's atlases, which are drawings of the original's packing.
     pub unsafe fn move_glyphs_apart(widths: &[i32], h: i32, size: i32, bits: *mut u16, xs: *mut i32, ys: *mut i32) {
-        if !on() || crate::features::config::ini_int(c"Experimental".as_ptr(), c"HiResInterface".as_ptr(), 0) != 0 {
+        if crate::features::config::ini_int(c"Experimental".as_ptr(), c"HiResInterface".as_ptr(), 0) != 0 {
             return;
         }
         let Some(places) = super::apart(widths, h, size) else { return };

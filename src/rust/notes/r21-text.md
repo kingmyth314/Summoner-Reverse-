@@ -98,6 +98,9 @@ A message on the screen can lie over the title of a message box at 21:9 / 150 / 
 100 as well (an exe built for this only) they are gone. 3,853 to 9,838 pixels of a picture change, by at most 38 to 49 of 255; in an unscaled window (1366x768) none does and the picture
 hashes are the same. The state is the same; the renderer and OpenGL traces differ everywhere (other texture coordinates, another font atlas).
 
+*Applied by the lead, 2026-12-29:* always on, not with `HiResInterface`. **Observed**, r21m6 against r21m7, `conversation-merden`: 0 pixels differ at 1366x768 (OpenGL, Vulkan) and 1024x768 (OpenGL); 3,245 at 1920x1080 and 5,727 at 2560x1440 (at most 46 of 255); state equal.
+Every OpenGL and renderer trace with text differs from earlier builds since then.
+
 ## Not checked
 
 - The assess window through the Assess skill: no scenario has ever opened it. It was opened with the agent (`interface_set_screen`), on Joseph.

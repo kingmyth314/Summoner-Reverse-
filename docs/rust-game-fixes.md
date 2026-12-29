@@ -190,6 +190,9 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
 - World map: the names stand at their towns, and the arrows to towns out of view on the edge of the screen, on wide screens too and with `InterfaceScale` below 100. This was a fault of our own widescreen support, not of the 2000 game,
   which only knows 4:3: a name got the shift that centres the interface on top of its place in the world ("Masad" 171 layout pixels too far right at 16:9), and the arrows kept to a border of 1024x768. **Observed** 2026-12-29 before and after at 16:9, 16:10 and 21:9;
   4:3 at 100% draws the same picture as before. The C++ builds have the same code (read, not run), so they should still show it (**Inferred**).
+- Thin lines beside letters: where the window stretches the interface (1080 and 1440 pixels high, for example), faint coloured lines stood beside some letters. The game packs the letters of a font edge to edge in one picture, and stretching mixed
+  a neighbour's edge in. They now have a gap of one pixel. **Observed** 2026-12-29: at 1920x1080 and 2560x1440 only pixels at the letters change; at 1366x768 and 1024x768, where nothing is stretched, no pixel does. Not with `HiResInterface`, whose
+  letter pictures keep the original packing. The C++ builds pack the letters the same way (read, not run).
 - Exclusive full screen (2026-12-25; the C++ builds have this fix too): the game stays minimised when you leave it, and comes back in its own size. Before, with
   a size other than the desktop's, OpenGL brought it back up by itself in 5 of 9 tries; since then 60 of 60 tries ended right, on one PC (Intel Arc, one monitor, Windows 11).
 

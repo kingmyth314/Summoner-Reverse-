@@ -1801,10 +1801,9 @@ mod game {
         (*f).char_x_coords = gr2d_cb_new_int((*f).num_chars);
         (*f).char_y_coords = gr2d_cb_new_int((*f).num_chars);
         rs_gr2d_font_pack(f, (*f).bm_bits, (*f).char_x_coords, (*f).char_y_coords);
-        if crate::text_size::on() {
-            let widths: alloc::vec::Vec<i32> = (0..(*f).num_chars.max(0) as usize).map(|i| (*(*f).chars.add(i)).width).collect();
-            crate::text_size::move_glyphs_apart(&widths, (*f).height, size, (*f).bm_bits, (*f).char_x_coords, (*f).char_y_coords);
-        }
+        // Not in the original: packed edge to edge, a filtered glyph shows thin lines of its neighbours (docs/rust-game-fixes.md).
+        let widths: alloc::vec::Vec<i32> = (0..(*f).num_chars.max(0) as usize).map(|i| (*(*f).chars.add(i)).width).collect();
+        crate::text_size::move_glyphs_apart(&widths, (*f).height, size, (*f).bm_bits, (*f).char_x_coords, (*f).char_y_coords);
         (*f).bm_handle = gr2d_cb_bm_create(4, (*f).bm_width, (*f).bm_height, (*f).bm_bits);
         gr2d_cb_font_hires(f); // FIXED_BUILD: HiResInterface
         i
