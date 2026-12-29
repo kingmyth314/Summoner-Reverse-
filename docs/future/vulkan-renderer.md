@@ -126,6 +126,7 @@ RenderScale with FSR 1 done ([RenderScale](#renderscale-2026-10-27-fsr-1-and-sup
 | `[Display] Antialiasing` | `0` (default), `2`, `4`, `8` | multisampling (MSAA): the game draws into a multisampled image that each rendering pass resolves into the target. Lowered to what the GPU offers; combines with RenderScale (the multisampled image has the scene image's size). OpenGL in the 64-bit build has it too (a multisampled pixel format). 2026-11-10 |
 | `[Display] AnisotropicFilter` | `0` (default), `2`, `4`, `8`, `16` | the Rust game only, both renderers: floors and walls stay sharp into the distance. Repeating textures only; lowered to what the driver offers. Under Vulkan it needs a restart (the samplers are fixed in the descriptor layout). 2026-12-29 |
 | `[Display] PixelLight` | `0` (default), `1` | the Rust game only: the game's own lights for every pixel instead of every corner ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
+| `[Display] AmbientShade` | `0` (default), `1` | the Rust game only: soft shading in corners, from the depth picture ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
 | `[Display] Shadows` | `Original` (default), `Off`, `Real` | the Rust game only: `Real` draws the shape of the character ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)); `Off` works in both renderers |
 | `[Display] Mode=Exclusive` | with `ExclusiveWidth`, `ExclusiveHeight`, `ExclusiveRefresh` (0 = the desktop's) | the display mode is set (the host, `modern/display.cpp`, for both renderers), and under Vulkan `VK_EXT_full_screen_exclusive` is acquired where the driver offers it, else the swapchain is presented as in borderless mode. 2026-11-10 |
 | `[Debug] VulkanValidation` | `0` (default), `1` | the Khronos validation layer (Vulkan SDK), its messages in `summonerfix.log` |
@@ -140,6 +141,9 @@ The renderer has been Rust since round 14; these parts have no C++ twin. Notes: 
   floors: the original loses the light that falls between a large face's corners. Its order of clamping and its normals are kept. Weakness: a sword blade gets a light and a dark side with a clear edge.
 - **Real shadows:** the depth picture is made readable (only with `Real`), each of the 24 nearest characters gets a 512x512 tile seen from its light, and a pass over the screen darkens the level after it is drawn and before anything transparent. Its layout is its own (set 0,
   bindings 0-3). Weaknesses: a rim of one pixel where a sole sinks into the ground; an invisible character's shield still cuts a small hole into another's shadow; spell lights do not turn shadows.
+- **Soft shading in corners** (`AmbientShade`): the depth at half size, 8 samples, a blur that keeps to the depth, one multiplication over the level before the shadows and everything transparent. Mild indoors, hardly visible in forests and caves. Weakness: glowing plants
+  painted on a cave's rock get a little darker too. Cost on the GPU, measured while other work ran: 0.36 ms at 1366x768, 0.97 ms at 2300x1290, 1.2 to 1.3 ms there with `Antialiasing=4`. All 36 combinations with `Shadows`, `PixelLight`, `Antialiasing` 0/4 and
+  `RenderScale` 0.5/1/2 ran in one scene: 0 validation messages, state traces equal (**Observed**).
 - **Together** (**Observed**, Intel Arc 140V): seven checks in five scenes with `Antialiasing=4`, `RenderScale` 0.5 and 2 and `InterfaceScale=133`: 0 validation messages, state traces equal on and off.
 - **Not tested:** other graphics chips, exclusive full screen.
 
