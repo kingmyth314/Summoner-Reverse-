@@ -62,3 +62,29 @@ passes its index as `firstInstance` (`gl_InstanceIndex`; flat `v_block` in the f
 
 A shadow map needs: the number set in `Block::push`; the world place `dot(row, vec4(place, 1))` in the fragment shader; a factor on `lit * colour.rgb` (character) and
 on the term in `level_light`. The map itself can be a third binding of set 1 or a set 2; set 0 and the push constants (56 bytes) are shared with `gr` and stay.
+
+## Results (Observed, 2026-12-29, Intel Arc 140V)
+
+- **Off is the base.** Against the base commit's exe, eight scenarios (walls of fire with and without lightmaps, the grey picture, a walk with lightmaps, Iona's waves,
+  Titus with spot lights, the sewer, the forest): every compared frame's picture identical, state traces equal.
+- **On changes no state.** State traces equal in every pair below.
+- **Check mode** (`[Debug] PixelLight=1`, light at the vertices): characters, items, inventory, shop, cutscenes, waves, spot lights, a sneaking (half transparent) hero, spells:
+  at most 22 pixels differ, each by 1 level, except where a cut level face is lit (above).
+- **Validation layer:** 0 messages in every run, also with `Antialiasing=4`, `RenderScale` 0.5 and 2, a 900x700 window, `GameWidth`x`GameHeight` 640x480, 1024x768 and 2560x1080.
+- **Mean brightness** (0-255, above the HUD, off / on): palace 104.2 / 104.1, forest 37.7 / 37.7, Iona 52.4 / 52.4, Titus 27.4 / 27.6, laboratory 46.2 / 47.4. Under the golem's
+  spell in the sewer 69.0 / 78.3: the floor gets the light its corners missed.
+- **OpenGL:** the key does nothing; pictures identical.
+- **Planted faults:** one per unit test, each test failed. In the check mode, 0.70 for the level light's 0.75: 234,189 pixels differ instead of 126,507 (palace, frame 400).
+- **Weakness:** a sword blade's corners have normals to opposite sides, so per pixel it gets a light and a dark side with a clear edge (up to 156 levels on a few pixels).
+- Not proven: the save screen's small picture (the one looked at is probably the test save's own). A change of the number of samples while the game runs was not tried.
+
+### The bones' translation in the normals
+
+The original adds each bone's translation to the skinned normal (`scene_mesh.rs`). A temporary build without it: people hardly change (inventory: 2 % of the pixels by more than
+8 levels), but Titus gets much darker underneath, and so does his whole scene. It is the right light by the book and not the game's look; nothing was changed. If it is ever
+wanted, it needs its own key.
+
+### The additive pass's colour (D5804)
+
+With lightmaps on, the original takes the light's red for all three parts on a whole triangle, and the real colours on a cut one, so a purple light is grey in the middle of the screen and
+purple at its edge. Kept as it is (`GREY`). With lightmaps off (the plain path) the colours are right.
