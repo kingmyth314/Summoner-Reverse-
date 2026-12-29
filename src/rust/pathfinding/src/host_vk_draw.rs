@@ -21,6 +21,7 @@ macro_rules! vkf {
 }
 
 pub mod ffi;
+pub mod light_pure;
 pub mod pure;
 #[cfg(not(test))]
 pub mod shared;
@@ -29,6 +30,8 @@ pub mod shared;
 mod dispatch;
 #[cfg(not(test))]
 mod draw;
+#[cfg(not(test))]
+mod pixel_light;
 #[cfg(not(test))]
 mod scene_level;
 #[cfg(not(test))]
@@ -58,6 +61,7 @@ mod exports {
     // ---- vk_draw.cpp ----
     host_fn!("vk_draw_init", fn x_vk_draw_init() -> bool => draw::init());
     host_fn!("vk_draw_close", fn x_vk_draw_close() => draw::close());
+    host_fn!("vk_draw_ring_usage", fn x_vk_draw_ring_usage() -> vk::BufferUsageFlags => super::pixel_light::ring_usage());
     host_fn!("vk_draw_set_samples", fn x_vk_draw_set_samples() -> bool => draw::set_samples());
     host_fn!("vk_draw_frame_start", fn x_vk_draw_frame_start() => draw::frame_start());
     host_fn!("vk_draw", fn x_vk_draw(prim: i32, v: *const VkVertex, nv: i32, idx: *const u16, nidx: i32) => draw::draw(prim, v, nv, idx, nidx));

@@ -900,6 +900,38 @@ pub unsafe extern "C" fn rs_lights_shade_vertices(
     *b = to_byte(c.z);
 }
 
+/// For the light per pixel (host_vk_draw/scene_mesh.rs, round 21): the ambient colour and the lights that rs_lights_shade_vertices(.., dynamic
+/// true, dynamic_only false) would add up now, in the current instance's space. None: one of them projects a picture (no level of the game
+/// has such a light), or `add` has no room; the caller then shades per vertex.
+pub unsafe fn selected(mut add: impl FnMut(&crate::host_vk_draw::light_pure::Light) -> bool) -> Option<[f32; 3]> {
+    let cur = lights_selection_depth.wrapping_sub(1);
+    let v = |v: vector3| crate::levelrender::V3 { x: v.x, y: v.y, z: v.z };
+    for i in 0..*count_at(cur) {
+        let l = &**selection_at(cur, i);
+        let spot = type_of(l.bits) == LIGHT_TYPE_SPOT;
+        if l.bits & ENABLED == 0 || !(spot || type_of(l.bits) == LIGHT_TYPE_POINT) {
+            continue;
+        }
+        let (pos, dir) = if gr_instance_depth != 0 { (l.inst_pos, l.inst_dir) } else { (l.pos, l.dir) };
+        let light = crate::host_vk_draw::light_pure::Light {
+            pos: v(pos),
+            inner: l.inner,
+            outer: l.outer,
+            rgb: [l.r, l.g, l.b],
+            spot: if spot { Some((v(dir), l.cos_a, l.cos_b)) } else { None },
+        };
+        if (spot && l.bitmap != -1) || !add(&light) {
+            return None;
+        }
+    }
+    Some([light_ambient_r, light_ambient_g, light_ambient_b])
+}
+/// The current instance's space to world space: x = m^T p + base, as three rows (for the light per pixel).
+pub unsafe fn instance_to_world() -> [[f32; 4]; 3] {
+    let (m, b) = (&*addr_of!(gr_light_matrix), gr_light_base);
+    [[m.rvec.x, m.uvec.x, m.fvec.x, b.x], [m.rvec.y, m.uvec.y, m.fvec.y, b.y], [m.rvec.z, m.uvec.z, m.fvec.z, b.z]]
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_lights_set_max_per_object(n: i32) {
     count(C_SET_MAX_PER_OBJECT);

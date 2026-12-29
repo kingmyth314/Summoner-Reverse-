@@ -1,6 +1,7 @@
 //! modern/vk_draw.cpp in Rust: the OpenGL back end's state, the pipelines, and the drawing entry points. Statement by
 //! statement as the C++ (which follows vsdk/gr_opengl.cpp), with the C++'s float semantics (pure.rs).
 use super::ffi::*;
+use super::pixel_light;
 use super::pure::{self, State, TexAction};
 use super::tcache;
 use super::shared::*;
@@ -82,9 +83,23 @@ unsafe fn shader(code: &[u32]) -> vk::ShaderModule {
 
 unsafe fn create_pipelines() -> bool {
     use crate::host_ffi::vk_shaders::{vk_spv_gr_frag, vk_spv_gr_vert};
+    let attrs = [
+        vk::VertexInputAttributeDescription { location: 0, binding: 0, format: vk::Format::R32G32B32_SFLOAT, offset: 0 },
+        vk::VertexInputAttributeDescription { location: 1, binding: 0, format: vk::Format::R8G8B8A8_UNORM, offset: 12 },
+        vk::VertexInputAttributeDescription { location: 2, binding: 0, format: vk::Format::R32G32B32A32_SFLOAT, offset: 16 },
+        vk::VertexInputAttributeDescription { location: 3, binding: 0, format: vk::Format::R32G32B32A32_SFLOAT, offset: 32 },
+    ];
     let dd = d();
-    let vert = shader(&vk_spv_gr_vert);
-    let frag = shader(&vk_spv_gr_frag);
+    make_pipelines(&vk_spv_gr_vert, &vk_spv_gr_frag, 48, &attrs, (*dd).layout, 2, &mut (*dd).pipelines) && pixel_light::create_pipelines()
+}
+
+/// The pipelines of one pair of shaders: each blend pair for triangles and, with `classes` 2, for lines.
+pub unsafe fn make_pipelines(
+    vert: &[u32], frag: &[u32], stride: u32, attrs: &[vk::VertexInputAttributeDescription], layout: vk::PipelineLayout, classes: usize,
+    out: &mut [[vk::Pipeline; 2]; pure::BLEND_PAIRS],
+) -> bool {
+    let vert = shader(vert);
+    let frag = shader(frag);
     if vert == vk::ShaderModule::null() || frag == vk::ShaderModule::null() {
         return false;
     }
@@ -92,17 +107,11 @@ unsafe fn create_pipelines() -> bool {
         vk::PipelineShaderStageCreateInfo { stage: vk::ShaderStageFlags::VERTEX, module: vert, p_name: c"main".as_ptr(), ..Default::default() },
         vk::PipelineShaderStageCreateInfo { stage: vk::ShaderStageFlags::FRAGMENT, module: frag, p_name: c"main".as_ptr(), ..Default::default() },
     ];
-    let binding = vk::VertexInputBindingDescription { binding: 0, stride: 48, input_rate: vk::VertexInputRate::VERTEX };
-    let attrs = [
-        vk::VertexInputAttributeDescription { location: 0, binding: 0, format: vk::Format::R32G32B32_SFLOAT, offset: 0 },
-        vk::VertexInputAttributeDescription { location: 1, binding: 0, format: vk::Format::R8G8B8A8_UNORM, offset: 12 },
-        vk::VertexInputAttributeDescription { location: 2, binding: 0, format: vk::Format::R32G32B32A32_SFLOAT, offset: 16 },
-        vk::VertexInputAttributeDescription { location: 3, binding: 0, format: vk::Format::R32G32B32A32_SFLOAT, offset: 32 },
-    ];
+    let binding = vk::VertexInputBindingDescription { binding: 0, stride, input_rate: vk::VertexInputRate::VERTEX };
     let vi = vk::PipelineVertexInputStateCreateInfo {
         vertex_binding_description_count: 1,
         p_vertex_binding_descriptions: &binding,
-        vertex_attribute_description_count: 4,
+        vertex_attribute_description_count: attrs.len() as u32,
         p_vertex_attribute_descriptions: attrs.as_ptr(),
         ..Default::default()
     };
@@ -160,7 +169,7 @@ unsafe fn create_pipelines() -> bool {
         };
         let cb = vk::PipelineColorBlendStateCreateInfo { attachment_count: 1, p_attachments: &att, ..Default::default() };
         let mut cls = 0;
-        while cls < 2 && ok {
+        while cls < classes && ok {
             ia.topology = if cls != 0 { vk::PrimitiveTopology::LINE_LIST } else { vk::PrimitiveTopology::TRIANGLE_LIST };
             let pi = vk::GraphicsPipelineCreateInfo {
                 p_next: &rinfo as *const _ as *const core::ffi::c_void,
@@ -174,10 +183,10 @@ unsafe fn create_pipelines() -> bool {
                 p_depth_stencil_state: &ds,
                 p_color_blend_state: &cb,
                 p_dynamic_state: &dy,
-                layout: (*dd).layout,
+                layout,
                 ..Default::default()
             };
-            ok = vkf!(vkCreateGraphicsPipelines)(dev(), vk::PipelineCache::null(), 1, &pi, null(), &mut (*dd).pipelines[p][cls])
+            ok = vkf!(vkCreateGraphicsPipelines)(dev(), vk::PipelineCache::null(), 1, &pi, null(), &mut out[p][cls])
                 == vk::Result::SUCCESS;
             cls += 1;
         }
@@ -296,6 +305,7 @@ pub unsafe fn init() -> bool {
     if vkf!(vkCreatePipelineLayout)(dev(), &pli, null(), &mut (*dd).layout) != vk::Result::SUCCESS {
         return false;
     }
+    pixel_light::init();
     if !create_pipelines() {
         return false;
     }
@@ -305,16 +315,18 @@ pub unsafe fn init() -> bool {
     true
 }
 
+pub unsafe fn free_pipelines(list: &mut [[vk::Pipeline; 2]; pure::BLEND_PAIRS]) {
+    for p in list.iter_mut().flatten() {
+        if *p != vk::Pipeline::null() {
+            vkf!(vkDestroyPipeline)(dev(), *p, null());
+        }
+        *p = vk::Pipeline::null();
+    }
+}
 unsafe fn destroy_pipelines() {
     let dd = d();
-    for p in 0..pure::BLEND_PAIRS {
-        for c in 0..2 {
-            if (*dd).pipelines[p][c] != vk::Pipeline::null() {
-                vkf!(vkDestroyPipeline)(dev(), (*dd).pipelines[p][c], null());
-            }
-        }
-    }
-    (*dd).pipelines = [[vk::Pipeline::null(); 2]; pure::BLEND_PAIRS];
+    free_pipelines(&mut (*dd).pipelines);
+    pixel_light::destroy_pipelines();
     (*dd).bound_pipeline_pair = -1;
     (*dd).bound_pipeline_class = -1;
 }
@@ -328,6 +340,7 @@ pub unsafe fn set_samples() -> bool {
 pub unsafe fn close() {
     let dd = d();
     destroy_pipelines();
+    pixel_light::close();
     if (*dd).layout != vk::PipelineLayout::null() {
         vkf!(vkDestroyPipelineLayout)(dev(), (*dd).layout, null());
     }
@@ -375,6 +388,11 @@ unsafe fn ring_alloc(b: *mut VkBuffer, used: *mut u64, data: *const u8, size: u6
 }
 
 pub unsafe fn draw(prim: i32, v: *const VkVertex, nv: i32, idx: *const u16, nidx: i32) {
+    draw_with(prim, v as *const u8, 48, nv, idx, nidx, &[])
+}
+
+/// `draw` with vertices of `stride` bytes. `block` not empty: a draw of `pixel_light`, by its pipelines, with these words for its shaders.
+pub unsafe fn draw_with(prim: i32, v: *const u8, stride: u64, nv: i32, idx: *const u16, nidx: i32, block: &[[f32; 4]]) {
     if nv <= 0 || (prim == PRIM_TRIANGLES && nidx <= 0) {
         return;
     }
@@ -384,27 +402,39 @@ pub unsafe fn draw(prim: i32, v: *const VkVertex, nv: i32, idx: *const u16, nidx
     }
     let dd = d();
     let f = addr_of_mut!(vk_frames[vk_frame_index as usize]);
-    let (mut vat, mut iat) = (0u64, 0u64);
-    let vbytes = nv as u64 * 48;
+    let (mut vat, mut iat, mut bat) = (0u64, 0u64, 0u64);
+    let vbytes = nv as u64 * stride;
     let ibytes = nidx as u64 * 2;
-    if !ring_alloc(addr_of_mut!((*f).vertices), addr_of_mut!((*f).vertex_used), v as *const u8, vbytes, &mut vat)
-        || (!idx.is_null() && !ring_alloc(addr_of_mut!((*f).indices), addr_of_mut!((*f).index_used), idx as *const u8, ibytes, &mut iat))
-    {
+    let (vring, vused) = (addr_of_mut!((*f).vertices), addr_of_mut!((*f).vertex_used));
+    let (iring, iused) = (addr_of_mut!((*f).indices), addr_of_mut!((*f).index_used));
+    let mut fill = || {
+        ring_alloc(vring, vused, v, vbytes, &mut vat)
+            && (idx.is_null() || ring_alloc(iring, iused, idx as *const u8, ibytes, &mut iat))
+            && (block.is_empty() || ring_alloc(vring, vused, block.as_ptr() as *const u8, block.len() as u64 * 16, &mut bat))
+    };
+    if !fill() {
         vk_wait_idle(); // the frame's rings are free again
         cmd = vk_cmd();
         (*f).vertex_used = 0;
         (*f).index_used = 0;
-        if !ring_alloc(addr_of_mut!((*f).vertices), addr_of_mut!((*f).vertex_used), v as *const u8, vbytes, &mut vat)
-            || (!idx.is_null()
-                && !ring_alloc(addr_of_mut!((*f).indices), addr_of_mut!((*f).index_used), idx as *const u8, ibytes, &mut iat))
-        {
+        if !fill() {
             return; // larger than a ring: never from the game
         }
     }
     let vs = &(*dd).vs;
-    let cls = if prim == PRIM_LINES { 1 } else { 0 };
+    let cls = if !block.is_empty() {
+        2
+    } else if prim == PRIM_LINES {
+        1
+    } else {
+        0
+    };
     if (*dd).bound_pipeline_pair != vs.blend_pair || (*dd).bound_pipeline_class != cls {
-        vkf!(vkCmdBindPipeline)(cmd, vk::PipelineBindPoint::GRAPHICS, (*dd).pipelines[vs.blend_pair as usize][cls as usize]);
+        if cls == 2 {
+            pixel_light::bind(cmd, vs.blend_pair as usize);
+        } else {
+            vkf!(vkCmdBindPipeline)(cmd, vk::PipelineBindPoint::GRAPHICS, (*dd).pipelines[vs.blend_pair as usize][cls as usize]);
+        }
         (*dd).bound_pipeline_pair = vs.blend_pair;
         (*dd).bound_pipeline_class = cls;
     }
@@ -455,7 +485,7 @@ pub unsafe fn draw(prim: i32, v: *const VkVertex, nv: i32, idx: *const u16, nidx
     vkf!(vkCmdBindVertexBuffers)(cmd, 0, 1, addr_of!((*f).vertices.buffer), &vat);
     if !idx.is_null() {
         vkf!(vkCmdBindIndexBuffer)(cmd, (*f).indices.buffer, iat, vk::IndexType::UINT16);
-        vkf!(vkCmdDrawIndexed)(cmd, nidx as u32, 1, 0, 0, 0);
+        vkf!(vkCmdDrawIndexed)(cmd, nidx as u32, 1, 0, 0, (bat / 16) as u32); // the block's place, for pixel_light's shaders; else 0
     } else {
         vkf!(vkCmdDraw)(cmd, nv as u32, 1, 0, 0);
     }
