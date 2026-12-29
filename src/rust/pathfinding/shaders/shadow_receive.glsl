@@ -5,21 +5,23 @@ layout(set = 0, binding = 2) uniform sampler nearest;
 layout(location = 0) flat in uint v_caster;
 layout(location = 0) out vec4 out_color;
 
-const int SEARCH = 12, TAPS = 24;
+// Under Antialiasing a pixel's samples share these, each with its own turn; the resolve puts them together.
+int search = max(12 / SAMPLES, 6), taps = max(32 / SAMPLES, 8);
 const float GOLDEN = 2.39996323;
 
 // The vertex depth z' at a pixel; 0 where nothing was drawn.
 float near_of(ivec2 p) { return max(1.0 - 2.0 * depth_at(p), 0.0); }
 vec3 world_of(vec2 frag, float z) { return eye.xyz + (eye.w / z) * (ray0.xyz + frag.x * rayx.xyz + frag.y * rayy.xyz); }
 
-// The surface's normal, from the neighbour on each axis that is nearer in depth (the other may be another surface).
+// The surface's normal, from the side of each axis that belongs to the same surface: on one surface z' is linear across the screen, so the
+// two next pixels on that side point at this one's z' (at a boot on the ground the nearer neighbour alone can be the boot).
 vec3 normal_of(vec3 p, float z)
 {
     ivec2 q = ivec2(gl_FragCoord.xy);
     float l = near_of(q - ivec2(1, 0)), r = near_of(q + ivec2(1, 0)), u = near_of(q - ivec2(0, 1)), d = near_of(q + ivec2(0, 1));
-    // On one surface z' is linear across the screen, so l and r differ from z by the same amount.
-    vec3 dx = abs(l - z) < abs(r - z) ? p - world_of(gl_FragCoord.xy - vec2(1, 0), max(l, 1e-9)) : world_of(gl_FragCoord.xy + vec2(1, 0), max(r, 1e-9)) - p;
-    vec3 dy = abs(u - z) < abs(d - z) ? p - world_of(gl_FragCoord.xy - vec2(0, 1), max(u, 1e-9)) : world_of(gl_FragCoord.xy + vec2(0, 1), max(d, 1e-9)) - p;
+    float ll = near_of(q - ivec2(2, 0)), rr = near_of(q + ivec2(2, 0)), uu = near_of(q - ivec2(0, 2)), dd = near_of(q + ivec2(0, 2));
+    vec3 dx = abs(2.0 * l - ll - z) < abs(2.0 * r - rr - z) ? p - world_of(gl_FragCoord.xy - vec2(1, 0), max(l, 1e-9)) : world_of(gl_FragCoord.xy + vec2(1, 0), max(r, 1e-9)) - p;
+    vec3 dy = abs(2.0 * u - uu - z) < abs(2.0 * d - dd - z) ? p - world_of(gl_FragCoord.xy - vec2(0, 1), max(u, 1e-9)) : world_of(gl_FragCoord.xy + vec2(0, 1), max(d, 1e-9)) - p;
     vec3 n = normalize(cross(dx, dy));
     return dot(n, eye.xyz - p) < 0.0 ? -n : n;
 }
@@ -43,8 +45,8 @@ float shadow_of(uint i, vec3 p, vec3 n, float slack, float turn)
     float limit = (s - slack) / c.ay.w;     // the farthest surface nearer than this darkens the point
     // How far behind the character the point is: the softness grows with it.
     float sum = 0.0, count = 0.0;
-    for (int k = 0; k < SEARCH; k++) {
-        vec2 at = clamp(c.tile.xy + (uv + disc(k, SEARCH, turn) * (0.16 / c.az.w)) * c.tile.zw, lo, hi);
+    for (int k = 0; k < search; k++) {
+        vec2 at = clamp(c.tile.xy + (uv + disc(k, search, turn) * (0.16 / c.az.w)) * c.tile.zw, lo, hi);
         float m = textureLod(sampler2D(atlas, nearest), at, 0.0).r;
         if (m > 0.0 && m < limit) { sum += s - m * c.ay.w; count += 1.0; }
     }
@@ -53,14 +55,14 @@ float shadow_of(uint i, vec3 p, vec3 n, float slack, float turn)
     float radius = clamp(0.012 + 0.07 * sum / count, 0.015, 0.16) / c.az.w;
     float covered = 0.0;
     vec2 size = vec2(textureSize(sampler2D(atlas, nearest), 0));
-    for (int k = 0; k < TAPS; k++) {
-        vec2 at = clamp(c.tile.xy + (uv + disc(k, TAPS, turn) * radius) * c.tile.zw, lo, hi);
+    for (int k = 0; k < taps; k++) {
+        vec2 at = clamp(c.tile.xy + (uv + disc(k, taps, turn) * radius) * c.tile.zw, lo, hi);
         vec4 m = textureGather(sampler2D(atlas, nearest), at);
         vec4 in_shadow = vec4(greaterThan(m, vec4(0.0))) * vec4(lessThan(m, vec4(limit)));
         vec2 f = fract(at * size - 0.5);
         covered += mix(mix(in_shadow.w, in_shadow.z, f.x), mix(in_shadow.x, in_shadow.y, f.x), f.y);
     }
-    return dark * covered / float(TAPS);
+    return dark * covered / float(taps);
 }
 
 void main()
@@ -71,8 +73,8 @@ void main()
     vec3 p = world_of(gl_FragCoord.xy, z);
     vec3 n = normal_of(p, z);
     float view_z = eye.w / z;
-    float slack = 0.03 + 4.0 * view_z * view_z / (eye.w * 8388608.0);   // and a few steps of a 24-bit depth
-    float turn = 6.2831853 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+    float slack = 0.01 + 4.0 * view_z * view_z / (eye.w * 8388608.0);   // and a few steps of a 24-bit depth
+    float turn = 0.7 * float(SAMPLE) + 6.2831853 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
     float s = shadow_of(v_caster, p, n, slack, turn);
     if (s <= 0.0)
         discard;
