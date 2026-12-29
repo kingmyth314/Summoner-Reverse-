@@ -882,7 +882,7 @@ unsafe fn vk_create_frames() -> bool {
         vkf!(vkCreateSemaphore)(vkc.device, &si, null(), &raw mut (*f).acquired);
         let fi = vk::FenceCreateInfo { flags: vk::FenceCreateFlags::SIGNALED, ..Default::default() };
         vkf!(vkCreateFence)(vkc.device, &fi, null(), &raw mut (*f).done);
-        if !rs_vk_create_buffer(VK_VERTEX_RING, vk::BufferUsageFlags::VERTEX_BUFFER, true, &raw mut (*f).vertices)
+        if !rs_vk_create_buffer(VK_VERTEX_RING, vk_draw_ring_usage(), true, &raw mut (*f).vertices)
             || !rs_vk_create_buffer(VK_INDEX_RING, vk::BufferUsageFlags::INDEX_BUFFER, true, &raw mut (*f).indices)
         {
             return false;

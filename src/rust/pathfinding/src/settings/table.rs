@@ -184,6 +184,8 @@ pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
                     ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]), "1", Display, Now,
     "Render scale:", "Render scale", "Vulkan only. Below 1 is faster and scaled up with FSR 1; above 1 is smoother.");
+pub static PIXEL_LIGHT: Setting = ini(key!("Display", "PixelLight"), Kind::Switch, "0", Display, Restart,
+    "", "Smooth light", "Vulkan only. Torches, spells and lamps light characters and the ground evenly, without visible triangles.");
 pub static FSR_SHARPNESS: Setting = ini(key!("Display", "FsrSharpness"),
     Kind::Numbers(&[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]), "0.2", Display, Now,
     "FSR sharpening:", "FSR sharpening", "Vulkan only, with a render scale below 1.");
@@ -373,7 +375,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 73] = [
+static SINGLES: [&Setting; 74] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
@@ -381,7 +383,7 @@ static SINGLES: [&Setting; 73] = [
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
-    &OLD_VSYNC,
+    &OLD_VSYNC, &PIXEL_LIGHT,
     // Sound
     &SFX_VOLUME, &MUSIC_VOLUME, &EAX, &LEVEL_REVERB, &SOUND_CARD,
     // Controls
@@ -454,7 +456,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 102);
+        assert_eq!(seen.len(), 103);
     }
 
     #[test]

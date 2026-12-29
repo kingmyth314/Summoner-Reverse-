@@ -5,6 +5,7 @@
 //! are called by their C++ names.
 use super::draw::{self, PRIM_TRIANGLES};
 use super::ffi::*;
+use super::pixel_light::{self, Kind};
 use super::pure;
 use crate::glue::cvtt;
 use super::shared::{vk_log, VkVertex};
@@ -21,6 +22,9 @@ static mut INDICES: [u16; MAX_INDICES] = [0; MAX_INDICES];
 static mut VERTS: [VkVertex; CA_MAX_MESH_VERTS] =
     [VkVertex { x: 0.0, y: 0.0, z: 0.0, color: 0, uv0: [0.0; 4], uv1: [0.0; 4] }; CA_MAX_MESH_VERTS];
 static mut WARNED: bool = false;
+/// [Display] PixelLight: the normals the shading takes (a doubled vertex has its first one's), and the vertices as drawn then.
+static mut NORMALS: [V3; CA_MAX_MESH_VERTS] = [V3 { x: 0.0, y: 0.0, z: 0.0 }; CA_MAX_MESH_VERTS];
+static mut PIXEL_VERTS: [pixel_light::Vertex; CA_MAX_MESH_VERTS] = [pixel_light::Vertex::NONE; CA_MAX_MESH_VERTS];
 
 #[inline(always)]
 unsafe fn rd<T: Copy>(base: *const u8, off: usize) -> T {
@@ -47,6 +51,49 @@ unsafe fn mesh_draw(num_indices: i32, max_index: i32) {
     draw::draw(PRIM_TRIANGLES, verts, max_index + 1, addr_of!(INDICES) as *const u16, num_indices);
 }
 
+/// `mesh_draw` with the light per pixel, or (`Kind::Plain`) without a light but by the same shaders: the second pass over a mesh must meet
+/// the depth of the first.
+unsafe fn mesh_draw_pixel(num_indices: i32, max_index: i32, kind: Kind) {
+    if num_indices <= 0 || max_index >= CA_MAX_MESH_VERTS as i32 {
+        return;
+    }
+    let verts = addr_of_mut!(PIXEL_VERTS) as *mut pixel_light::Vertex;
+    for j in 0..=max_index as usize {
+        let p = (*addr_of!(ca_skin_positions))[j];
+        let t = (*addr_of!(ca_gl_mesh_texcoords))[j];
+        *verts.add(j) = pixel_light::Vertex {
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            color: pure::pack_color((*addr_of!(ca_gl_mesh_colors))[j]),
+            uv0: [t[0], t[1], t[3]],
+            place: (*addr_of!(ca_model_verts))[j],
+            normal: (*addr_of!(NORMALS))[j],
+        };
+    }
+    pixel_light::triangles(verts, max_index + 1, addr_of!(INDICES) as *const u16, num_indices, kind);
+}
+
+/// The selected lights into the draw's block. False: this mesh is shaded per vertex (the setting is off, or nothing but the ambient light
+/// shines on it, or a light that the shaders do not know).
+unsafe fn pixel_lights() -> bool {
+    if !pixel_light::on() {
+        return false;
+    }
+    let b = pixel_light::start(Kind::Character, [0.0; 3]);
+    let Some(ambient) = crate::lights::selected(|l| b.push(l)) else { return false };
+    if b.lights() == 0 {
+        return false;
+    }
+    b.ambient(ambient);
+    b.world(crate::lights::instance_to_world());
+    let gs = &*addr_of!(gr_screen);
+    if gs.tint_enabled == 1 {
+        b.tint([gs.tint_r, gs.tint_g, gs.tint_b]);
+    }
+    true
+}
+
 #[allow(clippy::too_many_arguments)]
 pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut u8, _a5: i32, has_instance: i32, _a7: i32, _a8: i32) {
     if mesh.is_null() {
@@ -62,6 +109,8 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
     gr_start_instance(pos, orient, 1);
     lights_select_nearest(-1, &center, (*mesh).radius);
     lights_transform_selection();
+    let pixel = pixel_lights();
+    let normals_out = addr_of_mut!(NORMALS) as *mut V3;
 
     let skin_pos = addr_of_mut!(ca_skin_positions) as *mut V3;
     let skin_nrm = addr_of_mut!(ca_skin_normals) as *mut V3;
@@ -109,6 +158,9 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
                     continue;
                 }
                 *model.offset(j) = *model.offset(j - d);
+                if pixel {
+                    *normals_out.offset(j) = *normals_out.offset(j - d);
+                }
                 *skin_pos.offset(j) = *skin_pos.offset(j - d);
                 (*colors.offset(j))[3] = rd::<i32>(light, LD_UNK08) as u8;
                 let src = *colors.offset(j - d);
@@ -188,10 +240,14 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
                 if !ci.is_null() {
                     vector3_normalize(nn);
                 }
-                let c = colors.offset(j) as *mut u8;
-                lights_shade_vertices(c, c.add(1), c.add(2), model.offset(j), nn, true, false, CA_SHADE_UNUSED_255);
+                if pixel {
+                    *normals_out.offset(j) = *nn;
+                } else {
+                    let c = colors.offset(j) as *mut u8;
+                    lights_shade_vertices(c, c.add(1), c.add(2), model.offset(j), nn, true, false, CA_SHADE_UNUSED_255);
+                }
                 (*colors.offset(j))[3] = rd::<i32>(light, LD_UNK08) as u8;
-                if (*gs).tint_enabled == 1 {
+                if (*gs).tint_enabled == 1 && !pixel {
                     let cc = *colors.offset(j);
                     let mut grey = ((cc[0] as i32 + cc[1] as i32 + cc[2] as i32) as f64 * 0.75) as f32;
                     if grey < 0.0 {
@@ -260,7 +316,11 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
             }
             num_tris += 1;
         }
-        mesh_draw(num_tris * 3, max_index);
+        if pixel {
+            mesh_draw_pixel(num_tris * 3, max_index, Kind::Character);
+        } else {
+            mesh_draw(num_tris * 3, max_index);
+        }
 
         // The second (environment) pass: the same triangles with the effect's bitmap, the light's tint and alpha.
         if vfx_render_bitmap >= 0 {
@@ -272,7 +332,11 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
                     *colors.add(j) = [r, g, b, vfx_render_alpha];
                 }
             }
-            mesh_draw(num_tris * 3, max_index);
+            if pixel {
+                mesh_draw_pixel(num_tris * 3, max_index, Kind::Plain);
+            } else {
+                mesh_draw(num_tris * 3, max_index);
+            }
         }
     }
     lights_pop_selection();

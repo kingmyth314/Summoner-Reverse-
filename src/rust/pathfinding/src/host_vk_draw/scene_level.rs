@@ -8,6 +8,7 @@
 //! _wave_lobj) are called here too, by their C++ names.
 use super::draw::{self, PRIM_TRIANGLES};
 use super::ffi::*;
+use super::pixel_light::{self, Kind};
 use super::pure;
 use super::tcache;
 use crate::glue::cvtt;
@@ -33,6 +34,12 @@ static mut STAMP: [u32; 65536] = [0; 65536];
 static mut SLOT: [u16; 65536] = [0; 65536];
 static mut GEN: u32 = 0;
 
+// [Display] PixelLight: the place and normal of each element of the client arrays, whether the additive pass takes the light's red for all three
+// parts there, and the vertices as drawn then.
+static mut PLACES: [[V3; 2]; LEVELRENDER_MAX_POLY_VERTS] = [[V3 { x: 0.0, y: 0.0, z: 0.0 }; 2]; LEVELRENDER_MAX_POLY_VERTS];
+static mut GREY: [bool; LEVELRENDER_MAX_POLY_VERTS] = [false; LEVELRENDER_MAX_POLY_VERTS];
+static mut PIXEL_VERTS: [pixel_light::Vertex; LEVELRENDER_MAX_INDICES] = [pixel_light::Vertex::NONE; LEVELRENDER_MAX_INDICES];
+
 /// One element of the client arrays. Stage 1's coordinates only for the two-texture draws; zeros otherwise.
 #[inline(always)]
 unsafe fn level_vertex(i: usize, stage1: bool) -> VkVertex {
@@ -44,6 +51,95 @@ unsafe fn level_vertex(i: usize, stage1: bool) -> VkVertex {
         color: pure::level_color((*addr_of!(levelrender_gl_color_array))[i]),
         uv0: (*addr_of!(levelrender_gl_texcoords0))[i],
         uv1: if stage1 { (*addr_of!(levelrender_gl_texcoords1))[i] } else { [0.0; 4] },
+    }
+}
+
+/// `level_vertex` for the light per pixel; `Kind::Plain` is the pass of the texture and the lightmap.
+#[inline(always)]
+unsafe fn pixel_vertex(i: usize, kind: Kind) -> pixel_light::Vertex {
+    let v = level_vertex(i, true);
+    let [place, normal] = (*addr_of!(PLACES))[i];
+    let place = if kind == Kind::Plain { V3 { x: v.uv1[0], y: v.uv1[1], z: v.uv1[3] } } else { place };
+    let color = if kind == Kind::LevelAdd { (v.color & 0xff00_0000) | if (*addr_of!(GREY))[i] { 0xff } else { 0 } } else { v.color };
+    pixel_light::Vertex { x: v.x, y: v.y, z: v.z, color, uv0: [v.uv0[0], v.uv0[1], v.uv0[3]], place, normal }
+}
+
+/// The attached lights in the object's space into the draw's block. False: the setting is off.
+unsafe fn pixel_lights(l: *const Lobj, num_lights: u32, lights: *mut *mut c_void) -> bool {
+    if !pixel_light::on() {
+        return false;
+    }
+    let b = pixel_light::start(Kind::Level, [0.0; 3]);
+    for i in 0..num_lights as usize {
+        let a = &**(lights.add(i) as *mut *mut crate::levelrender::Light);
+        let k = a.intensity * 0.75; // levelrender_sum_point_lights' factor
+        // no range: full at every distance
+        let (inner, outer) = if a.has_range != 0 { (a.range_near, a.range_far) } else { (1e18, 2e18) };
+        if !b.push(&pixel_light::Light { pos: a.pos, inner, outer, rgb: [a.r * k, a.g * k, a.b * k], spot: None }) {
+            return false;
+        }
+    }
+    let (m, p) = (&(*l).orient, (*l).pos);
+    b.world([[m.r.x, m.u.x, m.f.x, p.x], [m.r.y, m.u.y, m.f.y, p.y], [m.r.z, m.u.z, m.f.z, p.z]]);
+    true
+}
+
+/// The mesh's vertex that vertex i has its place and light from.
+#[inline(always)]
+unsafe fn first_of(mesh: *const Geometry, i: usize) -> usize {
+    let mut i = i as isize;
+    loop {
+        let d = *(*mesh).vertex_dup.offset(i) as isize;
+        if d <= 0 {
+            return i as usize;
+        }
+        i -= d;
+    }
+}
+/// Place and normal of a corner of a clipped face: a corner of its own, or a new one between them.
+unsafe fn clipped_place(mesh: *const Geometry, verts: *const V3, view: *const V3, face: *const Face, gv: *const GrVertex) -> [V3; 2] {
+    let v = |k: usize| unsafe { (*face).v[k] as usize };
+    let of = |i: usize| unsafe {
+        let j = first_of(mesh, i);
+        [*verts.add(j), *(*mesh).normals.add(j)]
+    };
+    if (*gv).flags & 4 == 0 {
+        return of(v((*gv).index as usize));
+    }
+    let k = pixel_light::weights(*view.add(v(0)), *view.add(v(1)), *view.add(v(2)), (*gv).p);
+    let (a, b, c) = (of(v(0)), of(v(1)), of(v(2)));
+    [pixel_light::blend(k, a[0], b[0], c[0]), pixel_light::blend(k, a[1], b[1], c[1])]
+}
+
+/// glDrawArrays with the light per pixel (or without, by the same shaders: the passes of a face must meet at the same depth).
+unsafe fn draw_arrays_pixel(start: i32, n: i32, kind: Kind) {
+    let n = n.min(LEVELRENDER_MAX_INDICES as i32);
+    if n <= 0 {
+        return;
+    }
+    let verts = addr_of_mut!(PIXEL_VERTS) as *mut pixel_light::Vertex;
+    let idx = addr_of_mut!(IDX) as *mut u16;
+    for i in 0..n as usize {
+        *verts.add(i) = pixel_vertex(start as usize + i, kind);
+        *idx.add(i) = i as u16;
+    }
+    pixel_light::triangles(verts, n, idx, n, kind);
+}
+/// A batch of lightmapped faces: the texture with the lightmap, then, where a light reaches, the light added.
+unsafe fn draw_batch(start: i32, n: i32, light: bool, pixel: bool) {
+    if pixel {
+        draw_arrays_pixel(start, n, Kind::Plain);
+    } else {
+        draw_arrays(start, n, true);
+    }
+    if light {
+        draw::set_mode(gr_mode_level_alpha_add);
+        if pixel {
+            draw_arrays_pixel(start, n, Kind::LevelAdd);
+        } else {
+            draw_arrays(start, n, false);
+        }
+        draw::set_mode(gr_mode_lightmap_multitexture);
     }
 }
 
@@ -63,7 +159,7 @@ unsafe fn draw_arrays(start: i32, n: i32, stage1: bool) {
 }
 
 /// glDrawElements(GL_TRIANGLES, n, GL_UNSIGNED_SHORT, idx): only the elements the indices name are converted.
-unsafe fn draw_elements(src: *const u16, n: i32) {
+unsafe fn draw_elements(src: *const u16, n: i32, pixel: bool) {
     if n <= 0 {
         return;
     }
@@ -81,6 +177,14 @@ unsafe fn draw_elements(src: *const u16, n: i32) {
         &mut (*addr_of_mut!(IDX))[..n],
         &mut *addr_of_mut!(FIRST),
     );
+    if pixel {
+        let verts = addr_of_mut!(PIXEL_VERTS) as *mut pixel_light::Vertex;
+        for s in 0..nv {
+            *verts.add(s) = pixel_vertex((*addr_of!(FIRST))[s] as usize, Kind::Level);
+        }
+        pixel_light::triangles(verts, nv as i32, addr_of!(IDX) as *const u16, n as i32, Kind::Level);
+        return;
+    }
     let verts = addr_of_mut!(VERTS) as *mut VkVertex;
     for s in 0..nv {
         *verts.add(s) = level_vertex((*addr_of!(FIRST))[s] as usize, false);
@@ -205,6 +309,9 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
         alpha,
     };
     let lit = num_lights != 0;
+    let pixel = lit && gs.tint_enabled == 0 && pixel_lights(l, num_lights, lights);
+    let places = addr_of_mut!(PLACES) as *mut [V3; 2];
+    let grey = addr_of_mut!(GREY) as *mut bool;
     let view = addr_of_mut!(levelrender_view_verts) as *mut V3;
     let codes = addr_of_mut!(levelrender_gl_vert_lit) as *mut u8;
     let point = addr_of_mut!(levelrender_gl_vert_point_light) as *mut u8;
@@ -311,11 +418,8 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                 }
                 let bm = *face_bms.offset((*lf).lightmap() as isize);
                 if (bm != cur && count > start) || count + face_count > LEVELRENDER_GL_BATCH_LIMIT {
-                    draw_arrays(start, count - start, true);
+                    draw_batch(start, count - start, lit && lit_sum != 0, pixel);
                     if lit && lit_sum != 0 {
-                        draw::set_mode(gr_mode_level_alpha_add);
-                        draw_arrays(start, count - start, false);
-                        draw::set_mode(gr_mode_lightmap_multitexture);
                         cur = -1;
                     }
                     // The batch restarts only when three more vertices would pass the limit (D5804).
@@ -326,7 +430,11 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                     start = count;
                     lit_sum = 0;
                 }
-                if lit {
+                if pixel {
+                    // By the face, not by its corners: a light over the middle of a large one counts too.
+                    let v = |k: usize| unsafe { *verts.add((*face).v[k] as usize) };
+                    lit_sum += pixel_light::reaches(v(0), v(1), v(2)) as i32;
+                } else if lit {
                     lit_sum += *point.add((*face).v[0] as usize) as i32
                         + *point.add((*face).v[1] as usize) as i32
                         + *point.add((*face).v[2] as usize) as i32;
@@ -349,6 +457,10 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                         vp.z = depth((*gv).sw);
                         let cp = &mut *rgba.offset(at);
                         cp[3] = vw.fog_alpha((*gv).p.z);
+                        if pixel {
+                            *places.offset(at) = clipped_place(mesh, verts, view, face, gv);
+                            *grey.offset(at) = false;
+                        }
                         if lit {
                             cp[0] = (*gv).rgba[0];
                             cp[1] = (*gv).rgba[1];
@@ -369,6 +481,11 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                         vp.z = if far_fade_on { depth(far_fade((*view.add(v)).z)) } else { depth(pv.z) };
                         let cp = &mut *rgba.offset(at);
                         cp[3] = vw.fog_alpha((*view.add(v)).z);
+                        if pixel {
+                            let j = first_of(mesh, v);
+                            *places.offset(at) = [*verts.add(j), *(*mesh).normals.add(j)];
+                            *grey.offset(at) = true; // as the next lines
+                        }
                         if lit {
                             // The original's: all three bytes from the red component (D5804).
                             let r = cvtt(w((*colors.add(v)).x) * 255.0) as u8;
@@ -385,11 +502,8 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                 count += face_count;
             }
             if count > start {
-                draw_arrays(start, count - start, true);
+                draw_batch(start, count - start, lit && lit_sum != 0, pixel);
                 if lit && lit_sum != 0 {
-                    draw::set_mode(gr_mode_level_alpha_add);
-                    draw_arrays(start, count - start, false);
-                    draw::set_mode(gr_mode_lightmap_multitexture);
                     cur = -1;
                 }
                 start = count;
@@ -420,6 +534,10 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
         while i < vbase + grp.num_vertices as isize {
             let dd = *(*mesh).vertex_dup.offset(i) as isize;
             let vp = pos.offset(i);
+            if pixel {
+                let j = first_of(mesh, i as usize);
+                *places.offset(i) = [*verts.add(j), *(*mesh).normals.add(j)];
+            }
             if dd >= 0 {
                 *view.offset(i) = *view.offset(i - dd);
                 *codes.offset(i) = *codes.offset(i - dd);
@@ -433,7 +551,7 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                 *vp = *vp.offset(-dd);
             } else {
                 // The light count is not kept on this path (the vertex colours are).
-                if lit {
+                if lit && !pixel {
                     levelrender_sum_point_lights(colors.offset(i), verts.offset(i), (*mesh).normals.offset(i), num_lights as i32, lights);
                 }
                 *vp = vw.to_view(*verts.offset(i));
@@ -468,7 +586,7 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                 cp[0] = cvtt(w(s) * w(gs.tint_r)) as u8;
                 cp[1] = cvtt(w(s) * w(gs.tint_g)) as u8;
                 cp[2] = cvtt(w(s) * w(gs.tint_b)) as u8;
-            } else if lit {
+            } else if lit && !pixel {
                 let cl = *colors.offset(i);
                 let br = |b: u8, x: f32| {
                     let col = (b as i32).wrapping_sub(cvtt(w(x) * -255.0));
@@ -504,7 +622,7 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
             if c0 | c1 | c2 != 0 {
                 n = 3;
                 clip = levelrender_face_vertex_colors(
-                    l, face, lf as usize as i32, null_mut(), codes, view, &mut n, colors, num_lights as i32,
+                    l, face, lf as usize as i32, null_mut(), codes, view, &mut n, colors, if pixel { 0 } else { num_lights as i32 },
                 );
                 if n < 3 {
                     continue;
@@ -526,6 +644,9 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
                         cp[0] = (*gv).rgba[0];
                         cp[1] = (*gv).rgba[1];
                         cp[2] = (*gv).rgba[2];
+                        if pixel {
+                            *places.offset(at) = clipped_place(mesh, verts, view, face, gv);
+                        }
                         *tc0.offset(at) = [(*gv).u * (*gv).sw, (*gv).v * (*gv).sw, 0.0, (*gv).sw];
                     } else {
                         *ip.offset(k) = (*face).v[(*gv).index as usize];
@@ -539,6 +660,6 @@ pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mu
         }
         vbase += grp.num_vertices as isize;
         face_base += grp.num_faces as isize;
-        draw_elements(addr_of!(levelrender_gl_indices) as *const u16, num_idx);
+        draw_elements(addr_of!(levelrender_gl_indices) as *const u16, num_idx, pixel);
     }
 }

@@ -327,6 +327,7 @@ extern "C" {
     // vk_b: vk_draw.cpp
     pub fn vk_draw_init() -> bool;
     pub fn vk_draw_close();
+    pub fn vk_draw_ring_usage() -> vk::BufferUsageFlags;
     pub fn vk_draw_set_samples() -> bool;
     pub fn vk_draw_frame_start();
     pub fn vk_pack_color(rgba: *const u8) -> u32;
