@@ -23,6 +23,8 @@ static mut SHIFT: c_int = -1; // x; -1 = not known yet
 static mut SHIFT_Y: c_int = 0;
 static mut CENTER_MENUS: c_int = 0;
 static mut NO_SHIFT: c_int = 0;
+/// `unshifted` runs.
+static mut UNSHIFTED: bool = false;
 static mut CLIP_DX: c_int = 0;
 static mut CLIP_DY: c_int = 0;
 /// The size the interface asked for with its clip (play_space: the visible part is smaller).
@@ -66,10 +68,19 @@ unsafe fn st() -> Ws {
 
 /// The shift of the interface now: of its part in play's space (play_space.rs, InterfaceScale above 100), else ws_dx / ws_dy.
 unsafe fn dx() -> c_int {
-    if play_space::on() { play_space::now().0 } else { st().dx() }
+    if play_space::on() { play_space::now().0 } else if UNSHIFTED { 0 } else { st().dx() }
 }
 unsafe fn dy() -> c_int {
-    if play_space::on() { play_space::now().1 } else { st().dy() }
+    if play_space::on() { play_space::now().1 } else if UNSHIFTED { 0 } else { st().dy() }
+}
+
+/// Runs `f`, which draws with the interface's calls at places of the 3D view (the world map's labels): they get no shift. Without this the labels stood
+/// beside their towns on every screen wider than 4:3 or taller than 768 lines.
+pub unsafe fn unshifted<R>(f: impl FnOnce() -> R) -> R {
+    let was = core::mem::replace(&mut *(&raw mut UNSHIFTED), true);
+    let r = f();
+    UNSHIFTED = was;
+    r
 }
 
 /// What is measured once, measured in the game's own space: before play_space changes it for the first time.
@@ -93,13 +104,13 @@ unsafe fn draw_dx() -> c_int {
     if play_space::on() {
         return if exp_ws_clip_shifted != 0 { dx() - CLIP_DX } else { dx() };
     }
-    if exp_ws_clip_shifted != 0 { 0 } else { st().dx() }
+    if exp_ws_clip_shifted != 0 { 0 } else { dx() }
 }
 unsafe fn draw_dy() -> c_int {
     if play_space::on() {
         return if exp_ws_clip_shifted != 0 { dy() - CLIP_DY } else { dy() };
     }
-    if exp_ws_clip_shifted != 0 { 0 } else { st().dy() }
+    if exp_ws_clip_shifted != 0 { 0 } else { dy() }
 }
 
 /// The shift of the interface's drawing now, for our own drawing with calls that have no `ui_gr_` form (round 20: scaled texts).

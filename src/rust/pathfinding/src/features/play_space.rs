@@ -22,6 +22,12 @@ pub fn most_percent(w: c_int, h: c_int) -> c_int {
     ((w * 100 + LAYOUT_W / 2) / LAYOUT_W).clamp(100, MOST)
 }
 
+/// How much further than the 1024x768 layout's its right and bottom border are on a screen of w x h (play's space is lower than the layout). The smaller
+/// layouts (`resolution_index` 0 and 1) belong to screens of their own size.
+pub fn past_layout(w: c_int, h: c_int, resolution_index: c_int) -> [c_int; 2] {
+    if resolution_index == 2 { [w - LAYOUT_W, h - LAYOUT_H] } else { [0, 0] }
+}
+
 /// The coordinate space of play for a game of w x h with the interface at `percent` (no more than `most_percent`): the same shape, never narrower than the
 /// layout. Of the heights next to the wanted one it takes the one whose shape is nearest the game's.
 pub fn play_size(w: c_int, h: c_int, percent: c_int) -> (c_int, c_int) {
@@ -243,7 +249,7 @@ mod game {
     #[inline(always)]
     pub unsafe fn placed<R>(p: Place, f: impl FnOnce() -> R) -> R {
         if !IN_PLAY {
-            return f();
+            return if matches!(p, Place::World) { widescreen::unshifted(f) } else { f() };
         }
         let (was, change, tip) = (NOW, CHANGES, ui_tooltip_visible);
         move_to(shift(p, PLAY.0, PLAY.1));
@@ -276,9 +282,9 @@ mod game {
         Place::Shift(TIP.0, TIP.1)
     }
 
-    /// The world map's label border (the layout's 1024x768) reaches this much further in play's space.
+    /// The world map's label border (the layout's 1024x768) reaches this much further on this screen.
     pub unsafe fn border_more() -> [c_int; 2] {
-        if IN_PLAY { [PLAY.0 - LAYOUT_W, PLAY.1 - LAYOUT_H] } else { [0, 0] }
+        super::past_layout(gr_screen.max_w, gr_screen.max_h, resolution_index)
     }
 }
 
@@ -347,6 +353,15 @@ mod tests {
         assert_eq!(shift(Place::Box { y: 218, h: 332 }, 1228, 700).1, -34); // there is room: the middle
         assert_eq!(shift(Place::World, 1138, 640), (0, 0));
         assert_eq!(shift(Place::Above { y: 96, h: 100, hud: HUD }, 1024, 576), (0, 0)); // fits where it is
+    }
+
+    #[test]
+    fn the_world_maps_border_is_the_screens() {
+        assert_eq!(past_layout(1024, 768, 2), [0, 0]); // 4:3: as the game had it
+        assert_eq!(past_layout(1366, 768, 2), [342, 0]);
+        assert_eq!(past_layout(1820, 1024, 2), [796, 256]);
+        assert_eq!(past_layout(1028, 578, 2), [4, -190]);
+        assert_eq!((past_layout(640, 480, 0), past_layout(800, 600, 1)), ([0, 0], [0, 0]));
     }
 
     #[test]
