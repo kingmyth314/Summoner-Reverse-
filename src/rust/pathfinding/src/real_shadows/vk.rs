@@ -285,8 +285,8 @@ unsafe fn pipeline(vert: &[u32], frag: Option<&[u32]>) -> vk::Pipeline {
     let vp = vk::PipelineViewportStateCreateInfo { viewport_count: 1, scissor_count: 1, ..Default::default() };
     let rs = vk::PipelineRasterizationStateCreateInfo {
         polygon_mode: vk::PolygonMode::FILL,
-        // The box: only its far sides, so each pixel is drawn once wherever the viewer is.
-        cull_mode: if map { vk::CullModeFlags::NONE } else { vk::CullModeFlags::FRONT },
+        // The box: only its far sides, so each pixel is drawn once wherever the viewer is (math.rs tests which these are).
+        cull_mode: if map { vk::CullModeFlags::NONE } else { vk::CullModeFlags::BACK },
         front_face: vk::FrontFace::COUNTER_CLOCKWISE,
         line_width: 1.0,
         ..Default::default()

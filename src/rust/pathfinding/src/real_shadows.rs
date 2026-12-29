@@ -42,6 +42,17 @@ mod light;
 mod vk;
 #[cfg(not(test))]
 pub use game::*;
+/// For host_vk_device, which the tests compile too.
+#[cfg(test)]
+mod no_game {
+    pub unsafe fn wants_depth() -> bool {
+        false
+    }
+    pub unsafe fn close() {}
+    pub unsafe fn frame_done() {}
+}
+#[cfg(test)]
+pub use no_game::*;
 
 #[cfg(not(test))]
 mod game {
@@ -191,7 +202,9 @@ mod game {
             }
             // The body: this frame's when it is drawn already, else the frame's before. What it holds is always drawn before.
             let of = |m: &Meshes, now: bool, body: bool| -> Vec<(bool, usize)> {
-                m.draws.iter().enumerate().filter(|(_, d)| d.owner == c.c && d.body == body).map(|(i, _)| (now, i)).collect()
+                // Not from where it stood before a level change or a jump: a character is not that fast.
+                let here = |p: V| math::dot(math::sub(p, c.pos), math::sub(p, c.pos)) < 9.0;
+                m.draws.iter().enumerate().filter(|(_, d)| d.owner == c.c && d.body == body && (now || here(d.pos))).map(|(i, _)| (now, i)).collect()
             };
             let mut draws = of(&st.now, true, true);
             if draws.is_empty() {

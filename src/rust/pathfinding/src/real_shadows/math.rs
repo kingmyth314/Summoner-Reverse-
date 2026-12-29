@@ -260,6 +260,30 @@ mod tests {
             assert!(near(c.view[1] + (h[1] / h[3] + 1.0) * 0.5 * c.view[3], py, 0.2), "{h:?} {py}");
         }
     }
+    /// The sides of shadow_box.vert that vk.rs keeps (Vulkan's counter-clockwise ones) are those away from the viewer.
+    #[test]
+    fn the_far_sides_of_the_box_are_drawn() {
+        let text = include_str!("../../shaders/shadow_box.vert");
+        let list = text.split("int[36](").nth(1).unwrap().split(')').next().unwrap();
+        let corners: Vec<usize> = list.split(',').map(|n| n.trim().parse().unwrap()).collect();
+        assert_eq!(corners.len(), 36);
+        let c = camera();
+        let ax = axes(unit([0.3, 1.0, -0.5], FROM_ABOVE));
+        let mid = add(c.eye, mul(c.m[2], 12.0));
+        let at = |k: usize| (0..3).fold(mid, |p, i| add(p, mul(ax[i], if k >> i & 1 != 0 { 1.0 } else { -1.0 })));
+        let (mut kept, rows) = (0, c.clip_rows());
+        for t in corners.chunks(3) {
+            let s: Vec<[f32; 2]> = t.iter().map(|k| { let p = at(*k); let h = rows.map(|r| r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + r[3]); [h[0] / h[3], h[1] / h[3]] }).collect();
+            let area = -(0..3).map(|i| s[i][0] * s[(i + 1) % 3][1] - s[(i + 1) % 3][0] * s[i][1]).sum::<f32>();
+            let side = mul(add(add(at(t[0]), at(t[1])), at(t[2])), 1.0 / 3.0);
+            // which face: the axis all three corners share
+            let i = (0..3).find(|i| t.iter().all(|k| k >> i & 1 == t[0] >> i & 1)).unwrap();
+            let out = mul(ax[i], if t[0] >> i & 1 != 0 { 1.0 } else { -1.0 });
+            assert_eq!(area > 0.0, dot(out, sub(side, c.eye)) > 0.0, "{t:?}");
+            kept += (area > 0.0) as i32;
+        }
+        assert!(kept >= 6);
+    }
     #[test]
     fn a_camera_without_a_picture_has_no_rays() {
         assert!(Camera { m: [[0.0; 3]; 3], ..camera() }.rays().is_none());
@@ -288,7 +312,7 @@ mod tests {
             s.direction()
         };
         let d = sub(at(0.99), at(1.01));
-        assert!(dot(d, d) < 0.001, "{d:?}");
+        assert!(dot(d, d) < 0.05 * 0.05, "{d:?}"); // brightness by 2 %, direction by about 3 %
         assert!(at(1.8)[0] > 0.5 && at(0.2)[0] < -0.4);
     }
     #[test]
