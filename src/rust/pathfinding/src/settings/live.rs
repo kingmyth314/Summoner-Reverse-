@@ -22,6 +22,8 @@ pub struct State {
     pub fov: f32,
     pub scale: f32,
     pub sharpness: f32,
+    /// AnisotropicFilter (OpenGL only; Vulkan's is made at the start).
+    pub filter: i32,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -34,9 +36,10 @@ enum What {
     Fov,
     Scale,
     Sharpness,
+    Filter,
 }
 
-const KEYS: [(&str, What); 8] = [
+const KEYS: [(&str, What); 9] = [
     ("Display.Mode", What::Mode),
     ("Display.WindowWidth", What::Width),
     ("Display.WindowHeight", What::Height),
@@ -45,6 +48,7 @@ const KEYS: [(&str, What); 8] = [
     ("Display.FieldOfView", What::Fov),
     ("Display.RenderScale", What::Scale),
     ("Display.FsrSharpness", What::Sharpness),
+    ("Display.AnisotropicFilter", What::Filter),
 ];
 
 fn what(key: &str) -> Option<What> {
@@ -67,6 +71,7 @@ fn plan(old: &State, changes: &[(&str, &str)]) -> Result<State, String> {
             What::Fov => s.fov = atof(b) as f32,
             What::Scale => s.scale = crate::host_vk_device::device::render_scale(if b.is_empty() { 1.0 } else { atof(b) }),
             What::Sharpness => s.sharpness = crate::host_vk_device::post::fsr_sharpness(if b.is_empty() { 0.2 } else { atof(b) }),
+            What::Filter => s.filter = crate::texture_filter::level(atoi(b)),
         }
     }
     if s.w <= 0 || s.h <= 0 {
@@ -85,7 +90,7 @@ trait Game {
     fn vsync(&mut self, on: bool) -> bool;
     /// Vulkan: a new swapchain for the window as it is.
     fn remake(&mut self, s: &State) -> bool;
-    /// What cannot fail: the cap, the field of view, the sharpness.
+    /// What cannot fail: the cap, the field of view, the sharpness, OpenGL's texture filter.
     fn rest(&mut self, s: &State);
 }
 
@@ -117,6 +122,8 @@ fn run(g: &mut dyn Game, changes: &[(&str, &str)]) -> Result<(), String> {
     let mut new = plan(&old, changes)?;
     if !g.vulkan() {
         (new.scale, new.sharpness) = (old.scale, old.sharpness); // nothing to do under OpenGL, now or after a restart
+    } else if new.filter != old.filter {
+        return Err("under Vulkan the texture filter needs a restart".into());
     }
     if new == old {
         return Ok(());
@@ -139,13 +146,14 @@ mod real {
     use crate::features::display as feat;
     use crate::host_display::display;
     use crate::host_vk_device::{device, post};
+    use crate::texture_filter;
 
     impl Game for Real {
         fn now(&self) -> State {
             unsafe {
                 let (borderless, w, h) = display::live_window();
                 let (cap, fov, vsync) = feat::live_now();
-                State { borderless, w, h, vsync, cap, fov, scale: device::live_scale_now(), sharpness: post::live_sharpness(None) }
+                State { borderless, w, h, vsync, cap, fov, scale: device::live_scale_now(), sharpness: post::live_sharpness(None), filter: texture_filter::wanted() }
             }
         }
         fn vulkan(&self) -> bool {
@@ -167,6 +175,9 @@ mod real {
             unsafe {
                 feat::live_cap_and_fov(s.cap, s.fov);
                 post::live_sharpness(Some(s.sharpness));
+                if s.filter != texture_filter::wanted() {
+                    texture_filter::set_live(s.filter);
+                }
             }
         }
     }
@@ -177,6 +188,7 @@ mod real {
     pub unsafe fn can_apply(key: &str) -> bool {
         match what(key) {
             Some(What::Mode | What::Width | What::Height) => display::live_window_ok(),
+            Some(What::Filter) => !display::live_vulkan(),
             w => w.is_some(),
         }
     }
@@ -194,8 +206,8 @@ mod real {
         let s = Real.now();
         let (cw, ch) = display::live_client();
         let (interval, dt, vfov) = feat::live_measured();
-        let mut t = format!("{} {}x{} client {cw}x{ch} vsync {} interval {interval} cap {} dt {dt:.6} fov {} vfov {vfov:.4}",
-                            if s.borderless { "borderless" } else { "window" }, s.w, s.h, s.vsync as i32, s.cap, s.fov);
+        let mut t = format!("{} {}x{} client {cw}x{ch} vsync {} interval {interval} cap {} dt {dt:.6} fov {} vfov {vfov:.4} filter {}",
+                            if s.borderless { "borderless" } else { "window" }, s.w, s.h, s.vsync as i32, s.cap, s.fov, s.filter);
         if Real.vulkan() {
             let (w, h, tw, th, mode, errors) = device::live_measured();
             t += &format!(" | swapchain {w}x{h} target {tw}x{th} scale {} sharpness {} mode {mode} validation {errors}", s.scale, s.sharpness);
@@ -231,7 +243,7 @@ pub unsafe fn describe() -> String {
 mod tests {
     use super::*;
 
-    const START: State = State { borderless: false, w: 1280, h: 960, vsync: false, cap: 0, fov: 0.0, scale: 1.0, sharpness: 0.2 };
+    const START: State = State { borderless: false, w: 1280, h: 960, vsync: false, cap: 0, fov: 0.0, scale: 1.0, sharpness: 0.2, filter: 0 };
 
     struct Fake {
         s: State,
@@ -271,7 +283,7 @@ mod tests {
             self.fail_remakes < 0
         }
         fn rest(&mut self, s: &State) {
-            (self.s.cap, self.s.fov, self.s.sharpness) = (s.cap, s.fov, s.sharpness);
+            (self.s.cap, self.s.fov, self.s.sharpness, self.s.filter) = (s.cap, s.fov, s.sharpness, s.filter);
         }
     }
     fn fake(vulkan: bool) -> Fake {
@@ -288,7 +300,7 @@ mod tests {
             let mut g = fake(vulkan);
             run(&mut g, &NEW).unwrap();
             let (scale, sharpness) = if vulkan { (0.5, 2.0) } else { (1.0, 0.2) };
-            assert_eq!(g.s, State { borderless: true, w: 800, h: 600, vsync: true, cap: 60, fov: 90.5, scale, sharpness });
+            assert_eq!(g.s, State { borderless: true, w: 800, h: 600, vsync: true, cap: 60, fov: 90.5, scale, sharpness, filter: 0 });
             run(&mut g, &OLD).unwrap();
             assert_eq!(g.s, START);
             assert_eq!((g.windows, g.remakes), (2, if vulkan { 2 } else { 0 }));
@@ -322,6 +334,18 @@ mod tests {
         assert!(run(&mut g, &NEW).is_err());
         assert_eq!((g.s, g.windows, g.remakes), (START, 0, 0));
         run(&mut g, &[("Experimental.FrameRateCap", "60")]).unwrap(); // the rest works in exclusive full screen
+    }
+
+    #[test]
+    fn the_texture_filter() {
+        let mut g = fake(false);
+        for (text, n) in [("16", 16), ("5", 4), ("", 0)] {
+            run(&mut g, &[("Display.AnisotropicFilter", text)]).unwrap();
+            assert_eq!(g.s, State { filter: n, ..START });
+        }
+        let mut g = fake(true);
+        assert!(run(&mut g, &[("Experimental.FrameRateCap", "60"), ("Display.AnisotropicFilter", "4")]).is_err());
+        assert_eq!((g.s, g.remakes), (START, 0));
     }
 
     #[test]

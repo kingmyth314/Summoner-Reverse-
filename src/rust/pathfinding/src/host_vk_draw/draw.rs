@@ -206,9 +206,17 @@ pub unsafe fn init() -> bool {
         address_mode_w: vk::SamplerAddressMode::REPEAT,
         ..Default::default()
     };
+    // [Display] AnisotropicFilter: the repeating sampler alone (texture_filter.rs).
+    let filter = crate::host_vk_device::device::anisotropy();
+    if filter > 0 {
+        si.anisotropy_enable = vk::TRUE;
+        si.max_anisotropy = filter as f32;
+    }
     if vkf!(vkCreateSampler)(dev(), &si, null(), &mut (*dd).samplers[0]) != vk::Result::SUCCESS {
         return false;
     }
+    si.anisotropy_enable = vk::FALSE;
+    si.max_anisotropy = 0.0;
     // GL_CLAMP: coordinates clamped to [0, 1], linear filtering at the edge takes in the border colour (0, 0, 0, 0).
     si.address_mode_u = vk::SamplerAddressMode::CLAMP_TO_BORDER;
     si.address_mode_v = vk::SamplerAddressMode::CLAMP_TO_BORDER;
