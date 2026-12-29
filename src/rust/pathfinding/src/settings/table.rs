@@ -378,7 +378,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 74] = [
+static SINGLES: [&Setting; 75] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
@@ -459,7 +459,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 103);
+        assert_eq!(seen.len(), 104);
     }
 
     #[test]
