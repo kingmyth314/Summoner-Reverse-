@@ -45,9 +45,10 @@ feature is asked for only when the setting is on, so that off creates the device
 - The settings page by posted keys and a click on Save, at 1280x720: applies at once under OpenGL, asks for a restart under Vulkan. The row fits at 640x480.
 - `settings-keys` and `settings-mouse` show other pictures on the Display page than the base (one more row); their state traces are the same.
 - Planted faults, both caught: a call made while off (GlTrace), the sampler without the device feature (validation).
-- Frame time in Liangshan at 1366x768, 3 runs each, off and on (16): OpenGL 1.21 and 1.31 ms; Vulkan 1.61 and 1.29 ms; Vulkan with `RenderScale=2` and
-  `Antialiasing=4` 7.58 and 7.33 ms. **Not reliable**: other builds were running the whole time (the tool says so), and the spread (0.33 ms, 2.6 ms) is as large
-  as the differences. No cost shows above it. To be measured again on a quiet machine with `tools/frame-time.mjs`.
+- Frame time in Liangshan at 1366x768, medians of 3 runs each, off and on (16), no build running: Vulkan 1.45 and 2.02 ms, OpenGL 1.35 and
+  1.20 ms, Vulkan with `RenderScale=2` and `Antialiasing=4` 9.78 and 9.60 ms. No cost shows above the spread, but the spread was wide (2.6, 2.7 and
+  1.5 ms), because other games were running at the time: a cost of some tenths of a millisecond would not have been seen. To be measured again on
+  a quiet machine with `tools/frame-time.mjs`.
 
 **Unknown**: other makers' graphics chips; a driver without the extension (only the unit tests play that).
 
