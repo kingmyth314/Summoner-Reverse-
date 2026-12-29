@@ -284,10 +284,12 @@ pub struct Picture {
 const SCALES: [f32; 4] = [1.0, 0.92, 0.84, 0.76];
 const COLUMN_HEADS: [&[u8]; 3] = [b"This", b"Worn", b"Change"];
 
+/// `largest`: the size to try first (text_size.rs), smaller by eighths down to 1.0 and then as `SCALES`.
 /// `measure`: the width of a text at the game's size; `fh`: the height of a line at that size.
-pub fn picture(c: &Comparison, area: Rect, fh: i32, measure: &dyn Fn(&[u8]) -> i32) -> Picture {
+pub fn picture(c: &Comparison, area: Rect, fh: i32, measure: &dyn Fn(&[u8]) -> i32, largest: f32) -> Picture {
     let mut last = None;
-    for scale in SCALES {
+    let larger = (0..8).map(|i| largest - i as f32 * 0.125).take_while(|&s| s > 1.0);
+    for scale in larger.chain(SCALES) {
         let p = at_scale(c, area, fh, measure, scale);
         if p.cut == 0 && p.dropped == 0 {
             return p;
@@ -581,7 +583,7 @@ mod game {
         let Some(c) = build(who.cast(), item.cast()) else { return 0 };
         let h = [480, 600, 768][(resolution_index as usize).min(2)];
         let (up, area) = make_room(win, h);
-        let p = picture(&c, area, gr_get_font_height(-1), &|s| measure(s));
+        let p = picture(&c, area, gr_get_font_height(-1), &|s| measure(s), crate::text_size::factor());
         if p.cut + p.dropped > 0 {
             let s = format!("item comparison: {} texts cut, {} rows left out\0", p.cut, p.dropped);
             crate::features::sys::exp_log_text(c"%s".as_ptr(), s.as_ptr());

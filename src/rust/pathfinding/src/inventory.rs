@@ -2427,6 +2427,11 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_load_bitmaps() {
     POPUP_DY = 0; // load_buttons has put them back
 }
 
+/// The lines of the item window's text that show at once (text_size.rs: fewer larger ones in the same frame).
+unsafe fn popup_page() -> i32 {
+    crate::text_size::lines(t1(addr_of!(item_info_popup_page_size) as *const i32, ri()))
+}
+
 /// How far the item window stands from the original's place, to make room for the comparison under it (item_compare.rs; 0 with the setting off).
 static mut POPUP_DY: i32 = 0;
 unsafe fn popup_move(dy: i32) {
@@ -2474,7 +2479,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_setup() {
 pub unsafe extern "C" fn rs_inventory_item_info_popup_update_scrollbar() {
     count(C_IP_UPDATE_SCROLLBAR);
     let r = ri();
-    let page = t1(addr_of!(item_info_popup_page_size) as *const i32, r);
+    let page = popup_page();
     if item_info_popup_line_count <= page {
         item_info_popup_scrollbar_visible = false;
         (*pbtn(1)).flags |= 4;
@@ -2590,7 +2595,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_page_up() {
     count(C_IP_PAGE_UP);
     if item_info_popup_scroll_pos > 0 {
         item_info_popup_scroll_pos =
-            item_info_popup_scroll_pos.wrapping_sub(t1(addr_of!(item_info_popup_page_size) as *const i32, ri()));
+            item_info_popup_scroll_pos.wrapping_sub(popup_page());
         item_info_popup_scroll_pos &= ((item_info_popup_scroll_pos <= 0) as i32).wrapping_sub(1);
         rs_inventory_item_info_popup_update_scrollbar();
     }
@@ -2600,7 +2605,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_page_up() {
 pub unsafe extern "C" fn rs_inventory_item_info_popup_page_down() {
     count(C_IP_PAGE_DOWN);
     let mut pos = item_info_popup_scroll_pos;
-    let page = t1(addr_of!(item_info_popup_page_size) as *const i32, ri());
+    let page = popup_page();
     let mut last = item_info_popup_line_count.wrapping_sub(page);
     if pos < last {
         pos = pos.wrapping_add(page);
@@ -2659,7 +2664,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_scroll_up() {
 pub unsafe extern "C" fn rs_inventory_item_info_popup_scroll_down() {
     count(C_IP_SCROLL_DOWN);
     if item_info_popup_scroll_pos
-        < item_info_popup_line_count.wrapping_sub(t1(addr_of!(item_info_popup_page_size) as *const i32, ri()))
+        < item_info_popup_line_count.wrapping_sub(popup_page())
     {
         item_info_popup_scroll_pos += 1;
         rs_inventory_item_info_popup_update_scrollbar();
@@ -2702,7 +2707,7 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_drag_scrollbar() {
         .wrapping_add(game_mouse_y.wrapping_sub(t2(track, r, 1) + POPUP_DY).wrapping_sub(item_info_popup_drag_start_y));
     let mut pos = drag_pos(offset, t1(addr_of!(item_info_popup_scrollbar_track_h) as *const i32, r), item_info_popup_line_count);
     pos = core::cmp::max(pos, 0);
-    let mut last = item_info_popup_line_count.wrapping_sub(t1(addr_of!(item_info_popup_page_size) as *const i32, r));
+    let mut last = item_info_popup_line_count.wrapping_sub(popup_page());
     if pos < last {
         last = pos;
     }
@@ -2742,15 +2747,27 @@ pub unsafe extern "C" fn rs_inventory_item_info_popup_draw_title() {
     inventory_cb_item_get_display_name(name.as_mut_ptr(), (*item_info_popup_item).type_);
     inventory_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut c_void);
     let tp = addr_of!(item_info_popup_title_pos) as *const [i32; 2];
+    if crate::text_size::on() {
+        // beside "Name:" up to the frame of the picture's right side, in the middle of the original's line
+        let (x, y, win) = (t2(tp, ri(), 0), t2(tp, ri(), 1) + POPUP_DY, pbtn(0));
+        let (mut nw, mut nh, mut sh) = (0i32, 0i32, 0i32);
+        inventory_cb_gr_get_string_size(&mut nw, &mut nh, name.as_ptr(), -1, -1);
+        let _size = crate::text_size::Scope::at(crate::text_size::fit(nw, (*win).x + (*win).w * 19 / 20 - x, crate::text_size::factor()));
+        inventory_cb_gr_get_string_size(&mut nw, &mut sh, name.as_ptr(), -1, -1);
+        inventory_cb_gr_string(x, y - (sh - nh) / 2, name.as_ptr(), -1, gr_string_mode);
+        return;
+    }
     inventory_cb_gr_string(t2(tp, ri(), 0), t2(tp, ri(), 1) + POPUP_DY, name.as_ptr(), -1, gr_string_mode);
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_inventory_item_info_popup_draw_text() {
     count(C_IP_DRAW_TEXT);
+    let page = popup_page();
+    let _size = crate::text_size::Scope::enter();
     let (mut cx, mut cy, mut cw, mut ch) = (0i32, 0i32, 0i32, 0i32);
     let fh = inventory_cb_gr_get_font_height(-1);
-    let h = inventory_cb_gr_get_font_height(-1).wrapping_mul(t1(addr_of!(item_info_popup_page_size) as *const i32, ri()));
+    let h = inventory_cb_gr_get_font_height(-1).wrapping_mul(page);
     let y = item_info_popup_scroll_pos.wrapping_mul(fh).wrapping_neg();
     inventory_cb_gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
     let tp = addr_of!(item_info_popup_text_pos) as *const [i32; 2];

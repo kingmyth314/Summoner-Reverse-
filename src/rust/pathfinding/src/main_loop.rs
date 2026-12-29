@@ -838,6 +838,7 @@ unsafe fn game_init() {
     *d.font_small = rs_main_loop_cb_gr_load_font(cs!("font-small.vf"), 9);
     rs_main_loop_cb_console_set_font(*d.font_small);
     *d.font_bones_small = rs_main_loop_cb_gr_load_font(cs!("SumBones-small.vf"), -1);
+    crate::text_size::init(*d.resolution_index, |name| rs_main_loop_cb_gr_load_font(name, -1)); // [Display] TextSize
     rs_main_loop_cb_gr_fade_in(0);
     rs_main_loop_cb_gameplay_load_cursors();
     rs_main_loop_cb_effect_stream_init();

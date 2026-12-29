@@ -972,6 +972,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_tooltip_draw() {
         ui_tooltip_text_w + ui_tooltip_pad_left + ui_tooltip_pad_right + 2,
         ui_tooltip_text_h + ui_tooltip_pad_top + ui_tooltip_pad_bottom + 2,
     );
+    let _size = crate::text_size::Scope::enter();
     ui_core_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut u8);
     ui_core_cb_gr_string(ui_tooltip_x + ui_tooltip_pad_left + 1, ui_tooltip_y + ui_tooltip_pad_top + 1,
                          addr_of!(ui_tooltip_text) as *const c_char, -1, gr_string_mode);
@@ -985,7 +986,13 @@ pub unsafe extern "C" fn rs_ui_core_hud_draw_message() {
     let (mut cx, mut cy, mut cw, mut ch) = (0i32, 0i32, 0i32, 0i32);
     let (mut tw, mut th) = (0i32, 0i32);
     ui_core_cb_gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
-    ui_core_cb_gr_get_string_size(&mut tw, &mut th, addr_of!(hud_message_text) as *const c_char, -1, -1);
+    let _size = crate::text_size::Scope::enter();
+    let mut text = [0 as c_char; 0x100];
+    if crate::text_size::on() {
+        c_ncpy(text.as_mut_ptr(), addr_of!(hud_message_text) as *const c_char, core::mem::size_of_val(&*addr_of!(hud_message_text)).min(0xff));
+        crate::text_size::wrap_c(text.as_mut_ptr(), cw - 2 * t1(addr_of!(hud_message_y)));
+    }
+    ui_core_cb_gr_get_string_size(&mut tw, &mut th, if crate::text_size::on() { text.as_ptr() } else { addr_of!(hud_message_text) as *const c_char }, -1, -1);
     let alpha = message_alpha(ui_core_cb_gametimer_remaining(addr_of_mut!(hud_message_timer)));
     let mut c = ui_color_text_box_bg;
     c[3] = faded_alpha(c[3], alpha);
@@ -994,6 +1001,18 @@ pub unsafe extern "C" fn rs_ui_core_hud_draw_message() {
     c = ui_color_text;
     c[3] = faded_alpha(c[3], alpha);
     ui_core_cb_gr_set_color_ptr(c.as_mut_ptr());
+    if crate::text_size::on() {
+        // each line in the middle, as the one line of the original
+        let line_h = ui_core_cb_gr_get_font_height(-1);
+        let n = c_len(text.as_ptr()) as usize;
+        for (i, line) in text[..n].split_mut(|&c| c == b'\n' as c_char).enumerate() {
+            let mut one = [0 as c_char; 0x100];
+            one[..line.len()].copy_from_slice(line);
+            ui_core_cb_gr_get_string_size(&mut tw, &mut th, one.as_ptr(), -1, -1);
+            ui_core_cb_gr_string((cw - tw) / 2, t1(addr_of!(hud_message_y)) + i as i32 * line_h, one.as_ptr(), -1, gr_string_mode);
+        }
+        return;
+    }
     ui_core_cb_gr_string((cw - tw) / 2, t1(addr_of!(hud_message_y)), addr_of!(hud_message_text) as *const c_char, -1,
                          gr_string_mode);
 }
@@ -1012,6 +1031,12 @@ pub unsafe extern "C" fn rs_ui_core_hud_draw_chain_message() {
         x = 0;
     }
     let y = t2(addr_of!(hud_chain_message_pos), 1);
+    let _size = crate::text_size::Scope::enter();
+    if crate::text_size::on() {
+        let (mut tw, mut th) = (0i32, 0i32);
+        ui_core_cb_gr_get_string_size(&mut tw, &mut th, addr_of!(hud_chain_message_text) as *const c_char, -1, -1);
+        x = x.min(cw - tw - 5).max(0);
+    }
     let alpha = message_alpha(ui_core_cb_gametimer_remaining(addr_of_mut!(hud_chain_message_timer)));
     let mut c = ui_color_chain_message;
     c[3] = faded_alpha(c[3], alpha);
@@ -1545,6 +1570,9 @@ pub unsafe extern "C" fn rs_ui_core_ui_draw_text_box(x: i32, y: i32, w_: i32, h:
     ui_core_cb_gr_line(dx, dy, ax, ay, gr_line_mode);
 }
 
+/// The size of the choice popup's texts (text_size.rs); 1 at TextSize=100.
+static mut CHOICE_SCALE: f32 = 1.0;
+
 /// 0x4136a0 ui_choice_popup_show: a = flags, b = the int array of values (stored only with flag 4), c = the bool array
 /// of enabled entries (NULL: all).
 #[no_mangle]
@@ -1576,28 +1604,37 @@ pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_show(title: *const c_char, x
     if a & 4 != 0 {
         (*p).values = b;
     }
-    (*p).w = 0;
-    (*p).h = 0;
-    (*p).enabled = c;
-    if c_len(tp) != 0 {
-        ui_core_cb_gr_get_string_size(addr_of_mut!((*p).w), addr_of_mut!((*p).h), tp, -1, -1);
-    }
-    let mut i = 0;
-    while i < (*p).count {
-        let (mut sw, mut sh) = (0i32, 0i32);
-        ui_core_cb_gr_get_string_size(&mut sw, &mut sh, *(addr_of!((*p).choices) as *const *mut c_char).offset(i as isize), -1, -1);
-        let lim = if (*p).w > sw { (*p).w } else { sw };
-        (*p).w = lim;
-        (*p).h += sh;
-        i += 1;
-    }
-    if (*p).w == 0 {
-        return;
-    }
-    (*p).w += 2 * t1(addr_of!(ui_choice_popup_margin));
-    (*p).h += 2 * t1(addr_of!(ui_choice_popup_margin_y));
-    if !title.is_null() {
-        (*p).h += t1(addr_of!(ui_choice_popup_title_gap));
+    CHOICE_SCALE = crate::text_size::factor();
+    loop {
+        let _size = crate::text_size::Scope::at(CHOICE_SCALE);
+        (*p).w = 0;
+        (*p).h = 0;
+        (*p).enabled = c;
+        if c_len(tp) != 0 {
+            ui_core_cb_gr_get_string_size(addr_of_mut!((*p).w), addr_of_mut!((*p).h), tp, -1, -1);
+        }
+        let mut i = 0;
+        while i < (*p).count {
+            let (mut sw, mut sh) = (0i32, 0i32);
+            ui_core_cb_gr_get_string_size(&mut sw, &mut sh, *(addr_of!((*p).choices) as *const *mut c_char).offset(i as isize), -1, -1);
+            let lim = if (*p).w > sw { (*p).w } else { sw };
+            (*p).w = lim;
+            (*p).h += sh;
+            i += 1;
+        }
+        if (*p).w == 0 {
+            return;
+        }
+        (*p).w += 2 * t1(addr_of!(ui_choice_popup_margin));
+        (*p).h += 2 * t1(addr_of!(ui_choice_popup_margin_y));
+        if !title.is_null() {
+            (*p).h += t1(addr_of!(ui_choice_popup_title_gap));
+        }
+        // text_size.rs: a list that the screen does not hold in the size is drawn in the largest step that it does
+        if CHOICE_SCALE <= 1.0 || ((*p).w <= ui_core_cb_gr_screen_width() && (*p).h <= ui_core_cb_gr_screen_height()) {
+            break;
+        }
+        CHOICE_SCALE = (CHOICE_SCALE - 0.125).max(1.0);
     }
     if x >= 0 {
         let lim = ui_core_cb_gr_screen_width() - (*p).w;
@@ -1664,6 +1701,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_handle_click(key: i32) -> i3
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_hit_test() -> i32 {
     count(C_UI_CHOICE_POPUP_HIT_TEST);
+    let _size = crate::text_size::Scope::at(CHOICE_SCALE);
     let p = addr_of_mut!(ui_choice_popup);
     let mut y;
     let tp = addr_of!((*p).title) as *const c_char;
@@ -1700,6 +1738,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_hit_test() -> i32 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_update_buttons() -> i32 {
     count(C_UI_CHOICE_POPUP_UPDATE_BUTTONS);
+    let _size = crate::text_size::Scope::at(CHOICE_SCALE);
     let p = addr_of_mut!(ui_choice_popup);
     let i = rs_ui_core_ui_choice_popup_hit_test();
     if (*p).hover >= 0 && i == (*p).hover {
@@ -1758,6 +1797,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_wait_release() -> i32 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_draw() {
     count(C_UI_CHOICE_POPUP_DRAW);
+    let _size = crate::text_size::Scope::at(CHOICE_SCALE);
     if ui_choice_popup_flags & 0x8000_0000 == 0 {
         return;
     }
@@ -1808,6 +1848,7 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_show(title: *const c_char, te
                                                         buttons: *mut *mut c_char, callback: Option<unsafe extern "C" fn(i32)>,
                                                         flags: i32) {
     count(C_UI_MESSAGE_BOX_SHOW);
+    let _size = crate::text_size::Scope::enter();
     let m = addr_of_mut!(ui_message_box);
     let tp = addr_of_mut!((*m).title) as *mut c_char;
     if !title.is_null() {
@@ -1833,16 +1874,16 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_show(title: *const c_char, te
         i += 1;
     }
     if x >= 0 {
-        let lim = ui_core_cb_gr_screen_width() - t2(addr_of!(ui_message_box_size), 0);
+        let lim = ui_core_cb_gr_screen_width() - crate::text_size::px(t2(addr_of!(ui_message_box_size), 0));
         (*m).x = if x < lim { x } else { lim };
     } else {
-        (*m).x = (ui_core_cb_gr_screen_width() - t2(addr_of!(ui_message_box_size), 0)) / 2;
+        (*m).x = (ui_core_cb_gr_screen_width() - crate::text_size::px(t2(addr_of!(ui_message_box_size), 0))) / 2;
     }
     if y >= 0 {
-        let lim = ui_core_cb_gr_screen_height() - t2(addr_of!(ui_message_box_size), 1);
+        let lim = ui_core_cb_gr_screen_height() - crate::text_size::px(t2(addr_of!(ui_message_box_size), 1));
         (*m).y = if y < lim { y } else { lim };
     } else {
-        (*m).y = (ui_core_cb_gr_screen_height() - t2(addr_of!(ui_message_box_size), 1)) / 2;
+        (*m).y = (ui_core_cb_gr_screen_height() - crate::text_size::px(t2(addr_of!(ui_message_box_size), 1))) / 2;
     }
     ui_message_box_flags = flags as u32 | 0x8000_0000;
     ui_message_box_callback = callback;
@@ -1917,15 +1958,16 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_handle_click(key: i32) -> i32
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_ui_message_box_hit_test() -> i32 {
     count(C_UI_MESSAGE_BOX_HIT_TEST);
+    let _size = crate::text_size::Scope::enter();
     let m = addr_of_mut!(ui_message_box);
-    let y = t2(addr_of!(ui_message_box_text_pos), 1) + t2(addr_of!(ui_message_box_text_size), 1) + (*m).y
+    let y = crate::text_size::px(t2(addr_of!(ui_message_box_text_pos), 1)) + crate::text_size::px(t2(addr_of!(ui_message_box_text_size), 1)) + (*m).y
         - ui_core_cb_gr_get_font_height(-1);
     let mut i = 0;
     while i < (*m).button_count {
         let (mut tw, mut th) = (0i32, 0i32);
         let l = (addr_of!((*m).button_labels) as *const [c_char; 32]).offset(i as isize) as *const c_char;
         ui_core_cb_gr_get_string_size(&mut tw, &mut th, l, -1, -1);
-        let x = button_x(i, (*m).button_count, t2(addr_of!(ui_message_box_size), 0)) + (*m).x;
+        let x = button_x(i, (*m).button_count, crate::text_size::px(t2(addr_of!(ui_message_box_size), 0))) + (*m).x;
         if rs_ui_core_point_in_rect(game_mouse_x, game_mouse_y, x - tw / 2, y, tw, th) {
             return i;
         }
@@ -1960,23 +2002,31 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_update_buttons() -> i32 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_ui_message_box_draw() {
     count(C_UI_MESSAGE_BOX_DRAW);
+    let _size = crate::text_size::Scope::enter();
     if !rs_ui_core_ui_message_box_is_active() {
         return;
     }
     let m = addr_of_mut!(ui_message_box);
     ui_core_cb_gr_set_color(255, 255, 255, 255);
-    rs_ui_core_ui_bitmap_scaled(message_popup_bkgrnd_bm, (*m).x, (*m).y, gr_bitmap_wrap_mode);
-    let x = t2(addr_of!(ui_message_box_title_pos), 0) + (*m).x;
-    let mut y = t2(addr_of!(ui_message_box_title_pos), 1) + (*m).y;
+    if crate::text_size::on() {
+        let (mut bw, mut bh) = (0i32, 0i32);
+        ui_core_cb_bm_get_dimensions(message_popup_bkgrnd_bm, &mut bw, &mut bh);
+        let size = |v: i32| crate::text_size::px(cvtt(v as f64 * w(ui_scale)));
+        ui_core_cb_gr_bitmap_stretched(message_popup_bkgrnd_bm, (*m).x, (*m).y, size(bw), size(bh), 0, 0, bw, bh, gr_bitmap_wrap_mode);
+    } else {
+        rs_ui_core_ui_bitmap_scaled(message_popup_bkgrnd_bm, (*m).x, (*m).y, gr_bitmap_wrap_mode);
+    }
+    let x = crate::text_size::px(t2(addr_of!(ui_message_box_title_pos), 0)) + (*m).x;
+    let mut y = crate::text_size::px(t2(addr_of!(ui_message_box_title_pos), 1)) + (*m).y;
     ui_core_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text) as *mut u8);
     ui_core_cb_gr_string(x, y, addr_of!((*m).title) as *const c_char, -1, gr_string_mode);
-    let cx = t2(addr_of!(ui_message_box_size), 0) / 2 + (*m).x;
-    y = t2(addr_of!(ui_message_box_text_pos), 1) + (*m).y;
+    let cx = crate::text_size::px(t2(addr_of!(ui_message_box_size), 0)) / 2 + (*m).x;
+    y = crate::text_size::px(t2(addr_of!(ui_message_box_text_pos), 1)) + (*m).y;
     let line_h = ui_core_cb_gr_get_font_height(-1);
     let mut len = [0i32; 16];
     let mut off = [0i32; 16];
     let text = addr_of!((*m).text) as *const c_char;
-    let n = ui_core_cb_gr_split_str(len.as_mut_ptr(), off.as_mut_ptr(), text, t2(addr_of!(ui_message_box_text_size), 0), 16, 0, -1);
+    let n = ui_core_cb_gr_split_str(len.as_mut_ptr(), off.as_mut_ptr(), text, crate::text_size::px(t2(addr_of!(ui_message_box_text_size), 0)), 16, 0, -1);
     // The C++'s line buffer is 64 bytes; a longer line overflows it there (counted). The Rust's is large enough for
     // any line of the 256-byte text.
     let mut line = [0 as c_char; 0x110];
@@ -1994,13 +2044,13 @@ pub unsafe extern "C" fn rs_ui_core_ui_message_box_draw() {
         y += line_h;
         i += 1;
     }
-    y = t2(addr_of!(ui_message_box_text_size), 1) + t2(addr_of!(ui_message_box_text_pos), 1) - line_h + (*m).y;
+    y = crate::text_size::px(t2(addr_of!(ui_message_box_text_size), 1)) + crate::text_size::px(t2(addr_of!(ui_message_box_text_pos), 1)) - line_h + (*m).y;
     let mut i = 0;
     while i < (*m).button_count {
         let (mut tw, mut th) = (0i32, 0i32);
         let l = (addr_of!((*m).button_labels) as *const [c_char; 32]).offset(i as isize) as *const c_char;
         ui_core_cb_gr_get_string_size(&mut tw, &mut th, l, -1, -1);
-        let x = button_x(i, (*m).button_count, t2(addr_of!(ui_message_box_size), 0)) + (*m).x;
+        let x = button_x(i, (*m).button_count, crate::text_size::px(t2(addr_of!(ui_message_box_size), 0))) + (*m).x;
         if i == (*m).hover_button && ui_message_box_flags & 0x4000_0000 != 0 {
             ui_core_cb_gr_set_color_ptr(addr_of_mut!(ui_color_highlight) as *mut u8);
         } else {
@@ -2118,6 +2168,14 @@ pub unsafe extern "C" fn rs_ui_core_ui_tooltip_set(x: i32, y: i32, w_: i32, h: i
     ui_tooltip_rect_y = y;
     ui_tooltip_rect_w = w_;
     ui_tooltip_rect_h = h;
+    let _size = crate::text_size::Scope::enter();
+    let mut wrapped = [0 as c_char; 64];
+    let mut text = text;
+    if crate::text_size::on() {
+        c_cpy(wrapped.as_mut_ptr(), text);
+        crate::text_size::wrap_c(wrapped.as_mut_ptr(), ui_core_cb_gr_screen_width() - ui_tooltip_pad_right - ui_tooltip_pad_left - 3);
+        text = wrapped.as_ptr();
+    }
     ui_core_cb_gr_get_string_size(addr_of_mut!(ui_tooltip_text_w), addr_of_mut!(ui_tooltip_text_h), text, -1, -1);
     ui_tooltip_x = game_mouse_x - ui_tooltip_text_w / 2 - ui_tooltip_pad_left - 1;
     if ui_tooltip_x <= 0 {

@@ -1,0 +1,63 @@
+use super::*;
+
+#[test]
+fn sizes() {
+    assert_eq!([percent(0), percent(99), percent(100), percent(125), percent(150), percent(400)], [100, 100, 100, 125, 150, 150]);
+    assert_eq!([scaled(29, 1.0), scaled(24, 1.25), scaled(24, 1.5), scaled(-7, 1.5)], [29, 30, 36, -11]);
+    // never narrower than the drawing, and exact where the product is whole
+    assert_eq!([width(100, 1.25), width(101, 1.25), width(4, 1.5)], [125, 127, 6]);
+}
+
+#[test]
+fn own_font() {
+    let h = [15, 19, 24];
+    assert_eq!(pick(15.0 * 1.25, &h), (1, 1.0)); // 18.75 of 19: pixel for pixel
+    assert_eq!(pick(15.0 * 1.5, &h).0, 2);
+    assert!((pick(15.0 * 1.5, &h).1 - 0.9375).abs() < 1e-6);
+    assert_eq!(pick(19.0 * 1.25, &h), (2, 1.0));
+    assert_eq!(pick(36.0, &h), (2, 1.5));
+}
+
+#[test]
+fn a_cut_glyph_stays_inside() {
+    assert_eq!(clip(10, 40, 12, 1.5, 0, 1023), Some((10, 18, 40, 12)));
+    assert_eq!(clip(10, 40, 12, 1.5, 28, 1023), None);
+    assert_eq!(clip(10, 40, 12, 1.5, 0, 9), None);
+    for factor in [1.0f32, 1.15, 1.25, 1.5, 1.9] {
+        for at in -40..60 {
+            if let Some((d, dn, s, sn)) = clip(at, 100, 24, factor, 5, 37) {
+                assert!(d >= 5 && d + dn <= 38 && dn > 0, "{at} {factor}: {d} {dn}");
+                assert!(s >= 100 && s + sn <= 124 && sn > 0);
+                // what it leaves out beside the clip is less than one source pixel
+                assert!(s == 100 || d - 5 <= factor.ceil() as i32);
+                assert!(s + sn == 124 || 38 - (d + dn) <= factor.ceil() as i32);
+            }
+        }
+    }
+}
+
+#[test]
+fn wraps_at_spaces() {
+    let w = |s: &[u8]| s.len() as i32 * 10;
+    let run = |t: &str, max| { let mut b = t.as_bytes().to_vec(); wrap(&mut b, max, w); String::from_utf8(b).unwrap() };
+    assert_eq!(run("one two three", 1000), "one two three");
+    assert_eq!(run("one two three", 80), "one two\nthree");
+    assert_eq!(run("one two three", 30), "one\ntwo\nthree");
+    assert_eq!(run("unbreakable word", 50), "unbreakable\nword");
+    assert_eq!(run("a line\nand one more", 70), "a line\nand one\nmore");
+    assert_eq!(run("", 70), "");
+}
+
+#[test]
+fn the_panel_stays_on_the_screen() {
+    let r = [18, 6, 828, 332];
+    assert_eq!(panel(r, 0, 1024, 1.0), r);
+    for (left, screen) in [(0, 1024), (171, 1366), (448, 1920), (0, 1100)] {
+        for f in [1.25f32, 1.5] {
+            let p = panel(r, left, screen, f);
+            assert!(p[0] + left >= 18 && p[0] + left + p[2] <= screen - 18, "{p:?} {left} {screen}");
+            assert!(p[2] >= 828 && p[2] <= scaled(828, f) && p[3] == scaled(332, f) && p[1] == 6);
+        }
+    }
+    assert_eq!(panel(r, 171, 1366, 1.5)[2], 1242); // the whole width
+}

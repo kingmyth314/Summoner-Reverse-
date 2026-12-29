@@ -613,8 +613,13 @@ unsafe fn jlist_page() -> i32 {
     t1(addr_of!(journal_list_page))
 }
 #[inline(always)]
+/// The lines a description may have: the original's 16, more when they are larger (text_size.rs).
+fn jdesc_most() -> i32 {
+    if crate::text_size::on() { 32 } else { 16 }
+}
+#[inline(always)]
 unsafe fn jdesc_page() -> i32 {
-    t1(addr_of!(journal_desc_page))
+    crate::text_size::lines(t1(addr_of!(journal_desc_page)))
 }
 
 /// 0x41a960 journal_load_bitmaps.
@@ -732,11 +737,12 @@ pub unsafe extern "C" fn rs_side_screens_journal_select_quest(quest: *mut c_void
     if !quest.is_null() {
         let step = side_screens_cb_quest_get_current_step(side_screens_cb_quest_index(quest));
         if step >= 0 {
-            let mut lengths = [0i32; 16];
-            let mut starts = [0i32; 16];
+            let _size = crate::text_size::Scope::enter();
+            let mut lengths = [0i32; 33];
+            let mut starts = [0i32; 33];
             let text = side_screens_cb_quest_step_text(journal_selected_quest, step);
             journal_desc_line_count = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), starts.as_mut_ptr(), text,
-                                                                  t1(addr_of!(journal_desc_width)), 16, 0, -1).wrapping_add(2);
+                                                                  t1(addr_of!(journal_desc_width)), jdesc_most(), 0, -1).wrapping_add(2);
         }
     }
     rs_side_screens_journal_update_desc_scrollbar();
@@ -894,6 +900,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_handle_click(key: i32) -> i32 {
 
     {
         let mut lines = jdesc_page();
+        let font_h = crate::text_size::px(font_h);
         if journal_desc_line_count < lines {
             lines = journal_desc_line_count;
         }
@@ -1271,8 +1278,8 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw_quest_list() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_side_screens_journal_draw_description() {
     count(C_JOURNAL_DRAW_DESCRIPTION);
-    let mut lengths = [0i32; 16];
-    let mut starts = [0i32; 16];
+    let mut lengths = [0i32; 33];
+    let mut starts = [0i32; 33];
     let mut line = [0 as c_char; 256];
     if journal_selected_quest.is_null() {
         return;
@@ -1280,6 +1287,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw_description() {
     let dpos = addr_of!(journal_desc_pos);
     let x = t2(dpos, 0);
     let mut y = t2(dpos, 1);
+    let _size = crate::text_size::Scope::enter();
     let font_h = side_screens_cb_gr_get_font_height(-1);
     let step = side_screens_cb_quest_get_current_step(side_screens_cb_quest_index(journal_selected_quest));
     if step < 0 {
@@ -1287,7 +1295,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw_description() {
     }
     color(addr_of_mut!(ui_color_text));
     let text = side_screens_cb_quest_step_text(journal_selected_quest, step);
-    let mut cnt = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), starts.as_mut_ptr(), text, t1(addr_of!(journal_desc_width)), 16, 0, -1)
+    let mut cnt = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), starts.as_mut_ptr(), text, t1(addr_of!(journal_desc_width)), jdesc_most(), 0, -1)
         .wrapping_add(2);
     if cnt >= jdesc_page() {
         cnt = jdesc_page();
@@ -1296,11 +1304,19 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw_description() {
     let mut i = journal_desc_first_line;
     while i < end {
         if i == 0 {
+            let _fit = crate::text_size::on().then(|| {
+                let name = side_screens_cb_localize_quest_name(side_screens_cb_quest_name(journal_selected_quest));
+                let original = crate::text_size::Scope::at(1.0);
+                let (mut nw, mut nh) = (0i32, 0i32);
+                side_screens_cb_gr_get_string_size(&mut nw, &mut nh, name, -1, -1);
+                drop(original);
+                crate::text_size::Scope::at(crate::text_size::fit(nw, t1(addr_of!(journal_desc_width)), crate::text_size::factor()))
+            });
             side_screens_cb_gr_string(x, y, side_screens_cb_localize_quest_name(side_screens_cb_quest_name(journal_selected_quest)), -1,
                                       gr_string_mode);
         } else if i >= 2 {
             let k = i - 2;
-            if (k as usize) < 16 {
+            if k < jdesc_most() {
                 let n = lengths[k as usize];
                 c_ncpy(line.as_mut_ptr(), text.offset(starts[k as usize] as isize), n as usize);
                 *line.as_mut_ptr().offset(n as isize) = 0;
@@ -1344,7 +1360,7 @@ unsafe fn adef(i: isize) -> *const ButtonDef {
 }
 #[inline(always)]
 unsafe fn apage() -> i32 {
-    t1(addr_of!(assess_page_size))
+    crate::text_size::lines(t1(addr_of!(assess_page_size)))
 }
 
 /// 0x4011d0 assess_load_bitmaps (one more progress_update after the loop than the journal's).
@@ -1455,6 +1471,9 @@ pub unsafe extern "C" fn rs_side_screens_assess_format_info(target: *mut c_void)
         c_cat(text, side_screens_cb_localize_string_or_invalid(side_screens_cb_resistance_level_name_slot(r)));
     }
 
+    if crate::text_size::on() {
+        crate::text_size::wrap_c(text, t1(addr_of!(assess_text_width)));
+    }
     assess_line_count = 1;
     let len = c_len(text);
     for j in 0..len {
@@ -1703,9 +1722,11 @@ pub unsafe extern "C" fn rs_side_screens_assess_draw() {
 pub unsafe extern "C" fn rs_side_screens_assess_draw_text() {
     count(C_ASSESS_DRAW_TEXT);
     let (mut clip_x, mut clip_y, mut clip_w, mut clip_h) = (0i32, 0i32, 0i32, 0i32);
+    let page = apage();
+    let _size = crate::text_size::Scope::enter();
     let fh = side_screens_cb_gr_get_font_height(-1);
     let y = side_screens_cb_gr_get_font_height(-1).wrapping_mul(assess_scroll_pos).wrapping_neg();
-    let h = apage().wrapping_mul(fh);
+    let h = page.wrapping_mul(fh);
     side_screens_cb_gr_get_clip(&mut clip_x, &mut clip_y, &mut clip_w, &mut clip_h);
     let o = addr_of!(assess_text_origin);
     side_screens_cb_gr_set_clip(t2(o, 0), t2(o, 1), t1(addr_of!(assess_text_width)), h);
@@ -1897,6 +1918,12 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_show(e: i32) {
     (*tutorial_current).x = box_pos(e, 0);
     (*tutorial_current).y = box_pos(e, 1);
     (*tutorial_current).w = t1(addr_of!(tutorial_box_width));
+    if crate::text_size::on() {
+        // a wider box, a little from both sides of the screen
+        let (sw, side) = (crate::features::widescreen::ui_gr_screen_width(), (*tutorial_current).x / 3);
+        (*tutorial_current).w = crate::text_size::px((*tutorial_current).w).min(sw - 2 * side);
+        (*tutorial_current).x = (*tutorial_current).x.min(sw - side - (*tutorial_current).w);
+    }
     tutorial_was_paused = side_screens_cb_game_is_paused();
     if !tutorial_was_paused {
         side_screens_cb_game_pause(0, 0);
@@ -1928,6 +1955,12 @@ unsafe fn box_height(lines: i32, font_h: i32) -> i32 {
         .wrapping_add(t1(addr_of!(ui_frame_inset_y)).wrapping_add(t1(addr_of!(ui_frame_border))).wrapping_mul(2))
 }
 
+/// The box's y: the entry's, or higher when the larger lines need it (text_size.rs).
+unsafe fn box_y(h: i32) -> i32 {
+    let y = (*tutorial_current).y;
+    if crate::text_size::on() { y.min(side_screens_cb_gr_screen_height() - h - 10).max(0) } else { y }
+}
+
 /// 0x42edb0 tutorial_layout: the box rect of the current page.
 #[no_mangle]
 pub unsafe extern "C" fn rs_side_screens_tutorial_layout(x: *mut i32, y: *mut i32, w: *mut i32, h: *mut i32, offsets: *mut i32,
@@ -1937,6 +1970,7 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_layout(x: *mut i32, y: *mut i3
     *w = 0;
     *y = 0;
     *x = 0;
+    let _size = crate::text_size::Scope::enter();
     let font_h = side_screens_cb_gr_get_font_height(-1);
     if !tutorial_current.is_null() {
         let pages = (*tutorial_current).pages;
@@ -1944,9 +1978,9 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_layout(x: *mut i32, y: *mut i3
             let lines = side_screens_cb_gr_split_str(lengths, offsets, side_screens_cb_localize_string_or_invalid(page_slot(pages)), wrap_width(),
                                                      TUTORIAL_MAX_LINES, 0, -1);
             *x = (*tutorial_current).x;
-            *y = (*tutorial_current).y;
             *w = (*tutorial_current).w;
             *h = box_height(lines, font_h);
+            *y = box_y(*h);
         }
     }
 }
@@ -2011,6 +2045,7 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_frame(key: i32) -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
     count(C_TUTORIAL_DRAW);
+    let _size = crate::text_size::Scope::enter();
     let font_h = side_screens_cb_gr_get_font_height(-1);
     let mut lengths = [0i32; TUTORIAL_MAX_LINES as usize];
     let mut offsets = [0i32; TUTORIAL_MAX_LINES as usize];
@@ -2020,7 +2055,8 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
         let lines = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), offsets.as_mut_ptr(),
                                                  side_screens_cb_localize_string_or_invalid(page_slot((*cur).pages)), wrap_width(),
                                                  TUTORIAL_MAX_LINES, 0, -1);
-        side_screens_cb_ui_draw_text_box((*cur).x, (*cur).y, (*cur).w, box_height(lines, font_h));
+        let top = box_y(box_height(lines, font_h));
+        side_screens_cb_ui_draw_text_box((*cur).x, top, (*cur).w, box_height(lines, font_h));
         side_screens_cb_gr_set_color(220, 220, 220, 220);
         let mut i = 0;
         while i < lines {
@@ -2033,7 +2069,7 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
             let border = t1(addr_of!(ui_frame_border));
             let x = (*cur).x.wrapping_add(t1(addr_of!(ui_frame_inset_x))).wrapping_add(border);
             side_screens_cb_gr_string(x,
-                                      (*cur).y.wrapping_add(t1(addr_of!(ui_frame_inset_y))).wrapping_add(i.wrapping_mul(font_h)).wrapping_add(border),
+                                      top.wrapping_add(t1(addr_of!(ui_frame_inset_y))).wrapping_add(i.wrapping_mul(font_h)).wrapping_add(border),
                                       line.as_ptr(), -1, gr_string_mode);
             i += 1;
         }

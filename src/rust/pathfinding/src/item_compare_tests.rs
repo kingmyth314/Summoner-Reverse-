@@ -158,7 +158,7 @@ fn any_text_stays_inside() {
                         g.mods = (0..n).map(|i| ([&long(name)[..], format!("{i}").as_bytes()].concat(), i as i32 * 1000 - 5000)).collect();
                         g.value = i32::MIN;
                         let b = Block { head: long(name), rows: rows(&g, &Gives { value: i32::MAX, ..Default::default() }, &labels()) };
-                        let p = picture(&Comparison { note, blocks: vec![b; blocks] }, area, fh, &measure);
+                        let p = picture(&Comparison { note, blocks: vec![b; blocks] }, area, fh, &measure, 1.0);
                         check(&p, area, fh);
                     }
                 }
@@ -174,7 +174,7 @@ fn an_ordinary_comparison_is_whole() {
     a.extras = vec![t("Effect Fire Arrow")];
     let c = Comparison { note: t("Rosalind cannot use this item."), blocks: vec![Block { head: t("Rosalind wears: Short Sword"), rows: rows(&a, &sword(35, 1.0), &labels()) }] };
     for (win, h, fh, cw) in screens() {
-        let p = picture(&c, make_room(win, h).1, fh, &|s| s.len() as i32 * cw);
+        let p = picture(&c, make_room(win, h).1, fh, &|s| s.len() as i32 * cw, 1.0);
         assert_eq!((p.cut, p.dropped), (0, 0), "{h}");
     }
 }

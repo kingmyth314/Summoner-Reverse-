@@ -652,6 +652,12 @@ mod game {
     unsafe fn append_split(s: *const c_char, widths: &[c_int; 3], indent: bool) {
         let mut lens = [0 as c_int; 17];
         let mut offs = [0 as c_int; 17];
+        if crate::text_size::on() {
+            // larger text: any number of lines; the whole text is wrapped when it is complete (rs_ring_format_info)
+            strcat(ring(), s);
+            strcat(ring(), c"\n".as_ptr());
+            return;
+        }
         let w = *(widths.as_ptr().offset(resolution_index as isize));
         let n = rs_cb_it_gr_split_str(lens.as_mut_ptr(), offs.as_mut_ptr(), s, w, 16, 0, -1);
         if n >= 16 {
@@ -958,6 +964,9 @@ mod game {
         if !d.is_null() {
             strcat(ring(), c"\n".as_ptr());
             append_split(d, &widths, false);
+        }
+        if crate::text_size::on() {
+            crate::text_size::wrap_c(ring(), widths[resolution_index as usize]);
         }
         ring()
     }
