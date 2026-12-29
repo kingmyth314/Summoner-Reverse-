@@ -6,8 +6,11 @@ layout(location = 0) out vec4 out_color;
 void main()
 {
     ivec2 p = ivec2(gl_FragCoord.xy), q = p >> 1, odd = p & 1, last = textureSize(sampler2D(depths, nearest), 0) - 1;
+    // Most pixels have no shading: out before the full depth picture is read. With what is there, the four that could count.
+    vec4 near = textureGather(sampler2D(darks, nearest), (vec2(q) + 1.0) / vec2(last + 1));
+    if (max(max(near.x, near.y), max(near.z, near.w)) * shade.x < 0.004) discard;
     float z = near_of(depth_at(p));
-    if (z <= 0.0 || ray0.w / z >= range.w) discard;
+    if (z <= 0.0) discard;
     float sum = 0.0, all = 0.0;
     for (int y = 0; y <= odd.y; y++)
         for (int x = 0; x <= odd.x; x++) {
