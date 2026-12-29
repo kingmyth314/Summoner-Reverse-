@@ -251,6 +251,9 @@ pub mod mods;
 pub mod item_compare;
 pub mod loot_names;
 
+// Round 21 (2026-12-29, notes/r21-text.md): larger text.
+pub mod text_size;
+
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 #[cfg(not(test))]
 pub mod rewire;

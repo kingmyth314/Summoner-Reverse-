@@ -1583,14 +1583,33 @@ mod game {
         gr_current_font
     }
 
+    /// Inside a text_size scope: the font that serves the size (gr_current_font too) and its glyphs' scale; the scale is 1 outside one.
+    unsafe fn sized_font(font: i32) -> (*mut Font, f32) {
+        let f = select_font(font);
+        let k = crate::text_size::scope();
+        if k == 1.0 || f.is_null() {
+            return (f, 1.0);
+        }
+        let larger = crate::text_size::larger_font();
+        if font < 0 && larger >= 0 {
+            let g = font_at(larger);
+            let (i, s) = crate::text_size::pick((*f).height as f32 * k, &[(*f).height, (*g).height]);
+            return (if i == 1 { select_font(larger) } else { f }, s);
+        }
+        (f, k)
+    }
+    unsafe fn line_height(f: *const Font, scale: f32) -> i32 {
+        crate::text_size::scaled((*f).height, scale)
+    }
+
     #[no_mangle]
     pub unsafe extern "C" fn rs_gr2d_get_font_height(font: i32) -> i32 {
         count(C_GET_FONT_HEIGHT);
-        let f = select_font(font);
+        let (f, scale) = sized_font(font);
         if f.is_null() {
             16
         } else {
-            (*f).height
+            line_height(f, scale)
         }
     }
 
@@ -1619,11 +1638,12 @@ mod game {
     /// gr_get_string_size of a string that is not NULL: (width of the widest line, height of all lines).
     unsafe fn string_size(mut s: *const c_char, mut len: i32, font: i32) -> (i32, i32) {
         count(C_GET_STRING_SIZE);
-        let f = select_font(font);
+        let (f, scale) = sized_font(font);
         if len < 0 {
             len = cstrlen(s);
         }
-        let mut h = (*f).height;
+        let line_h = line_height(f, scale);
+        let mut h = line_h;
         let (mut x, mut max_w) = (0i32, 0i32);
         let mut glyphs = 0u64; // counted in one add at the end (28 million glyphs in the survey)
         while *s != 0 && len > 0 {
@@ -1633,7 +1653,7 @@ mod game {
             if c == NEWLINE {
                 x = 0;
                 if *s != 0 {
-                    h = h.wrapping_add((*f).height);
+                    h = h.wrapping_add(line_h);
                 }
             } else {
                 x = x.wrapping_add(get_char(f, c, *s).2);
@@ -1642,6 +1662,9 @@ mod game {
             }
         }
         count_n(C_FONT_GET_CHAR, glyphs);
+        if scale != 1.0 {
+            max_w = crate::text_size::width(max_w, scale);
+        }
         (max_w, h)
     }
     #[no_mangle]
@@ -1778,6 +1801,10 @@ mod game {
         (*f).char_x_coords = gr2d_cb_new_int((*f).num_chars);
         (*f).char_y_coords = gr2d_cb_new_int((*f).num_chars);
         rs_gr2d_font_pack(f, (*f).bm_bits, (*f).char_x_coords, (*f).char_y_coords);
+        if crate::text_size::on() {
+            let widths: alloc::vec::Vec<i32> = (0..(*f).num_chars.max(0) as usize).map(|i| (*(*f).chars.add(i)).width).collect();
+            crate::text_size::move_glyphs_apart(&widths, (*f).height, size, (*f).bm_bits, (*f).char_x_coords, (*f).char_y_coords);
+        }
         (*f).bm_handle = gr2d_cb_bm_create(4, (*f).bm_width, (*f).bm_height, (*f).bm_bits);
         gr2d_cb_font_hires(f); // FIXED_BUILD: HiResInterface
         i
@@ -1806,7 +1833,10 @@ mod game {
             return;
         }
         let mut s = s;
-        let f = select_font(font);
+        let (f, scale) = sized_font(font);
+        if scale != 1.0 {
+            return string_sized(x, y, s, f, scale, mode);
+        }
         let line_x = |s: *const c_char| if x == GR_CENTER_X { rs_gr2d_font_center_x(s) } else { x };
         let (mut cx, mut cy) = (line_x(s), y);
         let h = (*f).height;
@@ -1828,6 +1858,44 @@ mod game {
             }
         }
         gr_text_pos_x = cx;
+        gr_text_pos_y = cy;
+    }
+
+    /// gr_string in a text_size scope: the same, the glyphs `scale` times as large and cut at the clip rectangle.
+    unsafe fn string_sized(x: i32, y: i32, s: *const c_char, f: *mut Font, scale: f32, mode: u32) {
+        use crate::text_size::{clip, scaled, width};
+        let line_x = |mut s: *const c_char| {
+            let mut sum = 0i32;
+            while x == GR_CENTER_X && *s != 0 && *s != NEWLINE {
+                sum += get_char(f, *s, *s.add(1)).2;
+                s = s.add(1);
+            }
+            if x == GR_CENTER_X { ((*scr()).clip_width - width(sum, scale)) / 2 } else { x }
+        };
+        let (mut s, mut left, mut at, mut cy) = (s, line_x(s), 0i32, y);
+        let c = scr();
+        while *s != 0 {
+            let ch = *s;
+            s = s.add(1);
+            if (ch as u8) < b' ' {
+                if ch == NEWLINE {
+                    (left, at) = (line_x(s), 0);
+                    cy += line_height(f, scale);
+                }
+                continue;
+            }
+            let (i, w, spacing) = get_char(f, ch, *s);
+            if i >= 0 {
+                let i = i as usize;
+                let across = clip(left + scaled(at, scale), *(*f).char_x_coords.add(i), w, scale, (*c).clip_left, (*c).clip_right);
+                let down = clip(cy, *(*f).char_y_coords.add(i), (*f).height, scale, (*c).clip_top, (*c).clip_bottom);
+                if let (Some((dx, dw, sx, sw)), Some((dy, dh, sy, sh))) = (across, down) {
+                    draw_bitmap((*f).bm_handle, dx, dy, dw, dh, sx, sy, sw, sh, mode);
+                }
+            }
+            at += spacing;
+        }
+        gr_text_pos_x = left + scaled(at, scale);
         gr_text_pos_y = cy;
     }
 

@@ -395,7 +395,7 @@ mod game {
                 s
             }
         });
-        let scale = (gr_screen_height() as f32 / 768.0).max(1.0);
+        let scale = (gr_screen_height() as f32 / 768.0).max(1.0) * crate::text_size::factor();
         let h = (gr_get_font_height(-1) as f32 * scale + 0.5) as i32;
         let pad = h / 4;
         let view = [0, 0, gr_screen_width(), free_height()];

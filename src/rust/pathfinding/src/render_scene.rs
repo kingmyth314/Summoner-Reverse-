@@ -2412,6 +2412,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_render_scene_levelrender_draw_speech_text(s: P) {
         count(C_LEVELRENDER_DRAW_SPEECH_TEXT);
+        let _size = crate::text_size::Scope::at(crate::text_size::speech());
         if game_flags & GF_CUTSCENE != 0 {
             return;
         }
@@ -2495,6 +2496,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_render_scene_levelrender_draw_name_labels() {
         count(C_LEVELRENDER_DRAW_NAME_LABELS);
+        let _size = crate::text_size::Scope::at(crate::text_size::speech());
         set_white();
         for side in 0..2 {
             for row in 0..3 {
@@ -2535,6 +2537,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_render_scene_levelrender_draw_float_text(e: P) {
         count(C_LEVELRENDER_DRAW_FLOAT_TEXT);
+        let _size = crate::text_size::Scope::enter();
         if levelrender_show_float_text == 0 {
             return;
         }

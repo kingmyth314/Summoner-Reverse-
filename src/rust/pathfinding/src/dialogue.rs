@@ -274,7 +274,9 @@ const CTOPIC_LISTED_FRESH: u32 = 0x02 | 0x10;
 /// double, rounded once; then the clamp at the target. Returns the new scroll.
 #[inline(always)]
 pub fn scroll_step(scroll: f32, target_i: i32, elapsed: i32) -> f32 {
-    let step = elapsed as f64 * SCROLL_SPEED as f64;
+    scroll_by(scroll, target_i, elapsed as f64 * SCROLL_SPEED as f64)
+}
+fn scroll_by(scroll: f32, target_i: i32, step: f64) -> f32 {
     let target = target_i as f32;
     let mut s = scroll;
     if s < target {
@@ -513,13 +515,13 @@ extern "C" {
     fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32;
 }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32 { crate::gr2d::rs_gr2d_split_str(len, off, s.cast(), max_w, max_lines, ignore, font) }
+unsafe fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32 { let _size = crate::text_size::Scope::enter(); crate::gr2d::rs_gr2d_split_str(len, off, s.cast(), max_w, max_lines, ignore, font) }
 #[inline(always)]
 unsafe fn dialogue_cb_gr_set_color_ptr(c: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32) { crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode) }
+unsafe fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32) { let _size = crate::text_size::Scope::enter(); crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode) }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
+unsafe fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { let _size = crate::text_size::Scope::enter(); crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
 #[inline(always)]
 unsafe fn dialogue_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut u8 { crate::localize::rs_localize_string_or_invalid(p.cast()) }
 #[inline(always)]
@@ -543,6 +545,7 @@ macro_rules! cs {
 
 #[inline(always)]
 unsafe fn font_h() -> i32 {
+    let _size = crate::text_size::Scope::enter();
     dialogue_cb_gr_get_font_height(-1)
 }
 
@@ -573,6 +576,11 @@ unsafe fn res() -> isize {
 #[inline(always)]
 unsafe fn pos2(t: *const [[i32; 2]; 3], k: usize) -> i32 {
     *((t as *const [i32; 2]).offset(res()) as *const i32).add(k)
+}
+/// pos2 in the size of the texts (text_size.rs).
+#[inline(always)]
+unsafe fn at2(t: *const [[i32; 2]; 3], k: usize) -> i32 {
+    crate::text_size::px(pos2(t, k))
 }
 #[inline(always)]
 unsafe fn pos1(t: *const [i32; 3]) -> i32 {
@@ -1054,7 +1062,8 @@ unsafe fn draw_records(b: *mut BoxBase, record: unsafe fn(i32) -> *mut c_void, r
     let t = addr_of_mut!((*b).timer);
     if dialogue_cb_timer_elapsed(t) && ((*b).scroll_target as f64) != ((*b).scroll as f64) {
         let e = dialogue_cb_timer_get_elapsed(t);
-        (*b).scroll = scroll_step((*b).scroll, (*b).scroll_target, e);
+        // larger lines go by faster, so that a page takes as long as in the original (text_size.rs; 1 at TextSize=100)
+        (*b).scroll = scroll_by((*b).scroll, (*b).scroll_target, e as f64 * SCROLL_SPEED as f64 * crate::text_size::factor() as f64);
     }
     if ((*b).scroll_target as f64) != ((*b).scroll as f64) {
         dialogue_cb_timer_set_timeout(t, 0);
@@ -1207,6 +1216,31 @@ pub unsafe extern "C" fn rs_dialogue_show_line(text: *const u8, kind: i32, talke
 
 // ---- The panel (screen 13) -----------------------------------------------------------------------------------------
 
+/// The screen's left edge in the layout and its width, for a panel wider than the layout. The clip's corner is also the origin of what is drawn in it,
+/// so draw_panel's x are counted from there (0 at TextSize=100: the clip is the caller's).
+static mut PANEL_CLIP: [i32; 2] = [0; 2];
+
+/// text_size.rs: the panel in the size, its picture stretched, the close button in its corner; as many lines as in the original, wider ones.
+unsafe fn enlarge(b0: *mut ButtonState, b1: *mut ButtonState) {
+    let screen = crate::gr2d::rs_gr2d_screen_width();
+    let hud = crate::features::config::ini_int(c"Display".as_ptr(), c"CenterHud".as_ptr(), 1) != 0;
+    let (left, _) = crate::features::pure::ws_shifts(screen, 0, hud);
+    let old = [(*b0).x, (*b0).y, (*b0).w, (*b0).h];
+    PANEL_CLIP = [-left, screen];
+    let [x, y, w, h] = crate::text_size::panel(old, left, screen, crate::text_size::factor());
+    let (fx, fy) = (w as f32 / old[2] as f32, h as f32 / old[3] as f32);
+    let at = |v: i32, f: f32| crate::text_size::scaled(v, f);
+    // the button about its own middle, square, in the wider of the panel's two cells
+    let (mx, my) = (at((*b1).x + (*b1).w / 2 - old[0], fx), at((*b1).y + (*b1).h / 2 - old[1], fy));
+    ((*b1).w, (*b1).h) = (at((*b1).w, fx.min(fy)), at((*b1).h, fx.min(fy)));
+    ((*b1).x, (*b1).y) = (x + mx - (*b1).w / 2, y + my - (*b1).h / 2);
+    ((*b0).x, (*b0).y, (*b0).w, (*b0).h) = (x, y, w, h);
+    for (b, pos, lines) in [(addr_of_mut!((*tb()).base), addr_of!(dialogue_text_pos), addr_of!(dialogue_text_lines)),
+                            (addr_of_mut!((*tl()).base), addr_of!(dialogue_topic_pos), addr_of!(dialogue_topic_lines))] {
+        set_rect(b, x + at2(pos, 0), y + at2(pos, 1), (*b1).x + (*b1).w - x - 2 * at2(pos, 0), pos1(lines));
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_load_bitmaps() {
     count(C_LOAD_BITMAPS);
@@ -1246,6 +1280,9 @@ pub unsafe extern "C" fn rs_dialogue_load_bitmaps() {
         }
     }
     let (b0, b1) = (btn(0), btn(1));
+    if crate::text_size::on() {
+        return enlarge(b0, b1);
+    }
     let tp0 = pos2(addr_of!(dialogue_text_pos), 0);
     set_rect(addr_of_mut!((*tb()).base), tp0.wrapping_add((*b0).x), pos2(addr_of!(dialogue_text_pos), 1).wrapping_add((*b0).y),
              (*b1).w.wrapping_sub(tp0.wrapping_mul(2)).wrapping_add((*b1).x), pos1(addr_of!(dialogue_text_lines)));
@@ -1377,8 +1414,8 @@ pub unsafe extern "C" fn rs_dialogue_frame(key: i32) -> i32 {
                 }
                 if (*l).base.count > 0 {
                     if (*l).base.scroll < 0.0 {
-                        let ax = pos2(addr_of!(dialogue_up_arrow_pos), 0).wrapping_add((*btn(0)).x);
-                        let ay = pos2(addr_of!(dialogue_up_arrow_pos), 1).wrapping_add((*btn(0)).y);
+                        let ax = at2(addr_of!(dialogue_up_arrow_pos), 0).wrapping_add((*btn(0)).x);
+                        let ay = at2(addr_of!(dialogue_up_arrow_pos), 1).wrapping_add((*btn(0)).y);
                         let (mut aw, mut ah) = (0i32, 0i32);
                         dialogue_cb_gr_get_string_size(&mut aw, &mut ah, addr_of!(dialogue_up_arrow) as *const u8, -1, -1);
                         if dialogue_cb_mouse_was_pressed(0) && dialogue_cb_point_in_rect(game_mouse_x, game_mouse_y, ax, ay, aw, ah) && first > 0 {
@@ -1387,8 +1424,8 @@ pub unsafe extern "C" fn rs_dialogue_frame(key: i32) -> i32 {
                         }
                     }
                     if !item_visible(l, ring((*l).base.first.wrapping_add((*l).base.count).wrapping_sub(1))) {
-                        let ax = pos2(addr_of!(dialogue_down_arrow_pos), 0).wrapping_add((*btn(0)).x);
-                        let ay = pos2(addr_of!(dialogue_down_arrow_pos), 1).wrapping_add((*btn(0)).y);
+                        let ax = at2(addr_of!(dialogue_down_arrow_pos), 0).wrapping_add((*btn(0)).x);
+                        let ay = at2(addr_of!(dialogue_down_arrow_pos), 1).wrapping_add((*btn(0)).y);
                         let (mut aw, mut ah) = (0i32, 0i32);
                         dialogue_cb_gr_get_string_size(&mut aw, &mut ah, addr_of!(dialogue_down_arrow) as *const u8, -1, -1);
                         if dialogue_cb_mouse_was_pressed(0)
@@ -1427,8 +1464,8 @@ pub unsafe extern "C" fn rs_dialogue_frame(key: i32) -> i32 {
 
 /// One of the topic list's scroll arrows: highlighted under the mouse, drawn at the panel origin plus its offset.
 unsafe fn draw_arrow(pos: *const [[i32; 2]; 3], glyph: *const u8) {
-    let x = pos2(pos, 0).wrapping_add((*btn(0)).x);
-    let y = pos2(pos, 1).wrapping_add((*btn(0)).y);
+    let x = at2(pos, 0).wrapping_add((*btn(0)).x);
+    let y = at2(pos, 1).wrapping_add((*btn(0)).y);
     let (mut w, mut h) = (0i32, 0i32);
     dialogue_cb_gr_get_string_size(&mut w, &mut h, glyph, -1, -1);
     if dialogue_cb_point_in_rect(game_mouse_x, game_mouse_y, x, y, w, h) {
@@ -1436,21 +1473,37 @@ unsafe fn draw_arrow(pos: *const [[i32; 2]; 3], glyph: *const u8) {
     } else {
         dialogue_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text));
     }
-    dialogue_cb_gr_string(pos2(pos, 0).wrapping_add((*btn(0)).x), pos2(pos, 1).wrapping_add((*btn(0)).y), glyph, -1, gr_string_mode);
+    dialogue_cb_gr_string(at2(pos, 0).wrapping_add((*btn(0)).x) - PANEL_CLIP[0], at2(pos, 1).wrapping_add((*btn(0)).y), glyph, -1, gr_string_mode);
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_draw() {
     count(C_DRAW);
+    if !crate::text_size::on() {
+        return draw_panel();
+    }
+    let (mut cx, mut cy, mut cw, mut ch) = (0i32, 0i32, 0i32, 0i32);
+    dialogue_cb_gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
+    dialogue_cb_gr_set_clip(PANEL_CLIP[0], cy, PANEL_CLIP[1], ch);
+    draw_panel();
+    dialogue_cb_gr_set_clip(cx, cy, cw, ch);
+}
+unsafe fn draw_panel() {
     dialogue_cb_gr_set_color(255, 255, 255, 255);
     for i in 0..2 {
         let b = btn(i);
         if (*b).flags & 3 != 0 {
+            if crate::text_size::on() {
+                let (mut bw, mut bh) = (0i32, 0i32);
+                dialogue_cb_bm_get_dimensions((*b).bitmap, &mut bw, &mut bh);
+                crate::features::widescreen::ui_gr_bitmap_stretched((*b).bitmap, (*b).x - PANEL_CLIP[0], (*b).y, (*b).w, (*b).h, 0, 0, bw, bh, gr_bitmap_wrap_mode);
+                continue;
+            }
             dialogue_cb_ui_bitmap_scaled((*b).bitmap, (*b).x, (*b).y, gr_bitmap_wrap_mode);
         }
     }
-    dialogue_cb_gr_string(pos2(addr_of!(dialogue_title_pos), 0).wrapping_add((*btn(0)).x),
-                          pos2(addr_of!(dialogue_title_pos), 1).wrapping_add((*btn(0)).y),
+    dialogue_cb_gr_string(at2(addr_of!(dialogue_title_pos), 0).wrapping_add((*btn(0)).x) - PANEL_CLIP[0],
+                          at2(addr_of!(dialogue_title_pos), 1).wrapping_add((*btn(0)).y),
                           addr_of!(dialogue_title) as *const u8, -1, gr_string_mode);
     let t = tb();
     let l = tl();

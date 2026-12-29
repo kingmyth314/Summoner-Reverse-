@@ -164,6 +164,9 @@ pub static GAME_HEIGHT: Setting = ini(key!("Display", "GameHeight"), Kind::Size,
 pub static INTERFACE_SCALE: Setting = ini(key!("Display", "InterfaceScale"),
     Kind::Numbers(&[("150", "150%"), ("133", "133%"), ("125", "125%"), ("120", "120%"), ("110", "110%"), ("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]), "100", Display, Restart,
     "Interface size:", "Interface size", "How large the interface is. Above 100% needs a wide screen and enlarges what is shown in play, not menus and panels.");
+/// text_size.rs (round 21).
+pub static TEXT_SIZE: Setting = ini(key!("Display", "TextSize"), Kind::Numbers(&[("100", "100% (the original size)"), ("125", "125%"), ("150", "150%")]), "100", Display, Restart,
+    "Text size:", "Text size", "Larger conversations, messages, item texts and journal, to read from a distance.");
 pub static WINDOW_WIDTH: Setting = ini(key!("Display", "WindowWidth"), Kind::Size, "1600", Display, Now, "Window size:", "Window size", "The size of the game's window.");
 pub static WINDOW_HEIGHT: Setting = ini(key!("Display", "WindowHeight"), Kind::Size, "1200", Display, Now, "Window size:", "", "");
 pub static EXCLUSIVE_WIDTH: Setting = ini(key!("Display", "ExclusiveWidth"), Kind::Size, "0", Display, Restart,
@@ -378,12 +381,12 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 75] = [
+static SINGLES: [&Setting; 76] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
     // Display and graphics
-    &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
+    &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &TEXT_SIZE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
     &OLD_VSYNC, &PIXEL_LIGHT,
@@ -459,7 +462,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 104);
+        assert_eq!(seen.len(), 105);
     }
 
     #[test]
