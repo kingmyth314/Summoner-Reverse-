@@ -42,6 +42,9 @@ mod light;
 mod vk;
 #[cfg(not(test))]
 pub use game::*;
+/// The scene's camera, for ambient_shade too.
+#[cfg(not(test))]
+pub use vk::camera;
 /// For host_vk_device, which the tests compile too.
 #[cfg(test)]
 mod no_game {

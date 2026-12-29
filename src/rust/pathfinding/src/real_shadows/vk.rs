@@ -357,7 +357,7 @@ unsafe fn room(b: *mut VkBufferRec, need: u64, usage: vk::BufferUsageFlags) -> b
     vk_create_buffer((need + need / 2).max(256 << 10), usage, true, b)
 }
 
-unsafe fn camera() -> math::Camera {
+pub unsafe fn camera() -> math::Camera {
     let v = |v: game::V3| [v.x, v.y, v.z];
     let m = game::gr_view_matrix;
     let st = crate::host_vk_draw::state();
