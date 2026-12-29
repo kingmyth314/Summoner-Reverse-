@@ -108,7 +108,10 @@ mod hooks {
             "fit" => out(super::setup_screen::fit()),
             "status" => battle::status(out),
             "party" => battle::describe_party(out),
-            "end" => out(format!("skirmish end: {}", if battle::give_up() { "given up" } else { "no battle to give up" })),
+            "end" => {
+                super::pause_menu::dismiss();
+                out(format!("skirmish end: {}", if battle::give_up() { "given up" } else { "no battle to give up" }))
+            }
             "again" if in_result => battle::again(),
             "change" if in_result => battle::change_setup(),
             "menu" if in_result => battle::to_menu(),

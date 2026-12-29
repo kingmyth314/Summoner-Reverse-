@@ -187,6 +187,9 @@ These are fixed in this game only (2026-12-25, each run in the game unless noted
   line in its code (not run).
 - With the script editor open, the keys it uses (letters, 1 to 6, Enter, Esc, Tab, Space, also with Ctrl) and F1 to F4 no longer reach the game. Before, some opened a game screen
   unseen behind the editor, and Ctrl+S with an editor window open wrote the game's quicksave, or crashed after an editor Load (**Observed** 2026-12-25).
+- World map: the names stand at their towns, and the arrows to towns out of view on the edge of the screen, on wide screens too and with `InterfaceScale` below 100. This was a fault of our own widescreen support, not of the 2000 game,
+  which only knows 4:3: a name got the shift that centres the interface on top of its place in the world ("Masad" 171 layout pixels too far right at 16:9), and the arrows kept to a border of 1024x768. **Observed** 2026-12-29 before and after at 16:9, 16:10 and 21:9;
+  4:3 at 100% draws the same picture as before. The C++ builds have the same code (read, not run), so they should still show it (**Inferred**).
 - Exclusive full screen (2026-12-25; the C++ builds have this fix too): the game stays minimised when you leave it, and comes back in its own size. Before, with
   a size other than the desktop's, OpenGL brought it back up by itself in 5 of 9 tries; since then 60 of 60 tries ended right, on one PC (Intel Arc, one monitor, Windows 11).
 

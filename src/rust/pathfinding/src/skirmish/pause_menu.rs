@@ -41,6 +41,13 @@ unsafe fn close() {
     host::show(Who::Nobody);
 }
 
+/// The agent's `skirmish end` can come while the menu is open; the answer "Give up" has closed it.
+pub unsafe fn dismiss() {
+    if (*(&raw const DIALOG)).is_some() {
+        close();
+    }
+}
+
 pub unsafe fn frame() -> bool {
     let Some(d) = (*(&raw mut DIALOG)).as_mut().filter(|_| battle::running() && gameseq_get_state() == STATE_PLAY) else {
         close(); // the game went somewhere else

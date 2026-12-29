@@ -68,13 +68,37 @@ ends at line 768. Each part has a place (`Place`): bottom, top, middle. A side p
 - A side panel (map, skills, spells) needs the 768 lines, so the HUD goes back to 100 % while one is open. The icon just clicked is then no longer under the
   cursor, and a second click there can hit a hot button.
 - Menus and full panels do not grow; they already fill the height.
-- At 100 % and below on a wide screen the world map's labels stand beside their towns ("Masad" 171 layout pixels too far right at 16:9). The base exe does
-  this too: a label has the projected position in the screen and gets the interface's shift as well. Above 100 % they are right. Left as it is, because 100 and
-  below had to stay the same. The fix is `Place::World` for the labels in the game's own space too.
+- ~~At 100 % and below on a wide screen the world map's labels stand beside their towns. Left as it is.~~ **Corrected the same day**, see below.
 
 ## Not tested
 
 - A real mouse, keyboard or controller, exclusive full screen, a real 21:9 monitor, 4K.
 - The choice popup in play (the call tried opened none in either build), the script editor and movies at more than 100 %.
-- Clicks on the world map's labels, the item trade screen, the speed badge.
+- The item trade screen, the speed badge.
 - The Win32 settings window: its list is covered by the unit test only.
+
+## Follow-up: the world map's labels at 100 % and below (2026-12-29)
+
+**Cause (Observed in the code and in the game).** `worldmap_frame` takes a label's place from `gr_project_vertex`, so it is a place on the screen.
+`worldmap_draw_location` draws it with the interface's calls (`ui_gr_string`, `ui_gr_bitmap_float`, the text box), and those add the shift that centres the
+1024x768 layout: (w - 1024) / 2 to the right, and h - 768 down below 100 %. The arrows to towns out of view had a second fault: their border is a table for
+1024x768, so on a wide screen they stopped short of the right edge.
+
+**Fix, always on.** `placed(Place::World, ...)` now also works in the game's own space: `widescreen::unshifted` draws without the shift. The border reaches as
+far as the screen does (`past_layout`; its unit test caught a planted fault). At 4:3 and 100 % both are zero.
+
+**Same path?** Only the world map's labels and arrows go through it. Loot names, speech labels and health bars use the unshifted calls already (read in the code).
+The labels cannot be clicked or hovered; the only input is the L key, which hides them.
+
+**Evidence (Observed),** the merged exe without the fix against the one with it:
+- 16:9, 16:10 and 21:9 at 100 % and in the taller space of 75 %, the camera turned through four directions, OpenGL: names on their towns, arrows on the border; the
+  state traces are identical. For 16:10 and 21:9 the taller space was set as the game size (1637x1024, 2427x1024): `InterfaceScale` below 100 does nothing when the
+  ini names a game size.
+- Only the labels move: with L pressed the pictures are the same, byte for byte (16:9 at 100 and 75 %, 21:9 at 100 %), and with the labels on, at 16:9, only the places around
+  them differ. 21:9 at 133 %: the same pictures as before the fix.
+- 4:3 at 100 %: state trace identical, pictures, OpenGL calls and GrTrace byte-identical (world map, panels). The same for the panels at 16:9, 100 and 75 %.
+- Vulkan, 16:9, `Antialiasing=4`: 0 errors, 0 warnings.
+- One run (16:10, 75 %) differed in the camera from frame 418 on. Two repeats with each exe were identical; the scenario holds a key for 90 ms of real time (Inferred cause).
+
+**The dark strips beside the battle's result panel** were made by the test, not by the game: the battle's menu listens to window messages, the agent's `key Esc`
+is not one, so the menu stayed open under the panel when `skirmish end` came. A player's "Give up" closes the menu first. `skirmish end` now closes it too.
