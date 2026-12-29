@@ -74,6 +74,41 @@ fn speech_stays_low() {
     assert_eq!(speech_factor(1440, 24, 1.5), 1.5);
 }
 
+/// InterfaceScale and TextSize together (play_space.rs): every shape and scale, both sizes.
+#[test]
+fn both_sizes_together() {
+    use crate::features::play_space::{free_lines, play_size, GAP};
+    for (w, percents) in [(1366, vec![110, 125, 133]), (1228, vec![110, 120]), (1820, vec![110, 125, 150]), (2730, vec![150]), (1024, vec![100])] {
+        for p in percents {
+            let (pw, ph) = play_size(w, 768, p);
+            for f in [1.25f32, 1.5] {
+                // the conversation: as large as it can be, on the screen, above the HUD
+                let talk = room(332, free_lines(ph) + GAP - 6, f);
+                let [x, y, bw, bh] = panel([18, 6, 828, 332], (pw - 1024) / 2, pw, talk);
+                let left = x + (pw - 1024) / 2;
+                assert!(left >= 18 && left + bw <= pw - 18 && bw >= 828, "{pw}x{ph} {f}: {left} {bw}");
+                assert!(bh >= 332 && y + bh <= ph - 104 - GAP, "{pw}x{ph} {f}: {bh}");
+                assert!(talk == f || y + bh == ph - 104 - GAP, "{pw}x{ph} {f}: {talk} is not the largest");
+                // what people say: inside its half and its third of the screen
+                for lines in 1..=5 {
+                    for tw in (20..=400).step_by(20) {
+                        let s = speech_fit(tw, lines, 24, (pw, ph), f);
+                        assert!((1.0..=f).contains(&s));
+                        assert!(s == 1.0 || (tw as f32 * s <= (pw / 2 - 30) as f32 + 0.1 && ((lines + 1) * 24) as f32 * s <= ((ph - 120) / 3 - 30) as f32 + 0.1));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(play_size(1820, 768, 150), (1211, 511));
+    // 1366x768 at 133 with 150; 21:9 at 150 with 150; and one with room
+    let talk = |w, p, f| room(332, free_lines(play_size(w, 768, p).1) + GAP - 6, f);
+    assert!((talk(1366, 133, 1.5) - 464.0 / 332.0).abs() < 1e-6 && (talk(1820, 150, 1.5) - 397.0 / 332.0).abs() < 1e-6);
+    assert_eq!((talk(1366, 110, 1.5), talk(1366, 133, 1.25)), (1.5, 1.25));
+    assert_eq!((room(100, 50, 1.5), room(0, 50, 1.5)), (1.0, 1.5));
+    assert_eq!((speech_fit(200, 1, 24, (1028, 578), 1.5), speech_fit(400, 1, 24, (1028, 578), 1.5)), (1.5, 1.21));
+}
+
 #[test]
 fn wraps_at_spaces() {
     let w = |s: &[u8]| s.len() as i32 * 10;

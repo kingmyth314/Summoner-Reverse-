@@ -68,13 +68,44 @@ at 150 % (**Observed**, 2026-12-29, the same text from a build without the large
 **Frame time: not settled.** Three measurements (100 against 150, a conversation open, 2560x1440, OpenGL, Intel Arc 140V, three runs each) gave +0.7, -1.0 and +0.4 ms a frame, each less than
 its own spread (1.5 to 25 ms). A build ran during the first two; the third saw no compiler, but its runs still went from 1.8 to 6.2 ms. Repeat it on a quiet machine.
 
+## With InterfaceScale above 100 (2026-12-29, follow-up)
+
+The fault (**Observed**): with `InterfaceScale=133` and `TextSize=150` the conversation left both sides of the screen and covered the HUD's top. Its panel was laid out once, when
+the interface's pictures are loaded, for the game's 768 lines; play is then drawn in a smaller space (`features/play_space.rs`, 1028x578 here). The rule now: nothing leaves
+the screen or covers the HUD; where there is no room, the text grows less, never below 100 %.
+
+| Box | In play's space |
+|---|---|
+| Conversation (lines, answers, arrows, clicks, scrolling) | laid out for that space; the largest factor that ends 4 lines above the HUD: 1.40 at 16:9 / 133 %, 1.20 at 21:9 / 150 % for `TextSize=150`; 125 always fits at 16:9 |
+| Message box | always the full size (396 lines at 150; the smallest space leaves 399), higher than the middle where it would cover the HUD |
+| Tutorial | the largest of steps of 5 % in which the page ends above the HUD |
+| Speech over a head | `speech_factor` would leave 100 % there, so each text has the factor its own width and lines leave it in half the width and a third of the height |
+| Item window, comparison, choice lists of the inventory, journal | not in play's space: as before |
+| Assess (fixed picture, scrolls), message bar, tooltips, loot names, numbers over heads | nothing to change |
+
+| Check | Result |
+|---|---|
+| Against ee588b7a at 1366x768, five scenarios (a conversation with a click; message, message box and tutorial; speech; loot names; tooltip, choice list and item window), at text/interface 100/100, 100/133, 125/100, 150/100 | all 20 the same: state (without the `# cost` lines), renderer calls, OpenGL calls, picture hash every 30 frames |
+| Cargo tests over 16:9 at 110, 125, 133; 16:10 at 110, 120; 21:9 at 110, 125, 150; 32:9 at 150; each with 125 and 150 | pass; four planted faults (no limit, the name's line forgotten, room over the HUD, a box not moved up) each failed |
+| Looked at: 16:9 / 133 with 125 and 150, 16:10 / 120 with 150, 21:9 / 150 with 150 | all on the screen, HUD free. A tooltip of the HUD lies over the HUD, as in the original |
+| Clicks at 16:9 / 133 / 150: an answer, "more", the message box's No, a tutorial page. Zhimin, 16 pages, there and at 21:9 / 150 / 150 | hit; no text outside the panel |
+| Vulkan with validation, 133 and 150, two scenarios | 0 errors, 0 warnings |
+| `HiResInterface=1`, `TextSize=150`, 2560x1440, without the texture pack | works; the thin lines are back, faintly, because the glyphs are not moved apart then |
+
+A message on the screen can lie over the title of a message box at 21:9 / 150 / 150 until it fades (4 s).
+
+**Thin lines at 100** (looked at only, nothing changed): the usual setup (Auto, 768 lines) shows them too in 1080 and 1440 high windows, faintly. With the glyphs moved apart at
+100 as well (an exe built for this only) they are gone. 3,853 to 9,838 pixels of a picture change, by at most 38 to 49 of 255; in an unscaled window (1366x768) none does and the picture
+hashes are the same. The state is the same; the renderer and OpenGL traces differ everywhere (other texture coordinates, another font atlas).
+
 ## Not checked
 
 - The assess window through the Assess skill: no scenario has ever opened it. It was opened with the agent (`interface_set_screen`), on Joseph.
 - German and French were only measured (step 0), not seen: the game shows English.
 - Every item's window by eye. The text buffer of 512 bytes is **Inferred** to be enough: wrapping replaces spaces and adds no characters.
 - 800x600 by eye for anything but the conversation; the chain message; the tutorial at 125.
-- With `HiResInterface` and the texture pack's fonts at 125 and 150: thin lines beside letters are possible (**Inferred**).
-- `InterfaceScale` above 100 (another agent's work) together with TextSize.
+- The texture pack's own font atlases at 125 and 150. `HiResInterface=1` without the pack was run (below); with it, thin lines beside letters are possible (**Inferred**).
+- With both keys: the list after a death (only its place is in a unit test; no scenario reached it), the chain message, a real 21:9 or 16:10 monitor.
 - The message bar at 150 can touch the camera mode's label at the top right.
-- `stealth-skills` could not be compared: it crashes the base exe too (3 of 3 runs).
+- `stealth-skills` could not be compared: it crashes the base exe too (3 of 3 runs). Corrected 2026-12-29: no new fault. In a small window its fixed click misses Flece,
+  so Joseph sneaks, who does not have the animations: a known fault of the original (`ai_move.md`).

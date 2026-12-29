@@ -861,7 +861,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     if !ui_model_lights_vfx.is_null() {
         *(ui_model_lights_vfx as *mut u32) &= !4; // vfx_instance::id_bits (+0, the glue asserts it)
     }
-    if placed(Place::Middle, || rs_ui_core_ui_message_box_frame(key)) {
+    if placed(message_box_place(), || rs_ui_core_ui_message_box_frame(key)) {
         key = 0;
     }
     if cur_level_index == 4 && interface_cur_screen == 0 {
@@ -944,7 +944,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
         crate::settings::page_host::draw(); // a question over the main menu, or the battle's menu
     }
     placed(Place::Middle, || crate::skirmish::draw()); // round 19: the battle mode
-    placed(Place::Middle, || rs_ui_core_ui_message_box_draw());
+    placed(message_box_place(), || rs_ui_core_ui_message_box_draw());
     if !ui_input_locked && !fullscreen {
         ui_core_cb_hud_drag_icon_draw();
     }
@@ -1844,6 +1844,14 @@ pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_draw() {
 pub unsafe extern "C" fn rs_ui_core_ui_choice_popup_is_active() -> bool {
     count(C_UI_CHOICE_POPUP_IS_ACTIVE);
     ui_choice_popup_flags & 0x8000_0000 != 0
+}
+
+/// text_size.rs: the larger box fits every space of play (play_space.rs), but not always in the middle: the HUD stays free.
+unsafe fn message_box_place() -> Place {
+    if !crate::text_size::on() {
+        return Place::Middle;
+    }
+    Place::Box { y: (*addr_of!(ui_message_box)).y, h: crate::text_size::px(t2(addr_of!(ui_message_box_size), 1)) }
 }
 
 /// 0x413e40 ui_message_box_show: flag 1 pauses a single-player game (FIXED_BUILD G170 MessageBoxPause: the box notes

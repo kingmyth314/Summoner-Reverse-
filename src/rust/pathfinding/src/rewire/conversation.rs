@@ -78,7 +78,7 @@ pub unsafe extern "C" fn rs_conversation_cb_first_visible_line() -> i32 {
 #[no_mangle]
 pub unsafe extern "C" fn rs_conversation_cb_font_height() -> i32 {
     extern "C" { fn rs_gr2d_get_font_height(a0: i32) -> i32; }
-    let _size = crate::text_size::Scope::enter(); // text_size.rs
+    let _size = crate::text_size::Scope::at(crate::text_size::talk()); // text_size.rs
     rs_gr2d_get_font_height(-1)
 }
 

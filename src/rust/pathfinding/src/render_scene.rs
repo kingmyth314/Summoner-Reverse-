@@ -2412,7 +2412,7 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_render_scene_levelrender_draw_speech_text(s: P) {
         count(C_LEVELRENDER_DRAW_SPEECH_TEXT);
-        let _size = crate::text_size::Scope::at(crate::text_size::speech());
+        let _size = crate::text_size::Scope::at(crate::text_size::speech_of(s.add(SP_TEXT) as *const c_char));
         if game_flags & GF_CUTSCENE != 0 {
             return;
         }
@@ -2496,7 +2496,6 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_render_scene_levelrender_draw_name_labels() {
         count(C_LEVELRENDER_DRAW_NAME_LABELS);
-        let _size = crate::text_size::Scope::at(crate::text_size::speech());
         set_white();
         for side in 0..2 {
             for row in 0..3 {
@@ -2504,6 +2503,7 @@ mod game {
                     continue;
                 }
                 let s = *slot_owner(side, row);
+                let _size = crate::text_size::Scope::at(crate::text_size::speech_of(s.add(SP_TEXT) as *const c_char));
                 let c = render_scene_cb_living_from_handle(fld!(s, SP_SPEAKER, i32));
                 if fld!(c, OB_FLAGS, u32) & 2 != 0 {
                     rs_render_scene_character_draw_overhead_bitmap(c, cursoricon_incidental_bm);

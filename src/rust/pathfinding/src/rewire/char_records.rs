@@ -358,11 +358,7 @@ pub unsafe extern "C" fn char_records_set_heading(m: *mut u8, h: f32) {
 #[no_mangle]
 pub unsafe extern "C" fn char_records_split(lens: *mut i32, offsets: *mut i32, text: *const c_char, width: i32) -> i32 {
     extern "C" { fn rs_gr2d_split_str(len_array: *mut i32, offset_array: *mut i32, s: *const c_char, max_w: i32, max_lines: i32, ignore_char: c_char, font: i32) -> i32; }
-    // text_size.rs: the lines of the original, or shorter ones when half the screen does not hold them
-    let factor = crate::text_size::speech();
-    let _size = crate::text_size::Scope::at(factor);
-    let width = if factor == 1.0 { width } else { crate::text_size::scaled(width, factor).min(crate::gr2d::rs_gr2d_screen_width() / 2 - 30) };
-    rs_gr2d_split_str(lens, offsets, text, width, 5, 0, -1)
+    crate::text_size::split_speech(width, |width| unsafe { rs_gr2d_split_str(lens, offsets, text, width, 5, 0, -1) }) // text_size.rs
 }
 
 /// `int char_records_timer_remaining(GameTimer *t) { return t->GetRemainingTime() + (cr_fault == 1 ? 1000 : 0); }`

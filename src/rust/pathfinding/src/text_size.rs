@@ -94,6 +94,17 @@ pub fn speech_factor(screen_h: i32, font_h: i32, factor: f32) -> f32 {
     (((screen_h - 120) / 3 - 30) as f32 / (6 * font_h.max(1)) as f32).clamp(1.0, factor)
 }
 
+/// The factor for a box `h` high at 100 % that has `room` lines: `factor`, or the largest that keeps it inside. Never below 1.
+pub fn room(h: i32, room: i32, factor: f32) -> f32 {
+    if h <= 0 { factor } else { (room as f32 / h as f32).clamp(1.0, factor) }
+}
+
+/// In play's smaller space (play_space.rs) `speech_factor` would leave most of what people say at 100 %: there each text has a factor of its own, from its
+/// width and lines at 100 % and the name above it, in the same half and third of the screen.
+pub fn speech_fit(w: i32, lines: i32, font_h: i32, screen: (i32, i32), factor: f32) -> f32 {
+    room((lines + 1) * font_h, (screen.1 - 120) / 3 - 30, fit(w, screen.0 / 2 - 30, factor))
+}
+
 /// The conversation's panel in the size: the original's rectangle (x, y, w, h in the interface's layout), the layout's left edge on the screen, the screen's width.
 /// It grows about its middle, stays the original's distance from both sides of the screen, and gets narrower than its height asks for when the screen is.
 pub fn panel(r: [i32; 4], left: i32, screen_w: i32, factor: f32) -> [i32; 4] {
@@ -164,6 +175,50 @@ mod game {
             let _original = Scope::at(1.0);
             super::speech_factor(crate::gr2d::rs_gr2d_screen_height(), crate::gr2d::rs_gr2d_get_font_height(-1), factor())
         }
+    }
+    /// The conversation's own size: what its panel has room for above the HUD (dialogue.rs settles it when it lays the panel out).
+    static mut TALK: f32 = 0.0;
+    pub fn talk() -> f32 {
+        // SAFETY: written once, when the interface's pictures are loaded, on the only thread that draws text.
+        unsafe { if TALK == 0.0 { factor() } else { TALK } }
+    }
+    pub unsafe fn settle_talk(f: f32) {
+        TALK = f;
+    }
+    /// The size of this text over a head, with its line breaks: `speech`, or in play's smaller space `speech_fit`.
+    pub unsafe fn speech_of(text: *const c_char) -> f32 {
+        if !on() || !crate::features::play_space::on() {
+            return speech();
+        }
+        let _original = Scope::at(1.0);
+        let (mut w, mut h) = (0, 0);
+        crate::gr2d::rs_gr2d_get_string_size(&mut w, &mut h, text, -1, -1);
+        let font_h = crate::gr2d::rs_gr2d_get_font_height(-1).max(1);
+        super::speech_fit(w, h / font_h, font_h, (crate::gr2d::rs_gr2d_screen_width(), crate::gr2d::rs_gr2d_screen_height()), factor())
+    }
+    /// Breaks what somebody says into at most five lines, `width` wide at 100 % (rewire/char_records.rs); `split` breaks at a width and gives the number of lines.
+    /// In play's smaller space: for the largest size in which all of it has room.
+    pub unsafe fn split_speech(width: i32, split: impl Fn(i32) -> i32) -> i32 {
+        let half = crate::gr2d::rs_gr2d_screen_width() / 2 - 30;
+        if on() && crate::features::play_space::on() {
+            let _original = Scope::at(1.0);
+            let screen = (crate::gr2d::rs_gr2d_screen_width(), crate::gr2d::rs_gr2d_screen_height());
+            let font_h = crate::gr2d::rs_gr2d_get_font_height(-1).max(1);
+            let mut f = factor();
+            while f > 1.0 {
+                let w = width.min((half as f32 / f) as i32);
+                let lines = split(w);
+                if lines < 5 && super::speech_fit(w, lines, font_h, screen, f) >= f {
+                    return lines;
+                }
+                f -= 0.125;
+            }
+            return split(width);
+        }
+        // the lines of the original, or shorter ones when half the screen does not hold them
+        let f = speech();
+        let _size = Scope::at(f);
+        split(if f == 1.0 { width } else { super::scaled(width, f).min(half) })
     }
     /// How many lines of `page` lines of the original a box of fixed height holds in the size.
     pub fn lines(page: i32) -> i32 {
