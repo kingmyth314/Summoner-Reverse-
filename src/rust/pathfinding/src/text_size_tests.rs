@@ -37,6 +37,21 @@ fn a_cut_glyph_stays_inside() {
 }
 
 #[test]
+fn glyphs_apart() {
+    let widths: Vec<i32> = (0..156).map(|i| 3 + i * 7 % 23).collect();
+    let p = apart(&widths, 24, 256).unwrap();
+    for i in 0..p.len() {
+        let (a, w) = (p[i], widths[i]);
+        assert!(a.0 >= 0 && a.0 + w < 256 && a.1 + 24 < 256);
+        for j in 0..i {
+            let (b, v) = (p[j], widths[j]);
+            assert!(a.0 > b.0 + v || b.0 > a.0 + w || (a.1 - b.1).abs() > 24, "{i} {j}");
+        }
+    }
+    assert!(apart(&widths, 24, 128).is_none());
+}
+
+#[test]
 fn wraps_at_spaces() {
     let w = |s: &[u8]| s.len() as i32 * 10;
     let run = |t: &str, max| { let mut b = t.as_bytes().to_vec(); wrap(&mut b, max, w); String::from_utf8(b).unwrap() };

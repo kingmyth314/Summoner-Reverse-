@@ -457,7 +457,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 102);
+        assert_eq!(seen.len(), 103);
     }
 
     #[test]

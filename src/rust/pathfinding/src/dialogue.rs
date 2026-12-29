@@ -1216,7 +1216,8 @@ pub unsafe extern "C" fn rs_dialogue_show_line(text: *const u8, kind: i32, talke
 
 // ---- The panel (screen 13) -----------------------------------------------------------------------------------------
 
-/// The screen's left edge in the layout and its width, for a panel wider than the layout.
+/// The screen's left edge in the layout and its width, for a panel wider than the layout. The clip's corner is also the origin of what is drawn in it,
+/// so draw_panel's x are counted from there (0 at TextSize=100: the clip is the caller's).
 static mut PANEL_CLIP: [i32; 2] = [0; 2];
 
 /// text_size.rs: the panel in the size, its picture stretched, the close button in its corner; as many lines as in the original, wider ones.
@@ -1472,7 +1473,7 @@ unsafe fn draw_arrow(pos: *const [[i32; 2]; 3], glyph: *const u8) {
     } else {
         dialogue_cb_gr_set_color_ptr(addr_of_mut!(ui_color_text));
     }
-    dialogue_cb_gr_string(at2(pos, 0).wrapping_add((*btn(0)).x), at2(pos, 1).wrapping_add((*btn(0)).y), glyph, -1, gr_string_mode);
+    dialogue_cb_gr_string(at2(pos, 0).wrapping_add((*btn(0)).x) - PANEL_CLIP[0], at2(pos, 1).wrapping_add((*btn(0)).y), glyph, -1, gr_string_mode);
 }
 
 #[no_mangle]
@@ -1495,13 +1496,13 @@ unsafe fn draw_panel() {
             if crate::text_size::on() {
                 let (mut bw, mut bh) = (0i32, 0i32);
                 dialogue_cb_bm_get_dimensions((*b).bitmap, &mut bw, &mut bh);
-                crate::features::widescreen::ui_gr_bitmap_stretched((*b).bitmap, (*b).x, (*b).y, (*b).w, (*b).h, 0, 0, bw, bh, gr_bitmap_wrap_mode);
+                crate::features::widescreen::ui_gr_bitmap_stretched((*b).bitmap, (*b).x - PANEL_CLIP[0], (*b).y, (*b).w, (*b).h, 0, 0, bw, bh, gr_bitmap_wrap_mode);
                 continue;
             }
             dialogue_cb_ui_bitmap_scaled((*b).bitmap, (*b).x, (*b).y, gr_bitmap_wrap_mode);
         }
     }
-    dialogue_cb_gr_string(at2(addr_of!(dialogue_title_pos), 0).wrapping_add((*btn(0)).x),
+    dialogue_cb_gr_string(at2(addr_of!(dialogue_title_pos), 0).wrapping_add((*btn(0)).x) - PANEL_CLIP[0],
                           at2(addr_of!(dialogue_title_pos), 1).wrapping_add((*btn(0)).y),
                           addr_of!(dialogue_title) as *const u8, -1, gr_string_mode);
     let t = tb();

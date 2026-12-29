@@ -4,6 +4,8 @@
 //! heights and line breaks are all in that size, so what is measured is what is drawn. Outside a scope, and always at 100, gr2d.rs takes the original path.
 //! The key is read once, when the fonts are loaded; until then the size is 100.
 
+use alloc::vec::Vec;
+
 /// A TextSize the game uses: what is not from 100 to 150 becomes the nearest that is.
 pub fn percent(ini: i32) -> i32 {
     ini.clamp(100, 150)
@@ -44,6 +46,21 @@ pub fn clip(at: i32, src: i32, n: i32, factor: f32, lo: i32, hi: i32) -> Option<
         b -= 1;
     }
     (edge(b) > edge(a)).then(|| (edge(a), edge(b) - edge(a), src + a, b - a))
+}
+
+/// New places in a `size` x `size` atlas for glyphs of these widths, one empty pixel between them (the game packs them edge to edge, and a scaled glyph is filtered: its
+/// neighbours would show as thin lines beside it). None when they do not fit.
+pub fn apart(widths: &[i32], h: i32, size: i32) -> Option<Vec<(i32, i32)>> {
+    let (mut x, mut y) = (0, 0);
+    let places = widths.iter().map(|w| {
+        if x + w + 1 >= size {
+            (x, y) = (0, y + h + 1);
+        }
+        x += w + 1;
+        (x - w - 1, y)
+    });
+    let places: Vec<_> = places.collect();
+    (y + h < size).then_some(places)
 }
 
 /// Breaks a line at its spaces so that no line is wider than `max`, where a break fits (a word is never cut): spaces become line breaks, the length stays.
@@ -187,10 +204,33 @@ mod game {
         unsafe { LARGER_FONT }
     }
 
-    /// GameInit, after the original's three fonts: reads the key. The 640 and 800 layouts have small fonts, and the game has larger ones: the one that suits is loaded
+    /// GameInit, before the fonts: reads the key.
+    pub unsafe fn read() {
+        PERCENT = super::percent(crate::features::config::ini_int(c"Display".as_ptr(), c"TextSize".as_ptr(), 100));
+    }
+    /// gr2d.rs, a font's atlas is packed: moves its glyphs apart (`apart`) and clears the green columns some end with (0x00f0, invisible until they are filtered).
+    /// Not at 100, and not with the texture pack's atlases, which are drawings of the original's packing.
+    pub unsafe fn move_glyphs_apart(widths: &[i32], h: i32, size: i32, bits: *mut u16, xs: *mut i32, ys: *mut i32) {
+        if !on() || crate::features::config::ini_int(c"Experimental".as_ptr(), c"HiResInterface".as_ptr(), 0) != 0 {
+            return;
+        }
+        let Some(places) = super::apart(widths, h, size) else { return };
+        let old = core::slice::from_raw_parts(bits, (size * size) as usize).to_vec();
+        core::ptr::write_bytes(bits, 0, old.len());
+        for (i, (&w, &(x, y))) in widths.iter().zip(&places).enumerate() {
+            for row in 0..h {
+                for col in 0..w {
+                    let p = old[((*ys.add(i) + row) * size + *xs.add(i) + col) as usize];
+                    *bits.offset(((y + row) * size + x + col) as isize) = if p == 0x00f0 { 0 } else { p };
+                }
+            }
+            (*xs.add(i), *ys.add(i)) = (x, y);
+        }
+    }
+
+    /// GameInit, after the original's three fonts. The 640 and 800 layouts have small fonts, and the game has larger ones: the one that suits is loaded
     /// too (only when the size is not 100: at 100 the game opens the files it always did).
     pub unsafe fn init(resolution_index: i32, load: impl Fn(*const c_char) -> i32) {
-        PERCENT = super::percent(crate::features::config::ini_int(c"Display".as_ptr(), c"TextSize".as_ptr(), 100));
         const FONTS: [(*const c_char, i32); 3] = [(c"sumbones640.vf".as_ptr(), 15), (c"sumbones800.vf".as_ptr(), 19), (c"sumbones1024.vf".as_ptr(), 24)];
         if on() {
             let now = resolution_index.clamp(0, 2) as usize;
