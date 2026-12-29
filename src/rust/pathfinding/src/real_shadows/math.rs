@@ -328,6 +328,16 @@ mod tests {
         let half = pace(0.05, 0.5);
         assert!(near(whole, 1.0 - (1.0 - half) * (1.0 - half), 1e-3) && pace(0.0, 0.5) == 0.0 && pace(100.0, 0.5) <= 1.0);
     }
+    /// A man's shadow is gone two and a half units below his feet (the floors of a house are 4 or more apart), but reaches a stair's next steps.
+    #[test]
+    fn the_storey_below_gets_no_shadow() {
+        let mut b = Bounds::NONE;
+        let ax = axes(FROM_ABOVE);
+        b.point(&ax, [0.0, 0.0, 0.0]);
+        b.point(&ax, [0.3, 1.9, 0.2]);
+        let f = fit(&ax, &b).fade;
+        assert!(f[0] >= 0.5 && f[0] < f[1] && f[1] < 2.5, "{f:?}");
+    }
     #[test]
     fn a_character_fits_its_tile_and_its_shadow_the_box() {
         let l = raise([0.5, 1.0, -0.8]);
