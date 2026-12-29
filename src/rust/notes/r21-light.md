@@ -74,6 +74,8 @@ on the term in `level_light`. The map itself can be a third binding of set 1 or 
 - **Mean brightness** (0-255, above the HUD, off / on): palace 104.2 / 104.1, forest 37.7 / 37.7, Iona 52.4 / 52.4, Titus 27.4 / 27.6, laboratory 46.2 / 47.4. Under the golem's
   spell in the sewer 69.0 / 78.3: the floor gets the light its corners missed.
 - **OpenGL:** the key does nothing; pictures identical.
+- **Frame time** (2560x1440 window, no cap, VSync off, 3 runs each, other agents' games running beside it): sewer with the golem's spell 4.6 ms off (4.2 to 5.2), 6.9 ms on
+  (5.8 to 7.5). Palace with two walls of fire 3.5 and 3.9 ms, within the spread, and a shader compiler ran meanwhile: not reliable. To be measured again on a quiet machine.
 - **Planted faults:** one per unit test, each test failed. In the check mode, 0.70 for the level light's 0.75: 234,189 pixels differ instead of 126,507 (palace, frame 400).
 - **Weakness:** a sword blade's corners have normals to opposite sides, so per pixel it gets a light and a dark side with a clear edge (up to 156 levels on a few pixels).
 - Not proven: the save screen's small picture (the one looked at is probably the test save's own). A change of the number of samples while the game runs was not tried.
