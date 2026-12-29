@@ -5,6 +5,7 @@
 //! ws_get_shift is lazy (the screen size is known after gr_init) and logs once; each function below calls it where the C++'s
 //! does (through ws_any), and the game values it reads (the game state, the screen) are plain reads.
 use super::config::ini_int;
+use super::play_space;
 use super::pure::{self, Ws, WS_LAYOUT_HEIGHT, WS_LAYOUT_WIDTH};
 use super::sys::*;
 use core::ffi::{c_char, c_int};
@@ -24,6 +25,9 @@ static mut CENTER_MENUS: c_int = 0;
 static mut NO_SHIFT: c_int = 0;
 static mut CLIP_DX: c_int = 0;
 static mut CLIP_DY: c_int = 0;
+/// The size the interface asked for with its clip (play_space: the visible part is smaller).
+static mut CLIP_W: c_int = 0;
+static mut CLIP_H: c_int = 0;
 static mut PANELS_OVER_WORLD: c_int = -1;
 static mut WIDE_ASPECT: f32 = 0.0;
 static mut SAVED_MOUSE_X: c_int = 0;
@@ -60,11 +64,33 @@ unsafe fn st() -> Ws {
     }
 }
 
-/// ws_draw_dx / ws_draw_dy: no shift (and no ws_get_shift) inside a clip that has it.
+/// The shift of the interface now: of its part in play's space (play_space.rs, InterfaceScale above 100), else ws_dx / ws_dy.
+unsafe fn dx() -> c_int {
+    if play_space::on() { play_space::now().0 } else { st().dx() }
+}
+unsafe fn dy() -> c_int {
+    if play_space::on() { play_space::now().1 } else { st().dy() }
+}
+
+/// The cursor after the coordinate space changed: the raw position is the mouse's, the interface's has the shift.
+pub unsafe fn cursor_moved(x: *mut c_int, y: *mut c_int) {
+    let mut z = 0;
+    mouse_get_pos(&raw mut exp_mouse_raw_x, &raw mut exp_mouse_raw_y, &mut z);
+    *x = exp_mouse_raw_x - dx();
+    *y = exp_mouse_raw_y - dy();
+}
+
+/// ws_draw_dx / ws_draw_dy: no shift (and no ws_get_shift) inside a clip that has it. In play's space the clip may have another part's shift.
 unsafe fn draw_dx() -> c_int {
+    if play_space::on() {
+        return if exp_ws_clip_shifted != 0 { dx() - CLIP_DX } else { dx() };
+    }
     if exp_ws_clip_shifted != 0 { 0 } else { st().dx() }
 }
 unsafe fn draw_dy() -> c_int {
+    if play_space::on() {
+        return if exp_ws_clip_shifted != 0 { dy() - CLIP_DY } else { dy() };
+    }
     if exp_ws_clip_shifted != 0 { 0 } else { st().dy() }
 }
 
@@ -75,7 +101,7 @@ pub unsafe fn draw_shift() -> (c_int, c_int) {
 
 #[export_name = "_Z17exp_ws_full_panelv"]
 pub unsafe extern "C" fn exp_ws_full_panel() -> bool {
-    st().any() && st().full_panel()
+    !play_space::on() && st().any() && st().full_panel()
 }
 
 /// The screen trace's hook pointer (set by the C++ glue at its first frame).
@@ -154,20 +180,34 @@ pub unsafe extern "C" fn ui_gr_line(x1: f32, y1: f32, x2: f32, y2: f32, mode: u3
 
 #[export_name = "_ZN2gr11ui_set_clipEiiii"]
 pub unsafe extern "C" fn ui_set_clip(x: c_int, y: c_int, w: c_int, h: c_int) {
-    let dx = st().dx();
-    let dy = st().dy();
+    let dx = dx();
+    let dy = dy();
     if draw_hook().is_some() {
         hook(b'c', -1, core::ptr::null(), &[x, y, w, h, dx, dy], &[], core::ptr::null());
     }
     gr_set_clip(x + dx, y + dy, w, h); // clears exp_ws_clip_shifted
-    exp_ws_clip_shifted = (dx != 0 || dy != 0) as c_int;
+    exp_ws_clip_shifted = (dx != 0 || dy != 0 || play_space::on()) as c_int;
     CLIP_DX = dx;
     CLIP_DY = dy;
+    CLIP_W = w;
+    CLIP_H = h;
 }
 
 #[export_name = "_Z14ui_gr_get_clipPiS_S_S_"]
 pub unsafe extern "C" fn ui_gr_get_clip(x: *mut c_int, y: *mut c_int, w: *mut c_int, h: *mut c_int) {
     gr_get_clip(x, y, w, h);
+    if play_space::on() {
+        // The clip as the interface set it, not its visible part: it is set again with these numbers, perhaps for another part. The 3D view's clip
+        // stands for the whole layout.
+        let shifted = exp_ws_clip_shifted != 0;
+        for (p, v, all) in [(x, if x.is_null() { 0 } else { *x - CLIP_DX }, 0), (y, if y.is_null() { 0 } else { *y - CLIP_DY }, 0),
+                            (w, CLIP_W, WS_LAYOUT_WIDTH), (h, CLIP_H, WS_LAYOUT_HEIGHT)] {
+            if !p.is_null() {
+                *p = if shifted { v } else { all };
+            }
+        }
+        return;
+    }
     if exp_ws_clip_shifted != 0 && st().placed() {
         if !x.is_null() {
             *x -= CLIP_DX;
@@ -180,12 +220,15 @@ pub unsafe extern "C" fn ui_gr_get_clip(x: *mut c_int, y: *mut c_int, w: *mut c_
 
 #[export_name = "_Z18ui_gr_screen_widthv"]
 pub unsafe extern "C" fn ui_gr_screen_width() -> c_int {
-    if st().active() { WS_LAYOUT_WIDTH } else { gr_screen_width() }
+    if play_space::on() || st().active() { WS_LAYOUT_WIDTH } else { gr_screen_width() }
 }
 
 /// 768 wherever the layout is placed in a taller screen.
 #[export_name = "_Z19ui_gr_screen_heightv"]
 pub unsafe extern "C" fn ui_gr_screen_height() -> c_int {
+    if play_space::on() {
+        return WS_LAYOUT_HEIGHT;
+    }
     let h = gr_screen_height();
     if h <= WS_LAYOUT_HEIGHT {
         return h;
@@ -202,10 +245,10 @@ pub unsafe extern "C" fn exp_ws_real_screen_height() -> c_int {
 pub unsafe extern "C" fn ui_mouse_get_pos(x: *mut c_int, y: *mut c_int, z: *mut c_int) -> c_int {
     let r = mouse_get_pos(x, y, z);
     if !x.is_null() {
-        *x -= st().dx();
+        *x -= dx();
     }
     if !y.is_null() {
-        *y -= st().dy();
+        *y -= dy();
     }
     r
 }
@@ -220,10 +263,10 @@ pub unsafe extern "C" fn exp_ws_mouse_tick(x: *mut c_int, y: *mut c_int, z: *mut
         exp_mouse_raw_y = *y;
     }
     if !x.is_null() {
-        *x -= st().dx();
+        *x -= dx();
     }
     if !y.is_null() {
-        *y -= st().dy();
+        *y -= dy();
     }
     r
 }
@@ -231,7 +274,7 @@ pub unsafe extern "C" fn exp_ws_mouse_tick(x: *mut c_int, y: *mut c_int, z: *mut
 /// Around interface_draw's / interface_frame's switch: 0 nothing to undo, 1 shifting only, 2 also the cursor's x.
 #[export_name = "_Z23exp_ws_side_panel_beginb"]
 pub unsafe extern "C" fn exp_ws_side_panel_begin(frame: bool) -> c_int {
-    if !pure::ws_side_panel(ft_interface_cur_screen()) {
+    if play_space::on() || !pure::ws_side_panel(ft_interface_cur_screen()) {
         return 0;
     }
     NO_SHIFT += 1;
@@ -257,6 +300,13 @@ pub unsafe extern "C" fn exp_ws_side_panel_end(undo: c_int) {
 
 #[export_name = "_Z17exp_ws_view_widthv"]
 pub unsafe extern "C" fn exp_ws_view_width() -> c_int {
+    if play_space::on() {
+        // The same shape as the game's own space; a full panel may have left its 4:3.
+        if WIDE_ASPECT != 0.0 {
+            *ft_gr_aspect() = WIDE_ASPECT;
+        }
+        return gr_screen_width();
+    }
     let full = st().full_panel();
     if st().any() {
         // The projection scale is the view width over gr_screen.aspect; a 1024-wide view for a full panel uses 4:3 (1.0).
@@ -273,7 +323,7 @@ pub unsafe extern "C" fn exp_ws_view_width() -> c_int {
 
 #[export_name = "_Z18exp_ws_view_heightv"]
 pub unsafe extern "C" fn exp_ws_view_height() -> c_int {
-    if st().full_panel() { WS_LAYOUT_HEIGHT } else { gr_screen_height() }
+    if !play_space::on() && st().full_panel() { WS_LAYOUT_HEIGHT } else { gr_screen_height() }
 }
 
 #[export_name = "_Z18exp_ws_panel_widthi"]

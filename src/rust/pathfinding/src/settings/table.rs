@@ -162,8 +162,8 @@ pub static GAME_WIDTH: Setting = ini(key!("Display", "GameWidth"), Kind::Size, "
     "Game resolution:", "Interface layout", "The size the interface is laid out in. Auto follows your screen. The world is always sharp.");
 pub static GAME_HEIGHT: Setting = ini(key!("Display", "GameHeight"), Kind::Size, "768", Display, Restart, "Game resolution:", "", "");
 pub static INTERFACE_SCALE: Setting = ini(key!("Display", "InterfaceScale"),
-    Kind::Numbers(&[("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]), "100", Display, Restart,
-    "Interface size:", "Interface size", "How much of the screen's height the interface covers. Works with the automatic layout.");
+    Kind::Numbers(&[("150", "150%"), ("133", "133%"), ("125", "125%"), ("120", "120%"), ("110", "110%"), ("100", "100% (the original size)"), ("90", "90%"), ("80", "80%"), ("75", "75%"), ("67", "67%"), ("50", "50%")]), "100", Display, Restart,
+    "Interface size:", "Interface size", "How large the interface is. Above 100% needs a wide screen and enlarges what is shown in play, not menus and panels.");
 pub static WINDOW_WIDTH: Setting = ini(key!("Display", "WindowWidth"), Kind::Size, "1600", Display, Now, "Window size:", "Window size", "The size of the game's window.");
 pub static WINDOW_HEIGHT: Setting = ini(key!("Display", "WindowHeight"), Kind::Size, "1200", Display, Now, "Window size:", "", "");
 pub static EXCLUSIVE_WIDTH: Setting = ini(key!("Display", "ExclusiveWidth"), Kind::Size, "0", Display, Restart,

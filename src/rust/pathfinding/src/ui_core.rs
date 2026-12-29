@@ -316,6 +316,7 @@ mod game {
 use super::*;
 use core::ffi::c_void;
 use core::ptr::{addr_of, addr_of_mut};
+use crate::features::play_space::{self, placed, Place};
 
 extern "C" {
     // ---- The units' data (game/unnamed_interface_0x411270.cpp) ----
@@ -839,15 +840,16 @@ pub unsafe extern "C" fn rs_ui_core_interface_load_all() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     count(C_INTERFACE_FRAME);
+    play_space::update();
     if crate::settings::page_host::frame() {
         return 0; // the settings pages, the battle setup and the battle's menu take all input (round 19)
     }
-    if crate::skirmish::takes_input(key) { return 0; } // round 19: the battle mode
+    if placed(Place::Middle, || crate::skirmish::takes_input(key)) { return 0; } // round 19: the battle mode
     let mut key = key;
     if ui_core_cb_gametimer_elapsed(addr_of_mut!(hud_message_timer)) {
         ui_core_cb_gametimer_invalidate(addr_of_mut!(hud_message_timer));
     }
-    rs_ui_core_ui_tooltip_hide_on_mouse_activity(key);
+    placed(play_space::tooltip_place(), || rs_ui_core_ui_tooltip_hide_on_mouse_activity(key));
     if game_flags & GF_CUTSCENE != 0 {
         if key == KEY_ESC && ui_core_cb_cutscene_data_flags() & 1 == 0 {
             ui_core_cb_cutscene_cleanup();
@@ -858,11 +860,11 @@ pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     if !ui_model_lights_vfx.is_null() {
         *(ui_model_lights_vfx as *mut u32) &= !4; // vfx_instance::id_bits (+0, the glue asserts it)
     }
-    if rs_ui_core_ui_message_box_frame(key) {
+    if placed(Place::Middle, || rs_ui_core_ui_message_box_frame(key)) {
         key = 0;
     }
     if cur_level_index == 4 && interface_cur_screen == 0 {
-        key = ui_core_cb_worldmap_frame(key);
+        key = placed(Place::World, || ui_core_cb_worldmap_frame(key));
     }
     if game_flags & GF_MULTIPLAYER != 0 && ui_core_cb_gameseq_get_state() == 4 {
         ui_core_cb_elevator_popup_frame();
@@ -877,7 +879,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
     }
     let ws_undo = ui_core_cb_ws_side_panel_begin(true); // fixed build: widescreen (side panels: raw cursor)
     if in_screens(interface_cur_screen, 1) {
-        key = ui_core_cb_screen_frame(interface_cur_screen, key);
+        key = placed(play_space::screen_place(interface_cur_screen), || ui_core_cb_screen_frame(interface_cur_screen, key));
     }
     ui_core_cb_ws_side_panel_end(ws_undo);
     if !rs_ui_core_interface_screen_is_fullscreen() {
@@ -911,6 +913,9 @@ pub unsafe extern "C" fn rs_ui_core_ui_tooltip_hide_on_mouse_activity(key: i32) 
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_interface_draw() {
     count(C_INTERFACE_DRAW);
+    if play_space::update() {
+        rs_ui_core_interface_set_view_clip(); // the frame's own is of the other space
+    }
     rs_ui_core_interface_pulse_update(reported_frametime);
     if game_flags & (GF_CUTSCENE | 0x80) != 0 {
         return;
@@ -918,7 +923,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
     let fullscreen = rs_ui_core_interface_screen_is_fullscreen();
     if !ui_input_locked {
         if cur_level_index == 4 && interface_cur_screen == 0 {
-            ui_core_cb_worldmap_draw_locations();
+            placed(Place::World, || ui_core_cb_worldmap_draw_locations());
         }
         if !fullscreen {
             crate::loot_names::draw(); // round 20: while its key is held
@@ -931,24 +936,24 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
     }
     let ws_undo = ui_core_cb_ws_side_panel_begin(false); // fixed build: widescreen (side panels stay left)
     if in_screens(interface_cur_screen, 1) {
-        ui_core_cb_screen_draw(interface_cur_screen);
+        placed(play_space::screen_place(interface_cur_screen), || ui_core_cb_screen_draw(interface_cur_screen));
     }
     ui_core_cb_ws_side_panel_end(ws_undo);
     if crate::settings::page_host::is_open() {
         crate::settings::page_host::draw(); // a question over the main menu, or the battle's menu
     }
-    crate::skirmish::draw(); // round 19: the battle mode
-    rs_ui_core_ui_message_box_draw();
+    placed(Place::Middle, || crate::skirmish::draw()); // round 19: the battle mode
+    placed(Place::Middle, || rs_ui_core_ui_message_box_draw());
     if !ui_input_locked && !fullscreen {
         ui_core_cb_hud_drag_icon_draw();
     }
-    rs_ui_core_ui_tooltip_draw();
+    placed(play_space::tooltip_place(), || rs_ui_core_ui_tooltip_draw());
     if !fullscreen {
         if interface_cur_screen != 13 && ui_core_cb_gametimer_valid(addr_of_mut!(hud_message_timer)) {
-            rs_ui_core_hud_draw_message();
+            placed(Place::Top, || rs_ui_core_hud_draw_message());
         }
         if ui_core_cb_gametimer_valid(addr_of_mut!(hud_chain_message_timer)) {
-            rs_ui_core_hud_draw_chain_message();
+            placed(Place::Top, || rs_ui_core_hud_draw_chain_message());
         }
     }
     if game_flags & GF_MULTIPLAYER != 0 && ui_core_cb_gameseq_get_state() == 4 {
@@ -1274,7 +1279,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_mouse_over_panel() -> bool {
     }
     let mut over = false;
     if in_screens(interface_cur_screen, 1) {
-        over = ui_core_cb_screen_mouse_in_panel(interface_cur_screen, game_mouse_x, game_mouse_y);
+        over = placed(play_space::screen_place(interface_cur_screen), || ui_core_cb_screen_mouse_in_panel(interface_cur_screen, game_mouse_x, game_mouse_y));
     }
     if ui_core_cb_tutorial_is_active() {
         over |= ui_core_cb_tutorial_mouse_in_panel(game_mouse_x, game_mouse_y);
@@ -2188,6 +2193,7 @@ pub unsafe extern "C" fn rs_ui_core_cutscene_draw_loading() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_ui_core_cutscene_begin_loading(total: i32) {
     count(C_CUTSCENE_BEGIN_LOADING);
+    play_space::leave();
     cutscene_loading_progress = 0;
     cutscene_loading_total = total;
     ui_core_cb_gr_set_color(0, 0, 0, 255);

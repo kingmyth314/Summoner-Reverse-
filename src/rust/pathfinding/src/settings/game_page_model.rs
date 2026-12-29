@@ -1,6 +1,6 @@
 //! The settings pages in the game, without the game: the values, the rows of each page, what a key or a click does to a value, the keys and their
 //! conflicts, and what Save has to do with every change (src/rust/notes/r19-pages.md). game_page.rs is the screen, game_page_draw.rs its picture.
-use super::display::{exclusive_modes, exclusive_text, row_of, size_for_shape, window_sizes, SHAPES};
+use super::display::{exclusive_modes, exclusive_text, row_of, rows_too_large, size_for_shape, window_sizes, SHAPES};
 use super::ini::{atof, atoi, Value};
 use super::mods_page::ModList;
 use super::keys::{self, action_of, bindings_text, console_text, extra_keys, key_code, key_name, target, ConsoleKey, ACTIONS, COMMAND_ROOM, MAX_CONSOLE_KEYS};
@@ -468,6 +468,14 @@ impl Model {
         }
     }
 
+    /// The size the game has with these settings.
+    fn game_size(&self) -> (i32, i32) {
+        match self.size_value(&t::GAME_WIDTH) {
+            (0, ..) => size_for_shape(self.desktop.0, self.desktop.1),
+            (w, h, _) => (w, h),
+        }
+    }
+
     /// The row of the value in its list, and how many rows there are.
     fn size_row(&mut self, s: &'static Setting) -> (usize, usize) {
         let v = self.size_value(s);
@@ -522,7 +530,12 @@ impl Model {
         if sizes(s).is_some() {
             self.size_step(s, by);
         } else if !matches!(s.kind, Kind::KeyName | Kind::Input) {
-            let v = step(s, self.get(s), by);
+            let mut v = step(s, self.get(s), by);
+            // past the interface sizes this shape has no room for
+            let skip = rows_too_large(s, self.game_size(), self.on(&t::CENTER_HUD));
+            while s.row_of(&v).is_some_and(|r| r < skip) {
+                v = step(s, &v, by);
+            }
             self.set(s, &v);
         }
     }

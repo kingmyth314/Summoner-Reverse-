@@ -5,6 +5,7 @@ use super::ini::{atoi, value, Value};
 use super::pages::Page;
 use super::table::{self as t, Setting};
 use super::win::*;
+use crate::features::play_space::most_percent;
 use super::UI;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -46,11 +47,13 @@ struct Rows {
     window: Vec<(i32, i32)>,
     /// Exclusive modes (width, height, refresh rate); row 0 the desktop's, 0 x 0 at 0.
     exclusive: Vec<(i32, i32, i32)>,
+    /// Per choice: the rows of the table left out at the front (rows_too_large).
+    skipped: [usize; 4],
     /// Per choice: the ini's own value when no row has it.
     own: [Vec<u8>; 4],
 }
 static ROWS: OneThread<RefCell<Rows>> =
-    OneThread(RefCell::new(Rows { size: Vec::new(), window: Vec::new(), exclusive: Vec::new(), own: [const { Vec::new() }; 4] }));
+    OneThread(RefCell::new(Rows { size: Vec::new(), window: Vec::new(), exclusive: Vec::new(), skipped: [0; 4], own: [const { Vec::new() }; 4] }));
 
 pub const PAGE: Page = Page {
     title: "Summoner settings - Display",
@@ -93,6 +96,15 @@ pub fn window_sizes(modes: impl Iterator<Item = (i32, i32)>, desktop: (i32, i32)
     if v.is_empty() { pick(&mut COMMON_SIZES.iter().copied()) } else { v }
 }
 
+/// The first rows of a setting's list that a game of size `game` has no room for: the interface sizes above what its shape allows (features/play_space.rs).
+pub fn rows_too_large(s: &Setting, game: (i32, i32), center_hud: bool) -> usize {
+    if s.name != t::INTERFACE_SCALE.name {
+        return 0;
+    }
+    let most = if center_hud { most_percent(game.0, game.1) } else { 100 };
+    s.rows().iter().take_while(|r| atoi(r.0.as_bytes()) > most).count()
+}
+
 pub fn exclusive_modes(modes: impl Iterator<Item = (i32, i32, i32)>) -> Vec<(i32, i32, i32)> {
     let mut v: Vec<(i32, i32, i32)> = Vec::new();
     for m in modes {
@@ -127,7 +139,7 @@ fn create(w: HWND) {
     label(w, "interface's layout, made for 768 lines; a smaller interface size below uses more.", 150, 144, 400);
     label(w, t::INTERFACE_SCALE.label, 10, 172, 130);
     list(w, 153, 150, 169, 220, &[]);
-    label(w, "(with \"Match my screen\")", 380, 172, 170);
+    label(w, "(above 100%: wide screens)", 380, 172, 170);
     label(w, t::WINDOW_WIDTH.label, 10, 204, 130);
     list(w, WINDOW, 150, 201, 160, &[]);
     label(w, "(when shown in a window)", 320, 204, 200);
@@ -222,13 +234,16 @@ fn fill(w: HWND, defaults: bool) {
     });
 
     rows.window = window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop);
-    let sel = row_of(&mut rows.window, (int(&t::WINDOW_WIDTH), int(&t::WINDOW_HEIGHT)));
-    refill(w, WINDOW, &rows.window, sel, |_, s| format!("{} x {}", s.0, s.1));
+    let window_sel = row_of(&mut rows.window, (int(&t::WINDOW_WIDTH), int(&t::WINDOW_HEIGHT)));
+    refill(w, WINDOW, &rows.window, window_sel, |_, s| format!("{} x {}", s.0, s.1));
 
+    let game = rows.size.get(sel).copied().filter(|s| s.0 > 0).unwrap_or(size_for_shape(desktop.0, desktop.1));
     for (i, c) in CHOICES.iter().enumerate() {
-        let (s, rows_of) = (c.1, c.1.rows());
+        let s = c.1;
+        rows.skipped[i] = rows_too_large(s, game, defaults || int(&t::CENTER_HUD) != 0);
+        let rows_of = &s.rows()[rows.skipped[i]..];
         let v = if defaults { s.def.as_bytes().to_vec() } else { UI.ini.str(s.key(), s.def, 16) };
-        let found = s.row_of(&v);
+        let found = s.row_of(&v).and_then(|r| r.checked_sub(rows.skipped[i]));
         refill(w, c.0, rows_of, 0, |_, r| r.1.to_string());
         if found.is_none() {
             add_row(item(w, c.0), &[&v[..], b" (as set in summonerfix.ini)"].concat());
@@ -261,7 +276,7 @@ fn values(w: HWND) -> Vec<Value> {
     }
     let choice = |i: usize| {
         let c = &CHOICES[i];
-        value(c.1.key(), c.1.rows().get(selected(w, c.0)).map_or(&rows.own[i][..], |r| r.0.as_bytes()))
+        value(c.1.key(), c.1.rows()[rows.skipped[i]..].get(selected(w, c.0)).map_or(&rows.own[i][..], |r| r.0.as_bytes()))
     };
     v.extend([choice(0), choice(1)]);
     match rows.size.get(selected(w, SIZE)) {

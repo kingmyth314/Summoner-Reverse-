@@ -46,6 +46,39 @@ fn the_page_mods() {
     assert!(!m.changed() && matches!(m.rows(6)[..], [Row::Set(_), Row::Head(_), Row::NoMods]));
 }
 
+/// The interface sizes a player can step to are those the game's shape has room for.
+#[test]
+fn interface_sizes_follow_the_shape() {
+    let sizes = |ini: &[(&'static Setting, &str)], by: i32| {
+        let mut m = model(ini, b"\0\0", b"\0\0");
+        let mut v = Vec::new();
+        for _ in 0..20 {
+            m.change(Row::Set(&t::INTERFACE_SCALE), by);
+            let now = lossy(m.get(&t::INTERFACE_SCALE));
+            if v.contains(&now) {
+                break;
+            }
+            v.push(now);
+        }
+        v.sort_by_key(|x| -atoi(x.as_bytes()));
+        v.join(" ")
+    };
+    let to_100 = "100 90 80 75 67 50";
+    for by in [1, -1] {
+        assert_eq!(sizes(&[], by), format!("133 125 120 110 {to_100}")); // Auto on 1920x1080
+        assert_eq!(sizes(&[(&t::GAME_WIDTH, "1228")], by), format!("120 110 {to_100}"));
+        assert_eq!(sizes(&[(&t::GAME_WIDTH, "1820")], by), format!("150 133 125 120 110 {to_100}"));
+        for ini in [&[(&t::GAME_WIDTH, "1024")][..], &[(&t::GAME_WIDTH, "1600"), (&t::GAME_HEIGHT, "1200")], &[(&t::CENTER_HUD, "0")]] {
+            assert_eq!(sizes(ini, by), to_100);
+        }
+    }
+    // one set by hand is shown, and a step leaves it
+    let mut m = model(&[(&t::INTERFACE_SCALE, "150")], b"\0\0", b"\0\0");
+    assert_eq!(m.text(Row::Set(&t::INTERFACE_SCALE)), "150%");
+    m.change(Row::Set(&t::INTERFACE_SCALE), 1);
+    assert_eq!(lossy(m.get(&t::INTERFACE_SCALE)), "133");
+}
+
 #[test]
 fn steps() {
     let go = |s: &Setting, v: &str, by| lossy(&step(s, v.as_bytes(), by));

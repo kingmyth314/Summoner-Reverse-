@@ -109,6 +109,7 @@ unsafe fn movie_gl_release() {
 /// but never used, as in the original.
 #[no_mangle]
 pub unsafe extern "C" fn rs_movie_play(filename: *const c_char) {
+    crate::features::play_space::leave();
     let mut unused: MaybeUninit<FileBuf> = MaybeUninit::uninit();
     let fp = unused.as_mut_ptr() as *mut c_void;
     let _ = mv_consts[C_FILE_SIZE]; // (sizeof(File), checked by the glue's static_assert)
