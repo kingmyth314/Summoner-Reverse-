@@ -89,6 +89,16 @@ pub fn has_name(list: &[u8], name: &[u8]) -> bool {
 #[cfg(not(test))]
 pub use game::*;
 
+// The unit tests have no ini and no log.
+#[cfg(test)]
+pub unsafe fn wanted() -> i32 {
+    0
+}
+#[cfg(test)]
+pub unsafe fn report(_: &str, want: i32, max: i32) -> i32 {
+    capped(want, max)
+}
+
 #[cfg(not(test))]
 mod game {
     use super::*;
