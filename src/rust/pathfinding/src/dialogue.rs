@@ -515,13 +515,13 @@ extern "C" {
     fn dialogue_cb_stricmp(a: *const u8, b: *const u8) -> i32;
 }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32 { let _size = crate::text_size::Scope::enter(); crate::gr2d::rs_gr2d_split_str(len, off, s.cast(), max_w, max_lines, ignore, font) }
+unsafe fn dialogue_cb_gr_split_str(len: *mut i32, off: *mut i32, s: *const u8, max_w: i32, max_lines: i32, ignore: c_char, font: i32) -> i32 { let _size = crate::text_size::Scope::at(crate::text_size::talk()); crate::gr2d::rs_gr2d_split_str(len, off, s.cast(), max_w, max_lines, ignore, font) }
 #[inline(always)]
 unsafe fn dialogue_cb_gr_set_color_ptr(c: *mut u8) { crate::gr2d::rs_gr2d_set_color_ptr(c.cast_const().cast()) }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32) { let _size = crate::text_size::Scope::enter(); crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode) }
+unsafe fn dialogue_cb_gr_string(x: i32, y: i32, s: *const u8, font: i32, mode: u32) { let _size = crate::text_size::Scope::at(crate::text_size::talk()); crate::features::widescreen::ui_gr_string(x, y, s.cast(), font, mode) }
 #[inline(always)]
-unsafe fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { let _size = crate::text_size::Scope::enter(); crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
+unsafe fn dialogue_cb_gr_get_string_size(w: *mut i32, h: *mut i32, s: *const u8, len: i32, font: i32) { let _size = crate::text_size::Scope::at(crate::text_size::talk()); crate::gr2d::rs_gr2d_get_string_size(w, h, s.cast(), len, font) }
 #[inline(always)]
 unsafe fn dialogue_cb_localize_string_or_invalid(p: *mut *mut c_char) -> *mut u8 { crate::localize::rs_localize_string_or_invalid(p.cast()) }
 #[inline(always)]
@@ -545,7 +545,7 @@ macro_rules! cs {
 
 #[inline(always)]
 unsafe fn font_h() -> i32 {
-    let _size = crate::text_size::Scope::enter();
+    let _size = crate::text_size::Scope::at(crate::text_size::talk());
     dialogue_cb_gr_get_font_height(-1)
 }
 
@@ -577,10 +577,10 @@ unsafe fn res() -> isize {
 unsafe fn pos2(t: *const [[i32; 2]; 3], k: usize) -> i32 {
     *((t as *const [i32; 2]).offset(res()) as *const i32).add(k)
 }
-/// pos2 in the size of the texts (text_size.rs).
+/// pos2 in the size of the conversation's texts (text_size.rs).
 #[inline(always)]
 unsafe fn at2(t: *const [[i32; 2]; 3], k: usize) -> i32 {
-    crate::text_size::px(pos2(t, k))
+    crate::text_size::scaled(pos2(t, k), crate::text_size::talk())
 }
 #[inline(always)]
 unsafe fn pos1(t: *const [i32; 3]) -> i32 {
@@ -1063,7 +1063,7 @@ unsafe fn draw_records(b: *mut BoxBase, record: unsafe fn(i32) -> *mut c_void, r
     if dialogue_cb_timer_elapsed(t) && ((*b).scroll_target as f64) != ((*b).scroll as f64) {
         let e = dialogue_cb_timer_get_elapsed(t);
         // larger lines go by faster, so that a page takes as long as in the original (text_size.rs; 1 at TextSize=100)
-        (*b).scroll = scroll_by((*b).scroll, (*b).scroll_target, e as f64 * SCROLL_SPEED as f64 * crate::text_size::factor() as f64);
+        (*b).scroll = scroll_by((*b).scroll, (*b).scroll_target, e as f64 * SCROLL_SPEED as f64 * crate::text_size::talk() as f64);
     }
     if ((*b).scroll_target as f64) != ((*b).scroll as f64) {
         dialogue_cb_timer_set_timeout(t, 0);
@@ -1220,14 +1220,17 @@ pub unsafe extern "C" fn rs_dialogue_show_line(text: *const u8, kind: i32, talke
 /// so draw_panel's x are counted from there (0 at TextSize=100: the clip is the caller's).
 static mut PANEL_CLIP: [i32; 2] = [0; 2];
 
-/// text_size.rs: the panel in the size, its picture stretched, the close button in its corner; as many lines as in the original, wider ones.
+/// text_size.rs: the panel in the size, its picture stretched, the close button in its corner; as many lines as in the original, wider ones. It is laid out once
+/// for the space it is drawn in (play_space.rs, not the game's own space when InterfaceScale is above 100), and ends above the HUD there.
 unsafe fn enlarge(b0: *mut ButtonState, b1: *mut ButtonState) {
-    let screen = crate::gr2d::rs_gr2d_screen_width();
+    let (screen, free) = crate::features::play_space::space();
     let hud = crate::features::config::ini_int(c"Display".as_ptr(), c"CenterHud".as_ptr(), 1) != 0;
     let (left, _) = crate::features::pure::ws_shifts(screen, 0, hud);
     let old = [(*b0).x, (*b0).y, (*b0).w, (*b0).h];
     PANEL_CLIP = [-left, screen];
-    let [x, y, w, h] = crate::text_size::panel(old, left, screen, crate::text_size::factor());
+    let all = crate::text_size::factor();
+    crate::text_size::settle_talk(free.map_or(all, |lines| crate::text_size::room(old[3], lines + crate::features::play_space::GAP - old[1], all)));
+    let [x, y, w, h] = crate::text_size::panel(old, left, screen, crate::text_size::talk());
     let (fx, fy) = (w as f32 / old[2] as f32, h as f32 / old[3] as f32);
     let at = |v: i32, f: f32| crate::text_size::scaled(v, f);
     // the button about its own middle, square, in the wider of the panel's two cells

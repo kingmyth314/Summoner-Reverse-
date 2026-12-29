@@ -11,6 +11,8 @@ const LAYOUT_W: c_int = 1024;
 const LAYOUT_H: c_int = 768;
 /// The first layout line of the HUD.
 const HUD: c_int = 664;
+/// Between a box and the HUD or the screen's edge.
+pub const GAP: c_int = 4;
 /// The tallest boxes of play (pickup and assess, 378 lines) and the HUD's 104 lines need 490 lines with a little room: 512 are left at this size.
 const MOST: c_int = 150;
 
@@ -65,6 +67,11 @@ pub enum Place {
     Shift(c_int, c_int),
 }
 
+/// The lines a box may have in a space h high: above the HUD, a little room over and under it.
+pub fn free_lines(h: c_int) -> c_int {
+    h - (LAYOUT_H - HUD) - 2 * GAP
+}
+
 /// How far a part moves in a w x h space.
 pub fn shift(p: Place, w: c_int, h: c_int) -> (c_int, c_int) {
     let x = (w - LAYOUT_W) / 2;
@@ -72,11 +79,11 @@ pub fn shift(p: Place, w: c_int, h: c_int) -> (c_int, c_int) {
         Place::Bottom => (x, h - LAYOUT_H),
         Place::Top => (x, 0),
         Place::Middle => (x, (h - LAYOUT_H) / 2),
-        Place::Box { y, h: box_h } => (x, ((h - LAYOUT_H) / 2).min(HUD + h - LAYOUT_H - 4 - (y + box_h)).max(4 - y)),
+        Place::Box { y, h: box_h } => (x, ((h - LAYOUT_H) / 2).min(HUD + h - LAYOUT_H - GAP - (y + box_h)).max(GAP - y)),
         Place::World => (0, 0),
         Place::Above { y, h: box_h, hud } => {
-            let end = hud + h - LAYOUT_H - 4; // the HUD's top on the screen, a little room
-            (x, (end - (y + box_h)).min(0).max(4 - y))
+            let end = hud + h - LAYOUT_H - GAP; // the HUD's top on the screen, a little room
+            (x, (end - (y + box_h)).min(0).max(GAP - y))
         }
         Place::Shift(dx, dy) => (dx, dy),
     }
@@ -190,6 +197,18 @@ mod game {
         host_log(b.as_ptr());
     }
 
+    /// The space play is drawn in, whatever is open now: its width, and with InterfaceScale above 100 the lines a box may have in it (`free_lines`).
+    pub unsafe fn space() -> (c_int, Option<c_int>) {
+        if STATE == 0 {
+            look();
+        }
+        if STATE == 2 { (PLAY.0, Some(free_lines(PLAY.1))) } else { (gr_screen.max_w, None) }
+    }
+    /// The lines a box may have, while play's space is in use.
+    pub unsafe fn free_now() -> Option<c_int> {
+        IN_PLAY.then(|| free_lines(PLAY.1))
+    }
+
     /// Play's space is in use: the shifts are this module's.
     #[inline(always)]
     pub fn on() -> bool {
@@ -291,6 +310,7 @@ mod game {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::text_size;
 
     /// The 768-high game sizes of the common shapes: 4:3, 5:4 (never narrower than 1024), 16:10, 16:9, 21:9 twice, 32:9.
     const SHAPES: [(c_int, c_int); 6] = [(1024, 100), (1228, 120), (1366, 133), (1820, 150), (1834, 150), (2730, 150)];
@@ -331,8 +351,17 @@ mod tests {
                     let x = shift(p, pw, ph).0;
                     assert!(x >= 0 && x + 1024 <= pw, "{p:?} {pw}");
                 }
-                // the conversation and a message box, and the boxes that say how high they are
-                let mut boxes = vec![(Place::Top, 6, 338), (Place::Middle, 252, 264)];
+                // the conversation, a message box, the list after a death (new_hud.cpp, a title and two rows), and the boxes that say how high they are
+                let mut boxes = vec![(Place::Top, 6, 332), (Place::Middle, 252, 264), (Place::Middle, 224, 83)];
+                for f in [1.25, 1.5] {
+                    // the same with TextSize: dialogue.rs, ui_core.rs, hud.rs
+                    let talk = text_size::scaled(332, text_size::room(332, free_lines(ph) + GAP - 6, f));
+                    let message = text_size::scaled(264, f);
+                    boxes.push((Place::Top, 6, talk));
+                    boxes.push((Place::Box { y: (768 - message) / 2, h: message }, (768 - message) / 2, message));
+                    boxes.push((Place::Middle, 224, 11 + 3 * text_size::scaled(24, f)));
+                    assert!(talk >= 332);
+                }
                 boxes.extend([4, 9, 20].map(|s| match place_of_screen(s) {
                     Some(p @ Place::Box { y, h }) => (p, y, h),
                     p => panic!("{s}: {p:?}"),
@@ -347,6 +376,10 @@ mod tests {
                         let t = y + shift(Place::Above { y, h, hud: HUD }, pw, ph).1;
                         assert!(t >= 4 && t <= y && t + h <= hud, "{pw}x{ph}: {t} {h}");
                     }
+                    // and with the most lines TextSize leaves it
+                    let (y, h) = (y.min(768 - free_lines(ph) - 10), free_lines(ph));
+                    let t = y + shift(Place::Above { y, h, hud: HUD }, pw, ph).1;
+                    assert!(t >= GAP && t + h <= hud - GAP, "{pw}x{ph}: {t}");
                 }
             }
         }

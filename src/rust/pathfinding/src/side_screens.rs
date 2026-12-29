@@ -1955,6 +1955,24 @@ unsafe fn box_height(lines: i32, font_h: i32) -> i32 {
         .wrapping_add(t1(addr_of!(ui_frame_inset_y)).wrapping_add(t1(addr_of!(ui_frame_border))).wrapping_mul(2))
 }
 
+/// text_size.rs: the size of the current page: in play's smaller space (play_space.rs) the largest step in which the box ends above the HUD.
+unsafe fn tutorial_scale() -> f32 {
+    let mut f = crate::text_size::factor();
+    let Some(free) = crate::features::play_space::free_now() else { return f };
+    let (mut lengths, mut offsets) = ([0i32; 20], [0i32; 20]);
+    while f > 1.0 {
+        let _size = crate::text_size::Scope::at(f);
+        let lines = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), offsets.as_mut_ptr(),
+                                                 side_screens_cb_localize_string_or_invalid(page_slot((*tutorial_current).pages)), wrap_width(),
+                                                 TUTORIAL_MAX_LINES, 0, -1);
+        if lines < TUTORIAL_MAX_LINES && box_height(lines, side_screens_cb_gr_get_font_height(-1)) <= free {
+            break;
+        }
+        f = (f - 0.05).max(1.0);
+    }
+    f
+}
+
 /// The box's y: the entry's, or higher when the larger lines need it (text_size.rs).
 unsafe fn box_y(h: i32) -> i32 {
     let y = (*tutorial_current).y;
@@ -1970,11 +1988,11 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_layout(x: *mut i32, y: *mut i3
     *w = 0;
     *y = 0;
     *x = 0;
-    let _size = crate::text_size::Scope::enter();
-    let font_h = side_screens_cb_gr_get_font_height(-1);
     if !tutorial_current.is_null() {
         let pages = (*tutorial_current).pages;
         if !pages.is_null() {
+            let _size = crate::text_size::Scope::at(tutorial_scale());
+            let font_h = side_screens_cb_gr_get_font_height(-1);
             let lines = side_screens_cb_gr_split_str(lengths, offsets, side_screens_cb_localize_string_or_invalid(page_slot(pages)), wrap_width(),
                                                      TUTORIAL_MAX_LINES, 0, -1);
             *x = (*tutorial_current).x;
@@ -2045,13 +2063,13 @@ pub unsafe extern "C" fn rs_side_screens_tutorial_frame(key: i32) -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn rs_side_screens_tutorial_draw() {
     count(C_TUTORIAL_DRAW);
-    let _size = crate::text_size::Scope::enter();
-    let font_h = side_screens_cb_gr_get_font_height(-1);
     let mut lengths = [0i32; TUTORIAL_MAX_LINES as usize];
     let mut offsets = [0i32; TUTORIAL_MAX_LINES as usize];
     let mut line = [0 as c_char; 256];
     if level_entered_by_load && !Ignore_tutorial && !tutorial_current.is_null() && !(*tutorial_current).pages.is_null() {
         let cur = tutorial_current;
+        let _size = crate::text_size::Scope::at(tutorial_scale());
+        let font_h = side_screens_cb_gr_get_font_height(-1);
         let lines = side_screens_cb_gr_split_str(lengths.as_mut_ptr(), offsets.as_mut_ptr(),
                                                  side_screens_cb_localize_string_or_invalid(page_slot((*cur).pages)), wrap_width(),
                                                  TUTORIAL_MAX_LINES, 0, -1);
