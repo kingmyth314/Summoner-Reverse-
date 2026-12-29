@@ -191,6 +191,7 @@ mod game {
         if play == IN_PLAY {
             return;
         }
+        widescreen::settle();
         let (from, to) = if play { (OWN, PLAY) } else { (PLAY, OWN) };
         IN_PLAY = play;
         CHANGES = CHANGES.wrapping_add(1);
@@ -255,6 +256,12 @@ mod game {
     /// The place of an open screen, for its input and drawing.
     pub unsafe fn screen_place(s: c_int) -> Place {
         place_of_screen(s).unwrap_or(Place::Bottom)
+    }
+    /// Without a tooltip on the screen: the next one is the HUD's, unless `placed` finds that another part set it.
+    pub unsafe fn tooltip_none() {
+        if ui_tooltip_visible == 0 {
+            TIP = NOW;
+        }
     }
     pub unsafe fn tooltip_place() -> Place {
         Place::Shift(TIP.0, TIP.1)

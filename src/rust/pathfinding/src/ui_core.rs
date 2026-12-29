@@ -850,6 +850,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_frame(key: i32) -> i32 {
         ui_core_cb_gametimer_invalidate(addr_of_mut!(hud_message_timer));
     }
     placed(play_space::tooltip_place(), || rs_ui_core_ui_tooltip_hide_on_mouse_activity(key));
+    play_space::tooltip_none();
     if game_flags & GF_CUTSCENE != 0 {
         if key == KEY_ESC && ui_core_cb_cutscene_data_flags() & 1 == 0 {
             ui_core_cb_cutscene_cleanup();

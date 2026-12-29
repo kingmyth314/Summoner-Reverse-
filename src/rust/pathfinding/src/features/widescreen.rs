@@ -72,6 +72,14 @@ unsafe fn dy() -> c_int {
     if play_space::on() { play_space::now().1 } else { st().dy() }
 }
 
+/// What is measured once, measured in the game's own space: before play_space changes it for the first time.
+pub unsafe fn settle() {
+    get_shift();
+    if WIDE_ASPECT == 0.0 {
+        WIDE_ASPECT = *ft_gr_aspect(); // no full panel has replaced it yet
+    }
+}
+
 /// The cursor after the coordinate space changed: the raw position is the mouse's, the interface's has the shift.
 pub unsafe fn cursor_moved(x: *mut c_int, y: *mut c_int) {
     let mut z = 0;
@@ -302,9 +310,7 @@ pub unsafe extern "C" fn exp_ws_side_panel_end(undo: c_int) {
 pub unsafe extern "C" fn exp_ws_view_width() -> c_int {
     if play_space::on() {
         // The same shape as the game's own space; a full panel may have left its 4:3.
-        if WIDE_ASPECT != 0.0 {
-            *ft_gr_aspect() = WIDE_ASPECT;
-        }
+        *ft_gr_aspect() = WIDE_ASPECT;
         return gr_screen_width();
     }
     let full = st().full_panel();
