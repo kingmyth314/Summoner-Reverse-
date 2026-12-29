@@ -2721,7 +2721,9 @@ mod game {
         light.f14 = fld!(e, EA_LIGHT, f32);
         light.unk08 = alpha as i32;
         render_scene_cb_ca_set_mesh(fld!(fld!(e, EA_ITEM, P), IT_MESH, P));
+        crate::real_shadows::drawing(c); // [Display] Shadows=Real: whose shadow the mesh belongs to
         render_scene_cb_ca_render_mesh(e.add(EA_POS) as *mut V3, e.add(EA_ORIENT) as *mut M3, light);
+        crate::real_shadows::drawing(null_mut());
         render_scene_cb_ca_set_mesh(null_mut());
     }
     /// The model LOD of a character (0 the full mesh, 2 the shadow mesh when there is one).
@@ -2817,7 +2819,9 @@ mod game {
             }
         }
         light.model_prefix = render_scene_cb_char_model_prefix(c);
+        crate::real_shadows::drawing(c);
         render_scene_cb_inst_render(inst, c.add(OB_POS) as *mut V3, c.add(OB_ORIENT) as *mut M3, light);
+        crate::real_shadows::drawing(null_mut());
         if has_fx {
             render_scene_cb_vfx_reset_state();
         }
