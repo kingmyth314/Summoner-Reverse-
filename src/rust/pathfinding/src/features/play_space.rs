@@ -207,7 +207,9 @@ mod game {
         player_input[2] = moved(player_input[2] as c_int, from.1, to.1) as u32;
         NOW = if play { shift(Place::Bottom, to.0, to.1) } else { (0, 0) };
         widescreen::cursor_moved(&raw mut game_mouse_x, &raw mut game_mouse_y);
-        ui_tooltip_visible = 0; // its place belongs to the other space
+        // These have places in the other space: the tooltip goes, what the party's surroundings say is placed again.
+        ui_tooltip_visible = 0;
+        crate::render_scene::rs_render_scene_overhead_label_slots_clear();
     }
 
     /// The space the open screen needs. Asked at the start of a frame, before the interface's input, before the 3D view is set up and before the interface is
