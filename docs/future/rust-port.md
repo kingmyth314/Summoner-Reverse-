@@ -2670,3 +2670,36 @@ Five agents, each in its own part; the lead merged and checked. Plan: `src/rust/
 - Saves: 33 written and read across the Rust, the C++ and the original exe; the Rust and C++ files are byte-identical.
 - 457 crate tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
 - **Not tested:** a person playing, a full disk or a power cut while saving, languages other than English, a party of five in the save editor, the save editor and the script editor's new parts on Vulkan, a cutscene script saved into a mod.
+
+## Round 21, graphics and text (2026-12-29)
+
+Six agents, each in its own part; the lead merged and checked. Plan: `src/rust/notes/round21-plan.md`; notes `r21-filter.md`, `r21-interface.md`, `r21-text.md`, `r21-light.md`, `r21-shadows.md`, `r21-summon-crash.md` beside it.
+
+- **New settings, all on the original look until chosen** ([list](../rust-game-fixes.md#new-in-round-21-graphics-and-text-off-until-chosen)): sharper floors and walls in the distance, larger interface, larger text; with Vulkan also light per pixel, shadows of the characters' own shape and
+  soft shading in corners ([how](vulkan-renderer.md#round-21-light-and-shadows-in-the-rust-game-2026-12-29)).
+- **Always on, two fixes:** the names on the world map stand at their towns on wide screens, and no thin lines stand beside letters where the window stretches the interface ([fixes](../rust-game-fixes.md)).
+- **Test tool:** the agent's `summon` command refuses during a cutscene. There it overwrote the cutscene's animations and crashed the game, in the C++ builds too; no way for a player to do it was found.
+
+**Checks (Observed, 2026-12-29), with the new features off:**
+- On the build before soft shading and the letters' fix: 421 scenarios on OpenGL and 30 on Vulkan against the golden traces: 115 and 6 differ (round 20: 102 and 6). New: 15 runs in which a button of the main menu was lit before the level was loaded (**Inferred:** the mouse pointer lay on it),
+  none of them so in the replay; four runs that left their course (three equal when played again; `input_os-sysinfo` in the ninth try and 8 of 8 after, it did the same in round 20); two single marks, equal in the replay. The other differences are those of round 20.
+- On the build with soft shading: 58 OpenGL scenarios and 30 on Vulkan; one more run left its course (`writer-3d-slew-walls`, known for it).
+- On the finished build: the same 88. Every picture and drawing trace differs by the letters, as meant; state, sound and tables do not, but for the two Vulkan scenarios that differed before.
+- Script editor: 14 scenarios, the same game state. Saves: 33 written and read across the Rust, the C++ and the original exe, as in round 20. 500 crate tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
+- With the features on: the game computes the same, and Vulkan's validation layer stays silent.
+
+**Cost (Observed):** milliseconds per frame at 2560x1440 on an Intel Arc 140V, nothing else running, medians of 3 runs (`tools/frame-time.mjs`).
+
+| Setting, scene | Off | On |
+|---|---|---|
+| `AnisotropicFilter=16`, Liangshan, OpenGL | 1.00 | 1.10 |
+| the same, Vulkan | 0.84 | 0.83 (not measurable) |
+| `PixelLight`, seven walls of fire in the palace | 0.93 | 1.25 |
+| `Shadows=Real`, palace | 0.69 | 1.35 |
+| the same with `Antialiasing=4` | 1.48 | 3.24 |
+| `AmbientShade`, palace | 0.70 | 1.45 |
+| the same with `Antialiasing=4` | 1.55 | 3.14 |
+| `InterfaceScale=133` (both renderers), `TextSize=150` | | not measurable |
+| filter, light, shadows and shading together, palace, `Antialiasing=4` | 1.54 | 4.52 |
+
+**Not tested:** other graphics chips, exclusive full screen, a real 21:9 or 4K monitor, a real mouse, the texture pack's letters with larger text.

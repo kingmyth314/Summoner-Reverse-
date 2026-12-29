@@ -39,8 +39,8 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 
 ## Next
 
-*Updated 2026-12-26, after [round 20](future/rust-port.md#round-20-comfort-and-modding-2026-12-26) (quicksaves in turn, item comparison, [mods](mods.md), the save editor in the game, the script editor's undo):* the 64-bit game is Rust ([round 16](future/rust-port.md#round-16-the-switch-2026-12-24)). What is next:
-1. The rounds planned from 21 (graphics) on: [the plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/rounds-19-on.md). All controller work, with a check on a real controller, comes last.
+*Updated 2026-12-29, after [round 21](future/rust-port.md#round-21-graphics-and-text-2026-12-29) (sharper textures, larger interface and text, light, shadows, each a setting) and [round 20](future/rust-port.md#round-20-comfort-and-modding-2026-12-26) (quicksaves in turn, item comparison, [mods](mods.md), the save editor in the game, the script editor's undo):* the 64-bit game is Rust ([round 16](future/rust-port.md#round-16-the-switch-2026-12-24)). What is next:
+1. The rounds planned from 22 (how it plays) on: [the plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/rounds-19-on.md). All controller work, with a check on a real controller, comes last.
 2. ~~SummonerFix is incorporated into the game's own code (owner, 2026-12-20).~~ Done 2026-12-25 for the 64-bit game: its fixes are always on and its
    settings window is part of the exe ([Quick start](quickstart.md)); since round 19 the settings are pages in the game itself. SummonerFix stays for the original `Sum.exe`.
 3. ~~The script editor becomes a setting for players (owner, 2026-12-21).~~ Done 2026-12-25 in every version ([Script editor](sum-exe/script-editor.md#the-editor-as-a-setting)).

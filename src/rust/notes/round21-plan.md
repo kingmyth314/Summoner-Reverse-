@@ -41,3 +41,6 @@ Ideas 1, 5 and 6 of `ideas-2026-12-25.md`. The owner started the round on 2026-1
 
 ## Order if something slips
 Soft shading in corners can wait. Filter, interface and text do not depend on light and shadows.
+
+## Result (2026-12-29)
+All six parts are built, soft shading in corners included. Checks, cost and what was not tested: [the log](../../../docs/future/rust-port.md), "Round 21". Defaults: the original look everywhere, until the owner has chosen from the pictures.
