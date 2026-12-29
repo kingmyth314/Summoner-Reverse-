@@ -413,6 +413,11 @@ unsafe fn vk_pick_gpu() -> bool {
     true
 }
 
+static mut vk_anisotropy: i32 = 0; // [Display] AnisotropicFilter as used; the device has the feature when it is not 0
+pub unsafe fn anisotropy() -> i32 {
+    vk_anisotropy
+}
+
 unsafe fn vk_create_device() -> bool {
     let mut f13 = vk::PhysicalDeviceVulkan13Features::default();
     let mut f12 = vk::PhysicalDeviceVulkan12Features::default();
@@ -442,6 +447,13 @@ unsafe fn vk_create_device() -> bool {
     let mut enable = vk::PhysicalDeviceFeatures2::default();
     enable.p_next = &mut e12 as *mut _ as *mut c_void;
     enable.features.wide_lines = f.features.wide_lines;
+    let want = crate::texture_filter::wanted();
+    vk_anisotropy = 0;
+    if want > 0 {
+        let max = if f.features.sampler_anisotropy != 0 { vkc.gpu_props.limits.max_sampler_anisotropy as i32 } else { 0 };
+        vk_anisotropy = crate::texture_filter::report("vulkan", want, max);
+        enable.features.sampler_anisotropy = (vk_anisotropy > 0) as vk::Bool32;
+    }
 
     let priority = 1.0f32;
     let qi = vk::DeviceQueueCreateInfo { queue_family_index: vkc.queue_family, queue_count: 1, p_queue_priorities: &priority, ..Default::default() };

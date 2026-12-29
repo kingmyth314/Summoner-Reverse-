@@ -180,6 +180,9 @@ pub static FIELD_OF_VIEW: Setting = ini(key!("Display", "FieldOfView"), Kind::Re
     "Field of view:", "Field of view", "In degrees, for a 4:3 picture. Empty is the game's own, 73.74.");
 pub static ANTIALIASING: Setting = ini(key!("Display", "Antialiasing"), Kind::Numbers(&[("0", "Off"), ("2", "2x MSAA"), ("4", "4x MSAA"), ("8", "8x MSAA")]), "0", Display, Restart,
     "Anti-aliasing:", "Anti-aliasing", "Smooths the edges of the 3D world.");
+/// Applies at once under OpenGL, at the next start under Vulkan (live.rs). Not in the window.
+pub static ANISOTROPIC_FILTER: Setting = ini(key!("Display", "AnisotropicFilter"), Kind::Numbers(&[("0", "Off"), ("2", "2x"), ("4", "4x"), ("8", "8x"), ("16", "16x")]), "0", Display, Restart,
+    "", "Sharper slanted surfaces", "Anisotropic filtering: floors and walls stay sharp into the distance. Off is the original look.");
 pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
                     ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]), "1", Display, Now,
@@ -381,7 +384,7 @@ static SINGLES: [&Setting; 74] = [
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &CENTER_MENUS,
-    &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
+    &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
     &OLD_VSYNC, &PIXEL_LIGHT,
     // Sound

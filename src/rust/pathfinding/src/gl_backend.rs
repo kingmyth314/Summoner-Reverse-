@@ -458,6 +458,7 @@ mod game {
     use core::ptr::{addr_of, addr_of_mut, null_mut};
 
     pub const MAX_BITMAPS: i32 = 0xaf0;
+    const _: () = assert!(MAX_BITMAPS as usize == crate::texture_filter::TEXTURES);
     const MODE_INVALID: u32 = 0xffff_ffff;
     const CACHED_SIZE_MAX: i32 = 2048; // REBUILT_OPENGL: GL_MAX_TEXTURE_SIZE capped (the glue asserts the define)
 
@@ -498,6 +499,8 @@ mod game {
     const GL_RGBA: u32 = 0x1908;
     const GL_VERSION: u32 = 0x1f02;
     const GL_EXTENSIONS: u32 = 0x1f03;
+    const GL_TEXTURE_MAX_ANISOTROPY: u32 = 0x84fe;
+    const GL_MAX_TEXTURE_MAX_ANISOTROPY: u32 = 0x84ff;
     const GL_MODULATE: i32 = 0x2100;
     const GL_DECAL: i32 = 0x2101;
     const GL_TEXTURE_ENV_MODE: u32 = 0x2200;
@@ -841,6 +844,7 @@ mod game {
         if (*e).bitmap > -1 && (*e).used == 0 {
             let id = (*e).gl_id as u32;
             gl_shim_glDeleteTextures(1, &id);
+            crate::texture_filter::gl_deleted(e.offset_from(entry(0)) as usize);
             unbind((*e).bitmap);
             gl_texture_mem_used = gl_texture_mem_used.wrapping_sub((*e).size);
             (*e).bitmap = -1;
@@ -1004,6 +1008,7 @@ mod game {
         }
         stage_active(GL_TEXTURE0_ARB.wrapping_add(stage as u32));
         gl_shim_glBindTexture(GL_TEXTURE_2D, (*e).gl_id as u32);
+        let fresh = (*e).bitmap < 0;
         if (*e).bitmap < 0 {
             gl_shim_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
             rs_gl_backend_create_texture(bm, e, 0, 0);
@@ -1013,6 +1018,9 @@ mod game {
             gl_shim_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
             rs_gl_backend_create_texture(bm, e, 1, 0);
             (*e).dirty = 0;
+        }
+        if let Some(n) = crate::texture_filter::gl_bind(e.offset_from(entry(0)) as usize, stage == 0, fresh, max_anisotropy) {
+            gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY, n);
         }
         *u = (*e).u_scale;
         *v = (*e).v_scale;
@@ -1061,6 +1069,16 @@ mod game {
             change_mode(mode);
         }
     }
+    /// [Display] AnisotropicFilter: the driver's largest value, 0 without the extension.
+    unsafe fn max_anisotropy() -> i32 {
+        let list = gl_shim_glGetString(GL_EXTENSIONS);
+        let has = |name: &core::ffi::CStr| !list.is_null() && crate::texture_filter::has_name(core::ffi::CStr::from_ptr(list).to_bytes(), name.to_bytes());
+        let mut max = 0;
+        if has(c"GL_EXT_texture_filter_anisotropic") || has(c"GL_ARB_texture_filter_anisotropic") {
+            gl_shim_glGetIntegerv(GL_MAX_TEXTURE_MAX_ANISOTROPY, &mut max);
+        }
+        max
+    }
     #[inline(never)]
     unsafe fn change_mode(mode: u32) {
         count(C_SET_MODE);
@@ -1090,6 +1108,9 @@ mod game {
                 gl_shim_glEnable(GL_TEXTURE_2D);
                 gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
                 gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
+                if let Some(n) = crate::texture_filter::gl_wrap(wrap == GL_REPEAT) {
+                    gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY, n);
+                }
             }
             _ => {}
         }
