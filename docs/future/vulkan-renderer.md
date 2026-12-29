@@ -124,9 +124,24 @@ RenderScale with FSR 1 done ([RenderScale](#renderscale-2026-10-27-fsr-1-and-sup
 | `[Display] RenderScale` | `1` (default), `0.5` to `2` | the game draws into an image of the window's size times this, then it is scaled into the window: below 1 with FSR 1 (EASU, then RCAS sharpening), above 1 with a box filter (supersampling, smoother edges). 1, or within 1% of it, draws into the window as before. The interface is scaled with the rest, so below 1 the menus are softer. Vulkan only (OpenGL ignores it); 2026-10-27 |
 | `[Display] FsrSharpness` | `0.2` (default), `0` to `2` | RCAS's sharpening below RenderScale 1, in stops: 0 the strongest, each stop half as strong |
 | `[Display] Antialiasing` | `0` (default), `2`, `4`, `8` | multisampling (MSAA): the game draws into a multisampled image that each rendering pass resolves into the target. Lowered to what the GPU offers; combines with RenderScale (the multisampled image has the scene image's size). OpenGL in the 64-bit build has it too (a multisampled pixel format). 2026-11-10 |
+| `[Display] AnisotropicFilter` | `0` (default), `2`, `4`, `8`, `16` | the Rust game only, both renderers: floors and walls stay sharp into the distance. Repeating textures only; lowered to what the driver offers. Under Vulkan it needs a restart (the samplers are fixed in the descriptor layout). 2026-12-29 |
+| `[Display] PixelLight` | `0` (default), `1` | the Rust game only: the game's own lights for every pixel instead of every corner ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
+| `[Display] Shadows` | `Original` (default), `Off`, `Real` | the Rust game only: `Real` draws the shape of the character ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)); `Off` works in both renderers |
 | `[Display] Mode=Exclusive` | with `ExclusiveWidth`, `ExclusiveHeight`, `ExclusiveRefresh` (0 = the desktop's) | the display mode is set (the host, `modern/display.cpp`, for both renderers), and under Vulkan `VK_EXT_full_screen_exclusive` is acquired where the driver offers it, else the swapchain is presented as in borderless mode. 2026-11-10 |
 | `[Debug] VulkanValidation` | `0` (default), `1` | the Khronos validation layer (Vulkan SDK), its messages in `summonerfix.log` |
 | `[Debug] VulkanTiming` | `0` (default), `1` | each frame slower than 25 ms in `summonerfix.log`: the textures made in it (count, size, time) and the waits for the GPU (count, time); M5, 2026-10-26. Since 2026-10-27 also the waits for the frame slot's fence, the swapchain image and the present, and every 240 frames a `present:` line: the time between presents (mean, sd, min, max, frames over 1.5 times the mean) |
+
+## Round 21: light and shadows in the Rust game (2026-12-29)
+
+The renderer has been Rust since round 14; these parts have no C++ twin. Notes: `src/rust/notes/r21-light.md`, `r21-shadows.md`, `r21-filter.md`. Off, the pictures are those of the build before (**Observed**).
+
+- **Shaders of their own:** `src/rust/pathfinding/shaders/`, compiled by `tools/rust-shaders.mjs`. `gr.vert` and `gr.frag`, shared with the C++ build, are untouched.
+- **Light per pixel:** characters, items and level faces reached by a moving light go through a second pair of shaders. Set 1, binding 0 is the frame's vertex ring read as `vec4[]`: each draw writes its lights behind its vertices and names them by `firstInstance`. The gain is on
+  floors: the original loses the light that falls between a large face's corners. Its order of clamping and its normals are kept. Weakness: a sword blade gets a light and a dark side with a clear edge.
+- **Real shadows:** the depth picture is made readable (only with `Real`), each of the 24 nearest characters gets a 512x512 tile seen from its light, and a pass over the screen darkens the level after it is drawn and before anything transparent. Its layout is its own (set 0,
+  bindings 0-3). Weaknesses: a rim of one pixel where a sole sinks into the ground; an invisible character's shield still cuts a small hole into another's shadow; spell lights do not turn shadows.
+- **Together** (**Observed**, Intel Arc 140V): seven checks in five scenes with `Antialiasing=4`, `RenderScale` 0.5 and 2 and `InterfaceScale=133`: 0 validation messages, state traces equal on and off.
+- **Not tested:** other graphics chips, exclusive full screen.
 
 ## Build
 

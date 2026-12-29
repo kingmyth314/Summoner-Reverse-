@@ -442,11 +442,22 @@ llvm-mingw. No C++ is compiled. Needs `cargo` and `CLANG_DIR` ([Reproduce and pl
 | `node tools/rust-game.mjs --test` | the unit tests of `src/rust/pathfinding` (288 on 2026-12-24) |
 
 Helpers: `tools/rust-build.mjs` (finds cargo), `tools/rust-shaders.mjs` (rewrites the Vulkan shaders' compiled words in
-`src/rust/pathfinding/src/host_ffi/` after a shader change; the only step that needs the Vulkan SDK), `tools/rust-names.tsv` (the original
+`src/rust/pathfinding/src/host_ffi/` after a shader change; the only step that needs the Vulkan SDK; since 2026-12-29 also the Rust game's own shaders, `src/rust/pathfinding/shaders/` into `host_ffi/shaders/`; `--check` compares without writing), `tools/rust-names.tsv` (the original
 names of functions that have another name in the Rust, for the `.addr` table).
 
 The tools that compared each Rust module with its C++ (the difftests, `link-build --rust`, `--rust-check` and `--retire`, `spike-build`, the data move) were
 removed the same day: [their descriptions](future/rust-port-tools.md), and their code at the tag `rust-beside-cpp-2026-12-24`.
+
+## `tools/picture-pairs.mjs` and `tools/frame-time.mjs`: what a graphics setting changes and costs
+
+Added 2026-12-29 (round 21); the full options are in the head of each file.
+
+| Command | What it does |
+|---|---|
+| `node tools/picture-pairs.mjs --save S --script X --frames 300,900 --key Display.PixelLight --off 0 --on 1 --out DIR --game DIR --exe E.exe` | plays a repeatable scenario twice and puts the same frames side by side, with a picture of the difference and the count of differing pixels; says if the state traces are equal. `--set SECTION.KEY=VALUE` for both runs, `--vkvalidate`, `--crop X,Y,W,H`, `--exe-off` for another exe in the first run |
+| `node tools/frame-time.mjs --save S --key Display.PixelLight --off 0 --on 1 --game DIR --exe E.exe` | the milliseconds per frame with a setting off and on, three runs each in turn. A difference within the spread is marked as not measurable. It notices compilers, **not other games**: run it on a quiet machine |
+
+A frame asked for with `--frames` must not be one at which the scenario itself runs a `capturefull`: the command comes late and the run counts as failed (2026-12-29).
 
 ## The game's test keys (`[Debug]`)
 

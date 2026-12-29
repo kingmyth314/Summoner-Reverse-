@@ -10,9 +10,24 @@ nav_order: 5
 and the other panels) smaller relative to the screen while the 3D world keeps the screen's full resolution. It works
 by giving the game a taller resolution at the screen's shape (75% on a 16:9 screen: 1820x1024 instead of 1366x768)
 and placing the unchanged 1024x768 layout inside it: the HUD at the bottom, menus and full-screen panels centred.
-A size **above** 100% is not possible without rewriting the interface (below). The vc6 sweep after the change: 5,618 matched, 0 lost (Observed 2026-11-10). Implemented 2026-11-10 in the
+A size **above** 100% is not possible without rewriting the interface (below).
+*Correction, 2026-12-29:* it is, for what is shown while playing: see [Above 100 %](#above-100--in-the-64-bit-game-2026-12-29) (the Rust game only). The vc6 sweep after the change: 5,618 matched, 0 lost (Observed 2026-11-10). Implemented 2026-11-10 in the
 64-bit player build and the 32-bit fixed and experimental builds (through SummonerFix's display layer for those);
 the original `Sum.exe` keeps 100%. Written and built; run in the game on 2026-11-10 (the 64-bit build, OpenGL and Vulkan; see the end).
+
+## Above 100 % in the 64-bit game (2026-12-29)
+
+Round 21, the Rust game only; module note `src/rust/notes/r21-interface.md`. **Observed** unless tagged.
+
+- **What grows:** the HUD, conversations, the pickup and assess boxes, the play menu, tooltips, message boxes, the tutorial, messages and the battle panels. Menus, full panels, settings, cutscenes and movies stay at 100 %.
+- **How:** while only play is on the screen the game works in a smaller space of the same shape (`features/play_space.rs`; 1028x578 at 133 % on 16:9), so the unchanged layout covers more of it.
+- **The largest size** is the game's width / 1024, at most 150 %: 133 at 16:9, 120 at 16:10, 150 at 21:9, 100 at 4:3. A larger value in the ini is cut, with a line in the log; the settings page offers only what fits.
+- **Weakness:** a side panel (map, skills, spells) needs all 768 lines, so the HUD goes back to 100 % while one is open, and the icon just clicked is no longer under the cursor.
+- **State traces** differ between 100 and 133, as they do between 100 and 75: the larger HUD changes the 3D view and with it the camera.
+- Together with [`TextSize`](../rust-game-fixes.md#new-in-round-21-graphics-and-text-off-until-chosen) each box takes the largest text that fits.
+- Not tested: a real mouse, exclusive full screen, a real 21:9 monitor, 4K.
+
+The same day the world map's names were put right on wide screens at every size ([list](../rust-game-fixes.md#not-numbered-as-bugs)).
 
 ## How the display and the interface interact today (Observed in the source, 2026-11-10)
 

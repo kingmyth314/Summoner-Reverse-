@@ -220,6 +220,18 @@ These are not bug fixes, and they do not make the game easier or harder (owner, 
 
 Off until you turn them on: [mods](mods.md), the [save editor in the game](save-editor.md#in-the-64-bit-game) and the [script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
+## New in round 21: graphics and text, off until chosen
+
+Without them the game looks as before (2026-12-29). On the settings' Display page, or in `summonerfix.ini` under `[Display]`. All but the filter under OpenGL need a restart.
+
+| Setting | What it does | As the original |
+|---|---|---|
+| `AnisotropicFilter=16` (2, 4, 8, 16) | Floors and walls stay sharp into the distance | `0` |
+| `PixelLight=1` | Vulkan only. Spells and lamps light the ground evenly | `0` |
+| `Shadows=Real` | Vulkan only. Characters cast shadows of their own shape; `Off` for none | `Original` |
+| `InterfaceScale=133` (above 100) | A larger interface while playing, as far as the screen's shape allows ([Interface scale](future/interface-scale.md#above-100--in-the-64-bit-game-2026-12-29)) | `100` |
+| `TextSize=125` or `150` | Larger conversations, messages, tooltips, item texts, journal, and text over heads. Lists, buttons and the settings pages stay | `100` |
+
 ## Off unless you turn them on
 
 These change how the game feels, or the designers' intent is not known, so the original is kept unless you set the key to 1 in `summonerfix.ini`.
