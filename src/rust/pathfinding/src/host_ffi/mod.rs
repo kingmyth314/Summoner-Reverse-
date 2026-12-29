@@ -4,6 +4,7 @@
 //! - `c_alloc` (feature host_vulkan): the global allocator ash needs (it uses `alloc`: the `Vec`s of its enumerate calls);
 //! - tests: `win32_check` (every Win32 function the host calls).
 pub mod vk_pilot;
+pub mod shaders;
 pub mod vk_shaders;
 #[cfg(not(test))]
 mod c_alloc;
