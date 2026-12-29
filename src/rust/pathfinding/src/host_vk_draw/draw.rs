@@ -197,6 +197,10 @@ pub unsafe fn make_pipelines(
     ok
 }
 
+pub unsafe fn state() -> State {
+    (*d()).vs
+}
+
 pub unsafe fn pipeline_layout() -> vk::PipelineLayout {
     (*d()).layout
 }

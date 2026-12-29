@@ -321,6 +321,8 @@ pub unsafe fn render(mesh: *mut Vim, pos: *mut V3, orient: *mut Mat, light: *mut
         } else {
             mesh_draw(num_tris * 3, max_index);
         }
+        // [Display] Shadows=Real (round 21): the skinned points of a character's mesh, for its shadow.
+        crate::real_shadows::mesh(model.cast(), dup, n0 as usize, tris, (*sm).size1 as usize, hide_mask, pos.cast(), orient.cast(), rd::<i32>(light, LD_UNK08), has_instance != 0);
 
         // The second (environment) pass: the same triangles with the effect's bitmap, the light's tint and alpha.
         if vfx_render_bitmap >= 0 {

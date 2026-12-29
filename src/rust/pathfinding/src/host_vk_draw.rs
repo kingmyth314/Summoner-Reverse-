@@ -50,6 +50,16 @@ macro_rules! host_fn {
     };
 }
 
+/// For real_shadows: the Vulkan back end is in use; its state (viewport, clip rectangle, fog).
+#[cfg(not(test))]
+pub unsafe fn active() -> bool {
+    dispatch::modern_vk_active
+}
+#[cfg(not(test))]
+pub unsafe fn state() -> pure::State {
+    draw::state()
+}
+
 #[cfg(not(test))]
 mod exports {
     use super::ffi::{GrVertex, Lobj, Mat, Vim, V3};

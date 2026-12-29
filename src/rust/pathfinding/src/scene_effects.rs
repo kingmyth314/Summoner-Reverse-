@@ -334,6 +334,7 @@ unsafe fn shadow_at(i: i32) -> *mut BlobShadow {
 #[no_mangle]
 pub unsafe extern "C" fn rs_scene_effects_shadow_list_clear() {
     count(F_SHADOW_LIST_CLEAR);
+    crate::real_shadows::frame_start();
     for i in 0..num_blob_shadows {
         (*shadow_at(i)).proj.base.flags &= !P_LOBJS;
     }
@@ -395,6 +396,10 @@ pub unsafe extern "C" fn rs_scene_effects_shadow_record_add(
 #[no_mangle]
 pub unsafe extern "C" fn rs_scene_effects_shadows_render() {
     count(F_SHADOWS_RENDER);
+    if crate::real_shadows::real() {
+        crate::real_shadows::render(); // [Display] Shadows=Real (round 21)
+        return;
+    }
     if !shadows_enabled || num_blob_shadows <= 0 {
         return;
     }
@@ -791,16 +796,29 @@ pub unsafe extern "C" fn rs_scene_effects_shadow_draw_character(c: *mut u8) {
 #[no_mangle]
 pub unsafe extern "C" fn rs_scene_effects_shadows_draw_characters(n: i32, list: *mut *mut DrawEntry) {
     count(F_SHADOWS_DRAW_CHARACTERS);
-    if !shadows_enabled {
+    // [Display] Shadows (round 21): Off, or the characters of the real shadows (from farther away) instead of the round ones.
+    let mode = crate::real_shadows::mode();
+    if !shadows_enabled || mode == crate::real_shadows::Mode::Off {
         return;
     }
+    let real = mode == crate::real_shadows::Mode::Real && crate::real_shadows::real();
+    let reach = if real { crate::real_shadows::REACH } else { 20.0 };
     for i in (0..n as isize).rev() {
         let e = *list.offset(i);
-        if (*e).kind != 0 || (*e).dist > 20.0 {
+        if (*e).kind != 0 || (*e).dist > reach {
             continue;
         }
         let c = (*e).object;
         if !matches!(scene_effects_cb_char_type(c), 4 | 5 | 7) || scene_effects_cb_no_shadow(scene_effects_cb_char_mesh_name(c)) {
+            continue;
+        }
+        if real {
+            // as rs_scene_effects_shadow_draw_character
+            if matches!(scene_effects_cb_char_species(c), 0xcd | 0xce | 9) && scene_effects_cb_char_mode6(c) {
+                continue;
+            }
+            let p = *scene_effects_cb_char_pos(c);
+            crate::real_shadows::character(c, [p.x, p.y, p.z], (*e).dist);
             continue;
         }
         rs_scene_effects_shadow_draw_character(c);

@@ -195,6 +195,9 @@ pub static PIXEL_LIGHT: Setting = ini(key!("Display", "PixelLight"), Kind::Switc
 pub static FSR_SHARPNESS: Setting = ini(key!("Display", "FsrSharpness"),
     Kind::Numbers(&[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]), "0.2", Display, Now,
     "FSR sharpening:", "FSR sharpening", "Vulkan only, with a render scale below 1.");
+/// Read once, at the start (real_shadows.rs, round 21).
+pub static SHADOWS: Setting = ini(key!("Display", "Shadows"), Kind::Words(&[("Original", "Original (round)"), ("Off", "Off"), ("Real", "Real (Vulkan)")]), "Original", Display, Restart,
+    "Shadows:", "Character shadows", "Real: each character's own moving shape. Needs Vulkan; with OpenGL it looks like the original.");
 /// Not in the window.
 pub static BRIGHTNESS_METHOD: Setting = ini(key!("Display", "Brightness"),
     Kind::Words(&[("Auto", "Automatic"), ("Shader", "In the picture"), ("Ramp", "The monitor's gamma"), ("Off", "Off")]), "Auto", Display, Restart,
@@ -381,13 +384,13 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 76] = [
+static SINGLES: [&Setting; 77] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &TEXT_SIZE, &CENTER_MENUS,
-    &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &VULKAN_PRESENT,
+    &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
     &OLD_VSYNC, &PIXEL_LIGHT,
     // Sound
@@ -462,7 +465,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 105);
+        assert_eq!(seen.len(), 106);
     }
 
     #[test]

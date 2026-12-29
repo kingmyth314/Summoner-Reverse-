@@ -2,3 +2,7 @@
 //! src/rust/pathfinding/shaders; do not edit. After a merge conflict here, run the tool again.
 pub mod pixel_light_frag;
 pub mod pixel_light_vert;
+pub mod shadow_box_vert;
+pub mod shadow_map_vert;
+pub mod shadow_receive_frag;
+pub mod shadow_receive_ms_frag;

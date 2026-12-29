@@ -454,6 +454,9 @@ unsafe fn vk_create_device() -> bool {
         vk_anisotropy = crate::texture_filter::report("vulkan", want, max);
         enable.features.sampler_anisotropy = (vk_anisotropy > 0) as vk::Bool32;
     }
+    if crate::real_shadows::wants_depth() {
+        enable.features.sample_rate_shading = f.features.sample_rate_shading; // [Display] Shadows=Real with Antialiasing
+    }
 
     let priority = 1.0f32;
     let qi = vk::DeviceQueueCreateInfo { queue_family_index: vkc.queue_family, queue_count: 1, p_queue_priorities: &priority, ..Default::default() };
@@ -583,7 +586,11 @@ unsafe fn vk_create_msaa_image() -> bool {
 
 /// The depth buffer at the target's size; false when the driver has no room for it.
 unsafe fn vk_create_depth_image() -> bool {
-    let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT);
+    let mut usage = vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT;
+    if crate::real_shadows::wants_depth() {
+        usage |= vk::ImageUsageFlags::SAMPLED; // [Display] Shadows=Real reads it
+    }
+    let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, usage);
     if vkf!(vkCreateImage)(vkc.device, &ii, null(), &raw mut vkc.depth_image) != vk::Result::SUCCESS {
         vkc.depth_image = vk::Image::null();
         return false;
@@ -907,10 +914,14 @@ unsafe fn vk_choose_depth_format() -> vk::Format {
     // 24-bit depth without stencil (OpenGL's usual default framebuffer depth) where it exists, else 32-bit float,
     // which every GPU supports.
     let candidates = [vk::Format::X8_D24_UNORM_PACK32, vk::Format::D32_SFLOAT];
+    let mut need = vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT;
+    if crate::real_shadows::wants_depth() {
+        need |= vk::FormatFeatureFlags::SAMPLED_IMAGE; // every GPU has it for the second
+    }
     for c in candidates {
         let mut p = vk::FormatProperties::default();
         vkf!(vkGetPhysicalDeviceFormatProperties)(vkc.gpu, c, &mut p);
-        if p.optimal_tiling_features.contains(vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT) {
+        if p.optimal_tiling_features.contains(need) {
             return c;
         }
     }
@@ -926,6 +937,7 @@ unsafe fn vk_shutdown() {
                 vkf!(vkResetCommandPool)(vkc.device, vk_frames.0[i].pool, vk::CommandPoolResetFlags::empty());
             }
         }
+        crate::real_shadows::close();
         vk_post_close();
         vk_tcache_close_all();
         vk_draw_close();
@@ -1444,6 +1456,7 @@ pub unsafe fn rs_vk_end_frame() {
     }
     vk_recording = false;
     vk_frame_index = (vk_frame_index + 1) % VK_FRAMES as i32;
+    crate::real_shadows::frame_done();
     if vk_timing {
         let now = rs_vk_now_ms();
         if slow_last != 0.0 && now - slow_last > 25.0 {

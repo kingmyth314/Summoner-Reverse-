@@ -47,6 +47,7 @@ macro_rules! vlog {
     }};
 }
 
+pub(crate) use vlog; // also for real_shadows
 
 /// modern_host_trace(fmt, ...) when modern_host_trace_on(): the line formatted here, written with "%s".
 macro_rules! htrace {
