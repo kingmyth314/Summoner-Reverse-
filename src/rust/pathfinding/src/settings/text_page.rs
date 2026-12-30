@@ -102,7 +102,7 @@ pub unsafe fn draw(page: &Page, rows: &[Row], first: usize, mouse: (i32, i32)) {
     }
     let b = page.button();
     p.fill(Rect { y: b.y - fh / 4, h: line, ..i }, BRONZE);
-    p.text(i.x, b.y + (b.h - fh) / 2, &p.cut("Arrows, Page Up and Down, the wheel", i.w - b.w - fh), GREY);
+    p.text(i.x, b.y + (b.h - fh) / 2, &p.cut("Arrows or the wheel", i.w - b.w - fh), GREY);
     p.button(b, "Close", b.has(mouse.0, mouse.1));
     gr_set_clip(cx, cy, cw, ch);
     exp_ws_clip_shifted = shifted;

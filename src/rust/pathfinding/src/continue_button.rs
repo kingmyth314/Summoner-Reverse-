@@ -2,7 +2,8 @@
 //! the key C, loads the newest save there is, the player's own, a quicksave or an autosave; its place and name stand under the button. Not in the original.
 //!
 //! The save is found and loaded by the Load screen's own functions (saveload.rs): its list has the newest first and leaves out damaged saves
-//! and those of levels that do not exist, and its "Load" does the rest. Without a save there is no button.
+//! and those of levels that do not exist, and its "Load" does the rest. A save damaged further in, which that list cannot see, is
+//! passed over too (`sound`). Without a save there is no button.
 //!
 //! The word is put together from the letters of the player's own menu pictures while the game runs, as "Battle" is (skirmish/menu_word.rs): C of CREDITS, O and
 //! N of OPTIONS, T, I, U and E of QUIT GAME; the frame is that of the Options button. Only the places of the letters are written down here.
@@ -156,16 +157,27 @@ pub fn lines(place: &str, name: &str, w: i32, max: usize, width: &dyn Fn(&str) -
     out
 }
 
-/// The newest of the list's first saves: the list goes by whole seconds, `exact` (100 ns) decides between those of the same one. A save without an exact time counts as
-/// the oldest of them.
-pub fn newest(seconds: &[i64], exact: &dyn Fn(usize) -> Option<i64>) -> Option<usize> {
-    let same = seconds.iter().take_while(|&&t| t == seconds[0]).count();
-    if same < 2 {
-        return (same == 1).then_some(0);
+/// The newest sound save. The list goes by whole seconds, newest first; `exact` (100 ns) decides between those of the same one, and a save without an exact time
+/// counts as the oldest of them.
+pub fn newest(seconds: &[i64], exact: &dyn Fn(usize) -> Option<i64>, sound: &dyn Fn(usize) -> bool) -> Option<usize> {
+    let mut at = 0;
+    while at < seconds.len() {
+        let same = seconds[at..].iter().take_while(|&&t| t == seconds[at]).count();
+        let mut group: Vec<_> = (at..at + same).map(|i| (if same > 1 { exact(i) } else { None }, i)).collect();
+        group.sort_by(|a, b| b.0.cmp(&a.0)); // keeps the list's order between equals
+        if let Some(&(_, i)) = group.iter().find(|g| sound(g.1)) {
+            return Some(i);
+        }
+        at += same;
     }
-    let times: Vec<_> = (0..same).map(exact).collect();
-    let best = times.iter().max()?;
-    times.iter().position(|t| t == best)
+    None
+}
+
+/// The list knows only the first bytes of a save. This looks at the whole file: its sections add up to its length, and what the party has and who is in it
+/// can be read. A save cut off by a full disk or a power failure is not offered.
+pub fn sound(file: Vec<u8>) -> bool {
+    let Ok(s) = crate::save_edit::Save::from_bytes(file) else { return false };
+    s.inventory().is_ok_and(|i| i.length_ok) && s.item_types().is_ok() && s.party().is_ok()
 }
 
 #[cfg(not(test))]
@@ -228,11 +240,15 @@ mod game {
         ON
     }
 
+    unsafe fn path_of(e: &Entry) -> Option<Vec<u8>> {
+        let p = crate::console_saves::savegame_path(CStr::from_ptr(e.filename.as_ptr()), 0)?;
+        Some(CStr::from_ptr(p.as_ptr().cast()).to_bytes().into())
+    }
     /// When a save was last written, in units of 100 ns.
     unsafe fn time_of(e: &Entry) -> Option<i64> {
         let mut d: WIN32_FILE_ATTRIBUTE_DATA = core::mem::zeroed();
-        let p = crate::console_saves::savegame_path(CStr::from_ptr(e.filename.as_ptr()), 0)?;
-        let ok = GetFileAttributesExA(p.as_ptr().cast(), GetFileExInfoStandard, (&raw mut d).cast()) != 0;
+        let p = [path_of(e)?, [0].into()].concat();
+        let ok = GetFileAttributesExA(p.as_ptr(), GetFileExInfoStandard, (&raw mut d).cast()) != 0;
         ok.then(|| (d.ftLastWriteTime.dwHighDateTime as i64) << 32 | d.ftLastWriteTime.dwLowDateTime as i64)
     }
 
@@ -242,7 +258,7 @@ mod game {
         rs_saveload_scan_saves();
         let list = &(&*addr_of!(saveload_entries))[..saveload_num_saves.clamp(0, 32) as usize];
         let seconds: Vec<i64> = list.iter().map(|e| e.time).collect();
-        newest(&seconds, &|i| unsafe { time_of(&list[i]) })
+        newest(&seconds, &|i| unsafe { time_of(&list[i]) }, &|i| unsafe { path_of(&list[i]) }.is_some_and(|p| crate::save_edit::files::read(&p).is_ok_and(sound)))
     }
 
     unsafe fn look() {
@@ -419,13 +435,43 @@ mod tests {
     }
 
     #[test]
-    fn the_newest_of_one_second() {
+    fn the_newest_sound_one() {
         let t = |v: &'static [Option<i64>]| move |i: usize| v[i];
-        assert_eq!(newest(&[], &t(&[])), None);
-        assert_eq!(newest(&[9, 8, 8], &|_| panic!("not needed")), Some(0));
-        assert_eq!(newest(&[9, 9, 9, 8], &t(&[Some(91), Some(97), Some(94)])), Some(1));
-        assert_eq!(newest(&[9, 9], &t(&[None, Some(1)])), Some(1));
-        assert_eq!(newest(&[9, 9], &t(&[None, None])), Some(0));
-        assert_eq!(newest(&[9, 9], &t(&[Some(5), Some(5)])), Some(0));
+        let all = |_| true;
+        assert_eq!(newest(&[], &t(&[]), &all), None);
+        assert_eq!(newest(&[9, 8, 7], &|_| panic!("not needed"), &all), Some(0));
+        assert_eq!(newest(&[9, 9, 9, 8], &t(&[Some(91), Some(97), Some(94)]), &all), Some(1));
+        assert_eq!(newest(&[9, 9], &t(&[None, Some(1)]), &all), Some(1));
+        assert_eq!(newest(&[9, 9], &t(&[None, None]), &all), Some(0));
+        assert_eq!(newest(&[9, 9], &t(&[Some(5), Some(5)]), &all), Some(0));
+        // damaged ones
+        assert_eq!(newest(&[9, 9, 9, 8], &t(&[Some(91), Some(97), Some(94)]), &|i| i != 1), Some(2));
+        assert_eq!(newest(&[9, 8, 7, 7], &t(&[None, None, Some(1), Some(2)]), &|i| i > 1), Some(3));
+        assert_eq!(newest(&[9, 8], &t(&[]), &|_| false), None);
+    }
+
+    /// The repository's own test saves (testsaves/), and what a cut or a wrong byte does to them.
+    #[test]
+    fn sound_saves() {
+        let at = |n: &str| std::fs::read(format!("{}/../../../testsaves/{n}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        for n in ["01-barbarian-fighter.sav", "21-titus.sav", "playthrough/pt-03-lenele-arrival.sav", "playthrough/pt-32-act4-after-ulsadana.sav"] {
+            assert!(sound(at(n)), "{n}");
+        }
+        let b = at("03-carados.sav");
+        assert!(sound(b.clone()) && !sound(Vec::new()));
+        for n in [100, 0x200, 100_000, b.len() - 1] {
+            assert!(!sound(b[..n].into()), "{n}");
+        }
+        let mut zeros = b.clone();
+        zeros[0x8000..].fill(0); // the length was written, the rest was not
+        assert!(!sound(zeros));
+        // one wrong byte in a part the game checks: its tag, and the inventory's closing length
+        let find = |tag: &[u8]| b.windows(4).position(|w| w == tag).unwrap();
+        let count = i32::from_le_bytes(b[find(b"INVT") + 8..][..4].try_into().unwrap()) as usize;
+        for at in [find(b"INVT"), find(b"ITEM"), find(b"LENT"), find(b"INVT") + 12 + 12 * count] {
+            let mut c = b.clone();
+            c[at] ^= 1;
+            assert!(!sound(c), "{at}");
+        }
     }
 }
