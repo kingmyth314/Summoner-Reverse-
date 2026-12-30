@@ -21,6 +21,8 @@ pub const PRIM_LINES: i32 = 2;
 struct Draw {
     pool: vk::DescriptorPool,
     samplers: [vk::Sampler; 3],
+    /// The anisotropic filter of the first sampler, 0 without.
+    filter: i32,
     layout: vk::PipelineLayout,
     pipelines: [[vk::Pipeline; 2]; pure::BLEND_PAIRS],
     vs: State,
@@ -35,6 +37,7 @@ struct Draw {
 static mut D: Draw = Draw {
     pool: vk::DescriptorPool::null(),
     samplers: [vk::Sampler::null(); 3],
+    filter: 0,
     layout: vk::PipelineLayout::null(),
     pipelines: [[vk::Pipeline::null(); 2]; pure::BLEND_PAIRS],
     vs: State {
@@ -205,9 +208,9 @@ pub unsafe fn pipeline_layout() -> vk::PipelineLayout {
     (*d()).layout
 }
 
-pub unsafe fn init() -> bool {
-    let dd = d();
-    let mut si = vk::SamplerCreateInfo {
+/// The sampler of a texture that repeats. [Display] AnisotropicFilter: this one alone (texture_filter.rs); 0 is without.
+fn repeating(filter: i32) -> vk::SamplerCreateInfo<'static> {
+    vk::SamplerCreateInfo {
         // GL_LINEAR, or GL_LINEAR_MIPMAP_LINEAR for a texture with mipmaps: the same sampler (an image without mipmaps
         // has only level 0).
         mag_filter: vk::Filter::LINEAR,
@@ -217,14 +220,51 @@ pub unsafe fn init() -> bool {
         address_mode_u: vk::SamplerAddressMode::REPEAT,
         address_mode_v: vk::SamplerAddressMode::REPEAT,
         address_mode_w: vk::SamplerAddressMode::REPEAT,
+        anisotropy_enable: (filter > 0) as vk::Bool32,
+        max_anisotropy: filter as f32,
+        ..Default::default()
+    }
+}
+/// Writes the set's samplers from `first` on. Nothing of the GPU uses the set.
+unsafe fn write_samplers(first: usize, n: usize) {
+    let info = (*d()).samplers.map(|sampler| vk::DescriptorImageInfo { sampler, ..Default::default() });
+    let w = vk::WriteDescriptorSet {
+        dst_set: *addr_of!(vk_texture_set),
+        dst_binding: 1,
+        dst_array_element: first as u32,
+        descriptor_count: n as u32,
+        descriptor_type: vk::DescriptorType::SAMPLER,
+        p_image_info: info[first..].as_ptr(),
         ..Default::default()
     };
-    // [Display] AnisotropicFilter: the repeating sampler alone (texture_filter.rs).
-    let filter = crate::host_vk_device::device::anisotropy();
-    if filter > 0 {
-        si.anisotropy_enable = vk::TRUE;
-        si.max_anisotropy = filter as f32;
+    vkf!(vkUpdateDescriptorSets)(dev(), 1, &w, 0, null());
+}
+/// Does the texture filter in use differ from the sampler's?
+pub unsafe fn filter_due() -> bool {
+    (*d()).filter != crate::host_vk_device::device::anisotropy()
+}
+/// The sampler for the texture filter in use. The GPU is idle and no frame is begun.
+pub unsafe fn follow_filter() -> bool {
+    let dd = d();
+    let n = crate::host_vk_device::device::anisotropy();
+    if (*dd).filter == n || (*dd).samplers[0] == vk::Sampler::null() {
+        return true;
     }
+    let mut s = vk::Sampler::null();
+    if vkf!(vkCreateSampler)(dev(), &repeating(n), null(), &mut s) != vk::Result::SUCCESS {
+        return false;
+    }
+    let old = core::mem::replace(&mut (*dd).samplers[0], s);
+    write_samplers(0, 1);
+    vkf!(vkDestroySampler)(dev(), old, null());
+    (*dd).filter = n;
+    true
+}
+
+pub unsafe fn init() -> bool {
+    let dd = d();
+    (*dd).filter = crate::host_vk_device::device::anisotropy();
+    let mut si = repeating((*dd).filter);
     if vkf!(vkCreateSampler)(dev(), &si, null(), &mut (*dd).samplers[0]) != vk::Result::SUCCESS {
         return false;
     }
@@ -257,8 +297,7 @@ pub unsafe fn init() -> bool {
             binding: 1,
             descriptor_type: vk::DescriptorType::SAMPLER,
             descriptor_count: 3,
-            stage_flags: vk::ShaderStageFlags::FRAGMENT,
-            p_immutable_samplers: (*dd).samplers.as_ptr(),
+            stage_flags: vk::ShaderStageFlags::FRAGMENT, // not immutable: the texture filter can change (follow_filter)
             ..Default::default()
         },
     ];
@@ -302,6 +341,7 @@ pub unsafe fn init() -> bool {
     if vkf!(vkAllocateDescriptorSets)(dev(), &ai, addr_of_mut!(vk_texture_set)) != vk::Result::SUCCESS {
         return false;
     }
+    write_samplers(0, 3);
     let pr = vk::PushConstantRange {
         stage_flags: vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT,
         offset: 0,

@@ -51,6 +51,10 @@ mod no_game {
     pub unsafe fn wants_depth() -> bool {
         false
     }
+    pub unsafe fn live_look() {}
+    pub unsafe fn live_ready() -> bool {
+        true
+    }
     pub unsafe fn close() {}
     pub unsafe fn frame_done() {}
 }
@@ -116,8 +120,26 @@ mod game {
         addr_of_mut!(S)
     }
 
-    /// The ini's choice, read once: a change needs a restart (the depth picture is made for it).
+    /// The shadows drawn now: the choice, or the original's while the player compares.
     pub unsafe fn mode() -> Mode {
+        if crate::look::original() { Mode::Original } else { chosen() }
+    }
+    /// While the game runs; under Vulkan the depth picture has to follow (host_vk_device's `live_remake`).
+    pub unsafe fn set_live(m: Mode) {
+        (*s()).mode = Some(m);
+    }
+    /// The GPU is idle: what is not needed any more goes; a failure gets another try.
+    pub unsafe fn live_look() {
+        if chosen() != Mode::Real || vk::failed() {
+            vk::close();
+        }
+    }
+    /// They are not real ones, or all of it could be made.
+    pub unsafe fn live_ready() -> bool {
+        chosen() != Mode::Real || vk::ready()
+    }
+    /// The ini's choice, read once, or what the settings pages changed it to. The depth picture is made for it.
+    pub unsafe fn chosen() -> Mode {
         if let Some(m) = (*s()).mode {
             return m;
         }
@@ -130,7 +152,7 @@ mod game {
     }
     /// The depth picture must be readable: asked while the Vulkan device is made.
     pub unsafe fn wants_depth() -> bool {
-        mode() == Mode::Real
+        chosen() == Mode::Real
     }
     /// Real shadows are drawn: chosen, Vulkan in use, and all of it could be made.
     pub unsafe fn real() -> bool {
@@ -145,10 +167,16 @@ mod game {
     }
 
     pub unsafe fn frame_start() {
+        let st = &mut *s();
         if mode() != Mode::Real {
+            if !(st.now.draws.is_empty() && st.before.draws.is_empty()) {
+                // switched off: these shapes would be old when they are switched on again
+                (st.now, st.before) = (Meshes::new(), Meshes::new());
+                st.characters.clear();
+                st.owner = null();
+            }
             return;
         }
-        let st = &mut *s();
         core::mem::swap(&mut st.now, &mut st.before);
         st.now.draws.clear();
         st.now.vertices.clear();

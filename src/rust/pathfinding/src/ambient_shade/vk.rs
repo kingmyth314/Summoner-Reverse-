@@ -97,8 +97,11 @@ pub unsafe fn depth_gone() {
     *s = NO_SIZE;
 }
 
+pub unsafe fn failed() -> bool {
+    FAILED
+}
 /// All of it is there for the depth picture in use.
-unsafe fn ready() -> bool {
+pub unsafe fn ready() -> bool {
     if FAILED || vkc.device == vk::Device::null() || vkc.depth_view == vk::ImageView::null() {
         return false;
     }

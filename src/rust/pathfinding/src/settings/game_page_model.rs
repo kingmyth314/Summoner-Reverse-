@@ -6,6 +6,7 @@ use super::mods_page::ModList;
 use super::keys::{self, action_of, bindings_text, console_text, extra_keys, key_code, key_name, target, ConsoleKey, ACTIONS, COMMAND_ROOM, MAX_CONSOLE_KEYS};
 use super::table::{self as t, Kind, Page, Setting, When};
 use crate::host_keys::keynames::{bindings_reset, bindings_set, ieq, Bindings, KEY_MOUSE_BASE};
+use crate::look::{self, Style};
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::{format, vec};
@@ -52,6 +53,8 @@ static HEADS: [(&Setting, &str); 17] = [
 pub enum Row {
     Head(&'static str),
     Set(&'static Setting),
+    /// The graphics style: several settings at once (look.rs).
+    Style,
     /// A game action and its keys (keys.rs ACTIONS).
     Action(usize),
     ResetKeys,
@@ -119,6 +122,11 @@ fn group(s: &Setting) -> u8 {
 /// Could leave the player without a picture: asked about after the change.
 pub fn risky(s: &Setting) -> bool {
     group(s) != 0 || [&t::RENDERER, &t::MODE, &t::INTERFACE_SCALE, &t::ANTIALIASING, &t::VSYNC, &t::VULKAN_PRESENT].iter().any(|r| eq(*r, s))
+}
+
+/// Stands with the graphics style, above the page's "Picture".
+fn in_style(s: &Setting) -> bool {
+    look::PARTS.iter().any(|p| eq(p.set, s)) || eq(s, &t::COMPARE_KEY)
 }
 
 /// Not saved yet, but already seen or heard: Cancel puts it back.
@@ -308,6 +316,8 @@ pub struct Model {
     games: Vec<(i32, i32)>,
     exclusives: Vec<(i32, i32, i32)>,
     desktop: (i32, i32),
+    /// The player's own mixture of the settings a graphics style sets, kept while they step through the styles.
+    own_look: Option<Vec<Vec<u8>>>,
     /// Read when the page is seen first.
     pub mods: Option<ModList>,
 }
@@ -322,7 +332,7 @@ impl Model {
         let console = keys::parse_console(console);
         let mut m = Model {
             now: shown.clone(), list, shown, bindings, shown_bindings: bindings_text(&bindings), shown_console: console_text(&console), console, fixes_enabled: true,
-            windows: window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop), games: vec![(0, 0)], exclusives: exclusive_modes(modes.iter().copied()), desktop, mods: None,
+            windows: window_sizes(modes.iter().map(|m| (m.0, m.1)), desktop), games: vec![(0, 0)], exclusives: exclusive_modes(modes.iter().copied()), desktop, own_look: None, mods: None,
         };
         m.games.extend(SHAPES.iter().map(|s| size_for_shape(s.0, s.1)));
         m.fixes_enabled = m.on(&t::FIXES_ENABLED);
@@ -365,7 +375,12 @@ impl Model {
 
     pub fn rows(&self, page: usize) -> Vec<Row> {
         let mut v = Vec::new();
-        for s in self.list.iter().filter(|s| s.page == PAGES[page].0 && !s.name.is_empty()) {
+        for s in self.list.iter().filter(|s| s.page == PAGES[page].0 && !s.name.is_empty() && !in_style(s)) {
+            if eq(*s, &t::FIELD_OF_VIEW) {
+                v.extend([Row::Head("Graphics style"), Row::Style]);
+                v.extend(look::PARTS.iter().map(|p| Row::Set(p.set)));
+                v.push(Row::Set(&t::COMPARE_KEY));
+            }
             v.extend(HEADS.iter().filter(|h| eq(h.0, *s)).map(|h| Row::Head(h.1)));
             v.push(Row::Set(s));
         }
@@ -388,6 +403,7 @@ impl Model {
         match r {
             Row::Head(t) => t.into(),
             Row::Set(s) => s.name.into(),
+            Row::Style => "Graphics style".into(),
             Row::Action(i) => short(ACTIONS[i].1).into(),
             Row::ResetKeys => "All keys".into(),
             Row::Console(i) => lossy(&self.console[i].command),
@@ -401,6 +417,7 @@ impl Model {
         match r {
             Row::Head(_) => String::new(),
             Row::Set(s) => self.setting_text(s),
+            Row::Style => look::style_of(&self.look()).text().into(),
             Row::Action(i) => {
                 let code = ACTIONS[i].0;
                 let mut v: Vec<String> = extra_keys(&self.bindings, code).into_iter().map(|k| lossy(&key_name(k))).collect();
@@ -436,6 +453,7 @@ impl Model {
             Row::Head(_) => String::new(),
             Row::Set(s) if matches!(s.kind, Kind::Input) => format!("What the controller's {} does. Standard: {} ({}).", s.name, s.def, s.label),
             Row::Set(s) => s.help.into(),
+            Row::Style => "Sets the rows below together. Original: as in the year 2000. Recommended: the standard values. Everything: all improvements.".into(),
             Row::Action(i) => match ACTIONS[i].1.split_once(" (") {
                 Some((_, more)) => format!("{}{}.", more[..1].to_uppercase(), more[1..].trim_end_matches(')')),
                 None => "Enter adds a key or mouse button. Delete takes the added ones away.".into(),
@@ -449,6 +467,21 @@ impl Model {
 
     pub fn is_default(&self, s: &'static Setting) -> bool {
         members(s).iter().all(|m| self.get(m).eq_ignore_ascii_case(m.def.as_bytes()))
+    }
+
+    // ---- the graphics style ----
+
+    fn look(&self) -> Vec<Vec<u8>> {
+        look::PARTS.iter().map(|p| self.get(p.set).to_vec()).collect()
+    }
+    fn style_step(&mut self, by: i32) {
+        let now = self.look();
+        if look::style_of(&now) == Style::Own {
+            self.own_look = Some(now.clone());
+        }
+        for (p, v) in look::PARTS.iter().zip(look::step(&now, self.own_look.as_deref(), by)) {
+            self.set(p.set, &v);
+        }
     }
 
     // ---- the lists of sizes ----
@@ -518,6 +551,7 @@ impl Model {
     pub fn row_changed(&self, r: Row) -> bool {
         match r {
             Row::Set(s) => members(s).into_iter().any(|m| self.get(m) != self.was(m)),
+            Row::Style => look::PARTS.iter().any(|p| self.get(p.set) != self.was(p.set)),
             Row::Mod(i) => self.mods.as_ref().is_some_and(|m| m.row_changed(i)),
             _ => false,
         }
@@ -526,6 +560,9 @@ impl Model {
     // ---- changing values ----
 
     pub fn change(&mut self, r: Row, by: i32) {
+        if let Row::Style = r {
+            return self.style_step(by);
+        }
         let Row::Set(s) = r else { return };
         if sizes(s).is_some() {
             self.size_step(s, by);
@@ -546,7 +583,7 @@ impl Model {
             Row::Head(_) => Start::Done,
             Row::Set(s) if matches!(s.kind, Kind::KeyName | Kind::Input) => Start::Key,
             Row::Set(s) if typed(s) => Start::Text,
-            Row::Set(_) => {
+            Row::Set(_) | Row::Style => {
                 self.change(r, 1);
                 Start::Done
             }
@@ -577,6 +614,10 @@ impl Model {
             Row::Set(s) => {
                 self.default(s);
                 format!("{} is back to the standard value.", s.name)
+            }
+            Row::Style => {
+                look::PARTS.iter().for_each(|p| self.default(p.set));
+                "The graphics style is Recommended again.".into()
             }
             Row::Action(i) => {
                 let extra = extra_keys(&self.bindings, ACTIONS[i].0);

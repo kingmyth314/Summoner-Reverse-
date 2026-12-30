@@ -447,8 +447,11 @@ impl State {
             Row::Set(s) if tried_at_once(s) => "Applies at once. Cancel puts it back.",
             Row::Set(s) if s.is_ini() && unsafe { live::can_apply(&dotted(s)) } => {
                 let shown = self.model.as_ref().map_or(String::new(), |m| super::game_page_model::lossy(m.get(s)));
-                if [&t::RENDER_SCALE, &t::FSR_SHARPNESS].iter().any(|o| core::ptr::eq(*o, s)) && !crate::host_display::display::live_vulkan() {
+                let opengl = !crate::host_display::display::live_vulkan();
+                if opengl && [&t::RENDER_SCALE, &t::FSR_SHARPNESS, &t::PIXEL_LIGHT, &t::AMBIENT_SHADE].iter().any(|o| core::ptr::eq(*o, s)) {
                     "Does nothing now: only Vulkan uses it, and OpenGL is running."
+                } else if opengl && core::ptr::eq(s, &t::SHADOWS) && shown.eq_ignore_ascii_case("Real") {
+                    "Round shadows now: only Vulkan has real ones, and OpenGL is running."
                 } else if !unsafe { live::can_apply_value(&dotted(s), &shown) } {
                     "Needs a restart of the game."
                 } else if super::game_page_model::risky(s) {
@@ -459,6 +462,7 @@ impl State {
             }
             Row::Set(s) if s.when == When::Now && !super::game_page_model::risky(s) => "Applies when you save.",
             Row::Set(_) => "Needs a restart of the game.",
+            Row::Style if !crate::host_display::display::live_vulkan() => "OpenGL is running: only the first row below changes. The rest needs Vulkan.",
             Row::Mod(_) if self.model.as_ref().is_some_and(|m| m.row_changed(r)) => "Needs a restart of the game.",
             Row::Mod(_) => "Enter: on, off. Left: up. Right: down. I: read.",
             Row::NoMods | Row::Shared(_) => "",
@@ -694,6 +698,10 @@ impl State {
                         }
                     }
                     // the left half of a list goes back
+                    Row::Style => {
+                        self.change(r, if x < c.x + c.w / 2 { -1 } else { 1 });
+                        sound(SOUND_CLICK);
+                    }
                     Row::Set(s) if !matches!(s.kind, Kind::Switch | Kind::KeyName | Kind::Input) => {
                         self.change(r, if x < c.x + c.w / 2 { -1 } else { 1 });
                         sound(SOUND_CLICK);
