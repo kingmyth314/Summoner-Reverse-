@@ -36,11 +36,13 @@ mod game {
     pub unsafe fn live_ready() -> bool {
         !wanted() || vk::ready()
     }
-    /// After the opaque things of the scene, before the shadows.
+    /// The setting is on, the renderer is Vulkan and the player is not comparing.
+    pub unsafe fn shades() -> bool {
+        wanted() && !crate::look::original() && crate::host_vk_draw::active()
+    }
+    /// After the opaque things of the scene, before the shadows. Only when `shades`.
     pub unsafe fn render() {
-        if wanted() && !crate::look::original() && crate::host_vk_draw::active() {
-            vk::render();
-        }
+        vk::render();
     }
     /// The depth picture goes (a new window size, render scale or antialiasing, or the end); the GPU is idle.
     pub unsafe fn depth_gone() {

@@ -56,7 +56,7 @@ fn the_graphics_style() {
     // nothing of it needs a question or, where live.rs takes it, a restart
     m.change(Row::Style, 1);
     let p = plan(m.ini_changes(), &|_, _| true, &|_| false);
-    assert_eq!((p.quiet.len(), p.live.len(), p.pending.len(), p.restart), (2, 0, 0, false));
+    assert_eq!((p.quiet.len(), p.live.len(), p.pending.len(), p.restart), (4, 0, 0, false));
 }
 
 /// With mods off the pages are the six they were.

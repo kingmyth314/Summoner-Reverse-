@@ -10,6 +10,7 @@
 #ini Display PixelLight=0
 #ini Display AmbientShade=0
 #ini Display Glow=0
+#ini Display Mipmaps=0
 atframe 116
 capture ss-1
 atframe 132
@@ -140,7 +141,9 @@ atframe 1236
 postkey Down
 atframe 1252
 postkey Down
-atframe 1260
+atframe 1256
+postkey Down
+atframe 1262
 postkey Down
 atframe 1268
 postkey Enter

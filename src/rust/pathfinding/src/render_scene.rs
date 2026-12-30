@@ -204,6 +204,7 @@ pub use game::*;
 mod game {
     use super::maths::{self, w};
     use crate::glue::{cvtt, fabsf};
+    use alloc::vec::Vec;
     use core::ffi::{c_char, c_int};
     use core::ptr::{addr_of, addr_of_mut, null_mut};
 
@@ -1383,9 +1384,21 @@ mod game {
         crate::glow::begin(); // [Display] Glow (round 22); nothing without it
         rs_render_scene_levelrender_fog_enable();
 
-        rs_render_scene_levelrender_draw_list(levelrender_attach_count, attach, false);
-        rs_render_scene_levelrender_draw_list(levelrender_opaque_count, opaque, false);
-        crate::ambient_shade::render(); // [Display] AmbientShade (round 21); nothing without it
+        if crate::ambient_shade::shades() {
+            // [Display] AmbientShade (round 21): its pass comes after the opaque things. What shines by itself (round 22: plants, lamps, crystals,
+            // the water: the level objects the game draws without light) is drawn after it, so it does not get darker.
+            let mut own_light = Vec::new();
+            for (n, list) in [(levelrender_attach_count, attach), (levelrender_opaque_count, opaque)] {
+                let (own, lit): (Vec<P>, Vec<P>) = core::slice::from_raw_parts(list, n.max(0) as usize).iter().partition(|&&e| shines(e));
+                rs_render_scene_levelrender_draw_list(lit.len() as i32, lit.as_ptr() as *mut P, false);
+                own_light.extend(own);
+            }
+            crate::ambient_shade::render();
+            rs_render_scene_levelrender_draw_list(own_light.len() as i32, own_light.as_mut_ptr(), false);
+        } else {
+            rs_render_scene_levelrender_draw_list(levelrender_attach_count, attach, false);
+            rs_render_scene_levelrender_draw_list(levelrender_opaque_count, opaque, false);
+        }
         render_scene_cb_shadows_render();
         rs_render_scene_levelrender_draw_list(levelrender_sort_count, sorted, true);
         tint_off();
@@ -2653,6 +2666,10 @@ mod game {
         if o == hover_tint_obj {
             render_scene_cb_gr_set_tint(true, hover_tint_obj_r, hover_tint_obj_g, hover_tint_obj_b);
         }
+    }
+    /// A level object with flag 1: its colours are full everywhere and no light is added (draw_lobj), it shines by itself.
+    unsafe fn shines(e: P) -> bool {
+        fld!(e, E_TYPE, u8) == LRE_LOBJ && fld!(lobj_at(fld!(e, E_LOBJ, i16) as i32), L_FLAGS, u32) & 1 != 0
     }
     unsafe fn draw_lobj(e: P, fog: &mut SavedFog) {
         let index = fld!(e, E_LOBJ, i16) as i32;

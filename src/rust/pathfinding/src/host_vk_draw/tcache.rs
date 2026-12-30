@@ -531,7 +531,8 @@ unsafe fn create_texture_timed(bm: i32, ei: usize, update: bool) {
         e.v_scale = (h as f32 as f64 / tex_h as f32 as f64) as f32;
     }
     let (w0, h0) = (tex_w, tex_h);
-    let (_gl_levels, img_levels) = pure::tex_levels(wd, h, tex_w, tex_h, levels);
+    let (_gl_levels, mut img_levels) = pure::tex_levels(wd, h, tex_w, tex_h, levels);
+    let copies = crate::mipmaps::wanted(ei, format, levels, (wd, h), (tex_w, tex_h)); // [Display] Mipmaps (round 22)
     let total = pure::levels_bytes(tex_w, tex_h, img_levels);
     if (*cc).convert_buffer.is_null() {
         (*cc).convert_buffer = grow((TEX_MAX_SIZE * TEX_MAX_SIZE * 4 * 2) as usize);
@@ -579,6 +580,14 @@ unsafe fn create_texture_timed(bm: i32, ei: usize, update: bool) {
         h = if h > 1 { h / 2 } else { 1 };
     }
     bm_unlock(bm);
+    let mut pixels = out as *const u8;
+    let chain; // lives until the upload
+    if copies {
+        chain = crate::mipmaps::make(core::slice::from_raw_parts(out, out_at as usize), w0, h0);
+        img_levels = crate::mipmaps::levels(w0 as usize, h0 as usize) as i32;
+        pixels = chain.as_ptr();
+        out_at = chain.len() as u64;
+    }
 
     let e = &mut (*cc).entries[ei];
     let mut fresh = true;
@@ -598,7 +607,7 @@ unsafe fn create_texture_timed(bm: i32, ei: usize, update: bool) {
         }
     }
     let tex = e.tex;
-    upload_levels(&tex, out, out_at, fresh);
+    upload_levels(&tex, pixels, out_at, fresh);
     free(out as *mut c_void);
     let e = &mut (*cc).entries[ei];
     e.bitmap = bm;

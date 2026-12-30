@@ -884,6 +884,27 @@ mod game {
     const RGB5A1: Upload = (GL_UNSIGNED_SHORT_5_5_5_1, GL_RGBA, GL_RGB5_A1);
     type Converter = unsafe extern "C" fn(i32, i32, i32, i32, *const u8, *mut u8);
 
+    /// A picture of the bitmap manager that fills its texture, in bytes R, G, B, A ([Display] Mipmaps).
+    unsafe fn level_rgba(format: i32, wd: i32, h: i32, src: *const u8) -> alloc::vec::Vec<u8> {
+        let n = wd as usize * h as usize;
+        let mut v = alloc::vec![255u8; n * 4];
+        let d = v.as_mut_ptr();
+        match format {
+            FMT_4444 => c4444_to_rgba8888(h, wd, h, wd, src, d),
+            FMT_1555 => c1555_to_rgba8888(h, wd, h, wd, src, d),
+            FMT_8888 => c8888_to_rgba8888(h, wd, h, wd, src, d),
+            _ => {
+                let mut rgb = alloc::vec![0u8; n * 3];
+                let to = if format == FMT_888 { c888_to_rgb888 } else { c565_to_rgb888 };
+                to(h, wd, h, wd, src, rgb.as_mut_ptr());
+                for (t, c) in v.chunks_exact_mut(4).zip(rgb.chunks_exact(3)) {
+                    t[..3].copy_from_slice(c);
+                }
+            }
+        }
+        v
+    }
+
     /// Uploads bitmap bm into the bound texture of slot e.
     #[no_mangle]
     pub unsafe extern "C" fn rs_gl_backend_create_texture(bm: i32, e: *mut Entry, update: i32, _unused: i32) {
@@ -942,6 +963,12 @@ mod game {
             _ => (None, RGBA8),
         };
         let pixels = dst as *const c_void;
+        // [Display] Mipmaps (round 22): the smaller copies of a texture without any, from its picture in bytes.
+        let copies = if crate::mipmaps::wanted(e.offset_from(entry(0)) as usize, format, levels, (wd, h), (tex_w, tex_h)) {
+            Some(crate::mipmaps::make(&level_rgba(format, wd, h, data), wd, h))
+        } else {
+            None
+        };
         let mut level = 0;
         loop {
             match convert {
@@ -957,7 +984,7 @@ mod game {
                     gl_shim_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, tex_w, tex_h, format_gl, ty, pixels);
                 } else {
                     gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-                    let min = if levels != 1 { GL_LINEAR_MIPMAP_LINEAR } else { GL_LINEAR };
+                    let min = if levels != 1 || copies.is_some() { GL_LINEAR_MIPMAP_LINEAR } else { GL_LINEAR };
                     gl_shim_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min);
                 }
             }
@@ -971,6 +998,15 @@ mod game {
             wd = (wd / 2).max(1);
             h = (h / 2).max(1);
             level += 1;
+        }
+        if let Some(c) = copies {
+            let (w, h) = (wd as usize, h as usize);
+            let mut at = w * h * 4;
+            for l in 1..crate::mipmaps::levels(w, h) {
+                let (w, h) = ((w >> l).max(1), (h >> l).max(1));
+                gl_shim_glTexImage2D(GL_TEXTURE_2D, l as i32, internal, w as i32, h as i32, 0, GL_RGBA, GL_UNSIGNED_BYTE, c[at..].as_ptr().cast());
+                at += w * h * 4;
+            }
         }
 
         gl_backend_cb_bm_unlock(bm);

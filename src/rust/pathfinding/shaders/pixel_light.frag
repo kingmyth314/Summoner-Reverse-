@@ -30,6 +30,11 @@ layout(location = 5) flat in uint v_block;
 
 layout(location = 0) out vec4 out_color;
 
+// How long the mean of the corners' normals (each 1 long) is at a pixel: from HIGH on the light is the pixel's own (between corners up to 50 degrees
+// apart it always is), below LOW it is the corners'.
+const float LOW = 0.5;
+const float HIGH = 0.9;
+
 void main()
 {
     vec4 c = v_color;
@@ -38,6 +43,10 @@ void main()
         float len = length(v_normal.xyz);
         vec3 n = len > 0.0 ? v_normal.xyz * (v_normal.w / (len * v_uv0.z)) : vec3(0.0);
         c = lit_colour(v_block, v_color, v_place / v_uv0.z, n);
+        // Corners that look to opposite sides (the two edges of a blade): the direction between them turns at once from one side to the other, a hard
+        // edge of light. There the light runs from corner to corner as in the original (pixel_light.vert put it into the colour).
+        if ((head & 0xffu) == KIND_CHARACTER)
+            c.rgb = mix(v_color.rgb, c.rgb, smoothstep(LOW, HIGH, len / v_normal.w));
     }
     // From here on gr.frag.
     if ((pc.flags & FLAG_TEXTURE0) != 0u) {

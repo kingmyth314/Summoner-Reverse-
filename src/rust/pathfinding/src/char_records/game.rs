@@ -230,6 +230,7 @@ pub unsafe extern "C" fn rs_char_records_init(
         let mut j = 0usize;
         while j < (*(*info).alt_textures).count as usize {
             let bm = char_records_bm_load((addr_of!((*(*info).alt_textures).names) as *const [i8; 41]).add(j) as Str);
+            crate::mipmaps::mesh(bm); // [Display] Mipmaps (round 22)
             *(addr_of_mut!((*(*info).alt_textures).bitmaps) as *mut i32).add(j) = bm;
             j += 1;
         }

@@ -14,8 +14,9 @@ pub struct Part {
     original: &'static str,
     everything: &'static str,
 }
-pub static PARTS: [Part; 5] = [
+pub static PARTS: [Part; 6] = [
     Part { set: &t::ANISOTROPIC_FILTER, original: "0", everything: "16" },
+    Part { set: &t::MIPMAPS, original: "0", everything: "1" },
     Part { set: &t::SHADOWS, original: "Original", everything: "Real" },
     Part { set: &t::PIXEL_LIGHT, original: "0", everything: "1" },
     Part { set: &t::AMBIENT_SHADE, original: "0", everything: "1" },
@@ -131,6 +132,7 @@ mod game {
         if held != original() {
             ORIGINAL.store(held, Relaxed);
             crate::texture_filter::compare_changed();
+            crate::mipmaps::compare_changed();
             crate::host_vk_draw::compare_changed();
         }
     }
@@ -140,17 +142,17 @@ mod game {
 mod tests {
     use super::*;
 
-    fn v(s: [&str; 5]) -> Vec<Vec<u8>> {
+    fn v(s: [&str; 6]) -> Vec<Vec<u8>> {
         s.iter().map(|s| s.as_bytes().to_vec()).collect()
     }
 
     #[test]
     fn the_values_make_the_style() {
-        // the order of PARTS: filter, shadows, light, corners, glow
-        assert_eq!(style_of(&v(["0", "Original", "0", "0", "0"])), Style::Original);
-        assert_eq!(style_of(&v(["16", "real", "1", "1", "1"])), Style::Everything);
-        assert_eq!(style_of(&v(["0", "", "0", "0", "0"])), Style::Original); // a word the game does not know is its first
-        for bad in [["8", "Real", "1", "1", "1"], ["5", "Original", "0", "0", "0"], ["0", "Off", "0", "0", "0"], ["16", "Original", "1", "1", "1"], ["16", "Real", "1", "1", "0"]] {
+        // the order of PARTS: filter, smaller copies, shadows, light, corners, glow
+        assert_eq!(style_of(&v(["0", "0", "Original", "0", "0", "0"])), Style::Original);
+        assert_eq!(style_of(&v(["16", "1", "real", "1", "1", "1"])), Style::Everything);
+        assert_eq!(style_of(&v(["0", "0", "", "0", "0", "0"])), Style::Original); // a word the game does not know is its first
+        for bad in [["8", "1", "Real", "1", "1", "1"], ["5", "0", "Original", "0", "0", "0"], ["0", "0", "Off", "0", "0", "0"], ["16", "1", "Original", "1", "1", "1"], ["16", "1", "Real", "1", "1", "0"], ["16", "0", "Real", "1", "1", "1"]] {
             assert_eq!(style_of(&v(bad)), Style::Own, "{bad:?}");
         }
         let defaults: Vec<_> = PARTS.iter().map(|p| p.set.def.as_bytes().to_vec()).collect();
@@ -178,11 +180,11 @@ mod tests {
             (seen, now)
         };
         use Style::*;
-        let original = v(["0", "Original", "0", "0", "0"]);
+        let original = v(["0", "0", "Original", "0", "0", "0"]);
         assert_eq!(walk(original.clone(), None, 1).0, [Recommended, Everything, Original, Recommended]);
         assert_eq!(walk(original, None, -1).0, [Everything, Recommended, Original, Everything]);
         // the player's own mixture comes round again, as it was
-        let own = v(["8", "Off", "1", "0", "1"]);
+        let own = v(["8", "0", "Off", "1", "0", "1"]);
         for (by, first) in [(1, Original), (-1, Everything)] {
             let (seen, now) = walk(own.clone(), Some(&own), by);
             assert_eq!((seen[0], seen[3], now), (first, Own, own.clone()));
