@@ -1,0 +1,28 @@
+# testsaves/playthrough/pt-35-lenele-palace-khosani-scrolls.sav (Jekhar, Rosalind, Joseph, Flece; levels 21 and 22)
+# Round 22 (src/rust/notes/r22-fight.md): [Game] HealthBars and EnemyInfo. Six knights on the heroes' side and twenty soldiers in rand-hills01. Kind: harness (the `battle`
+# commands, docs/tools.md). Add "#ini Game HealthBars=All" and "#ini Game EnemyInfo=1" to a copy to see them; the state trace must not change. 1500 frames = 25 s.
+#ini Display Mode=Window
+#ini Display WindowWidth=1366
+#ini Display WindowHeight=768
+atframe 120
+exitto rand-hills01 rand-hills01
+atframe 400
+battle empty
+battle spawn 6 Medevan~Knight1 0 5 5 20
+battle spawn 20 Orenian~Soldier1 3 0 12 8
+battle hunt 1
+battle awake 1
+battle list
+atframe 420
+capturefull fi-420
+atframe 440
+battle order Orenian Soldier1#1
+atframe 700
+capturefull fi-700
+atframe 900
+battle list
+capturefull fi-900
+atframe 1200
+capturefull fi-1200
+party
+atframe 1500

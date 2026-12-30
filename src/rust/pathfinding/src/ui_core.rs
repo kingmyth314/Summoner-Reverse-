@@ -928,6 +928,7 @@ pub unsafe extern "C" fn rs_ui_core_interface_draw() {
         }
         if !fullscreen {
             crate::loot_names::draw(); // round 20: while its key is held
+            crate::fight_info::draw_box(); // round 22: [Game] EnemyInfo
             ui_core_cb_hud_draw();
         }
     }

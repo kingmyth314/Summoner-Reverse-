@@ -248,6 +248,12 @@ pub static QUICKSAVE_SLOTS: Setting = ini(key!("Game", "QuicksaveSlots"), Kind::
 pub static ITEM_COMPARISON: Setting = ini(key!("Game", "ItemComparison"), Kind::Switch, "1", Game, Now,
     "Compare an item with the one worn", "Item comparison", "The item window also shows what the chosen hero wears there, and the difference.");
 
+/// Both read once a second (fight_info.rs, round 22). Not in the window.
+pub static HEALTH_BARS: Setting = ini(key!("Game", "HealthBars"), Kind::Words(&[("Original", "Under the mouse"), ("Hurt", "All who are hurt"), ("All", "Everyone")]), "Original", Game, Now,
+    "", "Health bars", "Whose health is shown over the head. Red is an enemy, green your side. Under the mouse: the original.");
+pub static ENEMY_INFO: Setting = ini(key!("Game", "EnemyInfo"), Kind::Switch, "0", Game, Now,
+    "", "Enemy's name and effects", "A box: name, level, health and effects of the enemy under the mouse, or the one you attack.");
+
 /// Held, it shows names; read once a second (round 20).
 pub static LOOT_KEY: Setting = ini(key!("Game", "LootKey"), Kind::KeyName, "V", Controls, Now,
     "Show names of things to take (hold)", "Show loot key", "Hold it to see the names of bags, gold, chests and crates nearby.");
@@ -393,10 +399,10 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 79] = [
+static SINGLES: [&Setting; 81] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
-    &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
+    &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &MULTIPLAYER,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &TEXT_SIZE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
@@ -475,7 +481,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 108);
+        assert_eq!(seen.len(), 110);
     }
 
     #[test]
