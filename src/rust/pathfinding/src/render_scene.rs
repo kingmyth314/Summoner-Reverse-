@@ -1404,6 +1404,7 @@ mod game {
             if !levelrender_hover_target.is_null() {
                 rs_render_scene_levelrender_draw_health_bars(levelrender_hover_target);
             }
+            crate::fight_info::draw_bars(); // round 22: [Game] HealthBars, nothing with Original
             if levelrender_draw_chain_marker != 0 {
                 render_scene_cb_gr_set_color(200, 200, 200, 0xff);
                 rs_render_scene_character_draw_overhead_bitmap(cur_character, cursoricon_chain_bm);

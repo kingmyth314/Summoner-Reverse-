@@ -64,6 +64,10 @@ mod hooks {
             }
         }
     }
+    /// The result panel is on the screen.
+    pub unsafe fn shows_result() -> bool {
+        running() && matches!(battle(), Some(b) if b.phase == Phase::Result)
+    }
     /// add_hp, before the hit points change.
     #[inline(always)]
     pub unsafe fn hit(c: *mut u8, delta: f32, source: i32) {

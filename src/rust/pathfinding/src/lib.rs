@@ -259,6 +259,9 @@ pub mod loot_names;
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
 
+// Round 22 (2026-12-30, notes/r22-fight.md): health bars over more than the character under the mouse, and a box about the enemy.
+pub mod fight_info;
+
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 #[cfg(not(test))]
 pub mod rewire;
