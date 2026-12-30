@@ -1,5 +1,7 @@
 # Round 21, shadows: `[Display] Shadows` = `Original` | `Off` | `Real`
 
+`Real` is the default since 2026-12-30 (owner); with OpenGL it draws the round shadows.
+
 Agent *shadows*, 2026-12-29. Claims are **Observed** (read in the source or run), **Inferred** or **Unknown**.
 
 ## Step 0: the answer, written before building (2026-12-29)

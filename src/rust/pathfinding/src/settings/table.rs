@@ -184,7 +184,7 @@ pub static FIELD_OF_VIEW: Setting = ini(key!("Display", "FieldOfView"), Kind::Re
 pub static ANTIALIASING: Setting = ini(key!("Display", "Antialiasing"), Kind::Numbers(&[("0", "Off"), ("2", "2x MSAA"), ("4", "4x MSAA"), ("8", "8x MSAA")]), "0", Display, Restart,
     "Anti-aliasing:", "Anti-aliasing", "Smooths the edges of the 3D world.");
 /// Applies at once under OpenGL, at the next start under Vulkan (live.rs). Not in the window.
-pub static ANISOTROPIC_FILTER: Setting = ini(key!("Display", "AnisotropicFilter"), Kind::Numbers(&[("0", "Off"), ("2", "2x"), ("4", "4x"), ("8", "8x"), ("16", "16x")]), "0", Display, Restart,
+pub static ANISOTROPIC_FILTER: Setting = ini(key!("Display", "AnisotropicFilter"), Kind::Numbers(&[("0", "Off"), ("2", "2x"), ("4", "4x"), ("8", "8x"), ("16", "16x")]), "16", Display, Restart,
     "", "Sharper slanted surfaces", "Anisotropic filtering: floors and walls stay sharp into the distance. Off is the original look.");
 pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
@@ -196,7 +196,7 @@ pub static FSR_SHARPNESS: Setting = ini(key!("Display", "FsrSharpness"),
     Kind::Numbers(&[("0", "0 (strongest)"), ("0.2", "0.2 (default)"), ("0.5", "0.5"), ("1", "1"), ("2", "2 (softest)")]), "0.2", Display, Now,
     "FSR sharpening:", "FSR sharpening", "Vulkan only, with a render scale below 1.");
 /// Read once, at the start (real_shadows.rs, round 21).
-pub static SHADOWS: Setting = ini(key!("Display", "Shadows"), Kind::Words(&[("Original", "Original (round)"), ("Off", "Off"), ("Real", "Real (Vulkan)")]), "Original", Display, Restart,
+pub static SHADOWS: Setting = ini(key!("Display", "Shadows"), Kind::Words(&[("Original", "Original (round)"), ("Off", "Off"), ("Real", "Real (Vulkan)")]), "Real", Display, Restart,
     "Shadows:", "Character shadows", "Real: each character's own moving shape. Needs Vulkan; with OpenGL it looks like the original.");
 /// Read once, at the start (ambient_shade.rs, round 21).
 pub static AMBIENT_SHADE: Setting = ini(key!("Display", "AmbientShade"), Kind::Switch, "0", Display, Restart,

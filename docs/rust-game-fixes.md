@@ -223,15 +223,15 @@ These are not bug fixes, and they do not make the game easier or harder (owner, 
 
 Off until you turn them on: [mods](mods.md), the [save editor in the game](save-editor.md#in-the-64-bit-game) and the [script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
-## New in round 21: graphics and text, off until chosen
+## New in round 21: graphics and text
 
-Without them the game looks as before (2026-12-29). On the settings' Display page, or in `summonerfix.ini` under `[Display]`. All but the filter under OpenGL need a restart.
+Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off until chosen; the last column gives the look of the original. Each can be switched on the settings' Display page, or in `summonerfix.ini` under `[Display]`. All but the filter under OpenGL need a restart.
 
 | Setting | What it does | As the original |
 |---|---|---|
-| `AnisotropicFilter=16` (2, 4, 8, 16) | Floors and walls stay sharp into the distance | `0` |
+| `AnisotropicFilter=16` (2, 4, 8, 16) | Floors and walls stay sharp into the distance. **On since 2026-12-30** | `0` |
 | `PixelLight=1` | Vulkan only. Spells and lamps light the ground evenly | `0` |
-| `Shadows=Real` | Vulkan only. Characters cast shadows of their own shape; `Off` for none | `Original` |
+| `Shadows=Real` | Vulkan only. Characters cast shadows of their own shape; `Off` for none. **On since 2026-12-30**, seen only with `Renderer=Vulkan`; OpenGL keeps the round ones | `Original` |
 | `AmbientShade=1` | Vulkan only. Soft shading in corners and beside walls and things; clearest indoors | `0` |
 | `InterfaceScale=133` (above 100) | A larger interface while playing, as far as the screen's shape allows ([Interface scale](future/interface-scale.md#above-100--in-the-64-bit-game-2026-12-29)) | `100` |
 | `TextSize=125` or `150` | Larger conversations, messages, tooltips, item texts, journal, and text over heads. Lists, buttons and the settings pages stay | `100` |

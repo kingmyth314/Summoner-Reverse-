@@ -121,7 +121,7 @@ mod game {
         if let Some(m) = (*s()).mode {
             return m;
         }
-        let b = ini_str32(c"Display", c"Shadows", c"Original");
+        let b = ini_str32(c"Display", c"Shadows", c"Real");
         let b = b.map(|c| c as u8);
         let n = b.iter().position(|c| *c == 0).unwrap_or(b.len());
         let m = mode_of(&b[..n]);

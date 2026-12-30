@@ -2675,7 +2675,7 @@ Five agents, each in its own part; the lead merged and checked. Plan: `src/rust/
 
 Six agents, each in its own part; the lead merged and checked. Plan: `src/rust/notes/round21-plan.md`; notes `r21-filter.md`, `r21-interface.md`, `r21-text.md`, `r21-light.md`, `r21-shadows.md`, `r21-summon-crash.md` beside it.
 
-- **New settings, all on the original look until chosen** ([list](../rust-game-fixes.md#new-in-round-21-graphics-and-text-off-until-chosen)): sharper floors and walls in the distance, larger interface, larger text; with Vulkan also light per pixel, shadows of the characters' own shape and
+- **New settings** (all on the original look at first; since 2026-12-30 the owner has `AnisotropicFilter=16` and `Shadows=Real` on by default) ([list](../rust-game-fixes.md#new-in-round-21-graphics-and-text)): sharper floors and walls in the distance, larger interface, larger text; with Vulkan also light per pixel, shadows of the characters' own shape and
   soft shading in corners ([how](vulkan-renderer.md#round-21-light-and-shadows-in-the-rust-game-2026-12-29)).
 - **Always on, two fixes:** the names on the world map stand at their towns on wide screens, and no thin lines stand beside letters where the window stretches the interface ([fixes](../rust-game-fixes.md)).
 - **Test tool:** the agent's `summon` command refuses during a cutscene. There it overwrote the cutscene's animations and crashed the game, in the C++ builds too; no way for a player to do it was found.

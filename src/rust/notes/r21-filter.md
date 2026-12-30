@@ -1,6 +1,6 @@
 # Round 21: `[Display] AnisotropicFilter` (2026-12-29)
 
-Floors and walls seen at a slant stay sharp into the distance. 0 = off (default, the original look), 2, 4, 8, 16; another number is lowered to the
+Floors and walls seen at a slant stay sharp into the distance. 0 = off (the original look), 2, 4, 8, 16 (the default since 2026-12-30); another number is lowered to the
 next of these, and the driver's largest value is the limit. Without the OpenGL extension or the Vulkan feature it stays off and the log says so.
 
 ## Where

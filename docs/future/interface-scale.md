@@ -24,7 +24,7 @@ Round 21, the Rust game only; module note `src/rust/notes/r21-interface.md`. **O
 - **The largest size** is the game's width / 1024, at most 150 %: 133 at 16:9, 120 at 16:10, 150 at 21:9, 100 at 4:3. A larger value in the ini is cut, with a line in the log; the settings page offers only what fits.
 - **Weakness:** a side panel (map, skills, spells) needs all 768 lines, so the HUD goes back to 100 % while one is open, and the icon just clicked is no longer under the cursor.
 - **State traces** differ between 100 and 133, as they do between 100 and 75: the larger HUD changes the 3D view and with it the camera.
-- Together with [`TextSize`](../rust-game-fixes.md#new-in-round-21-graphics-and-text-off-until-chosen) each box takes the largest text that fits.
+- Together with [`TextSize`](../rust-game-fixes.md#new-in-round-21-graphics-and-text) each box takes the largest text that fits.
 - Not tested: a real mouse, exclusive full screen, a real 21:9 monitor, 4K.
 
 The same day the world map's names were put right on wide screens at every size ([list](../rust-game-fixes.md#not-numbered-as-bugs)).

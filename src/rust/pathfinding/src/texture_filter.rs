@@ -115,7 +115,7 @@ mod game {
     /// The setting: the ini's, or what the settings pages changed it to.
     pub unsafe fn wanted() -> i32 {
         if WANTED < 0 {
-            WANTED = level(ini_int(c"Display".as_ptr(), c"AnisotropicFilter".as_ptr(), 0));
+            WANTED = level(ini_int(c"Display".as_ptr(), c"AnisotropicFilter".as_ptr(), 16));
         }
         WANTED
     }
