@@ -789,6 +789,7 @@ mod game {
     }
     unsafe fn tex_load(l: *mut TexLayer, flags: i32) {
         (*l).bitmap = load_named((*l).name, flags);
+        crate::mipmaps::mesh((*l).bitmap); // [Display] Mipmaps (round 22): signs, the sky, the water wheel are such models
     }
     #[no_mangle]
     pub unsafe extern "C" fn rs_vfx_lines_material_relocate(m: *mut Material, header_base: *const u8, base: *const u8) {

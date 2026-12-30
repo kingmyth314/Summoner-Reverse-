@@ -40,6 +40,8 @@ void main()
     v_fog_z = abs(in_pos.z);
     v_block = uint(gl_InstanceIndex);
     v_color = in_color;
-    if ((floatBitsToUint(light_data[v_block].w) & AT_VERTEX) != 0u)
+    // A character's colour has no use of its own: the light at the corner goes with it, for where the corners' normals disagree.
+    uint head = floatBitsToUint(light_data[v_block].w);
+    if ((head & AT_VERTEX) != 0u || (head & 0xffu) == KIND_CHARACTER)
         v_color = lit_colour(v_block, in_color, in_place, in_normal);
 }

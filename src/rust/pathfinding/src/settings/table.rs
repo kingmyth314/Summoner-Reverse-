@@ -188,7 +188,7 @@ pub static ANISOTROPIC_FILTER: Setting = ini(key!("Display", "AnisotropicFilter"
     "", "Sharper slanted surfaces", "Anisotropic filtering: floors and walls stay sharp into the distance. Off is the original look.");
 /// mipmaps.rs (round 22).
 pub static MIPMAPS: Setting = ini(key!("Display", "Mipmaps"), Kind::Switch, "0", Display, Now,
-    "", "Calm distant textures", "Fine lines and patterns on walls, floors and clothes no longer flicker in the distance.");
+    "", "Calm distant textures", "Fine lines and patterns such as twigs, rails and clothes flicker less in the distance. Off is the original look.");
 pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
                     ("0.5", "0.5 (FSR 1 Performance)"), ("1.5", "1.5 (supersampling)"), ("2", "2 (supersampling)")]), "1", Display, Now,

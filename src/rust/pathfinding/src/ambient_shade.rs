@@ -22,11 +22,13 @@ mod game {
         ON = Some(on);
         on
     }
-    /// After the opaque things of the scene, before the shadows.
+    /// The setting is on and the renderer is Vulkan.
+    pub unsafe fn shades() -> bool {
+        wanted() && crate::host_vk_draw::active()
+    }
+    /// After the opaque things of the scene, before the shadows. Only when `shades`.
     pub unsafe fn render() {
-        if wanted() && crate::host_vk_draw::active() {
-            vk::render();
-        }
+        vk::render();
     }
     /// The depth picture goes (a new window size, render scale or antialiasing, or the end); the GPU is idle.
     pub unsafe fn depth_gone() {
