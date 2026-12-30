@@ -2,6 +2,7 @@
 # Round 22, lane photo, 2026-12-30: the photo mode ([Game] PhotoKey) three times in a walk: standing, walking with the button held, and with
 # the game paused (Space). The state trace must be the one of the same scenario without the lines that end in "#p" (the game's frames do not
 # run in the mode, so the frame numbers stand still too): notes/r22-photo.md, "Proof". In the mode "waitframes" counts the mode's pictures.
+# (Walking 60 frames more reaches the exit of the level and its question: there the key does nothing.)
 # Player path (posted keys, the wheel and buttons as window messages, the test's cursor). The Rust game only.
 #ini Game PhotoKey=P
 #ini KeyBindings P=P
@@ -43,7 +44,7 @@ atframe 260
 move 640 200
 atframe 270
 down left
-atframe 400
+atframe 330
 postkey P #p
 waitframes 30 #p
 postkeyup A #p
@@ -52,11 +53,11 @@ waitframes 100 #p
 photo #p
 postkey Esc #p
 postkeyup S #p
-atframe 500
+atframe 380
 up left
-atframe 560
+atframe 460
 postkey Space
-atframe 600
+atframe 500
 info
 postkey P #p
 waitframes 20 #p
@@ -69,10 +70,10 @@ photo #p
 postkey Enter #p
 waitframes 5 #p
 postkey Esc #p
-atframe 640
+atframe 540
 info
 postkey Space
-atframe 700
+atframe 600
 info
 party
-atframe 760
+atframe 660

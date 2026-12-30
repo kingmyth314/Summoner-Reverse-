@@ -1,6 +1,6 @@
 //! What drawing the scene changes in the game's data, kept from the mode's start to its end. The lists of the last frame matter most: the next frame's
-//! camera and cursor still read them. Found by reading render_scene.rs, scene_effects and gr3d.rs, and checked with whole images of the globals
-//! (tools/globals-image-diff.mjs, notes/r22-photo.md).
+//! camera and cursor still read them. Found by reading render_scene.rs, scene_effects and gr3d.rs, and checked by comparing
+//! the exe's whole data before and after a visit (notes/r22-photo.md); what still differs is worked out anew by every drawing.
 use crate::data::gr_auto::vsdk_unnamed_gr_3d_0x50d9b0 as g3;
 use crate::data::gr_auto::vsdk_unnamed_lights_0x51e070 as li;
 use crate::data::party_auto::game_unnamed_camera_0x4778b0 as cam;
@@ -37,6 +37,9 @@ extern "C" {
     static mut level_s3d: u8;
     static mut game_flags: i32;
     static mut reported_frametime: f32;
+    static mut Players: [u8; 5 * 0x1a0]; // the heroes' places on the screen
+    static mut attached_light_slots: [u8; 24 * 0x98];
+    static mut fx_rec98_array: [u8; 384 * 0x98];
 }
 
 /// Bytes of the game and where they were.
@@ -94,6 +97,9 @@ unsafe fn parts() -> Vec<(P, usize)> {
     );
     v.push((addr_of_mut!(game_flags) as P, 4));
     v.push((addr_of_mut!(reported_frametime) as P, 4));
+    v.push((addr_of_mut!(Players) as P, 5 * 0x1a0));
+    v.push((addr_of_mut!(attached_light_slots) as P, 24 * 0x98));
+    v.push((addr_of_mut!(fx_rec98_array) as P, 384 * 0x98));
     list(&mut v, addr_of_mut!(obj_active_list), O_NEXT, O_FLAGS);
     list(&mut v, addr_of_mut!(living_list), CH_LIVE_NEXT, CH_AI_FLAGS);
     let (l, n) = lobjs();

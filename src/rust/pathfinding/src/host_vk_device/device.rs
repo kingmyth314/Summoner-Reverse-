@@ -1415,6 +1415,11 @@ pub unsafe fn rs_vk_end_frame() {
         let (w, h) = (vkc.target_extent.width as i32, vkc.target_extent.height as i32);
         photo_picture(w, h, rs_vk_read_window);
     }
+    if crate::photo::is_on() {
+        // The passes below read their image through the draws' descriptor set, and this frame may have no draw after a pass with its own set, or
+        // (after the read above) none at all in this command buffer.
+        vk_draw_frame_start();
+    }
     vk_post_frame(vk_frames.0[vk_frame_index as usize].cmd); // brightness, the badge (as modern_swap_buffers before a capture)
     if crate::photo::wants_picture(false) {
         photo_picture(vkc.extent.width as i32, vkc.extent.height as i32, rs_vk_read_swapchain);
