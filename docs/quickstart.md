@@ -70,11 +70,10 @@ node tools/rust-game.mjs
 Output: `build\rust\Summoner-x64.exe`. **Install:** copy that one file into a Summoner folder, beside `Sum.exe`. It needs no other DLL, no
 SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder). There is no finished download yet (2026-12-30).
 
-**Settings** (updated 2026-12-25): press `F10` or `F2`, or choose Options. All settings are on six pages inside the game; most display settings change at once, the others offer a restart, and a display change you do not confirm within 15 seconds goes back.
+**Settings** (updated 2026-12-25): press `F10` or `F2`, or choose Options. All settings are on six pages inside the game; the window, the view, VSync, the frame cap and the render scale change at once, the others offer a restart, and a display change you do not confirm within 15 seconds goes back.
 If the game does not start or shows no picture, start `Summoner-x64.exe -settings`: a normal window opens with the key bindings, display,
 game options, controller, cheats and the script editor. What you save there goes into `summonerfix.ini` beside the exe, and only what you changed.
-The template that
-explains the keys is `src/summonerfix/summonerfix.ini`; copying it is optional. *(2026-12-30: four newer keys are not in it: `[Game]` `FriendlyFire`, `QuicksaveSlots`, `ItemComparison`, `LootKey`; they are [explained here](rust-game-fixes.md).)*
+The template that explains the keys is `src/summonerfix/summonerfix.ini`; copying it is optional. *(2026-12-30: four newer keys are not in it: `[Game]` `FriendlyFire`, `QuicksaveSlots`, `ItemComparison`, `LootKey`; they are [explained here](rust-game-fixes.md).)*
 
 **Renderer:** OpenGL is the default. Choose Vulkan on the page Display for real character shadows, smooth light, soft shading and the render scale; without a graphics driver for Vulkan 1.3 the game starts with OpenGL instead and says so in `summonerfix.log`.
 
@@ -85,7 +84,7 @@ on each side (40 fighters a side) and whether friendly fire is on. It gives no e
 all of its files: [Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
-it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Network multiplayer is not part of this game (owner, 2026-12-24); since 2026-12-25 the main menu has **Battle** in its place (below). `Renderer=Direct3D` and `Glide` start OpenGL.
+it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Network multiplayer is not part of this game (owner, 2026-12-24); since 2026-12-25 the main menu has **Battle** in its place (above). `Renderer=Direct3D` and `Glide` start OpenGL.
 
 ## Moving it to another computer
 
