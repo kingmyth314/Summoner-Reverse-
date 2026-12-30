@@ -25,6 +25,8 @@ pub fn sizes(scene: [u32; 2]) -> [[u32; 2]; 3] {
 /// What glow_light's shader gets on top of gr.frag's flags.
 pub const TIMES_ALPHA: u32 = 256;
 pub const BEHIND: u32 = 512;
+/// Counts double: an object the game marks as a lamp is a light even where its picture is dark (the crystals of the Khosani stronghold).
+pub const LAMP: u32 = 1024;
 /// Depth grows towards the eye as 1 / distance: 2 cm nearer at 10 m.
 pub const LAMP_NEARER: f32 = 1.002;
 /// Does a draw in this state add light? Its flags. The two blend pairs that only add: what darkens or covers is no light.

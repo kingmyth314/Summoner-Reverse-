@@ -48,7 +48,7 @@ pub unsafe fn polygon(corners: &[VkVertex]) {
 /// The triangles of a lamp: whole, less its fog, a little nearer than they lie (they are in the depth picture themselves).
 pub unsafe fn lamp(corners: impl Iterator<Item = VkVertex>) {
     let nearer = |v: VkVertex| VkVertex { z: v.z * math::LAMP_NEARER, ..v };
-    keep(&crate::host_vk_draw::state(), math::TIMES_ALPHA | math::BEHIND, corners.map(nearer));
+    keep(&crate::host_vk_draw::state(), math::TIMES_ALPHA | math::BEHIND | math::LAMP, corners.map(nearer));
 }
 unsafe fn keep(st: &pure::State, flags: u32, corners: impl Iterator<Item = VkVertex>) {
     if K.corners.len() >= MOST_CORNERS {
