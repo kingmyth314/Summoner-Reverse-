@@ -58,7 +58,7 @@ What the exe did before (Observed, by renaming one file at a time), and does now
 - Base exe against this one: a walk with OpenGL (state, picture every 60 frames, OpenGL calls, renderer calls, files opened) and one with Vulkan (state, picture, renderer calls): 900 frames, all equal.
   Vulkan with the validation layer: 0 messages.
 - `GraphicsCard`: the card by name without its (R) and (TM) is taken; "NVIDIA GeForce RTX 4070", which is not here, gives the line and Automatic. In the game's settings page: changed by mouse, saved, in the file.
-- `-report` in a folder whose path holds the player's name: the name, `Users` and the computer's name are nowhere in the file, 8 lines of the log had the path. Values such as `Renderer=C:\Users\...` are not printed.
+- `-report` in a folder whose path holds the player's name: the name, `Users` and the computer's name are nowhere in the file, 8 lines of the log had the path. Values such as a path as the renderer are not printed.
 - `-speedtest`: 40 to 45 seconds with both renderers. All other files of the folder (settings, summoner.cfg, saves, the log) had the same MD5 before and after, in every run, also the failed ones.
 - Faults made on purpose: the OpenGL child frozen (ended after 45 s, the report says so), the Vulkan child ended with a crash's code (said so), Vulkan without a driver (`VK_DRIVER_FILES` to nowhere), the parent killed
   (the child ended by itself; its log and settings copy stay until the next test), a write-protected report file.

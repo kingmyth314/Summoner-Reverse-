@@ -100,8 +100,8 @@ mod tests {
         let ini = Ini::new();
         ini.set_path(&[&folder[..], b"summonerfix.ini"].concat());
         assert_eq!(list(&folder, &ini), ["There is no summonerfix.ini."]);
-        std::fs::write(dir.join("summonerfix.ini"), "[Display]\r\nRenderer=Vulkan\r\nMode=C:\\Users\\Jane\r\n[KeyBindings]\r\nA=B\r\n;C=D\r\n[Mods]\r\nEnabled=1\r\nActive=Jane's mod|two\r\n\
-            [Registry]\r\nInstallPath=C:\\Users\\Jane\r\n").unwrap();
+        std::fs::write(dir.join("summonerfix.ini"), "[Display]\r\nRenderer=Vulkan\r\nMode=C:\\People\\Jane\r\n[KeyBindings]\r\nA=B\r\n;C=D\r\n[Mods]\r\nEnabled=1\r\nActive=Jane's mod|two\r\n\
+            [Registry]\r\nInstallPath=C:\\People\\Jane\r\n").unwrap();
         // the volume at offset 4: a half
         let cfg = |s: &Setting| matches!(s.store, t::Store::Cfg(..));
         let mut c = [0u8; t::CFG_SIZE];

@@ -125,17 +125,17 @@ mod tests {
 
     #[test]
     fn a_folder_with_the_players_name() {
-        let f = c("C:\\Users\\Jane Q Doe\\Games\\Summoner\\", &["Jane Q Doe", "JANES-PC"]);
-        assert_eq!(f("reg set 'InstallPath' = sz:C:\\Users\\Jane Q Doe\\Games\\Summoner"), "reg set 'InstallPath' = sz:<game>");
-        assert_eq!(f("gr trace: c:/users/jane q doe/games/summoner/agent/x.txt"), "gr trace: <game>/agent/x.txt");
-        assert_eq!(f("host: C:\\Users\\Jane Q Doe\\Games\\Summoner\\Summoner-x64.exe, 64-bit"), "host: <game>\\Summoner-x64.exe, 64-bit");
+        let f = c("C:\\People\\Jane Q Doe\\Games\\Summoner\\", &["Jane Q Doe", "JANES-PC"]);
+        assert_eq!(f("reg set 'InstallPath' = sz:C:\\People\\Jane Q Doe\\Games\\Summoner"), "reg set 'InstallPath' = sz:<game>");
+        assert_eq!(f("gr trace: c:/people/jane q doe/games/summoner/agent/x.txt"), "gr trace: <game>/agent/x.txt");
+        assert_eq!(f("host: C:\\People\\Jane Q Doe\\Games\\Summoner\\Summoner-x64.exe, 64-bit"), "host: <game>\\Summoner-x64.exe, 64-bit");
         // not the game's folder, only like it
-        assert_eq!(f("C:\\Users\\Jane Q Doe\\Games\\Summoner 2\\x"), "<path>");
-        assert_eq!(f("C:\\Users\\Jane Q Doe\\Games\\SummonerOld\\x"), "<path>");
+        assert_eq!(f("C:\\People\\Jane Q Doe\\Games\\Summoner 2\\x"), "<path>");
+        assert_eq!(f("C:\\People\\Jane Q Doe\\Games\\SummonerOld\\x"), "<path>");
         // other places, whole
         assert_eq!(f("open \"D:\\Backup of Doe\\a b.txt\" failed"), "open \"<path>\" failed");
         assert_eq!(f("from \\\\JANES-PC\\share\\x and more"), "from <path>");
-        assert_eq!(f("\\\\?\\C:\\Users\\Jane\\x"), "<path>");
+        assert_eq!(f("\\\\?\\C:\\People\\Jane\\x"), "<path>");
         assert_eq!(f("driver C:\\Windows\\x.dll"), "driver <path>");
     }
 
