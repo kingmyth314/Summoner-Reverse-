@@ -119,19 +119,24 @@ unsafe fn log(s: &str) {
     host_log(crate::settings::ini::z(s.as_bytes()).as_ptr().cast());
 }
 
+/// Why the mode cannot begin now; empty: it can.
+unsafe fn why_not() -> &'static str {
+    const NO: [&str; 9] = ["not in play", "a level change", "not now", "a fade", "a screen", "a question", "the world map", "the settings", "a hint"];
+    let no = [
+        gameseq_state_cur != STATE_PLAY || cur_character.is_null(),
+        gameseq_state_pending != 0 || game_frozen != 0,
+        game_flags & GF_NOT_NOW != 0,
+        gr_fade_level >= 0.0,
+        ui_input_locked || interface_cur_screen != 0,
+        crate::ui_core::rs_ui_core_ui_message_box_is_active(),
+        cur_level_index == WORLD_MAP,
+        crate::settings::page_host::is_open(),
+        tutorial_is_active(),
+    ];
+    no.iter().position(|&n| n).map_or("", |i| NO[i])
+}
 unsafe fn available() -> bool {
-    gameseq_state_cur == STATE_PLAY
-        && gameseq_state_pending == 0
-        && game_frozen == 0
-        && game_flags & GF_NOT_NOW == 0
-        && gr_fade_level < 0.0
-        && !ui_input_locked
-        && interface_cur_screen == 0
-        && !cur_character.is_null()
-        && cur_level_index != WORLD_MAP
-        && !crate::settings::page_host::is_open()
-        && !tutorial_is_active()
-        && !crate::ui_core::rs_ui_core_ui_message_box_is_active()
+    why_not().is_empty()
 }
 
 /// Every message of the game's window, before the game sees it. True: it does not see this one.
@@ -541,6 +546,6 @@ pub unsafe fn state() -> String {
                 c.pos[0], c.pos[1], c.pos[2], c.yaw, c.pitch, c.fov, fly::distance(c.pos, m.centre), m.reach, *addr_of!(LAST_FILE)
             )
         }
-        None => format!("photo off key={} available={} last={}", KEY.load(Relaxed), available() as i32, *addr_of!(LAST_FILE)),
+        None => format!("photo off key={} why not=[{}] last={}", KEY.load(Relaxed), why_not(), *addr_of!(LAST_FILE)),
     }
 }
