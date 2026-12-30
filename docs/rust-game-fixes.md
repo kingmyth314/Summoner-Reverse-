@@ -225,7 +225,7 @@ Off until you turn them on: [mods](mods.md), the [save editor in the game](save-
 
 ## New in round 21: graphics and text
 
-Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off until chosen; the last column gives the look of the original. Each can be switched on the settings' Display page, or in `summonerfix.ini` under `[Display]`. All but the filter under OpenGL need a restart.
+Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off until chosen; the last column gives the look of the original. Each can be switched on the settings' Display page, or in `summonerfix.ini` under `[Display]`. Since 2026-12-30 the first four change at once when you save the settings; the sizes of interface and text need a restart.
 
 | Setting | What it does | As the original |
 |---|---|---|
@@ -235,6 +235,39 @@ Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off un
 | `AmbientShade=1` | Vulkan only. Soft shading in corners and beside walls and things; clearest indoors | `0` |
 | `InterfaceScale=133` (above 100) | A larger interface while playing, as far as the screen's shape allows ([Interface scale](future/interface-scale.md#above-100--in-the-64-bit-game-2026-12-29)) | `100` |
 | `TextSize=125` or `150` | Larger conversations, messages, tooltips, item texts, journal, and text over heads. Lists, buttons and the settings pages stay | `100` |
+
+## New in round 22: switches, comfort and picture
+
+All off until chosen (2026-12-30). Everything is in the game's settings (`F10`) and acts without a restart, except the graphics card.
+
+**On the Display page, under "Graphics style"** (`summonerfix.ini`, `[Display]`):
+
+| Setting | What it does | As the original |
+|---|---|---|
+| Graphics style | sets the six picture settings below it together: Original, Recommended (the standard values) or Everything. It says "Own" when you chose your own mixture | Original |
+| `CompareKey=` a key | while you hold it in play you see the original look; let go and yours is back | `none` |
+| `Mipmaps=1` | twigs, rails and patterns of clothes flicker a little less in the distance. A small effect | `0` |
+| `Glow=1` | Vulkan only. Fire, spells and lamps shine softly into the picture around them. Light that is only painted on a wall does not | `0` |
+| `GraphicsCard=` a name | Vulkan only. Which card draws the game, on a computer with two; `Automatic` takes the separate one. Needs a restart | `Automatic` |
+
+**On the pages Game and Controls** (`[Game]`):
+
+| Setting | What it does | As the original |
+|---|---|---|
+| `HealthBars=Hurt` or `All` | health bars over everyone who is hurt, or over everyone: red for enemies, green for your side. Bosses get one only in a fight | `Original` (under the mouse) |
+| `EnemyInfo=1` | a box with the name, level, health and running effects of the enemy under the mouse or the one you attack. Numbers stay the business of the Assess skill | `0` |
+| `ContinueButton=1` | "Continue" (key C) in the main menu loads the newest saved game that is not damaged, also a quicksave or autosave | `0` |
+| `HistoryKey=` a key | a page with what was said since you started or loaded the game, in play and during a conversation. It keeps lines only while a key is set, and nothing of it goes into a save | `none` |
+| `MapNotes=1` | the map names exits you know and traders you have found, and shows the text of all your notes | `0` |
+| `PhotoKey=` a key | time stands still, the interface is hidden and the camera flies up to 20 m from your hero. Enter saves a picture into `photos\`, with Vulkan Shift+Enter one of twice the size. The game goes on as if nothing had happened | `none` |
+
+**Notes on the map are in the original too:** hold Ctrl and click on the map, type up to 31 letters, press Enter. A click on a note's text opens it again, Delete removes it. They are part of the save (at most 32 on one map, 128 in all). The original never tells the player;
+`MapNotes=1` adds a line that does.
+
+**Repaired from round 21:** `PixelLight` draws no hard edge on sword blades any more, and `AmbientShade` no longer darkens glowing plants, lamps and crystals.
+
+**Known weaknesses:** health bars overlap in dense crowds; many notes close together hide the map; at `TextSize=150` a long save name under "Continue" is cut; in the photo mode rooms have no ceiling and rooms of other floors are missing, because the levels were built for a camera above.
+Speech over people's heads and in cutscenes is not in the history.
 
 ## Off unless you turn them on
 

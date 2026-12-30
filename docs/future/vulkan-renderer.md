@@ -21,8 +21,9 @@ nav_order: 1.5
 > samples, smooth edges, the validation layer on and silent; **Observed**, [Fixed build](../fixed-build.md),
 > [Future projects](../roadmap.md)). Exclusive fullscreen is still not run: its Alt+Tab needs a person.
 > *Updated 2026-12-21:* L4 became the Rust port (the whole 64-bit game in Rust, the owner's goal). This renderer
-> (`modern/vk_*.cpp`) is C++ for now; it moves into Rust with the host in round 14
-> ([Full Rust port](rust-full-port.md); **Inferred**: the plan, not yet done).
+> (`modern/vk_*.cpp`) was C++ then. *Corrected 2026-12-30:* it moved into Rust with the host in round 14 (2026-12-23,
+> [Rust port](rust-port.md#parallel-round-14-2026-12-22-to-23)); the 64-bit game has used the Rust one alone since 2026-12-24,
+> and the C++ one stays in the C++ builds.
 
 The first module of L4, the idiomatic rewrite ([modern port](modern-port.md)). The 64-bit player build gets a
 Vulkan renderer beside the game's own OpenGL one. OpenGL stays the reference: every milestone is compared with it.
@@ -124,10 +125,14 @@ RenderScale with FSR 1 done ([RenderScale](#renderscale-2026-10-27-fsr-1-and-sup
 | `[Display] RenderScale` | `1` (default), `0.5` to `2` | the game draws into an image of the window's size times this, then it is scaled into the window: below 1 with FSR 1 (EASU, then RCAS sharpening), above 1 with a box filter (supersampling, smoother edges). 1, or within 1% of it, draws into the window as before. The interface is scaled with the rest, so below 1 the menus are softer. Vulkan only (OpenGL ignores it); 2026-10-27 |
 | `[Display] FsrSharpness` | `0.2` (default), `0` to `2` | RCAS's sharpening below RenderScale 1, in stops: 0 the strongest, each stop half as strong |
 | `[Display] Antialiasing` | `0` (default), `2`, `4`, `8` | multisampling (MSAA): the game draws into a multisampled image that each rendering pass resolves into the target. Lowered to what the GPU offers; combines with RenderScale (the multisampled image has the scene image's size). OpenGL in the 64-bit build has it too (a multisampled pixel format). 2026-11-10 |
-| `[Display] AnisotropicFilter` | `0`, `2`, `4`, `8`, `16` (default since 2026-12-30) | the Rust game only, both renderers: floors and walls stay sharp into the distance. Repeating textures only; lowered to what the driver offers. Under Vulkan it needs a restart (the samplers are fixed in the descriptor layout). 2026-12-29 |
+| `[Display] AnisotropicFilter` | `0`, `2`, `4`, `8`, `16` (default since 2026-12-30) | the Rust game only, both renderers: floors and walls stay sharp into the distance. Repeating textures only; lowered to what the driver offers. It changes at once; until 2026-12-30 it needed a restart under Vulkan. 2026-12-29 |
 | `[Display] PixelLight` | `0` (default), `1` | the Rust game only: the game's own lights for every pixel instead of every corner ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
 | `[Display] AmbientShade` | `0` (default), `1` | the Rust game only: soft shading in corners, from the depth picture ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
 | `[Display] Shadows` | `Original`, `Off`, `Real` (default since 2026-12-30) | the Rust game only: `Real` draws the shape of the character ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)); `Off` works in both renderers |
+| `[Display] Mipmaps` | `0` (default), `1` | the Rust game only, both renderers: smaller copies for mesh textures that have none ([round 22](#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)) |
+| `[Display] Glow` | `0` (default), `1` | the Rust game only: a soft light around fire, spells and lamps ([round 22](#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)) |
+| `[Display] CompareKey` | a key, `none` (default) | the Rust game only, both renderers: the original look while it is held |
+| `[Display] GraphicsCard` | `Automatic` (default), a card's name | the Rust game only: which card is used; needs a restart. An unknown name gives a line in the log and `Automatic` |
 | `[Display] Mode=Exclusive` | with `ExclusiveWidth`, `ExclusiveHeight`, `ExclusiveRefresh` (0 = the desktop's) | the display mode is set (the host, `modern/display.cpp`, for both renderers), and under Vulkan `VK_EXT_full_screen_exclusive` is acquired where the driver offers it, else the swapchain is presented as in borderless mode. 2026-11-10 |
 | `[Debug] VulkanValidation` | `0` (default), `1` | the Khronos validation layer (Vulkan SDK), its messages in `summonerfix.log` |
 | `[Debug] VulkanTiming` | `0` (default), `1` | each frame slower than 25 ms in `summonerfix.log`: the textures made in it (count, size, time) and the waits for the GPU (count, time); M5, 2026-10-26. Since 2026-10-27 also the waits for the frame slot's fence, the swapchain image and the present, and every 240 frames a `present:` line: the time between presents (mean, sd, min, max, frames over 1.5 times the mean) |
@@ -146,6 +151,20 @@ The renderer has been Rust since round 14; these parts have no C++ twin. Notes: 
   `RenderScale` 0.5/1/2 ran in one scene: 0 validation messages, state traces equal (**Observed**).
 - **Together** (**Observed**, Intel Arc 140V): seven checks in five scenes with `Antialiasing=4`, `RenderScale` 0.5 and 2 and `InterfaceScale=133`: 0 validation messages, state traces equal on and off.
 - **Not tested:** other graphics chips, exclusive full screen.
+
+*2026-12-30:* two of these weaknesses are gone, the blade's edge and the darker plants (next section). The plants are not painted on the rock, as said above, but level objects of their own.
+
+## Round 22: glow, smaller copies and switches that act at once (2026-12-30)
+
+Notes: `src/rust/notes/r22-look.md`, `r22-glow.md`, `r22-picture.md`. **Observed** unless tagged.
+
+- **At once:** a change of `PixelLight`, `Shadows`, `AmbientShade`, `Glow` or `AnisotropicFilter` makes the swapchain, the depth picture and what the effect needs anew while the GPU is idle (`settings/live.rs`, `device::live_remake`), as `RenderScale` did before. If something cannot be made, the old values come back.
+  The device asks for `samplerAnisotropy` and `sampleRateShading` whenever the card has them, also with everything off.
+- **Glow:** what gives light is known from how the game draws it, not from its brightness: polygons of effects whose blend only adds, and the level objects the game marks as lamps. They are drawn once more into a small picture, blurred twice and laid over the scene after the effects, before snow, texts and interface. So snow, sky,
+  white cloth and menus cannot glow. Weak in caves with crystal lamps.
+- **Smaller copies** (`Mipmaps`): only textures the level and model loaders ask for; leaves and fences keep the share of the surface they cover. 18 to 187 textures a level, 1.6 MB on average.
+- **Blades:** where the corner normals of a character or item disagree, the light goes over to the original's light per corner.
+- **What shines by itself** (level objects drawn without light: plants, lamps, crystals, some water) is drawn after the shading of `AmbientShade`, so it stays bright.
 
 ## Build
 

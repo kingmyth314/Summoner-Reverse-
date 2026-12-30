@@ -12,7 +12,7 @@ program as a new 64-bit one, and it documents how the original (version 1.40) wo
 ## For players
 
 - **What the 64-bit game offers** *(2026-12-30)*: the right speed, any screen size, wide screens; [71 bugs of the original fixed](rust-game-fixes.md); all settings inside the game (`F10`); sharper surfaces, larger
-  interface and text, and with Vulkan real shadows, smooth light and soft shading; three quicksaves in turn, autosave if you want it, item comparison, a key that shows loot; battles against an army of the computer;
+  interface and text, and with Vulkan real shadows, smooth light, soft shading and a glow around fire and magic; a photo mode, health bars, names on the map and conversations to read again, [if you turn them on](rust-game-fixes.md#new-in-round-22-switches-comfort-and-picture); three quicksaves in turn, autosave if you want it, item comparison, a key that shows loot; battles against an army of the computer;
   [mods](mods.md), a [save editor](save-editor.md#in-the-64-bit-game) and the original's [script editor](sum-exe/script-editor.md#in-the-64-bit-game). Whatever changes the look or the play is a setting, and the original way stays a choice.
 - **What you need:** your own copy of Summoner for PC, still sold in digital stores (no game files are given out here), and 64-bit Windows 11. Windows 10 should work but was not tested.
 - **How to get it:** there is **no finished download yet**. You build one file, `Summoner-x64.exe`, with free tools and one command, and copy it into the game's folder: [Reproduce and play, step 3](quickstart.md#step-3-build-and-install-the-64-bit-game-rust).

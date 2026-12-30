@@ -111,6 +111,15 @@ it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit gam
 **If Windows stops the exe:** it is not signed. SmartScreen may show "Windows protected your PC" (**Inferred**; More info, then Run anyway, for a file you built yourself). With Windows 11's Smart App Control on, Windows can refuse
 an unsigned program with no such choice: it did so with other freshly built programs of this project (**Observed** 2026-10-21, [SummonerFix](summonerfix/index.md)). This exe itself was not tried against either.
 
+**Try it out** (since 2026-12-30). Open PowerShell in the game's folder and type one of these; both only write a text file, nothing is sent anywhere:
+
+| Command | What it does |
+|---|---|
+| `.\Summoner-x64.exe -report` | writes `summoner-report.txt`: Windows, graphics card and driver, whether OpenGL and Vulkan start, missing or damaged game files, settings that differ from the standard, the end of the log. Your user name, the computer's name and folders outside the game are left out |
+| `.\Summoner-x64.exe -speedtest` | asks first, then plays the same battle with each renderer, about 45 seconds in all, and adds the speed to the report. Settings and saves stay as they are |
+
+**If files are missing or cut short,** the game says which, in a window, instead of crashing. On a computer with two graphics chips the exe asks NVIDIA's and AMD's drivers for the strong one (**Inferred**: how the drivers answer was not tested); for Vulkan the card can be chosen (`[Display] GraphicsCard`).
+
 **If it starts without a picture,** start `Summoner-x64.exe -settings` and choose other display settings, or take `summonerfix.ini` away once.
 
 Not tested: a move to a second computer from start to end. The parts were: a folder with only the game's own data files, the three movies and the exe started and played on the test computer (**Observed** 2026-12-25).

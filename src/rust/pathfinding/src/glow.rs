@@ -12,7 +12,6 @@ mod vk;
 #[cfg(not(test))]
 mod game {
     use super::vk;
-    use crate::host_vk_device::device;
     use crate::host_vk_device::sys::ini_int;
     use crate::host_vk_draw::shared::VkVertex;
 

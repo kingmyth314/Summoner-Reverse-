@@ -442,7 +442,7 @@ the code uses as one record but the source declares apart (D9813); the standalon
 ## `tools/rust-game.mjs` (the 64-bit game)
 
 Added 2026-12-24 (round 16). Builds the 64-bit game, which is Rust alone: `cargo build --release` in `src/rust/game`, linked by
-llvm-mingw. No C++ is compiled. Needs `cargo` and `CLANG_DIR` ([Reproduce and play](quickstart.md)).
+llvm-mingw. No C++ is compiled. Needs `cargo` and `CLANG_DIR` ([Reproduce and play](quickstart.md)). The tool checks the finished exe's header, and since 2026-12-30 the two exported values that ask the graphics drivers for the strong chip.
 
 | Command | Output |
 |---|---|
@@ -464,6 +464,11 @@ Added 2026-12-29 (round 21); the full options are in the head of each file.
 |---|---|
 | `node tools/picture-pairs.mjs --save S --script X --frames 300,900 --key Display.PixelLight --off 0 --on 1 --out DIR --game DIR --exe E.exe` | plays a repeatable scenario twice and puts the same frames side by side, with a picture of the difference and the count of differing pixels; says if the state traces are equal. `--set SECTION.KEY=VALUE` for both runs, `--vkvalidate`, `--crop X,Y,W,H`, `--exe-off` for another exe in the first run |
 | `node tools/frame-time.mjs --save S --key Display.PixelLight --off 0 --on 1 --game DIR --exe E.exe` | the milliseconds per frame with a setting off and on, three runs each in turn. A difference within the spread is marked as not measurable. It notices compilers, **not other games**: run it on a quiet machine |
+
+With `Antialiasing=4` two runs of the same exe already differ in some pictures (7 to 21 of 61, **Observed** 2026-12-30): compare pictures without it.
+
+Scenarios of round 22 in `tools/repro/`: `settings-style.txt` (the graphics style, live switches and the compare key by keyboard), `photo-snow.txt` (the photo mode; without its lines ending in `#p` the game must play the same), `fight-info.txt` (health bars and the enemy's box).
+A key held as a test must be one the game does not use: F7 selects a party member, F12 changes the camera, Z turns the sundial.
 
 A frame asked for with `--frames` must not be one at which the scenario itself runs a `capturefull`: the command comes late and the run counts as failed (2026-12-29).
 
@@ -753,6 +758,8 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - `skirmish start SETUP | status | end | again | change | menu | list | save | party` runs the battle mode (`src/rust/pathfinding/src/skirmish/`; setups in the folder `skirmish\` beside the ini); `setup` opens the setup screen, `fit` measures its texts; for tests also `play 1` (a test player that casts), `play 2` (one that moves and uses weapons), `cast`, `castby`, `strike`, `refill`,
   `slay`, `near`. A battle starts from the main menu, so `repro-run.mjs`, which loads a save, cannot play one.
 - `[Debug] OldMultiplayer=1`: the main menu keeps the Multiplayer button and its message, as the golden traces have it. Scenarios that show the main menu carry it.
+  It takes 7 words, so at most three settings in one line; what is left over is ignored (2026-12-30). Since round 22 also `Display.PixelLight`, `Shadows`, `AmbientShade`, `Glow`, `Mipmaps` and `AnisotropicFilter` under Vulkan.
+- `photo`: the photo mode's camera, or why the mode cannot begin (round 22). While it is on, `waitframes` counts its own pictures and an `atframe` cannot pass, because the game's frames stand still.
 - `settingspage 1|0|PAGE|old|fit` opens and closes the settings pages or opens one of them; `old` opens the original Options screen (screen 12); `fit` measures whether every text of the table fits.
   `[Debug] OldOptions=1` lets `F2` and the Options buttons open the original screen; scenarios that test it have `#ini Debug OldOptions=1`. Scenarios of the pages: `tools/repro/settings-*.txt`. In frame mode a posted key types no letter: use `postmsg 102 CODE 0`.
 - Internal: `[Pending]` in `summonerfix.ini` holds the old values of settings that wait for a restart; `-after PID` makes a new start wait for the old game to end.
@@ -1062,7 +1069,7 @@ intro movies (2026-10-25). The main menu sets state 1 before it plays them, and 
 **Commands:**
 - `key NAME [ms]`, `keydown NAME`, `keyup NAME` (straight into `key_mark`);
 - `postkey NAME [ms]`: a real `WM_KEYDOWN`/`WM_KEYUP` posted to the game window, for window-message paths such as `[ConsoleKeys]`;
-- `postmsg MSG WPARAM LPARAM` (hex): any window message, e.g. `postmsg 20b 10000 0` for side button 1 (`WM_XBUTTONDOWN`);
+- `postmsg MSG WPARAM LPARAM` (hex): any window message, e.g. `postmsg 20b 10000 0` for side button 1 (`WM_XBUTTONDOWN`). A posted `WM_MOUSEMOVE` (200) does not move the cursor, the game asks Windows for it: use `move`;
 - `speedkey 1|0`: acts as if the speed key were held or released (the real key is read with `GetAsyncKeyState`, which agent mode cannot set);
 - `move X Y`, `click [left|right|middle] [X Y] [ms]`, `down/up BUTTON`, `drag X1 Y1 X2 Y2`;
 - `wait MS`, `capture NAME` (half size: every second pixel each way, the size agent coordinates are in);
