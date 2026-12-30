@@ -11,10 +11,10 @@ three build configurations, and VC6 SP5 for now.** Nothing is built yet.
 {: .important }
 **Status on 2026-12-21** (the lines above are the plan as written on 2026-10-21): the plan was carried out. The three
 configurations build (`link-build --config shipped|fixed|experimental`, since 2026-10-21) and have run in the game since
-the evening of 2026-10-21; the fixed build has 53 fixes since 2026-10-26 and the features that do not change how the game
+the evening of 2026-10-21; the fixed build has 61 fixes (53 on 2026-10-26) and the features that do not change how the game
 plays since 2026-11-01 ([Fixed build changes](fixed-build.md), [Experimental build](experimental-build.md)). The compiler
-decision was widened later: the same source also builds with clang, 32- and 64-bit, and the 64-bit experimental exe is the
-player build ([Modern port](future/modern-port.md)). The byte-match count is 5,618 since 2026-11-10 (it was 5,613 when this
+decision was widened later: the same source also builds with clang, 32- and 64-bit, and the 64-bit experimental exe was the
+player build ([Modern port](future/modern-port.md)) until the game in Rust took its place on 2026-12-24 ([Current state](status.md)). The C++ builds all stay. The byte-match count is 5,618 since 2026-11-10 (it was 5,613 when this
 page was written). **Observed** in those pages and in `tools/link-build.mjs`.
 
 **Summary:** The decompiled source already links into a complete `Sum.exe` of its own, nothing taken from the

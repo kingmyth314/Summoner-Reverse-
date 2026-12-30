@@ -28,10 +28,11 @@ comes from reading the code and has not been tested. "Latent" means we know of n
 | Severity | Live | Latent | Fixed by SummonerFix |
 |---|---|---|---|
 | Crash or hang | 7 | 82 | 7 |
-| Gameplay | 52 | 25 | 30 |
+| Gameplay | 56 | 25 | 30 |
 | Cosmetic | 56 | 36 | 26 |
 | Invisible | 43 | 59 | 0 |
 
+*Corrected 2026-12-30:* Gameplay, Live said 52: G317 to G320 were not counted, so the table summed to 360 (now 364, the number of entries below, counted by a script).
 *Corrected 2026-12-21:* Cosmetic, Live said 57; K7 moved to Invisible on 2026-10-18 and was still counted here, so the table summed to 358. The Invisible row's split into live and latent was not recounted: its entries say "Nothing" as
 often as "Latent", and counting by the first word gives 54 / 48 against the row's 43 / 59, so the rule behind the row is **Unknown**.
 

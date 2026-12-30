@@ -1,5 +1,5 @@
 ---
-title: Texture upscaling (research)
+title: Texture upscaling
 parent: Projects
 nav_order: 2
 ---

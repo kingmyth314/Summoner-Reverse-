@@ -1,6 +1,6 @@
 ---
 title: Bug fixes in the 64-bit game
-nav_order: 6.476
+nav_order: 1.7
 ---
 
 # Bug fixes in the 64-bit game (Rust)

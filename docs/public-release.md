@@ -1,6 +1,6 @@
 ---
 title: Public release (checklist)
-nav_order: 6.48
+nav_order: 6.49
 ---
 
 # Making the project public (checklist)
@@ -23,6 +23,9 @@ path removed from the files and from the history. Done the same day: the licence
 `src/decomp/NOTICE.md`), the README for new readers with build requirements, credits and the legal section, the
 personal paths replaced (`docs/setup.md` and two worker notes), and the history rewritten so that no version of any
 file contains them (a mirror of the old history is kept privately). Making the repository public is the last step.
+
+*2026-12-30:* still no release. Since 2026-12-24 there is also a game exe in Rust. The plan names "signing, the first release" as the last step ([Roadmap](roadmap.md#what-comes-next-2026-12-30)); whether that release may hold a
+game exe, which tier 2 rules out, is for the owner to decide.
 
 ## The one real question
 

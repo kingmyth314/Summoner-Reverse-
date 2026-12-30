@@ -8,10 +8,25 @@ nav_order: 6.5
 Ideas and planned work, with what we already know, so work can start from evidence instead of from scratch *(the line said
 "not started yet"; many items below are done)*.
 
+## What comes next (2026-12-30)
+
+The plan with its reasons: [the rounds after 18](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/rounds-19-on.md). All of it is for the 64-bit game in Rust. Whatever changes how the game looks or plays becomes a setting, and the original way stays.
+
+| Round | What | State |
+|---|---|---|
+| 1 to 16 | the whole 64-bit game in Rust | done 2026-12-24 ([log](future/rust-port.md)) |
+| 17 to 21 | settings in the game, the script editor for players, small bugs, battles, comfort and modding, graphics and text | done 2026-12-29 |
+| 22 | graphics switches that act at once, comfort, picture ([plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round22-plan.md)) | started 2026-12-30 |
+| 23 | how it plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders | planned |
+| 24 | sound: a mixer of our own with echo and headphone sound; the old way stays as a setting | planned |
+| 25 | Linux and Steam Deck | planned |
+| last | everything for the controller, tried with a real one; signing and the first release | planned |
+
+Network multiplayer is not planned: the owner left it out on 2026-12-24, and the battles against the computer took its place in the menu.
+
 {: .important }
-*Updated 2026-12-21:* since 2026-12-12 the work is the **Rust port** of the whole 64-bit game ([full port](future/rust-full-port.md)), which
-this page predates. The owner's decisions since then: multiplayer left out or pushed to the end (2026-12-15); SummonerFix comes after the
-switch and is then incorporated into the game's own code (2026-12-20). The list "What is left" below is the review of 2026-11-10.
+Everything below is the older roadmap, kept as history. *2026-12-30:* of its open points, later rounds settled these: SummonerFix's fixes and settings are in the 64-bit game's own code (2026-12-25); an interface above 100 % exists (2026-12-29);
+the echo of the levels moves to round 24, the controller to the last round, multiplayer is out.
 
 ## What is left (review of 2026-11-10)
 
@@ -60,14 +75,14 @@ K1 (the harness could not make a number key use a hot button, filled through `sa
 - Display: exclusive fullscreen, anti-aliasing, field of view, interface scale. *2026-11-10:* `[Display]
   FieldOfView` (SummonerFix and the rebuilt builds), `Antialiasing` (64-bit, OpenGL and Vulkan) run in the game;
   `Mode=Exclusive` built, its Alt+Tab behaviour needs a person (section E); `InterfaceScale` (50-100 %, the rebuilt exes; [Interface scale](future/interface-scale.md)) and MSAA for SummonerFix
-  run in the game the same night; above 100 % would need a new interface layout.
+  run in the game the same night; above 100 % would need a new interface layout *(2026-12-29: it did not; the 64-bit game has it for what is shown in play)*.
 - **Undo the matching devices** in `FIXED_BUILD` ([below](#after-the-code-fully-recompiles)), so the fixed source
   reads plainly. *Done 2026-11-10 for the 7 undefined or compiler-dependent ones* (`PLAIN_SOURCE`, D26300;
   [Matching devices](matching-devices.md)); the VC6 fixed build had two functions ending without a return.
 - A DirectSound wrapper with EAX, so that `LevelReverb` can be heard (untried; sound stays on DirectSound, the owner's
   choice of 2026-11-01). Needs a third-party wrapper (a download): section E.
 - Timeslip's Bink fix, only for the original exe under Direct3D or Glide (low). *Done 2026-11-10:* the problem is the game's window mode under Direct3D (K311), reproduced and fixed (`[Fixes] MovieSurfaceFormat`); fullscreen Direct3D and Glide were fine.
-- Multiplayer in the 64-bit build (last, the owner's order).
+- ~~Multiplayer in the 64-bit build (last, the owner's order).~~ *Left out, owner, 2026-12-24.*
 
 ### D. Documentation
 
@@ -95,7 +110,7 @@ K1 (the harness could not make a number key use a hot button, filled through `sa
 
 1. **A player's test of the 64-bit build** ([Current state](status.md#next), item 1). *Observed:* it has not been
    reported yet. *Inferred:* the copy in the owner's game folder (installed 2026-11-07) predates the G313 fix
-   (`[Fixes] TriggeredShow`, 2026-11-09), so a fresh install first.
+   (`[Fixes] TriggeredShow`, 2026-11-09), so a fresh install first. *2026-12-30: that was the C++ build; the player build is the Rust game now.*
 2. **Code signing.** Smart App Control blocks the unsigned `dinput.dll`; the options (SignPath for open source, Azure
    Artifact Signing, an OV certificate) are the owner's choice.
 3. **A first SummonerFix release.** *Observed:* the repository has no GitHub release; players can only build it. It
@@ -111,7 +126,7 @@ K1 (the harness could not make a number key use a hot button, filled through `sa
    restore; and the three fixes the harness could not drive: K1 (a number key on a filled hot button), G13 (an
    aimed attack while another hero is selected), G132 (Liangshan's defence with #w3a left alive).
 9. **A DirectSound wrapper with EAX** (a third-party download) so that `LevelReverb` can be heard.
-10. **Multiplayer in the 64-bit build** (last).
+10. ~~**Multiplayer in the 64-bit build** (last).~~ *Left out, owner, 2026-12-24.*
 
 ## Custom key bindings for player actions
 

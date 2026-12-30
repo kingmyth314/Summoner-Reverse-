@@ -1,4 +1,23 @@
-# Notes of the parallel Rust round 1 (2026-12-13)
+# Notes of the 64-bit game in Rust
+
+*(Until 2026-12-30 this page was titled "Notes of the parallel Rust round 1" and had no index of rounds 12 to 22.)* Results per round: `docs/future/rust-port.md`. What comes next: `rounds-19-on.md`; ideas: `ideas-2026-12-25.md`, `ideas-2026-12-30.md`.
+
+| Round | Date | What | Plan | Notes |
+|---|---|---|---|---|
+| 1 to 11 | 2026-12-13 to 19 | the game's and engine's units | `round3-plan.md` to `round11-plan.md` | tables below |
+| 12 | 2026-12-20/21 | allocators, file objects, tables, path graph, object lives, main loop, console and saves | `round12-plan.md` | `allocators`, `file_objects`, `tables_game`, `tables_levels`, `path_assets`, `object_life`, `main_loop`, `console_saves`, `devices`, `editor-trial` |
+| 13 | 2026-12-21/22 | script editor, list box, the game's data, start-up | `round13-plan.md` | `editor_files`, `editor_windows`, `editor_world`, `listbox`, `data-move`, `data-hand-*`, `startup`, `round13-*` |
+| 14 | 2026-12-22/23 | the layer around Windows, sound, movies, both renderers | `round14-plan.md` | `host-census-r14`, `host-crates`, `host-cnames`, `display_host`, `keys_host`, `ds_host`, `gl_host`, `movies_host`, `vk_host`, `vk_host_vk_b`, `features_host`, `jpeg`, `traces_a`, `traces_b` |
+| 15 | 2026-12-23/24 | the first exe without C++; the movie decoder | `round15-plan.md` | `round15-*`, `bink_decoder`, `mp_shared`, `harness_r15`, `objects_r15`, `render_r15` |
+| 16 | 2026-12-24 | the switch: cargo alone builds the game | `round16-plan.md` | in the plan |
+| 17 | 2026-12-25 | settings window, script editor for players | `round17-plan.md` | `r17-setwin`, `r17-edsave`, `r17-edbug1`, `r17-edbug2` |
+| 18 | 2026-12-25 | small bugs | `round18-plan.md` | `r18-fights`, `r18-look`, `r18-world`, `r18-sigs` |
+| 19 | 2026-12-25/26 | settings in the game, battles, friendly fire | `round19-plan.md` | `r19-settings`, `r19-pages`, `r19-live`, `r19-battle`, `r19-skirmish`, `r19-setup` |
+| 20 | 2026-12-26 | quicksaves, item comparison, loot key, mods, save editor, the editor's undo | `round20-plan.md` | `r20-saves`, `r20-items`, `r20-mods`, `r20-savecore`, `r20-saveedit`, `r20-editor` |
+| 21 | 2026-12-29 | graphics and text | `round21-plan.md` | `r21-filter`, `r21-interface`, `r21-text`, `r21-light`, `r21-shadows`, `r21-summon-crash` |
+| 22 | started 2026-12-30 | switches, comfort, picture | `round22-plan.md` | `r22-*`, as the lanes finish |
+
+# The parallel port, from round 1 (2026-12-13)
 
 **Since 2026-12-24 (round 16) the Rust is the 64-bit game and no longer runs beside the C++.** These notes are kept as the record of the port: what they say about glue, check mode,
 `--rust`, `--retire`, difftests and fault keys describes the state at the tag `rust-beside-cpp-2026-12-24`. How to build and test today: `AGENTS.md`; the removed tools: `docs/future/rust-port-tools.md`.

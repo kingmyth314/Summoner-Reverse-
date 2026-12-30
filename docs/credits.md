@@ -55,10 +55,23 @@ Changes against the C, besides the language:
 - **Errors:** as the C (the message on stderr, then `exit(1)`), except that an `error_exit` of the caller's that returns ends
   the process with `abort()`; the C would run on past the error.
 - **Test-only faults:** `[Debug] RustJpegFault=1..3` changes the output on purpose (src/rust/notes/jpeg.md); 0 by default.
-- The output is byte-identical to the C library as the game's build compiles it (Observed: `tools/rust-jpeg-difftest.mjs`,
+- The output is byte-identical to the C library as the game's build compiles it (Observed: `tools/rust-jpeg-difftest.mjs`, removed with the other comparison tools on 2026-12-24 and kept at the tag `rust-beside-cpp-2026-12-24`;
   src/rust/notes/jpeg.md).
 
 ## AMD FidelityFX Super Resolution 1
 
 The shader headers in `src/decomp/modern/shaders/fsr/` are AMD's, under the MIT licence, whose text is in
 `src/decomp/modern/shaders/fsr/license.txt` (Observed, 2026-12-22).
+
+The 64-bit game in Rust carries the same shaders in compiled form (`src/rust/pathfinding/src/host_ffi/`), so the notice applies to it too *(added 2026-12-30)*.
+
+## Rust crates
+
+*Added 2026-12-30.* The 64-bit game is built with three crates from crates.io, which are not in the repository (**Observed**, `src/rust/game/Cargo.lock` and each crate's `Cargo.toml`). All three are offered under the MIT or the Apache 2.0 licence:
+
+| Crate | Version | For |
+|---|---|---|
+| `windows-sys`, `windows-link` | 0.61.2, 0.2.1 | the declarations of Windows' functions |
+| `ash` | 0.38.0 | the declarations of Vulkan's functions |
+
+The Bink movie decoder is the project's own, written from public descriptions of the format and compared with FFmpeg's output; no source of FFmpeg was read for it ([its note](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/bink_decoder.md)).

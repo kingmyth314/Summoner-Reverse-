@@ -9,7 +9,9 @@ nav_order: 1.5
 How to get from a fresh clone of this repository to each result it claims: the byte-matching proof, the 32-bit
 fixed and experimental builds, the 64-bit game, and the test harness. Each recipe ends with what you
 should see. Checked from a fresh clone on 2026-10-26 (**Observed**): the sweep gave 5,613 matches and the 64-bit
-player build linked with nothing unresolved. Where things stand now: [Current state](status.md).
+player build linked with nothing unresolved *(that was the C++ build; the Rust game is built from a clean checkout by the CI workflow on every push)*. Where things stand now: [Current state](status.md).
+
+**Only want to play?** You need the first, second, fourth and fifth row of the table below (the game, Node.js, llvm-mingw, Rust), then go to [step 3](#step-3-build-and-install-the-64-bit-game-rust).
 
 1. TOC
 {:toc}
@@ -66,13 +68,15 @@ node tools/rust-game.mjs
 ```
 
 Output: `build\rust\Summoner-x64.exe`. **Install:** copy that one file into a Summoner folder, beside `Sum.exe`. It needs no other DLL, no
-SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder).
+SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder). There is no finished download yet (2026-12-30).
 
 **Settings** (updated 2026-12-25): press `F10` or `F2`, or choose Options. All settings are on six pages inside the game; most display settings change at once, the others offer a restart, and a display change you do not confirm within 15 seconds goes back.
 If the game does not start or shows no picture, start `Summoner-x64.exe -settings`: a normal window opens with the key bindings, display,
 game options, controller, cheats and the script editor. What you save there goes into `summonerfix.ini` beside the exe, and only what you changed.
-The template with every key
-explained is `src/summonerfix/summonerfix.ini`; copying it is optional.
+The template that
+explains the keys is `src/summonerfix/summonerfix.ini`; copying it is optional. *(2026-12-30: four newer keys are not in it: `[Game]` `FriendlyFire`, `QuicksaveSlots`, `ItemComparison`, `LootKey`; they are [explained here](rust-game-fixes.md).)*
+
+**Renderer:** OpenGL is the default. Choose Vulkan on the page Display for real character shadows, smooth light, soft shading and the render scale; without a graphics driver for Vulkan 1.3 the game starts with OpenGL instead and says so in `summonerfix.log`.
 
 **Battle** (since 2026-12-25), in the main menu where Multiplayer was: your heroes and computer friends against an army, outside the story. Choose one of six ready-made battles, or put your own together: place, hero, level, companions, up to five groups
 on each side (40 fighters a side) and whether friendly fire is on. It gives no experience or loot and never touches your saved games. *Save as* keeps your battle as `skirmish\NAME.txt` beside the exe; such a file can be given to others.
@@ -82,6 +86,35 @@ all of its files: [Script editor](sum-exe/script-editor.md#in-the-64-bit-game).
 
 Start `Summoner-x64.exe`. Saves go to `savegame\` as in the original, and load in the original and in every other build. `summonerfix.log` beside it says what
 it found. Bugs of the original it fixes, always on: [Bug fixes in the 64-bit game](rust-game-fixes.md). Network multiplayer is not part of this game (owner, 2026-12-24); since 2026-12-25 the main menu has **Battle** in its place (below). `Renderer=Direct3D` and `Glide` start OpenGL.
+
+## Moving it to another computer
+
+*Added 2026-12-30.* Nothing is installed: the game is a folder. Copy the whole Summoner folder, with `Summoner-x64.exe` in it, to the other computer (any place you can write to), and start the exe there.
+
+| In the folder | Needed? | Why |
+|---|---|---|
+| `Summoner-x64.exe` | yes | the game |
+| the 11 files `*.vpp` (`tables`, `summoner`, `chars`, `items`, `effects`, `music`, `sounds`, `cutscene`, `levelm`, `levele`, `levelt`) | yes | all of the game's data; the exe opens them by name (**Observed**, `files.rs`, `main_loop.rs`) |
+| `data\` | take it whole | the three movies are in `data\movies`; other files in it replace those in the archives, a texture pack for example (**Observed** in the code and in use) |
+| `savegame\` | if you want your saves | the same saves work on both computers |
+| `summonerfix.ini` | optional | your settings and key bindings. Without it the game starts with its defaults, fitted to the new screen, which is the better start on a computer with another graphics card or monitor |
+| `summoner.cfg` | optional | the volumes and the detail options |
+| `mods\`, `skirmish\` | if you have them | your mods and your own battles |
+| `Sum.exe`, `Summoner.exe`, `dinput.dll`, `binkw32.dll`, `lch_strings.tbl` and the rest | no | they belong to the original game, its launcher and SummonerFix; they do no harm (**Observed**: only the launcher, `Summoner.exe`, names `lch_strings.tbl`; no source of this game does) |
+
+**What the other computer needs**
+- **No other program and no DLL.** The exe asks only for libraries that are part of Windows (**Observed** 2026-12-30: its import table), and for `vulkan-1.dll` when you choose Vulkan, which comes with the graphics driver. The settings are in
+  the ini, not in the registry, so there is nothing to carry over there. Rust, Node.js and the other build tools stay at home.
+- **64-bit Windows 11** (**Observed**: all tests ran there). Windows 10 should work (**Inferred**: nothing the game uses is known to be missing), but was not tested. A 32-bit Windows cannot start it.
+- **For Vulkan, a graphics driver with Vulkan 1.3** (**Observed** in `host_vk_device/device.rs`). With a separate graphics card and a built-in one, Vulkan takes the separate one. If Vulkan cannot start, the game uses OpenGL.
+  To use it: `F10`, Display, Renderer, Vulkan, and restart. The line `renderer: Vulkan started` in `summonerfix.log` says that it worked.
+
+**If Windows stops the exe:** it is not signed. SmartScreen may show "Windows protected your PC" (**Inferred**; More info, then Run anyway, for a file you built yourself). With Windows 11's Smart App Control on, Windows can refuse
+an unsigned program with no such choice: it did so with other freshly built programs of this project (**Observed** 2026-10-21, [SummonerFix](summonerfix/index.md)). This exe itself was not tried against either.
+
+**If it starts without a picture,** start `Summoner-x64.exe -settings` and choose other display settings, or take `summonerfix.ini` away once.
+
+Not tested: a move to a second computer from start to end. The parts were: a folder with only the game's own data files, the three movies and the exe started and played on the test computer (**Observed** 2026-12-25).
 
 ## Step 3b: the 64-bit C++ build
 
@@ -109,8 +142,7 @@ Start `Sum-exp-clang-x64.exe`. Settings come from `summonerfix.ini` (`[Display] 
 not from the registry. `summonerfix.log` beside it says what the build found (`modern host`, `registry: game WxH`,
 `movies: ...`). Saves go to `savegame\` as in the original, and are interchangeable with the 32-bit builds' saves.
 
-**Not yet tested in 64-bit:** the brightness slider in the options screen, the monitor-ramp fallback, mouse-button
-bindings, the config key, a real controller. *Updated 2026-12-21: the slider, the ramp, the mouse bindings and the controller code (through agent mode's `pad`) were checked on 2026-11-03 ([fixed build](fixed-build.md#checked-2026-11-03)); a real controller is still untested.*
+**Not yet tested in 64-bit:** a real controller *(2026-11-03: the brightness slider, the monitor ramp, the mouse bindings and the controller code, through agent mode's `pad`, were checked: [fixed build](fixed-build.md#checked-2026-11-03))*.
 
 ## Step 4: run the tests
 
