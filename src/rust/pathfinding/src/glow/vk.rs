@@ -41,16 +41,28 @@ pub unsafe fn forget() {
 }
 pub unsafe fn polygon(corners: &[VkVertex]) {
     let st = crate::host_vk_draw::state();
-    let Some(flags) = math::light_flags(&st) else { return };
-    if corners.len() < 3 || K.corners.len() + 3 * corners.len() > MOST_CORNERS {
+    if let Some(flags) = math::light_flags(&st) {
+        keep(&st, flags, math::fan(corners.len()).map(|i| corners[i]));
+    }
+}
+/// The triangles of a lamp: whole, less its fog, a little nearer than they lie (they are in the depth picture themselves).
+pub unsafe fn lamp(corners: impl Iterator<Item = VkVertex>) {
+    let nearer = |v: VkVertex| VkVertex { z: v.z * math::LAMP_NEARER, ..v };
+    keep(&crate::host_vk_draw::state(), math::TIMES_ALPHA | math::BEHIND, corners.map(nearer));
+}
+unsafe fn keep(st: &pure::State, flags: u32, corners: impl Iterator<Item = VkVertex>) {
+    if K.corners.len() >= MOST_CORNERS {
         return;
     }
-    let mut push = pure::push(&st, false, |stage| (vk_tcache_bound(stage), vk_tcache_clamps(stage)));
+    let mut push = pure::push(st, false, |stage| (vk_tcache_bound(stage), vk_tcache_clamps(stage)));
     push.flags = push.flags & (pure::FLAG_TEXTURE0 | pure::FLAG_FOG) | flags;
     let view = [st.view_x, st.view_y, st.view_w, st.view_h];
     let first = K.corners.len() as u32;
-    K.corners.extend(math::fan(corners.len()).map(|i| corners[i]));
+    K.corners.extend(corners.take((MOST_CORNERS - first as usize) / 3 * 3));
     let count = K.corners.len() as u32 - first;
+    if count == 0 {
+        return;
+    }
     match K.batches.last_mut() {
         Some(b) if b.push == push && b.view == view => b.count += count,
         _ => K.batches.push(Batch { push, view, first, count }),

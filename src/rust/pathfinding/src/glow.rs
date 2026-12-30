@@ -1,6 +1,7 @@
 //! `[Display] Glow=1` (round 22, 2026-12-30, notes/r22-glow.md): a soft glow round fire, spells and lamps. Vulkan only.
 //!
-//! What is a source of light is told by how the game draws it: the polygons of an effect that only add to the picture. They are kept while the
+//! What is a source of light is told by how the game draws it: the polygons of an effect that only
+//! add to the picture, and the level's objects marked as lamps. They are kept while the
 //! scene is drawn (`polygon`, from draw.rs) and drawn once more into a small picture of their own, which is spread and laid over the scene.
 //! So bright walls, snow, the sky, cloth, text and the interface cannot glow. Only the picture changes, no data of the game.
 
@@ -59,6 +60,10 @@ mod game {
     /// A polygon of an effect, as it was just drawn.
     pub unsafe fn polygon(corners: &[VkVertex]) {
         vk::polygon(corners);
+    }
+    /// Triangles of a level object that the game marks as a lamp (it draws its halo too), as they are drawn.
+    pub unsafe fn lamp(corners: impl Iterator<Item = VkVertex>) {
+        vk::lamp(corners);
     }
     /// After the scene's effects, before the snow, the texts and the interface.
     pub unsafe fn render() {

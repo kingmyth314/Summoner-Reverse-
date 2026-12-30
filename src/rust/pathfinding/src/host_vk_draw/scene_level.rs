@@ -127,6 +127,9 @@ unsafe fn draw_arrays_pixel(start: i32, n: i32, kind: Kind) {
 }
 /// A batch of lightmapped faces: the texture with the lightmap, then, where a light reaches, the light added.
 unsafe fn draw_batch(start: i32, n: i32, light: bool, pixel: bool) {
+    if LAMP {
+        lamp(start as usize..(start + n) as usize, true);
+    }
     if pixel {
         draw_arrays_pixel(start, n, Kind::Plain);
     } else {
@@ -141,6 +144,16 @@ unsafe fn draw_batch(start: i32, n: i32, light: bool, pixel: bool) {
         }
         draw::set_mode(gr_mode_lightmap_multitexture);
     }
+}
+
+/// [Display] Glow: the object being drawn is a lamp (flag 8, the game draws a halo at it).
+static mut LAMP: bool = false;
+/// The corners `at`, white: the lightmap of a lamp is not kept, and without a light on it nothing wrote their colours.
+unsafe fn lamp(at: impl Iterator<Item = usize>, white: bool) {
+    crate::glow::lamp(at.map(|i| {
+        let v = level_vertex(i, false);
+        VkVertex { color: if white { v.color | 0x00ff_ffff } else { v.color }, ..v }
+    }));
 }
 
 /// glDrawArrays(GL_TRIANGLES, start, n).
@@ -164,6 +177,9 @@ unsafe fn draw_elements(src: *const u16, n: i32, pixel: bool) {
         return;
     }
     let n = if n as usize > LEVELRENDER_MAX_INDICES { LEVELRENDER_MAX_INDICES } else { n as usize };
+    if LAMP {
+        lamp(core::slice::from_raw_parts(src, n).iter().map(|&i| i as usize), false);
+    }
     GEN = GEN.wrapping_add(1);
     if GEN == 0 {
         (*addr_of_mut!(STAMP)).fill(0);
@@ -281,6 +297,7 @@ unsafe fn rgb_at(rgb: *const u8, i: usize) -> [u8; 3] {
 pub unsafe fn draw_list(l: *const Lobj, alpha: i32, num_lights: u32, lights: *mut *mut c_void) {
     let mesh = (*l).mesh;
     let far_fade_on = (*l).flags & 0x200400 != 0;
+    LAMP = crate::glow::taking() && (*l).flags & 8 != 0;
     let verts: *const V3 = if (*l).flags & 0x20 != 0 {
         let out = addr_of_mut!(levelrender_wave_vertices) as *mut V3;
         levelrender_wave_lobj(l, out);
