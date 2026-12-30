@@ -241,7 +241,7 @@ unsafe fn tick_on() -> bool {
         right: axis(RIGHT),
         up: axis(UP),
         mouse: mouse(m),
-        wheel: core::mem::take(&mut WHEEL) as f32 / 120.0,
+        wheel: core::mem::take(&mut *addr_of_mut!(WHEEL)) as f32 / 120.0,
         fast: held(&SHIFT),
         slow: held(&CTRL),
     };
@@ -530,7 +530,7 @@ unsafe fn save(f: &[u8]) -> Option<String> {
             return None;
         }
         let name = format!("photos\\{name}");
-        LAST_FILE.clone_from(&name);
+        (*addr_of_mut!(LAST_FILE)).clone_from(&name);
         return Some(name);
     }
     None
