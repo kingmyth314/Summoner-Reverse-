@@ -493,6 +493,7 @@ pub unsafe fn render() {
     vk_image_barrier(cmd, vkc.depth_image, depth, L::DEPTH_READ_ONLY_OPTIMAL, L::DEPTH_ATTACHMENT_OPTIMAL, reads, A::empty(), tests, depth_rw);
 
     let [light, narrow, wide] = (*size).sizes;
+    let part = K.batches[0].view[3] / scene[1] as f32;
     let step = |to: usize, size_to: [u32; 2], pipeline, set, push: Push| {
         write(to);
         pass(cmd, (*size).pictures[to].view, size_to, [0.0, 0.0, size_to[0] as f32, size_to[1] as f32], vk::AttachmentLoadOp::DONT_CARE, pipeline, set, &push);
@@ -501,10 +502,10 @@ pub unsafe fn render() {
     // the sets: 1 + the place in READS
     step(NARROW, narrow, M.bright, 1, math::bright(light, narrow));
     // this set names the wide picture too, which its shader does not read
-    step(NARROW_2, narrow, M.blur, 2, math::blur(narrow, false, 0));
-    step(NARROW, narrow, M.blur, 3, math::blur(narrow, true, 0));
-    step(WIDE_2, wide, M.blur, 2, math::blur(wide, false, 1));
-    step(WIDE, wide, M.blur, 4, math::blur(wide, true, 1));
+    step(NARROW_2, narrow, M.blur, 2, math::blur(narrow, false, 0, part));
+    step(NARROW, narrow, M.blur, 3, math::blur(narrow, true, 0, part));
+    step(WIDE_2, wide, M.blur, 2, math::blur(wide, false, 1, part));
+    step(WIDE, wide, M.blur, 4, math::blur(wide, true, 1, part));
 
     let many = vkc.msaa_view != vk::ImageView::null();
     let (picture, view) = if many { (vkc.msaa_image, vkc.msaa_view) } else { (vk_target_image(), vk_target_view()) };

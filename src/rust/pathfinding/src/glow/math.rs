@@ -11,7 +11,7 @@ pub const MOST: f32 = 1.5;
 /// The spread of the narrow and of the wide glow, in heights of the picture, so it looks the same at any size.
 pub const SPREAD: [f32; 2] = [0.011, 0.035];
 /// Their strength, and the most the glow adds.
-pub const STRENGTH: [f32; 2] = [0.22, 0.30];
+pub const STRENGTH: [f32; 2] = [0.30, 0.45];
 pub const CEILING: f32 = 0.5;
 
 /// The sizes of the light picture and of the two the glow is spread in, for a scene of this size.
@@ -62,10 +62,10 @@ fn one_over(size: [u32; 2]) -> [f32; 2] {
 pub fn bright(light: [u32; 2], out: [u32; 2]) -> Push {
     Push { to_uv: one_over(out), step: one_over(light), k: [BRIGHT[0], BRIGHT[1], MOST, 0.0] }
 }
-/// `which`: 0 the narrow glow, 1 the wide one.
-pub fn blur(out: [u32; 2], down: bool, which: usize) -> Push {
+/// `which`: 0 the narrow glow, 1 the wide one. `part`: how much of the picture's height the scene takes (a save's thumbnail is drawn small in a corner).
+pub fn blur(out: [u32; 2], down: bool, which: usize, part: f32) -> Push {
     let [x, y] = one_over(out);
-    let spread = SPREAD[which] * out[1] as f32;
+    let spread = SPREAD[which] * out[1] as f32 * part;
     Push { to_uv: [x, y], step: if down { [0.0, y] } else { [x, 0.0] }, k: [spread.max(0.01), (2.5 * spread + 0.999).min(16.0) as u32 as f32, 0.0, 0.0] }
 }
 pub fn picture(scene: [u32; 2]) -> Push {
@@ -127,14 +127,17 @@ mod tests {
         for which in 0..2 {
             let wide = |s| {
                 let p = sizes(s)[which + 1];
-                blur(p, true, which).k[0] / p[1] as f32
+                blur(p, true, which, 1.0).k[0] / p[1] as f32
             };
             assert!((wide([640, 480]) - wide([3840, 2160])).abs() < 1e-6);
         }
+        // a thumbnail 151 of 768 lines high
+        let k = |part| blur([342, 192], true, 1, part).k[0];
+        assert!((k(151.0 / 768.0) / k(1.0) - 151.0 / 768.0).abs() < 1e-6);
         // the reach holds the bell: nothing is cut off where it still shows
         let p = sizes([3840, 2160]);
         for (i, which) in [(1, 0), (2, 1)] {
-            let b = blur(p[i], false, which);
+            let b = blur(p[i], false, which, 1.0);
             assert!(b.k[1] >= 2.4 * b.k[0] && b.k[1] <= 16.0, "{b:?}");
             assert_eq!(b.step, [1.0 / p[i][0] as f32, 0.0]);
         }
