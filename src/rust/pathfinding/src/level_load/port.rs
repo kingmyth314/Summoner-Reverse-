@@ -721,7 +721,9 @@ pub unsafe extern "C" fn rs_level_load_s3d_load_textures(level: *mut s3d_level) 
     let mut name = (*level).texture_names;
     let mut i = 0;
     while i < (*level).num_textures {
-        *at((*level).texture_bms, i) = level_load_w_bm_load(name, path_maps_levels, -1);
+        let bm = level_load_w_bm_load(name, path_maps_levels, -1);
+        crate::mipmaps::mesh(bm); // [Display] Mipmaps (round 22)
+        *at((*level).texture_bms, i) = bm;
         level_load_w_progress_update(0);
         name = name.add(strlen(name) + 1);
         i += 1;
@@ -905,6 +907,7 @@ pub unsafe extern "C" fn rs_level_load_level_page_in_textures() {
     }
     level_texture_mem = level_texture_mem.wrapping_add(addr_of!(mem_bytes_allocated).read_volatile().wrapping_sub(start_mem));
     (*l).flags |= 2;
+    crate::mipmaps::report(); // [Display] Mipmaps (round 22)
 }
 
 /// 0x46ff50

@@ -30,6 +30,9 @@ layout(location = 5) flat in uint v_block;
 
 layout(location = 0) out vec4 out_color;
 
+// How long the mean of the corners' normals (each 1 long) must be to count in full; 0.5: they are 120 degrees apart.
+const float AGREE = 0.5;
+
 void main()
 {
     vec4 c = v_color;
@@ -37,6 +40,10 @@ void main()
     if ((head & 0xffu) != KIND_PLAIN && (head & AT_VERTEX) == 0u) {
         float len = length(v_normal.xyz);
         vec3 n = len > 0.0 ? v_normal.xyz * (v_normal.w / (len * v_uv0.z)) : vec3(0.0);
+        // Corners that look to opposite sides (the two edges of a blade): the direction between them turns at once from one side to the other.
+        // Where they disagree so much the normal gets shorter towards that place, so the light fades out and in.
+        if ((head & 0xffu) == KIND_CHARACTER)
+            n *= min(len / (v_normal.w * AGREE), 1.0);
         c = lit_colour(v_block, v_color, v_place / v_uv0.z, n);
     }
     // From here on gr.frag.

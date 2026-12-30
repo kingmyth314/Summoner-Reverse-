@@ -725,7 +725,9 @@ mod game {
             if i >= 6 {
                 count(E_TEXTURES_RANGE);
             }
-            *texture_slot(mesh, i) = skeleton_cb_bm_load(texname.as_ptr() as *const c_char, -1, bm_arg);
+            let bm = skeleton_cb_bm_load(texname.as_ptr() as *const c_char, -1, bm_arg);
+            crate::mipmaps::mesh(bm); // [Display] Mipmaps (round 22)
+            *texture_slot(mesh, i) = bm;
             i += 1;
         }
         1

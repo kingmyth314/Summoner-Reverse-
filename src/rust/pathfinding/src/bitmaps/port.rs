@@ -393,6 +393,7 @@ pub unsafe extern "C" fn rs_bitmaps_init() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_bitmaps_free_entry(index: i32) {
     count(C_FREE_ENTRY);
+    crate::mipmaps::forget(index); // [Display] Mipmaps (round 22)
     let e = ent(index);
     list_remove(e);
     list_append(free(), e);
@@ -908,7 +909,9 @@ pub unsafe extern "C" fn rs_bitmaps_create(format: i32, w: i32, h: i32, data: *m
 pub unsafe extern "C" fn rs_bitmaps_reload(bm: i32) -> i32 {
     count(C_RELOAD);
     let e = ent(rs_bitmaps_get_current_frame(bm));
-    rs_bitmaps_load_internal((*e).name, (*e).path_id, 1)
+    let copy = rs_bitmaps_load_internal((*e).name, (*e).path_id, 1);
+    crate::mipmaps::same(bm, copy); // [Display] Mipmaps (round 22)
+    copy
 }
 #[no_mangle]
 pub unsafe extern "C" fn rs_bitmaps_replace_file(bm: i32, name: *const u8, path_id: i32) -> i32 {

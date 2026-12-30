@@ -221,6 +221,8 @@ pub mod host_vk_device;
 
 // Round 21 (2026-12-29, notes/r21-filter.md): [Display] AnisotropicFilter, for both renderers.
 pub mod texture_filter;
+// Round 22 (2026-12-30, notes/r22-picture.md): [Display] Mipmaps, for both renderers.
+pub mod mipmaps;
 
 // Round 14 stage 2 (2026-12-22, notes/movies_host.md): the movie host (modern/bink.cpp's Bink calls, movie_play, movie_blit_frame).
 pub mod movies;

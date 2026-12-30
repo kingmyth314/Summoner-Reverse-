@@ -24,6 +24,7 @@ pub struct State {
     pub sharpness: f32,
     /// AnisotropicFilter (OpenGL only; Vulkan's is made at the start).
     pub filter: i32,
+    pub mipmaps: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -37,9 +38,10 @@ enum What {
     Scale,
     Sharpness,
     Filter,
+    Mipmaps,
 }
 
-const KEYS: [(&str, What); 9] = [
+const KEYS: [(&str, What); 10] = [
     ("Display.Mode", What::Mode),
     ("Display.WindowWidth", What::Width),
     ("Display.WindowHeight", What::Height),
@@ -49,6 +51,7 @@ const KEYS: [(&str, What); 9] = [
     ("Display.RenderScale", What::Scale),
     ("Display.FsrSharpness", What::Sharpness),
     ("Display.AnisotropicFilter", What::Filter),
+    ("Display.Mipmaps", What::Mipmaps),
 ];
 
 fn what(key: &str) -> Option<What> {
@@ -72,6 +75,7 @@ fn plan(old: &State, changes: &[(&str, &str)]) -> Result<State, String> {
             What::Scale => s.scale = crate::host_vk_device::device::render_scale(if b.is_empty() { 1.0 } else { atof(b) }),
             What::Sharpness => s.sharpness = crate::host_vk_device::post::fsr_sharpness(if b.is_empty() { 0.2 } else { atof(b) }),
             What::Filter => s.filter = crate::texture_filter::level(atoi(b)),
+            What::Mipmaps => s.mipmaps = atoi(b) == 1,
         }
     }
     if s.w <= 0 || s.h <= 0 {
@@ -153,7 +157,7 @@ mod real {
             unsafe {
                 let (borderless, w, h) = display::live_window();
                 let (cap, fov, vsync) = feat::live_now();
-                State { borderless, w, h, vsync, cap, fov, scale: device::live_scale_now(), sharpness: post::live_sharpness(None), filter: texture_filter::wanted() }
+                State { borderless, w, h, vsync, cap, fov, scale: device::live_scale_now(), sharpness: post::live_sharpness(None), filter: texture_filter::wanted(), mipmaps: crate::mipmaps::on() }
             }
         }
         fn vulkan(&self) -> bool {
@@ -178,6 +182,7 @@ mod real {
                 if s.filter != texture_filter::wanted() {
                     texture_filter::set_live(s.filter);
                 }
+                crate::mipmaps::set_live(s.mipmaps);
             }
         }
     }
@@ -206,8 +211,8 @@ mod real {
         let s = Real.now();
         let (cw, ch) = display::live_client();
         let (interval, dt, vfov) = feat::live_measured();
-        let mut t = format!("{} {}x{} client {cw}x{ch} vsync {} interval {interval} cap {} dt {dt:.6} fov {} vfov {vfov:.4} filter {}",
-                            if s.borderless { "borderless" } else { "window" }, s.w, s.h, s.vsync as i32, s.cap, s.fov, s.filter);
+        let mut t = format!("{} {}x{} client {cw}x{ch} vsync {} interval {interval} cap {} dt {dt:.6} fov {} vfov {vfov:.4} filter {} mipmaps {}",
+                            if s.borderless { "borderless" } else { "window" }, s.w, s.h, s.vsync as i32, s.cap, s.fov, s.filter, s.mipmaps as i32);
         if Real.vulkan() {
             let (w, h, tw, th, mode, errors) = device::live_measured();
             t += &format!(" | swapchain {w}x{h} target {tw}x{th} scale {} sharpness {} mode {mode} validation {errors}", s.scale, s.sharpness);
@@ -243,7 +248,7 @@ pub unsafe fn describe() -> String {
 mod tests {
     use super::*;
 
-    const START: State = State { borderless: false, w: 1280, h: 960, vsync: false, cap: 0, fov: 0.0, scale: 1.0, sharpness: 0.2, filter: 0 };
+    const START: State = State { borderless: false, w: 1280, h: 960, vsync: false, cap: 0, fov: 0.0, scale: 1.0, sharpness: 0.2, filter: 0, mipmaps: false };
 
     struct Fake {
         s: State,
@@ -283,7 +288,7 @@ mod tests {
             self.fail_remakes < 0
         }
         fn rest(&mut self, s: &State) {
-            (self.s.cap, self.s.fov, self.s.sharpness, self.s.filter) = (s.cap, s.fov, s.sharpness, s.filter);
+            (self.s.cap, self.s.fov, self.s.sharpness, self.s.filter, self.s.mipmaps) = (s.cap, s.fov, s.sharpness, s.filter, s.mipmaps);
         }
     }
     fn fake(vulkan: bool) -> Fake {
@@ -300,7 +305,7 @@ mod tests {
             let mut g = fake(vulkan);
             run(&mut g, &NEW).unwrap();
             let (scale, sharpness) = if vulkan { (0.5, 2.0) } else { (1.0, 0.2) };
-            assert_eq!(g.s, State { borderless: true, w: 800, h: 600, vsync: true, cap: 60, fov: 90.5, scale, sharpness, filter: 0 });
+            assert_eq!(g.s, State { borderless: true, w: 800, h: 600, vsync: true, cap: 60, fov: 90.5, scale, sharpness, filter: 0, mipmaps: false });
             run(&mut g, &OLD).unwrap();
             assert_eq!(g.s, START);
             assert_eq!((g.windows, g.remakes), (2, if vulkan { 2 } else { 0 }));
@@ -334,6 +339,17 @@ mod tests {
         assert!(run(&mut g, &NEW).is_err());
         assert_eq!((g.s, g.windows, g.remakes), (START, 0, 0));
         run(&mut g, &[("Experimental.FrameRateCap", "60")]).unwrap(); // the rest works in exclusive full screen
+    }
+
+    #[test]
+    fn mipmaps_under_both_renderers() {
+        for vulkan in [false, true] {
+            let mut g = fake(vulkan);
+            for (text, on) in [("1", true), ("0", false), ("1", true), ("", false)] {
+                run(&mut g, &[("Display.Mipmaps", text)]).unwrap();
+                assert_eq!((g.s, g.remakes), (State { mipmaps: on, ..START }, 0));
+            }
+        }
     }
 
     #[test]
