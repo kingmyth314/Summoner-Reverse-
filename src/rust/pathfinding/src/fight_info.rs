@@ -532,7 +532,7 @@ mod game {
         // larger text can break the message into two lines
         let y = top(hud_message_y[r], font_h * if crate::text_size::on() { 2 } else { 1 }, sh);
         // the chain's word stands under the box for four seconds; without it large text has room for three lines of effects
-        let chain = crate::mem_time::rs_mem_time_gt_GetRemainingTime(addr_of!(hud_chain_message_timer).cast()) > 0;
+        let chain = crate::mem_time::rs_mem_time_gt_valid(addr_of!(hud_chain_message_timer).cast());
         let most = l.lines(y, hud_chain_message_pos[r][1] - 4).max(if chain { 2 } else { 5 });
         let room = l.w - 2 * l.pad;
         let wide = |s: &[u8]| unsafe { width(s) };
