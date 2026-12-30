@@ -99,10 +99,7 @@ pub fn chain(p: &[u8], w: usize, h: usize) -> Vec<u8> {
         at += pw * ph * 4;
         (pw, ph) = (nw, nh);
     }
-    if let (Alpha::Holes(mean), true) = (alpha, at > 0) {
-        hold_cover(&mut out[at..], mean);
-    }
-    out
+    out // the last one, a single texel, is the mean itself
 }
 
 /// One bit for each entry of the bitmap manager.
