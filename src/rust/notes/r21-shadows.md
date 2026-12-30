@@ -135,7 +135,7 @@ darkening, so keep it weak.
 
 # Stage 2: `[Display] AmbientShade` = 0 | 1, "Soft shading in corners" (2026-12-29)
 
-Corners, the foot of walls and stairs, and the ground beside things are a little darker. Vulkan only, off by default, needs a restart.
+Corners, the foot of walls and stairs, and the ground beside things are a little darker. Vulkan only, off by default, needs a restart (live since round 22).
 
 ## How it works (Observed, source)
 
@@ -181,5 +181,5 @@ Corners, the foot of walls and stairs, and the ground beside things are a little
 - Interiors: yes. In the palace the balustrades, stairs and pedestals stand on the floor instead of floating over it; it is a mild, clean change.
 - Forest, bridges, characters close up: right but small; most people would not notice it without the two pictures side by side. No dirt on faces or clothes.
 - Dark places (a cave, a street by night): next to nothing, and the worst case is here: the glowing plants of Azha's cave, painted on the rock, get darker
-  too, because the pass cannot tell light in a texture from paint. A folded hillside gets a faint line along its fold.
+  too, because the pass cannot tell light in a texture from paint. (*Corrected 2026-12-30:* the plants are level objects of their own, drawn without light; they are now drawn after the shading and stay bright, `r22-picture.md`.) A folded hillside gets a faint line along its fold.
 - So: worth keeping as a choice, off by default; no reason to turn it on for everybody.

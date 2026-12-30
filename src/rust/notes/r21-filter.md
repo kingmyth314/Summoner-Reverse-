@@ -29,6 +29,7 @@ unfiltered (found by comparing the two renderers' pictures).
 
 Live or restart: OpenGL sets it per texture, so a change applies at Save. Vulkan has its samplers fixed in the descriptor layout, and the device
 feature is asked for only when the setting is on, so that off creates the device as before: restart.
+*Since round 22 (2026-12-30) it is live under Vulkan too: `r22-look.md`.*
 
 ## Checks
 

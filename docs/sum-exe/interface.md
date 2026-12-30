@@ -98,3 +98,13 @@ get a cut (0, 3, 4, 5, 6, 9, 13, 19, 20) and true for all others. **Observed.**
 
 This is one of the places that decides layout from the screen width, so widescreen support
 would need to change it.
+
+## Health bars and notes on the map
+
+**Observed** in the code while the 64-bit game got settings for both (2026-12-30; details in `src/rust/notes/r22-fight.md` and `r22-map.md`).
+
+- **One health bar at a time:** the original draws a bar only over the character under the mouse, in play, not in a cutscene, at most 50 units away and 4 higher or lower than the leader. It stands 0.75 above the full height at the
+  character's *position*, not over the head, so it can sit beside somebody who lunges. Friendly creatures of the story have none.
+- **What the player learns of an enemy:** numbers (hit points, damage, protection, resistances) only through the Assess skill (`assess_format_info`). Effects appear once as rising words ("+Poison", strings 326 to 337), and only 12 of the 18 have a word.
+- **Your own notes on the map, never explained in the game:** Ctrl + left click on an uncovered place of the map writes a note of up to 31 characters. Enter or Esc ends it, a click on its text opens it again, Delete removes it. At most 32 a map and 128 a save;
+  they are stored in the save's own section, so they work in the original and in every build. Only the open note shows its text, the others are markers.
