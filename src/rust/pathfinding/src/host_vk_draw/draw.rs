@@ -741,6 +741,9 @@ pub unsafe fn tmapper(nv: i32, verts: *mut *mut GrVertex, mode: u32) {
     let tex = (*addr_of!(gr_screen)).current_bitmap;
     set_bitmap(mode, tex, 0);
     draw(PRIM_FAN, out.as_ptr(), nv, null(), 0);
+    if crate::glow::taking() {
+        crate::glow::polygon(&out[..nv.max(0) as usize]); // [Display] Glow
+    }
 }
 
 /// gr_opengl_read_backbuffer: the rectangle as R, G, B, A bytes, top row first, alpha 255.

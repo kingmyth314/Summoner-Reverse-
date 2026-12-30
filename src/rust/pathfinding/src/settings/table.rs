@@ -204,6 +204,9 @@ pub static SHADOWS: Setting = ini(key!("Display", "Shadows"), Kind::Words(&[("Or
 /// Read once, at the start (ambient_shade.rs, round 21).
 pub static AMBIENT_SHADE: Setting = ini(key!("Display", "AmbientShade"), Kind::Switch, "0", Display, Restart,
     "", "Soft shading in corners", "Vulkan only. Corners, and the ground beside walls and things, are a little darker.");
+/// Read at the start; glow::set changes it while the game runs (glow.rs, round 22).
+pub static GLOW: Setting = ini(key!("Display", "Glow"), Kind::Switch, "0", Display, Restart,
+    "", "Glow around fire and magic", "Vulkan only. Fire, lamps and spells shine softly into the picture around them.");
 /// Not in the window.
 pub static BRIGHTNESS_METHOD: Setting = ini(key!("Display", "Brightness"),
     Kind::Words(&[("Auto", "Automatic"), ("Shader", "In the picture"), ("Ramp", "The monitor's gamma"), ("Off", "Off")]), "Auto", Display, Restart,
@@ -399,7 +402,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 81] = [
+static SINGLES: [&Setting; 82] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &MULTIPLAYER,
@@ -408,7 +411,7 @@ static SINGLES: [&Setting; 81] = [
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
     &GRAPHICS_CARD,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
-    &OLD_VSYNC, &PIXEL_LIGHT, &AMBIENT_SHADE,
+    &OLD_VSYNC, &PIXEL_LIGHT, &AMBIENT_SHADE, &GLOW,
     // Sound
     &SFX_VOLUME, &MUSIC_VOLUME, &EAX, &LEVEL_REVERB, &SOUND_CARD,
     // Controls
@@ -481,7 +484,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 110);
+        assert_eq!(seen.len(), 111);
     }
 
     #[test]
