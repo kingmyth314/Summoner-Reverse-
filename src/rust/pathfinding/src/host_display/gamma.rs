@@ -342,7 +342,7 @@ pub unsafe extern "C" fn rs_host_display_brightness_pass_gamma(wnd: HWND) -> f32
 pub extern "C" fn rs_host_display_speed_badge_factor() -> f32 {
     unsafe {
         let factor = dh_keys_speed_active();
-        if factor > 0.0 && dh_state() == 4 && dh_keys_speed_badge() != 0 {
+        if factor > 0.0 && dh_state() == 4 && dh_keys_speed_badge() != 0 && !crate::photo::is_on() {
             factor
         } else {
             0.0

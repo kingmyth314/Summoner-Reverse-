@@ -1733,7 +1733,7 @@ pub unsafe extern "C" fn rs_input_os_os_create_window() -> c_int {
 #[no_mangle]
 pub unsafe extern "C" fn rs_input_os_os_wndproc(hwnd: *mut c_void, msg: u32, wparam: usize, lparam: isize) -> isize {
     count(C_OS_WNDPROC);
-    let mut i = 0;
+    let mut i = if crate::photo::message(msg, wparam, lparam) { os_num_msg_handlers } else { 0 };
     while i < os_num_msg_handlers {
         input_os_w_handler(i, msg, wparam, lparam);
         i += 1;

@@ -81,6 +81,7 @@ mod game {
         pub pos: V,
         pub orient: [V; 3],
     }
+    #[derive(Clone)]
     pub struct Meshes {
         pub draws: Vec<Draw>,
         pub vertices: Vec<V>,
@@ -161,6 +162,16 @@ mod game {
     pub unsafe fn close() {
         vk::close();
     }
+    /// What the next frame reads of the last one, for the photo mode (photo/keep.rs).
+    pub struct Memory(Meshes, light::Memory);
+    pub unsafe fn memory() -> Memory {
+        Memory((*s()).now.clone(), light::memory())
+    }
+    pub unsafe fn remember(m: &Memory) {
+        (*s()).now = m.0.clone();
+        light::remember(&m.1);
+    }
+
     /// A frame was presented.
     pub unsafe fn frame_done() {
         vk::frame_done();

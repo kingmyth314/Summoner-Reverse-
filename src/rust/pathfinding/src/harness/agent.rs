@@ -999,6 +999,9 @@ pub unsafe fn run_line(line: *mut u8) {
         if !run_sync(loadsave_body, core::ptr::null_mut()) {
             out!("loadsave: no window");
         }
+    } else if is(cs!("photo")) {
+        let s = crate::settings::ini::z(crate::photo::state().as_bytes());
+        out!("%s", s.as_ptr() as *const c_char);
     } else if (is(cs!("atframe")) || is(cs!("waitframes"))) && argc >= 2 {
         out!("%s: only in frame mode ([Debug] FixedFrameTime)", c);
     } else if is(cs!("peek")) && argc >= 2 {
@@ -1747,6 +1750,14 @@ unsafe fn scan_word_int(line: *const u8, word: &mut [u8; 32], value: &mut c_int)
 pub unsafe fn frame(_frame: c_int) {
     GAME_TID.store(GetCurrentThreadId(), Ordering::SeqCst);
     super::battle::frame();
+    steps();
+}
+
+/// While the photo mode is on (photo.rs) the frame counter stands still, and a wait counts the mode's own pictures: this many are left, or -1.
+static mut PHOTO_WAIT: c_int = -1;
+
+/// The script's lines up to the next wait.
+pub unsafe fn steps() {
     if FRAME_READY.load(Ordering::SeqCst) == 0 {
         return;
     }
@@ -1774,6 +1785,25 @@ pub unsafe fn frame(_frame: c_int) {
                 out!("atframe %d: LATE, already at frame %d", value, fr);
             }
         } else if ieq(wp, cs!("waitframes")) {
+            if crate::photo::is_on() {
+                if FRAME_WAIT >= 0 {
+                    PHOTO_WAIT = FRAME_WAIT.wrapping_sub(fr); // it began before the mode
+                    FRAME_WAIT = -1;
+                } else if PHOTO_WAIT < 0 {
+                    PHOTO_WAIT = value;
+                }
+                if PHOTO_WAIT > 0 {
+                    PHOTO_WAIT -= 1;
+                    return;
+                }
+                PHOTO_WAIT = -1;
+                FRAME_PC += n + has_end as usize;
+                continue;
+            }
+            if PHOTO_WAIT >= 0 {
+                FRAME_WAIT = fr.wrapping_add(PHOTO_WAIT);
+                PHOTO_WAIT = -1;
+            }
             if FRAME_WAIT < 0 {
                 FRAME_WAIT = fr.wrapping_add(value);
             }

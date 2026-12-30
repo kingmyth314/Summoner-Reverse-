@@ -361,10 +361,23 @@ unsafe fn load_game_keys() {
     }
     EDITOR_SCAN.store(scan, Relaxed);
     load_editor_key();
+    load_photo_key();
     CONFIG_VK.store(config, Relaxed);
     SPEED_VK.store(speed, Relaxed);
     SPEED_FACTOR.store(factor.to_bits(), Relaxed);
     SPEED_TOGGLE.store(toggle, Relaxed);
+}
+
+/// [Game] PhotoKey (photo.rs), none without an entry.
+unsafe fn load_photo_key() {
+    let mut name = [0u8; 32];
+    host_keys_c_ini_str(cs!("Game"), cs!("PhotoKey"), cs!(""), name.as_mut_ptr() as *mut c_char, 32);
+    let mut scan = if name[0] != 0 && !keynames::cieq(name.as_ptr(), b"none") { keynames::key_parse(name.as_ptr()) } else { 0 };
+    if !(0..256).contains(&scan) {
+        klog!("hotkeys: unknown key \"%s\" for PhotoKey", name.as_ptr() as *const c_char);
+        scan = 0;
+    }
+    crate::photo::set_key(scan);
 }
 
 /// [Editor] Enabled=0, Key=ScrollLock.
@@ -396,7 +409,7 @@ unsafe extern "system" fn poll_hotkeys(_: *mut c_void) -> u32 {
     loop {
         Sleep(15);
         let game = host_keys_c_main_wnd();
-        let focused = !game.is_null() && GetForegroundWindow() == game;
+        let focused = !game.is_null() && GetForegroundWindow() == game && !crate::photo::is_on();
         let (cvk, svk) = (CONFIG_VK.load(Relaxed), SPEED_VK.load(Relaxed));
         let config_down = cvk != 0 && (GetAsyncKeyState(cvk as i32) as u16 & 0x8000) != 0;
         if config_down && !config_was && focused {

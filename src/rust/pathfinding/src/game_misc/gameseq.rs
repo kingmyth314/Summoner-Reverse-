@@ -53,6 +53,9 @@ unsafe fn state_handlers() -> *mut GameStateHandlers {
 #[no_mangle]
 pub unsafe extern "C" fn rs_game_misc_game_tick() -> i32 {
     count(C_GAME_TICK);
+    if crate::photo::tick() {
+        return gameseq_state_cur; // [Game] PhotoKey: time stands still
+    }
     game_misc_cb_repro_tick();
     if gameseq_state_pending != 0 {
         crate::features::play_space::leave();
