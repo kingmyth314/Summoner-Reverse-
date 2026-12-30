@@ -1394,6 +1394,16 @@ pub unsafe fn rs_vk_read_swapchain(x: i32, y: i32, w: i32, h: i32, bgra: *mut u8
     vk_read_image(vkc.images[vk_image_index as usize], vkc.extent.width, vkc.extent.height, x, y, w, h, bgra);
 }
 
+/// photo.rs: the picture as `read` gives it.
+unsafe fn photo_picture(w: i32, h: i32, read: unsafe fn(i32, i32, i32, i32, *mut u8)) {
+    let pixels = malloc(w as usize * h as usize * 4) as *mut u8;
+    if !pixels.is_null() {
+        read(0, 0, w, h, pixels);
+        crate::photo::picture_bgra(pixels, w, h);
+        free(pixels as *mut c_void);
+    }
+}
+
 static mut slow_last: f64 = 0.0;
 static mut slow_logged: i32 = 0;
 
@@ -1401,7 +1411,14 @@ pub unsafe fn rs_vk_end_frame() {
     if !vk_recording {
         return;
     }
+    if crate::photo::wants_picture(true) {
+        let (w, h) = (vkc.target_extent.width as i32, vkc.target_extent.height as i32);
+        photo_picture(w, h, rs_vk_read_window);
+    }
     vk_post_frame(vk_frames.0[vk_frame_index as usize].cmd); // brightness, the badge (as modern_swap_buffers before a capture)
+    if crate::photo::wants_picture(false) {
+        photo_picture(vkc.extent.width as i32, vkc.extent.height as i32, rs_vk_read_swapchain);
+    }
     if vkh_capture_wanted() != 0 {
         // Agent mode's capture (modern/display.cpp) of the finished picture.
         let w = vkc.extent.width as i32;

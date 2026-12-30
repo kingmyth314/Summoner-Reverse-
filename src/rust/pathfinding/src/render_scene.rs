@@ -1395,7 +1395,9 @@ mod game {
         }
         set_white();
         rs_render_scene_overhead_label_slots_expire();
-        rs_render_scene_levelrender_draw_speaker_icons();
+        if !crate::photo::is_on() {
+            rs_render_scene_levelrender_draw_speaker_icons();
+        }
         if game_flags & 0x20000 == 0 {
             for i in 0..MAX_CHARACTER_SPEECH {
                 rs_render_scene_levelrender_draw_speech_text((addr_of_mut!(character_speech) as P).add(i * SP_SIZE));

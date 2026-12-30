@@ -1,0 +1,78 @@
+# testsaves/playthrough/pt-34-lenele-act4-rosalind-jekhar.sav (Lenele in the snow, lenele3d)
+# Round 22, lane photo, 2026-12-30: the photo mode ([Game] PhotoKey) three times in a walk: standing, walking with the button held, and with
+# the game paused (Space). The state trace must be the one of the same scenario without the lines that end in "#p" (the game's frames do not
+# run in the mode, so the frame numbers stand still too): notes/r22-photo.md, "Proof". In the mode "waitframes" counts the mode's pictures.
+# Player path (posted keys, the wheel and buttons as window messages, the test's cursor). The Rust game only.
+#ini Game PhotoKey=P
+#ini KeyBindings P=P
+atframe 100
+postkey Right 85
+atframe 250
+capturefull ps-before #p
+postkey P #p
+waitframes 10 #p
+photo #p
+capturefull ps-help #p
+postkeydown W #p
+waitframes 60 #p
+postkeyup W #p
+postkeydown E #p
+postkeydown D #p
+waitframes 40 #p
+postkeyup D #p
+postkeyup E #p
+move 900 500 #p
+waitframes 5 #p
+postmsg 20a FF880000 0 #p
+waitframes 5 #p
+photo #p
+postmsg 201 0 0 #p
+waitframes 2 #p
+postmsg 202 0 0 #p
+postkey Enter #p
+waitframes 5 #p
+capturefull ps-far #p
+photo #p
+postkeydown A #p
+waitframes 300 #p
+photo #p
+postkey P #p
+atframe 252
+capturefull ps-after
+atframe 260
+move 640 200
+atframe 270
+down left
+atframe 400
+postkey P #p
+waitframes 30 #p
+postkeyup A #p
+postkeydown S #p
+waitframes 100 #p
+photo #p
+postkey Esc #p
+postkeyup S #p
+atframe 500
+up left
+atframe 560
+postkey Space
+atframe 600
+info
+postkey P #p
+waitframes 20 #p
+postkeydown Q #p
+waitframes 50 #p
+postkeyup Q #p
+postkey Home #p
+waitframes 5 #p
+photo #p
+postkey Enter #p
+waitframes 5 #p
+postkey Esc #p
+atframe 640
+info
+postkey Space
+atframe 700
+info
+party
+atframe 760

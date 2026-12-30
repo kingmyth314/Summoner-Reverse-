@@ -718,6 +718,18 @@ pub unsafe extern "C" fn rs_host_display_get_agent_cursor(x: *mut c_int, y: *mut
     *y = AGENT_Y.load(Ordering::SeqCst);
 }
 
+/// The agent's cursor, if it has one (photo.rs).
+pub fn agent_cursor() -> Option<(i32, i32)> {
+    (AGENT_CURSOR.load(Ordering::SeqCst) != 0).then(|| (AGENT_X.load(Ordering::SeqCst), AGENT_Y.load(Ordering::SeqCst)))
+}
+pub fn put_agent_cursor(at: Option<(i32, i32)>) {
+    if let Some((x, y)) = at {
+        rs_host_display_set_agent_cursor(x, y);
+    } else {
+        AGENT_CURSOR.store(0, Ordering::SeqCst);
+    }
+}
+
 unsafe fn write_bmp(path: *const c_char, ow: i32, oh: i32, ostride: i32, pixels: *const u8) {
     let head = pure::bmp_header(ow, oh, ostride);
     let f = CreateFileA(path, GENERIC_WRITE, 0, null_mut(), CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, null_mut());
@@ -730,13 +742,12 @@ unsafe fn write_bmp(path: *const c_char, ow: i32, oh: i32, ostride: i32, pixels:
     }
 }
 
-unsafe fn save_frame(m: &Map, path: *const c_char) {
-    let w = m.cw;
-    let h = m.ch;
+/// The finished picture, blue, green, red, from the bottom, lines of a multiple of 4 bytes (malloc's, or null).
+unsafe fn read_frame(w: i32, h: i32) -> *mut u8 {
     let stride = (w * 3 + 3) & !3;
     let full = malloc(stride as usize * h as usize) as *mut u8;
     if full.is_null() {
-        return;
+        return full;
     }
     let mut old_align = 0i32;
     let mut old_read = 0i32;
@@ -747,7 +758,17 @@ unsafe fn save_frame(m: &Map, path: *const c_char) {
     glReadPixels(0, 0, w, h, GL_BGR_EXT, GL_UNSIGNED_BYTE, full as *mut c_void);
     glReadBuffer(old_read as u32);
     glPixelStorei(GL_PACK_ALIGNMENT, old_align);
+    full
+}
 
+unsafe fn save_frame(m: &Map, path: *const c_char) {
+    let w = m.cw;
+    let h = m.ch;
+    let stride = (w * 3 + 3) & !3;
+    let full = read_frame(w, h);
+    if full.is_null() {
+        return;
+    }
     let s = CAPTURE_STEP.load(Ordering::SeqCst);
     let ow = w / s;
     let oh = h / s;
@@ -814,6 +835,13 @@ pub unsafe extern "C" fn rs_host_display_swap_buffers(dc: HDC) -> BOOL {
             glClearColor(old[0], old[1], old[2], old[3]);
         }
         super::gamma::brightness(WND, m.cw, m.ch);
+        if crate::photo::wants_picture(false) {
+            let full = read_frame(m.cw, m.ch);
+            if !full.is_null() {
+                crate::photo::picture_bgr(full, m.cw, m.ch, (m.cw * 3 + 3) & !3);
+                free(full as *mut c_void);
+            }
+        }
         super::gamma::speed_badge(dc, m.cw, m.ch, m.off_x, m.off_y_top, m.scale);
         if CAPTURE_WANTED.load(Ordering::SeqCst) != 0 {
             save_frame(&m, addr_of!(CAPTURE_PATH) as *const c_char);

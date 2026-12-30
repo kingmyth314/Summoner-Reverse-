@@ -1310,6 +1310,21 @@ pub unsafe extern "C" fn rs_ds_layer_ds_unpause_all() {
     }
 }
 
+/// The photo mode: stops what sounds, music and speech too, and says which channels these are (not those the game had stopped itself).
+pub unsafe fn stop_sounds() -> alloc::vec::Vec<i32> {
+    let stopped = |i: &i32| (*chan(*i)).flags & DS_CHANNEL_PAUSED != 0;
+    let before: alloc::vec::Vec<i32> = (0..DS_MAX_CHANNELS).filter(stopped).collect();
+    if ds_initialized != 0 {
+        rs_ds_layer_ds_pause_all(1);
+    }
+    (0..DS_MAX_CHANNELS).filter(|i| stopped(i) && !before.contains(i)).collect()
+}
+pub unsafe fn go_on(channels: &[i32]) {
+    for &i in channels {
+        rs_ds_layer_ds_channel_unpause(i);
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_ds_layer_ds_stop_all() {
     count(F_STOP_ALL);

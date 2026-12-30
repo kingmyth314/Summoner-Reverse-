@@ -255,6 +255,8 @@ pub mod mods;
 // Round 20 (2026-12-26, notes/r20-items.md): an item beside what the party member wears; the names of loot nearby.
 pub mod item_compare;
 pub mod loot_names;
+// Round 22 (2026-12-30, notes/r22-photo.md): [Game] PhotoKey, the photo mode.
+pub mod photo;
 
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
