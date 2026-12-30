@@ -462,7 +462,7 @@ impl State {
             }
             Row::Set(s) if s.when == When::Now && !super::game_page_model::risky(s) => "Applies when you save.",
             Row::Set(_) => "Needs a restart of the game.",
-            Row::Style if !crate::host_display::display::live_vulkan() => "OpenGL is running: only the first row below changes. The rest needs Vulkan.",
+            Row::Style if !crate::host_display::display::live_vulkan() => "OpenGL is running: of all this only the sharper surfaces can show.",
             Row::Mod(_) if self.model.as_ref().is_some_and(|m| m.row_changed(r)) => "Needs a restart of the game.",
             Row::Mod(_) => "Enter: on, off. Left: up. Right: down. I: read.",
             Row::NoMods | Row::Shared(_) => "",
