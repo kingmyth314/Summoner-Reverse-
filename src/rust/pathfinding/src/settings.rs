@@ -136,7 +136,7 @@ pub unsafe fn wanted(line: *const u8) -> bool {
 }
 
 /// This exe's path, with its closing NUL.
-fn exe_path() -> Vec<u8> {
+pub fn exe_path() -> Vec<u8> {
     let mut b = vec![0u8; 512];
     let n = unsafe { GetModuleFileNameA(null_mut(), b.as_mut_ptr(), 511) };
     b.truncate(n as usize + 1);
@@ -212,7 +212,7 @@ pub unsafe fn wait_for_the_old_one(line: *const u8) {
 }
 
 /// Is another copy of the game running that will not let this one start (input_os.rs os_init)?
-unsafe fn game_runs(ini: &ini::Ini) -> bool {
+pub unsafe fn game_runs(ini: &ini::Ini) -> bool {
     static MULTI: ini::Key = ini::Key { section: c"Debug", name: c"MultiInstance" };
     let name: Vec<u16> = "Volition\0".encode_utf16().collect();
     let m = OpenMutexW(PROCESS_SYNCHRONIZE, 0, name.as_ptr());

@@ -27,7 +27,7 @@ unsafe fn exp_path(name: *const c_char, out: *mut c_char, n: usize) {
 unsafe fn exp_ini() -> *const c_char {
     let p = &raw mut INI_PATH as *mut c_char;
     if *p == 0 {
-        exp_path(cs!("summonerfix.ini"), p, MAX_PATH);
+        exp_path(crate::report::ini_name().as_ptr(), p, MAX_PATH);
     }
     p
 }

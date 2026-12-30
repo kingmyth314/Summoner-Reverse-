@@ -47,6 +47,8 @@ pub enum Kind {
     Input,
     /// A width or height that a list sets together with others.
     Size,
+    /// A graphics card by name, or Automatic (graphics_cards.rs). A name that is not here now is kept: the game then takes Automatic.
+    Card,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -134,6 +136,7 @@ impl Setting {
             // the game reads keys and its three mouse buttons (codes to 0x102)
             Kind::Input => is_none(v) || (0..0x103).contains(&key_code(v)),
             Kind::Size => atoi(v) >= 0,
+            Kind::Card => true,
         }
     }
 }
@@ -205,6 +208,9 @@ pub static AMBIENT_SHADE: Setting = ini(key!("Display", "AmbientShade"), Kind::S
 pub static BRIGHTNESS_METHOD: Setting = ini(key!("Display", "Brightness"),
     Kind::Words(&[("Auto", "Automatic"), ("Shader", "In the picture"), ("Ramp", "The monitor's gamma"), ("Off", "Off")]), "Auto", Display, Restart,
     "", "Brightness method", "OpenGL only. How the brightness slider is applied.");
+/// Read when Vulkan starts (device.rs vk_pick_gpu). Not in the window.
+pub static GRAPHICS_CARD: Setting = ini(key!("Display", "GraphicsCard"), Kind::Card, "Automatic", Display, Restart,
+    "", "Graphics card", "Vulkan only. Automatic takes a separate graphics card before the one in the processor.");
 /// Not in the window.
 pub static VULKAN_PRESENT: Setting = ini(key!("Display", "VulkanPresent"),
     Kind::Words(&[("Auto", "Automatic (follows VSync)"), ("Fifo", "Fifo (vsync)"), ("Mailbox", "Mailbox"), ("Immediate", "Immediate")]), "Auto", Display, Restart,
@@ -387,7 +393,7 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 78] = [
+static SINGLES: [&Setting; 79] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
     &CONTAINER_RANGE, &ITEM_COMPARISON, &MULTIPLAYER,
@@ -396,6 +402,7 @@ static SINGLES: [&Setting; 78] = [
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
     &TEXTURE_DETAIL, &HERO_DETAIL, &MODEL_DETAIL, &VERTEX_LIGHTING, &DYNAMIC_LIGHTING, &CHARACTER_LIGHTING, &FOG_DISTANCE, &HIRES_INTERFACE, &SPEED_BADGE, &OLD_ANTIALIAS,
     &OLD_VSYNC, &PIXEL_LIGHT, &AMBIENT_SHADE,
+    &GRAPHICS_CARD,
     // Sound
     &SFX_VOLUME, &MUSIC_VOLUME, &EAX, &LEVEL_REVERB, &SOUND_CARD,
     // Controls
@@ -468,7 +475,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 107);
+        assert_eq!(seen.len(), 108);
     }
 
     #[test]

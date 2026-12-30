@@ -118,7 +118,7 @@ fn group(s: &Setting) -> u8 {
 
 /// Could leave the player without a picture: asked about after the change.
 pub fn risky(s: &Setting) -> bool {
-    group(s) != 0 || [&t::RENDERER, &t::MODE, &t::INTERFACE_SCALE, &t::ANTIALIASING, &t::VSYNC, &t::VULKAN_PRESENT].iter().any(|r| eq(*r, s))
+    group(s) != 0 || [&t::RENDERER, &t::MODE, &t::INTERFACE_SCALE, &t::ANTIALIASING, &t::VSYNC, &t::VULKAN_PRESENT, &t::GRAPHICS_CARD].iter().any(|r| eq(*r, s))
 }
 
 /// Not saved yet, but already seen or heard: Cancel puts it back.
@@ -197,6 +197,7 @@ pub fn step(s: &Setting, v: &[u8], by: i32) -> Vec<u8> {
             };
             r[i.rem_euclid(r.len() as i32) as usize].0.as_bytes().to_vec()
         }
+        Kind::Card => crate::graphics_cards::step(&lossy(v), by).into_bytes(),
         _ => {
             let Some((lo, hi, st)) = range(s) else { return v.to_vec() };
             let a = amount(s, v);
@@ -424,6 +425,7 @@ impl Model {
             Kind::Words(r) => r[s.row_of(v).unwrap_or(0)].1.into(),
             Kind::Numbers(r) => s.row_of(v).map_or_else(|| lossy(v), |i| r[i].1.into()),
             Kind::KeyName | Kind::Input if keys::is_none(v) => "None".into(),
+            Kind::Card => crate::graphics_cards::shown(&lossy(v)),
             Kind::Real { .. } | Kind::Positive { .. } if v.is_empty() => own(s).to_string(),
             Kind::Real { .. } if percent(s) => format!("{}%", (atof(v) * 100.0 + 0.5) as i32),
             Kind::Real { .. } | Kind::Positive { .. } => two_places(atof(v)).to_string(),

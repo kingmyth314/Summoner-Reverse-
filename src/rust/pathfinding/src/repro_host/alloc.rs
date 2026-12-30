@@ -69,7 +69,7 @@ unsafe fn read_keys(s: &mut State, dir: &mut [c_char]) {
         dir[k] = 0;
     }
     let mut ini = Text::<MAX_PATH>::new();
-    ini.cstr(dir.as_ptr()).s(b"\\summonerfix.ini");
+    ini.cstr(dir.as_ptr()).s(b"\\").cstr(crate::report::ini_name().as_ptr());
     let ini = ini.as_ptr();
     let dbg = c"Debug".as_ptr();
     let get = |key: *const c_char, def: *const c_char, out: &mut [c_char]| {

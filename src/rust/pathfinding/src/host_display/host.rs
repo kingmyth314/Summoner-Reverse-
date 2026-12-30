@@ -60,8 +60,37 @@ pub fn ini_str(section: *const c_char, key: *const c_char, def: *const c_char, o
     }
 }
 
+/// `-report-try`: every line of the log is an answer for the report.
+pub static mut ANSWERS: bool = false;
+
+/// The names of the folder, the settings file and the log, from the exe's path.
+unsafe fn set_paths(exe: &[u8; MAX_PATH]) {
+    lstrcpynA(addr_of_mut!(HOST_DIR) as *mut u8, exe.as_ptr(), MAX_PATH as i32);
+    let dir = &mut *addr_of_mut!(HOST_DIR);
+    if let Some(s) = rfind(dir, b'\\') {
+        dir[s] = 0;
+    }
+    for (out, name) in [(addr_of_mut!(HOST_INI) as *mut u8, crate::report::ini_name().to_bytes()), (addr_of_mut!(HOST_LOG) as *mut u8, crate::report::log_name())] {
+        let mut tail: Buf<64> = Buf::new();
+        tail.s(b"\\").s(name);
+        snprintf_path(out, addr_of!(HOST_DIR) as *const u8, tail.bytes());
+    }
+}
+/// The same without the game (report/probe.rs).
+pub unsafe fn paths() {
+    let mut exe = [0u8; MAX_PATH];
+    GetModuleFileNameA(null_mut(), exe.as_mut_ptr() as *mut c_char, MAX_PATH as u32);
+    set_paths(&exe);
+}
+
 /// One message of summonerfix.log, `msg` as `_vsnprintf` would format it (the whole text; cut here).
 pub fn log_msg(msg: &[u8]) {
+    if unsafe { ANSWERS } {
+        unsafe { ANSWERS = false };
+        log_msg(&[crate::report::child::ANSWER.as_bytes(), msg].concat());
+        unsafe { ANSWERS = true };
+        return;
+    }
     let r = if msg.len() <= 1008 { msg.len() as i32 } else { -1 };
     let mut t: SYSTEMTIME = unsafe { core::mem::zeroed() };
     unsafe { GetLocalTime(&mut t) };
@@ -153,13 +182,7 @@ unsafe fn load_address_table() {
 pub unsafe extern "C" fn rs_host_display_init() {
     let mut exe = [0u8; MAX_PATH];
     GetModuleFileNameA(null_mut(), exe.as_mut_ptr() as *mut c_char, MAX_PATH as u32);
-    lstrcpynA(addr_of_mut!(HOST_DIR) as *mut u8, exe.as_ptr(), MAX_PATH as i32);
-    let dir = &mut *addr_of_mut!(HOST_DIR);
-    if let Some(s) = rfind(dir, b'\\') {
-        dir[s] = 0;
-    }
-    snprintf_path(addr_of_mut!(HOST_INI) as *mut u8, addr_of!(HOST_DIR) as *const u8, b"\\summonerfix.ini");
-    snprintf_path(addr_of_mut!(HOST_LOG) as *mut u8, addr_of!(HOST_DIR) as *const u8, b"\\summonerfix.log");
+    set_paths(&exe);
 
     // SummonerFix is the dinput.dll beside the exe (never for a 64-bit exe; host.cpp's check kept).
     let mut dll = [0u8; MAX_PATH];

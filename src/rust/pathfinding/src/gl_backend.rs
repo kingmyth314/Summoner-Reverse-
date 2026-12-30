@@ -1197,6 +1197,8 @@ mod game {
             }
             gl_active_texture_arb = gl_backend_cb_get_proc(0);
             gl_client_active_texture_arb = gl_backend_cb_get_proc(1);
+        } else {
+            crate::report::no_opengl("its driver draws only one texture at a time");
         }
         rs_gl_backend_setup_multitexture_state();
     }
