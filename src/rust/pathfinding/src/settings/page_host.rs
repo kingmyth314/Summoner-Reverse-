@@ -5,6 +5,7 @@
 //! another, and typed characters. While nothing is open the game asks `is_open` a few times a frame and nothing else.
 use super::game_page;
 use super::page_parts::{key, Ev};
+use crate::history;
 use crate::save_screen::screen as save_editor;
 use crate::skirmish::{pause_menu, setup_screen};
 use alloc::vec::Vec;
@@ -38,6 +39,8 @@ pub enum Who {
     Pause,
     /// save_screen/screen.rs
     SaveEdit,
+    /// history.rs
+    History,
 }
 
 /// Read by the hotkey thread too.
@@ -59,7 +62,7 @@ pub fn shows(who: Who) -> bool {
 /// The open screen fills the picture (a question over the main menu and the battle's menu do not).
 #[inline(always)]
 pub fn covers() -> bool {
-    is_open() && (shows(Who::Settings) && game_page::covers() || shows(Who::Setup) || shows(Who::SaveEdit))
+    is_open() && (shows(Who::Settings) && game_page::covers() || shows(Who::Setup) || shows(Who::SaveEdit) || shows(Who::History))
 }
 
 pub unsafe fn just_switched() -> bool {
@@ -133,6 +136,9 @@ pub unsafe fn frame() -> bool {
             setup_screen::closed_frame();
         }
         if !is_open() {
+            history::closed_frame();
+        }
+        if !is_open() {
             crate::mods::game::tell_player();
         }
         return is_open();
@@ -143,6 +149,8 @@ pub unsafe fn frame() -> bool {
         setup_screen::frame()
     } else if shows(Who::SaveEdit) {
         save_editor::frame()
+    } else if shows(Who::History) {
+        history::frame()
     } else {
         pause_menu::frame()
     }
@@ -156,6 +164,8 @@ pub unsafe fn draw() {
         setup_screen::draw(mouse);
     } else if shows(Who::SaveEdit) {
         save_editor::draw(mouse);
+    } else if shows(Who::History) {
+        history::draw(mouse);
     } else {
         pause_menu::draw(mouse);
     }

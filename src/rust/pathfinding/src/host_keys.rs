@@ -474,6 +474,7 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
                 klog!("script editor %s", if *flags & 0x80 != 0 { cs!("on") } else { cs!("off") });
             }
             run_console_key(scan);
+            crate::history::key_down(scan); // [Game] HistoryKey (round 22)
             host_keys_c_cheat_key(scan); // [Cheats] GoldKey, SkillPointKey (experimental/cheats.cpp)
         }
         match msg {

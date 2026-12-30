@@ -2732,6 +2732,7 @@ pub unsafe extern "C" fn rs_ls_core_pending_load_length(s: *mut Savegame) -> i32
 #[no_mangle]
 pub unsafe extern "C" fn rs_ls_core_load_pending(s: *mut Savegame) -> i32 {
     count(F_LOAD_PENDING);
+    crate::history::forget(); // round 22: another game begins
     let r = rs_ls_core_cb_savegame_read((*s).pending_load.as_ptr(), (*s).pending_slot);
     (*s).pending_load[0] = 0;
     (*s).pending_slot = -1;
