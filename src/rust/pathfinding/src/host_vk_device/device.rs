@@ -353,7 +353,7 @@ unsafe fn load_device_funcs() {
     for_each_vk_func!(l);
 }
 
-// The first GPU with Vulkan 1.3 and a queue that draws and presents to the window; a discrete GPU before others.
+// [Display] GraphicsCard, else the first GPU with Vulkan 1.3 and a queue that draws and presents to the window; a discrete GPU before others.
 unsafe fn vk_pick_gpu() -> bool {
     let mut n = 0u32;
     vkf!(vkEnumeratePhysicalDevices)(vkc.instance, &mut n, null_mut());
@@ -362,9 +362,8 @@ unsafe fn vk_pick_gpu() -> bool {
         n = 8;
     }
     vkf!(vkEnumeratePhysicalDevices)(vkc.instance, &mut n, gpus.as_mut_ptr());
-    let mut best: i32 = -1;
-    let mut best_score: i32 = -1;
-    let mut best_family = 0u32;
+    let mut cards = alloc::vec::Vec::new();
+    let mut queues = [0u32; 8];
     for i in 0..n {
         let mut p: vk::PhysicalDeviceProperties = core::mem::zeroed();
         vkf!(vkGetPhysicalDeviceProperties)(gpus[i as usize], &mut p);
@@ -376,6 +375,11 @@ unsafe fn vk_pick_gpu() -> bool {
             vk::api_version_minor(p.api_version),
             vk::api_version_patch(p.api_version)
         );
+        cards.push(crate::graphics_cards::Candidate {
+            name: CStr::from_ptr(p.device_name.as_ptr()).to_string_lossy().into_owned(),
+            usable: false,
+            separate: p.device_type == vk::PhysicalDeviceType::DISCRETE_GPU,
+        });
         if p.api_version < vk::API_VERSION_1_3 {
             continue;
         }
@@ -392,25 +396,52 @@ unsafe fn vk_pick_gpu() -> bool {
             if !families[f as usize].queue_flags.contains(vk::QueueFlags::GRAPHICS) || present == 0 {
                 continue;
             }
-            let score = if p.device_type == vk::PhysicalDeviceType::DISCRETE_GPU { 2 } else { 1 };
-            if score > best_score {
-                best = i as i32;
-                best_score = score;
-                best_family = f;
-            }
+            cards[i as usize].usable = true;
+            queues[i as usize] = f;
             break;
         }
     }
-    if best < 0 {
+    let mut wanted = [0 as c_char; 256];
+    vkh_ini_str(c"Display".as_ptr(), c"GraphicsCard".as_ptr(), c"".as_ptr(), wanted.as_mut_ptr(), 256);
+    let (best, wish) = crate::graphics_cards::choose(&cards, &CStr::from_ptr(wanted.as_ptr()).to_string_lossy());
+    match wish {
+        crate::graphics_cards::Wish::Unknown => vlog!("[Display] GraphicsCard=%s: there is no such card here; Automatic is used", wanted.as_ptr()),
+        crate::graphics_cards::Wish::Unusable => vlog!("[Display] GraphicsCard=%s: this card cannot run the game with Vulkan; Automatic is used", wanted.as_ptr()),
+        _ => {}
+    }
+    let Some(best) = best else {
         vlog!("no GPU with Vulkan 1.3 that can draw into the window");
         return false;
-    }
-    vkc.gpu = gpus[best as usize];
-    vkc.queue_family = best_family;
+    };
+    vkc.gpu = gpus[best];
+    vkc.queue_family = queues[best];
     vkf!(vkGetPhysicalDeviceProperties)(vkc.gpu, &raw mut vkc.gpu_props);
     vkf!(vkGetPhysicalDeviceMemoryProperties)(vkc.gpu, &raw mut vkc.mem_props);
     vlog!("using %s", vkc.gpu_props.device_name.as_ptr());
     true
+}
+
+/// `-report` (report/probe.rs): the way to a working device as the game goes it, without a swapchain, and what the driver calls itself.
+pub unsafe fn probe(hwnd: *mut c_void) -> bool {
+    if !vk_load_loader() || !vk_create_instance() {
+        return false;
+    }
+    let si = vk::Win32SurfaceCreateInfoKHR { hinstance: GetModuleHandleA(null()) as vk::HINSTANCE, hwnd: hwnd as vk::HWND, ..Default::default() };
+    if vkf!(vkCreateWin32SurfaceKHR)(vkc.instance, &si, null(), &raw mut vkc.surface) != vk::Result::SUCCESS {
+        vlog!("vkCreateWin32SurfaceKHR failed");
+        return false;
+    }
+    if !vk_pick_gpu() {
+        return false;
+    }
+    let mut driver = vk::PhysicalDeviceDriverProperties::default();
+    let mut p = vk::PhysicalDeviceProperties2 { p_next: &mut driver as *mut _ as *mut c_void, ..Default::default() };
+    let f = gip(vkc.instance, c"vkGetPhysicalDeviceProperties2");
+    if let Some(f) = core::mem::transmute::<vk::PFN_vkVoidFunction, Option<vk::PFN_vkGetPhysicalDeviceProperties2>>(f) {
+        f(vkc.gpu, &mut p);
+        vlog!("driver %s %s", driver.driver_name.as_ptr(), driver.driver_info.as_ptr());
+    }
+    vk_create_device()
 }
 
 static mut vk_anisotropy: i32 = 0; // [Display] AnisotropicFilter as used; the device has the feature when it is not 0

@@ -259,6 +259,10 @@ pub mod loot_names;
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
 
+// Round 22 (2026-12-30, notes/r22-report.md): [Display] GraphicsCard; -report, -speedtest and the look at the game's files before it starts.
+pub mod graphics_cards;
+pub mod report;
+
 // Round 15 (2026-12-23, notes/round15-rewire.md): C++ callbacks that only adjust their arguments, as Rust; empty without a retired_<m> feature.
 #[cfg(not(test))]
 pub mod rewire;

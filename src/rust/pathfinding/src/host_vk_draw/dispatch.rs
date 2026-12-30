@@ -47,6 +47,9 @@ unsafe fn decide(hwnd: *mut c_void) {
     let on = vk_init(hwnd);
     *addr_of_mut!(modern_vk_active) = on;
     modern_log(if on { cs!("renderer: Vulkan started") } else { cs!("renderer: Vulkan did not start; using OpenGL") });
+    if !on {
+        crate::report::no_vulkan();
+    }
 }
 
 #[inline(always)]

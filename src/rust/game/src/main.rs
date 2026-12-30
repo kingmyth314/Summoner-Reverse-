@@ -5,6 +5,7 @@
 
 #![no_std]
 #![no_main]
+#![allow(non_upper_case_globals)] // the two names the graphics drivers look for
 #![windows_subsystem = "windows"]
 
 // The game.
@@ -16,6 +17,15 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleA;
 use windows_sys::Win32::System::Threading::{GetStartupInfoA, STARTF_USESHOWWINDOW, STARTUPINFOA};
 
 const SW_SHOWDEFAULT: i32 = 10;
+
+// Read by the graphics drivers in the exe's export table before the game runs: on a computer with two graphics chips, NVIDIA's and AMD's drivers
+// then take the strong one, for OpenGL too (Vulkan asks by itself: vk_pick_gpu). build.rs exports them; tools/rust-game.mjs checks the exe.
+#[used]
+#[no_mangle]
+pub static NvOptimusEnablement: u32 = 1;
+#[used]
+#[no_mangle]
+pub static AmdPowerXpressRequestHighPerformance: u32 = 1;
 
 extern "system" {
     // The game's (main_loop; Sum.exe 0x43e5e0): int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int).
@@ -51,9 +61,18 @@ pub extern "C" fn main(_argc: i32, _argv: *const *const u8) -> i32 {
         if pathfinding::settings::wanted(line) {
             return pathfinding::settings::run(line, show);
         }
+        // -report, -speedtest (pathfinding::report): programs of their own, too.
+        if let Some(code) = pathfinding::report::main(line) {
+            return code;
+        }
         // A question about display settings that waits since the last start (settings/pending.rs), before anything reads them.
         pathfinding::settings::wait_for_the_old_one(line);
-        pathfinding::settings::game_page::at_start();
+        if !pathfinding::report::speed_run() {
+            if !pathfinding::report::files_there() {
+                return 1;
+            }
+            pathfinding::settings::game_page::at_start();
+        }
         WinMain(GetModuleHandleA(core::ptr::null()) as *mut c_void, core::ptr::null_mut(), line, show)
     }
 }

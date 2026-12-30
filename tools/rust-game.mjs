@@ -11,6 +11,24 @@ import { fileURLToPath } from "node:url";
 import { findCargo, RUST_TARGET } from "./rust-build.mjs";
 import { writeX64AddrTable } from "./addr-table.mjs";
 
+/** The names a 64-bit exe exports from sections that hold no code, each with the 32-bit value there. */
+function peExports(pe, h) {
+  const sections = [], first = h + 24 + pe.readUInt16LE(h + 20);
+  for (let i = 0; i < pe.readUInt16LE(h + 6); i++) {
+    const s = first + 40 * i;
+    sections.push({ va: pe.readUInt32LE(s + 12), size: pe.readUInt32LE(s + 16), raw: pe.readUInt32LE(s + 20), code: (pe.readUInt32LE(s + 36) & 0x20000020) !== 0 });
+  }
+  const find = (rva) => sections.find((s) => rva >= s.va && rva < s.va + s.size), at = (rva) => rva - find(rva).va + find(rva).raw;
+  const dir = pe.readUInt32LE(h + 24 + 112), found = new Map();
+  if (!dir) return found;
+  const d = at(dir), funcs = at(pe.readUInt32LE(d + 28)), names = at(pe.readUInt32LE(d + 32)), ords = at(pe.readUInt32LE(d + 36));
+  for (let i = 0; i < pe.readUInt32LE(d + 24); i++) {
+    const p = at(pe.readUInt32LE(names + 4 * i)), rva = pe.readUInt32LE(funcs + 4 * pe.readUInt16LE(ords + 2 * i)), s = find(rva);
+    if (s && !s.code) found.set(pe.toString("latin1", p, pe.indexOf(0, p)), pe.readUInt32LE(at(rva)));
+  }
+  return found;
+}
+
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), at = args.indexOf("--name"), name = at >= 0 ? args[at + 1] : "Summoner-x64";
 const clang = process.env.CLANG_DIR, cargo = findCargo();
@@ -35,6 +53,10 @@ if (r.status) { console.error(`cargo build failed (exit ${r.status})`); process.
 copyFileSync(join(target, RUST_TARGET, "release", "summoner.exe"), exe);
 const pe = readFileSync(exe), h = pe.readUInt32LE(0x3c), base = pe.readBigUInt64LE(h + 48);
 if (base !== 0x400000n || pe.readUInt16LE(h + 22) & 0x20 || pe.readUInt16LE(h + 94) & 0x20) { console.error("the exe is not placed below 2 GB: wrong header"); process.exit(1); }
+// The two exported values that make NVIDIA's and AMD's drivers use the strong graphics chip (src/rust/game/src/main.rs): both there, both 1.
+const exported = peExports(pe, h);
+for (const s of ["NvOptimusEnablement", "AmdPowerXpressRequestHighPerformance"])
+  if (exported.get(s) !== 1) { console.error(`the exe does not export ${s} = 1 as data`); process.exit(1); }
 if (existsSync(join(repo, "build", "hybrid-all", "hybrid-addrs.txt"))) {
   const names = readFileSync(join(repo, "tools", "rust-names.tsv"), "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split("\t"));
   console.log(`address table: ${writeX64AddrTable(repo, map, join(out, `${name}.addr`), names.map(([q, rs]) => [q, "", rs]))} symbols (${name}.addr)`);

@@ -601,6 +601,7 @@ unsafe fn main_loop() -> c_int {
         if rs_main_loop_cb_GameTick() == 3 {
             break;
         }
+        crate::report::tick();
     }
     game_cleanup();
     game_shutdown_systems();

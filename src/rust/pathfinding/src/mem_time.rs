@@ -688,6 +688,7 @@ pub unsafe extern "C" fn rs_mem_time_DebugError(file: *const c_char, line: c_int
         count(C_TEXT_OVERFLOW);
     }
     t.b[t.n] = 0;
+    crate::report::fatal(&t.b[..t.n]);
     deactivate_gr();
     mem_time_w_messagebox(t.b.as_ptr() as *const c_char);
     mem_time_w_exit(1);

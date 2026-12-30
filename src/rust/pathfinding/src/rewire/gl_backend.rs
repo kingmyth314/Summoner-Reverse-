@@ -113,10 +113,13 @@ pub unsafe extern "C" fn gl_backend_cb_attach_window(hwnd: *mut c_void) {
     ClientToScreen(hwnd, (&raw mut rect).cast());
     ClientToScreen(hwnd, (&raw mut rect).cast::<[i32; 2]>().add(1));
     if gr_opengl_set_pixel_format(gl_hdc) == 0 {
-        exit(1);
+        crate::report::no_opengl("Windows has no picture format for it");
     }
     if gl_hglrc.is_null() {
         gl_hglrc = wglCreateContext(gl_hdc);
+        if gl_hglrc.is_null() {
+            crate::report::no_opengl("the driver refused");
+        }
     }
     wglMakeCurrent(gl_hdc, gl_hglrc);
 }

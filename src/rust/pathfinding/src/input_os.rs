@@ -1590,7 +1590,7 @@ pub unsafe extern "C" fn rs_input_os_os_get_main_wnd() -> *mut c_void {
 #[no_mangle]
 pub unsafe extern "C" fn rs_input_os_os_foreground() -> bool {
     count(C_OS_FOREGROUND);
-    is_main_wnd_active != 0
+    is_main_wnd_active != 0 || crate::report::speed_run() // the speed test goes on behind another window
 }
 
 /// No bounds check of the 32 slots.
