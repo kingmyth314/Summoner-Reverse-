@@ -8,9 +8,10 @@ All ideas of `ideas-2026-12-25.md` are therefore on the list, one round after th
 | 19 | A. Settings in the game. B. The battle simulator, hero version: the trial, then skirmish (`round19-plan.md`) | 13 |
 | 20 (done 2026-12-26) | Comfort and modding: quicksaves in turn, the loot key, item comparison, mod folders, undo and a level list in the editor, the save editor built in (round20-plan.md) | 2, 7, 8, 9 |
 | 21 (done 2026-12-29) | Graphics: anisotropic filtering, interface above 100 %, larger text; then light per pixel and real shadows (Vulkan) | 1, 5, 6 |
-| 22 | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
-| 23 | Sound: our own mixer with echo and headphone sound | 4 |
-| 24 | Reach: Linux and Steam Deck | 10 |
+| 22 (started 2026-12-30) | Switches, comfort and picture: the new ideas of `ideas-2026-12-30.md` (`round22-plan.md`) | 14-22 |
+| 23 (was 22) | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
+| 24 (was 23) | Sound: our own mixer with echo and headphone sound | 4 |
+| 25 (was 24) | Reach: Linux and Steam Deck | 10 |
 | last | everything for the controller together: the test with the owner, then the comfort features and its page in the settings; signing, the first release | 12 |
 
 **Answered by the owner, 2026-12-25:** the new sound (round 23) is fine, with the old DirectSound way kept as a setting. All controller work goes to the end, together with the controller test.
@@ -32,7 +33,7 @@ sound and music volume, EAX, camera speed and direction, conversation camera, so
 
 A and B both need new screens and controls: the shared parts (a list, a slider, a choice, a text box in the game's style) come first, then the two run side by side.
 
-## To check with round 22 (how enemies fight)
+## To check with round 23 (how enemies fight; it was round 22 until 2026-12-30)
 - `ai_consider_blind_or_silence` (`0x4bee40`) sets `*out` to its pick before it knows whether blindness or silence fits. When neither fits it returns -1 and `*out` keeps the pick, and `ai_choose_offensive_spell` hands `*out` to the tests after it
   (power leech, death). **Observed** in the code (round 18, fights); whether a spell then really goes to the wrong character is **Unknown**. Into `game-bugs.md` only once seen in the game.
 - G242 and K251 were left as they are on purpose, G240 has no effect: `r18-fights.md`.
