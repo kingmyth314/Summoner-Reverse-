@@ -52,13 +52,16 @@ The key to compare must not make a new swapchain at each press. While it is held
 | 200 changes of all four at once, Antialiasing 4, RenderScale 2 | GPU memory 362.1 MB with all, 340.8 MB with none, the same two numbers from the first change to the last; handles 389 |
 | settings page by keyboard (`tools/repro/settings-style.txt`) and by posted mouse clicks; `settingspage fit` | works; 0 texts too wide. Looked at with 640x480, 1024x768, 1366x768, TextSize 150, InterfaceScale 133 |
 
+Two planted faults, both found by the picture comparison and taken out again: the sampler not written into the set (20 of 20 pictures wrong after a change, 9 of 9 while
+the key is held), and the light per pixel not looking at the key (9 of 9 while it is held).
+
 **Shadows switched on** differ a little from a run started with them: 76 pixels by at most 2 of 255 walking, 40 frames after the change; 565 by at most 8 standing still, 40 pixels by 1 after 380 frames. The direction of
 each shadow follows the light over 0.6 s from where it was first seen, and that was at another moment (Inferred).
 
 A change costs about 0.07 s once (60 changes: 10.6 to 14.9 s, the same run without: 6.2 to 8.8 s; other builds were running, so only the size of it is known). Nothing is added to a frame but a look at the key.
 
 Two traps for later tests: with `Antialiasing=4` two runs of the *same* exe differ in some pictures (7 to 21 of 61, the round 21 build too), so compare without it. And `Z` does something in the
-game by itself (it changes the sundial's picture): use a key the game does not have for `CompareKey`.
+game by itself (it changes the sundial's picture): use a key for `CompareKey` that does nothing in the game.
 
 ## Not tested
 
