@@ -1,0 +1,173 @@
+# testsaves/01-barbarian-fighter.sav (Masad)
+# Round 22 (2026-12-30): the graphics style on the Display page by keyboard, seen at once after Save, without a restart: Recommended to Original, then
+# to Everything, one setting of it changed alone (Own), and back to the style before; then a key for Compare key, and that key held in play.
+#ini Display Mode=Window
+#ini Display WindowWidth=1366
+#ini Display WindowHeight=768
+#ini Display GameWidth=Auto
+#ini Display AnisotropicFilter=16
+#ini Display Shadows=Real
+#ini Display PixelLight=0
+#ini Display AmbientShade=0
+#ini Display Glow=0
+atframe 116
+capture ss-1
+atframe 132
+postkey F2
+atframe 148
+postkey Tab
+atframe 164
+postkey Home
+atframe 180
+postkey Down
+atframe 196
+postkey Down
+atframe 212
+postkey Down
+atframe 228
+postkey Down
+atframe 244
+postkey Down
+atframe 260
+postkey Down
+atframe 276
+postkey Down
+atframe 292
+postkey Down
+atframe 308
+postkey Down
+atframe 324
+postkey Down
+atframe 356
+capture ss-2
+atframe 372
+postkey Left
+atframe 404
+capture ss-3
+atframe 420
+postkey End
+atframe 436
+postkey Down
+atframe 452
+postkey Enter
+atframe 500
+capture ss-4
+applysetting
+atframe 516
+postkey F2
+atframe 532
+postkey Home
+atframe 548
+postkey Down
+atframe 564
+postkey Down
+atframe 580
+postkey Down
+atframe 596
+postkey Down
+atframe 612
+postkey Down
+atframe 628
+postkey Down
+atframe 644
+postkey Down
+atframe 660
+postkey Down
+atframe 676
+postkey Down
+atframe 692
+postkey Down
+atframe 708
+postkey Left
+atframe 724
+postkey End
+atframe 740
+postkey Down
+atframe 756
+postkey Enter
+atframe 804
+capture ss-5
+applysetting
+atframe 820
+postkey F2
+atframe 836
+postkey Home
+atframe 852
+postkey Down
+atframe 868
+postkey Down
+atframe 884
+postkey Down
+atframe 900
+postkey Down
+atframe 916
+postkey Down
+atframe 932
+postkey Down
+atframe 948
+postkey Down
+atframe 964
+postkey Down
+atframe 980
+postkey Down
+atframe 996
+postkey Down
+atframe 1012
+postkey Down
+atframe 1028
+postkey Down
+atframe 1044
+postkey Right
+atframe 1060
+postkey Up
+atframe 1076
+postkey Up
+atframe 1108
+capture ss-6
+atframe 1124
+postkey Right
+atframe 1140
+postkey Left
+atframe 1172
+capture ss-7
+atframe 1188
+postkey Down
+atframe 1204
+postkey Down
+atframe 1220
+postkey Down
+atframe 1236
+postkey Down
+atframe 1252
+postkey Down
+atframe 1260
+postkey Down
+atframe 1268
+postkey Enter
+atframe 1284
+postkey F7
+atframe 1316
+capture ss-8
+atframe 1332
+postkey End
+atframe 1348
+postkey Down
+atframe 1364
+postkey Enter
+atframe 1412
+capture ss-9
+applysetting
+atframe 1544
+capture ss-10
+atframe 1560
+postkeydown F7
+atframe 1592
+capture ss-11
+applysetting
+atframe 1608
+postkeyup F7
+atframe 1640
+capture ss-12
+applysetting
+atframe 1676
+info

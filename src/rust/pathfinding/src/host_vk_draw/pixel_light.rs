@@ -53,17 +53,62 @@ const NOTHING: Pixel = Pixel {
 };
 static mut P: Pixel = NOTHING;
 static mut BLOCK: Block = Block::new();
+static mut WANTED: Option<bool> = None;
+/// What the frames' vertex rings were made for.
+static mut RINGS: vk::BufferUsageFlags = vk::BufferUsageFlags::empty();
 
+/// Everything is made, and the player does not compare with the original look.
 #[inline(always)]
 pub fn on() -> bool {
-    unsafe { (*addr_of!(P)).on }
+    unsafe { (*addr_of!(P)).on && !crate::look::original() }
 }
 
-/// The key, read before the frames' rings are made: they are then a storage buffer too.
-unsafe fn wanted() -> bool {
-    modern_ini_int(c"Display".as_ptr(), c"PixelLight".as_ptr(), 0) == 1
+/// The ini's choice, or what the settings pages changed it to.
+pub unsafe fn wanted() -> bool {
+    if let Some(on) = WANTED {
+        return on;
+    }
+    let on = modern_ini_int(c"Display".as_ptr(), c"PixelLight".as_ptr(), 0) == 1;
+    WANTED = Some(on);
+    on
 }
+/// While the game runs; under Vulkan `live_look` has to follow.
+pub unsafe fn set_live(on: bool) {
+    WANTED = Some(on);
+}
+
+/// The GPU is idle and no frame is begun: from here on as if the game had been started with the setting. False: something could not be made.
+pub unsafe fn live_look() -> bool {
+    if !wanted() {
+        close();
+    }
+    let usage = usage();
+    if RINGS != usage {
+        let mut new: [VkBuffer; VK_FRAMES] = core::mem::zeroed();
+        let size = (*addr_of!(vk_frames))[0].vertices.size;
+        if !new.iter_mut().fold(true, |ok, b| ok && vk_create_buffer(size, usage, true, b)) {
+            new.iter_mut().for_each(|b| vk_destroy_buffer(b));
+            return false;
+        }
+        for (f, b) in (*addr_of_mut!(vk_frames)).iter_mut().zip(new) {
+            vk_destroy_buffer(&mut f.vertices);
+            f.vertices = b;
+        }
+        RINGS = usage;
+    }
+    if wanted() && !(*addr_of!(P)).on {
+        init();
+        create_pipelines();
+    }
+    (*addr_of!(P)).on == wanted()
+}
+
+/// Asked when the frames' rings are made: with the setting they are a storage buffer too.
 pub unsafe fn ring_usage() -> vk::BufferUsageFlags {
+    RINGS = usage();
+    RINGS
+}
+unsafe fn usage() -> vk::BufferUsageFlags {
     if wanted() {
         vk::BufferUsageFlags::VERTEX_BUFFER | vk::BufferUsageFlags::STORAGE_BUFFER
     } else {
@@ -150,7 +195,7 @@ unsafe fn make(p: &mut Pixel) -> bool {
 /// With draw's own pipelines (the start, another number of samples). A failure turns the light per pixel off, nothing else.
 pub unsafe fn create_pipelines() -> bool {
     use crate::host_ffi::shaders::{pixel_light_frag::vk_spv_pixel_light_frag, pixel_light_vert::vk_spv_pixel_light_vert};
-    if !on() {
+    if !(*addr_of!(P)).on {
         return true;
     }
     let at = |location: u32, format: vk::Format, offset: usize| vk::VertexInputAttributeDescription { location, binding: 0, format, offset: offset as u32 };

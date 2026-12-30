@@ -139,8 +139,8 @@ fn ok(r: vk::Result) -> bool {
     r == vk::Result::SUCCESS
 }
 
-pub unsafe fn try_again() {
-    FAILED = false;
+pub unsafe fn failed() -> bool {
+    FAILED
 }
 pub unsafe fn close() {
     if vkc.device != vk::Device::null() {
@@ -170,7 +170,7 @@ pub unsafe fn depth_gone() {
 }
 
 /// All of it is there for the depth picture in use.
-unsafe fn ready() -> bool {
+pub unsafe fn ready() -> bool {
     if FAILED || vkc.device == vk::Device::null() || vkc.depth_view == vk::ImageView::null() || !crate::host_vk_device::device::depth_readable() {
         return false;
     }

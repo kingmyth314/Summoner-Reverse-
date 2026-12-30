@@ -248,6 +248,9 @@ pub mod ambient_shade;
 // Round 22 (2026-12-30, notes/r22-glow.md): [Display] Glow.
 pub mod glow;
 
+// Round 22 (2026-12-30, notes/r22-look.md): the graphics styles, and the key that shows the original look while it is held.
+pub mod look;
+
 // Round 20 (2026-12-26, notes/r20-savecore.md): the save editor's engine (src/saveeditor in Rust), for a screen of the game.
 pub mod save_edit;
 // ... and that screen (notes/r20-saveedit.md).

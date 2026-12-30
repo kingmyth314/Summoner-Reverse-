@@ -117,6 +117,10 @@ unsafe fn samples() -> vk::SampleCountFlags {
     if vkc.samples.as_raw() > 1 { vkc.samples } else { vk::SampleCountFlags::TYPE_1 }
 }
 
+pub unsafe fn failed() -> bool {
+    IS == Is::Failed
+}
+
 pub unsafe fn close() {
     let d = vkc.device;
     if d != vk::Device::null() {

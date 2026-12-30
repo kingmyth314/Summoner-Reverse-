@@ -29,6 +29,36 @@ fn every_setting_has_a_row_except_the_dead_boxes() {
     }
 }
 
+/// One row sets several, shows what they make, and Save sees only the single settings.
+#[test]
+fn the_graphics_style() {
+    let mut m = plain();
+    let at = m.rows(1).iter().position(|r| matches!(r, Row::Style)).unwrap();
+    for (p, r) in look::PARTS.iter().zip(&m.rows(1)[at + 1..]) {
+        assert!(matches!(r, Row::Set(s) if eq(*s, p.set)));
+    }
+    assert_eq!((m.text(Row::Style), m.row_changed(Row::Style)), ("Recommended".into(), false));
+    m.change(Row::Style, -1);
+    assert_eq!((m.text(Row::Style), m.row_changed(Row::Style)), ("Original".into(), true));
+    assert_eq!(changes(&m), [("Display.AnisotropicFilter", "0"), ("Display.Shadows", "Original")].map(|c| (c.0.into(), c.1.into())));
+    m.change(Row::Style, -1);
+    assert_eq!((m.text(Row::Style), m.text(Row::Set(&t::PIXEL_LIGHT))), ("Everything".into(), "On".into()));
+    m.change(Row::Set(&t::SHADOWS), -1); // Off
+    assert_eq!(m.text(Row::Style), "Own");
+    let own = m.look();
+    for expected in ["Original", "Recommended", "Everything", "Own"] {
+        m.start(Row::Style);
+        assert_eq!(m.text(Row::Style), expected);
+    }
+    assert_eq!(m.look(), own);
+    m.clear(Row::Style);
+    assert_eq!((m.text(Row::Style), m.changed()), ("Recommended".into(), false));
+    // nothing of it needs a question or, where live.rs takes it, a restart
+    m.change(Row::Style, 1);
+    let p = plan(m.ini_changes(), &|_, _| true, &|_| false);
+    assert_eq!((p.quiet.len(), p.live.len(), p.pending.len(), p.restart), (2, 0, 0, false));
+}
+
 /// With mods off the pages are the six they were.
 #[test]
 fn the_page_mods() {

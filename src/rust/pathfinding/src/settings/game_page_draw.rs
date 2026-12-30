@@ -421,6 +421,7 @@ pub unsafe fn draw(st: &State, over: bool, mouse: (i32, i32)) {
         let control = match r {
             Row::Head(_) => None,
             Row::Set(s) => Some(control_of(s, m.get(s))),
+            Row::Style => Some(Control::Choice),
             Row::Action(_) | Row::Console(_) => Some(Control::Field),
             Row::Mod(i) => m.mods.as_ref().map(|m| Control::Check(m.is_on(i))),
             Row::NoMods | Row::Shared(_) => Some(Control::Text),

@@ -1005,6 +1005,7 @@ mod game {
         } else {
             gr2d_cb_other_flip();
         }
+        crate::look::frame_done(); // [Display] CompareKey (round 22)
     }
 
     #[no_mangle]

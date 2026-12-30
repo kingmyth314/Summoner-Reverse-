@@ -6,7 +6,7 @@
 //! other, and the filter then has nothing to do.
 //! OpenGL: a value of the texture object, set when a texture is first bound and where the back end sets whether it repeats (gl_backend.rs), so a
 //! change applies while the game runs. (The level's faces bind a texture without setting its mode again, so the second place alone misses them.)
-//! Vulkan: the repeating sampler (host_vk_draw/draw.rs), made at the start.
+//! Vulkan: the repeating sampler (host_vk_draw/draw.rs), made again when the filter changes.
 
 /// The setting as used: 0, 2, 4, 8 or 16. Another number is lowered to the next of these.
 pub fn level(v: i32) -> i32 {
@@ -95,6 +95,10 @@ pub unsafe fn wanted() -> i32 {
     0
 }
 #[cfg(test)]
+pub unsafe fn in_use() -> i32 {
+    0
+}
+#[cfg(test)]
 pub unsafe fn report(_: &str, want: i32, max: i32) -> i32 {
     capped(want, max)
 }
@@ -120,9 +124,18 @@ mod game {
         WANTED
     }
 
-    /// OpenGL, while the game runs: each texture follows when it is drawn next.
+    /// `wanted`, but 0 while the player compares with the original look.
+    pub unsafe fn in_use() -> i32 {
+        if crate::look::original() { 0 } else { wanted() }
+    }
+
+    /// While the game runs. OpenGL: each texture follows when it is drawn next. Vulkan: host_vk_draw's `live_look` has to follow.
     pub unsafe fn set_live(v: i32) {
         WANTED = v;
+        GL_DUE = true;
+    }
+    /// The player began or ended comparing.
+    pub unsafe fn compare_changed() {
         GL_DUE = true;
     }
 
@@ -130,7 +143,7 @@ mod game {
     pub unsafe fn gl_bind(i: usize, first_unit: bool, fresh: bool, max: unsafe fn() -> i32) -> Option<i32> {
         if GL_DUE {
             GL_DUE = false;
-            let want = wanted();
+            let want = in_use();
             gl().set_level(if want == 0 { 0 } else { report("opengl", want, max()) });
         }
         gl().bind(i, first_unit, fresh)

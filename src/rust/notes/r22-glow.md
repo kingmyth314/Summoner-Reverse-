@@ -34,8 +34,9 @@ Brightness cannot tell it: snow, marble and a white shirt are as bright as a fla
 
 The depth picture must be readable: `device.rs` makes it so when Glow, AmbientShade or whatever else reads it is on.
 
-**Switching while the game runs**: `glow::set(on) -> bool`, between two frames. If the depth picture was not made readable it calls
-`device::live_remake`. False: not possible in this run (OpenGL, or the GPU refused).
+**Switching while the game runs**: since the merge with lane look (2026-12-30) as PixelLight and AmbientShade do it: `settings/live.rs` calls `glow::set_live`, then
+`device::live_remake`, which makes the depth picture anew. It is one of the settings of the graphics styles, and `CompareKey` hides it (r22-look.md).
+(The lane's own `glow::set`, which the evidence below names, went with that.)
 
 ## Evidence (all Observed, 2026-12-30, Intel Arc 140V, 1366x768 unless said)
 

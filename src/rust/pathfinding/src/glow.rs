@@ -28,27 +28,24 @@ mod game {
         ON = Some(on);
         on
     }
-    /// On or off from the next frame on; between two frames. The ini's value counts until the first call. False: it cannot be on in this run (OpenGL,
-    /// or the GPU refused something; the reason is in the log).
-    pub unsafe fn set(want: bool) -> bool {
+    /// While the game runs; under Vulkan the depth picture has to follow (host_vk_device's `live_remake`).
+    pub unsafe fn set_live(want: bool) {
         ON = Some(want);
         TAKING = false;
-        if !want {
-            return true;
+    }
+    /// The GPU is idle: what is not needed any more goes; a failure gets another try.
+    pub unsafe fn live_look() {
+        if !on() || vk::failed() {
+            vk::close();
         }
-        if !crate::host_vk_draw::active() {
-            return false;
-        }
-        // A depth picture made while nothing read it is made again.
-        if !device::depth_readable() && !(device::depth_can_be_read() && device::live_remake(device::live_vsync_now(), device::live_scale_now())) {
-            return false;
-        }
-        vk::try_again();
-        true
+    }
+    /// It is off, or all of it could be made (there is a depth picture).
+    pub unsafe fn live_ready() -> bool {
+        !on() || vk::ready()
     }
     /// The sky and the depth are done, the scene comes.
     pub unsafe fn begin() {
-        if on() && crate::host_vk_draw::active() {
+        if on() && !crate::look::original() && crate::host_vk_draw::active() {
             vk::forget();
             TAKING = true;
         }
@@ -86,6 +83,10 @@ mod game {
 mod game {
     pub unsafe fn on() -> bool {
         false
+    }
+    pub unsafe fn live_look() {}
+    pub unsafe fn live_ready() -> bool {
+        true
     }
     pub unsafe fn depth_gone() {}
     pub unsafe fn close() {}

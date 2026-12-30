@@ -60,6 +60,28 @@ pub unsafe fn state() -> pure::State {
     draw::state()
 }
 
+/// [Display] PixelLight, for settings/live.rs.
+#[cfg(not(test))]
+pub use pixel_light::{set_live as set_pixel_light, wanted as pixel_light};
+/// The settings of the picture changed; the GPU is idle and no frame is begun. False: something could not be made.
+#[cfg(not(test))]
+pub unsafe fn live_look() -> bool {
+    pixel_light::live_look() && draw::follow_filter()
+}
+#[cfg(test)]
+pub unsafe fn live_look() -> bool {
+    true
+}
+/// The player began or ended comparing with the original look, between two frames.
+#[cfg(not(test))]
+pub unsafe fn compare_changed() {
+    let recording = *core::ptr::addr_of!(shared::vk_recording);
+    if active() && (*core::ptr::addr_of!(shared::vkc)).device != ash::vk::Device::null() && !recording && draw::filter_due() {
+        shared::vk_wait_idle();
+        draw::follow_filter();
+    }
+}
+
 #[cfg(not(test))]
 mod exports {
     use super::ffi::{GrVertex, Lobj, Mat, Vim, V3};

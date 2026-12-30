@@ -444,9 +444,10 @@ pub unsafe fn probe(hwnd: *mut c_void) -> bool {
     vk_create_device()
 }
 
-static mut vk_anisotropy: i32 = 0; // [Display] AnisotropicFilter as used; the device has the feature when it is not 0
+static mut vk_max_anisotropy: i32 = 0; // the card's largest anisotropic filter; 0: it has none
+/// [Display] AnisotropicFilter as used now.
 pub unsafe fn anisotropy() -> i32 {
-    vk_anisotropy
+    crate::texture_filter::capped(crate::texture_filter::in_use(), vk_max_anisotropy)
 }
 
 unsafe fn vk_create_device() -> bool {
@@ -478,15 +479,13 @@ unsafe fn vk_create_device() -> bool {
     let mut enable = vk::PhysicalDeviceFeatures2::default();
     enable.p_next = &mut e12 as *mut _ as *mut c_void;
     enable.features.wide_lines = f.features.wide_lines;
+    // [Display] AnisotropicFilter, and Shadows=Real with Antialiasing: asked for even when they are off, for they can be switched on in play (round 22).
+    enable.features.sampler_anisotropy = f.features.sampler_anisotropy;
+    enable.features.sample_rate_shading = f.features.sample_rate_shading;
+    vk_max_anisotropy = if f.features.sampler_anisotropy != 0 { vkc.gpu_props.limits.max_sampler_anisotropy as i32 } else { 0 };
     let want = crate::texture_filter::wanted();
-    vk_anisotropy = 0;
     if want > 0 {
-        let max = if f.features.sampler_anisotropy != 0 { vkc.gpu_props.limits.max_sampler_anisotropy as i32 } else { 0 };
-        vk_anisotropy = crate::texture_filter::report("vulkan", want, max);
-        enable.features.sampler_anisotropy = (vk_anisotropy > 0) as vk::Bool32;
-    }
-    if crate::real_shadows::wants_depth() {
-        enable.features.sample_rate_shading = f.features.sample_rate_shading; // [Display] Shadows=Real with Antialiasing
+        crate::texture_filter::report("vulkan", want, vk_max_anisotropy);
     }
 
     let priority = 1.0f32;
@@ -616,14 +615,9 @@ unsafe fn vk_create_msaa_image() -> bool {
 }
 
 static mut DEPTH_READABLE: bool = false;
-/// For glow::set: a shader may read the depth buffer as it was made; its format allows it at all.
+/// For the glow: a shader may read the depth buffer as it was made.
 pub unsafe fn depth_readable() -> bool {
     DEPTH_READABLE
-}
-pub unsafe fn depth_can_be_read() -> bool {
-    let mut p = vk::FormatProperties::default();
-    vkf!(vkGetPhysicalDeviceFormatProperties)(vkc.gpu, vkc.depth_format, &mut p);
-    p.optimal_tiling_features.contains(vk::FormatFeatureFlags::SAMPLED_IMAGE)
 }
 
 /// The depth buffer at the target's size; false when the driver has no room for it.
@@ -1637,7 +1631,7 @@ pub unsafe fn rs_vk_window_active_body(active: bool) {
     }
 }
 
-// ---- VSync, RenderScale and the window's size while the game runs (settings/live.rs, round 19) ----
+// ---- VSync, RenderScale, the window's size (settings/live.rs, round 19) and the look (round 22) while the game runs ----
 static mut live_vsync: Option<bool> = None; // None: the ini's
 static mut live_view_due: bool = false; // changed while minimised: the viewport at the first frame with a picture
 static mut live_fail: i32 = 0; // the agent's "applysetting fail N": the next N new swapchains count as refused
@@ -1669,9 +1663,25 @@ unsafe fn live_drop_frame() {
     vk_frame_index = (vk_frame_index + 1) % VK_FRAMES as i32;
 }
 
-/// A new swapchain with this VSync and render scale, for the window as it is now. False: something of it could not be made; the caller calls again
-/// with the old values. (Vulkan retires the old swapchain with the attempt, so it cannot simply be kept: it is made again.)
-pub unsafe fn live_remake(vsync: bool, scale: f32) -> bool {
+/// PixelLight, Shadows, AmbientShade, Glow or AnisotropicFilter changed (their modules know the new values). The GPU is idle, the depth picture is made anew after this.
+unsafe fn live_look() -> bool {
+    crate::real_shadows::live_look();
+    crate::ambient_shade::live_look();
+    crate::glow::live_look();
+    let format = vk_choose_depth_format();
+    if format != vkc.depth_format {
+        // a card that cannot read the depth format it had
+        vkc.depth_format = format;
+        if !vk_draw_set_samples() || !vk_post_set_samples() {
+            return false;
+        }
+    }
+    crate::host_vk_draw::live_look()
+}
+
+/// A new swapchain with this VSync and render scale, for the window as it is now; `look`: for `live_look` too. False: something of it could not be made;
+/// the caller calls again with the old values. (Vulkan retires the old swapchain with the attempt, so it cannot simply be kept: it is made again.)
+pub unsafe fn live_remake(vsync: bool, scale: f32, look: bool) -> bool {
     if vkc.device == vk::Device::null() {
         return false;
     }
@@ -1680,13 +1690,15 @@ pub unsafe fn live_remake(vsync: bool, scale: f32) -> bool {
     vkf!(vkDeviceWaitIdle)(vkc.device);
     live_vsync = Some(vsync);
     vkc.render_scale = scale;
+    let looks = !look || live_look();
     let (w, h) = client_size(vkc.hwnd);
     if w <= 0 || h <= 0 {
         vkc.extent.width = 0; // minimised: at the next frame with a picture
         live_view_due = true;
-        return true;
+        return looks;
     }
-    let ok = vk_create_swapchain() && vkc.render_scale == scale && vkc.samples == samples;
+    let made = vk_create_swapchain();
+    let ok = made && vkc.render_scale == scale && vkc.samples == samples && looks && (!look || (crate::real_shadows::live_ready() && crate::ambient_shade::live_ready() && crate::glow::live_ready()));
     if vkc.samples != samples {
         vkc.samples = samples; // vk_create_swapchain gave up antialiasing for this size
         if !vk_draw_set_samples() || !vk_post_set_samples() {
