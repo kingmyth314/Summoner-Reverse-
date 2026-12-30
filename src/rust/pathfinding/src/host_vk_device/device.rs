@@ -584,12 +584,24 @@ unsafe fn vk_create_msaa_image() -> bool {
     true
 }
 
+static mut DEPTH_READABLE: bool = false;
+/// For glow::set: a shader may read the depth buffer as it was made; its format allows it at all.
+pub unsafe fn depth_readable() -> bool {
+    DEPTH_READABLE
+}
+pub unsafe fn depth_can_be_read() -> bool {
+    let mut p = vk::FormatProperties::default();
+    vkf!(vkGetPhysicalDeviceFormatProperties)(vkc.gpu, vkc.depth_format, &mut p);
+    p.optimal_tiling_features.contains(vk::FormatFeatureFlags::SAMPLED_IMAGE)
+}
+
 /// The depth buffer at the target's size; false when the driver has no room for it.
 unsafe fn vk_create_depth_image() -> bool {
     let mut usage = vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT;
-    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() {
-        usage |= vk::ImageUsageFlags::SAMPLED; // [Display] Shadows=Real and AmbientShade read it
+    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() || crate::glow::on() {
+        usage |= vk::ImageUsageFlags::SAMPLED; // [Display] Shadows=Real, AmbientShade and Glow read it
     }
+    DEPTH_READABLE = usage.contains(vk::ImageUsageFlags::SAMPLED);
     let ii = image_info(vkc.depth_format, vkc.target_extent.width, vkc.target_extent.height, vkc.samples, usage);
     if vkf!(vkCreateImage)(vkc.device, &ii, null(), &raw mut vkc.depth_image) != vk::Result::SUCCESS {
         vkc.depth_image = vk::Image::null();
@@ -629,6 +641,7 @@ unsafe fn vk_destroy_msaa_image() {
 
 unsafe fn vk_destroy_swapchain_images() {
     crate::ambient_shade::depth_gone();
+    crate::glow::depth_gone();
     for i in 0..vkc.image_count as usize {
         if vkc.views[i] != vk::ImageView::null() {
             vkf!(vkDestroyImageView)(vkc.device, vkc.views[i], null());
@@ -916,7 +929,7 @@ unsafe fn vk_choose_depth_format() -> vk::Format {
     // which every GPU supports.
     let candidates = [vk::Format::X8_D24_UNORM_PACK32, vk::Format::D32_SFLOAT];
     let mut need = vk::FormatFeatureFlags::DEPTH_STENCIL_ATTACHMENT;
-    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() {
+    if crate::real_shadows::wants_depth() || crate::ambient_shade::wanted() || crate::glow::on() {
         need |= vk::FormatFeatureFlags::SAMPLED_IMAGE; // every GPU has it for the second
     }
     for c in candidates {
@@ -940,6 +953,7 @@ unsafe fn vk_shutdown() {
         }
         crate::real_shadows::close();
         crate::ambient_shade::close();
+        crate::glow::close();
         vk_post_close();
         vk_tcache_close_all();
         vk_draw_close();

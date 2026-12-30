@@ -1380,6 +1380,7 @@ mod game {
         }
         render_scene_cb_gr_zbuffer_clear();
         render_scene_cb_gr_poly_flush();
+        crate::glow::begin(); // [Display] Glow (round 22); nothing without it
         rs_render_scene_levelrender_fog_enable();
 
         rs_render_scene_levelrender_draw_list(levelrender_attach_count, attach, false);
@@ -1390,6 +1391,10 @@ mod game {
         tint_off();
         render_scene_cb_gr_poly_flush();
         rs_render_scene_fx_draw_flagged_particles();
+        if crate::glow::taking() {
+            render_scene_cb_gr_poly_flush(); // the last effects may still wait
+            crate::glow::render();
+        }
         if level_current_layer >= 0 && rs_render_scene_fog_layer_snow_allowed(level_current_layer) {
             render_scene_cb_snow_render();
         }
