@@ -76,8 +76,9 @@ fn times() {
 fn effects_stay_in_their_lines() {
     let v = |a: &[&str]| -> Vec<Vec<u8>> { a.iter().map(|s| s.as_bytes().to_vec()).collect() };
     assert_eq!(flow(&v(&["Poison 8 s", "Slow 12 s", "Blind 3 s"]), 220, 3, &ten), v(&["Poison 8 s, Slow 12 s", "Blind 3 s"]));
-    assert_eq!(flow(&v(&["Poison 8 s", "Slow 12 s", "Blind 3 s"]), 220, 1, &ten), v(&["Poison 8 s, Slow..."]));
+    assert_eq!(flow(&v(&["Poison 8 s", "Slow 12 s", "Blind 3 s"]), 220, 1, &ten), v(&["Poison 8 s, ..."]));
     assert_eq!(flow(&v(&["Poison 8 s", "Slow 12 s"]), 150, 1, &ten), v(&["Poison 8 s, ..."]));
+    assert_eq!(flow(&v(&["Poison 12 s", "Slow 12 s"]), 120, 1, &ten), v(&["Poison..."]));
     assert!(flow(&v(&["Poison 8 s"]), 220, 0, &ten).is_empty());
     assert_eq!(cut(b"Medevan Knight", 100, &ten), b"Medevan...");
     let many = v(&["Paralyze 1:20", "Cripple 45 s", "Blind", "Curse 9 s", "In a blizzard", "Slow 2:00", "Sleep 7 s"]);

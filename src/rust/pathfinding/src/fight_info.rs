@@ -141,8 +141,17 @@ pub fn flow(parts: &[Vec<u8>], room: i32, most: usize, width: &dyn Fn(&[u8]) -> 
         }
         if lines.len() == most {
             if let Some(last) = lines.last_mut() {
-                let more = [&last[..], b", ..."].concat();
-                *last = if width(&more) <= room { more } else { cut(&more, room - 1, width) };
+                // whole effects make room for the dots: "Slow 1..." for "Slow 12 s" would tell a wrong time
+                let mut keep = last.len();
+                while width(&[&last[..keep], b", ..."].concat()) > room {
+                    match last[..keep].windows(2).rposition(|c| c == b", ") {
+                        Some(comma) => keep = comma,
+                        None => break,
+                    }
+                }
+                let more = [&last[..keep], b", ..."].concat();
+                let name = last.split(|&c| c == b' ').next().unwrap_or_default();
+                *last = if width(&more) <= room { more } else { cut(&[name, b"..."].concat(), room, width) };
             }
             break;
         }
@@ -250,6 +259,7 @@ mod game {
         static gr_rect_mode: u32;
         static hud_message_y: [i32; 3];
         static hud_chain_message_pos: [[i32; 2]; 3];
+        static hud_chain_message_timer: i32;
         static overhead_label_slot_used: [[u8; 3]; 2];
         #[link_name = "rs_gr2d_set_color"] fn gr_set_color(r: i32, g: i32, b: i32, a: i32);
         #[link_name = "rs_gr2d_rect"] fn gr_rect(x: i32, y: i32, w: i32, h: i32, mode: u32, z: f32);
@@ -362,6 +372,25 @@ mod game {
         (bars != Bars::Original && play && conversation_idle()).then_some(bars)
     }
 
+    /// Just over the head as it is drawn: many stand, stoop or lunge well beside their position. The head's bone as the game's own marker over a head finds it
+    /// (character_draw_overhead_bitmap); without one, the shown height.
+    unsafe fn above_head(c: Ch) -> [f32; 3] {
+        extern "C" { fn render_scene_cb_inst_mesh_tag(inst: P, name: *const c_char) -> i32; }
+        let (p, inst) = (pos(c), (*c).instance as P);
+        let mut tag = render_scene_cb_inst_mesh_tag(inst, c"BDBN-Head".as_ptr());
+        if tag < 0 {
+            tag = render_scene_cb_inst_mesh_tag(inst, c"Head".as_ptr());
+        }
+        if tag < 0 {
+            return [p[0], p[1] + crate::char_motion::rs_char_motion_shown_height(c.cast()), p[2]];
+        }
+        let (mut b, mut turn) = ([0f32; 3], [0f32; 9]);
+        crate::character_instance::rs_ci_get_bone_transform(inst.cast(), b.as_mut_ptr().cast(), turn.as_mut_ptr().cast(), tag);
+        let m = (addr_of!((*c).orient) as *const [f32; 9]).read_unaligned();
+        let row = |i: usize| b[0] * m[i] + b[1] * m[i + 1] + b[2] * m[i + 2];
+        [p[0] + row(0), p[1] + row(3) + 0.3, p[2] + row(6)]
+    }
+
     /// Whose bar is drawn: drawn itself, and as near as the original asks for. The one under the mouse has its bar also when unhurt, as in the original.
     unsafe fn shown(c: Ch, bars: Bars, now: Now) -> Option<Who> {
         let hero = pos(cur_character as Ch);
@@ -397,10 +426,9 @@ mod game {
         let (mut cx, mut cy, mut cw, mut ch) = (0, 0, 0, 0);
         gr_get_clip(&mut cx, &mut cy, &mut cw, &mut ch);
         for (_, c, w) in &all {
-            let h = crate::char_motion::rs_char_motion_shown_height((*c).cast());
-            let p = pos(*c);
+            let p = above_head(*c);
             let mut v: Vertex = core::mem::zeroed();
-            crate::gr3d::rs_gr3d_rotate_vertex(&mut v, &V3 { x: p[0], y: p[1] + h, z: p[2] });
+            crate::gr3d::rs_gr3d_rotate_vertex(&mut v, &V3 { x: p[0], y: p[1], z: p[2] });
             v.flags = 0;
             crate::gr3d::rs_gr3d_project_vertex(&mut v);
             if v.flags & 1 == 0 {
@@ -502,7 +530,9 @@ mod game {
         let l = look(sw, font_h);
         // larger text can break the message into two lines
         let y = top(hud_message_y[r], font_h * if crate::text_size::on() { 2 } else { 1 }, sh);
-        let most = l.lines(y, hud_chain_message_pos[r][1] - 4).max(2);
+        // the chain's word stands under the box for four seconds; without it large text has room for three lines of effects
+        let chain = crate::mem_time::rs_mem_time_gt_GetRemainingTime(addr_of!(hud_chain_message_timer).cast()) > 0;
+        let most = l.lines(y, hud_chain_message_pos[r][1] - 4).max(if chain { 2 } else { 5 });
         let room = l.w - 2 * l.pad;
         let wide = |s: &[u8]| unsafe { width(s) };
 
