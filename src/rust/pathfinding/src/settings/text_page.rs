@@ -75,7 +75,7 @@ pub unsafe fn draw(page: &Page, rows: &[Row], first: usize, mouse: (i32, i32)) {
     p.fill(Rect { x, y: i.y + fh * 2 / 3, w: i.x + i.w - x, h: 2 * line }, BRONZE);
     let t = page.text;
     if rows.is_empty() {
-        p.text(t.x, t.y, &p.cut("Nothing has been said since the game was started or loaded.", t.w), ui_color_text);
+        p.text(t.x, t.y, &p.cut("Nothing has been said since you started or loaded.", t.w), ui_color_text);
     }
     for (n, r) in rows.iter().skip(first).take(page.fits()).enumerate() {
         let (mut x, y) = (t.x + if r.indent { page.indent() } else { 0 }, t.y + n as i32 * fh);
@@ -102,7 +102,7 @@ pub unsafe fn draw(page: &Page, rows: &[Row], first: usize, mouse: (i32, i32)) {
     }
     let b = page.button();
     p.fill(Rect { y: b.y - fh / 4, h: line, ..i }, BRONZE);
-    p.text(i.x, b.y + (b.h - fh) / 2, &p.cut("Arrows, Page Up and Down, Home, End or the wheel", i.w - b.w - fh), GREY);
+    p.text(i.x, b.y + (b.h - fh) / 2, &p.cut("Arrows, Page Up and Down, the wheel", i.w - b.w - fh), GREY);
     p.button(b, "Close", b.has(mouse.0, mouse.1));
     gr_set_clip(cx, cy, cw, ch);
     exp_ws_clip_shifted = shifted;

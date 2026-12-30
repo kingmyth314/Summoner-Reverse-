@@ -7,6 +7,9 @@
 //! The word is put together from the letters of the player's own menu pictures while the game runs, as "Battle" is (skirmish/menu_word.rs): C of CREDITS, O and
 //! N of OPTIONS, T, I, U and E of QUIT GAME; the frame is that of the Options button. Only the places of the letters are written down here.
 
+use crate::settings::game_page_model::wrap;
+use alloc::{format, string::String, vec::Vec};
+
 /// Which of the menu's buttons lends a letter; the number is that of its lit picture in the menu's table, the pressed one follows it.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Button {
@@ -57,7 +60,7 @@ pub static PICTURES: [Pictures; 2] = [
             (Quit, [53, 4, 15, 24]),
             (Quit, [150, 4, 14, 24]),
         ],
-        at: [5, 393],
+        at: [5, 391],
     },
     Pictures {
         width: 1024,
@@ -134,6 +137,25 @@ pub fn second_line<'a>(file: &[u8], description: &'a [u8]) -> &'a [u8] {
     &description[..end]
 }
 
+/// The place and the name in at most `max` lines of `w`: the place in two, one where there is no room, the name in the rest. What does not fit ends in dots.
+pub fn lines(place: &str, name: &str, w: i32, max: usize, width: &dyn Fn(&str) -> i32) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (text, room) in [(place, if name.is_empty() { max } else { (max - 1).clamp(1, 2) }), (name, max)] {
+        let all = wrap(text, w, width);
+        let room = if out.is_empty() { room } else { room - out.len() };
+        let cut = all.len() > room;
+        out.extend(all.into_iter().filter(|l| !l.is_empty()).take(room));
+        if let Some(l) = out.last_mut().filter(|_| cut) {
+            while !l.is_empty() && width(&format!("{l}...")) > w {
+                l.pop();
+            }
+            l.truncate(l.trim_end().len());
+            l.push_str("...");
+        }
+    }
+    out
+}
+
 /// The newest of the list's first saves: the list goes by whole seconds, `exact` (100 ns) decides between those of the same one. A save without an exact time counts as
 /// the oldest of them.
 pub fn newest(seconds: &[i64], exact: &dyn Fn(usize) -> Option<i64>) -> Option<usize> {
@@ -141,7 +163,7 @@ pub fn newest(seconds: &[i64], exact: &dyn Fn(usize) -> Option<i64>) -> Option<u
     if same < 2 {
         return (same == 1).then_some(0);
     }
-    let times: alloc::vec::Vec<_> = (0..same).map(exact).collect();
+    let times: Vec<_> = (0..same).map(exact).collect();
     let best = times.iter().max()?;
     times.iter().position(|t| t == best)
 }
@@ -155,7 +177,7 @@ mod game {
     use crate::features::{config, sys, widescreen};
     use crate::saveload::{rs_saveload_format_level_name, rs_saveload_load_selected, rs_saveload_scan_saves, Entry};
     use core::ffi::{c_char, CStr};
-    use core::ptr::{addr_of, addr_of_mut};
+    use core::ptr::addr_of;
     use windows_sys::Win32::Storage::FileSystem::{GetFileAttributesExA, GetFileExInfoStandard, WIN32_FILE_ATTRIBUTE_DATA};
 
     extern "C" {
@@ -179,13 +201,13 @@ mod game {
         #[link_name = "rs_bitmaps_get_dimensions"] fn dimensions(bm: i32, w: *mut i32, h: *mut i32);
         #[link_name = "_Z22ui_gr_bitmap_stretchediiiiiiiiiN2gr4ModeE"]
         fn bitmap_stretched(bm: i32, x: i32, y: i32, w: i32, h: i32, sx: i32, sy: i32, sw: i32, sh: i32, mode: u32);
-        #[link_name = "rs_parse_strings_gr_string_truncate_ellipsis"] fn truncate(dest: *mut c_char, s: *const c_char, max_w: i32, font: i32) -> *mut c_char;
+        #[link_name = "rs_gr2d_get_string_size"] fn gr_get_string_size(w: *mut i32, h: *mut i32, s: *const c_char, len: i32, font: i32);
         #[link_name = "rs_game_sound_game_play_sound"] fn game_play_sound(handle: i32, volume: f32, pan: f32, unused: i32, group: i32) -> i32;
     }
     const KEY_C: i32 = 0x2e;
 
-    /// The two lines under the button while there is a save to go on with.
-    static mut LINES: Option<[[c_char; 256]; 2]> = None;
+    /// The place and the name of the save, while there is one to go on with.
+    static mut SAVE: Option<[String; 2]> = None;
     static mut ON: bool = false;
     static mut HOVER: bool = false;
     static mut PRESSED: bool = false;
@@ -219,21 +241,18 @@ mod game {
         saveload_save_mode = false;
         rs_saveload_scan_saves();
         let list = &(&*addr_of!(saveload_entries))[..saveload_num_saves.clamp(0, 32) as usize];
-        let seconds: alloc::vec::Vec<i64> = list.iter().map(|e| e.time).collect();
+        let seconds: Vec<i64> = list.iter().map(|e| e.time).collect();
         newest(&seconds, &|i| unsafe { time_of(&list[i]) })
     }
 
     unsafe fn look() {
-        LINES = find().map(|i| {
+        SAVE = find().map(|i| {
             let e = &(&*addr_of!(saveload_entries))[i];
-            let mut l = [[0 as c_char; 256]; 2];
-            rs_saveload_format_level_name(l[0].as_mut_ptr(), e.level);
+            let mut place = [0 as c_char; 256];
+            rs_saveload_format_level_name(place.as_mut_ptr(), e.level);
             let bytes = |p: *const c_char| unsafe { CStr::from_ptr(p) }.to_bytes();
-            for (to, &c) in l[1].iter_mut().zip(second_line(bytes(e.filename.as_ptr()), bytes(e.name.as_ptr()))) {
-                *to = c as c_char;
-            }
-            l[1][255] = 0;
-            l
+            let text = |b: &[u8]| b.iter().map(|&c| c as char).collect::<String>(); // Latin-1
+            [text(bytes(place.as_ptr())), text(second_line(bytes(e.filename.as_ptr()), bytes(e.name.as_ptr())))]
         });
     }
 
@@ -254,7 +273,7 @@ mod game {
         PICTURES.iter().find(|p| p.width == w)
     }
     unsafe fn there() -> Option<&'static Pictures> {
-        if !on() || (*addr_of!(LINES)).is_none() {
+        if !on() || (*addr_of!(SAVE)).is_none() {
             return None;
         }
         pictures()
@@ -292,7 +311,7 @@ mod game {
     /// Loads it, by the Load screen's own way. The folder is read again: what was the newest may have gone or be damaged by now.
     unsafe fn go_on() {
         let Some(i) = find() else {
-            LINES = None;
+            SAVE = None;
             return;
         };
         (saveload_scroll_pos, saveload_selected_row) = (0, i as i32);
@@ -324,16 +343,28 @@ mod game {
                 part(buttons[0].bitmap, [bx + lx, by + ly, lw, lh], to);
             }
         }
+        // smaller than the menu font of old, but no smaller than can be read in the small picture
+        let font = gr_get_font_height(-1) as f32;
+        let scale = ((12.0 / font).max(0.7) * crate::text_size::factor()).min(1.0);
+        let _size = crate::text_size::Scope::at(scale);
         let fh = gr_get_font_height(-1);
+        let z = |s: &str| s.chars().map(|c| c as u8).chain([0]).collect::<Vec<u8>>();
+        let width = |s: &str| {
+            let (mut w, mut h) = (0, 0);
+            unsafe { gr_get_string_size(&mut w, &mut h, z(s).as_ptr().cast(), -1, -1) };
+            w
+        };
+        let top = at(y + h) + at(2);
+        let room = (at(p.width * 3 / 4) - top) / fh;
         let c = if lit { ui_color_highlight } else { ui_color_text };
-        for (n, l) in (*addr_of_mut!(LINES)).iter().flatten().enumerate() {
-            let mut s = [0 as c_char; 256];
-            truncate(s.as_mut_ptr(), l.as_ptr(), at(w), -1);
-            let (tx, ty) = (at(x) + at(2), at(y + h) + at(2) + n as i32 * fh);
-            gr_set_color(0, 0, 0, 255);
-            widescreen::ui_gr_string(tx + 1, ty + 1, s.as_ptr(), -1, gr_string_mode);
-            gr_set_color(c[0] as i32, c[1] as i32, c[2] as i32, 255);
-            widescreen::ui_gr_string(tx, ty, s.as_ptr(), -1, gr_string_mode);
+        if let Some([place, name]) = &*addr_of!(SAVE) {
+            for (n, l) in lines(place, name, at(w), room.max(1) as usize, &width).iter().enumerate() {
+                let (tx, ty) = (at(x) + at(2), top + n as i32 * fh);
+                gr_set_color(0, 0, 0, 255);
+                widescreen::ui_gr_string(tx + 1, ty + 1, z(l).as_ptr().cast(), -1, gr_string_mode);
+                gr_set_color(c[0] as i32, c[1] as i32, c[2] as i32, 255);
+                widescreen::ui_gr_string(tx, ty, z(l).as_ptr().cast(), -1, gr_string_mode);
+            }
         }
     }
 }
@@ -369,6 +400,22 @@ mod tests {
         assert_eq!(second_line(b"AutoSave1.sav", b"Autosave 1"), b"Autosave 1");
         assert_eq!(second_line(b"summoner3.sav", b"Lenele - before the palace"), b"Lenele - before the palace");
         assert_eq!(second_line(b"a.sav", b""), b"");
+    }
+
+    #[test]
+    fn they_are_cut_to_the_room() {
+        let w = |s: &str| s.chars().count() as i32;
+        let t = |a, b, n| lines(a, b, 10, n, &w).join("|");
+        assert_eq!(t("Lenele Old City", "before the palace gate", 5), "Lenele Old|City|before the|palace|gate");
+        assert_eq!(t("Lenele Old City", "before the palace gate", 4), "Lenele Old|City|before the|palace...");
+        assert_eq!(t("Lenele Old City", "before the palace gate", 2), "Lenele...|before...");
+        assert_eq!(t("Masad", "Quicksave", 5), "Masad|Quicksave");
+        assert_eq!(t("Lenele Old City", "", 2), "Lenele Old|City");
+        assert_eq!(t("The Old City of Lenele", "a", 4), "The Old|City of...|a");
+        for n in 1..7 {
+            let l = lines("Khosani Stronghold", "a very long name of a save that goes on and on", 10, n.max(2), &w);
+            assert!(l.len() <= n.max(2) && l.iter().all(|l| w(l) <= 10), "{l:?}");
+        }
     }
 
     #[test]

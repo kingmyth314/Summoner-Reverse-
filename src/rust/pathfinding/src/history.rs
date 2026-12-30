@@ -171,6 +171,8 @@ pub use game::*;
 #[cfg(not(test))]
 #[path = "history/game.rs"]
 mod game;
+#[cfg(test)]
+pub unsafe fn key_down(_scan: i32) {}
 
 #[cfg(test)]
 mod tests {
