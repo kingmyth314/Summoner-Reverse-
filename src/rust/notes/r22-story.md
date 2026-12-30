@@ -67,3 +67,5 @@
 - The hint "Arrows or the wheel" and the page's texts are English, as the settings pages' are.
 - Continue looks at the 32 newest saves the Load screen lists.
 - Not tried: a conversation with a member of the party speaking for the group, the German and French texts, a save the player has open in another program, real voices by ear.
+- **Frame time: not settled.** Compilers of other lanes ran without a pause (a watch of 25 minutes found no 12 quiet seconds). Without the frame cap beside them, Vulkan, 1920x1080, siege of Wolong, off / on in turn: 2.7 / 4.8, 4.5 / 2.6 and
+  6.6 ms / no third run; that is noise. Inferred: in play the key costs a comparison and a clock read a frame, and draws nothing (the renderer trace is identical); the button is only in the main menu.
