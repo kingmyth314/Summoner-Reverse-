@@ -194,8 +194,6 @@ mod game {
     }
 
     static mut ON: bool = false;
-    /// The level whose map is open.
-    static mut LEVEL: i32 = -1;
     /// Where the notes' texts were drawn last, in the view: the label's index and the box.
     static mut TEXTS: Vec<(i32, Rect)> = Vec::new();
     /// The layer of each exit, looked up once: its place and the level.
@@ -218,15 +216,10 @@ mod game {
         // SAFETY: read and written on the game's thread only.
         unsafe { ON }
     }
-    pub unsafe fn opened(level: i32) {
-        LEVEL = level;
+    pub unsafe fn opened() {
         ON = crate::features::config::ini_int(c"Game".as_ptr(), c"MapNotes".as_ptr(), 0) != 0;
         (*addr_of_mut!(TEXTS)).clear();
         MOUSE = [-1; 2];
-    }
-
-    pub unsafe fn on_in(level: i32) -> bool {
-        ON && LEVEL == level
     }
 
     /// The own note whose text is under the mouse, of those drawn last.

@@ -25,5 +25,31 @@
 - Texts: three quarters of the interface font, never under 15 pixels, times `TextSize`; on a dark backdrop, own notes green, exits blue, traders orange. Priority in that order;
   a text that finds no free place beside its marker is left out, and the mouse on its marker shows it.
 - The open note is still drawn by the original. A click on another note's text opens it, like a click on its marker.
-- A note left without text goes away. The map closed in the middle of a note keeps what was typed.
+- A note left without text goes away when its typing ends.
+- The mouse is taken from the map's input (`frame`): in a wide window the game shifts it for the panel only then, not while it draws.
 - One line at the map's lower edge, while the mouse is over the map, says what a click would do.
+
+## Evidence (2026-12-30, OpenGL unless named; keys and clicks through posted messages)
+
+- **Off is the base** (**Observed**): six older map scenarios (level map, label click, saved labels, catacombs layers, palace layers, world map; click positions
+  converted to a 1366x768 window) on the base commit's exe and on this one: state, picture, OpenGL calls, renderer calls and files the same.
+- **On changes only the drawing** (**Observed**): the same six give the same state trace and the same files as the base.
+- **Saves** (**Observed**): the same two notes typed on the base exe and with `MapNotes=1`: the two saves are the same, byte for byte. With an empty note, one
+  byte differs: the number of labels (the base keeps the bare marker). A save with notes loads and shows them. That `Sum.exe` itself loads such a save was not run;
+  it is **Inferred** from the equal bytes.
+- **Exits stand where the game has them** (**Observed**): the party walked over the Lenele dock's exit until the game asked "Exit to World Map?"; on the map it then stood on
+  the line through the exit's marker. The yellow strip in the original's own map picture is a little beside that line.
+- Unvisited destinations stay without a name (**Observed**: the old city's two bridges on arrival in Lenele, with the whole map uncovered by the test).
+- Looked at: 640x480, 1024x768, 1366x768, 1920x1080, `TextSize=150` at 640x480, 1024x768 and 1366x768 with `InterfaceScale=133`, 32 notes on one map (the hint says there is no room,
+  the mouse shows the texts that have no place), the world map, Khosani, Eleh, Iona. Vulkan with the validation layer: 0 messages at `Antialiasing=4` with `RenderScale` 2 and 0.5, and with the
+  1024x768 game in a 1300x900 window.
+- Six faults planted in the pure functions; each was caught by its test.
+
+## Known limits
+
+- The open note is the original's box: `TextSize` does not enlarge it, and it can cover a name while it is open.
+- Many notes close together hide the map under their markers, as in the original.
+- Leaving the level in the middle of typing loses the text, on the base as well (**Observed** with a level change; the save keeps the note without it).
+- Ctrl + click works on cells the save counts as uncovered; the picture's soft edge reaches a little further. The hint tells while Ctrl is held.
+- The label removal of the save compares level, script and place, not the layer (code reading only, not tried).
+- Not measured: the cost per frame (builds ran all the time). The work is done only while the map is open. Not tried: a window resized while the map is open; multiplayer.

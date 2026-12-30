@@ -706,7 +706,7 @@ unsafe fn load_bitmaps() {
 
 unsafe fn init() {
     count(C_INIT);
-    crate::map_notes::opened(cur_level_index);
+    crate::map_notes::opened();
     show_player_layer();
     automap_mouse_mode = 0;
     automap_pressed_button = -1;
@@ -1167,18 +1167,17 @@ unsafe fn resave(lab: *mut Label) {
     }
 }
 
-/// Round 22, MapNotes: a note left without a text goes away. True when it did.
-unsafe fn drop_empty_note() -> bool {
+/// Round 22, MapNotes: a note left without a text goes away.
+unsafe fn drop_empty_note() {
     let i = automap_selected_label;
     if !crate::map_notes::on() || i < 0 || i >= automap_num_labels || (*label(i)).ty != AUTOMAP_LABEL_CUSTOM || (*label(i)).text[0] != 0 {
-        return false;
+        return;
     }
     automap_cb_sg_label_remove(cur_level_index, script_index(), label(i));
     label_delete(i);
     labels_update_positions();
     select_label(-1);
     automap_mouse_mode = 0;
-    true
 }
 
 unsafe fn label_text_input(key: i32) -> i32 {
@@ -2200,12 +2199,6 @@ export!(rs_automap_init => init());
 #[no_mangle]
 pub unsafe extern "C" fn rs_automap_leave() {
     count(C_LEAVE);
-    // round 22, MapNotes: the map closed in the middle of a note keeps what was typed
-    if automap_mouse_mode == 4 && crate::map_notes::on_in(cur_level_index) && automap_selected_label >= 0 && automap_selected_label < automap_num_labels {
-        resave(label(automap_selected_label));
-        drop_empty_note();
-        automap_mouse_mode = 0;
-    }
 }
 export!(rs_automap_select_label => select_label(index: i32));
 export!(rs_automap_center_on_player => center_on_player());
