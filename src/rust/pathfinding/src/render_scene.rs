@@ -1401,7 +1401,7 @@ mod game {
                 rs_render_scene_levelrender_draw_speech_text((addr_of_mut!(character_speech) as P).add(i * SP_SIZE));
             }
             rs_render_scene_levelrender_draw_name_labels();
-            if !levelrender_hover_target.is_null() {
+            if !levelrender_hover_target.is_null() && !crate::fight_info::replaces(fld!(levelrender_hover_target, E_OBJECT, P).cast()) {
                 rs_render_scene_levelrender_draw_health_bars(levelrender_hover_target);
             }
             crate::fight_info::draw_bars(); // round 22: [Game] HealthBars, nothing with Original

@@ -199,7 +199,7 @@ pub fn side(screen_w: i32, look: &Look, y: i32, h: i32, third: i32, speech: &[[b
 mod tests;
 
 #[cfg(not(test))]
-pub use game::{draw_bars, draw_box};
+pub use game::{draw_bars, draw_box, replaces};
 
 #[cfg(not(test))]
 mod game {
@@ -230,6 +230,8 @@ mod game {
     const AI_SNEAKING: i32 = 10;
     /// The original's bar.
     const BAR: (i32, i32) = (32, 5);
+    /// Between the head and its bar, on the screen.
+    const ABOVE: i32 = 6;
     /// The game's own words for the effects (strings.tbl: "+Blind" ...), by status; 0: it has none.
     const WORDS: [usize; 18] = [327, 326, 328, 329, 330, 331, 332, 0, 0, 333, 334, 335, 336, 337, 0, 0, 0, 0];
 
@@ -354,29 +356,39 @@ mod game {
         seen
     }
 
-    /// levelrender_render_scene, after the original's one bar: the bars of HealthBars=Hurt and All, the farthest first. The one under the mouse is drawn over the
-    /// original's, at the same place.
-    pub unsafe fn draw_bars() {
+    unsafe fn bars_on() -> Option<Bars> {
         let bars = settings().0;
-        if bars == Bars::Original {
-            return;
+        let play = game_flags & GF_NO_PLAY == 0 && cur_level_index != WORLD_MAP && !cur_character.is_null();
+        (bars != Bars::Original && play && conversation_idle()).then_some(bars)
+    }
+
+    /// Whose bar is drawn: drawn itself, and as near as the original asks for. The one under the mouse has its bar also when unhurt, as in the original.
+    unsafe fn shown(c: Ch, bars: Bars, now: Now) -> Option<Who> {
+        let hero = pos(cur_character as Ch);
+        if (*c).obj_flags & OF_DRAWN == 0 || !matches!((*c).type_, 5 | 7 | 9) || (hero[1] - (*c).pos.y).abs() > 4.0 || len_sq(sub(hero, pos(c))) > 2500.0 {
+            return None;
         }
-        if game_flags & GF_NO_PLAY != 0 || cur_level_index == WORLD_MAP || cur_character.is_null() || !conversation_idle() {
-            return;
-        }
+        let (w, bars) = (who(c), if c == world_hover_object as Ch { Bars::All } else { bars });
+        (has_bar(bars, &w, now) && in_sight(c)).then_some(w)
+    }
+
+    /// Does `draw_bars` draw the bar of the character under the mouse? Then the original's is left out: it stands 0.75 above the head in the world, which the
+    /// slanting camera shows well beside its owner, and with twenty bars nobody could tell whose it is.
+    pub unsafe fn replaces(c: P) -> bool {
+        bars_on().is_some_and(|bars| !c.is_null() && shown(c as Ch, bars, now()).is_some())
+    }
+
+    /// levelrender_render_scene, after the original's one bar: the bars of HealthBars=Hurt and All, the farthest first, just above the heads.
+    pub unsafe fn draw_bars() {
+        let Some(bars) = bars_on() else { return };
         FRAME = FRAME.wrapping_add(1);
         if (*addr_of!(SEEN)).len() > 400 {
             (*addr_of_mut!(SEEN)).clear(); // handles of the dead
         }
-        let (now, hero) = (now(), pos(cur_character as Ch));
+        let now = now();
         let mut all: Vec<(f32, Ch, Who)> = Vec::new();
         for c in living() {
-            // drawn, and as near as the original asks for
-            if (*c).obj_flags & OF_DRAWN == 0 || !matches!((*c).type_, 5 | 7 | 9) || (hero[1] - (*c).pos.y).abs() > 4.0 || len_sq(sub(hero, pos(c))) > 2500.0 {
-                continue;
-            }
-            let w = who(c);
-            if has_bar(bars, &w, now) && in_sight(c) {
+            if let Some(w) = shown(c, bars, now) {
                 let eye = (addr_of!(game_camera).add(CAM_VIEW_POS) as *const [f32; 3]).read_unaligned();
                 all.push((len_sq(sub(eye, pos(c))), c, w));
             }
@@ -388,13 +400,13 @@ mod game {
             let h = crate::char_motion::rs_char_motion_shown_height((*c).cast());
             let p = pos(*c);
             let mut v: Vertex = core::mem::zeroed();
-            crate::gr3d::rs_gr3d_rotate_vertex(&mut v, &V3 { x: p[0], y: p[1] + h + if w.kind == 9 { 0.0 } else { 0.75 }, z: p[2] });
+            crate::gr3d::rs_gr3d_rotate_vertex(&mut v, &V3 { x: p[0], y: p[1] + h, z: p[2] });
             v.flags = 0;
             crate::gr3d::rs_gr3d_project_vertex(&mut v);
             if v.flags & 1 == 0 {
                 continue; // behind the camera
             }
-            let (x, y) = ((v.sx - 16.0 - cx as f32) as i32, v.sy as i32);
+            let (x, y) = ((v.sx - 16.0 - cx as f32) as i32, v.sy as i32 - ABOVE - BAR.1);
             gr_set_color(0, 0, 0, 255);
             gr_rect(x - 1, y - 1, BAR.0 + 2, BAR.1 + 2, gr_rect_mode, 1.0);
             bar(x, y, BAR.0, BAR.1, w, now);
