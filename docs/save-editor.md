@@ -1,6 +1,6 @@
 ---
 title: Save editor
-nav_order: 6.46
+nav_order: 1.8
 ---
 
 # Summoner Save Editor (`SummonerSaveEditor.exe`)

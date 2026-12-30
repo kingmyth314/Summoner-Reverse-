@@ -1,5 +1,5 @@
 ---
-title: Tentacle Beast grab and throw (future project)
+title: Tentacle Beast grab and throw
 parent: Projects
 nav_order: 4
 ---

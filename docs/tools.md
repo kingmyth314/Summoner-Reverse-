@@ -157,7 +157,7 @@ LevelReverb?".
 
 **CI** (`.github/workflows/ci.yml`, GitHub Actions, Windows): on every push to `main` and every pull request it
 downloads llvm-mingw 20260908, runs `check.mjs --no-sweep`, builds SummonerFix with its config app and the save
-editor (built only: its tests need the game's tables and saves), and builds the fixed and experimental 64-bit exes, failing unless
+editor (built only: its tests need the game's tables and saves), builds the Rust game and runs its unit tests (since 2026-12-24), and builds the fixed and experimental 64-bit C++ exes, failing unless
 link-build reports `0 failed; unresolved 0; multiply defined 0`. The 64-bit build needs no VC6 since 2026-11-03
 (`VC6_DIR` is only required for the other builds), so it runs there without FFmpeg or the Vulkan SDK (movies skipped,
 OpenGL only). No VC6, no game files and no secrets are involved, and nothing it builds is uploaded.
@@ -184,6 +184,14 @@ source-path strings. No Ghidra needed. `--md <path>` also writes the Markdown ta
 Node client for the REA daemon queue (`reaCall(name, args)`), used by `symbols.mjs`. It avoids
 the PowerShell argument-quoting problems of `rea-query.ps1`. Pass Windows paths with
 backslashes: a forward-slash path is accepted by `open_binary` but doesn't bind the session.
+
+## Other files in `tools/lib/`
+
+| File | Used by |
+|---|---|
+| `tools/lib/savedata.mjs` | reads and writes saves for `savinfo.mjs` and `savedit.mjs` |
+| `tools/lib/pictures.mjs` | reads captures, counts differing pixels and writes PNGs for `picture-pairs.mjs` |
+| `tools/lib/vc6obj.mjs` | reads VC6 object files and listings for `vc6-compare.mjs` and `hybrid-build.mjs` |
 
 ## `tools/decomp.mjs`
 
@@ -439,9 +447,9 @@ llvm-mingw. No C++ is compiled. Needs `cargo` and `CLANG_DIR` ([Reproduce and pl
 | Command | Output |
 |---|---|
 | `node tools/rust-game.mjs [--name NAME]` | `build/rust/NAME.exe` and its map (default `Summoner-x64`); also `NAME.addr`, the table of Sum.exe addresses that agent commands need, when `build/hybrid-all/hybrid-addrs.txt` exists. A player needs only the exe |
-| `node tools/rust-game.mjs --test` | the unit tests of `src/rust/pathfinding` (288 on 2026-12-24) |
+| `node tools/rust-game.mjs --test` | the unit tests of `src/rust/pathfinding` (500 on 2026-12-29) |
 
-Helpers: `tools/rust-build.mjs` (finds cargo), `tools/rust-shaders.mjs` (rewrites the Vulkan shaders' compiled words in
+Helpers: `tools/rust-build.mjs` (finds cargo), `tools/addr-table.mjs` (writes the `.addr` table, for this tool and `link-build.mjs`), `tools/rust-shaders.mjs` (rewrites the Vulkan shaders' compiled words in
 `src/rust/pathfinding/src/host_ffi/` after a shader change; the only step that needs the Vulkan SDK; since 2026-12-29 also the Rust game's own shaders, `src/rust/pathfinding/shaders/` into `host_ffi/shaders/`; `--check` compares without writing), `tools/rust-names.tsv` (the original
 names of functions that have another name in the Rust, for the `.addr` table).
 

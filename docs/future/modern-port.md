@@ -1,5 +1,5 @@
 ---
-title: Modern C++ port (research)
+title: Modern C++ port
 parent: Projects
 nav_order: 1
 ---
@@ -26,6 +26,7 @@ nav_order: 1
 >   2026-12-15 the owner set the goal: the whole 64-bit game in Rust, with the C++ decompilation left as it is (the
 >   byte-matched reference). Twelve parallel rounds and round 13's first stage had run by 2026-12-21; the host, the
 >   Vulkan renderer and the shims follow in round 14 ([Full Rust port](rust-full-port.md), [Rust port](rust-port.md)).
+> - *Updated 2026-12-30:* the port was finished on 2026-12-24. The player build is the game in Rust since then; the 64-bit C++ exe stays as its reference ([Current state](../status.md)).
 
 **Summary of the research (2026-10-23):**
 - The decompiled source is much closer to modern C++ than its age suggests. Checked with a current compiler (clang,

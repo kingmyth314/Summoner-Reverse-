@@ -1,6 +1,6 @@
 ---
 title: Mods
-nav_order: 6.478
+nav_order: 1.75
 ---
 
 # Mods in the 64-bit game

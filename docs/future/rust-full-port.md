@@ -6,6 +6,8 @@ nav_order: 6.1
 
 # The full Rust port: plan (draft, 2026-12-15)
 
+*2026-12-30:* the plan is carried out: the 64-bit game is Rust alone since 2026-12-24. This page is its history; where things stand: [Current state](../status.md).
+
 {: .important }
 **State on 2026-12-24 (Observed unless marked).** The plan below has been running since 2026-12-15 *(its summary said "Nothing on it has
 started")*. Rounds 1 to 13 put 103 modules, the game's and the engine's data and the test harness in Rust, 4,899 functions by the rounds' own counts;

@@ -1,39 +1,56 @@
 # Summoner Reverse
 
-A reverse-engineering and decompilation project for **Summoner** (Volition / THQ, 2000), the PC version 1.40.
-It has five parts *(the line said three until 2026-12-21)*:
+**Summoner** is a role-playing game by Volition and THQ from 2000. This project makes the PC version run well on a modern computer: it has rebuilt the
+game's program as a new 64-bit one, and it documents how the original works. You play your own copy: same story, same levels, and the saves of the original load.
 
-- **Documentation** of how the game works, its file formats and 360 bugs found in its code ([`docs/`](docs/index.md),
-  set up as a GitHub Pages site).
-- **SummonerFix**, a drop-in `dinput.dll` that makes the original game run well on Windows 10 and 11 (no launcher,
-  correct speed, OpenGL, widescreen, key rebinding, support for Xbox-style controllers) and fixes over 40 of those bugs, each with its own switch
-  ([SummonerFix](docs/summonerfix/index.md)).
-- **A matching decompilation** of `Sum.exe` in C++ ([`src/decomp`](src/decomp/NOTICE.md)): every function of the
-  game is rewritten, 5,618 of the 5,926 compiled functions give the original machine code byte for byte with the
-  original compiler, and the source links into a complete executable that plays the game, every boss fight
-  included ([Decompilation plan](docs/decomp-plan.md)).
-- **A modern port** of that source ([Modern C++ port](docs/future/modern-port.md)): it also builds with clang, and as
-  a **64-bit exe that needs no SummonerFix**. Built from the experimental configuration it is the player build, with
-  the Bink movies through FFmpeg and SummonerFix's display, key bindings, brightness and widescreen in its own
-  source. It plays every level as the original does, and its saves match the original's within float rounding.
-- **The 64-bit game in Rust** (2026-12-12 to 2026-12-24, 16 rounds): the whole game, its engine and the layer around Windows, rewritten in Rust with no
-  C++ in the exe. It needs no SummonerFix and no extra DLLs, renders with OpenGL or Vulkan, plays the Bink movies with its own decoder, and has the bug fixes and features of the
-  experimental build. Multiplayer is not part of it: the menu says so. The C++ builds all stay ([the port, round by round](docs/future/rust-port.md),
-  [current state](docs/status.md)).
+## Play it
 
-**You need your own copy of Summoner** (it is still sold in digital stores). This repository contains no game files.
+`Summoner-x64.exe` is one file that goes into your Summoner folder. It needs no launcher, no patch and no extra DLLs. What it offers *(2026-12-30)*:
 
-**Start here:** [Reproduce and play](docs/quickstart.md) has the commands from a fresh clone to every result,
-with what you should see; [Current state](docs/status.md) has one table of what works and what is open. For AI agents,
-[`AGENTS.md`](AGENTS.md) gives the same facts in a compact form, with the invariants and pitfalls.
+- **It runs as it should:** right speed, any screen size, wide screens, full screen or window. 71 bugs of the original are fixed, crashes among them ([list](docs/rust-game-fixes.md)).
+- **All settings inside the game** (`F10`): display, sound, keys and mouse buttons, extras. A display change you do not confirm goes back by itself.
+- **A better picture, if you want it:** sharper floors and walls, anti-aliasing, a larger interface and larger text. With the Vulkan renderer also real character shadows, smooth light and soft shading.
+  Each is a setting, and the original look stays a choice.
+- **Comfort:** three quicksaves in turn, autosave if you want it, item comparison, a key that shows loot nearby, a fast mode for long walks.
+- **Battles:** your heroes against an army of the computer, outside the story. Six are ready made, or you put your own together.
+- **For tinkerers:** [mods](docs/mods.md) that never change a game file, a [save editor](docs/save-editor.md) in the Load screen, and Volition's own [script editor](docs/sum-exe/script-editor.md#in-the-64-bit-game). All three are off until you turn them on.
+
+**What you need:** your own copy of Summoner for PC (it is still sold in digital stores; this repository contains no game files) and 64-bit Windows 11. Windows 10 should work but was not tested.
+The real shadows and the other Vulkan extras need a graphics driver with Vulkan 1.3; everything else also runs with OpenGL, which is the default.
+
+**How to get it:** there is **no finished download yet**. For now you build it yourself, with free tools and one command: [Reproduce and play, step 3](docs/quickstart.md#step-3-build-and-install-the-64-bit-game-rust).
+Then copy the exe into the game's folder and start it. To take a finished setup to a second computer: [Moving it to another computer](docs/quickstart.md#moving-it-to-another-computer).
+
+**What it does not do:** network multiplayer is not in it. Controller support is there, but in this version it was never tried with a real controller. It was tested mostly on one computer.
+
+**If you prefer the original program:** [SummonerFix](docs/summonerfix/index.md) is a small patch (`dinput.dll`) that makes the original `Sum.exe` run well on Windows 10 and 11. It has to be built, too.
+
+## What is in this repository
+
+| Part | What it is | Read more |
+|---|---|---|
+| The 64-bit game (`src/rust`) | the whole game in Rust, with no C++ in it; written from the C++ below in rounds 1 to 16 (2026-12-12 to 2026-12-24), new features since | [Current state](docs/status.md), [the log of the rounds](docs/future/rust-port.md) |
+| The matching decompilation (`src/decomp`) | the whole game rewritten in C++: 5,618 of its 5,926 compiled functions give the original machine code byte for byte. It also builds 32-bit and 64-bit exes, which stay as the reference | [Decompilation plan](docs/decomp-plan.md), [Modern C++ port](docs/future/modern-port.md) |
+| SummonerFix (`src/summonerfix`) | the patch for the original `Sum.exe`, with over 40 bug fixes, each with its own switch | [SummonerFix](docs/summonerfix/index.md) |
+| Save editor (`src/saveeditor`) | a window that changes a save's gold, party, inventory and story flags, and always writes a new save | [Save editor](docs/save-editor.md) |
+| Documentation (`docs/`) | how the game works, its file formats, and 364 bugs found in it (count of 2026-12-26). Also [a website](https://kingmyth314.github.io/Summoner-Reverse-/) | [Start page](docs/index.md) |
+
+**To build or test:** [Reproduce and play](docs/quickstart.md) has the commands from a fresh clone to every result, with what you should see. For AI agents,
+[`AGENTS.md`](AGENTS.md) gives the facts in a compact form, with the invariants and pitfalls.
 
 The analysis used [Ghidra](https://github.com/NationalSecurityAgency/ghidra) through
 [REA](https://github.com/morluto/rea), LLVM's `llvm-objdump`, and the game's own compiler for byte matching. The
-documentation and the decompilation notes are also a working log, so they mention work rounds, numbered decisions
-(`src/decomp/include/DECISIONS.md`) and "the user" (the project's owner, who played the tests).
+documentation and the notes are also a working log, so they mention work rounds, numbered decisions
+(`src/decomp/include/DECISIONS.md`) and "the user" or "the owner" (the project's owner, who played the tests).
+
+*(2026-12-30: this page was rewritten for players. It described the Rust game as of 2026-12-24 and gave two different bug counts, 360 and 364; 364 is right.)*
 
 ## Building
 
+The full steps are in [Reproduce and play](docs/quickstart.md); what each part needs:
+
+- **The 64-bit game (Rust), the one to play:** `node tools/rust-game.mjs` builds `build/rust/Summoner-x64.exe`. It needs Node.js, Rust (rustup, stable, target
+  `x86_64-pc-windows-gnullvm`) and llvm-mingw for the linker (`CLANG_DIR`).
 - **SummonerFix:** LLVM-MinGW (`i686-w64-mingw32-gcc`), `tools/build-summonerfix.ps1`. Put the resulting
   `dinput.dll` next to `Sum.exe`. See [Setup](docs/setup.md). With Windows 11's **Smart App Control** on, Windows
   silently refuses to load the unsigned DLL and the game starts without it, and it may refuse to start freshly
@@ -42,21 +59,14 @@ documentation and the decompilation notes are also a working log, so they mentio
   gold, party, inventory and story flags and always writes a new save ([Save editor](docs/save-editor.md)).
 - **The fixed build:** `node tools/link-build.mjs --config fixed` builds `Sum-fixed.exe`, the decompiled game with
   61 bugs fixed in the source (2026-12-21, `Sum-fixed.fixes`; *was 53 fixes, 46 of them game bugs*), among them the 4 timing and start-up bugs a modern PC hits (correct speed, the >4 GHz
-  timer, the cutscene timer, no crash without an audio device), plus feature keys: 2 launcher settings (any resolution, 1024x768 without
-  the launcher), movies under OpenGL and the experimental features that do not change how the game plays. See
-  [Fixed build changes](docs/fixed-build.md). First in-game run 2026-10-21: the queued checks against the original
-  pass; the per-fix reproductions are still to run *(they began on 2026-11-10: [roadmap](docs/roadmap.md))*.
+  timer, the cutscene timer, no crash without an audio device), plus feature keys: any resolution, movies under OpenGL and the experimental features that do not change how the game plays. See
+  [Fixed build changes](docs/fixed-build.md). Its checks against the original
+  pass; six of the fixes were also run one by one, with and without the fix (2026-11-10).
 - **The experimental build:** `node tools/link-build.mjs --config experimental` builds `Sum-exp.exe`, the fixed build
-  plus new features, each off by default: controller support, autosave, a frame-rate cap and vsync, the Tentacle
-  Beast's grab (seen in game 2026-10-25), and upscaled interface images and fonts (`HiResInterface`). It has every
-  feature the original game gets from SummonerFix, checked by comparing SummonerFix's logs for both exes (2026-10-24):
-  any game resolution, the widescreen interface in its own source, the game options
+  plus autosave and the Tentacle Beast's grab, each off by default
   ([Experimental build](docs/experimental-build.md)).
-- **The 64-bit game (Rust):** `node tools/rust-game.mjs` builds `build/rust/Summoner-x64.exe`. It needs Rust (rustup, stable, target
-  `x86_64-pc-windows-gnullvm`) and llvm-mingw for the linker (`CLANG_DIR`); see [Reproduce and play](docs/quickstart.md).
-- **Test saves:** `testsaves/` holds saves made for testing from a new game in agent mode: 19 placed just before
-  the boss fights (22 since 2026-11-08), with gear and levels for each, and 43 that follow the main story in order (44 since 2026-11-08), plus `spots/`, from Masad to the last
-  fight. They load in the original exe and the rebuilt ones ([testsaves/README.md](testsaves/README.md)).
+- **Test saves:** `testsaves/` holds saves made for testing from a new game in agent mode: 22 placed just before
+  the boss fights, with gear and levels for each, 44 that follow the main story in order, from Masad to the last fight, and one for a special spot (`spots/`). They load in the original exe and the rebuilt ones ([testsaves/README.md](testsaves/README.md)).
 - **Higher-resolution textures:** `tools/texture-upscale.mjs` makes a loose-file texture pack from your own install with
   Real-ESRGAN: 5,261 textures, the 100 animated VBMs and the 7 fonts, at 2x or 4x, each checked against its original.
   `tools/texture-pack-original.mjs` makes the version the original `Sum.exe` can use (no interface art). The pack is
@@ -77,7 +87,7 @@ documentation and the decompilation notes are also a working log, so they mentio
 |---|---|---|
 | SummonerFix | Our own `dinput.dll` patch: runs on Windows 11 without the launcher (hidden OpenGL renderer), fixes 2x game speed, the >4 GHz timer and the 24.9-day cutscene skip, black save thumbnails; widescreen, with the game resolution fitted to the screen (`GameWidth=Auto`) or picked in the config app; key and mouse rebinding with a config app; fast-mode key with an on-screen badge; console-command keys; optional zoom, interaction-range and intro-skip settings; fixes the crash on Start New Game without an audio device, the low textures on a fresh OpenGL install, the brightness slider under OpenGL and world sounds at the sfx volume squared; 42 more fixes for bugs in the original game (crashes, AI slips, UI errors), almost all reproduced before they were fixed (in game, by a direct function call or with a faked failure), each with its own switch in the config app; a key for the hidden script editor | [SummonerFix](docs/summonerfix/index.md) |
 | Main loop | Variable timestep, capped at 120 FPS, clamped at 0.25 s per frame, driven by a 15-entry game-state table | [Main loop and frame timer](docs/sum-exe/main-loop.md) |
-| Game bugs | 364 defects in v1.40 checked in the code: crashes and hangs (most latent), gameplay slips such as a save overwrite without a prompt, cosmetic UI errors; which ones SummonerFix fixes | [Bugs in the original game](docs/sum-exe/game-bugs.md) |
+| Game bugs | 364 defects in v1.40 checked in the code (count of 2026-12-26): crashes and hangs (most latent), gameplay slips such as a save overwrite without a prompt, cosmetic UI errors; which ones SummonerFix fixes | [Bugs in the original game](docs/sum-exe/game-bugs.md) |
 | Timing bugs | QPC frequency truncated to 32 bits (>4 GHz); frame limiter double-counts its sleep (2x speed); cutscene timer breaks after ~24.9 days of uptime (reproduced and fixed) | [Timing bugs](docs/sum-exe/timing-bugs.md) |
 | Characters | Character object, player record, 84 skills, status effects, experience table, resistances | [Characters](docs/sum-exe/characters.md) |
 | AI | 13 AI states, goals, attacker slots, paths | [AI](docs/sum-exe/ai.md) |
@@ -101,6 +111,7 @@ documentation and the decompilation notes are also a working log, so they mentio
 | Matching decompilation | `src/decomp`: 7,725 functions rewritten in C++ (all game and engine code); Sum.exe was built with Visual C++ 6.0 Service Pack 5 (`c2.dll` build 8966, identified 2026-10-16), and with that compiler 5,618 of the 5,926 compiled functions give the original bytes exactly, with every checkable call and data reference pointing at the same place | [Decompilation plan](docs/decomp-plan.md) |
 | Hybrid game | The whole decompiled source (5,922 functions) compiled with VC6 into a DLL that SummonerFix loads in place of the original functions: the game starts, loads a save and plays the same, so each decompiled function can be tested in the real game on its own. Comparing quicksaves with the original (18 levels, inventory, a trader) and running decompiled functions against the original on the game's own calls in the boss fights found five decompilation errors that byte matching could not see; reading the functions no test had run and then running them in the game found eight more (thirteen in all, all fixed; 628 of the 890 functions that do not match byte for byte have now run in a checked scenario) | [Decompilation plan](docs/decomp-plan.md) |
 | Standalone rebuild | The decompiled source links into its own executable with Visual C++ 6.0 SP5 and its libraries, nothing from the original Sum.exe (`tools/link-build.mjs`); with libjpeg 6b built from the IJG source, a new game reaches Masad and plays; comparing its data with the original's found three more errors (D9811, D9813, D9814), and a play-test through the start of Act 1 one more (D9815, the prologue cinematic), and a review of the functions it first ran three more (D9816, D9817); later play-tests and a save and memory comparison over 28 levels found no further difference (2026-10-19) | [Decompilation plan](docs/decomp-plan.md) |
+| The 64-bit game in Rust | The whole game, its engine and the layer around Windows rewritten in Rust in 16 rounds (2026-12-12 to 2026-12-24), each part compared with the C++ in recorded, repeatable runs; its own Bink movie decoder; since then settings in the game, battles, mods, a save editor and graphics | [Rust port](docs/future/rust-port.md) |
 | Modern port | The fixed and experimental builds also build with clang (warning-clean) and as a 64-bit exe that runs without SummonerFix: pointer fields of the relocated file formats kept 4 bytes (`PTR32`, linked below 2 GB), float expressions evaluated in double as on the x87, Bink movies through FFmpeg, SummonerFix's layers in an in-source host. 45 of 48 levels play as in the original (the same 3 fail in both); saves match within float rounding | [Modern C++ port](docs/future/modern-port.md) |
 | Timeslip's patch (v3) | Hooks QPC/QPF through the import table, adds a virtual-clock speed control and removes the CD check | [Timeslip's patch](docs/patches/timeslip.md) |
 
@@ -128,13 +139,14 @@ Summoner/        Local game install - NOT committed (see .gitignore)
   for the engine Summoner shares with its sequel. Names only; no code was taken.
 - [Dash Faction](https://github.com/rafalh/dash-faction) (Red Faction, the same engine family): a source of names
   for engine structures. Names only; no code was taken.
-- The Independent JPEG Group's libjpeg 6b, which the standalone executable links (this software is based in part
+- The Independent JPEG Group's libjpeg 6b, which the C++ executables link and the Rust game has in part as a port (this software is based in part
   on the work of the Independent JPEG Group).
+- AMD's FidelityFX Super Resolution 1 (MIT), in the Vulkan renderer. All notices: [Credits](docs/credits.md).
 
 ## Legal
 
-This repository contains documentation, our own helper scripts, the SummonerFix source and a C++
-reconstruction of `Sum.exe` (`src/decomp`, written from the disassembly of a retail copy). It does not contain
+This repository contains documentation, our own helper scripts, the SummonerFix source, a C++
+reconstruction of `Sum.exe` (`src/decomp`, written from the disassembly of a retail copy) and the game in Rust that was written from it (`src/rust`). It does not contain
 game files, game executables, extracted game data, compilers or third-party patch binaries.
 
 - The MIT licence in [`LICENSE`](LICENSE) covers our own work: the tools, SummonerFix, the documentation and the

@@ -21,9 +21,8 @@ widescreen (`GameWidth=1366`), shops, looting, and the optional zoom and range s
 confirmed 120 FPS at 1:1 game speed.
 
 {: .important }
-*Updated 2026-12-21:* SummonerFix stays the patch for the original `Sum.exe`. The 64-bit player build has its features in its own
-source, and the owner decided on 2026-12-20 that after the Rust port's switch SummonerFix is incorporated directly into the game's own code
-([The full Rust port](../future/rust-full-port.md)). Whether a separate DLL for the original exe is still kept then is **Unknown**.
+*Updated 2026-12-30:* SummonerFix is the patch for the original `Sum.exe` and stays that, buildable from this repository (owner, 2026-12-24). The [64-bit game](../quickstart.md#step-3-build-and-install-the-64-bit-game-rust) does not use it: its fixes and
+settings are part of that game since 2026-12-25 *(on 2026-12-21 it was still open whether the DLL would be kept)*.
 
 ![The HUD at the left of a 1366-wide game](../assets/screens/widescreen-hud-off.jpg)
 *The original `Sum.exe` with SummonerFix at a game width of 1366, `CenterHud=0`: the interface stays in the left

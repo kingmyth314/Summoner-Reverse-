@@ -20,6 +20,7 @@ mermaid:
   version: "10.9.1"
 
 aux_links:
+  "This project on GitHub": "https://github.com/kingmyth314/Summoner-Reverse-"
   "REA on GitHub": "https://github.com/morluto/rea"
 
 footer_content: "Documentation and original scripts only. No game files or third-party binaries are distributed."

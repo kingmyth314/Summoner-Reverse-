@@ -20,6 +20,7 @@ be pushed to GitHub and published with GitHub Pages at any time.
 | Tool or environment changes | `docs/setup.md` or `docs/tools.md` |
 | A Rust port round | its plan and notes in `src/rust/notes/`, its results in `docs/future/rust-port.md` (one section per round); testing-only changes on the list "Before the switch" in `docs/future/rust-full-port.md` |
 | Headline findings | the table in `docs/index.md` and the root `README.md` |
+| What a player gets | the first section of `README.md` and `docs/index.md`, in plain words; history goes further down or on the linked pages (2026-12-30) |
 
 ## Page rules
 
