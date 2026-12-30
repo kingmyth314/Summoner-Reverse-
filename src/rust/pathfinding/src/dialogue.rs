@@ -1208,9 +1208,22 @@ pub unsafe extern "C" fn rs_dialogue_screen_close() {
     dialogue_cb_interface_set_screen(0, null_mut());
 }
 
+/// Round 22, for history.rs: a topic's text in the player's language.
+pub unsafe fn topic_text(name: *const u8) -> *const u8 {
+    dialogue_cb_localize_topic_name(name)
+}
+/// ... and how many of the box's texts come after the page that is shown (or scrolled to).
+pub unsafe fn unread() -> usize {
+    let t = tb();
+    let b = addr_of!((*t).base);
+    let bottom = font_h().wrapping_mul((*b).lines).wrapping_sub((*b).scroll_target);
+    (0..(*b).count).map(|i| line_at(t, ring((*b).first.wrapping_add(i)))).filter(|&l| (*l).text != 0 && (*l).top >= bottom).count()
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rs_dialogue_show_line(text: *const u8, kind: i32, talker: *mut c_void) {
     count(C_SHOW_LINE);
+    crate::history::line(text, kind);
     add_text(tb(), text, kind, true, talker);
 }
 
@@ -1298,6 +1311,7 @@ pub unsafe extern "C" fn rs_dialogue_load_bitmaps() {
 pub unsafe extern "C" fn rs_dialogue_init(name: *const u8) {
     count(C_INIT);
     strcpy(addr_of_mut!(dialogue_title) as *mut u8, name);
+    crate::history::meet(name); // round 22: [Game] HistoryKey
     box_reset(tb()); // dialogue_text_box.start(): its reset
     dialogue_mode = 1;
     dialogue_topic_box_built = false;

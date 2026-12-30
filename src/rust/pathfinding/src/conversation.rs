@@ -1837,6 +1837,7 @@ mod game {
             let mut line = (*topic).lines;
             while !line.is_null() {
                 let talker = rs_conversation_line_talker(this, line);
+                crate::history::speaker((*line).kind, (*this).speaker); // round 22: [Game] HistoryKey
                 rs_conversation_cb_show_line((*line).text, 0, talker);
                 let mut a = (*line).actions;
                 while !a.is_null() {

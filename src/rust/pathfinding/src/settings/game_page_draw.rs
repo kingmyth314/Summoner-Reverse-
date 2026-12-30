@@ -33,6 +33,10 @@ extern "C" {
     #[link_name = "rs_gr2d_get_font_height"] fn gr_get_font_height(font: i32) -> i32;
 }
 
+/// Round 22: what was said (history.rs).
+#[path = "text_page.rs"]
+pub mod text_page;
+
 type Color = [u8; 4];
 const GREEN: Color = [40, 215, 85, 255];
 const DARK_GREEN: Color = [16, 92, 34, 255];

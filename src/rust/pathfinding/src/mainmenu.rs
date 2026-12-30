@@ -270,6 +270,8 @@ pub unsafe extern "C" fn rs_mainmenu_load_bitmaps() {
 #[no_mangle]
 pub unsafe extern "C" fn rs_mainmenu_init() {
     count(C_INIT);
+    crate::history::forget(); // round 22
+    crate::continue_button::shown();
     mainmenu_mouse_mode = 0;
     mainmenu_pressed_button = -1;
     if play_intro_movies != 0 {
@@ -302,6 +304,9 @@ pub unsafe extern "C" fn rs_mainmenu_frame(key: i32) -> i32 {
     count(C_FRAME);
     for i in 0..NUM_BUTTONS {
         (*button(i)).flags &= !2;
+    }
+    if mainmenu_mouse_mode == 0 && crate::continue_button::frame(key) {
+        return 0; // round 22: [Game] ContinueButton
     }
     match mainmenu_mouse_mode {
         0 => return rs_mainmenu_handle_click(key),
@@ -514,5 +519,6 @@ pub unsafe extern "C" fn rs_mainmenu_draw() {
             }
         }
     }
+    crate::continue_button::draw(); // round 22
 }
 }

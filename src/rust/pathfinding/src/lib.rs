@@ -265,6 +265,9 @@ pub mod loot_names;
 
 // Round 22 (2026-12-30, notes/r22-map.md): [Game] MapNotes.
 pub mod map_notes;
+// Round 22 (2026-12-30, notes/r22-story.md): "Continue" in the main menu; what was said, to read again.
+pub mod continue_button;
+pub mod history;
 
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
