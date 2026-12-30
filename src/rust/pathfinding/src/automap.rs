@@ -834,6 +834,9 @@ unsafe fn update_layer_buttons() {
 
 unsafe fn frame(mut key: i32) -> i32 {
     count(C_FRAME);
+    if crate::map_notes::on() {
+        crate::map_notes::mouse_at(game_mouse_x, game_mouse_y);
+    }
     for i in 0..AUTOMAP_NUM_BUTTONS as i32 {
         (*button(i)).flags &= !2;
     }
@@ -1440,6 +1443,9 @@ unsafe fn draw_map() {
             i += 1;
         }
     }
+    if crate::map_notes::on() {
+        crate::map_notes::draw_over(); // round 22: the text under the mouse and the hint
+    }
     automap_cb_gr_set_clip(cx, cy, cw, ch);
 }
 
@@ -1454,7 +1460,8 @@ unsafe fn draw_notes() {
     };
     let mouse_seen = || {
         let (mut x, mut y) = (0i32, 0i32);
-        mouse_to_map_cell(&mut x, &mut y, game_mouse_x, game_mouse_y) && map_point_revealed(x, y, false)
+        let m = crate::map_notes::mouse();
+        mouse_to_map_cell(&mut x, &mut y, m[0], m[1]) && map_point_revealed(x, y, false)
     };
     let index = |layer: i32| if (0..40).contains(&layer) { layer_map_index(layer) } else { -1 };
     let map = crate::map_notes::Map {

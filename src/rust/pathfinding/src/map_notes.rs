@@ -71,11 +71,15 @@ pub struct Want {
 }
 
 /// Where a text goes around its marker, the best first; each is moved in from the sides of the view.
-fn spots(t: Want, view: Rect) -> [Rect; 4] {
+fn spots(t: Want, view: Rect) -> [Rect; 10] {
     let gap = t.half + 2;
-    let x = (t.x - t.w / 2).min(view[0] + view[2] - t.w).max(view[0]);
+    let across = |x: i32| x.min(view[0] + view[2] - t.w).max(view[0]);
+    let x = across(t.x - t.w / 2);
     let y = (t.y - t.h / 2).min(view[1] + view[3] - t.h).max(view[1]);
-    [[x, t.y - gap - t.h, t.w, t.h], [x, t.y + gap, t.w, t.h], [t.x + gap, y, t.w, t.h], [t.x - gap - t.w, y, t.w, t.h]]
+    let (above, below) = (t.y - gap - t.h, t.y + gap);
+    // to one side of above and below, then a line further off: past the marker of something at the same place
+    let (l, r, off) = (across(t.x + gap - t.w), across(t.x - gap), 26);
+    [[x, above], [x, below], [t.x + gap, y], [t.x - gap - t.w, y], [r, above], [l, above], [r, below], [l, below], [x, below + off], [x, above - off]].map(|p| [p[0], p[1], t.w, t.h])
 }
 
 /// The boxes of the texts, the first the most important: beside its marker, in the view, on no other text and on no marker (`marks`: the others' too). None: no room;
@@ -117,7 +121,7 @@ pub enum Now {
 pub fn hint(now: Now) -> &'static str {
     match now {
         Now::Typing => "Type your note, then Enter",
-        Now::Open => "Click its text to change it, Delete removes it",
+        Now::Open => "Click the text to edit, Delete: remove",
         Now::Adding { room: false, .. } => "No room for more notes",
         Now::Adding { uncovered: false, .. } => "Notes go on places you have seen",
         Now::Adding { .. } => "Click to put a note here",
@@ -137,6 +141,7 @@ mod game {
     use super::*;
     use crate::automap::{Label, V3 as MapPos, AUTOMAP_LABEL_CUSTOM, AUTOMAP_MAX_LABELS};
     use crate::ls_common::defs::*;
+    use crate::lsg;
     use crate::text_size::Scope;
     use core::ffi::{c_char, CStr};
     use core::ptr::{addr_of, addr_of_mut};
@@ -148,8 +153,6 @@ mod game {
     const SAVED: i32 = 0x80;
 
     extern "C" {
-        static game_mouse_x: i32;
-        static game_mouse_y: i32;
         static gr_rect_mode: u32;
         static gr_string_mode: u32;
         static mut savegame_state: u8;
@@ -160,8 +163,8 @@ mod game {
         #[link_name = "rs_gr2d_get_font_height"] fn gr_get_font_height(font: i32) -> i32;
         #[link_name = "rs_ls_core_get_visit_count"] fn visit_count(s: *mut u8, level: i32) -> i32;
         #[link_name = "rs_ls_core_automap_label_count"] fn saved_labels(s: *mut u8) -> i32;
-        #[link_name = "rs_ls_core_level_script_find"] fn level_find(name: *const u8) -> i32;
-        #[link_name = "rs_ls_core_level_format_display_name"] fn level_name(out: *mut u8, level: i32);
+        #[link_name = "rs_ls_core_level_script_find"] fn level_find(name: *const c_char) -> i32;
+        #[link_name = "rs_ls_core_level_format_display_name"] fn level_name(out: *mut c_char, level: i32);
     }
 
     /// What automap.rs hands over: the map as it is drawn now. Places on the map are in pixels of the zoomed picture; the view's own start at `scroll`.
@@ -198,6 +201,18 @@ mod game {
     /// The layer of each exit, looked up once: its place and the level.
     static mut LAYERS: (i32, Vec<([u32; 3], i32)>) = (-1, Vec::new());
 
+    /// The mouse as the map's input had it: in a wide window the game shifts it for the panel then, and not while it draws.
+    static mut MOUSE: [i32; 2] = [-1; 2];
+    /// What goes over the markers and the open label: the box, its margin, the text, its colour, how dark, the text's scale.
+    static mut OVER: Vec<(Rect, i32, Vec<u8>, [i32; 3], i32, f32)> = Vec::new();
+
+    pub unsafe fn mouse_at(x: i32, y: i32) {
+        MOUSE = [x, y];
+    }
+    pub unsafe fn mouse() -> [i32; 2] {
+        MOUSE
+    }
+
     /// The setting, as it was when the map was opened.
     pub fn on() -> bool {
         // SAFETY: read and written on the game's thread only.
@@ -207,6 +222,7 @@ mod game {
         LEVEL = level;
         ON = crate::features::config::ini_int(c"Game".as_ptr(), c"MapNotes".as_ptr(), 0) != 0;
         (*addr_of_mut!(TEXTS)).clear();
+        MOUSE = [-1; 2];
     }
 
     pub unsafe fn on_in(level: i32) -> bool {
@@ -270,7 +286,7 @@ mod game {
             if rd::<i32>(t, LT_ID) != 0 || rd::<u32>(t, LT_FLAGS) & (LEVEL_TRIGGER_MULTI | LEVEL_TRIGGER_SCRIPT_USE) != 0 {
                 continue;
             }
-            let to = level_find(at(t, LT_NAME));
+            let to = level_find(at(t, LT_NAME).cast());
             let path = rp(t, LT_PATH);
             if to < 0 || to == m.level || path.is_null() || visit_count(addr_of_mut!(savegame_state), to) <= 0 {
                 continue;
@@ -292,7 +308,7 @@ mod game {
                 continue;
             }
             let mut name = [0u8; 256];
-            level_name(name.as_mut_ptr(), to);
+            level_name(name.as_mut_ptr().cast(), to);
             let name = plain(CStr::from_ptr(name.as_ptr().cast()).to_bytes()).to_vec();
             if name.is_empty() || known_exit(&found, [mid.x, mid.z], &name) {
                 continue;
@@ -363,7 +379,7 @@ mod game {
         let line = gr_get_font_height(-1);
         let (pad, dot) = (line / 5, (line / 5).max(3));
         let view = [0, 0, m.view[2], m.view[3]];
-        let mouse = [game_mouse_x - m.view[0], game_mouse_y - m.view[1]];
+        let mouse = [MOUSE[0] - m.view[0], MOUSE[1] - m.view[1]];
         let over_view = inside(view, mouse[0], mouse[1]);
         let mut marks = Vec::new();
         let mut wants = Vec::new();
@@ -403,7 +419,7 @@ mod game {
         }
         if !m.typing {
             if let Some((&i, _)) = which.iter().zip(&boxes).rev().find(|(&i, b)| b.is_none() && inside(marks[i], mouse[0], mouse[1])) {
-                text_box(over(wants[i], room), pad, &things[i].text, things[i].colour, 235);
+                (*addr_of_mut!(OVER)).push((over(wants[i], room), pad, things[i].text.clone(), things[i].colour, 235, k));
             }
         }
         let own_open = m.selected >= 0 && m.labels.get(m.selected as usize).is_some_and(|l| l.ty == AUTOMAP_LABEL_CUSTOM);
@@ -418,9 +434,18 @@ mod game {
         };
         let text = hint(now).as_bytes();
         // the longest hint is a little wider than a small view at a large size: then this line is smaller
-        let _smaller = Scope::at(k * ((view[2] - 2 * pad) as f32 / size(text).0.max(1) as f32).min(1.0));
+        let k = k * ((view[2] - 2 * pad) as f32 / size(text).0.max(1) as f32).min(1.0);
+        let _smaller = Scope::at(k);
         let (w, h) = size(text);
-        text_box([(view[2] - w) / 2 - pad, view[3] - h, w + 2 * pad, h], pad, text, [225, 225, 225], 170);
+        (*addr_of_mut!(OVER)).push(([(view[2] - w) / 2 - pad, view[3] - h, w + 2 * pad, h], pad, text.to_vec(), [225, 225, 225], 170, k));
+    }
+
+    /// After the labels: the text of a marker that has no room for it, while the mouse is on it, and the hint.
+    pub unsafe fn draw_over() {
+        for (r, pad, text, colour, dark, k) in core::mem::take(&mut *addr_of_mut!(OVER)) {
+            let _scope = Scope::at(k);
+            text_box(r, pad, &text, colour, dark);
+        }
     }
 
 }

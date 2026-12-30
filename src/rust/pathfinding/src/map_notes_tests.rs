@@ -64,9 +64,11 @@ fn texts_are_beside_their_markers_and_on_nothing_else() {
     let view = VIEWS[2];
     let t = Want { x: 200, y: 200, half: 5, w: 100, h: 20 };
     let m = [195, 195, 11, 11];
-    // above, then below, right, left; then no room
+    // above, then below, right, left; then a line further off; then no room
     let low = Want { h: 12, ..t };
-    assert_eq!(place(&[low; 5], &[m], view), [Some([150, 181, 100, 12]), Some([150, 207, 100, 12]), Some([207, 194, 100, 12]), Some([93, 194, 100, 12]), None]);
+    assert_eq!(place(&[low; 7], &[m], view), [Some([150, 181, 100, 12]), Some([150, 207, 100, 12]), Some([207, 194, 100, 12]), Some([93, 194, 100, 12]), Some([150, 233, 100, 12]), Some([150, 155, 100, 12]), None]);
+    // two at one place with one larger marker over both: a line below it and a line above it
+    assert_eq!(place(&[t, Want { half: 3, ..t }], &[m, [187, 190, 27, 24]], view), [Some([150, 233, 100, 20]), Some([150, 149, 100, 20])]);
     assert_eq!(place(&[t], &[m], view), [Some([150, 173, 100, 20])]);
     assert_eq!(check(&[t], &[m], view), 1);
     // moved in at the edges, none for a marker that is scrolled away
