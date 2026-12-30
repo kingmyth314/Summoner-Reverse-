@@ -49,6 +49,16 @@ static mut FRAME: u32 = 1;
 /// Seconds in which the direction goes most of the way to a new one.
 const PACE: f32 = 0.6;
 
+/// The photo mode (photo/keep.rs) draws frames of its own: what is remembered from frame to frame, to be put back.
+#[derive(Clone, Copy)]
+pub struct Memory([Known; 64], u32);
+pub unsafe fn memory() -> Memory {
+    Memory(KNOWN, FRAME)
+}
+pub unsafe fn remember(m: &Memory) {
+    (KNOWN, FRAME) = (m.0, m.1);
+}
+
 pub unsafe fn frame_end() {
     FRAME = FRAME.wrapping_add(1);
 }

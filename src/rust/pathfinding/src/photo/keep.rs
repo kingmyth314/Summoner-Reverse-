@@ -47,6 +47,7 @@ pub struct Kept {
     parts: Vec<(P, usize)>,
     bytes: Vec<u8>,
     rand: RandState,
+    shadows: crate::real_shadows::Memory,
 }
 
 macro_rules! all {
@@ -124,7 +125,7 @@ impl Kept {
         }
         let mut rand = RandState { holdrand: 0, calls: 0, log_n: 0 };
         repro_rand_get(&mut rand);
-        Kept { parts, bytes, rand }
+        Kept { parts, bytes, rand, shadows: crate::real_shadows::memory() }
     }
     pub unsafe fn put_back(&self) {
         let mut at = 0;
@@ -133,6 +134,7 @@ impl Kept {
             at += n;
         }
         repro_rand_set(&self.rand);
+        crate::real_shadows::remember(&self.shadows);
     }
 }
 
