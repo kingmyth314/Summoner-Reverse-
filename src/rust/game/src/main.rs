@@ -5,6 +5,7 @@
 
 #![no_std]
 #![no_main]
+#![allow(non_upper_case_globals)] // the two names the graphics drivers look for
 #![windows_subsystem = "windows"]
 
 // The game.
@@ -16,6 +17,15 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleA;
 use windows_sys::Win32::System::Threading::{GetStartupInfoA, STARTF_USESHOWWINDOW, STARTUPINFOA};
 
 const SW_SHOWDEFAULT: i32 = 10;
+
+// Read by the graphics drivers in the exe's export table before the game runs: on a computer with two graphics chips, NVIDIA's and AMD's drivers
+// then take the strong one, for OpenGL too (Vulkan asks by itself: vk_pick_gpu). build.rs exports them; tools/rust-game.mjs checks the exe.
+#[used]
+#[no_mangle]
+pub static NvOptimusEnablement: u32 = 1;
+#[used]
+#[no_mangle]
+pub static AmdPowerXpressRequestHighPerformance: u32 = 1;
 
 extern "system" {
     // The game's (main_loop; Sum.exe 0x43e5e0): int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int).

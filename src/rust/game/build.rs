@@ -9,7 +9,9 @@ fn main() {
     // lld's MinGW driver has no --disable-large-address-aware, but passes -Xlink options to its COFF linker.
     for a in ["-Wl,--image-base,0x400000", "-Wl,-Xlink=-largeaddressaware:no", "-Wl,--disable-high-entropy-va",
         // Functions nothing calls stay in: the test tools call many of the original's functions by address (rustc asks for --gc-sections).
-        "-Wl,--no-gc-sections"] {
+        "-Wl,--no-gc-sections",
+        // The two values NVIDIA's and AMD's drivers look for (src/main.rs), as data. -Xlinker, because -Wl would split them at the comma.
+        "-Xlinker", "-Xlink=-export:NvOptimusEnablement,DATA", "-Xlinker", "-Xlink=-export:AmdPowerXpressRequestHighPerformance,DATA"] {
         println!("cargo:rustc-link-arg-bins={a}");
     }
     if let Ok(map) = std::env::var("SUMMONER_MAP") {
