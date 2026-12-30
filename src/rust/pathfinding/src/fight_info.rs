@@ -387,8 +387,9 @@ mod game {
         let (mut b, mut turn) = ([0f32; 3], [0f32; 9]);
         crate::character_instance::rs_ci_get_bone_transform(inst.cast(), b.as_mut_ptr().cast(), turn.as_mut_ptr().cast(), tag);
         let m = (addr_of!((*c).orient) as *const [f32; 9]).read_unaligned();
-        let row = |i: usize| b[0] * m[i] + b[1] * m[i + 1] + b[2] * m[i + 2];
-        [p[0] + row(0), p[1] + row(3) + 0.3, p[2] + row(6)]
+        // out into the world: along the three axes, as rs_ci_get_bone_world_transform does (the game's marker turns the other way)
+        let axis = |i: usize| b[0] * m[i] + b[1] * m[i + 3] + b[2] * m[i + 6];
+        [p[0] + axis(0), p[1] + axis(1) + 0.3, p[2] + axis(2)]
     }
 
     /// Whose bar is drawn: drawn itself, and as near as the original asks for. The one under the mouse has its bar also when unhurt, as in the original.
