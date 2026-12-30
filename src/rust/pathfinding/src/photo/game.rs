@@ -42,7 +42,7 @@ extern "C" {
     static cur_character: P;
     static cur_level_index: i32;
     static gameseq_state_cur: i32;
-    static gameseq_state_pending: i32;
+    static gameseq_state_pending: u8;
     static game_frozen: u8;
     static ui_input_locked: bool;
     static interface_cur_screen: i32;

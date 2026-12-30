@@ -56,6 +56,8 @@ All in repeatable runs with posted keys, wheel and buttons; "visit" = into the m
 - **Fault found on the way (Vulkan).** The brightness and scale passes (`post.rs`) bind no descriptor set: they use what the last draw left. A frame without 2D drawing, or
   a command buffer begun again after a read-back, has none: validation errors, and with 4x antialiasing the device was lost. The mode binds it (`rs_vk_end_frame`).
   Whether the game itself ever ends a frame without 2D drawing after a shadow or shade pass is **Unknown**.
+- **Observed: cost** with the key set but not pressed (palace, OpenGL, no cap, 5 runs each): 1.42 ms a frame without, 1.34 ms with, less than the spread (0.36 ms). Other
+  agents' builds were running, so this says only that no cost was seen.
 - The help fits at 640x480, 1024x768 with `TextSize=150` and `InterfaceScale=133`, 1700x720 (looked at).
 
 ## What looks wrong
