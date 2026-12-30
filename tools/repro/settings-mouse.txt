@@ -45,7 +45,7 @@ capture sm-6
 atframe 840
 click 342 43
 atframe 880
-click 466 234
+click 466 265
 atframe 920
 capture sm-7
 atframe 960
@@ -53,7 +53,7 @@ postmsg 204 2 0
 atframe 1000
 capture sm-8
 atframe 1040
-click 466 234
+click 466 265
 atframe 1080
 postmsg 207 10 0
 atframe 1120

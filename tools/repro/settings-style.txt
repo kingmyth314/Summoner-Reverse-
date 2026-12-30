@@ -148,7 +148,7 @@ postkey Down
 atframe 1268
 postkey Enter
 atframe 1284
-postkey F7
+postkey U
 atframe 1316
 capture ss-8
 atframe 1332
@@ -163,12 +163,12 @@ applysetting
 atframe 1544
 capture ss-10
 atframe 1560
-postkeydown F7
+postkeydown U
 atframe 1592
 capture ss-11
 applysetting
 atframe 1608
-postkeyup F7
+postkeyup U
 atframe 1640
 capture ss-12
 applysetting
