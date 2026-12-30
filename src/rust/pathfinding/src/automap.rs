@@ -706,6 +706,7 @@ unsafe fn load_bitmaps() {
 
 unsafe fn init() {
     count(C_INIT);
+    crate::map_notes::opened();
     show_player_layer();
     automap_mouse_mode = 0;
     automap_pressed_button = -1;
@@ -833,6 +834,9 @@ unsafe fn update_layer_buttons() {
 
 unsafe fn frame(mut key: i32) -> i32 {
     count(C_FRAME);
+    if crate::map_notes::on() {
+        crate::map_notes::mouse_at(game_mouse_x, game_mouse_y);
+    }
     for i in 0..AUTOMAP_NUM_BUTTONS as i32 {
         (*button(i)).flags &= !2;
     }
@@ -921,7 +925,9 @@ unsafe fn handle_click(key: i32) -> i32 {
                 }
                 i += 1;
             }
-            select_label(-1);
+            // round 22, MapNotes: the text of a note that is not open, clicked like its marker
+            let own = if crate::map_notes::on() { crate::map_notes::text_at(game_mouse_x, game_mouse_y, automap_num_labels) } else { None };
+            select_label(own.unwrap_or(-1));
             return key;
         }
         if automap_cb_mouse_was_pressed(1) {
@@ -1161,6 +1167,19 @@ unsafe fn resave(lab: *mut Label) {
     }
 }
 
+/// Round 22, MapNotes: a note left without a text goes away.
+unsafe fn drop_empty_note() {
+    let i = automap_selected_label;
+    if !crate::map_notes::on() || i < 0 || i >= automap_num_labels || (*label(i)).ty != AUTOMAP_LABEL_CUSTOM || (*label(i)).text[0] != 0 {
+        return;
+    }
+    automap_cb_sg_label_remove(cur_level_index, script_index(), label(i));
+    label_delete(i);
+    labels_update_positions();
+    select_label(-1);
+    automap_mouse_mode = 0;
+}
+
 unsafe fn label_text_input(key: i32) -> i32 {
     count(C_LABEL_TEXT_INPUT);
     let mut changed = false;
@@ -1182,6 +1201,7 @@ unsafe fn label_text_input(key: i32) -> i32 {
                 key::ESC | key::ENTER => {
                     resave(lab);
                     automap_mouse_mode = 0;
+                    drop_empty_note();
                     return 0;
                 }
                 key::BACKSPACE => {
@@ -1210,6 +1230,7 @@ unsafe fn label_text_input(key: i32) -> i32 {
         resave(lab);
         automap_label_editing = 0;
         automap_mouse_mode = 5;
+        drop_empty_note();
     }
     0
 }
@@ -1403,6 +1424,9 @@ unsafe fn draw_map() {
                                  gr_bitmap_wrap_mode);
         }
     }
+    if crate::map_notes::on() {
+        draw_notes(); // round 22: under the markers and the open label
+    }
     {
         let map_w = lw_z;
         let map_h = lh_z;
@@ -1418,7 +1442,47 @@ unsafe fn draw_map() {
             i += 1;
         }
     }
+    if crate::map_notes::on() {
+        crate::map_notes::draw_over(); // round 22: the text under the mouse and the hint
+    }
     automap_cb_gr_set_clip(cx, cy, cw, ch);
+}
+
+/// Round 22, MapNotes (map_notes.rs): the names and texts on the map.
+unsafe fn draw_notes() {
+    let n = automap_num_labels.clamp(0, AUTOMAP_MAX_LABELS) as usize;
+    let z = zoom();
+    let on_map = |x: f32, wz: f32| {
+        let (mut mx, mut my) = (0f32, 0f32);
+        world_to_map(&mut mx, &mut my, x, wz);
+        [map_px(automap_layer_w, mx, z), map_px(automap_layer_h, my, z)]
+    };
+    let mouse_seen = || {
+        let (mut x, mut y) = (0i32, 0i32);
+        let m = crate::map_notes::mouse();
+        mouse_to_map_cell(&mut x, &mut y, m[0], m[1]) && map_point_revealed(x, y, false)
+    };
+    let index = |layer: i32| if (0..40).contains(&layer) { layer_map_index(layer) } else { -1 };
+    let map = crate::map_notes::Map {
+        level: cur_level_index,
+        layer: automap_layer,
+        view: [view_pos(0), view_pos(1), view_size(0), view_size(1)],
+        scroll: [automap_scroll_x, automap_scroll_y],
+        upper_left: *addr_of!(automap_upper_left),
+        labels: core::slice::from_raw_parts(label(0), n),
+        spots: core::slice::from_raw_parts(spos(0), n),
+        mark: [automap_label_bm_w / 2, automap_label_bm_h / 2],
+        selected: automap_selected_label,
+        typing: automap_mouse_mode == 4,
+        ctrl: automap_cb_key_is_down(key::LCONTROL) || automap_cb_key_is_down(key::RCONTROL),
+        wrap: res_table(addr_of!(automap_label_wrap_w)),
+        on_map: &on_map,
+        layer_index: &index,
+        cell_seen: &|x, y| Map_mask == 0 || is_cell_revealed(cur_level_index, automap_layer, x, y) != 0,
+        spot_seen: &|p| map_point_revealed(p[0], p[1], true),
+        mouse_seen: &mouse_seen,
+    };
+    crate::map_notes::draw(&map);
 }
 
 unsafe fn draw_label(index: i32) {

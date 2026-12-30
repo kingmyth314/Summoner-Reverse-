@@ -262,6 +262,9 @@ pub static HEALTH_BARS: Setting = ini(key!("Game", "HealthBars"), Kind::Words(&[
     "", "Health bars", "Whose health is shown over the head. Red is an enemy, green your side. Under the mouse: the original.");
 pub static ENEMY_INFO: Setting = ini(key!("Game", "EnemyInfo"), Kind::Switch, "0", Game, Now,
     "", "Enemy's name and effects", "A box: name, level, health and effects of the enemy under the mouse, or the one you attack.");
+/// Read each time the map is opened (map_notes.rs, round 22).
+pub static MAP_NOTES: Setting = ini(key!("Game", "MapNotes"), Kind::Switch, "0", Game, Now,
+    "Names and the text of your notes on the map", "Names and notes on the map", "Shows known exits and traders and all your notes. Ctrl + click on the map writes a note.");
 
 /// Held, it shows names; read once a second (round 20).
 pub static LOOT_KEY: Setting = ini(key!("Game", "LootKey"), Kind::KeyName, "V", Controls, Now,
@@ -408,10 +411,10 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 84] = [
+static SINGLES: [&Setting; 85] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
-    &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &MULTIPLAYER,
+    &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &MULTIPLAYER, &MAP_NOTES,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &TEXT_SIZE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &MIPMAPS, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
@@ -490,7 +493,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 113);
+        assert_eq!(seen.len(), 114);
     }
 
     #[test]

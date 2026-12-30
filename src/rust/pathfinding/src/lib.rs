@@ -263,6 +263,9 @@ pub mod mods;
 pub mod item_compare;
 pub mod loot_names;
 
+// Round 22 (2026-12-30, notes/r22-map.md): [Game] MapNotes.
+pub mod map_notes;
+
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
 
