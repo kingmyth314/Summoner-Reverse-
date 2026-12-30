@@ -57,7 +57,11 @@ Observed over the 44 saves: 18 to 187 textures a level, 0.1 to 4.2 MB more (mean
 
 ### Checks
 
-FINALCHECKS
+- Everything at the original value, against the base exe (77955024): state, pictures (every 20th frame), `GrTrace` and, under OpenGL, `GlTrace` are the same in six scenarios
+  under OpenGL and six under Vulkan (a walk in Masad, the inventory, a fire ring, Azha's cave, camera turns in Liangshan and Khosani). An earlier run of an earlier exe had one differing picture in Azha's cave under
+  OpenGL; its traces were gone before the frame was looked up. Eight pairs of runs since then (base against base, new against new, base against new) were all equal. The cause is **Unknown**.
+- Frame time (Vulkan, Intel Arc 140V, 3 runs each, no frame cap): Khosani 1.995 ms off, 1.998 on; Liangshan 1.21 off, 1.33 on, less than the spread of the runs (0.28).
+  Builds of other lanes ran at the same time, so these numbers are **not reliable**; a quiet measurement is still to be done.
 
 - Live: switched on by command at frame 100 against on from the start, and the same for off: 0 pixels differ at three later frames, both renderers. By keys on the settings page
   (F2, Tab, Down, Right, Save): the setting is in use at once. The row fits at 640x480.
@@ -89,6 +93,7 @@ With the setting on, these objects are drawn right after the shading pass instea
 lichen lying a little above the rock gave hard patches before).
 
 Observed, Azha's cave, 1490 glowing pixels, mean brightness: 107.5 without the setting, 99.8 with it before, 104.6 now. What is left is the blue ring under the hero, which counts as part of the ground and is shaded with it; the plants are
-unchanged. Validation: 0 messages, with Antialiasing=4 and RenderScale=0.5 too.
+unchanged. Validation: 0 messages, with Antialiasing=4 and RenderScale=0.5 too. Together with `Shadows=Real` tested on the
+Wolong docks (also RenderScale=2): only the lamps differ from the base exe, the shadows are the same, 0 messages.
 
 Not recognised: glow painted into a lit texture, if there is any (none was seen).
