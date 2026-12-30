@@ -115,6 +115,8 @@ pub fn message(bad: &[(&'static str, State)]) -> Option<(String, bool)> {
     let can_go_on = !bad.iter().any(|b| NEEDED_FIRST.contains(&b.0));
     if can_go_on {
         t.push_str(" Without them the game stops or lacks things while you play.\n\nStart the game anyway?");
+    } else {
+        t.push_str(" The game cannot start without them.");
     }
     Some((t, can_go_on))
 }
@@ -208,7 +210,7 @@ mod tests {
         let (t, go) = message(&all).unwrap();
         assert!(!go && t.contains("needs an installed Summoner") && !t.contains("anyway"));
         let (t, go) = message(&[("tables.vpp", State::Missing), ("chars.vpp", State::Damaged(1, 2))]).unwrap();
-        assert!(!go && t.contains("\nMissing: tables.vpp\n") && t.contains("in part: chars.vpp\n") && !t.contains("anyway"));
+        assert!(!go && t.contains("\nMissing: tables.vpp\n") && t.contains("in part: chars.vpp\n") && t.ends_with("cannot start without them."));
         let (t, go) = message(&[("levelm.vpp", State::Missing), ("levelt.vpp", State::Missing), ("music.vpp", State::Closed)]).unwrap();
         assert!(go && t.contains("Missing: levelm.vpp, levelt.vpp\n") && t.contains("read them: music.vpp\n") && t.ends_with("Start the game anyway?"));
     }
