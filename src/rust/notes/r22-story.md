@@ -40,3 +40,30 @@
   editor, over a message box or the tutorial, nor in a battle. It pauses the game as the settings pages do (`game_pause`, only when it is not paused already), so the conversation's
   timers and voices stop with it. Lines the conversation box has not come to yet are left out (`dialogue::unread`).
 - **Keys:** arrows, Page Up and Down, Home, End, the wheel, the scroll bar; the key itself, Esc, Enter, Space or Close close it. It opens at the newest line.
+
+## Evidence (2026-12-30, Observed unless said; Intel Arc 140V)
+
+- **Unit tests:** the crate's 510 pass, 10 of them new. 14 faults planted one at a time in copies of the two files (a limit gone, the empty heading kept, colours lost over a cut, too wide rows,
+  scrolling below 0, unread lines shown, the button over the figure, a letter off its picture, names swapped, too long dots, the oldest file first, and each of the
+  three checks of `sound` off) were all caught. Two of them were not at first; the test with one wrong byte was added for them.
+- **Off is the game before.** Exe of `5e29dc31` against this one, both keys at their defaults: main menu (`mainmenu-screen`, 900 frames), `conversation-merden` (3,600), `r18-k293-long-conversation` (6,000),
+  `writer-saveload-mainmenu-v2` (2,400): state, file, picture (every 60th frame) and renderer traces identical. The OpenGL traces are identical except for one deletion more or less in
+  frame 1 of two of them; the old exe alone gives both forms of that frame.
+- **On, not opened:** `conversation-merden` with both keys set gives the state, file, picture and renderer traces of the run without them.
+- **Opened in a conversation:** open from frame 950 to 1250 of a talk with Merden, against the same input without it: nothing moves in the 300 frames (the random state included), and
+  each of the 1,741 frames after is that of the other run 300 frames before (all state columns; only the clock of the wall differs).
+- **Continue, by posted click and key C:** own save, quicksave and autosave each as the newest load their own level; an empty file, one of 300 bytes, one with a wrong header, one cut at
+  120,000 bytes and one with zeros from 0x8000 on, each newer than the good one, are passed over; only damaged ones or no save: no button, C and the click do nothing; off: the same. Pressed and let go elsewhere, or
+  pressed elsewhere and let go on it: nothing. L, Esc and Options work as before. Turned on in the file while the menu shows: the button comes within a second.
+- **The history, by posted keys and mouse:** every scroll key, the wheel, the bar and all five ways to close it; Zhimin's long talk (118 lines in the tables); while the box still says "More", the lines behind it are not in
+  the page, after the next click they are; kept over a change of level; empty after
+  a load and after the main menu; does not open in the main menu; a click and a movement key do not move the party while it is open.
+- **Sizes looked at:** 640x480, 1024x768, 1366x768, 1920x1080; `TextSize=150` at 640x480 and 1366x768; `InterfaceScale=133` alone and with `TextSize=150`. Vulkan with the validation layer: 0 messages, at `Antialiasing=4`,
+  `RenderScale` 0.5 and 2, and a 1024x768 picture in a 1300x700 window.
+
+## Weak points, and what was not checked
+
+- At `TextSize=150` a long save name under the button is cut after a few letters.
+- The hint "Arrows or the wheel" and the page's texts are English, as the settings pages' are.
+- Continue looks at the 32 newest saves the Load screen lists.
+- Not tried: a conversation with a member of the party speaking for the group, the German and French texts, a save the player has open in another program, real voices by ear.
