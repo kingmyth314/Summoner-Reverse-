@@ -3,3 +3,6 @@
 //!
 //! record.rs and tables.rs make a `Book` from the running game, guide.rs makes the entries from it, page.rs shows them.
 pub mod model;
+pub mod guide;
+pub mod hints;
+pub mod subjects;
