@@ -808,6 +808,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_frame(key: i32) -> i32 {
         (*jbtn(i)).flags &= !2;
     }
     match journal_mouse_mode {
+        0 if crate::encyclopedia::page::journal_frame() => {} // round 23: the mouse is on the encyclopedia's button
         0 => return rs_side_screens_journal_handle_click(key),
         1 => {
             rs_side_screens_journal_update_buttons();
@@ -1224,6 +1225,7 @@ pub unsafe extern "C" fn rs_side_screens_journal_draw() {
         rs_side_screens_journal_draw_list_scrollbar(i);
     }
     rs_side_screens_journal_draw_desc_scrollbar();
+    crate::encyclopedia::page::journal_draw(); // round 23: [Game] Encyclopedia
 }
 
 /// 0x41ba60 journal_draw_quest_list: rows before the scroll position are counted but not drawn; the loop ends once both

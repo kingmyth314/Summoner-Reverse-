@@ -488,6 +488,7 @@ pub extern "C" fn keys_msg_handler(msg: u32, wp: usize, lp: isize) {
             }
             run_console_key(scan);
             crate::history::key_down(scan); // [Game] HistoryKey (round 22)
+            crate::encyclopedia::page::key_down(scan); // [Game] EncyclopediaKey (round 23)
             host_keys_c_cheat_key(scan); // [Cheats] GoldKey, SkillPointKey (experimental/cheats.cpp)
         }
         match msg {

@@ -36,6 +36,9 @@ extern "C" {
 /// Round 22: what was said (history.rs).
 #[path = "text_page.rs"]
 pub mod text_page;
+/// Round 23: the encyclopedia (encyclopedia/page.rs).
+#[path = "../encyclopedia/draw.rs"]
+pub mod book_page;
 
 type Color = [u8; 4];
 const GREEN: Color = [40, 215, 85, 255];
