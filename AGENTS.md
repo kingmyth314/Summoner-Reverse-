@@ -58,7 +58,8 @@ sets the original's never-written reads as the Rust does: compare the Rust with 
 
 Rules for the Rust game (each cost a failed round once):
 - A change must not change how the game plays: replay the scenarios it touches and judge them with `tools/golden-diff.mjs` against the golden traces
-  (outside the repository; docs/tools.md).
+  (outside the repository; docs/tools.md): `golden-2026-12-30` (the Rust exe of round 21), or the C++ reference `golden-2026-12-23`, where text differs since round 21. Replay a run that
+  differs three times on both exes first: a held camera key can end some frames later on a busy computer (2026-12-30).
 - A static that is read as an array with SSE needs `#[repr(C, align(16))]`. Plant a fault in the source, not in the exe: inlined bodies never run a patched copy.
 - Not in it, by the owner's decision: network multiplayer (its menu entry is the battle mode, `skirmish/`, since round 19; `[Debug] OldMultiplayer=1` keeps the old message for the recorded scenarios), Direct3D and Glide (`Renderer=Direct3D` starts OpenGL).
 - Until 2026-12-24 each module ran beside its C++ (`--rust`, `--rust-check`, `--retire`, the `RUST_*` defines, `[Debug] RustHost`): the tag

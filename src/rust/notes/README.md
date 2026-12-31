@@ -15,7 +15,7 @@
 | 19 | 2026-12-25/26 | settings in the game, battles, friendly fire | `round19-plan.md` | `r19-settings`, `r19-pages`, `r19-live`, `r19-battle`, `r19-skirmish`, `r19-setup` |
 | 20 | 2026-12-26 | quicksaves, item comparison, loot key, mods, save editor, the editor's undo | `round20-plan.md` | `r20-saves`, `r20-items`, `r20-mods`, `r20-savecore`, `r20-saveedit`, `r20-editor` |
 | 21 | 2026-12-29 | graphics and text | `round21-plan.md` | `r21-filter`, `r21-interface`, `r21-text`, `r21-light`, `r21-shadows`, `r21-summon-crash` |
-| 22 | started 2026-12-30 | switches, comfort, picture | `round22-plan.md` | `r22-*`, as the lanes finish |
+| 22 | 2026-12-30 | switches, comfort, picture | `round22-plan.md` | `r22-*` |
 
 # The parallel port, from round 1 (2026-12-13)
 

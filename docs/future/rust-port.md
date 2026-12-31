@@ -2703,3 +2703,43 @@ Six agents, each in its own part; the lead merged and checked. Plan: `src/rust/n
 | filter, light, shadows and shading together, palace, `Antialiasing=4` | 1.54 | 4.52 |
 
 **Not tested:** other graphics chips, exclusive full screen, a real 21:9 or 4K monitor, a real mouse, the texture pack's letters with larger text.
+
+## Round 22, switches, comfort and picture (2026-12-30)
+
+The owner asked for new ideas and for a switch for every one of them. Eight agents built, one audited the documentation; the lead merged and checked. Plan: `src/rust/notes/round22-plan.md`; notes `r22-*.md` beside it. Every new setting is off by default.
+
+- **Switches that act at once:** `PixelLight`, `Shadows`, `AmbientShade` and (Vulkan) `AnisotropicFilter` no longer need a restart. A row "Graphics style" sets all six picture settings together, and `CompareKey` shows the original look while it is held.
+- **Picture:** `Glow` around fire, spells and lamps; `Mipmaps` for distant patterns; two weaknesses of round 21 repaired, the edge on blades and the dimmed plants ([how](vulkan-renderer.md#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)).
+- **Comfort:** `ContinueButton`, `HistoryKey`, `HealthBars`, `EnemyInfo`, `MapNotes`, `PhotoKey` ([what each does](../rust-game-fixes.md#new-in-round-22-switches-comfort-and-picture)).
+- **Other computers:** `-report`, `-speedtest`, `GraphicsCard`, the request for the strong chip, and a window that names missing or cut game files ([Reproduce and play](../quickstart.md#moving-it-to-another-computer)).
+- **Found in the original:** it has notes on the map that it never explains ([Interface](../sum-exe/interface.md#health-bars-and-notes-on-the-map)).
+
+**Checks (Observed, 2026-12-30), all parts in one exe:**
+- 570 crate tests; `check.mjs --no-sweep` 0 errors. No C++ changed, so the sweep was not run.
+- **A new reference.** Since the letters' fix of round 21 every picture trace with text differs from the C++ reference and could hide a new fault. So each scenario was played on the exe of round 21 and on this one, one after the other, everything on the original value:
+  - *OpenGL, 421 scenarios:* 365 equal at once, 56 marked. Most marks are the known harmless kinds: never-written bytes in the table image (`pf_grid`, `doors`), the real mouse's place, one single picture cell. In nine the game state itself differed, from the camera's angle on.
+    Played three times more on both exes, the six new runs of each of the nine were equal to one another: one of the two first runs had gone astray (five times the old exe's, four times the new one's), in the cases read each time while a held key was turning the camera. That the hold ended some frames later on the busy computer is **Inferred**.
+    `items-popup` stops at another frame each time, as before; every whole frame that two runs share is equal. `phoenix-dive` reads its files in one of two orders on both exes.
+  - *Vulkan, 30 scenarios:* 0 validation messages; nothing differs but addresses, clocks and window handles, and once one picture, equal in six replays.
+  - *Script editor, 14 scenarios:* all equal, and so are the files it wrote.
+  - *Saves:* three saves through this exe, the C++ build and `Sum.exe` in every direction: all load.
+  - The runs of round 21's exe are kept as the new reference `golden-2026-12-30` ([tools](../tools.md#round-15-step-0-the-golden-traces-golden-added-2026-12-23)); seven of them were replaced by a replay, because the first run was the odd one.
+- The parts together: six picture settings switched on and off while playing, in both renderers, in one step, one by one (about 60 changes a run) and by the compare key, with a changed window and refused changes between: state traces equal, 0 validation messages. Against runs started with the same settings
+  the pictures are equal but for three harmless leftovers: shadows switched on (5 pixels by 1 of 255), filter and small copies switched off together under OpenGL (97 pixels by at most 3, cause **Unknown**), the control bar's sundial after many changes (at most 17 of 255, not to be seen).
+- The photo mode with every picture setting on: 660 pictures and the state trace as without the visit, in both renderers.
+
+**Cost** (Observed 2026-12-30, Intel Arc 140V, 2560x1440 borderless, `tools/frame-time.mjs`, three runs each way, nothing else running; Vulkan with `Antialiasing=4`, OpenGL without; each alone, the other picture settings on the original):
+
+| Setting, scene | off, ms a frame | on |
+|---|---|---|
+| `Glow`, seven walls of fire in the palace, Vulkan | 2.07 | 3.26 |
+| the same, the quiet palace | 1.99 | 3.05 |
+| `PixelLight`, the walls of fire, Vulkan | 2.19 | 3.20 |
+| `AmbientShade`, palace, Vulkan | 2.03 | 3.92 |
+| `Mipmaps`, palace, both renderers | | not measurable |
+| `HealthBars=All` (both renderers), `EnemyInfo` (OpenGL), the Undead Rider | | not measurable |
+| `MapNotes`, palace, OpenGL, the map closed | | not measurable |
+| all six picture settings together, palace, Vulkan | 1.99 | 6.64 (about 150 frames a second) |
+| the same under OpenGL, where only the filter and the small copies act | 1.05 | 1.16 (within the spread) |
+
+**Not tested:** a real mouse in the photo mode, NVIDIA and AMD, a computer with two graphics chips, Windows 10, exclusive full screen, a real 21:9 or 4K monitor.

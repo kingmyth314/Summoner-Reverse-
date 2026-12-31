@@ -447,7 +447,7 @@ llvm-mingw. No C++ is compiled. Needs `cargo` and `CLANG_DIR` ([Reproduce and pl
 | Command | Output |
 |---|---|
 | `node tools/rust-game.mjs [--name NAME]` | `build/rust/NAME.exe` and its map (default `Summoner-x64`); also `NAME.addr`, the table of Sum.exe addresses that agent commands need, when `build/hybrid-all/hybrid-addrs.txt` exists. A player needs only the exe |
-| `node tools/rust-game.mjs --test` | the unit tests of `src/rust/pathfinding` (500 on 2026-12-29) |
+| `node tools/rust-game.mjs --test` | the unit tests of `src/rust/pathfinding` (570 on 2026-12-30) |
 
 Helpers: `tools/rust-build.mjs` (finds cargo), `tools/addr-table.mjs` (writes the `.addr` table, for this tool and `link-build.mjs`), `tools/rust-shaders.mjs` (rewrites the Vulkan shaders' compiled words in
 `src/rust/pathfinding/src/host_ffi/` after a shader change; the only step that needs the Vulkan SDK; since 2026-12-29 also the Rust game's own shaders, `src/rust/pathfinding/shaders/` into `host_ffi/shaders/`; `--check` compares without writing), `tools/rust-names.tsv` (the original
@@ -644,6 +644,11 @@ repository (traces and an exe are never committed); its `README.txt` lists the f
 `repro-run --vkvalidate`) or `editor` (the 14 editor scenarios, with `out/`: the files the editor wrote), and suffix is the batch's file
 name after `<kind>-<scenario>.` (`txt`, `txt.pix.txt`, `txt.gl.txt`, `screen.txt`, `host.txt`, `movie.txt` ...); a scenario counts as
 stored only with its `manifest.tsv` (size and sha256 of each file) and `.stored`, written after every file was read back.
+
+*Since 2026-12-30 there is a second reference, `golden-2026-12-30`:* the Rust exe of round 21 (5e29dc31) with `AnisotropicFilter=0`, `Shadows=Original`,
+`QuicksaveSlots=1`, `ItemComparison=0` and `LootKey=none`. Since round 21's repair of the letters every picture trace with text differs from the C++ reference, so a new fault
+could hide there; judge a new version against this one. It holds all 421 OpenGL scenarios, the 30 of Vulkan and the 14 of the editor. A run can still go astray once: the camera turns
+a little further when a held direction key (`postkey Left 90`) ends some frames later on a busy computer. Replay a scenario that differs three times on both exes before looking for a fault.
 
 | Tool | What |
 |---|---|

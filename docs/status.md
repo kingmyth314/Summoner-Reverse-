@@ -13,8 +13,9 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 ## In short
 
 - **The game to play is `Summoner-x64.exe`**, all in Rust since 2026-12-24. It plays the recorded scenarios as the C++ reference does, and saves go both ways between it and the original.
-- **Since then** (rounds 17 to 21, 2026-12-25 to 2026-12-29): settings inside the game, the script editor for players, more bug fixes, battles against the computer, three quicksaves in turn, item comparison, mods,
-  a save editor in the game, sharper surfaces, larger interface and text, light and shadows.
+- **Since then** (rounds 17 to 22, 2026-12-25 to 2026-12-30): settings inside the game, the script editor for players, more bug fixes, battles against the computer, three quicksaves in turn, item comparison, mods,
+  a save editor in the game, sharper surfaces, larger interface and text, light and shadows; health bars, notes on the map, a photo mode, a conversation history, a glow,
+  and picture settings that act at once ([round 22](rust-game-fixes.md#new-in-round-22-switches-comfort-and-picture)).
 - **There is no release:** whoever wants to play builds it ([step 3](quickstart.md#step-3-build-and-install-the-64-bit-game-rust)).
 - **Not tested:** a real controller, Windows 10, other graphics chips than the test computer's Intel Arc, a person playing the story from start to end in this version.
 
@@ -22,7 +23,7 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 
 | Build | Command | Output | Passes | Open |
 |---|---|---|---|---|
-| **The 64-bit game (Rust)**, the player build | `node tools/rust-game.mjs` | `Summoner-x64.exe` | no C++, no extra DLLs, no SummonerFix; OpenGL and Vulkan; 71 bugs of the original always fixed, and the script editor's 17 ([list](rust-game-fixes.md)); 421 recorded scenarios on OpenGL and 30 on Vulkan against the C++ reference, the differences explained ([round 21](future/rust-port.md#round-21-graphics-and-text-2026-12-29)); 500 unit tests (2026-12-29) | the list "Not tested" above; network multiplayer is not part of it |
+| **The 64-bit game (Rust)**, the player build | `node tools/rust-game.mjs` | `Summoner-x64.exe` | no C++, no extra DLLs, no SummonerFix; OpenGL and Vulkan; 71 bugs of the original always fixed, and the script editor's 17 ([list](rust-game-fixes.md)); 421 recorded scenarios on OpenGL and 30 on Vulkan against the C++ reference, the differences explained ([round 21](future/rust-port.md#round-21-graphics-and-text-2026-12-29)), and since round 22 against the exe of round 21 ([round 22](future/rust-port.md#round-22-switches-comfort-and-picture-2026-12-30)); 570 unit tests (2026-12-30) | the list "Not tested" above; network multiplayer is not part of it |
 | Byte-match reference | `node tools/vc6-sweep.mjs --check src/decomp/vc6-matches.txt` (VC6 SP5) | a report | 5,618 of 5,926 compiled functions give Sum.exe's bytes; 7,725 functions decompiled in all | the 305 that differ are listed per unit in the sweep's report ([plan](decomp-plan.md)) |
 | Shipped (VC6) | `link-build --config shipped` | `Sum-rebuilt.exe` | plays the game; save and memory comparison over 28 levels | none known |
 | Fixed (VC6) | `link-build --config fixed` | `Sum-fixed.exe` | 61 bugs fixed in the source, each with its `[Fixes]` key, and 9 feature keys (2026-12-21, `Sum-fixed.fixes`) | separate runs with and without most fixes; a real controller ([fixed build](fixed-build.md)) |
@@ -30,7 +31,7 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 | 32-bit clang | `--compiler clang` | `*-clang.exe` | plays; warning-clean except 6 known | test timing only ([modern port](future/modern-port.md)) |
 | 64-bit C++ (the player build until 2026-12-24) | `--config experimental --compiler clang --arch x64` | `Sum-exp-clang-x64.exe` | the reference of the Rust game; runs without SummonerFix; movies through FFmpeg; 45 of 48 levels as the original (the same 3 fail there); saves match within float rounding | a real controller |
 
-**The Vulkan renderer** (`[Display] Renderer=Vulkan`) is in both 64-bit builds; in the C++ one it needs `VULKAN_SDK` at build time. In the C++ build all 48 levels of the long test run as under OpenGL, with 0 validation errors (2026-10-27); the Rust game plays 30 recorded scenarios under it (2026-12-29).
+**The Vulkan renderer** (`[Display] Renderer=Vulkan`) is in both 64-bit builds; in the C++ one it needs `VULKAN_SDK` at build time. In the C++ build all 48 levels of the long test run as under OpenGL, with 0 validation errors (2026-10-27); the Rust game plays 30 recorded scenarios under it (2026-12-30).
 Open: variable refresh did not engage over HDMI on the test computer and is untested over DisplayPort ([Vulkan renderer](future/vulkan-renderer.md)).
 
 ## Other parts
@@ -51,8 +52,8 @@ Open: variable refresh did not engage over HDMI on the test computer and is unte
 
 ## Next
 
-1. **Round 22, started 2026-12-30:** switches for the graphics that act at once, comfort, picture ([plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round22-plan.md)). Nothing of it is in the game yet.
-2. **After it:** how the game plays (23), sound (24), Linux and Steam Deck (25); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
+1. **Round 23, planned:** how the game plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders.
+2. **After it:** sound (24), Linux and Steam Deck (25); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
 
 Done from the older lists: SummonerFix's fixes and settings are part of the 64-bit game, and the script editor is a setting (both 2026-12-25); the settings are pages in the game (2026-12-25).
 The older list itself, the review of 2026-11-10: [Roadmap](roadmap.md#what-is-left-review-of-2026-11-10).

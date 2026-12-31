@@ -25,3 +25,6 @@ Ideas 14 to 22 of `ideas-2026-12-30.md`. The owner asked for new ideas and to st
 
 ## After the merge
 **look**'s "Everything" takes in Mipmaps and Glow. Then the checks of round 21: unit tests, `check.mjs`, the recorded scenarios with everything on the original value, saves, editor, frame times, pictures.
+
+## Result (2026-12-30)
+All eight lanes and the audit are merged, every new setting starts on the original. Checks, cost and what was not tested: `docs/future/rust-port.md`, "Round 22". The owner chooses the defaults from pictures.
