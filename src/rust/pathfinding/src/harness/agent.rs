@@ -1319,6 +1319,12 @@ pub unsafe fn run_line(line: *mut u8) {
         if !run_sync(saveedit_body, line.as_mut_ptr() as *mut c_void) {
             out!("saveedit: no window");
         }
+    } else if is(cs!("book")) {
+        let mut line = [0u8; 256];
+        join_words(line.as_mut_ptr(), 256, &argv[..argc], 1);
+        if !run_sync(book_body, line.as_mut_ptr() as *mut c_void) {
+            out!("book: no window");
+        }
     } else if is(cs!("quit")) {
         super::trace::flush();
         harness_set_state(3);
@@ -1371,6 +1377,22 @@ unsafe extern "C" fn saveedit_body(line: *mut c_void) {
     crate::save_screen::screen::command(&line, &mut |text| {
         let text = alloc::format!("{text}\0");
         out!("%s", text.as_ptr());
+    });
+}
+/// book [list|tables]: what the encyclopedia holds (crate::encyclopedia::record, round 23).
+unsafe extern "C" fn book_body(line: *mut c_void) {
+    let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
+    crate::encyclopedia::record::command(&line, &mut |text| {
+        let text = alloc::format!("{text}\0");
+        out!("%s", text.as_ptr());
+    }, &mut |list| {
+        let mut path = [0u8; MAX_PATH];
+        path_of(&mut path, cs!("book.txt"));
+        let f = fopen(path.as_ptr() as *const c_char, cs!("wb"));
+        if !f.is_null() {
+            fwrite(list.as_ptr() as *const c_void, 1, list.len(), f);
+            fclose(f);
+        }
     });
 }
 unsafe extern "C" fn teleport_body_c(a: *mut c_void) {

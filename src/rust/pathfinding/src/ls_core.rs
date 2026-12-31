@@ -1585,6 +1585,9 @@ unsafe fn set_quest_bit(s: *mut Savegame, q: i32, value: bool) {
     let p = (*s).quest_flags.data.offset((q / 8) as isize);
     // `1 << bit` as a byte: a negative quest's bit % 8 is negative, a shift the C++ makes with cl & 31.
     let m = (1u32.wrapping_shl((q % 8) as u32)) as u8;
+    if !value && *p & m != 0 {
+        crate::encyclopedia::record::quest_left(s, q); // round 23: [Game] Encyclopedia
+    }
     if value {
         *p |= m;
     } else {

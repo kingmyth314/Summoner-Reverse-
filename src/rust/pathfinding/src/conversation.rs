@@ -1011,6 +1011,8 @@ mod game {
     pub unsafe extern "C" fn rs_conversation_save_topics(this: *mut Conversation) {
         count(C_SAVE_TOPICS);
         let (level, slot) = ((*this).level, (*this).slot);
+        // round 23: once spoken stays spoken, also where a speaker's bits go to another script of the level
+        let keep = crate::encyclopedia::record::on();
         let mut s = (*this).speakers;
         while !s.is_null() {
             let persistent = ((*s).flags >> 4) & 1 != 0;
@@ -1018,10 +1020,30 @@ mod game {
             let mut t = (*s).topics;
             while !t.is_null() {
                 let f = (*t).flags;
-                rs_conversation_cb_sg_set_topic_bit(level, slot, (*s).name, (*t).name, 0, f & T_FLAG0 != 0, persistent);
+                if f & T_FLAG0 != 0 || !keep {
+                    rs_conversation_cb_sg_set_topic_bit(level, slot, (*s).name, (*t).name, 0, f & T_FLAG0 != 0, persistent);
+                }
                 rs_conversation_cb_sg_set_topic_bit(level, slot, (*s).name, (*t).name, 1, (*t).flags & T_INITIAL != 0, persistent);
                 rs_conversation_cb_sg_set_topic_bit(level, slot, (*s).name, (*t).name, 2, (*t).flags & T_HIDDEN != 0, persistent);
                 rs_conversation_cb_sg_set_topic_bit(level, slot, (*s).name, (*t).name, 3, (*s).greeting == t, persistent);
+                t = (*t).next;
+            }
+            s = (*s).next;
+        }
+    }
+
+    /// Round 23 (encyclopedia/record.rs): the running conversations, if they are this script's: speaker, important, topic, the topic's flags.
+    pub unsafe fn running(level: i32, slot: i32, f: &mut dyn FnMut(&[u8], bool, &[u8], u32)) {
+        let db = addr_of!(conversation_db);
+        if ((*db).level, (*db).slot) != (level, slot) {
+            return;
+        }
+        let name = |p: *const c_char| core::ffi::CStr::from_ptr(p).to_bytes();
+        let mut s = (*db).speakers;
+        while !s.is_null() {
+            let mut t = (*s).topics;
+            while !t.is_null() {
+                f(name((*s).name), (*s).flags & CF_IMPORTANT != 0, name((*t).name), (*t).flags);
                 t = (*t).next;
             }
             s = (*s).next;
@@ -1826,6 +1848,9 @@ mod game {
     #[no_mangle]
     pub unsafe extern "C" fn rs_conversation_select_topic(this: *mut Controller, topic: *mut Topic) {
         count(C_SELECT_TOPIC);
+        if !topic.is_null() {
+            crate::encyclopedia::record::spoken(addr_of_mut!((*topic).flags)); // round 23: [Game] Encyclopedia
+        }
         if topic.is_null() || ((*topic).lines.is_null() && (tbit(&*topic, T_FAREWELL) || tbit(&*topic, T_SHOP))) {
             rs_conversation_end(this);
             return;
