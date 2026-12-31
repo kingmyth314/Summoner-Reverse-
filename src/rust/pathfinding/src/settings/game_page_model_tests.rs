@@ -40,7 +40,7 @@ fn the_graphics_style() {
     assert_eq!((m.text(Row::Style), m.row_changed(Row::Style)), ("Recommended".into(), false));
     m.change(Row::Style, -1);
     assert_eq!((m.text(Row::Style), m.row_changed(Row::Style)), ("Original".into(), true));
-    assert_eq!(changes(&m), [("Display.AnisotropicFilter", "0"), ("Display.Shadows", "Original")].map(|c| (c.0.into(), c.1.into())));
+    assert_eq!(changes(&m), [("Display.AnisotropicFilter", "0"), ("Display.Mipmaps", "0"), ("Display.Shadows", "Original")].map(|c| (c.0.into(), c.1.into())));
     m.change(Row::Style, -1);
     assert_eq!((m.text(Row::Style), m.text(Row::Set(&t::PIXEL_LIGHT))), ("Everything".into(), "On".into()));
     m.change(Row::Set(&t::SHADOWS), -1); // Off
@@ -56,7 +56,7 @@ fn the_graphics_style() {
     // nothing of it needs a question or, where live.rs takes it, a restart
     m.change(Row::Style, 1);
     let p = plan(m.ini_changes(), &|_, _| true, &|_| false);
-    assert_eq!((p.quiet.len(), p.live.len(), p.pending.len(), p.restart), (4, 0, 0, false));
+    assert_eq!((p.quiet.len(), p.live.len(), p.pending.len(), p.restart), (3, 0, 0, false));
 }
 
 /// With mods off the pages are the six they were.

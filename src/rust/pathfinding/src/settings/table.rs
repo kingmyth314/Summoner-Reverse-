@@ -190,7 +190,7 @@ pub static ANTIALIASING: Setting = ini(key!("Display", "Antialiasing"), Kind::Nu
 pub static ANISOTROPIC_FILTER: Setting = ini(key!("Display", "AnisotropicFilter"), Kind::Numbers(&[("0", "Off"), ("2", "2x"), ("4", "4x"), ("8", "8x"), ("16", "16x")]), "16", Display, Now,
     "", "Sharper slanted surfaces", "Anisotropic filtering: floors and walls stay sharp into the distance. Off is the original look.");
 /// mipmaps.rs (round 22).
-pub static MIPMAPS: Setting = ini(key!("Display", "Mipmaps"), Kind::Switch, "0", Display, Now,
+pub static MIPMAPS: Setting = ini(key!("Display", "Mipmaps"), Kind::Switch, "1", Display, Now,
     "", "Calm distant textures", "Fine lines and patterns such as twigs, rails and clothes flicker less in the distance. Off is the original look.");
 pub static RENDER_SCALE: Setting = ini(key!("Display", "RenderScale"),
     Kind::Numbers(&[("1", "1 (native)"), ("0.77", "0.77 (FSR 1 Ultra Quality)"), ("0.67", "0.67 (FSR 1 Quality)"), ("0.59", "0.59 (FSR 1 Balanced)"),
@@ -263,7 +263,7 @@ pub static HEALTH_BARS: Setting = ini(key!("Game", "HealthBars"), Kind::Words(&[
 pub static ENEMY_INFO: Setting = ini(key!("Game", "EnemyInfo"), Kind::Switch, "0", Game, Now,
     "", "Enemy's name and effects", "A box: name, level, health and effects of the enemy under the mouse, or the one you attack.");
 /// Read each time the map is opened (map_notes.rs, round 22).
-pub static MAP_NOTES: Setting = ini(key!("Game", "MapNotes"), Kind::Switch, "0", Game, Now,
+pub static MAP_NOTES: Setting = ini(key!("Game", "MapNotes"), Kind::Switch, "1", Game, Now,
     "Names and the text of your notes on the map", "Names and notes on the map", "Shows known exits and traders and all your notes. Ctrl + click on the map writes a note.");
 
 /// Held, it shows names; read once a second (round 20).
@@ -274,7 +274,7 @@ pub static PHOTO_KEY: Setting = ini(key!("Game", "PhotoKey"), Kind::KeyName, "",
     "Photo mode", "Photo mode key", "Stops time, hides the interface and lets the camera fly. Enter saves a picture.");
 
 /// Read once a second in the main menu (continue_button.rs, round 22). Not in the window.
-pub static CONTINUE_BUTTON: Setting = ini(key!("Game", "ContinueButton"), Kind::Switch, "0", Game, Now,
+pub static CONTINUE_BUTTON: Setting = ini(key!("Game", "ContinueButton"), Kind::Switch, "1", Game, Now,
     "", "Continue in the main menu", "The main menu gets \"Continue\" (key C): it loads your newest saved game, also a quicksave or autosave.");
 /// Read once a second (history.rs, round 22). Not in the window.
 pub static HISTORY_KEY: Setting = ini(key!("Game", "HistoryKey"), Kind::KeyName, "", Controls, Now,

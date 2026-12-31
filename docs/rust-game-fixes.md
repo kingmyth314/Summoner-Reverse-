@@ -238,7 +238,7 @@ Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off un
 
 ## New in round 22: switches, comfort and picture
 
-All off until chosen (2026-12-30). Everything is in the game's settings (`F10`) and acts without a restart, except the graphics card.
+`Mipmaps`, `ContinueButton` and `MapNotes` are on by default (owner, 2026-12-31); the others are off until chosen. Everything is in the game's settings (`F10`) and acts without a restart, except the graphics card.
 
 **On the Display page, under "Graphics style"** (`summonerfix.ini`, `[Display]`):
 

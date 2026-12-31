@@ -1,6 +1,6 @@
 # Round 22, lane story: "Continue" in the main menu, and what was said (2026-12-30)
 
-`[Game] ContinueButton` (default 0) and `[Game] HistoryKey` (default none). Files: `continue_button.rs`, `history.rs`, `history/game.rs`,
+`[Game] ContinueButton` (default 0 until 2026-12-31, 1 since) and `[Game] HistoryKey` (default none). Files: `continue_button.rs`, `history.rs`, `history/game.rs`,
 `settings/text_page.rs`; one-line hooks in `mainmenu.rs`, `dialogue.rs`, `conversation.rs`, `ls_core.rs`, `host_keys.rs`, `settings/page_host.rs`.
 
 ## Step 0: where the main menu has room, and which saves can be bad

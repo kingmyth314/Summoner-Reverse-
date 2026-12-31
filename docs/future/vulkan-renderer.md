@@ -129,7 +129,7 @@ RenderScale with FSR 1 done ([RenderScale](#renderscale-2026-10-27-fsr-1-and-sup
 | `[Display] PixelLight` | `0` (default), `1` | the Rust game only: the game's own lights for every pixel instead of every corner ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
 | `[Display] AmbientShade` | `0` (default), `1` | the Rust game only: soft shading in corners, from the depth picture ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)) |
 | `[Display] Shadows` | `Original`, `Off`, `Real` (default since 2026-12-30) | the Rust game only: `Real` draws the shape of the character ([round 21](#round-21-light-and-shadows-in-the-rust-game-2026-12-29)); `Off` works in both renderers |
-| `[Display] Mipmaps` | `0` (default), `1` | the Rust game only, both renderers: smaller copies for mesh textures that have none ([round 22](#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)) |
+| `[Display] Mipmaps` | `1` (default since 2026-12-31), `0` | the Rust game only, both renderers: smaller copies for mesh textures that have none ([round 22](#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)) |
 | `[Display] Glow` | `0` (default), `1` | the Rust game only: a soft light around fire, spells and lamps ([round 22](#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)) |
 | `[Display] CompareKey` | a key, `none` (default) | the Rust game only, both renderers: the original look while it is held |
 | `[Display] GraphicsCard` | `Automatic` (default), a card's name | the Rust game only: which card is used; needs a restart. An unknown name gives a line in the log and `Automatic` |

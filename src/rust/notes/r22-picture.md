@@ -4,7 +4,7 @@
 
 | What | Where | Off |
 |---|---|---|
-| `[Display] Mipmaps=1`: textures without smaller copies get them, both renderers, at once when saved | `mipmaps.rs`, a few lines in `gl_backend.rs` and `host_vk_draw/tcache.rs` | `0`, the default |
+| `[Display] Mipmaps=1`: textures without smaller copies get them, both renderers, at once when saved | `mipmaps.rs`, a few lines in `gl_backend.rs` and `host_vk_draw/tcache.rs` | `0`; `1` is the default since 2026-12-31 |
 | the hard light/dark edge on blades with `PixelLight=1` | `shaders/pixel_light.vert`, `.frag` | with `PixelLight=0` (default) nothing |
 | plants, lamps, crystals and water keep their brightness with `AmbientShade=1` | `render_scene.rs` (`shines`), `ambient_shade.rs` | with `AmbientShade=0` (default) nothing |
 

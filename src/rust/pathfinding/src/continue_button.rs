@@ -1,4 +1,4 @@
-//! "Continue" in the main menu (round 22, 2026-12-30, src/rust/notes/r22-story.md; `[Game] ContinueButton`, default 0 = off): a button at the bottom left, or
+//! "Continue" in the main menu (round 22, 2026-12-30, src/rust/notes/r22-story.md; `[Game] ContinueButton`, default 1 since 2026-12-31, 0 = off): a button at the bottom left, or
 //! the key C, loads the newest save there is, the player's own, a quicksave or an autosave; its place and name stand under the button. Not in the original.
 //!
 //! The save is found and loaded by the Load screen's own functions (saveload.rs): its list has the newest first and leaves out damaged saves
@@ -232,7 +232,7 @@ mod game {
         if !known || now.wrapping_sub(at) >= 1000 {
             AT = (now, true);
             let was = ON;
-            ON = config::ini_int(c"Game".as_ptr(), c"ContinueButton".as_ptr(), 0) != 0;
+            ON = config::ini_int(c"Game".as_ptr(), c"ContinueButton".as_ptr(), 1) != 0;
             if ON && !was {
                 look();
             }

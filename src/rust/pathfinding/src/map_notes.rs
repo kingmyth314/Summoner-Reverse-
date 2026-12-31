@@ -1,4 +1,4 @@
-//! A map that remembers (round 22, 2026-12-30, src/rust/notes/r22-map.md; `[Game] MapNotes`, 0 = off, the original). Not in the original.
+//! A map that remembers (round 22, 2026-12-30, src/rust/notes/r22-map.md; `[Game] MapNotes`, default 1 since 2026-12-31; 0 = off, the original). Not in the original.
 //!
 //! The original's map already takes the player's own notes (Ctrl + click; they are in its save), but shows the text of one at a time and tells nobody. With the setting
 //! on, the map also shows the text of every note, the names of the exits that lead to places the party has been to, the names of the traders it has been
@@ -217,7 +217,7 @@ mod game {
         unsafe { ON }
     }
     pub unsafe fn opened() {
-        ON = crate::features::config::ini_int(c"Game".as_ptr(), c"MapNotes".as_ptr(), 0) != 0;
+        ON = crate::features::config::ini_int(c"Game".as_ptr(), c"MapNotes".as_ptr(), 1) != 0;
         (*addr_of_mut!(TEXTS)).clear();
         MOUSE = [-1; 2];
     }

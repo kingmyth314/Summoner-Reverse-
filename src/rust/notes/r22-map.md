@@ -1,6 +1,6 @@
 # Round 22, lane map: a map that remembers (2026-12-30)
 
-`[Game] MapNotes=0` (default, the original) or `1`. Code: `src/rust/pathfinding/src/map_notes.rs` (tests `map_notes_tests.rs`), hooks in `automap.rs`.
+`[Game] MapNotes=0` (the original; the default until 2026-12-31) or `1` (the default since). Code: `src/rust/pathfinding/src/map_notes.rs` (tests `map_notes_tests.rs`), hooks in `automap.rs`.
 
 ## Step 0: what the level data and the save can tell
 

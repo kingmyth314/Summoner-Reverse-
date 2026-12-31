@@ -2706,7 +2706,7 @@ Six agents, each in its own part; the lead merged and checked. Plan: `src/rust/n
 
 ## Round 22, switches, comfort and picture (2026-12-30)
 
-The owner asked for new ideas and for a switch for every one of them. Eight agents built, one audited the documentation; the lead merged and checked. Plan: `src/rust/notes/round22-plan.md`; notes `r22-*.md` beside it. Every new setting is off by default.
+The owner asked for new ideas and for a switch for every one of them. Eight agents built, one audited the documentation; the lead merged and checked. Plan: `src/rust/notes/round22-plan.md`; notes `r22-*.md` beside it. Every new setting was off by default while the checks below ran; on 2026-12-31 the owner chose `Mipmaps`, `ContinueButton` and `MapNotes` to be on, the others stay off.
 
 - **Switches that act at once:** `PixelLight`, `Shadows`, `AmbientShade` and (Vulkan) `AnisotropicFilter` no longer need a restart. A row "Graphics style" sets all six picture settings together, and `CompareKey` shows the original look while it is held.
 - **Picture:** `Glow` around fire, spells and lamps; `Mipmaps` for distant patterns; two weaknesses of round 21 repaired, the edge on blades and the dimmed plants ([how](vulkan-renderer.md#round-22-glow-smaller-copies-and-switches-that-act-at-once-2026-12-30)).
@@ -2727,6 +2727,7 @@ The owner asked for new ideas and for a switch for every one of them. Eight agen
 - The parts together: six picture settings switched on and off while playing, in both renderers, in one step, one by one (about 60 changes a run) and by the compare key, with a changed window and refused changes between: state traces equal, 0 validation messages. Against runs started with the same settings
   the pictures are equal but for three harmless leftovers: shadows switched on (5 pixels by 1 of 255), filter and small copies switched off together under OpenGL (97 pixels by at most 3, cause **Unknown**), the control bar's sundial after many changes (at most 17 of 255, not to be seen).
 - The photo mode with every picture setting on: 660 pictures and the state trace as without the visit, in both renderers.
+- **The new defaults (Observed, 2026-12-31, OpenGL):** 570 tests; three scenarios (main menu, area map, Load screen) with nothing set give the interface states of the reference, only the drawing differs; "Continue", the names on the map and the smaller copies are there.
 
 **Cost** (Observed 2026-12-30, Intel Arc 140V, 2560x1440 borderless, `tools/frame-time.mjs`, three runs each way, nothing else running; Vulkan with `Antialiasing=4`, OpenGL without; each alone, the other picture settings on the original):
 

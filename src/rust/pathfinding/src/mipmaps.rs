@@ -1,4 +1,4 @@
-//! `[Display] Mipmaps` = 0 (the original look), 1: smaller copies for the textures of the world and the characters that come without any (round 22,
+//! `[Display] Mipmaps` = 0 (the original look), 1 (the default since 2026-12-31): smaller copies for the textures of the world and the characters that come without any (round 22,
 //! 2026-12-30, src/rust/notes/r22-picture.md), so fine lines and patterns in the distance do not flicker. Both renderers, live. Off, no call reaches
 //! OpenGL or Vulkan that was not there before.
 //!
@@ -154,7 +154,7 @@ mod game {
     /// The setting: the ini's, or what the settings pages changed it to.
     pub unsafe fn chosen() -> bool {
         if WANTED < 0 {
-            WANTED = (ini_int(c"Display".as_ptr(), c"Mipmaps".as_ptr(), 0) == 1) as i32;
+            WANTED = (ini_int(c"Display".as_ptr(), c"Mipmaps".as_ptr(), 1) == 1) as i32;
         }
         WANTED == 1
     }
