@@ -52,8 +52,9 @@ Open: variable refresh did not engage over HDMI on the test computer and is unte
 
 ## Next
 
-1. **Round 23, planned:** how the game plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders.
-2. **After it:** sound (24), Linux and Steam Deck (25); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
+1. **Round 23, started 2026-12-31:** an encyclopedia in the game that fills itself with what the party hears and does, with hints for quests.
+2. **Round 24, planned:** how the game plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders.
+3. **After it:** sound (25), Linux and Steam Deck (26); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
 
 Done from the older lists: SummonerFix's fixes and settings are part of the 64-bit game, and the script editor is a setting (both 2026-12-25); the settings are pages in the game (2026-12-25).
 The older list itself, the review of 2026-11-10: [Roadmap](roadmap.md#what-is-left-review-of-2026-11-10).

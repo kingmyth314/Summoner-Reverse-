@@ -16,6 +16,7 @@
 | 20 | 2026-12-26 | quicksaves, item comparison, loot key, mods, save editor, the editor's undo | `round20-plan.md` | `r20-saves`, `r20-items`, `r20-mods`, `r20-savecore`, `r20-saveedit`, `r20-editor` |
 | 21 | 2026-12-29 | graphics and text | `round21-plan.md` | `r21-filter`, `r21-interface`, `r21-text`, `r21-light`, `r21-shadows`, `r21-summon-crash` |
 | 22 | 2026-12-30 | switches, comfort, picture | `round22-plan.md` | `r22-*` |
+| 23 | 2026-12-31 | the encyclopedia (running) | `round23-plan.md` | `r23-*` |
 
 # The parallel port, from round 1 (2026-12-13)
 

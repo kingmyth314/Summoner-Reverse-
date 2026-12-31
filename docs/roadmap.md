@@ -17,16 +17,17 @@ The plan with its reasons: [the rounds after 18](https://github.com/kingmyth314/
 | 1 to 16 | the whole 64-bit game in Rust | done 2026-12-24 ([log](future/rust-port.md)) |
 | 17 to 21 | settings in the game, the script editor for players, small bugs, battles, comfort and modding, graphics and text | done 2026-12-29 |
 | 22 | graphics switches that act at once, comfort, picture ([plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round22-plan.md)) | done 2026-12-30 ([results](future/rust-port.md#round-22-switches-comfort-and-picture-2026-12-30)) |
-| 23 | how it plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders | planned |
-| 24 | sound: a mixer of our own with echo and headphone sound; the old way stays as a setting | planned |
-| 25 | Linux and Steam Deck | planned |
+| 23 | an encyclopedia in the game that fills itself with what the party hears and does, with hints for quests ([plan](https://github.com/kingmyth314/Summoner-Reverse-/blob/main/src/rust/notes/round23-plan.md)) | started 2026-12-31 |
+| 24 | how it plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders | planned |
+| 25 | sound: a mixer of our own with echo and headphone sound; the old way stays as a setting | planned |
+| 26 | Linux and Steam Deck | planned |
 | last | everything for the controller, tried with a real one; signing and the first release | planned |
 
 Network multiplayer is not planned: the owner left it out on 2026-12-24, and the battles against the computer took its place in the menu.
 
 {: .important }
 Everything below is the older roadmap, kept as history. *2026-12-30:* of its open points, later rounds settled these: SummonerFix's fixes and settings are in the 64-bit game's own code (2026-12-25); an interface above 100 % exists (2026-12-29);
-the echo of the levels moves to round 24, the controller to the last round, multiplayer is out.
+the echo of the levels moves to the sound round, the controller to the last round, multiplayer is out.
 
 ## What is left (review of 2026-11-10)
 

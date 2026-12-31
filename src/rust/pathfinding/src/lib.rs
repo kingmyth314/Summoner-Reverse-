@@ -270,6 +270,8 @@ pub mod map_notes;
 // Round 22 (2026-12-30, notes/r22-story.md): "Continue" in the main menu; what was said, to read again.
 pub mod continue_button;
 pub mod history;
+// Round 23 (2026-12-31, notes/round23-plan.md): [Game] Encyclopedia.
+pub mod encyclopedia;
 
 // Round 21 (2026-12-29, notes/r21-text.md): larger text.
 pub mod text_size;
