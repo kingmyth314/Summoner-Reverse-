@@ -44,6 +44,8 @@ pub struct Quest {
     /// The journal's text now, and the number of its stage in the table (from 0).
     pub text: String,
     pub stage: usize,
+    /// The last stage whose flag is set, also when one before it is not: above `stage`, the journal's text is behind the story.
+    pub reached: usize,
 }
 /// A level the party has been to.
 #[derive(Clone, Debug, PartialEq)]
@@ -59,6 +61,9 @@ pub struct Book {
     pub places: Vec<Place>,
     /// The level the party is in.
     pub here: i32,
+    /// Of the flags and items that `hints::asks` names: the flags that are set in any level, and the items the party carries.
+    pub flags: Vec<&'static str>,
+    pub items: Vec<&'static str>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -103,8 +108,9 @@ pub fn sample() -> Book {
     wall.opens.push(100);
     Book {
         heard: alloc::vec![wall, said("Miller", 1, "North Gate", "The mill?", "\"The mason drinks more than he builds.\"")],
-        quests: alloc::vec![Quest { id: 100, name: "The Hole in the Wall".into(), main: false, state: QuestState::Open, text: "Find the hole behind the mill.".into(), stage: 0 }],
+        quests: alloc::vec![Quest { id: 100, name: "The Hole in the Wall".into(), main: false, state: QuestState::Open, text: "Find the hole behind the mill.".into(), stage: 0, reached: 0 }],
         places: alloc::vec![Place { level: 1, name: "North Gate".into() }],
         here: 1,
+        ..Book::default()
     }
 }
