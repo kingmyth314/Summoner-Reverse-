@@ -2704,6 +2704,19 @@ Six agents, each in its own part; the lead merged and checked. Plan: `src/rust/n
 
 **Not tested:** other graphics chips, exclusive full screen, a real 21:9 or 4K monitor, a real mouse, the texture pack's letters with larger text.
 
+## Round 23, the encyclopedia (2026-12-31)
+
+The owner's idea: a guide in the game that fills with what the party hears and does, with hints for quests. Three agents built, the lead joined and checked. Plan: `src/rust/notes/round23-plan.md`; notes `r23-record.md`, `r23-guide.md`, `r23-page.md` beside it. What it does: [the settings](../rust-game-fixes.md#new-in-round-23-the-encyclopedia).
+
+- **Record** (`encyclopedia/record*.rs`, `tables.rs`): a spoken topic sets topic bit 0, which the original stores but never uses; a quest that leaves the journal sets quest bit 100 + n ([Save files](../sum-exe/savegame.md)). The conversation tables are read from the player's files when the book opens.
+- **Guide** (`guide.rs`, `subjects.rs`, `hints.rs`): turns that into entries, links and hints. No text of the game is in the source.
+- **Page** (`page.rs`, `draw.rs`): the screen, its search, and the button on the journal.
+
+**What the lead's check changed (Observed):** the first hints followed the journal's stage. Read over the 44 saves of `testsaves/playthrough/`, many were out of date: the journal stops at the first stage whose flag is missing, so a skipped talk freezes it, in the original too. The hints now go by the last sign that is met; read again, each fits its save.
+Quest names were cut until three looked alike; they are whole now. Enter did nothing after going into the text with the arrow key, because no link was selected; it is now.
+
+RESULTS23
+
 ## Round 22, switches, comfort and picture (2026-12-30)
 
 The owner asked for new ideas and for a switch for every one of them. Eight agents built, one audited the documentation; the lead merged and checked. Plan: `src/rust/notes/round22-plan.md`; notes `r22-*.md` beside it. Every new setting was off by default while the checks below ran; on 2026-12-31 the owner chose `Mipmaps`, `ContinueButton` and `MapNotes` to be on, the others stay off.

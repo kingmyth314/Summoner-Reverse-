@@ -269,6 +269,25 @@ Sharper surfaces and real shadows are on (owner, 2026-12-30), the rest is off un
 **Known weaknesses:** health bars overlap in dense crowds; many notes close together hide the map; at `TextSize=150` a long save name under "Continue" is cut; in the photo mode rooms have no ceiling and rooms of other floors are missing, because the levels were built for a camera above.
 Speech over people's heads and in cutscenes is not in the history.
 
+## New in round 23: the encyclopedia
+
+A book in the game that fills with what your party hears, does and sees (the owner's idea, 2026-12-31). Four parts: **Quests**, **People**, **Places** and **Lore**. An entry gathers everything you were told about one subject, whoever said it, with links to the others.
+Type to search all four parts at once; the search finds words from their start.
+
+| Setting (`[Game]`) | What it does | As the original |
+|---|---|---|
+| `Encyclopedia=1` | a button on the journal's title line opens the book. What people say is remembered in your save from then on | `0` |
+| `EncyclopediaKey=` a key | opens it in play and during a conversation. On the settings' Controls page | `none` |
+| `QuestHints=0` | takes the hints out of the book. They are in by default, but each stays hidden until you ask for it | `0` |
+
+- **Hints:** open quests have up to three steps: the direction, then the person or place, then what to do. "Where next" does the same for the main story. They follow what has really happened (events, things carried, places, talks), not the journal's text, which can stay behind when a talk was skipped.
+  The hints are our own words; everything else in the book is the game's own text, read from your game files while you play.
+- **Older saves** show what can be worked out for certain: open and finished quests, places, and the talks the story cannot go on without. Other talks from before are missing, because the original does not save them.
+- **Saves** still load in the original and in every other build. With `Encyclopedia=0` a save is the same byte for byte ([what is stored](sum-exe/savegame.md)).
+
+**Known weaknesses:** conversations held while the setting is off are not remembered. Side quests 24, 25 and the first step of 63 (numbers of the game's table) have a talk as their only sign, so their hint can lag in an older save. Three quests that nothing in the game starts (20, 26, 74) have no hints. Checked with the English game only; the book's own words are English in every version.
+The hints of the main story were compared with 44 saves along the story; those of the side quests were checked against the game's tables and scripts, not played.
+
 ## Off unless you turn them on
 
 These change how the game feels, or the designers' intent is not known, so the original is kept unless you set the key to 1 in `summonerfix.ini`.
