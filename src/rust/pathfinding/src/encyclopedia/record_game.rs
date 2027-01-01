@@ -111,7 +111,7 @@ unsafe fn scripts() -> Vec<Script> {
                 continue;
             }
             let Some(table) = table(name) else {
-                all_read = false;
+                all_read &= info.num_speakers == 0; // a script without conversations has no table
                 continue;
             };
             let data = core::slice::from_raw_parts(part.data, part.size as usize);
