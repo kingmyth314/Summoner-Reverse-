@@ -33,12 +33,13 @@ const SCREEN_DIALOGUE: i32 = 13;
 /// game_flags: a cutscene, the script editor, no input, the party is dead.
 const GF_NEVER: i32 = 0x20 | 0x80 | 0x10000 | 0x40000;
 
-/// The one place the entries come from. Until the lanes are joined: invented ones. The lead puts `guide::entries(&record::book())` into the last arm.
+/// The one place the entries come from: what the party knows now, or invented ones for tests ([Debug] EncyclopediaSample=1, 2, 3). Once each time the page opens.
 unsafe fn source() -> Vec<Entry> {
     match config::ini_int(c"Debug".as_ptr(), c"EncyclopediaSample".as_ptr(), 0) {
         2 => invented::many(),
         3 => Vec::new(),
-        _ => invented::few(),
+        1 => invented::few(),
+        _ => crate::encyclopedia::guide::entries(&crate::encyclopedia::record::book()),
     }
 }
 

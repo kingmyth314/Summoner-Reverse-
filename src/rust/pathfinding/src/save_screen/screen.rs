@@ -49,7 +49,7 @@ unsafe fn text_at(p: *const u8) -> Text {
 }
 
 /// A table through the game's files, so that a mod's comes first.
-unsafe fn table(name: &CStr) -> Option<Vec<u8>> {
+pub unsafe fn table(name: &CStr) -> Option<Vec<u8>> {
     use crate::vfile::{rs_vfile_File_close, rs_vfile_File_open, rs_vfile_File_read, rs_vfile_File_size};
     let mut store = core::mem::MaybeUninit::<crate::file_objects::File>::zeroed();
     let f: *mut crate::vfile::File = store.as_mut_ptr().cast();
