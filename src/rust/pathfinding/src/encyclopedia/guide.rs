@@ -650,22 +650,24 @@ impl<'a> Work<'a> {
     }
 }
 
-/// One link to each entry on a page, the first; a heading goes when nothing is left under it.
+/// One link to each entry on a page, the first; a heading goes when all that stood under it goes.
 fn once(body: &mut Vec<Para>) {
     let mut seen = BTreeSet::new();
-    let before = body.len();
-    body.retain(|p| if let Para::Link(to, _) = p { seen.insert(*to) } else { true });
-    if body.len() == before {
-        return;
-    }
     let mut kept: Vec<Para> = Vec::with_capacity(body.len());
+    // a link was dropped since the last paragraph that stayed
+    let mut dropped = false;
     for p in body.drain(..) {
-        if matches!((&p, kept.last()), (Para::Heading(_), Some(Para::Heading(_)))) {
+        if matches!(&p, Para::Link(to, _) if !seen.insert(*to)) {
+            dropped = true;
+            continue;
+        }
+        if dropped && !matches!(p, Para::Link(..)) && matches!(kept.last(), Some(Para::Heading(_))) {
             kept.pop();
         }
+        dropped = false;
         kept.push(p);
     }
-    if matches!(kept.last(), Some(Para::Heading(_))) {
+    if dropped && matches!(kept.last(), Some(Para::Heading(_))) {
         kept.pop();
     }
     *body = kept;

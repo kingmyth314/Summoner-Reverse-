@@ -204,11 +204,11 @@ fn a_page_links_to_an_entry_once() {
         to.dedup();
         assert_eq!(to.len(), n, "{}", x.key);
         let heads = |p: &Para| matches!(p, Para::Heading(_));
-        assert!(!x.body.windows(2).any(|w| heads(&w[0]) && heads(&w[1])) && !x.body.last().is_some_and(heads), "{}: an empty heading", x.key);
+        assert!(!x.body.windows(2).any(|w| heads(&w[0]) && (heads(&w[1]) || matches!(w[1], Para::Note(_)))) && !x.body.last().is_some_and(heads), "{}: an empty heading", x.key);
     }
-    let mut body = vec![Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("B".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into()), Para::Heading("D".into()), Para::Link(1, "x".into())];
+    let mut body = vec![Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("B".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into()), Para::Heading("D".into()), Para::Link(1, "x".into()), Para::Note("N".into()), Para::Heading("E".into()), Para::Link(2, "y".into())];
     once(&mut body);
-    assert_eq!(body, [Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into())]);
+    assert_eq!(body, [Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into()), Para::Note("N".into())]);
 }
 #[test]
 fn the_roles_are_sorted() {

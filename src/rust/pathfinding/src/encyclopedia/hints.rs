@@ -182,7 +182,7 @@ const STORY: &[Point] = &[
     on(&[18, 19], &[Flag("ready_for_end")], &["Now only the last demon is left.", "Go to the Temple of Urath in Lenele.", "Finish everything else before you enter: you cannot leave the temple until Machival is beaten."]),
     on(&[18, 19], &[Flag("mach_intro")], &["The last fight has begun. There is no way back now.", "Three stand against you, one after the other. Save your strength and your potions.", "Machival comes last. He is the demon you came for."]),
     on(&[18, 19], &[All(&[Flag("urath_killed"), Flag("joseph_killed")])], &["Two are beaten. Only the demon himself is left.", "Beat Machival."]),
-    on(&[19, 18], &[Flag("mach_killed")], &["All demons are caught. The last choice is yours.", "The forge lies below the temple; the other way leads back out.", "Go on to the forge, or walk out of the temple. Each way ends the story differently."]),
+    on(&[19, 18], &[Flag("mach_killed")], &["All demons are caught. The last choice is yours.", "The forge lies below the temple; the other way leads back out.", "Go on to the forge, or walk out of the temple. Each way ends the story differently. In a game that you have loaded since he fell, only the way out is left."]),
     // ---- quests that only wait ----
     wait(&[19], &[Had(19)], &["First the last demon must be caught.", "He is in the Temple of Urath.", "When he is beaten you choose: go on to the forge below the temple, or walk back out. Each way ends the story differently."]),
     wait(&[5], &[Had(5)], &["The woman in white is far away. The story will bring you to her.", "She leads the Society of the Jade Temple in Orenia.", "This settles itself when you speak with Aoqi in Wolong, much later."]),
@@ -703,7 +703,9 @@ mod tests {
         b.flags.push("got_map_quest");
         let n = next(&b).unwrap();
         assert!(n.quest == Some(3) && n.also == [4]);
-        // but the place counts more
+        // but the place counts more, however far the other is
+        b.flags.push("ikaemos_main_door");
+        assert_eq!(lead(&b).0, Some(3));
         been(&mut b, 23, "City of the Khosani");
         assert_eq!(lead(&b).0, Some(4));
         // one is done: only the other is left, wherever the party stands
@@ -721,6 +723,11 @@ mod tests {
     fn the_story_goes_on_without_an_open_quest() {
         let (q, s) = lead(&book(&[], &["got_ring_of_forest", "tiger_dead", "ghost_dead", "got_ring_of_jade"]));
         assert!(q.is_none() && s.contains("Qifeng"));
+        // the quest of the step is over: it is not named
+        let mut b = book(&[10], &["got_ring_of_forest"]);
+        assert_eq!(lead(&b).0, Some(10));
+        b.quests[0].state = QuestState::Done;
+        assert!(lead(&b).0.is_none());
     }
     /// Written otherwise a topic could never be found.
     #[test]
