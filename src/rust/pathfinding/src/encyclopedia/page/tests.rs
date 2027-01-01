@@ -170,9 +170,7 @@ fn keys_through_parts_list_and_text() {
 #[test]
 fn typing_finds_titles_first_and_texts() {
     let mut r = Reader::new(few(), Memory::new());
-    r.key(key::DOWN);
-    r.key(key::DOWN); // the goat
-    r.say("Hole");
+    r.say("Hole"); // "Where next" has it in its text, but the title comes first
     assert_eq!((r.s.shown.as_slice(), r.s.counts, r.title()), (&[1, 0][..], [2, 1, 0, 0], "The Hole in the Wall"));
     r.key(key::TAB);
     assert_eq!((r.s.shown.as_slice(), r.s.filter.as_str()), (&[3][..], "Hole"));
@@ -359,4 +357,29 @@ fn another_size_keeps_the_choice() {
         assert!(r.s.text.rows.iter().all(|t| t.indent + width(&plain(t)) <= r.p.text.w));
         assert!(r.s.titles.iter().all(|t| width(&t.0) + width(&t.1) <= r.p.title_width()));
     }
+}
+
+#[test]
+fn the_text_goes_where_it_should() {
+    // the last of many lines has the word
+    let mut list = few();
+    list[2].body = (0..200).map(|i| Para::Text(format!("line {i}"))).chain([Para::Text("needle".into()), Para::Link(3, "Mason".into())]).collect();
+    list[2].hints = ["one", "two"].map(String::from).into();
+    let mut r = Reader::new(list, Memory::new());
+    r.say("needle");
+    let (at, fits) = (r.s.text.rows.iter().position(|r| plain(r) == "needle").unwrap(), r.p.text_fits());
+    assert!(r.s.text_first > 0 && (r.s.text_first..r.s.text_first + fits).contains(&at));
+    // through a link and back: the search, the list and the place in the text are as they were
+    let link = r.s.text.rows.iter().position(|r| r.go == Some(0)).unwrap();
+    r.s.scroll(-1, fits);
+    let first = r.s.text_first;
+    assert_eq!((r.click(r.p.text_row(link - first)), r.title(), r.s.filter.as_str()), (Did::Something, "Mason", ""));
+    r.key(key::BACKSPACE);
+    assert_eq!((r.title(), r.s.filter.as_str(), r.s.shown.as_slice(), r.s.text_first), ("A Goat for the Baker", "needle", &[2][..], first));
+    // a hint that opens is on the screen
+    r.key(key::ESC);
+    r.s.text_first = 0;
+    r.s.follow(1, &mut r.m);
+    r.lay();
+    assert_eq!(r.s.text_first, r.s.text.rows.len() - fits);
 }

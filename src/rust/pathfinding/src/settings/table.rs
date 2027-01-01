@@ -284,7 +284,7 @@ pub static HISTORY_KEY: Setting = ini(key!("Game", "HistoryKey"), Kind::KeyName,
 pub static ENCYCLOPEDIA: Setting = ini(key!("Game", "Encyclopedia"), Kind::Switch, "0", Game, Now,
     "", "Encyclopedia", "A book that fills with what you hear, do and see. Open it from the journal, or with its key (see Controls).");
 pub static QUEST_HINTS: Setting = ini(key!("Game", "QuestHints"), Kind::Switch, "1", Game, Now,
-    "", "Quest hints in the encyclopedia", "Quests in the encyclopedia have hints. You see one only when you ask for it. Off: none at all.");
+    "", "Quest hints", "Quests in the encyclopedia have hints. You see one only when you ask for it. Off: none at all.");
 pub static ENCYCLOPEDIA_KEY: Setting = ini(key!("Game", "EncyclopediaKey"), Kind::KeyName, "", Controls, Now,
     "", "Encyclopedia key", "Opens the encyclopedia while you play or talk. It must be turned on under Game.");
 
