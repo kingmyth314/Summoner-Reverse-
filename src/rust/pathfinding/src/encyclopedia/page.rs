@@ -712,6 +712,14 @@ impl State {
         from..from + self.text.rows[from..].iter().take_while(|r| r.go == Some(go)).count()
     }
 
+    /// From the list into the text, on its first link if one is to be seen: Enter then does what the line below says.
+    fn into_text(&mut self, fits: usize) {
+        (self.focus, self.looked) = (Focus::Text, true);
+        if self.link.is_none() {
+            self.link = (0..self.text.go.len()).find(|&g| self.link_rows(g).start >= self.text_first && self.link_rows(g).end <= self.text_first + fits);
+        }
+    }
+
     /// Up and down in the text: to the next link when it is on the screen, else a row on.
     fn read_on(&mut self, by: i32, fits: usize) {
         let seen = |s: &State, g: usize| s.link_rows(g).start >= s.text_first && s.link_rows(g).end <= s.text_first + fits;
@@ -781,12 +789,12 @@ impl State {
                 return Did::Something;
             }
             Ev::Key(key::LEFT, _) => (self.focus, self.link) = (Focus::List, None),
-            Ev::Key(key::RIGHT, _) if self.at.is_some() => (self.focus, self.looked) = (Focus::Text, true),
+            Ev::Key(key::RIGHT, _) if self.at.is_some() => self.into_text(p.text_fits()),
             Ev::Key(key::ENTER | key::ENTER_PAD, false) if self.at.is_some() => {
                 if self.focus == Focus::Text {
                     return self.link.map_or(Did::Nothing, |g| self.follow(g, mem));
                 }
-                (self.focus, self.looked) = (Focus::Text, true);
+                self.into_text(p.text_fits());
             }
             Ev::Key(k, _) => {
                 let (list, fits) = (self.focus == Focus::List, p.text_fits());

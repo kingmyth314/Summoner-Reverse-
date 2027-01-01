@@ -225,7 +225,11 @@ fn keys_through_parts_list_and_text() {
     assert_eq!((r.s.part, r.title()), (0, "A Goat for the Baker"));
     r.key(key::UP);
     r.key(key::ENTER);
-    assert_eq!((r.s.focus, r.key(key::ENTER)), (Focus::Text, Did::Nothing)); // no link yet
+    assert_eq!((r.s.focus, r.s.link), (Focus::Text, Some(0))); // on the first link, the hints' button
+    r.key(key::LEFT);
+    assert_eq!((r.s.focus, r.s.link), (Focus::List, None));
+    r.key(key::RIGHT);
+    assert_eq!((r.s.focus, r.s.link), (Focus::Text, Some(0)));
     for _ in 0..200 {
         r.key(key::DOWN);
     }
@@ -283,7 +287,6 @@ fn hints_only_when_asked_for() {
     assert!(r.page().contains("not something you were told") && r.page().contains("Show hint 1 of 3") && !r.page().contains("miller knows"));
     r.key(key::ENTER);
     for n in 1..=3 {
-        r.s.link = Some(0);
         assert_eq!(r.key(key::ENTER), Did::Something);
         let shown = r.s.entries[1].hints.iter().filter(|h| r.page().contains(h.as_str())).count();
         assert_eq!(shown, n);
