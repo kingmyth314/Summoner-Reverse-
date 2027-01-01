@@ -366,12 +366,16 @@ pub fn block(data: &[u8], num_speakers: usize, num_topics: usize, table: &Table,
     }
     let topic = |i: usize| word(1 + 2 * num_speakers + i);
     let mut sure = table.speakers.len() == num_speakers;
-    let now = table.speakers.iter().enumerate().map(|(i, s)| {
+    // the game has the speakers in another order than the table
+    let now = table.speakers.iter().map(|s| {
         let h = hash(&s.name);
         let at = speakers.iter().position(|p| p.0 == h);
-        sure &= at == Some(i) && speakers[i].2 == s.topics.len();
-        let Some(at) = at else { return (s.important, alloc::vec![0; s.topics.len()]) };
+        let Some(at) = at else {
+            sure = false;
+            return (s.important, alloc::vec![0; s.topics.len()]);
+        };
         let (_, first, n) = speakers[at];
+        sure &= n == s.topics.len();
         let topics = s.topics.iter().enumerate().map(|(j, t)| {
             let h = hash(&t.name);
             let found = (0..n).find(|k| topic(first + k) == Some(h));

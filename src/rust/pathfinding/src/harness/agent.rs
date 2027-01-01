@@ -1379,7 +1379,7 @@ unsafe extern "C" fn saveedit_body(line: *mut c_void) {
         out!("%s", text.as_ptr());
     });
 }
-/// book [list|tables]: what the encyclopedia holds (crate::encyclopedia::record, round 23).
+/// book [list|blind|tables]: what the encyclopedia holds (crate::encyclopedia::record, round 23).
 unsafe extern "C" fn book_body(line: *mut c_void) {
     let line = core::ffi::CStr::from_ptr(line as *const c_char).to_string_lossy();
     crate::encyclopedia::record::command(&line, &mut |text| {

@@ -160,11 +160,16 @@ unsafe fn stage(q: &QuestInfo) -> Option<usize> {
 
 /// Everything the party knows now.
 pub unsafe fn book() -> Book {
-    make().0
+    make(false).0
 }
-unsafe fn make() -> (Book, usize, usize) {
-    let scripts = scripts();
-    let quests = quests();
+/// `blind`: as if nothing had been recorded, to compare what is worked out with what was said.
+unsafe fn make(blind: bool) -> (Book, usize, usize) {
+    let mut scripts = scripts();
+    let mut quests = quests();
+    if blind {
+        scripts.iter_mut().flat_map(|s| &mut s.now).flat_map(|n| &mut n.1).for_each(|b| *b &= !SPOKEN);
+        quests.iter_mut().for_each(|q| q.1.left = false);
+    }
     let now: Vec<QuestNow> = quests.iter().map(|q| q.1.clone()).collect();
     let known = Known::new(&scripts, &now, &|level, name| {
         crate::ls_core::rs_ls_core_get_flag(addr_of_mut!(savegame_state), level, zero(name).as_ptr()) != 0
@@ -226,7 +231,8 @@ unsafe fn make() -> (Book, usize, usize) {
 
 // ---- For checks: the agent command `book` ----------------------------------------------------------------------------------------------------------
 
-/// `book`: the counts. `book list`: also every entry into agent\book.txt (the game's texts: never for the repository). `book tables`: reads every table anew.
+/// `book`: the counts. `book list`: also every entry into agent\book.txt (the game's texts: never for the repository). `book blind`: the same as if nothing
+/// had been recorded. `book tables`: reads every table anew.
 pub unsafe fn command(what: &str, out: &mut dyn FnMut(&str), file: &mut dyn FnMut(&str)) {
     use crate::features::sys::GetTickCount;
     let begin = GetTickCount();
@@ -252,14 +258,14 @@ pub unsafe fn command(what: &str, out: &mut dyn FnMut(&str), file: &mut dyn FnMu
         }
         return out(&alloc::format!("book: {good} tables with {topics} topics, {none} not read, {} ms", GetTickCount().wrapping_sub(begin)));
     }
-    let (b, scripts, unsure) = make();
+    let (b, scripts, unsure) = make(what == "blind");
     let ms = GetTickCount().wrapping_sub(begin);
     let inferred = b.heard.iter().filter(|h| h.inferred).count();
     let people = b.heard.iter().map(|h| h.who.as_str()).collect::<BTreeSet<_>>().len();
     let count = |s, main| b.quests.iter().filter(|q| q.state == s && q.main == main).count();
     out(&alloc::format!("book: on {}, heard {} ({} recorded, {inferred} inferred), people {people}, quests open {}+{} done {}+{} (main+side), places {}, scripts {scripts} ({unsure} unsure), {ms} ms",
         on() as i32, b.heard.len(), b.heard.len() - inferred, count(QuestState::Open, true), count(QuestState::Open, false), count(QuestState::Done, true), count(QuestState::Done, false), b.places.len()));
-    if what == "list" {
+    if matches!(what, "list" | "blind") {
         let mut t = String::new();
         for p in &b.places {
             t += &alloc::format!("place {} {}\n", p.level, p.name);

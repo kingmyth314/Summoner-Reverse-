@@ -145,9 +145,10 @@ fn flags_and_scripts() {
     }
 }
 
-/// The block the save has, made as ls_core.rs makes it.
+/// The block the save has, made as ls_core.rs makes it: the last speaker of the table first.
 fn made(s: &Script) -> Vec<u8> {
-    let t = &s.table.speakers;
+    let t: Vec<_> = s.table.speakers.iter().rev().collect();
+    let now: Vec<_> = s.now.iter().rev().collect();
     let mut b = Vec::new();
     let mut put = |n: u32| b.extend(n.to_le_bytes());
     put(1);
@@ -162,8 +163,8 @@ fn made(s: &Script) -> Vec<u8> {
         }
         out
     };
-    let imp: Vec<u8> = s.now.iter().map(|n| n.0 as u8).collect();
-    let all: Vec<u8> = s.now.iter().flat_map(|n| n.1.clone()).collect();
+    let imp: Vec<u8> = now.iter().map(|n| n.0 as u8).collect();
+    let all: Vec<u8> = now.iter().flat_map(|n| n.1.clone()).collect();
     b.extend(bits(&imp, 1, (t.len() + 7) & !7));
     b.extend(bits(&all, 4, (all.len() * 4 + 7) & !7));
     b
