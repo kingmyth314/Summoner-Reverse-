@@ -31,10 +31,10 @@ The test books are made of the tables and hold every version of every level, mor
 
 | Book | Topics | Entries | Time of `entries` |
 |---|---|---|---|
-| start, before Iona | 1,184 | 198 | 9 to 10 ms |
-| up to both rings | 2,423 | 305 | 19 to 22 ms |
-| up to Murod | 3,040 | 412 | 26 to 30 ms |
-| everything | 4,491 | 474 | 33 to 35 ms in a background process, 20 to 22 ms at high priority |
+| start, before Iona | 1,184 | 198 | 7 to 10 ms |
+| up to both rings | 2,423 | 305 | 16 to 22 ms |
+| up to Murod | 3,040 | 412 | 24 to 30 ms |
+| everything | 4,491 | 470 | 33 to 35 ms in a background process, 20 to 22 ms at high priority |
 
 That is more than the plan's "a few ms". Copying the full book alone takes 3 to 5 ms, and finding the names 4 to 5 ms; the rest is spread over all
 steps. It is not cut into parts: call it once when the page opens, never in every frame.
@@ -94,5 +94,5 @@ they are read from tables and level scripts.
 - Faults planted in the source, one by one, each found by a test, then taken out: words found inside words, oaths counted, the place rule off, links not counted anew, the best title instead of a heard one, "the Order" as an entry, "#" marks left, repeated lines left, no voices, waiting quests first, an entry for an unheard subject, hints that ignore what was heard, the first station always, a window that names the rings at once (14).
 - A program outside the repository builds books of everything and of each act from the extracted tables and writes the entries as text. Read as a player would:
   the quest list and its hints, the list of people, a dozen subjects, some of the biggest people and places. What it changed: trades went to the voices
-  (474 entries instead of 630), curses by a goddess no longer count, one title for a place and its lore in a list of links, two words that matched too much.
+  (470 entries instead of 630), curses by a goddess no longer count, one title for a place and its lore in a list of links, two words that matched too much.
 - Not checked: the page with real entries, other languages, a book recorded in the running game.
