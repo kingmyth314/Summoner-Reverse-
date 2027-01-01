@@ -449,6 +449,14 @@ mod tests {
         assert!(at("Lenele Palace Aqueduct")[1].contains("aqueduct"));
         assert!(at("Lenele Palace#Act 2")[0].contains("alone"));
     }
+    /// Written otherwise a topic could never be found.
+    #[test]
+    fn topics_stand_without_quotes_and_brackets() {
+        assert!(all_said().len() > 30);
+        for (quest, who, topic) in all_said() {
+            assert!(!who.contains('#') && !topic.contains(['"', '{', '}']), "{quest}: {who}, {topic}");
+        }
+    }
     /// The warning speaks of a ring only if the journal has.
     #[test]
     fn a_closing_window_is_told_without_a_spoiler() {

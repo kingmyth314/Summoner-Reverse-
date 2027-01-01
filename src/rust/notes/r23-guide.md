@@ -90,7 +90,7 @@ they are read from tables and level scripts.
 
 ## Checks (Observed, 2026-12-31)
 
-- 23 unit tests with invented books: links and keys, no name from outside the book, titles, oaths, whole words, voices, repeated lines, order of "Where next", hint stations, windows.
+- 24 unit tests with invented books: links and keys, no name from outside the book, titles, oaths, whole words, voices, repeated lines, order of "Where next", hint stations, windows.
 - Faults planted in the source, one by one, each found by a test, then taken out: words found inside words, oaths counted, the place rule off, links not counted anew, the best title instead of a heard one, "the Order" as an entry, "#" marks left, repeated lines left, no voices, waiting quests first, an entry for an unheard subject, hints that ignore what was heard, the first station always, a window that names the rings at once (14).
 - A program outside the repository builds books of everything and of each act from the extracted tables and writes the entries as text. Read as a player would:
   the quest list and its hints, the list of people, a dozen subjects, some of the biggest people and places. What it changed: trades went to the voices
