@@ -495,6 +495,10 @@ impl<'a> Work<'a> {
                 continue;
             }
             let road = name.starts_with("On the road: ");
+            // a field where nobody spoke is no place to read about
+            if road && p.level != self.book.here && self.talks.iter().all(|t| t.place != name) {
+                continue;
+            }
             let at = self.open(Part::Places, format!("place:{name}"), name.clone(), String::new(), road as u8, sorted(&name));
             self.place.insert(name, at);
         }

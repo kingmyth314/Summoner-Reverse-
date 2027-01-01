@@ -196,6 +196,8 @@ pub struct Finder {
     /// By first letter (its small form), longest name first.
     names: Vec<Name>,
     from: [u16; 257],
+    /// Of each first letter, small and large apart, the second letters there are, as bits of their last five: most words end here.
+    second: [u32; 256],
 }
 
 fn low(b: u8) -> u8 {
@@ -221,6 +223,7 @@ impl Finder {
                 names.push(Name { text, script, subject, rank });
             }
         }
+        // every name has two letters or more
         names.extend(not.iter().map(|&text| Name { text, script: "", subject: NONE, rank: 0 }));
         names.sort_by_key(|n| (low(n.text.as_bytes()[0]), usize::MAX - n.text.len()));
         let mut from = [names.len() as u16; 257];
@@ -230,7 +233,13 @@ impl Finder {
         for i in (0..256).rev() {
             from[i] = from[i].min(from[i + 1]);
         }
-        Finder { names, from }
+        let mut second = [0; 256];
+        for n in &names {
+            let p = n.text.as_bytes();
+            second[p[0] as usize] |= 1 << (p[1] & 31);
+            second[p[0].to_ascii_uppercase() as usize] |= 1 << (p[1] & 31);
+        }
+        Finder { names, from, second }
     }
 
     /// Every name in `text`, from left to right.
@@ -245,7 +254,8 @@ impl Finder {
             }
             let c = low(t[i]) as usize;
             let mut end = i;
-            for n in &self.names[self.from[c] as usize..self.from[c + 1] as usize] {
+            let may = t.get(i + 1).is_some_and(|b| self.second[t[i] as usize] >> (b & 31) & 1 != 0);
+            for n in if may { &self.names[self.from[c] as usize..self.from[c + 1] as usize] } else { &[] } {
                 let p = n.text.as_bytes();
                 // most names fall at their last letter: cheaper than comparing the whole
                 if t.len() - i < p.len() || t[i + p.len() - 1] != p[p.len() - 1] || t[i + 1..i + p.len()] != p[1..] || t.get(i + p.len()).is_some_and(|&b| letter(b)) {
