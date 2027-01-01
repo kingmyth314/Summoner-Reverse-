@@ -96,7 +96,8 @@ unsafe fn slots(level: usize) -> impl Iterator<Item = (usize, &'static SaveInfo,
 
 unsafe fn scripts() -> Vec<Script> {
     let s = addr_of_mut!(savegame_state);
-    let mut out = Vec::new();
+    let mut out: Vec<Script> = Vec::new();
+    let mut all_read = true;
     if (*s).conversation_data.is_null() {
         return out;
     }
@@ -109,7 +110,10 @@ unsafe fn scripts() -> Vec<Script> {
             if part.data.is_null() || part.size < 4 || info.num_speakers < 0 || info.num_topics < 0 {
                 continue;
             }
-            let Some(table) = table(name) else { continue };
+            let Some(table) = table(name) else {
+                all_read = false;
+                continue;
+            };
             let data = core::slice::from_raw_parts(part.data, part.size as usize);
             let Some((mut now, sure)) = block(data, info.num_speakers as usize, info.num_topics as usize, &table, &hash) else { continue };
             // what was said since the last save is in the running conversations only
@@ -122,6 +126,9 @@ unsafe fn scripts() -> Vec<Script> {
             });
             out.push(Script { level: level as i32, name: name.to_vec(), table, now, sure });
         }
+    }
+    if !all_read {
+        out.iter_mut().for_each(|s| s.sure = false); // "only this topic can have done it" needs every table
     }
     out
 }
