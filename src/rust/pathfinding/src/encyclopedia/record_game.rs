@@ -165,6 +165,20 @@ unsafe fn stage(q: &QuestInfo) -> Option<usize> {
     on.checked_sub(1)
 }
 
+/// The last stage whose flag is set, whatever is missing before it.
+unsafe fn reached(q: &QuestInfo) -> usize {
+    let end = usize::try_from(q.invalidate_step).unwrap_or(usize::MAX);
+    steps(q).iter().take(end).rposition(|s| s.flag_hash != 0 && flag_set(s.flag_hash)).unwrap_or(0)
+}
+/// A flag of this name is set in some level: two have the name in more than one.
+unsafe fn flag_anywhere(name: &str) -> bool {
+    let name = zero(name.as_bytes());
+    (0..NUM_LEVELS as i32).any(|l| crate::ls_core::rs_ls_core_get_flag(addr_of_mut!(savegame_state), l, name.as_ptr()) != 0)
+}
+unsafe fn carried(name: &str) -> bool {
+    crate::ls_common::common::rs_ls_common_party_count_item_by_name(zero(name.as_bytes()).as_ptr().cast()) > 0
+}
+
 /// Everything the party knows now.
 pub unsafe fn book() -> Book {
     make(false).0
@@ -226,6 +240,7 @@ unsafe fn make(blind: bool) -> (Book, usize, usize) {
             state: if now.open { QuestState::Open } else { QuestState::Done },
             text: stage.map_or(String::new(), |n| latin(text(q.steps[n].text))),
             stage: stage.unwrap_or(0),
+            reached: reached(q),
         }
     });
     let quests = quests.collect();
@@ -233,7 +248,10 @@ unsafe fn make(blind: bool) -> (Book, usize, usize) {
     let places = (0..NUM_LEVELS as i32).filter(|l| crate::ls_core::rs_ls_core_get_visit_count(addr_of_mut!(savegame_state), *l) > 0);
     let places = places.map(|level| Place { level, name: place(level) }).filter(|p| p.name != nowhere).collect();
     let unsure = scripts.iter().filter(|s| !s.sure).count();
-    (Book { heard: merge(heard), quests, places, here: cur_level_index }, scripts.len(), unsure)
+    let (mut flags, mut items) = crate::encyclopedia::hints::asks();
+    flags.retain(|f| flag_anywhere(f));
+    items.retain(|i| carried(i));
+    (Book { heard: merge(heard), quests, places, here: cur_level_index, flags, items }, scripts.len(), unsure)
 }
 
 // ---- For checks: the agent command `book` ----------------------------------------------------------------------------------------------------------
@@ -276,7 +294,7 @@ pub unsafe fn command(what: &str, out: &mut dyn FnMut(&str), file: &mut dyn FnMu
         let begin = GetTickCount();
         let all = crate::encyclopedia::guide::entries(&b);
         out(&alloc::format!("book: {} entries, {} ms", all.len(), GetTickCount().wrapping_sub(begin)));
-        let mut t = String::new();
+        let mut t = alloc::format!("flags {}\nitems {}\n", b.flags.join(" "), b.items.join(", "));
         for e in &all {
             t += &alloc::format!("\n==== {:?}: {} [{}]\n", e.part, e.title, e.note);
             for p in &e.body {

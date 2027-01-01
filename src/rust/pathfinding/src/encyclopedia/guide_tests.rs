@@ -9,7 +9,7 @@ fn heard(who: &str, level: i32, place: &str, topic: &str, text: &str) -> Heard {
     }
 }
 fn quest(id: i32, name: &str, main: bool, state: QuestState, text: &str) -> Quest {
-    Quest { id, name: name.into(), main, state, text: text.into(), stage: 0 }
+    Quest { id, name: name.into(), main, state, text: text.into(), stage: 0, reached: 0 }
 }
 fn find<'a>(e: &'a [Entry], key: &str) -> &'a Entry {
     e.iter().find(|e| e.key == key).unwrap_or_else(|| panic!("no entry {key}"))
@@ -48,6 +48,7 @@ fn town() -> Book {
         quests: vec![quest(100, "The Hole", false, QuestState::Open, "Find the hole at the North Gate."), quest(101, "The Door", false, QuestState::Done, "Close the door.")],
         places: vec![Place { level: 1, name: "North Gate#Act 2".into() }, Place { level: 2, name: "Random Enc. -- Meadow".into() }, Place { level: 3, name: "World Map".into() }],
         here: 1,
+        ..Book::default()
     }
 }
 
@@ -168,12 +169,46 @@ fn an_excerpt_keeps_whole_sentences() {
 fn where_next_follows_the_main_story() {
     let mut b = town();
     assert!(!has(&entries(&b), "next"));
-    // the first only waits for the second
-    b.quests.push(quest(19, "Late", true, QuestState::Open, "Wait."));
+    b.quests.push(quest(6, "Late", true, QuestState::Open, "Wait."));
     b.quests.push(quest(2, "Soon", true, QuestState::Open, "Go."));
+    b.flags.push("talked_to_yago");
     let e = entries(&b);
     assert!(e[0].key == "next" && e[0].note == "Soon" && e[0].hints == hints::steps(&b, 2) && !e[0].hints.is_empty());
-    assert!(shown(&e[0]).contains("Late") && shown(&e[0]).contains("Open in North Gate\nThe Hole"));
+    let s = shown(&e[0]);
+    assert!(s.contains("Go.") && s.contains("Late") && s.contains("Open in North Gate\nThe Hole"));
+    // the story has passed the journal's text: it stays with its quest only
+    b.quests.last_mut().unwrap().reached = 2;
+    let e = entries(&b);
+    assert!(!shown(&e[0]).contains("Go.") && shown(find(&e, "quest:2")).contains("Go."));
+}
+#[test]
+fn where_next_without_an_open_quest_names_none() {
+    let mut b = town();
+    b.quests.push(quest(10, "Over", true, QuestState::Done, "Gone."));
+    b.flags.push("got_ring_of_jade");
+    let e = entries(&b);
+    assert!(e[0].key == "next" && e[0].note.is_empty() && !e[0].hints.is_empty() && !e[0].body.is_empty() && !shown(&e[0]).contains("Over"));
+}
+#[test]
+fn a_page_links_to_an_entry_once() {
+    let mut b = town();
+    // open here, part of the main story, and what leads: three reasons for one link
+    b.quests.push(quest(2, "Soon", true, QuestState::Open, "Go to the North Gate."));
+    b.quests.push(quest(6, "Late", true, QuestState::Open, "Wait at the North Gate."));
+    b.flags.push("talked_to_yago");
+    let e = entries(&b);
+    for x in &e {
+        let mut to: Vec<usize> = x.body.iter().filter_map(|p| if let Para::Link(t, _) = p { Some(*t) } else { None }).collect();
+        let n = to.len();
+        to.sort();
+        to.dedup();
+        assert_eq!(to.len(), n, "{}", x.key);
+        let heads = |p: &Para| matches!(p, Para::Heading(_));
+        assert!(!x.body.windows(2).any(|w| heads(&w[0]) && (heads(&w[1]) || matches!(w[1], Para::Note(_)))) && !x.body.last().is_some_and(heads), "{}: an empty heading", x.key);
+    }
+    let mut body = vec![Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("B".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into()), Para::Heading("D".into()), Para::Link(1, "x".into()), Para::Note("N".into()), Para::Heading("E".into()), Para::Link(2, "y".into())];
+    once(&mut body);
+    assert_eq!(body, [Para::Heading("A".into()), Para::Link(1, "x".into()), Para::Heading("C".into()), Para::Link(2, "y".into()), Para::Note("N".into())]);
 }
 #[test]
 fn the_roles_are_sorted() {

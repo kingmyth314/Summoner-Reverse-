@@ -101,11 +101,6 @@ const QUEST_PASSAGES: usize = 12;
 /// A passing mention in a longer text shows only its sentence.
 const SHORT: usize = 160;
 
-/// The main quests that only wait for others: they lead the way when nothing else does.
-fn waits(q: &Quest) -> bool {
-    matches!((q.id, q.stage), (5 | 13 | 19, _) | (6 | 10 | 11 | 12, 0) | (3 | 4, 1))
-}
-
 /// The game marks versions of a name with "#...", and random places with a word of its own.
 pub(super) fn clean(name: &str) -> String {
     let name = name.split('#').next().unwrap_or("").trim();
@@ -251,7 +246,7 @@ pub fn entries(book: &Book) -> Vec<Entry> {
         people[person].talks.push(talks.len());
         talks.push(Talk { h, place, text, opens: h.opens.clone(), closes: h.closes.clone(), person, subjects, in_question });
     }
-    let mut w = Work { finder, book, talks, people, drafts: Vec::new(), quest: BTreeMap::new(), person: BTreeMap::new(), place: BTreeMap::new(), lore: BTreeMap::new() };
+    let mut w = Work { finder, book, talks, people, drafts: Vec::new(), quest: BTreeMap::new(), person: BTreeMap::new(), place: BTreeMap::new(), lore: BTreeMap::new(), next: hints::next(book) };
     // first every entry, then what stands in it: a link can only go to an entry that is there
     w.quests_open();
     w.people_open();
@@ -275,6 +270,7 @@ struct Work<'a> {
     person: BTreeMap<usize, usize>,
     place: BTreeMap<String, usize>,
     lore: BTreeMap<usize, usize>,
+    next: Option<hints::Next>,
 }
 
 impl<'a> Work<'a> {
@@ -303,9 +299,11 @@ impl<'a> Work<'a> {
 
     // ---- quests ----
     fn quests_open(&mut self) {
-        if let Some(q) = self.leading() {
-            let i = self.open(Part::Quests, "next".into(), "Where next".into(), q.name.clone(), 0, String::new());
-            self.drafts[i].entry.hints = hints::steps(self.book, q.id);
+        if let Some(n) = &self.next {
+            let hints = n.steps.clone();
+            let name = n.quest.and_then(|id| self.book.quests.iter().find(|q| q.id == id)).map_or(String::new(), |q| q.name.clone());
+            let i = self.open(Part::Quests, "next".into(), "Where next".into(), name, 0, String::new());
+            self.drafts[i].entry.hints = hints;
         }
         for q in &self.book.quests {
             let (open, note) = match (q.state, q.main) {
@@ -325,10 +323,6 @@ impl<'a> Work<'a> {
     }
     fn open_quests(&self, main: bool) -> impl Iterator<Item = &'a Quest> + use<'a> {
         self.book.quests.iter().filter(move |q| q.state == QuestState::Open && q.main == main)
-    }
-    /// The quest of the main story that can be worked on now.
-    fn leading(&self) -> Option<&'a Quest> {
-        self.open_quests(true).min_by_key(|q| (waits(q), q.id))
     }
     fn quests_fill(&mut self) {
         let words = Finder::of(QUEST_WORDS.iter().map(|(_, n)| *n), &[]);
@@ -371,9 +365,13 @@ impl<'a> Work<'a> {
                 list.iter().filter(|(r, i)| *r == 0 && which(&self.talks[*i]).contains(&q.id)).filter_map(|(_, i)| self.person_draft(self.talks[*i].person)).collect()
             };
             let (from, to) = (who(|t| &t.opens), who(|t| &t.closes));
-            self.links(&mut body, "Heard of it from", from);
-            if q.state == QuestState::Done {
-                self.links(&mut body, "Settled with", to);
+            if q.state == QuestState::Done && from == to {
+                self.links(&mut body, "Heard of it from, and settled with", from);
+            } else {
+                self.links(&mut body, "Heard of it from", from);
+                if q.state == QuestState::Done {
+                    self.links(&mut body, "Settled with", to);
+                }
             }
             // the nearest first when there are too many, but told in the order of the book
             list.sort();
@@ -393,14 +391,20 @@ impl<'a> Work<'a> {
         self.next_fill();
     }
     fn next_fill(&mut self) {
-        let Some(q) = self.leading() else { return };
+        let Some(next) = &self.next else { return };
         let mut body = Vec::new();
-        if !q.text.is_empty() {
-            body.push(Para::Text(q.text.clone()));
+        match next.quest.and_then(|id| self.book.quests.iter().find(|q| q.id == id)) {
+            Some(q) => {
+                // the journal stands still where a talk was left out: what it says then is old
+                if !q.text.is_empty() && !hints::behind(q) {
+                    body.push(Para::Text(q.text.clone()));
+                }
+                body.push(self.link(self.quest[&q.id]));
+            }
+            None => body.push(Para::Note("The journal has no quest for the next step of the story.".into())),
         }
-        body.push(self.link(self.quest[&q.id]));
-        let main: Vec<usize> = self.open_quests(true).filter(|o| o.id != q.id).map(|o| self.quest[&o.id]).collect();
-        self.links(&mut body, "Also part of the main story", main);
+        self.links(&mut body, "Can be done as well", next.also.iter().map(|q| self.quest[q]));
+        self.links(&mut body, "Also part of the main story", self.open_quests(true).map(|o| self.quest[&o.id]));
         let here = self.place_name(self.book.here);
         if let Some(here) = here {
             let near = self.quests_at(&here);
@@ -621,7 +625,10 @@ impl<'a> Work<'a> {
     }
 
     /// In the order of the list, with the links counted anew.
-    fn finish(self) -> Vec<Entry> {
+    fn finish(mut self) -> Vec<Entry> {
+        for d in &mut self.drafts {
+            once(&mut d.entry.body);
+        }
         let mut order: Vec<usize> = (0..self.drafts.len()).collect();
         order.sort_by(|a, b| {
             let k = |i: usize| (self.drafts[i].entry.part, &self.drafts[i].order, i);
@@ -641,6 +648,29 @@ impl<'a> Work<'a> {
             e
         }).collect()
     }
+}
+
+/// One link to each entry on a page, the first; a heading goes when all that stood under it goes.
+fn once(body: &mut Vec<Para>) {
+    let mut seen = BTreeSet::new();
+    let mut kept: Vec<Para> = Vec::with_capacity(body.len());
+    // a link was dropped since the last paragraph that stayed
+    let mut dropped = false;
+    for p in body.drain(..) {
+        if matches!(&p, Para::Link(to, _) if !seen.insert(*to)) {
+            dropped = true;
+            continue;
+        }
+        if dropped && !matches!(p, Para::Link(..)) && matches!(kept.last(), Some(Para::Heading(_))) {
+            kept.pop();
+        }
+        dropped = false;
+        kept.push(p);
+    }
+    if dropped && matches!(kept.last(), Some(Para::Heading(_))) {
+        kept.pop();
+    }
+    *body = kept;
 }
 
 /// The `n` most counted.
