@@ -6,3 +6,4 @@ pub mod model;
 pub mod guide;
 pub mod hints;
 pub mod subjects;
+pub mod page;

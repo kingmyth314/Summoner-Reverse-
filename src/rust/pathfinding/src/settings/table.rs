@@ -264,7 +264,7 @@ pub static ENEMY_INFO: Setting = ini(key!("Game", "EnemyInfo"), Kind::Switch, "0
     "", "Enemy's name and effects", "A box: name, level, health and effects of the enemy under the mouse, or the one you attack.");
 /// Read each time the map is opened (map_notes.rs, round 22).
 pub static MAP_NOTES: Setting = ini(key!("Game", "MapNotes"), Kind::Switch, "1", Game, Now,
-    "Names and the text of your notes on the map", "Names and notes on the map", "Shows known exits and traders and all your notes. Ctrl + click on the map writes a note.");
+    "Names and the text of your notes on the map", "Names on the map", "Shows known exits and traders and all your notes. Ctrl + click on the map writes a note.");
 
 /// Held, it shows names; read once a second (round 20).
 pub static LOOT_KEY: Setting = ini(key!("Game", "LootKey"), Kind::KeyName, "V", Controls, Now,
@@ -279,6 +279,14 @@ pub static CONTINUE_BUTTON: Setting = ini(key!("Game", "ContinueButton"), Kind::
 /// Read once a second (history.rs, round 22). Not in the window.
 pub static HISTORY_KEY: Setting = ini(key!("Game", "HistoryKey"), Kind::KeyName, "", Controls, Now,
     "", "Conversation history key", "Shows what was said since you started or loaded the game. Set a key first: earlier lines are not kept.");
+
+/// The encyclopedia (encyclopedia/page.rs, round 23): the three are read once a second or when it opens. Not in the window.
+pub static ENCYCLOPEDIA: Setting = ini(key!("Game", "Encyclopedia"), Kind::Switch, "0", Game, Now,
+    "", "Encyclopedia", "A book that fills with what you hear, do and see. Open it from the journal, or with its key (see Controls).");
+pub static QUEST_HINTS: Setting = ini(key!("Game", "QuestHints"), Kind::Switch, "1", Game, Now,
+    "", "Quest hints", "Quests in the encyclopedia have hints. You see one only when you ask for it. Off: none at all.");
+pub static ENCYCLOPEDIA_KEY: Setting = ini(key!("Game", "EncyclopediaKey"), Kind::KeyName, "", Controls, Now,
+    "", "Encyclopedia key", "Opens the encyclopedia while you play or talk. It must be turned on under Game.");
 
 // ---- [Sound] -------------------------------------------------------------------------------------------------------------------------------
 
@@ -421,10 +429,10 @@ pub static CAMERA_SPEED: Setting = cfg(0x38, Raw::Float, Kind::Real { lo: 1.0, h
 pub static MULTIPLAYER: Setting = cfg(0x3c, Raw::Byte, Kind::Numbers(&[("0", "LAN"), ("1", "Internet")]), "1", Game, Now, "Multiplayer", "");
 
 /// Every setting that stands alone; `all` adds the two controller lists.
-static SINGLES: [&Setting; 88] = [
+static SINGLES: [&Setting; 91] = [
     // Game
     &QUICKSAVE_SLOTS, &AUTOSAVE, &AUTOSAVE_LEVEL, &AUTOSAVE_MINUTES, &AUTOSAVE_SLOTS, &COMBAT_CHAINING, &SOLO_CONFIRM, &FRIENDLY_FIRE, &DIALOGUE_CAMERA, &SKIP_MOVIES, &CAMERA_ZOOM, &INTERACT_RANGE,
-    &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &CONTINUE_BUTTON, &MULTIPLAYER, &MAP_NOTES,
+    &CONTAINER_RANGE, &ITEM_COMPARISON, &HEALTH_BARS, &ENEMY_INFO, &CONTINUE_BUTTON, &MULTIPLAYER, &MAP_NOTES, &ENCYCLOPEDIA, &QUEST_HINTS,
     // Display and graphics
     &RENDERER, &MODE, &WINDOW_WIDTH, &WINDOW_HEIGHT, &EXCLUSIVE_WIDTH, &EXCLUSIVE_HEIGHT, &EXCLUSIVE_REFRESH, &GAME_WIDTH, &GAME_HEIGHT, &INTERFACE_SCALE, &TEXT_SIZE, &CENTER_MENUS,
     &CENTER_HUD, &SIDE_PANELS, &FIELD_OF_VIEW, &GAMMA, &BRIGHTNESS_METHOD, &VSYNC, &FRAME_CAP, &ANTIALIASING, &ANISOTROPIC_FILTER, &MIPMAPS, &RENDER_SCALE, &FSR_SHARPNESS, &SHADOWS, &VULKAN_PRESENT,
@@ -434,7 +442,7 @@ static SINGLES: [&Setting; 88] = [
     // Sound
     &SFX_VOLUME, &MUSIC_VOLUME, &EAX, &LEVEL_REVERB, &SOUND_CARD,
     // Controls
-    &SPEED_KEY, &SPEED_MODE, &SPEED_FACTOR, &CONFIG_KEY, &LOOT_KEY, &PHOTO_KEY, &HISTORY_KEY, &CAMERA_SPEED, &INVERT_CAMERA,
+    &SPEED_KEY, &SPEED_MODE, &SPEED_FACTOR, &CONFIG_KEY, &LOOT_KEY, &PHOTO_KEY, &HISTORY_KEY, &ENCYCLOPEDIA_KEY, &CAMERA_SPEED, &INVERT_CAMERA,
     // Controller
     &PAD_ENABLED,
     // Extras
@@ -503,7 +511,7 @@ mod tests {
                 assert!(s.row_of(s.def.as_bytes()).is_some(), "{}: the default has no row", id(s));
             }
         }
-        assert_eq!(seen.len(), 117);
+        assert_eq!(seen.len(), 120);
     }
 
     #[test]

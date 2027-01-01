@@ -271,6 +271,7 @@ pub unsafe extern "C" fn rs_mainmenu_load_bitmaps() {
 pub unsafe extern "C" fn rs_mainmenu_init() {
     count(C_INIT);
     crate::history::forget(); // round 22
+    crate::encyclopedia::page::forget(); // round 23
     crate::continue_button::shown();
     mainmenu_mouse_mode = 0;
     mainmenu_pressed_button = -1;
