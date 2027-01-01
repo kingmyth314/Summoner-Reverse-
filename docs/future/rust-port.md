@@ -2715,7 +2715,16 @@ The owner's idea: a guide in the game that fills with what the party hears and d
 **What the lead's check changed (Observed):** the first hints followed the journal's stage. Read over the 44 saves of `testsaves/playthrough/`, many were out of date: the journal stops at the first stage whose flag is missing, so a skipped talk freezes it, in the original too. The hints now go by the last sign that is met; read again, each fits its save.
 Quest names were cut until three looked alike; they are whole now. Enter did nothing after going into the text with the arrow key, because no link was selected; it is now.
 
-RESULTS23
+**Checks (Observed, 2026-12-31), all with the encyclopedia off, against the recorded reference of 2026-12-30:**
+
+- **421 scenarios on OpenGL:** 363 without a mark. Of the 58 marked, 56 are of the kinds known from earlier rounds: door and path-grid bytes in the table image, single picture cells, the raw mouse position, Vulkan addresses, the frame at which `items-popup` stops,
+  and screenshots with the same bytes under another number. The other two, `writer-fxs-snow-luminar` (the game's state differs from frame 2180) and `writer-records-loot-weapons` (95 picture cells of one frame), did not repeat: three replays each were equal to the reference but for the raw mouse position. Why they differed once is **Unknown**.
+- **30 scenarios on Vulkan:** the game plays the same in all; the variables that differ are Vulkan's functions, handles and statistics, call counters, the install path and compiler tables. 0 validation errors, 0 warnings.
+- **14 recordings of the script editor:** 13 equal; `editor-door-3` differed once and was equal in three replays.
+- **The build:** those runs used the build before the last correction (Enter in the text). On the final one 18 varied scenarios (menus, saves, conversation, fights, journal) equal the reference, and 629 unit tests pass.
+- **With the encyclopedia on:** 66 test saves opened, 1,353 links lead to the right entry, the page opens in 3 to 25 ms. A save written with it loads in the original `Sum.exe`, which keeps its bits (the record agent's build, before the join).
+
+**Not tested:** the side quests' hints were checked against the code and tables, not played; German and French; a controller. Once the page did not open in a save loaded straight after another save's cutscene (*Inferred:* the cutscene's input lock outlives the load).
 
 ## Round 22, switches, comfort and picture (2026-12-30)
 

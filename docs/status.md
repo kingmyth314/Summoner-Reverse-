@@ -3,7 +3,7 @@ title: Current state
 nav_order: 1.6
 ---
 
-# Current state (2026-12-30)
+# Current state (2026-12-31)
 
 What exists, what passes and what is open, one row per part. **Observed** unless marked. The pages linked hold the evidence and the history;
 how to reproduce each line: [Reproduce and play](quickstart.md).
@@ -13,9 +13,9 @@ how to reproduce each line: [Reproduce and play](quickstart.md).
 ## In short
 
 - **The game to play is `Summoner-x64.exe`**, all in Rust since 2026-12-24. It plays the recorded scenarios as the C++ reference does, and saves go both ways between it and the original.
-- **Since then** (rounds 17 to 22, 2026-12-25 to 2026-12-30): settings inside the game, the script editor for players, more bug fixes, battles against the computer, three quicksaves in turn, item comparison, mods,
+- **Since then** (rounds 17 to 23, 2026-12-25 to 2026-12-31): settings inside the game, the script editor for players, more bug fixes, battles against the computer, three quicksaves in turn, item comparison, mods,
   a save editor in the game, sharper surfaces, larger interface and text, light and shadows; health bars, notes on the map, a photo mode, a conversation history, a glow,
-  and picture settings that act at once ([round 22](rust-game-fixes.md#new-in-round-22-switches-comfort-and-picture)).
+  and picture settings that act at once ([round 22](rust-game-fixes.md#new-in-round-22-switches-comfort-and-picture)); and an encyclopedia that fills itself with what the party hears and does, with hints for quests ([round 23](rust-game-fixes.md#new-in-round-23-the-encyclopedia)).
 - **There is no release:** whoever wants to play builds it ([step 3](quickstart.md#step-3-build-and-install-the-64-bit-game-rust)).
 - **Not tested:** a real controller, Windows 10, other graphics chips than the test computer's Intel Arc, a person playing the story from start to end in this version.
 
@@ -52,9 +52,8 @@ Open: variable refresh did not engage over HDMI on the test computer and is unte
 
 ## Next
 
-1. **Round 23, started 2026-12-31:** an encyclopedia in the game that fills itself with what the party hears and does, with hints for quests.
-2. **Round 24, planned:** how the game plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders.
-3. **After it:** sound (25), Linux and Steam Deck (26); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
+1. **Round 24, planned:** how the game plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders.
+2. **After it:** sound (25), Linux and Steam Deck (26); last, all controller work, signing and the first release. The table: [Roadmap](roadmap.md#what-comes-next-2026-12-30).
 
 Done from the older lists: SummonerFix's fixes and settings are part of the 64-bit game, and the script editor is a setting (both 2026-12-25); the settings are pages in the game (2026-12-25).
 The older list itself, the review of 2026-11-10: [Roadmap](roadmap.md#what-is-left-review-of-2026-11-10).

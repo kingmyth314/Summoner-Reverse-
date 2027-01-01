@@ -9,7 +9,7 @@ All ideas of `ideas-2026-12-25.md` are therefore on the list, one round after th
 | 20 (done 2026-12-26) | Comfort and modding: quicksaves in turn, the loot key, item comparison, mod folders, undo and a level list in the editor, the save editor built in (round20-plan.md) | 2, 7, 8, 9 |
 | 21 (done 2026-12-29) | Graphics: anisotropic filtering, interface above 100 %, larger text; then light per pixel and real shadows (Vulkan) | 1, 5, 6 |
 | 22 (done 2026-12-30) | Switches, comfort and picture: the new ideas of `ideas-2026-12-30.md` (`round22-plan.md`) | 14-22 |
-| 23 (added 2026-12-31) | The encyclopedia: what the party heard and did, with hints for quests (`round23-plan.md`) | 27 |
+| 23 (done 2026-12-31) | The encyclopedia: what the party heard and did, with hints for quests (`round23-plan.md`) | 27 |
 | 24 (was 23, 22) | How it plays: smarter fighters, the 28 multiplayer levels offline, waves; a difficulty setting; queued orders and "hold back" for the party | 3, 11, 13 |
 | 25 (was 24, 23) | Sound: our own mixer with echo and headphone sound | 4 |
 | 26 (was 25, 24) | Reach: Linux and Steam Deck | 10 |

@@ -12,6 +12,7 @@ game's program as a new 64-bit one, and it documents how the original works. You
 - **A better picture, if you want it:** sharper floors and walls, anti-aliasing, a larger interface and larger text. With the Vulkan renderer also real character shadows, smooth light, soft shading and a glow
   around fire and magic. Each is a setting that acts at once, one row sets them all, and a key shows the original look while you hold it.
 - **Comfort:** three quicksaves in turn, autosave if you want it, item comparison, a key that shows loot nearby, a fast mode for long walks. If you turn them on: "Continue" in the main menu, health bars over everyone, names on the map, conversations to read again, and a photo mode.
+- **An encyclopedia** *(2026-12-31)*: quests, people, places and lore, filled with what your party has heard and done, with hints that stay hidden until you ask ([how it works](docs/rust-game-fixes.md#new-in-round-23-the-encyclopedia)).
 - **Battles:** your heroes against an army of the computer, outside the story. Six are ready made, or you put your own together.
 - **For tinkerers:** [mods](docs/mods.md) that never change a game file, a [save editor](docs/save-editor.md) in the Load screen, and Volition's own [script editor](docs/sum-exe/script-editor.md#in-the-64-bit-game). All three are off until you turn them on.
 

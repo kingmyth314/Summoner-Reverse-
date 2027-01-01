@@ -39,3 +39,6 @@ The lead joins them: `encyclopedia/mod.rs` and `model.rs`. Until then **guide** 
 
 ## After the merge
 Unit tests, `check.mjs`, the conversation, journal and save scenarios with the setting off against `golden-2026-12-30`; saves both ways with `Sum.exe`; the whole book looked through over the saves of `testsaves/playthrough/` in order for spoilers and wrong hints; both renderers; frame time.
+
+## Result (2026-12-31)
+Done; the checks and what was not tested: `docs/future/rust-port.md`, "Round 23". Open: whether the encyclopedia is on by default (owner).
