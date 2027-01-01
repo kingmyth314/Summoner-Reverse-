@@ -765,6 +765,8 @@ Agent commands of the 64-bit Rust game, agent mode only:
 - `[Debug] OldMultiplayer=1`: the main menu keeps the Multiplayer button and its message, as the golden traces have it. Scenarios that show the main menu carry it.
   It takes 7 words, so at most three settings in one line; what is left over is ignored (2026-12-30). Since round 22 also `Display.PixelLight`, `Shadows`, `AmbientShade`, `Glow`, `Mipmaps` and `AnisotropicFilter` under Vulkan.
 - `photo`: the photo mode's camera, or why the mode cannot begin (round 22). While it is on, `waitframes` counts its own pictures and an `atframe` cannot pass, because the game's frames stand still.
+- `book` (Rust game, 2026-12-31) counts what the encyclopedia knows; `book list` writes all of it, `book entries` the finished entries with every hint, into `agent\book.txt`; `book blind` ignores what was recorded and uses only
+  what an older save gives away; `book tables` reads the conversation tables again. **The lists are the game's text: never commit them.**
 - `settingspage 1|0|PAGE|old|fit` opens and closes the settings pages or opens one of them; `old` opens the original Options screen (screen 12); `fit` measures whether every text of the table fits.
   `[Debug] OldOptions=1` lets `F2` and the Options buttons open the original screen; scenarios that test it have `#ini Debug OldOptions=1`. Scenarios of the pages: `tools/repro/settings-*.txt`. In frame mode a posted key types no letter: use `postmsg 102 CODE 0`.
 - Internal: `[Pending]` in `summonerfix.ini` holds the old values of settings that wait for a restart; `-after PID` makes a new start wait for the old game to end.

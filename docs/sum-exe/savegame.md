@@ -247,6 +247,13 @@ speaker bits are written into the new slot. Each topic bit is written back into 
 passes the source slot, D17002), so the new slot's topic bits stay 0 until a later write. Whether a topic's state
 can be lost this way across a save and load was not checked in game. The meaning of topic bit 0 is *unknown*.
 
+**Both answered 2026-12-31.** Topic bit 0 has no meaning in the original: it is stored and restored, and nothing else reads or sets it (**Observed** in the
+code; never set in the 799 filled slots of the 67 saves in `testsaves/`). The 64-bit Rust game uses it for its encyclopedia (`[Game] Encyclopedia=1`): a
+topic that was spoken sets it. Such a save went through `Sum.exe` (load, two changes of script, save) without a changed conversation byte (**Observed**).
+The bits survive another script of the level, other levels, save and load (**Observed**). One way to lose them: a script entered for the first time copies
+from the level's first script with data, and if that one lacks the topic, the 0 is later written into all of them (**Observed** with a changed table; the
+game's own tables do not do it, **Inferred**).
+
 ## `ITEM`: item-type flags (observed)
 
 | Offset | Type | Field |
@@ -374,7 +381,8 @@ stores that argument at `+0x9c` (`0x46a619`..`0x46a622`), and `item_obj_pickup` 
 
 200 bits (`savegame_get_quest_bit` / `savegame_set_quest_bit`, `+0x103c`). Bit n is quest n of the journal
 (`journal_init`, `journal_draw_quest_list`). The layout function calls `quest_journal_set_entry(n, 0)` for
-n = 0..199.
+n = 0..199. The game has 76 quests. The 64-bit Rust game with `[Game] Encyclopedia=1` sets bit 100 + n when quest n leaves the journal, because the save
+otherwise does not tell a finished quest from one never met (2026-12-31); `Sum.exe` keeps the bit through its own load and save (**Observed**).
 
 ## Level items (observed)
 
