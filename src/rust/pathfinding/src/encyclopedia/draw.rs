@@ -1,6 +1,6 @@
 //! The picture of the encyclopedia's page (page.rs), in the look of the settings pages. A child of settings/game_page_draw.rs, whose pen it uses.
 use super::*;
-use crate::encyclopedia::page::{Focus, Places, State, Tone, PARTS};
+use crate::encyclopedia::page::{is_finished, Focus, Places, State, Tone, PARTS};
 
 extern "C" {
     static dialogue_color_blue: Color;
@@ -36,7 +36,7 @@ unsafe fn bar(p: &Pen, r: Rect, first: usize, fits: usize, n: usize) {
         p.fill(Rect { y: r.y + part(first).min(r.h - h), h, ..r }, BRONZE);
     }
 }
-/// The mark of what is new: a green dot.
+/// The mark of what is new: a small green square.
 unsafe fn mark(p: &Pen, x: i32, y: i32) {
     let d = (p.fh * 3 / 8).max(3);
     p.fill(Rect { x: x - 1, y: y - 1, w: d + 2, h: d + 2 }, BLACK);
@@ -78,25 +78,31 @@ pub unsafe fn draw(page: &Page, s: &State, mouse: (i32, i32)) {
     } else {
         typing(p, l.search, &format!("{}_", s.filter));
     }
+    let over = s.entry_at(l, mouse);
     for n in 0..l.list_fits() {
-        let Some(&i) = s.shown.get(s.list_first + n) else { break };
+        let Some(row) = s.lines.get(s.list_first + n) else { break };
         let r = l.list_row(n);
+        let y = r.y + (r.h - fh) / 2;
+        let Some(i) = row.entry else {
+            p.text(r.x, y, &row.text, GREY);
+            let x = r.x + p.width(&row.text) + fh / 2;
+            p.fill(Rect { x, y: y + fh / 2, w: r.x + r.w - x, h: line }, BRONZE);
+            continue;
+        };
         let on = s.at == Some(i);
         if on {
             p.fill(r, if s.focus == Focus::List { [24, 84, 34, 220] } else { BAND });
         }
-        if s.marks[i] {
+        if s.marks[i] && row.first {
             mark(p, r.x + fh / 4, r.y + (r.h - fh * 3 / 8) / 2);
         }
-        let color = if on || r.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text };
-        let (title, note) = &s.titles[i];
-        let y = r.y + (r.h - fh) / 2;
-        p.text(r.x + fh * 3 / 4, y, title, color);
-        if !note.is_empty() {
-            p.text(r.x + r.w - fh / 4 - p.width(note), y, note, GREY);
+        let color = if on || over == Some(i) { ui_color_highlight } else if is_finished(&s.entries[i]) { GREY } else { ui_color_text };
+        p.text(r.x + fh * 3 / 4 + if row.first { 0 } else { fh / 2 }, y, &row.text, color);
+        if !row.note.is_empty() {
+            p.text(r.x + r.w - fh / 4 - p.width(&row.note), y, &row.note, GREY);
         }
     }
-    bar(p, l.list_bar, s.list_first, l.list_fits(), s.shown.len());
+    bar(p, l.list_bar, s.list_first, l.list_fits(), s.lines.len());
     p.fill(Rect { x: l.text.x - fh * 5 / 8, y: l.search.y, w: line, h: l.text.y + l.text.h - l.search.y }, BRONZE);
 
     // the text

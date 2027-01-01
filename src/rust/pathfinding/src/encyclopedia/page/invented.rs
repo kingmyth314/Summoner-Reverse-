@@ -21,7 +21,7 @@ fn head(t: &str) -> Para {
 pub fn few() -> Vec<Entry> {
     let wall = "\"The old wall has a hole behind the mill. My father patched it with straw and good wishes.\" He spits. \"The straw is gone.\"";
     let drink = "\"The mason drinks more than he builds. Ask him what he did with the lime.\"";
-    let mut hole = entry(Part::Quests, "The Hole in the Wall", "", alloc::vec![
+    let mut hole = entry(Part::Quests, "The Hole in the Wall", "main story", alloc::vec![
         Para::Text("The mason of North Gate asks for help with a hole in the town wall. It is somewhere behind the mill.".into()),
         head("What people said"),
         said("Mason", "North Gate", "The wall?", wall),
@@ -32,8 +32,9 @@ pub fn few() -> Vec<Entry> {
         link(6, "North Gate"),
     ]);
     hole.hints = ["Look around the north of the town.", "The miller knows more than he says.", "Go behind the mill at night and use the ladder."].map(String::from).into();
+    let next = entry(Part::Quests, "Where next", "The Hole in the Wall", alloc::vec![Para::Note("The road goes on to the harbour.".into()), link(1, "The Hole in the Wall")]);
     alloc::vec![
-        entry(Part::Quests, "Where next", "", alloc::vec![Para::Note("The road goes on to the harbour.".into()), link(1, "The Hole in the Wall")]),
+        Entry { key: "next".into(), ..next },
         hole,
         entry(Part::Quests, "A Goat for the Baker", "finished", alloc::vec![Para::Text("The baker has his goat back.".into())]),
         entry(Part::People, "Mason", "North Gate", alloc::vec![said("Mason", "North Gate", "The wall?", wall), said("Mason", "North Gate", "Lime?", "\"Gone.\""), head("See also"), link(1, "The Hole in the Wall")]),

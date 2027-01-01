@@ -7,6 +7,7 @@ use crate::settings::page_parts::{SOUND_CLICK, SOUND_NO};
 use core::ffi::{c_char, CStr};
 
 extern "C" {
+    fn vk_now_ms() -> f64;
     static game_flags: i32;
     static interface_cur_screen: i32;
     static ui_input_locked: bool;
@@ -78,6 +79,8 @@ struct Open {
     s: State,
     /// The page paused the game.
     paused: bool,
+    /// When it was asked for, until its first picture is made.
+    begin: Option<f64>,
 }
 static mut OPEN: Option<Open> = None;
 /// When the key or the button asked for the page.
@@ -103,12 +106,13 @@ pub unsafe fn closed_frame() {
     if sys::GetTickCount().wrapping_sub(at) > 500 || !setting().0 || !may_open() {
         return;
     }
+    let begin = Some(vk_now_ms());
     let paused = !game_is_paused();
     if paused {
         game_pause(0, 0);
     }
     let hints = config::ini_int(c"Game".as_ptr(), c"QuestHints".as_ptr(), 1) != 0;
-    OPEN = Some(Open { s: State::new(source(), hints, memory()), paused });
+    OPEN = Some(Open { s: State::new(source(), hints, memory()), paused, begin });
     host::show(Who::Book);
     host::sound(SOUND_CLICK);
 }
@@ -173,6 +177,9 @@ pub unsafe fn draw(mouse: (i32, i32)) {
         // the first time here: only now the picture has the size the page is drawn in (features/play_space.rs)
         o.s.lay(&page.places, memory(), &|t| unsafe { page.measure(t) });
         pic::draw(&page, &o.s, mouse);
+        if let Some(t) = o.begin.take() {
+            crate::host_display::host::log_msg(format!("encyclopedia: {} entries, {:.0} ms to the first picture", o.s.entries.len(), vk_now_ms() - t).as_bytes());
+        }
     }
 }
 
