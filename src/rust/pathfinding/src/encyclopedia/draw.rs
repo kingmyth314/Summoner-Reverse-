@@ -63,8 +63,10 @@ pub unsafe fn draw(page: &Page, s: &State, mouse: (i32, i32)) {
         let on = i == s.part;
         p.fill(*t, if on { [10, 58, 20, 255] } else { [0, 8, 1, 200] });
         p.frame(*t, if on { LIGHT_BRONZE } else { BRONZE });
-        let name = if searching { format!("{} ({})", PARTS[i].1, s.counts[i]) } else { PARTS[i].1.into() };
-        p.centred(*t, &name, if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
+        let (name, n) = (PARTS[i].1, s.counts[i]);
+        let names = if searching { [format!("{name} ({n})"), format!("{name} {n}")] } else { [name.into(), name.into()] };
+        let name = if p.width(&names[0]) <= t.w - fh * 3 / 4 { &names[0] } else { &names[1] };
+        p.centred(*t, name, if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
         if s.part_marked(i) {
             mark(p, t.x + t.w - fh * 5 / 8, t.y + fh / 4);
         }

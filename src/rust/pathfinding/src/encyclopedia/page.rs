@@ -91,6 +91,11 @@ pub fn fold(s: &str) -> String {
     out
 }
 
+/// Does a word of `text` begin with `w` (both folded)? "ring" is not for "offering".
+fn has_word(text: &str, w: &str) -> bool {
+    text.match_indices(w).any(|(i, _)| !text[..i].ends_with(|c: char| c.is_ascii_alphanumeric()))
+}
+
 /// Does the key put a character into the search? Such a key opens the page but cannot close it.
 pub fn types(scan: i32) -> bool {
     matches!(scan, 0x02..=0x0d | 0x10..=0x1b | 0x1e..=0x29 | 0x2b..=0x35 | 0x37 | 0x39 | 0x47..=0x53 | 0x56 | 0xb5)
@@ -184,19 +189,21 @@ impl Maker<'_> {
         self.out.rows[from..].iter_mut().for_each(|r| r.go = Some(n));
         self.out.go.push(go);
     }
-    /// The hints of an entry, `open` of them.
-    fn hints(&mut self, e: &Entry, open: usize) {
+    /// The hints of an entry, `open` of them. `short`: without the heading and the explanation.
+    fn hints(&mut self, e: &Entry, open: usize, short: bool) {
         let (n, open) = (e.hints.len(), open.min(e.hints.len()));
         self.gap();
         let from = self.out.rows.len();
-        self.add("Hints", Tone::Head, 0, false);
+        if !short {
+            self.add("Hints", Tone::Head, 0, false);
+        }
         for (i, h) in e.hints.iter().take(open).enumerate() {
             self.add(&format!("{}. {h}", i + 1), Tone::Hint, 1, false);
         }
         if open < n {
-            self.link(&format!("{} ({} of {n})", if open == 0 { "Show a hint" } else { "Show the next hint" }, open + 1), Go::Hint);
+            self.link(&format!("Show hint {} of {n}", open + 1), Go::Hint);
         }
-        if open == 0 {
+        if open == 0 && !short {
             self.add("Help from this book, not something you were told. Each step says a little more.", Tone::Note, 0, false);
         }
         self.out.hints = from..self.out.rows.len();
@@ -205,17 +212,29 @@ impl Maker<'_> {
 
 /// Entry number `me` of `count` as rows of at most `w`. `open`: how many of its hints are open; None: there are no hints at all. They stand after the first texts,
 /// before the links and what was said: there they are seen without scrolling.
-pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, step: i32, width: &dyn Fn(&str) -> i32) -> Text {
+///
+/// `fits`: the rows on the screen. When the button of the hints would stand below them, the hints come first, in fewer words. That does not change when one is opened.
+pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, step: i32, fits: usize, width: &dyn Fn(&str) -> i32) -> Text {
+    let late = |open| made(e, me, count, open, false, w, step, width);
+    match open {
+        Some(_) if late(Some(0)).rows.iter().rposition(|r| r.go == Some(0)).is_some_and(|n| n >= fits && !e.hints.is_empty()) => made(e, me, count, open, true, w, step, width),
+        _ => late(open),
+    }
+}
+fn made(e: &Entry, me: usize, count: usize, open: Option<usize>, early: bool, w: i32, step: i32, width: &dyn Fn(&str) -> i32) -> Text {
     let mut m = Maker { out: Text::default(), w, step, width };
     m.add(&e.title, Tone::Title, 0, false);
     m.add(&e.note, Tone::Small, 0, false);
     let mut teller = None;
     let (mut linked, mut headed) = (false, false);
     let mut hints = open.filter(|_| !e.hints.is_empty());
+    if let Some(open) = hints.take_if(|_| early) {
+        m.hints(e, open, true);
+    }
     for p in &e.body {
         if !matches!(p, Para::Text(_) | Para::Note(_)) {
             if let Some(open) = hints.take() {
-                m.hints(e, open);
+                m.hints(e, open, false);
             }
         }
         // several answers of one person and place stand under one name, links stand together
@@ -253,7 +272,7 @@ pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, ste
         }
     }
     if let Some(open) = hints {
-        m.hints(e, open);
+        m.hints(e, open, false);
     }
     while m.out.rows.last().is_some_and(|r| r.runs.is_empty()) {
         m.out.rows.pop();
@@ -481,7 +500,7 @@ impl State {
     fn refilter(&mut self) {
         let filter = fold(&self.filter);
         let words: Vec<&str> = filter.split_whitespace().collect();
-        let all = |t: &str| words.iter().all(|w| t.contains(w));
+        let all = |t: &str| words.iter().all(|w| has_word(t, w));
         self.counts = [0; 4];
         let (mut first, mut later) = (Vec::new(), Vec::new());
         for (i, (title, text)) in self.find.iter().enumerate() {
@@ -593,7 +612,7 @@ impl State {
             self.text = match self.at {
                 Some(i) => {
                     let e = &self.entries[i];
-                    rows(e, i, self.entries.len(), self.hints.then(|| mem.open_hints(e)), p.text.w, p.fh, width)
+                    rows(e, i, self.entries.len(), self.hints.then(|| mem.open_hints(e)), p.text.w, p.fh, p.text_fits(), width)
                 }
                 None => {
                     let mut m = Maker { out: Text::default(), w: p.text.w, step: p.fh, width };
@@ -606,7 +625,7 @@ impl State {
             if !words.is_empty() && self.at.is_some() {
                 for r in &mut self.text.rows {
                     let t = fold(&r.runs.iter().map(|r| r.0.as_str()).collect::<String>());
-                    r.hit = words.iter().any(|w| t.contains(w)) && r.runs.iter().all(|r| r.1 != Tone::Hint) && r.go.is_none_or(|g| self.text.go[g] != Go::Hint);
+                    r.hit = words.iter().any(|w| has_word(&t, w)) && r.runs.iter().all(|r| r.1 != Tone::Hint) && r.go.is_none_or(|g| self.text.go[g] != Go::Hint);
                 }
             }
         }
