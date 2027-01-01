@@ -18,7 +18,7 @@ enum When {
     /// The quest stands in the journal, or did once.
     Had(i32),
     Done(i32),
-    /// A place with this in its name was visited.
+    /// The place of this name was visited.
     Been(&'static str),
 }
 use When::*;
@@ -71,12 +71,12 @@ const HELP: &[Help] = &[
     // ---- the main story ----
     h(0, Never, &[
         st(&[], &["The village is lost. Leave it by the river.", "Speak to Nath, then cross the bridge to the mill: the miller has a boat.", "One strong soldier guards the way to the boat. Beat him, take the boat and walk to Lenele on the map."]),
-        st(&[Been("Lenele")], &["Yago said he would be in Lenele. Someone in the city knows you.", "Go to the Marketplace.", "Walk about the Marketplace until Jekhar speaks to you."]),
+        st(&[Been("Lenele Outskirts"), Been("Lenele Marketplace")], &["Yago said he would be in Lenele. Someone in the city knows you.", "Go to the Marketplace.", "Walk about the Marketplace until Jekhar speaks to you."]),
         st(&[Stage(1), Said("Jekhar", "Hail")], &["Yago lives in the royal palace now.", "Walk on from the Marketplace toward the palace. The guards will not let you in.", "Go up to the palace gate all the same: Flece finds you there and knows another way."]),
         st(&[Stage(2)], &["There is a way into the palace from below.", "Enter the sewers by the grate in the Marketplace. It opens now that Flece is with you.", "Talk to the brass golems who still work: they open the gates for you."]),
         st(&[Stage(3)], &["The gates A1 and B1 are never open at the same time.", "In solo mode one of the two can go through a gate while the other stays behind with the golem.", "Ask the golems of the rooms A and B for their gates and go on to room C. A golem there opens A1 and B1 together. The way to the palace lies behind."]),
-        st(&[Been("Aqueduct")], &["The palace is close. Something still bars the way.", "Broken golems and an iron one guard the aqueduct.", "Beat the golems of the aqueduct and go on into the palace."]),
-        st(&[Been("Lenele Palace"), Stage(4)], &["Flece goes alone. The guards must not see her.", "Yago's rooms are on the third floor. Wait until a guard looks away, then pass behind him.", "A servant's clothes calm the guards of the lower floors, but those above still send you back. If you are caught you only start again."]),
+        st(&[Been("Lenele Palace Aqueduct")], &["The palace is close. Something still bars the way.", "Broken golems and an iron one guard the aqueduct.", "Beat the golems of the aqueduct and go on into the palace."]),
+        st(&[Been("Lenele Palace"), Stage(4)], &["Flece goes alone. The guards must not see her.", "Yago's rooms are on the third floor. Wait until a guard looks away, then pass behind him.", "A servant's clothes calm the guards of the lower floors, but those above still bar her way. If you are caught you only start again."]),
     ]),
     h(1, Never, &[
         st(&[], &["The ring is on an island.", "Iona lies east of Lenele. Travel to its monastery.", "Go up to Abbot Laurent. When you come near him, Rosalind joins you."]),
@@ -360,7 +360,7 @@ fn seen(book: &Book, quest: i32, w: When) -> bool {
         Stage(n) => q(quest).is_some_and(|q| q.stage >= n),
         Had(id) => q(id).is_some(),
         Done(id) => q(id).is_some_and(|q| q.state == QuestState::Done),
-        Been(name) => book.places.iter().any(|p| p.name.contains(name)),
+        Been(name) => book.places.iter().any(|p| super::guide::clean(&p.name) == name),
         Said(who, topic) => book.heard.iter().any(|h| said(h, who, topic)),
     }
 }
@@ -436,6 +436,18 @@ mod tests {
         // the four demons share their way
         assert_eq!(steps(&book(15, 2), 15), steps(&book(18, 2), 18));
         assert_ne!(steps(&book(15, 6), 15), steps(&book(16, 6), 16));
+    }
+    /// The square before the palace and the way below it are not the palace.
+    #[test]
+    fn a_place_counts_by_its_whole_name() {
+        let at = |name: &str| {
+            let mut b = book(0, 2);
+            b.places.push(super::super::model::Place { level: 1, name: name.into() });
+            steps(&b, 0)
+        };
+        assert_eq!(at("Lenele Palace Plaza"), steps(&book(0, 2), 0));
+        assert!(at("Lenele Palace Aqueduct")[1].contains("aqueduct"));
+        assert!(at("Lenele Palace#Act 2")[0].contains("alone"));
     }
     /// The warning speaks of a ring only if the journal has.
     #[test]
