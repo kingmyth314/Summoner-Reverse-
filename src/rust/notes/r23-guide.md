@@ -173,5 +173,5 @@ book did not hear the talk (an old save). The names were looked up in the tables
   the quest list and its hints, the list of people, a dozen subjects, some of the biggest people and places. What it changed: trades went to the voices
   (470 entries instead of 630), curses by a goddess no longer count, one title for a place and its lore in a list of links, two words that matched too much.
 - Not checked: the page with real entries, other languages, a book recorded in the running game.
-- Second pass: 29 unit tests. New: every station of every quest and every point of the story alone is enough (all gaps), a fork by place, by progress and with one way done, waiting quests, no open quest, no old journal text, one link to an entry. 25 faults planted one by one, 12 of them new; 23 were found at once, the other
+- Second pass: 29 unit tests. New: every station of every quest and every point of the story alone is enough (all gaps), a fork by place, by progress and with one way done, waiting quests, no open quest, no old journal text, one link to an entry. 24 faults planted one by one, 12 of them new; 22 were found at once, the other
   two (the place at a fork, the name of a finished quest) only after their tests were made sharper. All are taken out.
