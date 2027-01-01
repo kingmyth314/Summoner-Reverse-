@@ -59,14 +59,20 @@ pub unsafe fn draw(page: &Page, s: &State, mouse: (i32, i32)) {
     p.fill(Rect { x, y: l.title.y + fh * 2 / 3, w: l.title.x + l.title.w - x, h: 2 * line }, BRONZE);
 
     let searching = !s.filter.trim().is_empty();
+    // the counts of a search, in brackets when they fit on every tab
+    let named = |i: usize, t: &Rect| p.width(&format!("{} ({})", PARTS[i].1, s.counts[i])) <= t.w - fh * 3 / 4;
+    let brackets = l.tabs.iter().enumerate().all(|(i, t)| named(i, t));
     for (i, t) in l.tabs.iter().enumerate() {
         let on = i == s.part;
         p.fill(*t, if on { [10, 58, 20, 255] } else { [0, 8, 1, 200] });
         p.frame(*t, if on { LIGHT_BRONZE } else { BRONZE });
         let (name, n) = (PARTS[i].1, s.counts[i]);
-        let names = if searching { [format!("{name} ({n})"), format!("{name} {n}")] } else { [name.into(), name.into()] };
-        let name = if p.width(&names[0]) <= t.w - fh * 3 / 4 { &names[0] } else { &names[1] };
-        p.centred(*t, name, if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
+        let name = match (searching, brackets) {
+            (false, _) => name.into(),
+            (_, true) => format!("{name} ({n})"),
+            _ => format!("{name} {n}"),
+        };
+        p.centred(*t, &name, if on { GREEN } else if t.has(mouse.0, mouse.1) { ui_color_highlight } else { ui_color_text });
         if s.part_marked(i) {
             mark(p, t.x + t.w - fh * 5 / 8, t.y + fh / 4);
         }

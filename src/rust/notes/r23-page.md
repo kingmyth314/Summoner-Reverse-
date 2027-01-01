@@ -54,8 +54,11 @@ All Observed on 2026-12-31 unless said otherwise. The runs against the base and 
 - **Links:** in the four books each of the 1,353 links leads to an entry with the title it shows; no two entries of a part have the same title, none is empty, and no text has a character outside the plain letters (a script over `book entries`).
 - **From the key to the first picture** (it stands in the log each time the page opens): 3 to 15 ms in the 20 openings of the last set; pt-43 (130 entries) 6 to 9 ms. Once 25 ms with 120 entries, and 20 ms for pt-41 (130 entries) right after the game was started.
 - **Faults:** 22 more planted one at a time; 19 were caught at once, the other three (a note that touches the title, a page up that ends on a heading, hints that change their place when one is opened) after the tests were made stricter.
-- The comparisons with the base exe were not repeated: with the setting off none of the changed code runs (Inferred; the changes are in page.rs, draw.rs, and the opening and drawing of game.rs).
-- Loading a save by agent command out of a running cutscene leaves the game's input locked and its HUD away, and the page then refuses too. A player cannot load there.
+- **Off is still the game as before**, now with the other lanes' code in the exe: the four scenarios above against the base exe: 1,800, 2,380, 3,375 and 3,600 frames identical, and the file, picture, OpenGL and renderer traces the same bytes. The conversation run with the page open was
+  repeated too, with the same result as above.
+- Once the page did not open in pt-41 when it was loaded by agent command straight after pt-43's cutscene; loaded on its own it opens (twice each in two loads). Inferred: the cutscene's input lock (`ui_input_locked`) stays when a load cuts it off. Whether a player can get there was not checked.
+- **Vulkan** with the validation layer, the page open in the conversation: 0 errors, 0 warnings.
+- The last change (the counts of a search on the tabs: all with brackets or all without) came after the comparisons with the base; it is only in the drawing of the open page.
 
 ## Not checked, and weak points
 - The German and French texts and fonts (the English font has no accented letters: they are left out of the drawing), the controller, the script editor, a party defeat and a message box while the key is pressed (their conditions are in `may_open`, Inferred).
