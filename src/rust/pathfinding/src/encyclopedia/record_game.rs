@@ -239,7 +239,7 @@ unsafe fn make(blind: bool) -> (Book, usize, usize) {
 // ---- For checks: the agent command `book` ----------------------------------------------------------------------------------------------------------
 
 /// `book`: the counts. `book list`: also every entry into agent\book.txt (the game's texts: never for the repository). `book blind`: the same as if nothing
-/// had been recorded. `book tables`: reads every table anew.
+/// had been recorded. `book entries`: the finished entries with all their hints, into the same file. `book tables`: reads every table anew.
 pub unsafe fn command(what: &str, out: &mut dyn FnMut(&str), file: &mut dyn FnMut(&str)) {
     use crate::features::sys::GetTickCount;
     let begin = GetTickCount();
@@ -272,6 +272,22 @@ pub unsafe fn command(what: &str, out: &mut dyn FnMut(&str), file: &mut dyn FnMu
     let count = |s, main| b.quests.iter().filter(|q| q.state == s && q.main == main).count();
     out(&alloc::format!("book: on {}, heard {} ({} recorded, {inferred} inferred), people {people}, quests open {}+{} done {}+{} (main+side), places {}, scripts {scripts} ({unsure} unsure), {ms} ms",
         on() as i32, b.heard.len(), b.heard.len() - inferred, count(QuestState::Open, true), count(QuestState::Open, false), count(QuestState::Done, true), count(QuestState::Done, false), b.places.len()));
+    if what == "entries" {
+        let begin = GetTickCount();
+        let all = crate::encyclopedia::guide::entries(&b);
+        out(&alloc::format!("book: {} entries, {} ms", all.len(), GetTickCount().wrapping_sub(begin)));
+        let mut t = String::new();
+        for e in &all {
+            t += &alloc::format!("\n==== {:?}: {} [{}]\n", e.part, e.title, e.note);
+            for p in &e.body {
+                t += &alloc::format!("  {p:?}\n");
+            }
+            for (n, h) in e.hints.iter().enumerate() {
+                t += &alloc::format!("  HINT {} {h}\n", n + 1);
+            }
+        }
+        file(&t);
+    }
     if matches!(what, "list" | "blind") {
         let mut t = String::new();
         for p in &b.places {
