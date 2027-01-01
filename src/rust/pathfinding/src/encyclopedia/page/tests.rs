@@ -81,7 +81,7 @@ fn no_row_is_too_wide_and_nothing_is_lost() {
     let words = |s: &str| s.split_whitespace().collect::<String>();
     for (i, e) in list.iter().enumerate().step_by(9) {
         for w in [200, 336, 700] {
-            let t = rows(e, i, list.len(), Some(3), w, 14, &width);
+            let t = rows(e, i, list.len(), Some(3), w, 14, 99, &width);
             assert!(t.rows.iter().all(|r| r.indent + width(&plain(r)) <= w), "{}", e.title);
             assert!(t.rows.windows(2).all(|r| !(r[0].runs.is_empty() && r[1].runs.is_empty())), "two empty rows");
             let all = words(&t.rows.iter().map(plain).collect::<Vec<_>>().join(" "));
@@ -97,7 +97,7 @@ fn no_row_is_too_wide_and_nothing_is_lost() {
 #[test]
 fn how_an_entry_reads() {
     let list = few();
-    let t = rows(&list[3], 3, list.len(), Some(0), 600, 10, &width);
+    let t = rows(&list[3], 3, list.len(), Some(0), 600, 10, 99, &width);
     let text: Vec<String> = t.rows.iter().map(plain).collect();
     // one name over both answers, no hints where there are none
     assert_eq!(text, ["Mason", "North Gate", "", "Mason, North Gate", "The wall?", "\"The old wall has a hole behind the mill. My father patched it with straw and good wishes.\" He", "spits. \"The straw is gone.\"", "",
@@ -109,14 +109,14 @@ fn how_an_entry_reads() {
     assert_eq!((t.go.as_slice(), t.rows[12].go), (&[Go::Entry(1)][..], Some(0)));
     // links stand together; one that leads nowhere, or to the same entry, is only text
     let e = Entry { body: [Para::Link(1, "a".into()), Para::Link(99, "b".into()), Para::Link(0, "c".into())].into(), ..list[0].clone() };
-    let t = rows(&e, 0, list.len(), None, 600, 10, &width);
-    assert_eq!((t.go.len(), t.rows.len()), (1, 5));
+    let t = rows(&e, 0, list.len(), None, 600, 10, 99, &width);
+    assert_eq!((t.go.len(), t.rows.len()), (1, 6));
 }
 
 #[test]
 fn a_long_name_and_its_place() {
     let list = few();
-    let t = rows(&list[5], 5, list.len(), None, 180, 10, &width);
+    let t = rows(&list[5], 5, list.len(), None, 180, 10, 99, &width);
     let who = &list[5].title;
     let names: String = t.rows.iter().flat_map(|r| &r.runs).filter(|r| r.1 == Tone::Name).map(|r| r.0.as_str()).collect::<Vec<_>>().join(" ");
     assert_eq!(&names, who);
@@ -124,15 +124,84 @@ fn a_long_name_and_its_place() {
 
 #[test]
 fn titles_and_notes_in_the_list() {
-    assert_eq!(beside("Mason", "North Gate", 200, 10, &width), ("Mason".into(), "North Gate".into()));
+    let all = |t: &[(String, String)]| t.iter().map(|t| t.0.as_str()).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+    assert_eq!(title_rows("Mason", "North Gate", 200, 10, false, &width), [("Mason".into(), "North Gate".into())]);
+    assert_eq!(title_rows("Mason", "North Gate", 95, 10, false, &width), [("Mason".into(), String::new())]); // they would touch
     for (title, note) in [("A very long title that goes on and on", "finished"), ("A very long title that goes on and on", "A very long note as well, too long"), ("Short", "A very long note as well, too long"), ("A long title without a note at all", "")] {
         for w in [60, 120, 200, 300] {
-            let (t, n) = beside(title, note, w, 10, &width);
-            assert!(width(&t) + if n.is_empty() { 0 } else { 10 + width(&n) } <= w, "{t} {n} {w}");
-            assert!(t.len() > 5 || t == title || w == 60, "{t} {n} {w}");
+            for keep in [false, true] {
+                let t = title_rows(title, note, w, 10, keep, &width);
+                // the name is whole, the note is whole or not there, nothing is too wide
+                assert_eq!(all(&t), title);
+                let n = t.iter().map(|t| t.1.as_str()).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+                assert!(n == note || n.is_empty() && !keep, "{n}");
+                assert!(t.iter().enumerate().all(|(i, t)| width(&t.0) + width(&t.1) + if i > 0 { 10 } else { 0 } <= w), "{t:?} {w}");
+            }
         }
     }
-    assert_eq!(beside("A very long title that goes on and on", "finished", 200, 10, &width).1, "finished");
+}
+
+/// Quests as the guide gives them, with titles that only differ at their end.
+fn rings() -> Vec<Entry> {
+    let q = |key: &str, title: &str, note: &str| Entry { key: key.into(), title: title.into(), note: note.into(), ..few()[2].clone() };
+    alloc::vec![q("next", "Where next", "Find the Lantern of the Harbour"), q("1", "Find the Lantern of the Harbour", "main story"), q("2", "Find the Lantern of the Hills", "main story"), q("3", "A Goat", ""),
+        q("4", "Find the Lantern of the Bridge", "finished"), q("5", "Find the Lantern of the Mill", "finished")]
+}
+
+#[test]
+fn the_list_tells_titles_apart() {
+    for (w, h, fh) in SIZES {
+        let mut r = Reader::new(rings(), Memory::new());
+        r.p = Places::new(w, h, fh);
+        // letters about as wide as the font's, at each size
+        r.s.lay(&r.p, &r.m, &|s| s.chars().count() as i32 * fh * 3 / 5);
+        let list = |r: &Reader| r.s.lines.iter().map(|l| (l.entry, l.text.clone())).collect::<Vec<_>>();
+        assert_eq!(list(&r).iter().filter(|l| l.0.is_none()).map(|l| l.1.as_str()).collect::<Vec<_>>(), ["Main story", "Other quests", "Finished"]);
+        for (i, e) in r.s.entries.iter().enumerate() {
+            let t: Vec<String> = list(&r).into_iter().filter(|l| l.0 == Some(i)).map(|l| l.1).collect();
+            assert_eq!(t.join(" "), e.title, "{w}x{h} {fh}");
+        }
+        assert!(r.s.lines.iter().all(|l| l.note.is_empty())); // the headings say it
+    }
+    // by keys and clicks: entries, not rows
+    let mut r = Reader::new(rings(), Memory::new());
+    r.p = Places::new(640, 480, 21);
+    let wide = |s: &str| s.chars().count() as i32 * 12;
+    let lay = |r: &mut Reader| r.s.lay(&r.p, &r.m, &wide);
+    lay(&mut r);
+    assert!(r.s.lines.len() > r.p.list_fits());
+    for n in 0..6 {
+        assert_eq!(r.s.at, Some(n));
+        let (rows, seen) = (r.s.lines_of(n), r.s.list_first..r.s.list_first + r.p.list_fits());
+        assert!(seen.contains(&rows.start) && seen.contains(&(rows.end - 1)) && (rows.start == 0 || r.s.lines[rows.start - 1].entry.is_some() || seen.contains(&(rows.start - 1))), "{rows:?} {seen:?}");
+        r.s.event(Ev::Key(key::DOWN, false), false, 0, &mut r.m);
+        lay(&mut r);
+    }
+    for k in [key::PAGE_UP, key::PAGE_UP, key::PAGE_UP, key::PAGE_UP, key::PAGE_UP] {
+        r.s.event(Ev::Key(k, false), false, 0, &mut r.m);
+        lay(&mut r);
+    }
+    assert_eq!((r.s.at, r.s.list_first), (Some(0), 0));
+    let (head, second) = (r.s.lines.iter().position(|l| l.entry.is_none()).unwrap(), r.s.lines_of(1).start + 1);
+    assert_eq!(r.s.lines[second].entry, Some(1));
+    for (row, at) in [(head, Some(0)), (second, Some(1))] {
+        let c = r.p.list_row(row);
+        r.s.press(&r.p, (c.x + 5, c.y + 5), &mut r.m);
+        assert_eq!(r.s.at, at);
+    }
+    // a page up that ends on a heading takes the entry before it
+    let mut r = Reader::new(rings(), Memory::new());
+    r.key(key::DOWN);
+    r.key(key::DOWN);
+    r.key(key::DOWN);
+    r.s.leaf(-1, &mut r.m);
+    assert_eq!(r.s.at, Some(2));
+    // a search takes the title before the text, under whatever heading it stands
+    let mut list = rings();
+    list[1].body = [Para::Text("over the mill".into())].into();
+    let mut r = Reader::new(list, Memory::new());
+    r.say("mill");
+    assert_eq!((r.s.shown.as_slice(), r.s.at), (&[1, 5][..], Some(5)));
 }
 
 #[test]
@@ -160,24 +229,28 @@ fn keys_through_parts_list_and_text() {
     for _ in 0..200 {
         r.key(key::DOWN);
     }
-    assert_eq!(r.s.link, Some(3)); // the hint's button is the last one
-    r.key(key::UP);
+    assert_eq!(r.s.link, Some(3)); // the hints' button is the first one
     assert_eq!((r.key(key::ENTER), r.s.part, r.title(), r.s.can_go_back()), (Did::Something, 2, "North Gate", true));
-    assert_eq!((r.key(key::BACKSPACE), r.title(), r.s.link, r.s.can_go_back()), (Did::Something, "The Hole in the Wall", Some(2), false));
+    assert_eq!((r.key(key::BACKSPACE), r.title(), r.s.link, r.s.can_go_back()), (Did::Something, "The Hole in the Wall", Some(3), false));
     assert_eq!((r.key(0x3b), r.key(key::ESC)), (Did::Close, Did::Close));
 }
 
 #[test]
 fn typing_finds_titles_first_and_texts() {
     let mut r = Reader::new(few(), Memory::new());
-    r.say("Hole"); // "Where next" has it in its text, but the title comes first
-    assert_eq!((r.s.shown.as_slice(), r.s.counts, r.title()), (&[1, 0][..], [2, 1, 0, 0], "The Hole in the Wall"));
+    r.say("Hole"); // "Where next" has it in its text, but the title is chosen
+    assert_eq!((r.s.shown.as_slice(), r.s.counts, r.title()), (&[0, 1][..], [2, 1, 0, 0], "The Hole in the Wall"));
     r.key(key::TAB);
     assert_eq!((r.s.shown.as_slice(), r.s.filter.as_str()), (&[3][..], "Hole"));
     r.key(key::TAB);
     assert!(r.s.at.is_none() && r.page() == "Nothing here has these words. Look under Quests, People.");
     assert_eq!((r.key(key::ESC), r.title(), r.key(key::ESC)), (Did::Something, "North Gate", Did::Close));
     assert_eq!(fold("\u{9a}ber Stra\u{bc}e\n\u{90}t\u{82} ABC"), "uber strasse ete abc");
+    // from the start of a word
+    assert!(["ring of light", "the 'ring", "offering rings"].iter().all(|t| has_word(t, "ring")) && !has_word("bring an offering", "ring"));
+    r.say("ole");
+    assert_eq!(r.s.counts, [0; 4]);
+    r.key(key::ESC);
     // accents, more words, a blank at the start
     r.say(" ");
     assert_eq!(r.s.filter, "");
@@ -207,14 +280,16 @@ fn hints_only_when_asked_for() {
     assert_eq!(r.s.counts, [0; 4]);
     r.key(key::ESC);
     r.key(key::DOWN);
-    assert!(r.page().contains("not something you were told") && r.page().ends_with("Show a hint (1 of 3)") && !r.page().contains("miller knows"));
+    assert!(r.page().contains("not something you were told") && r.page().contains("Show hint 1 of 3") && !r.page().contains("miller knows"));
     r.key(key::ENTER);
     for n in 1..=3 {
-        r.s.link = Some(3);
+        r.s.link = Some(0);
         assert_eq!(r.key(key::ENTER), Did::Something);
         let shown = r.s.entries[1].hints.iter().filter(|h| r.page().contains(h.as_str())).count();
         assert_eq!(shown, n);
-        assert_eq!(r.s.text_first, r.s.text.rows.len().saturating_sub(r.p.text_fits()));
+        // before the links and what was said, and on the screen
+        let (end, said) = (r.s.text.hints.end, r.s.text.rows.iter().position(|r| plain(r) == "What people said").unwrap());
+        assert!(end < said && end <= r.s.text_first + r.p.text_fits());
     }
     assert!(!r.page().contains("Show") && r.s.link.is_none());
     // still open at the next look, but not when the quest has gone on and the hints are others
@@ -222,7 +297,7 @@ fn hints_only_when_asked_for() {
     assert!(r.title() == "The Hole in the Wall" && r.page().contains("3. Go behind"));
     let mut on = few();
     on[1].hints[2] = "Bring the mason some lime.".into();
-    assert!(r.again(on).page().ends_with("Show a hint (1 of 3)"));
+    assert!(r.again(on).page().contains("Show hint 1 of 3"));
     // [Game] QuestHints=0
     let mut r = Reader::with(few(), Memory::new(), false);
     r.key(key::DOWN);
@@ -272,12 +347,12 @@ fn the_mouse() {
     r.lay();
     assert_eq!((r.s.list_first, r.s.at), (9, Some(r.s.shown[4]))); // the list moves, the text stays
     r.click(p.list_row(0));
-    assert_eq!((r.s.at, r.s.list_first), (Some(r.s.shown[9]), 8));
+    assert_eq!((r.s.at, r.s.list_first), (Some(r.s.shown[9]), 8)); // a row before it shows
     // both bars, to their ends and past them
     r.click(p.tabs[3]);
     for (bar, list) in [(p.list_bar, true), (p.text_bar, false)] {
         r.click(Rect { y: bar.y + bar.h - 2, h: 2, ..bar });
-        let (first, n, fits) = if list { (r.s.list_first, r.s.shown.len(), p.list_fits()) } else { (r.s.text_first, r.s.text.rows.len(), p.text_fits()) };
+        let (first, n, fits) = if list { (r.s.list_first, r.s.lines.len(), p.list_fits()) } else { (r.s.text_first, r.s.text.rows.len(), p.text_fits()) };
         assert!(n > fits && first == n - fits, "{first} {n} {fits}");
         r.s.dragged(&p, -500);
         assert_eq!(if list { r.s.list_first } else { r.s.text_first }, 0);
@@ -352,10 +427,10 @@ fn another_size_keeps_the_choice() {
     for (w, h, fh) in SIZES {
         r.p = Places::new(w, h, fh);
         r.lay();
-        let row = r.s.shown.iter().position(|&i| Some(i) == at).unwrap();
+        let row = r.s.lines_of(at.unwrap()).end - 1;
         assert!(r.s.at == at && (r.s.list_first..r.s.list_first + r.p.list_fits()).contains(&row));
         assert!(r.s.text.rows.iter().all(|t| t.indent + width(&plain(t)) <= r.p.text.w));
-        assert!(r.s.titles.iter().all(|t| width(&t.0) + width(&t.1) <= r.p.title_width()));
+        assert!(r.s.lines.iter().all(|t| width(&t.text) + width(&t.note) <= r.p.title_width()));
     }
 }
 
@@ -364,13 +439,14 @@ fn the_text_goes_where_it_should() {
     // the last of many lines has the word
     let mut list = few();
     list[2].body = (0..200).map(|i| Para::Text(format!("line {i}"))).chain([Para::Text("needle".into()), Para::Link(3, "Mason".into())]).collect();
+    list[2].body.extend((0..50).map(|i| Para::Text(format!("after {i}"))));
     list[2].hints = ["one", "two"].map(String::from).into();
     let mut r = Reader::new(list, Memory::new());
     r.say("needle");
     let (at, fits) = (r.s.text.rows.iter().position(|r| plain(r) == "needle").unwrap(), r.p.text_fits());
     assert!(r.s.text_first > 0 && (r.s.text_first..r.s.text_first + fits).contains(&at));
     // through a link and back: the search, the list and the place in the text are as they were
-    let link = r.s.text.rows.iter().position(|r| r.go == Some(0)).unwrap();
+    let link = r.s.text.rows.iter().position(|t| t.go.is_some_and(|g| r.s.text.go[g] == Go::Entry(3))).unwrap();
     r.s.scroll(-1, fits);
     let first = r.s.text_first;
     assert_eq!((r.click(r.p.text_row(link - first)), r.title(), r.s.filter.as_str()), (Did::Something, "Mason", ""));
@@ -378,8 +454,41 @@ fn the_text_goes_where_it_should() {
     assert_eq!((r.title(), r.s.filter.as_str(), r.s.shown.as_slice(), r.s.text_first), ("A Goat for the Baker", "needle", &[2][..], first));
     // a hint that opens is on the screen
     r.key(key::ESC);
-    r.s.text_first = 0;
-    r.s.follow(1, &mut r.m);
-    r.lay();
-    assert_eq!(r.s.text_first, r.s.text.rows.len() - fits);
+    for from in [0, r.s.text.rows.len() - fits] {
+        (r.m.hints, r.s.laid) = (BTreeMap::new(), false);
+        r.lay();
+        r.s.text_first = from;
+        r.s.follow(0, &mut r.m);
+        r.lay();
+        assert!(r.s.text.hints.start >= r.s.text_first && r.s.text.hints.end <= r.s.text_first + fits, "{from}");
+    }
+}
+
+#[test]
+fn hints_are_seen_without_scrolling() {
+    let mut list = few();
+    list[1].body[0] = Para::Text("The mason asks. ".repeat(40));
+    let mut short = 0;
+    for (w, h, fh) in SIZES {
+        let mut r = Reader::new(list.clone(), Memory::new());
+        r.p = Places::new(w, h, fh);
+        let wide = |s: &str| s.chars().count() as i32 * fh * 3 / 5;
+        r.s.lay(&r.p, &r.m, &wide);
+        r.s.event(Ev::Key(key::DOWN, false), false, 0, &mut r.m);
+        r.s.lay(&r.p, &r.m, &wide);
+        for n in 0..3 {
+            let rows = &r.s.text.rows;
+            assert!(rows.iter().position(|r| r.go == Some(0)).unwrap() < r.p.text_fits() || n > 0, "{w}x{h} {fh}");
+            short += (!rows.iter().any(|r| plain(r) == "Hints")) as i32;
+            assert_eq!(r.s.follow(0, &mut r.m), Did::Something);
+            r.s.lay(&r.p, &r.m, &wide);
+            assert!(r.s.text.hints.end <= r.s.text_first + r.p.text_fits());
+        }
+    }
+    assert!(short > 0 && short % 3 == 0 && short < 27, "{short}"); // the same way with every hint
+    for n in 1..60 {
+        list[1].body[0] = Para::Text("The mason asks. ".repeat(n));
+        let way = |open| rows(&list[1], 1, list.len(), Some(open), 300, 10, 20, &width).rows.iter().any(|r| plain(r) == "Hints");
+        assert!((1..4).all(|open| way(open) == way(0)), "{n}");
+    }
 }

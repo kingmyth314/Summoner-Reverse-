@@ -4,7 +4,7 @@
 //! gives it the input and opens it. The rows are made once for each entry and size, not every frame.
 use super::model::{Entry, Para, Part};
 use crate::settings::game_page_layout::Rect;
-use crate::settings::game_page_model::{scrolled, wrap};
+use crate::settings::game_page_model::wrap;
 use crate::settings::page_parts::{key, Ev};
 use alloc::collections::BTreeMap;
 use alloc::format;
@@ -91,6 +91,11 @@ pub fn fold(s: &str) -> String {
     out
 }
 
+/// Does a word of `text` begin with `w` (both folded)? "ring" is not for "offering".
+fn has_word(text: &str, w: &str) -> bool {
+    text.match_indices(w).any(|(i, _)| !text[..i].ends_with(|c: char| c.is_ascii_alphanumeric()))
+}
+
 /// Does the key put a character into the search? Such a key opens the page but cannot close it.
 pub fn types(scan: i32) -> bool {
     matches!(scan, 0x02..=0x0d | 0x10..=0x1b | 0x1e..=0x29 | 0x2b..=0x35 | 0x37 | 0x39 | 0x47..=0x53 | 0x56 | 0xb5)
@@ -140,6 +145,8 @@ pub struct Row {
 pub struct Text {
     pub rows: Vec<Row>,
     pub go: Vec<Go>,
+    /// The rows of the hints.
+    hints: core::ops::Range<usize>,
 }
 
 struct Maker<'a> {
@@ -182,16 +189,54 @@ impl Maker<'_> {
         self.out.rows[from..].iter_mut().for_each(|r| r.go = Some(n));
         self.out.go.push(go);
     }
+    /// The hints of an entry, `open` of them. `short`: without the heading and the explanation.
+    fn hints(&mut self, e: &Entry, open: usize, short: bool) {
+        let (n, open) = (e.hints.len(), open.min(e.hints.len()));
+        self.gap();
+        let from = self.out.rows.len();
+        if !short {
+            self.add("Hints", Tone::Head, 0, false);
+        }
+        for (i, h) in e.hints.iter().take(open).enumerate() {
+            self.add(&format!("{}. {h}", i + 1), Tone::Hint, 1, false);
+        }
+        if open < n {
+            self.link(&format!("Show hint {} of {n}", open + 1), Go::Hint);
+        }
+        if open == 0 && !short {
+            self.add("Help from this book, not something you were told. Each step says a little more.", Tone::Note, 0, false);
+        }
+        self.out.hints = from..self.out.rows.len();
+    }
 }
 
-/// Entry number `me` of `count` as rows of at most `w`. `open`: how many of its hints are open; None: there are no hints at all.
-pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, step: i32, width: &dyn Fn(&str) -> i32) -> Text {
+/// Entry number `me` of `count` as rows of at most `w`. `open`: how many of its hints are open; None: there are no hints at all. They stand after the first texts,
+/// before the links and what was said: there they are seen without scrolling.
+///
+/// `fits`: the rows on the screen. When the button of the hints would stand below them, the hints come first, in fewer words. That does not change when one is opened.
+pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, step: i32, fits: usize, width: &dyn Fn(&str) -> i32) -> Text {
+    let late = |open| made(e, me, count, open, false, w, step, width);
+    match open {
+        Some(_) if late(Some(0)).rows.iter().rposition(|r| r.go == Some(0)).is_some_and(|n| n >= fits && !e.hints.is_empty()) => made(e, me, count, open, true, w, step, width),
+        _ => late(open),
+    }
+}
+fn made(e: &Entry, me: usize, count: usize, open: Option<usize>, early: bool, w: i32, step: i32, width: &dyn Fn(&str) -> i32) -> Text {
     let mut m = Maker { out: Text::default(), w, step, width };
     m.add(&e.title, Tone::Title, 0, false);
     m.add(&e.note, Tone::Small, 0, false);
     let mut teller = None;
     let (mut linked, mut headed) = (false, false);
+    let mut hints = open.filter(|_| !e.hints.is_empty());
+    if let Some(open) = hints.take_if(|_| early) {
+        m.hints(e, open, true);
+    }
     for p in &e.body {
+        if !matches!(p, Para::Text(_) | Para::Note(_)) {
+            if let Some(open) = hints.take() {
+                m.hints(e, open, false);
+            }
+        }
         // several answers of one person and place stand under one name, links stand together
         let same = matches!((p, teller), (Para::Said { who, place, .. }, Some(t)) if t == (who, place));
         if !(headed || linked && matches!(p, Para::Link(..))) {
@@ -226,19 +271,8 @@ pub fn rows(e: &Entry, me: usize, count: usize, open: Option<usize>, w: i32, ste
             }
         }
     }
-    if let Some(open) = open.filter(|_| !e.hints.is_empty()) {
-        let (n, open) = (e.hints.len(), open.min(e.hints.len()));
-        m.gap();
-        m.add("Hints", Tone::Head, 0, false);
-        for (i, h) in e.hints.iter().take(open).enumerate() {
-            m.add(&format!("{}. {h}", i + 1), Tone::Hint, 1, false);
-        }
-        if open == 0 {
-            m.add("Help from this book, not something you were told. Each step says a little more.", Tone::Note, 0, false);
-        }
-        if open < n {
-            m.link(&format!("{} ({} of {n})", if open == 0 { "Show a hint" } else { "Show the next hint" }, open + 1), Go::Hint);
-        }
+    if let Some(open) = hints {
+        m.hints(e, open, false);
     }
     while m.out.rows.last().is_some_and(|r| r.runs.is_empty()) {
         m.out.rows.pop();
@@ -316,32 +350,51 @@ fn on_bar(at: i32, h: i32, n: usize, fits: usize) -> usize {
     let first = at as i64 * n as i64 / h.max(1) as i64 - fits as i64 / 2;
     first.clamp(0, n.saturating_sub(fits) as i64) as usize
 }
+/// The first row shown, moved no more than it takes to see the rows `r`, their end when they are too many.
+fn shown_from(first: usize, r: &core::ops::Range<usize>, fits: usize) -> usize {
+    first.min(r.start).max(r.end.saturating_sub(fits))
+}
 fn moved(first: usize, by: i32, n: usize, fits: usize) -> usize {
     (first as i64 + by as i64).clamp(0, n.saturating_sub(fits) as i64) as usize
 }
 
-/// A title and its note cut to `w`. The title goes first; only a note that is whole in a third of the room keeps its place.
-pub fn beside(title: &str, note: &str, w: i32, gap: i32, width: &dyn Fn(&str) -> i32) -> (String, String) {
-    let cut = |s: &str, w: i32| {
-        if width(s) <= w {
-            return String::from(s);
-        }
-        let mut t = String::from(s);
-        while !t.is_empty() && width(&format!("{}...", t.trim_end())) > w {
-            t.pop();
-        }
-        if t.is_empty() { t } else { format!("{}...", t.trim_end()) }
-    };
-    if note.is_empty() {
-        return (cut(title, w), String::new());
+/// One row of the list: a heading, or a row of an entry's title.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Line {
+    /// None: a heading.
+    pub entry: Option<usize>,
+    /// The first row of its entry, where the mark stands; the others stand a little to the right.
+    pub first: bool,
+    pub text: String,
+    pub note: String,
+}
+
+/// A title as rows of at most `w`, never cut, so that two entries never look alike; the rows after the first have `step` less. The note stands beside a title of one row
+/// when both are whole there. `keep`: else it has a row of its own; without it is left out.
+pub fn title_rows(title: &str, note: &str, w: i32, step: i32, keep: bool, width: &dyn Fn(&str) -> i32) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = if width(title) <= w { alloc::vec![(title.into(), String::new())] } else { wrap(title, w - step, width).into_iter().map(|t| (t, String::new())).collect() };
+    if out.len() == 1 && width(title) + step + width(note) <= w {
+        out[0].1 = note.into();
+    } else if keep {
+        out.extend(wrap(note, w - step, width).into_iter().map(|n| (String::new(), n)));
     }
-    let left = w - gap - width(title);
-    let mut n = if width(note) <= w / 3 { note.into() } else { cut(note, left) };
-    if n.chars().count() < 6 && n != note {
-        n.clear();
+    out
+}
+
+/// Under which heading an entry stands in the list, by guide.rs's words beside a quest. Those words are left out there.
+fn section(e: &Entry) -> usize {
+    match (e.part, e.note.as_str()) {
+        (Part::Quests, _) if e.key == "next" => 0,
+        (Part::Quests, "main story") => 1,
+        (Part::Quests, "finished") => 3,
+        (Part::Quests, _) => 2,
+        _ => 0,
     }
-    let room = if n.is_empty() { w } else { w - gap - width(&n) };
-    (cut(title, room), n)
+}
+const SECTIONS: [&str; 4] = ["", "Main story", "Other quests", "Finished"];
+/// Finished quests are paler.
+pub fn is_finished(e: &Entry) -> bool {
+    section(e) == 3
 }
 
 // ---- The page ----------------------------------------------------------------------------------------------------------------------------------------
@@ -371,7 +424,7 @@ struct Was {
     filter: String,
     list_first: usize,
     text_first: usize,
-    link: Option<usize>,
+    link: Option<(usize, Go)>,
 }
 
 pub struct State {
@@ -397,15 +450,20 @@ pub struct State {
     pub link: Option<usize>,
     back: Vec<Was>,
     pub text: Text,
-    /// Titles and notes as the list shows them.
-    pub titles: Vec<(String, String)>,
+    /// Titles and notes as rows, for each entry, and the list made of them.
+    titles: Vec<Vec<(String, String)>>,
+    pub lines: Vec<Line>,
+    /// The entry a search chooses: the first with the words in its title.
+    best: Option<usize>,
     places: Option<Places>,
     laid: bool,
     /// The list goes to the chosen entry, the text to the first place found.
     reveal: bool,
     jump: bool,
-    /// A hint was opened: the end of the text, where it stands, must show.
-    to_end: bool,
+    /// A hint was opened: it must show.
+    to_hint: bool,
+    /// The link to be on again after a step back, if it is still that one.
+    relink: Option<(usize, Go)>,
     pub drag: Option<Drag>,
     /// The key that opened the page is still down: its letter is not for the search.
     deaf: bool,
@@ -421,7 +479,7 @@ impl State {
         let find = entries.iter().map(|e| (fold(&e.title), fold(&texts(e).collect::<Vec<_>>().join(" ")))).collect();
         let mut s = State {
             entries, find, marks, hints, part: mem.part, filter: String::new(), shown: Vec::new(), counts: [0; 4], at: None, looked: false, focus: Focus::List, list_first: 0,
-            text_first: 0, link: None, back: Vec::new(), text: Text::default(), titles: Vec::new(), places: None, laid: false, reveal: true, jump: false, to_end: false, drag: None, deaf: true,
+            text_first: 0, link: None, back: Vec::new(), text: Text::default(), titles: Vec::new(), lines: Vec::new(), best: None, places: None, laid: false, reveal: true, jump: false, to_hint: false, relink: None, drag: None, deaf: true,
         };
         s.turn(mem.part, mem);
         s
@@ -438,11 +496,11 @@ impl State {
         !self.back.is_empty()
     }
 
-    /// The list again, after the part or the search changed: those with the words in their title first.
+    /// The list again, after the part or the search changed: by headings, and under each those with the words in their title first.
     fn refilter(&mut self) {
         let filter = fold(&self.filter);
         let words: Vec<&str> = filter.split_whitespace().collect();
-        let all = |t: &str| words.iter().all(|w| t.contains(w));
+        let all = |t: &str| words.iter().all(|w| has_word(t, w));
         self.counts = [0; 4];
         let (mut first, mut later) = (Vec::new(), Vec::new());
         for (i, (title, text)) in self.find.iter().enumerate() {
@@ -457,8 +515,10 @@ impl State {
             }
         }
         first.append(&mut later);
+        self.best = first.first().copied();
+        first.sort_by_key(|&i| section(&self.entries[i]));
         self.shown = first;
-        (self.laid, self.list_first) = (false, self.list_first.min(self.shown.len()));
+        self.laid = false;
     }
 
     /// The chosen entry is left: it was read.
@@ -496,7 +556,7 @@ impl State {
         self.refilter();
         self.focus = Focus::List;
         let stays = self.at.filter(|i| !more && self.shown.contains(i));
-        self.choose(stays.or(self.shown.first().copied()), false, mem);
+        self.choose(stays.or(if self.filter.trim().is_empty() { self.shown.first().copied() } else { self.best }), false, mem);
     }
 
     fn follow(&mut self, go: usize, mem: &mut Memory) -> Did {
@@ -507,7 +567,7 @@ impl State {
                 let e = &self.entries[i];
                 let open = mem.open_hints(e) + 1;
                 mem.hints.insert(e.key.clone(), (print(e.hints.iter().map(|h| h.as_str())), open));
-                (self.laid, self.looked, self.to_end) = (false, true, true);
+                (self.laid, self.looked, self.to_hint) = (false, true, true);
                 if open >= e.hints.len() {
                     self.link = None;
                 }
@@ -516,7 +576,7 @@ impl State {
                 if self.back.len() >= BACK_MAX {
                     self.back.remove(0);
                 }
-                self.back.push(Was { part: self.part, at: self.at, filter: self.filter.clone(), list_first: self.list_first, text_first: self.text_first, link: self.link });
+                self.back.push(Was { part: self.part, at: self.at, filter: self.filter.clone(), list_first: self.list_first, text_first: self.text_first, link: self.link.and_then(|g| Some((g, *self.text.go.get(g)?))) });
                 self.filter.clear();
                 let part = self.part_of(to);
                 (self.part, mem.part) = (part, part);
@@ -532,7 +592,7 @@ impl State {
         (self.part, mem.part, self.filter) = (w.part, w.part, w.filter);
         self.refilter();
         self.choose(w.at, true, mem);
-        (self.list_first, self.text_first, self.link) = (w.list_first, w.text_first, w.link);
+        (self.list_first, self.text_first, self.link, self.relink) = (w.list_first, w.text_first, None, w.link);
         (self.reveal, self.jump) = (false, false);
         Did::Something
     }
@@ -542,16 +602,17 @@ impl State {
         if self.places != Some(*p) {
             let old = self.places.replace(*p);
             if old.is_none_or(|o| (o.title_width(), o.fh) != (p.title_width(), p.fh)) {
-                self.titles = self.entries.iter().map(|e| beside(&e.title, &e.note, p.title_width(), p.fh / 2, width)).collect();
+                self.titles = self.entries.iter().map(|e| title_rows(&e.title, if e.part == Part::Quests { "" } else { &e.note }, p.title_width(), p.fh / 2, e.part == Part::Places, width)).collect();
             }
             (self.laid, self.reveal) = (false, true);
         }
         if !self.laid {
             self.laid = true;
+            self.list();
             self.text = match self.at {
                 Some(i) => {
                     let e = &self.entries[i];
-                    rows(e, i, self.entries.len(), self.hints.then(|| mem.open_hints(e)), p.text.w, p.fh, width)
+                    rows(e, i, self.entries.len(), self.hints.then(|| mem.open_hints(e)), p.text.w, p.fh, p.text_fits(), width)
                 }
                 None => {
                     let mut m = Maker { out: Text::default(), w: p.text.w, step: p.fh, width };
@@ -564,7 +625,7 @@ impl State {
             if !words.is_empty() && self.at.is_some() {
                 for r in &mut self.text.rows {
                     let t = fold(&r.runs.iter().map(|r| r.0.as_str()).collect::<String>());
-                    r.hit = words.iter().any(|w| t.contains(w)) && r.runs.iter().all(|r| r.1 != Tone::Hint) && r.go.is_none_or(|g| self.text.go[g] != Go::Hint);
+                    r.hit = words.iter().any(|w| has_word(&t, w)) && r.runs.iter().all(|r| r.1 != Tone::Hint) && r.go.is_none_or(|g| self.text.go[g] != Go::Hint);
                 }
             }
         }
@@ -573,17 +634,40 @@ impl State {
             let hit = self.text.rows.iter().position(|r| r.hit).unwrap_or(0);
             self.text_first = if hit < fits { 0 } else { hit - 2.min(fits - 1) };
         }
-        if core::mem::take(&mut self.to_end) {
-            self.text_first = n;
+        if let Some((g, go)) = self.relink.take() {
+            self.link = (self.text.go.get(g) == Some(&go)).then_some(g);
+        }
+        if core::mem::take(&mut self.to_hint) {
+            self.text_first = shown_from(self.text_first, &self.text.hints, fits);
         }
         self.text_first = moved(self.text_first, 0, n, fits);
-        let (n, fits) = (self.shown.len(), p.list_fits());
+        let (n, fits) = (self.lines.len(), p.list_fits());
         if core::mem::take(&mut self.reveal) {
-            if let Some(at) = self.list_at() {
-                self.list_first = scrolled(self.list_first, at, n, fits);
+            if let Some(r) = self.at.map(|i| self.lines_of(i)) {
+                // with a row before, which can be its heading, and one after
+                self.list_first = shown_from(self.list_first, &(r.start.saturating_sub(1)..(r.end + 1).min(n)), fits);
             }
         }
         self.list_first = moved(self.list_first, 0, n, fits);
+    }
+
+    /// The rows of the list out of the entries shown.
+    fn list(&mut self) {
+        self.lines.clear();
+        let mut was = 0;
+        for &i in &self.shown {
+            let s = section(&self.entries[i]);
+            if s != was {
+                self.lines.push(Line { entry: None, first: true, text: SECTIONS[s].into(), note: String::new() });
+                was = s;
+            }
+            self.lines.extend(self.titles[i].iter().enumerate().map(|(n, (t, note))| Line { entry: Some(i), first: n == 0, text: t.clone(), note: note.clone() }));
+        }
+    }
+    /// The rows of entry `i` in the list.
+    fn lines_of(&self, i: usize) -> core::ops::Range<usize> {
+        let from = self.lines.iter().position(|l| l.entry == Some(i)).unwrap_or(0);
+        from..from + self.lines[from..].iter().take_while(|l| l.entry == Some(i)).count()
     }
 
     /// The place of the chosen entry in the list.
@@ -598,6 +682,17 @@ impl State {
         }
         let others: Vec<&str> = (0..4).filter(|&p| self.counts[p] > 0).map(|p| PARTS[p].1).collect();
         if others.is_empty() { "Nothing in the book has these words.".into() } else { format!("Nothing here has these words. Look under {}.", others.join(", ")) }
+    }
+
+    /// A page of the list up or down: to the entry that stands there, or the next one.
+    fn leaf(&mut self, by: i32, mem: &mut Memory) -> Did {
+        let Some(at) = self.at else { return Did::Nothing };
+        let to = moved(self.lines_of(at).start, by, self.lines.len(), 1);
+        let to = if by > 0 { self.lines[to..].iter().find_map(|l| l.entry) } else { self.lines[..=to].iter().rev().find_map(|l| l.entry).or(self.shown.first().copied()) };
+        if to.is_some() && to != self.at {
+            self.choose(to, true, mem);
+        }
+        Did::Nothing
     }
 
     /// Up and down in the list, `by` entries.
@@ -704,6 +799,9 @@ impl State {
                     key::END => FAR,
                     _ => return Did::Nothing,
                 };
+                if list && matches!(k, key::PAGE_UP | key::PAGE_DOWN) {
+                    return self.leaf(by, mem);
+                }
                 if list {
                     return self.walk(by, mem);
                 }
@@ -727,7 +825,7 @@ impl State {
     /// The entry under the mouse.
     pub fn entry_at(&self, p: &Places, (x, y): (i32, i32)) -> Option<usize> {
         let n = (0..p.list_fits()).find(|&n| p.list_row(n).has(x, y))?;
-        self.shown.get(self.list_first + n).copied()
+        self.lines.get(self.list_first + n)?.entry
     }
 
     /// The left button goes down.
@@ -764,7 +862,7 @@ impl State {
     /// The mouse moves with the button down on a scroll bar.
     pub fn dragged(&mut self, p: &Places, y: i32) {
         match self.drag {
-            Some(Drag::List) => self.list_first = on_bar(y - p.list_bar.y, p.list_bar.h, self.shown.len(), p.list_fits()),
+            Some(Drag::List) => self.list_first = on_bar(y - p.list_bar.y, p.list_bar.h, self.lines.len(), p.list_fits()),
             Some(Drag::Text) => self.text_first = on_bar(y - p.text_bar.y, p.text_bar.h, self.text.rows.len(), p.text_fits()),
             None => {}
         }
@@ -772,7 +870,7 @@ impl State {
     /// The wheel moves what is under the mouse.
     pub fn wheel(&mut self, p: &Places, (x, y): (i32, i32), by: i32) {
         if x < p.text.x - p.fh / 2 && y >= p.search.y {
-            self.list_first = moved(self.list_first, by, self.shown.len(), p.list_fits());
+            self.list_first = moved(self.list_first, by, self.lines.len(), p.list_fits());
         } else if by != 0 {
             self.scroll(by, p.text_fits());
         }
