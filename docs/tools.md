@@ -439,6 +439,16 @@ asks about the new exe); the clang builds answer it from `summonerfix.ini` thems
 The hybrid cannot see data errors in byte-matching functions (they use Sum.exe's own data there) or globals that
 the code uses as one record but the source declares apart (D9813); the standalone exe shows both.
 
+## `tools/installer.mjs` and `tools/installer-test.mjs` (the setup program)
+
+*Added 2027-01-01.* What the program does: [Setup program](installer.md).
+
+| Command | |
+|---|---|
+| `node tools/installer.mjs [--game EXE] [--version V] [--name NAME]` | `build/rust/Summoner-setup.exe` and its SHA-256: the game's exe (default `build/rust/Summoner-x64.exe`) without symbols, packed into `src/rust/installer`. It stops if the result needs a DLL that is not part of Windows or names a folder of this computer |
+| `node tools/installer.mjs --test` | its unit tests |
+| `node tools/installer-test.mjs [--setup EXE]` | plays it through against made-up copies in the temp folder; needs no game files |
+
 ## `tools/rust-game.mjs` (the 64-bit game)
 
 Added 2026-12-24 (round 16). Builds the 64-bit game, which is Rust alone: `cargo build --release` in `src/rust/game`, linked by

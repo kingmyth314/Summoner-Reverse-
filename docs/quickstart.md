@@ -22,7 +22,7 @@ Nothing below is in the repository: no game files, compilers or third-party DLLs
 
 | Item | Version used | Where it goes | Needed for |
 |---|---|---|---|
-| **Summoner** PC, v1.40 (sold in digital stores) | `Sum.exe` 1,785,856 bytes; this project's copy has SHA-256 `f22c84a17ae4023a9113a68c76647feee41044ecde56ffb358744db47f8bf9d3`, which carries a no-CD edit in `cd_find_drive` / `cd_set_root` ([decompilation plan](decomp-plan.md)) | the install copied (or hard-linked) to `Summoner\` inside the repository (git-ignored) | everything |
+| **Summoner** PC, v1.40 (sold in digital stores) | `Sum.exe` 1,785,856 bytes; this project's copy has SHA-256 `f22c84a17ae4023a9113a68c76647feee41044ecde56ffb358744db47f8bf9d3`, which carries a no-CD edit in `cd_find_drive` / `cd_set_root` ([decompilation plan](decomp-plan.md)). Steam's copy is the same file (**Observed** 2027-01-01) | the install copied (or hard-linked) to `Summoner\` inside the repository (git-ignored) | everything |
 | **Node.js** | 26 (24 until 2026-12-22) | on `PATH` | every tool in `tools/` |
 | **Visual C++ 6.0 + Service Pack 5** | `c2.dll` 12.00.8966 | anywhere outside the repository; `VC6_DIR` = its `VC98` folder | the byte match, the 32-bit VC6 builds; also the VC6 headers and libraries the 32-bit clang build links against ([Setup](setup.md), [Sources](reference/sources.md)) |
 | **llvm-mingw** (UCRT, x86_64 host) | 20260908 (clang 23.1.1); LLVM 16 or later needed (`-ffp-eval-method`) | `CLANG_DIR` = its `bin` folder | the 64-bit game (its linker), the clang builds, SummonerFix |
@@ -68,7 +68,7 @@ node tools/rust-game.mjs
 ```
 
 Output: `build\rust\Summoner-x64.exe`. **Install:** copy that one file into a Summoner folder, beside `Sum.exe`. It needs no other DLL, no
-SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder). There is no finished download yet (2026-12-30).
+SummonerFix, no settings program and no ini (**Observed** 2026-12-25 in a clean folder). There is no finished download yet (2026-12-30). Since 2027-01-01 a [setup program](installer.md) can do the copying; it is built here too.
 
 **Settings** (updated 2026-12-25): press `F10` or `F2`, or choose Options. All settings are on six pages inside the game; the window, the view, VSync, the frame cap and the render scale change at once, the others offer a restart, and a display change you do not confirm within 15 seconds goes back.
 If the game does not start or shows no picture, start `Summoner-x64.exe -settings`: a normal window opens with the key bindings, display,

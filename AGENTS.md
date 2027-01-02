@@ -27,6 +27,7 @@ third-party source is AMD's FidelityFX Super Resolution 1 shader headers (MIT), 
 | `src/decomp/modern/` | the in-source host for clang builds (`MODERN_BUILD`): display, keys, brightness, registry, agent mode, Bink via FFmpeg, the Vulkan renderer (`vk_*.cpp`, `shaders/`) |
 | `src/decomp/vc6-matches.txt` | the functions that match byte for byte; the sweep checks against it |
 | `src/rust/` | the 64-bit game: `pathfinding/` (the crate, one module per original unit; `rewire/` has the small functions between modules, `data/` the game's data), `game/` (the exe), `notes/` (per-module notes, round plans) |
+| `src/rust/installer/` | the setup program that adds the Rust game to a player's own copy (`docs/installer.md`; `tools/installer.mjs`, `tools/installer-test.mjs`) |
 | `src/link/` | link support for the standalone exes (stubs, no original code) |
 | `src/summonerfix/`, `src/summonerfix-config/` | SummonerFix and its config app (C, llvm-mingw) |
 | `testsaves/` | purpose-made test saves (README): fights from the boss list, `playthrough/`, the main story in order, and `spots/`, a party placed beside something a test must reach |

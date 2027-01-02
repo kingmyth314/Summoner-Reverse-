@@ -6,6 +6,7 @@
 // Needs cargo and CLANG_DIR (llvm-mingw's bin, for its linker); no C++ is compiled.
 import { readFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { join, resolve, dirname, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findCargo, RUST_TARGET } from "./rust-build.mjs";
@@ -45,13 +46,18 @@ if (args.includes("--test")) {
 }
 const out = join(repo, "build", "rust"), target = join(repo, "build", "rust-game"), map = join(out, `${name}.map`), exe = join(out, `${name}.exe`);
 mkdirSync(out, { recursive: true });
+// The compiler writes the source files' paths into the exe (panic messages, line numbers). These options take the folders of this computer out of them
+// (2027-01-01); the last matching one wins, so the repository comes after the home folder it may lie in.
+const remap = [[homedir(), "home"], [process.env.CARGO_HOME, "cargo"], [process.env.RUSTUP_HOME, "rustup"], [repo, "summoner"]].filter(([from]) => from).flatMap(([from, to]) => ["--remap-path-prefix", `${from}=${to}`]);
 const r = spawnSync(cargo, ["build", "--release", "--locked"], {
   cwd: join(repo, "src", "rust", "game"), stdio: "inherit",
-  env: { ...process.env, CARGO_TARGET_DIR: target, SUMMONER_MAP: map, PATH: `${clang}${delimiter}${process.env.PATH}` },
+  env: { ...process.env, CARGO_TARGET_DIR: target, SUMMONER_MAP: map, CARGO_ENCODED_RUSTFLAGS: remap.join("\x1f"), PATH: `${clang}${delimiter}${process.env.PATH}` },
 });
 if (r.status) { console.error(`cargo build failed (exit ${r.status})`); process.exit(1); }
 copyFileSync(join(target, RUST_TARGET, "release", "summoner.exe"), exe);
-const pe = readFileSync(exe), h = pe.readUInt32LE(0x3c), base = pe.readBigUInt64LE(h + 48);
+const pe = readFileSync(exe), leak = [homedir(), repo].find((p) => [p, p.replace(/\\/g, "/"), p.replace(/\\/g, "\\\\")].some((s) => pe.includes(Buffer.from(s, "latin1")) || pe.includes(Buffer.from(s, "utf16le"))));
+if (leak) { console.error(`the exe names a folder of this computer: ${leak}`); process.exit(1); }
+const h = pe.readUInt32LE(0x3c), base = pe.readBigUInt64LE(h + 48);
 if (base !== 0x400000n || pe.readUInt16LE(h + 22) & 0x20 || pe.readUInt16LE(h + 94) & 0x20) { console.error("the exe is not placed below 2 GB: wrong header"); process.exit(1); }
 // The two exported values that make NVIDIA's and AMD's drivers use the strong graphics chip (src/rust/game/src/main.rs): both there, both 1.
 const exported = peExports(pe, h);

@@ -1,0 +1,3 @@
+# The same target and linker as the game's (src/rust/game/.cargo/config.toml); the C and unwind runtimes inside the exe, so that it needs no DLL.
+[build]
+target = "x86_64-pc-windows-gnullvm"

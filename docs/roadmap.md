@@ -21,7 +21,7 @@ The plan with its reasons: [the rounds after 18](https://github.com/kingmyth314/
 | 24 | how it plays: smarter fighters, the multiplayer levels offline, a difficulty setting, queued orders | planned |
 | 25 | sound: a mixer of our own with echo and headphone sound; the old way stays as a setting | planned |
 | 26 | Linux and Steam Deck | planned |
-| last | everything for the controller, tried with a real one; signing and the first release | planned |
+| last | everything for the controller, tried with a real one; signing and the first release. The [setup program](installer.md) for it is built (2027-01-01), not published | planned |
 
 Network multiplayer is not planned: the owner left it out on 2026-12-24, and the battles against the computer took its place in the menu.
 

@@ -1,0 +1,33 @@
+Summoner, the 64-bit game (Summoner-x64.exe)
+============================================
+
+A fan project, not made, supported or endorsed by THQ Nordic or Volition. Summoner and its content belong to their owners.
+It needs your own copy of Summoner for PC: it reads the levels, pictures, sounds, music and texts from your files and contains none of them.
+
+Start:      Summoner-x64.exe (or the shortcut on the desktop)
+Settings:   F10 in the game. If the game shows no picture: Summoner-x64.exe -settings
+Your saves: the folder savegame. They work in the original game too.
+Remove:     start the setup program again and choose "Remove the new game". The original game and your saves stay.
+
+
+NOTICES
+-------
+
+This software is based in part on the work of the Independent JPEG Group.
+
+AMD FidelityFX Super Resolution 1 (the shaders EASU and RCAS):
+Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+
+Built with Rust and its standard library, and with the crates windows-sys, windows-link (Microsoft) and ash (Ash's authors); all are offered under the
+MIT licence or the Apache licence 2.0.

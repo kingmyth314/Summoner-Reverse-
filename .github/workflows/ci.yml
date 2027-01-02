@@ -60,6 +60,17 @@ jobs:
           node tools/rust-game.mjs --test
           if ($LASTEXITCODE) { throw "the unit tests fail" }
 
+      # The setup program with that game inside, played through against made-up copies. Not uploaded anywhere.
+      - name: The setup program
+        shell: pwsh
+        run: |
+          node tools/installer.mjs --test
+          if ($LASTEXITCODE) { throw "its unit tests fail" }
+          node tools/installer.mjs
+          if ($LASTEXITCODE) { throw "it does not build" }
+          node tools/installer-test.mjs
+          if ($LASTEXITCODE) { throw "its tests fail" }
+
       - name: 64-bit C++ builds, fixed and experimental (link check)
         shell: pwsh
         run: |

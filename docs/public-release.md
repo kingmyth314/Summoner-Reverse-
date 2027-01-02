@@ -27,6 +27,8 @@ file contains them (a mirror of the old history is kept privately). Making the r
 *2026-12-30:* still no release. Since 2026-12-24 there is also a game exe in Rust. The plan names "signing, the first release" as the last step ([Roadmap](roadmap.md#what-comes-next-2026-12-30)); whether that release may hold a
 game exe, which tier 2 rules out, is for the owner to decide.
 
+*2027-01-01:* a [setup program](installer.md) exists that adds the Rust game to a player's own copy. It is not published, and it does not settle the question: the whole game program is inside it. The licence of `src/rust` (today under the MIT licence by `LICENSE`, item 3, though written from `src/decomp`) has to be settled before it is.
+
 ## The one real question
 
 Most of this project's value is `src/decomp`, a reconstruction of `Sum.exe`, a game that is still sold (the rights
