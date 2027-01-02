@@ -273,6 +273,7 @@ Speech over people's heads and in cutscenes is not in the history.
 
 A book in the game that fills with what your party hears, does and sees (the owner's idea, 2026-12-31). Four parts: **Quests**, **People**, **Places** and **Lore**. An entry gathers everything you were told about one subject, whoever said it, with links to the others.
 Type to search all four parts at once; the search finds words from their start.
+It is **on by default** (owner, 2027-01-01), because it only remembers what is said while it is on. `Encyclopedia=0`, or the switch in the settings (`F10`, Game), turns it off.
 
 | Setting (`[Game]`) | What it does | As the original |
 |---|---|---|

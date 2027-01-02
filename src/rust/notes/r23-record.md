@@ -2,7 +2,7 @@
 
 2026-12-31. The base of the encyclopedia: `encyclopedia/record.rs` (what was spoken), `record_game.rs` (its link with the game), `tables.rs`
 (the conversation tables read again). `record::book()` gives a `model::Book`; the guide makes entries of it, the page shows them.
-Switch: `[Game] Encyclopedia=0|1`, 0 when the key is missing.
+Switch: `[Game] Encyclopedia=0|1`, 0 when the key is missing (1 since 2027-01-01, the owner's choice).
 
 ## What the save keeps
 

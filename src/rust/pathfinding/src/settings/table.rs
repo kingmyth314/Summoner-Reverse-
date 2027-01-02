@@ -281,7 +281,7 @@ pub static HISTORY_KEY: Setting = ini(key!("Game", "HistoryKey"), Kind::KeyName,
     "", "Conversation history key", "Shows what was said since you started or loaded the game. Set a key first: earlier lines are not kept.");
 
 /// The encyclopedia (encyclopedia/page.rs, round 23): the three are read once a second or when it opens. Not in the window.
-pub static ENCYCLOPEDIA: Setting = ini(key!("Game", "Encyclopedia"), Kind::Switch, "0", Game, Now,
+pub static ENCYCLOPEDIA: Setting = ini(key!("Game", "Encyclopedia"), Kind::Switch, "1", Game, Now,
     "", "Encyclopedia", "A book that fills with what you hear, do and see. Open it from the journal, or with its key (see Controls).");
 pub static QUEST_HINTS: Setting = ini(key!("Game", "QuestHints"), Kind::Switch, "1", Game, Now,
     "", "Quest hints", "Quests in the encyclopedia have hints. You see one only when you ask for it. Off: none at all.");

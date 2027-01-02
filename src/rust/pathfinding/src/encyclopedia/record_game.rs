@@ -17,7 +17,7 @@ extern "C" {
 
 /// `[Game] Encyclopedia`, read when it is asked: so seldom that it needs no copy.
 pub unsafe fn on() -> bool {
-    crate::features::config::ini_int(c"Game".as_ptr(), c"Encyclopedia".as_ptr(), 0) != 0
+    crate::features::config::ini_int(c"Game".as_ptr(), c"Encyclopedia".as_ptr(), 1) != 0
 }
 
 // ---- What is written -------------------------------------------------------------------------------------------------------------------------------

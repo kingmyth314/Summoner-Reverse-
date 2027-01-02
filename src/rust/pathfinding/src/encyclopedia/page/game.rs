@@ -61,7 +61,7 @@ unsafe fn setting() -> (bool, i32) {
     if AT.is_some_and(|at| now.wrapping_sub(at) < 1000) {
         return NOW;
     }
-    let on = config::ini_int(c"Game".as_ptr(), c"Encyclopedia".as_ptr(), 0) != 0;
+    let on = config::ini_int(c"Game".as_ptr(), c"Encyclopedia".as_ptr(), 1) != 0;
     let mut code = 0;
     if on {
         let mut b = [0 as c_char; 32];
